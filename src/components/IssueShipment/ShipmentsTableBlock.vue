@@ -39,15 +39,15 @@
       :data-testid="`${props.dataTestid}-ShipmentsBlock`"
     >
       <ShipmentsTable
-        :isShowPlus="props.isShowPlus"
-        :isShowKitRemnants="props.isShowKitRemnants"
+        :is-show-plus="props.isShowPlus"
+        :is-show-kit-remnants="props.isShowKitRemnants"
         ref="shipmentsTableRef"
         :data-testid="`${props.dataTestid}-ShipmentsTable`"
         :range="state.rangeToTable"
-        :is_print="props.is_print"
-        :shipmentStatus="state.status"
-        :shipment_sclad="true"
-        :buyer_id="state.selectedBuyer?.id"
+        :is-print="props.isPrint"
+        :shipment-status="state.status"
+        :shipment-sclad="true"
+        :buyer-id="state.selectedBuyer?.id"
         :is-sclad="props.isSclad"
         @unmount="unmountTableShipments"
       />
@@ -75,10 +75,10 @@ import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { getDefaultDate } from '@/utils';
 
-const emit = defineEmits(['unmount_select_shipment']);
+const emit = defineEmits(['unmount-select-shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   isSclad: false,
-  is_print: false,
+  isPrint: false,
   isShowKitRemnants: false,
   isShowPlus: false,
   enableSelecting: false
@@ -142,7 +142,7 @@ const clearAllFilters = async () => {
 
 const unmountTableShipments = sh => {
   state.selectShipments = sh;
-  emit('unmount_select_shipment', sh);
+  emit('unmount-select-shipment', sh);
 };
 
 defineExpose({
@@ -153,7 +153,6 @@ defineExpose({
 <style scoped>
 .shipments_filter {
   display: flex;
-  margin-top: 15px;
   height: 44px;
   gap: 10px;
 }

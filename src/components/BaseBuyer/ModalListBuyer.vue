@@ -321,8 +321,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.allBuyersCount,
-    allFilesLength: state.allBuyers.length,
+    itemsCount: state.allBuyersCount,
+    itemsLength: state.allBuyers.length,
     state: state,
     scrollElement: '.table-yui-kit__tbody-with-scroll'
   });

@@ -25,6 +25,22 @@
             data-testid="ShipmentsTableBlock-DatePickerRange"
           />
         </div>
+        <div v-if="state.productionOperationType === StockOrderType.ass">
+          <strong
+            style="margin-left: 20px"
+            data-testid="Assembly-Label-ReadinessForAssembly"
+            >Готовность к сборке:</strong
+          >
+          <select
+            class="btn-small select-small"
+            v-model="state.filterObject.sortReadiness"
+            data-testid="Assembly-Select-ReadinessForAssembly"
+          >
+            <option :value="SortReadinesEnum.any">Любой</option>
+            <option :value="SortReadinesEnum.yes">Да</option>
+            <option :value="SortReadinesEnum.no">Нет</option>
+          </select>
+        </div>
 
         <div>
           <h4 data-testid="HeadFilter-Filter-Title-SortByParents">
@@ -89,9 +105,13 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask';
 import random from 'lodash';
 import { useOperationStore } from '@/stores/operation';
+import { SortReadinesEnum, StockOrderType } from '@sep-erp-server/zod-shared';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
+const operationStore = useOperationStore();
 
 const emit = defineEmits(['unmount']);
-const operationStore = useOperationStore();
 
 const state = reactive<IProdTaskState>({
   filterObject: {
@@ -108,19 +128,22 @@ const state = reactive<IProdTaskState>({
     childrenByProductionTaskIds: null,
     searchStr: '',
     range: null,
-    typeOperationIds: []
+    typeOperationIds: [],
+    sortReadiness: SortReadinesEnum.any
   },
-
   shipmentsModalKey: null,
   productionTaskModalKey: null,
   keyDataPickter: 1,
-
+  productionOperationType: route.params.productionType as StockOrderType,
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   operationFilterOptions: []
 });
 
 watch(
-  () => state.filterObject.typeOperationIds,
+  [
+    () => state.filterObject.typeOperationIds,
+    () => state.filterObject.sortReadiness
+  ],
   () => {
     emit('unmount', state.filterObject);
   }

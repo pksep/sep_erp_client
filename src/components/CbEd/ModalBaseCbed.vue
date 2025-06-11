@@ -17,7 +17,6 @@
       @unmount_db_set_product="infoModalProduct"
       light
     />
-
     <TableCbed
       :data-testid="`${props.dataTestid}-TableCbed`"
       @unmount_set_cbed="setCbed"
@@ -70,7 +69,8 @@ const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
   openModal: false,
   getOne: false,
   dataTestid: 'ModalBaseCbed',
-  parentCbeds: () => []
+  parentCbeds: () => [],
+  relativeCbedId: 0
 });
 
 const state = reactive({
@@ -102,7 +102,7 @@ const state = reactive({
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   const parentCbedIds = props.parentCbeds.map(item => item.id);
-  state.idsToIgnore = [...newIdsToIgnore, ...parentCbedIds];
+  state.idsToIgnore = [...newIdsToIgnore, ...parentCbedIds].filter(id => id);
 };
 
 const setCbed = async ({ cbed, e }) => {
@@ -183,6 +183,13 @@ const infoModalProduct = product => {
 
 onMounted(() => {
   state.openModal = true;
+  const parentCbedIds = props.parentCbeds.map(item => item.id);
+  const selectedIds = props.listCbed.map(item => item.id);
+  state.idsToIgnore = [
+    ...selectedIds,
+    ...parentCbedIds,
+    props.relativeCbedId
+  ].filter(id => id);
 });
 
 const closeModal = (): void => {

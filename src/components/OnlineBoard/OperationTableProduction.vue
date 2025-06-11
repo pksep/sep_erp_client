@@ -190,10 +190,10 @@
             }"
             :class="
               'center ' +
-              (productionItem.operations?.[operInx]?.markCreated >=
-              productionItem.operations?.[operInx]?.actualCount
-                ? 'success_operation'
-                : 'work_operation')
+              calculateOperationStyle(
+                productionItem.operations?.[operInx]?.markCreated,
+                productionItem.operations?.[operInx]?.actualCount
+              )
             "
           >
             <p v-if="!productionItem.operations?.[operInx]?.id"></p>
@@ -321,6 +321,16 @@ const returnUrgencyDate = productionEntity => {
     : '-';
 };
 
+const calculateOperationStyle = (
+  markCreated: number,
+  actualCount: number
+): string => {
+  return markCreated >= actualCount
+    ? 'success_operation'
+    : markCreated === 0
+      ? 'work_operation'
+      : 'process_operation';
+};
 const openModal = item => {
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;

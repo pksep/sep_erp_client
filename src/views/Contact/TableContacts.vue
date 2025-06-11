@@ -45,7 +45,7 @@
       <YSearch
         v-model="state.searchString"
         class="table-contacts__search"
-        :placeholder="`Поиск по ИНН и наименованию`"
+        :placeholder="`Поиск по ФИО`"
         @enter="keySearch"
         show-history
       />
@@ -305,12 +305,13 @@ const paginationWithLoad = async (): Promise<any> => {
   state.loader = false;
   return res;
 };
+
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationWithLoad,
-    filesCount: state.allContactsCount,
-    allFilesLength: state.allContacts.length,
+    itemsCount: state.allContactsCount,
+    itemsLength: state.allContacts.length,
     state: state,
     scrollElement: '.table-yui-kit__tbody-with-scroll'
   });
