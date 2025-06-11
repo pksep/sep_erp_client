@@ -166,7 +166,7 @@
   <ModalUpComing
     :key="state.waybillKey"
     v-if="state.selectedWaybill"
-    :waybill_id="state.selectedWaybill.id"
+    :waybill-id="state.selectedWaybill.id"
     @unmount="unmountBasesModal"
     :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill.id}`"
   />

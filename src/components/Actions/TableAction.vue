@@ -405,7 +405,7 @@
     <ModalUpComing
       :key="state.modalWaybillKey"
       v-if="state.modalWaybillKey"
-      :waybill_id="state.entityId"
+      :waybill-id="state.entityId"
       :data-testid="`TableAction-Modal-Upcoming${state.entityId}`"
     />
 

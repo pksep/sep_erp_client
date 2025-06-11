@@ -110,7 +110,7 @@
     <ModalUpComing
       :key="state.keyUpComing"
       v-if="state.keyUpComing"
-      :waybill_id="state.waybillId"
+      :waybill-id="state.waybillId"
       :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybillId}`"
     />
     <YLoader
@@ -133,6 +133,7 @@ import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IRangeForDatePicker } from 'sep-yui';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -148,20 +149,22 @@ const state = reactive({
   movementTableItems
 });
 
-const unmountDate = async (range: IRangeForDatePicker) => {
+const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
   state.date = range;
   if (state.data) {
     await fetchHistory();
   }
 };
 
-const unmountParentFilter = async data => {
+const unmountParentFilter = async (
+  data: IParentItems[]
+): Promise<void | false> => {
   if (!data) return false;
   state.data = data.map(obj => ({ id: obj.id, type: obj.type }));
   await fetchHistory();
 };
 
-const fetchHistory = async () => {
+const fetchHistory = async (): Promise<void> => {
   if (!state.data) return;
   state.loader = true;
   await movementObjectStore.fetchOneObjectHistory({
@@ -171,7 +174,7 @@ const fetchHistory = async () => {
   state.loader = false;
 };
 
-const openComing = hist => {
+const openComing = (hist: { waybill_id: number }): void => {
   const { waybill_id } = hist;
   if (!waybill_id) return showMessage('', 'Приход не найден', 'w');
 

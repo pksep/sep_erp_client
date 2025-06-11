@@ -21,7 +21,7 @@ export interface IModalKitsListProps extends IDataTestidProp {
 
 export interface IModalUpComingProps extends IDataTestidProp {
   order?: any;
-  waybill_id?: number;
+  waybillId?: number;
   dataTestid?: string;
 }
 

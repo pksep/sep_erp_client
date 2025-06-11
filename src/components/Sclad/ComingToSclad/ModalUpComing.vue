@@ -344,14 +344,14 @@ const returnTypePositions = type => returnTypePosition(type)[0];
 
 onMounted(async () => {
   state.loader = true;
-  if (!props.order && !props.waybill_id) {
+  if (!props.order && !props.waybillId) {
     state.loader = false;
     return destroyModalF();
   }
 
   if (props.order) state.waybill = props.order;
-  else if (props.waybill_id) {
-    const waybill = await waybillsStore.fetchWaybillById(props.waybill_id);
+  else if (props.waybillId) {
+    const waybill = await waybillsStore.fetchWaybillById(props.waybillId);
     state.loader = false;
 
     if (!waybill) destroyModalF();
