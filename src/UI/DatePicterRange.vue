@@ -52,8 +52,15 @@ const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
 
 const emits = defineEmits(['unmount', 'unmount_handler']);
 const isCurrentDate = props.fromTodayTime
-  ? new Date(new Date().setHours(0, 0, 0, 0))
-  : new Date(new Date().setFullYear(new Date().getFullYear() - 40));
+  ? convertUTCToLocal(new Date(new Date().setHours(0, 0, 0, 0)))
+  : convertUTCToLocal(
+      new Date(new Date().setFullYear(new Date().getFullYear() - 40)).setHours(
+        0,
+        0,
+        0,
+        0
+      )
+    );
 const state = reactive({
   masks: {
     input: 'DD.MM.YYYY'
@@ -72,7 +79,6 @@ watch(
       start: convertUTCToLocal(newVal.start),
       end: convertUTCToLocal(newVal.end)
     };
-
     emits('unmount', data);
     emits('unmount_handler', data);
   },
@@ -119,7 +125,9 @@ onUpdated(() => {
   }
 });
 
-onMounted(() => emits('unmount', state.range));
+onMounted(() => {
+  emits('unmount', state.range);
+});
 </script>
 
 <style scoped>

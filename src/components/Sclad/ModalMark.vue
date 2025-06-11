@@ -280,7 +280,9 @@
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
     />
   </YModal>
+  {{ console.error(state.date) }}
 </template>
+
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:
@@ -290,14 +292,14 @@
  */
 import * as _ from 'lodash';
 import { random } from 'lodash';
-import { getDefaultDate, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { convertUTCToLocal, getUTCDate } from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -320,8 +322,6 @@ const props = withDefaults(defineProps<IModalMarkProps>(), {
 });
 const emit = defineEmits(['unmount', 'close']);
 
-const defaultDate = getDefaultDate();
-
 const state = reactive({
   loader: false,
   currentMark: null,
@@ -343,7 +343,7 @@ const state = reactive({
   quantityShipped: 0,
   brak: false,
   executionTime: 0,
-  date: defaultDate.end,
+  date: convertUTCToLocal(new Date()),
   operationId: null,
   userOptaions: [],
   objDesignation: '',
