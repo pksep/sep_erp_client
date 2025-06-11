@@ -419,8 +419,8 @@ const callPagination = debounce(async event => {
   await handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: props.count,
-    allFilesLength: props.items.length,
+    itemsCount: props.count,
+    itemsLength: props.items.length,
     state: state,
     scrollElement: '.table-scroll'
   });

@@ -63,8 +63,8 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     await handleScroll({
       event,
       fetchFunction: paginationFetch.bind(null, data),
-      filesCount: getActionsCount.value,
-      allFilesLength: getActions.value.length,
+      itemsCount: getActionsCount.value,
+      itemsLength: getActions.value.length,
       state,
       scrollElement: '.scroll-wrapper__slot'
     });
