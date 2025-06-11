@@ -100,8 +100,8 @@
                 class="center"
                 :data-testid="`ModalComingTable-Product-OrderMadeLeft${prod.id}`"
               >
-                {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
-                {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
+                {{ prod.kolvo_shipments }} | {{ prod.maxCreateKol }} |
+                {{ moreMinNull(prod.kolvo_shipments - prod.maxCreateKol || 0) }}
               </td>
               <!-- Заказано/Сделано/Осталось -->
 

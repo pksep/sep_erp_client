@@ -198,7 +198,7 @@ export const routes: RouteRecordRaw[] = [
     meta: { parent: '/sclad' }
   },
   {
-    path: '/complect_kit/:assembly_id',
+    path: '/complect_kit/:assembly_id/:childId/:childType',
     name: 'Скомплектованные наборы',
     component: Complectkit,
     props: true,
