@@ -219,8 +219,6 @@ const isAllSelectedDisable = computed(() => {
   return isAllBanItems;
 });
 
-const countColspan = computed(() => (props.isEdit ? 7 : 6));
-
 const state = reactive<{
   items: ITableStockOrderItem[];
   isAllSelected: boolean;
