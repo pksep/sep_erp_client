@@ -101,7 +101,6 @@ import {
 import { isEqual } from 'lodash';
 import { showMessage } from '@/utils';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
-import { printFromHtml } from '@/utils/print/print-from-html';
 
 const waybillsStore = useWaybillsStore();
 
