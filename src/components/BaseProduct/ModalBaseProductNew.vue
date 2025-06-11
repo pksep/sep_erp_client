@@ -3,6 +3,7 @@
     :openModal="props.open"
     title="База продукции"
     :list="props.list"
+    :box-fields="boxFields"
     :is-disabled="state.isDisabled"
     :data-testid="props.dataTestid"
     v-model="state.selected"
@@ -56,7 +57,7 @@ import {
   ModuleInclude,
   ModelProduct
 } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import { reactive, computed } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -103,6 +104,8 @@ const state = reactive({
   oneProductListCbed: [],
   oneProductListDetal: []
 });
+
+const boxFields = computed(() => ['designation', 'name', 'remove']);
 
 const setDetals = async ({ detal, e }) => {
   state.selected = {

@@ -159,6 +159,17 @@ export default {
     followUp: 'Контроль выполнения',
     companyWideTasks: 'Общецеховые задачи'
   },
+  baseModal: {
+    add: 'Добавить',
+    cancel: 'Отменить',
+    boxTable: {
+      designation: 'Обозначение',
+      name: 'Наименование',
+      ez: 'ЕИ',
+      count: 'Количество',
+      remove: ''
+    }
+  },
   workStatus: {
     data: 'Дата задачи',
     daysLeft: 'Осталось дней',

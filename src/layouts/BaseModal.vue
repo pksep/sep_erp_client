@@ -30,7 +30,7 @@
         :data-testid="`${props.dataTestid}-Select-Button`"
       >
         <YIcon name="plus16" width="16" height="16" />
-        Добавить
+        {{ $tt('baseModal.add') }}
       </YButton>
 
       <div
@@ -47,39 +47,18 @@
               class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-Thead-TableRow`"
             >
-              <th
-                class="table-yui-kit__th colored"
-                width="260px"
-                :data-testid="`${props.dataTestid}-Thead-Designation`"
+              <template
+                v-for="item of state.baseModalboxTableItems.header"
+                :key="item.label"
               >
-                Обозначение
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="280px"
-                :data-testid="`${props.dataTestid}-Thead-Name`"
-              >
-                Наименование
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="65px"
-                :data-testid="`${props.dataTestid}-Thead-Ez`"
-              >
-                ЕИ
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="160px"
-                :data-testid="`${props.dataTestid}-Thead-Count`"
-              >
-                Количество
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="40px"
-                :data-testid="`${props.dataTestid}-Thead-Remove`"
-              ></th>
+                <YTableTh
+                  v-if="props.boxFields && boxFields.includes(item.label)"
+                  :class="`base-modal__table-${item.label}`"
+                  :data-testid="`${props.dataTestid}-Thead-${toPascalCase(item.label)}`"
+                >
+                  {{ $tt(`baseModal.boxTable.${item.label}`) }}
+                </YTableTh>
+              </template>
             </tr>
           </thead>
           <tbody class="table-yui-kit__tbody">
@@ -90,6 +69,7 @@
               :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
             >
               <td
+                v-if="props.boxFields && boxFields.includes('designation')"
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Designation`"
               >
@@ -108,6 +88,7 @@
               </td>
               <td
                 class="table-yui-kit__td"
+                v-if="props.boxFields && boxFields.includes('name')"
                 :data-testid="`${props.dataTestid}-Tbody-Name`"
               >
                 {{ item.name }}
@@ -116,6 +97,7 @@
               <td
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Unit`"
+                v-if="props.boxFields && boxFields.includes('ez')"
               >
                 <YDropdown
                   v-if="false"
@@ -130,6 +112,7 @@
               <td
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Number`"
+                v-if="props.boxFields && boxFields.includes('number')"
               >
                 <YInputNumber
                   size="small"
@@ -143,6 +126,7 @@
               <td
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Remove`"
+                v-if="props.boxFields && boxFields.includes('remove')"
               >
                 <YButton
                   type="ghost"
@@ -167,7 +151,7 @@
         type="outline"
         :data-testid="`${props.dataTestid}-Cancel-Button`"
       >
-        Отменить
+        {{ $tt('baseModal.cancel') }}
       </YButton>
 
       <YButton
@@ -175,7 +159,7 @@
         :data-testid="`${props.dataTestid}-Add-Button`"
         :disabled="state.isDisabled && props.getOne"
       >
-        Добавить
+        {{ $tt('baseModal.add') }}
       </YButton>
     </div>
   </YModal>
@@ -186,6 +170,8 @@ import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { toPascalCase } from '@/utils';
+import { baseModalboxTableItems } from './base-modal';
 
 const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
 const selected = defineModel();
@@ -202,6 +188,7 @@ interface IStateType {
   isDelete: boolean;
   units: UnitsEnum[];
   list: IListType[];
+  baseModalboxTableItems: { header: Array<{ label: string }> };
   openModal: boolean;
 }
 
@@ -211,6 +198,7 @@ const state = reactive<IStateType>({
   idsToIgnore: [],
   units: Object.values(UnitsEnum),
   list: [],
+  baseModalboxTableItems,
   openModal: props.openModal
 });
 
@@ -342,6 +330,24 @@ onBeforeMount(() => {
   }
   & :deep(table.table-yui-kit) {
     background: var(--white);
+  }
+}
+
+table {
+  th.base-modal__table-designation {
+    width: 260px;
+  }
+  th.base-modal__table-name {
+    width: 280px;
+  }
+  th.base-modal__table-ez {
+    width: 65px;
+  }
+  th.base-modal__table-count {
+    width: 160px;
+  }
+  th.base-modal__table-remove {
+    width: 40px;
   }
 }
 
