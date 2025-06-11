@@ -30,7 +30,7 @@
             required
             :inputMessage="state.inputMessage"
             data-testId="UsersBlock-Block-1-Header-Head-input"
-            @update:modelValue="unmountsInputName"
+            @update:model-value="unmountsInputName"
           />
 
           <div
@@ -362,7 +362,7 @@ import { useRolesStore } from '@/stores/roles';
 import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import PATH_TO_SERVER from '@/utils/path';
 import {
   ActionEntityTypes,

@@ -33,7 +33,7 @@
               />
             </div>
             <div
-              class="editor__information-inputs"
+              class="editor__information-inputs editor__information-inputs__designation"
               :data-testid="`${props.dataTestid}-Information-Designation`"
             >
               <span :data-testid="`${props.dataTestid}-Designation-Title`"
@@ -93,11 +93,12 @@
             >
               <label
                 class="editor__information-attention__label"
-                for="attention"
+                for="custom"
                 :data-testid="`${props.dataTestid}-AttentionCustom-Product`"
                 >Кастомное изделие
               </label>
               <YCheckbox
+                id="custom"
                 v-model="state.obj.is_custom"
                 @change="handleChangeIsCustom"
                 :data-testid="`${props.dataTestid}-AttentionCustom-Checkbox`"
@@ -114,6 +115,7 @@
                 >Выделить в поиске
               </label>
               <YCheckbox
+                id="attention"
                 v-model="state.obj.attention"
                 :data-testid="`${props.dataTestid}-Attention-Checkbox`"
               />
@@ -130,6 +132,7 @@
                 >Снято с производства
               </label>
               <YCheckbox
+                id="discontinued"
                 v-model="state.obj.discontinued"
                 :data-testid="`${props.dataTestid}-discontinued-Checkbox`"
               />
@@ -1016,7 +1019,6 @@ onBeforeRouteUpdate(async () => {
   display: inline-grid;
   grid-auto-flow: column;
   align-items: center;
-  gap: 10px;
   height: 40px;
 
   &.is_custom {
@@ -1025,6 +1027,10 @@ onBeforeRouteUpdate(async () => {
 
   &.ml-5 {
     margin-left: 5px;
+  }
+
+  & label {
+    padding-right: 10px;
   }
 }
 
@@ -1082,6 +1088,9 @@ onBeforeRouteUpdate(async () => {
   max-width: 565px;
 }
 
+.editor__information-inputs__designation {
+  max-width: 360px;
+}
 section {
   border-radius: 5px;
 }

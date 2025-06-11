@@ -85,6 +85,11 @@ export const useDeficitIzdTable = (options?: {
           .map(shipment => shipment.product.id);
 
         shipmentsIds = state.shipmentsIds;
+
+        if (state.shipmentsIds.length && !productIds.length) {
+          clearPagination();
+          return null;
+        }
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
         productIds = stockStore.getStockOrders
           .filter(

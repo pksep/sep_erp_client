@@ -33,7 +33,11 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox size="big" v-model="state.obj.attention" />
+              <YCheckbox
+                size="big"
+                v-model="state.obj.attention"
+                id="attention"
+              />
             </div>
           </div>
         </section>
@@ -446,7 +450,7 @@ onMounted(async () => {
   }
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;

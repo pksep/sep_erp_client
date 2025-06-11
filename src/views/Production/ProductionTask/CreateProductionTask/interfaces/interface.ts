@@ -1,3 +1,4 @@
+import { SortReadinesEnum, StockOrderType } from '@sep-erp-server/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
 
 export interface IFilterObjectProdTask {
@@ -6,6 +7,7 @@ export interface IFilterObjectProdTask {
     cbedIds: number[];
     detalIds: number[];
   };
+  sortReadiness: SortReadinesEnum;
   byOrder: {
     customer: OrderTypeEnum;
     orderId: number | null | number[];
@@ -18,6 +20,7 @@ export interface IFilterObjectProdTask {
 }
 
 export interface IProdTaskState {
+  productionOperationType: StockOrderType;
   filterObject: IFilterObjectProdTask;
   shipmentsModalKey: string | null;
   productionTaskModalKey: string | null;

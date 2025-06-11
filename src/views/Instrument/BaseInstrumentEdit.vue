@@ -20,6 +20,7 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument';
 import { showMessage } from '@/utils';
+import Loader from '@/UI/Loader.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -77,7 +78,7 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
   }
 };
 
-const checkedUpdate = async () => {
+const checkedUpdate = async (): Promise<void> => {
   if (route.params.copy == 'false') {
     state.obj.id = state.getOneNameInstrument.id;
   }

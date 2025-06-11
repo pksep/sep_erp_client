@@ -35,12 +35,21 @@ export const useActionsStore = defineStore('actions', {
         },
         body: JSON.stringify(data)
       });
-      if (res) this.addActionsPagination(res);
+      if (res) {
+        if (data.offset === 0) {
+          this.setActionsPagination(res);
+        } else {
+          this.addActionsPagination(res);
+        }
+      }
       return res;
     },
     addActionsPagination(result: TPaginationActions) {
       this._actions = this._actions.concat(result.rows);
-
+      this._actionsCount = result.rows.length ? result.count : 0;
+    },
+    setActionsPagination(result: TPaginationActions) {
+      this._actions = result.rows;
       this._actionsCount = result.rows.length ? result.count : 0;
     },
     clearAllActions() {

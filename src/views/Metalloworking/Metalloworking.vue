@@ -730,11 +730,6 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th15'
 ]);
-const selectUser = type_open => {
-  state.type_open_user = type_open;
-  state.showModalUser = true;
-  state.keyModalUser = random(1, 999);
-};
 
 const unmount_user = async user => {
   if (user?.id) {
@@ -771,6 +766,12 @@ const unmountSelectObject = async data => {
   state.parentData.parentId = obj.id;
   await updateData();
   state.loader = false;
+};
+
+const selectUser = type_open => {
+  state.type_open_user = type_open;
+  state.showModalUser = true;
+  state.keyModalUser = random(1, 999);
 };
 
 const keySearch = async str => {
@@ -1011,11 +1012,16 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getMetaloworkingsCount,
-    allFilesLength: state.getMetaloworkings.length,
+    itemsCount: state.getMetaloworkingsCount,
+    itemsLength: state.getMetaloworkings.length,
     state: state,
     scrollElement: '.scroll-table'
   });
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMetallworking();
 };
 
 onMounted(async () => {
@@ -1031,11 +1037,6 @@ onBeforeUnmount(async () => {
   metalWorkingStore.clearAllMetallworkingData();
   state.loader = false;
 });
-
-const cleanSelectedShipments = async (): Promise<void> => {
-  await shipmentListRef.value?.clearFilter();
-  await clearAllMetallworking();
-};
 </script>
 <style scoped>
 .table_block {

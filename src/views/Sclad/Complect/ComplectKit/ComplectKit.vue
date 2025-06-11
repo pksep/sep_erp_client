@@ -423,7 +423,9 @@
           v-if="routerAssemblyId()"
           data-testid="ComplectKit-Button-ShowAllKits"
         >
-          <router-link to="/complect_kit/0"> Показать все наборы</router-link>
+          <router-link to="/complect_kit/0/null/null">
+            Показать все наборы</router-link
+          >
         </button>
         <button
           data-testid="ComplectKit-Button-Archive"
@@ -874,6 +876,10 @@ const updateData = async () => {
     currentPage: state.currentPage,
     offset: 0,
     status: state.val_status,
+    childId: Number(route.params?.childId)
+      ? Number(route.params?.childId)
+      : null,
+    childType: route.params?.childType || null,
     search_str: state.val_search_str,
     shipmentId: state.shipmentId,
     sort_kit_count: state.sort_kit_count,
@@ -925,8 +931,8 @@ const callPaginationAssmeble = event => {
   handleScroll({
     event,
     fetchFunction: paginationAssembleFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
+    itemsCount: state.getAssemblesCount,
+    itemsLength: state.getAssembles.length,
     state: state,
     scrollElement: '.table-scroll__listener'
   });
@@ -969,7 +975,7 @@ onMounted(async () => {
 
   await usersStore.getAllUsers({
     light: true,
-    checkedCaсhе: false,
+    checkedCache: false,
     includeRole: false
   });
 
