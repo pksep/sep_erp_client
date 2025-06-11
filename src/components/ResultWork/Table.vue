@@ -387,7 +387,7 @@ import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import { ONE_DAY, getDefaultDate } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 
 import {
   ActionEntityTypes,
@@ -514,7 +514,7 @@ const callPagination = (event: Event) => {
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getMarksCount,
-    allFilesLength: state.getMarks.length,
+    itemsLength: state.getMarks.length,
     state: state,
     scrollElement: '.result-work__table-scroll'
   });

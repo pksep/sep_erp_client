@@ -15,7 +15,7 @@ export const myQuantityForDeficit = (entity: any, type: IzdType) => {
   const deficit_by_sclad =
     type === IzdType.product ? 0 : Number(entity.deficit_by_sclad);
 
-  return (entity.my_kolvo = moreMinusNum(
+  return (entity.myQuantity = moreMinusNum(
     entity.min_remaining * 3 +
       shipments_kolvo +
       deficit_by_sclad -
