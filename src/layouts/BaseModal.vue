@@ -52,7 +52,7 @@
                 :key="item.label"
               >
                 <YTableTh
-                  v-if="props.boxFields && boxFields.includes(item.label)"
+                  v-if="boxFileds(item.label)"
                   :class="`base-modal__table-${item.label}`"
                   :data-testid="`${props.dataTestid}-Thead-${toPascalCase(item.label)}`"
                 >
@@ -69,7 +69,7 @@
               :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
             >
               <td
-                v-if="props.boxFields && boxFields.includes('designation')"
+                v-if="boxFileds('designation')"
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Designation`"
               >
@@ -88,7 +88,7 @@
               </td>
               <td
                 class="table-yui-kit__td"
-                v-if="props.boxFields && boxFields.includes('name')"
+                v-if="boxFileds('name')"
                 :data-testid="`${props.dataTestid}-Tbody-Name`"
               >
                 {{ item.name }}
@@ -97,7 +97,7 @@
               <td
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Unit`"
-                v-if="props.boxFields && boxFields.includes('ez')"
+                v-if="boxFileds('ez')"
               >
                 <YDropdown
                   v-if="false"
@@ -112,7 +112,7 @@
               <td
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Number`"
-                v-if="props.boxFields && boxFields.includes('number')"
+                v-if="boxFileds('number')"
               >
                 <YInputNumber
                   size="small"
@@ -124,9 +124,9 @@
                 />
               </td>
               <td
+                v-if="boxFileds('remove')"
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Remove`"
-                v-if="props.boxFields && boxFields.includes('remove')"
               >
                 <YButton
                   type="ghost"
@@ -201,6 +201,9 @@ const state = reactive<IStateType>({
   baseModalboxTableItems,
   openModal: props.openModal
 });
+
+const boxFileds = (title: string): boolean =>
+  props.boxFields ? props.boxFields.includes(title) : true;
 
 watchEffect(() => {
   state.isDisabled = props.isDisabled;
@@ -334,6 +337,14 @@ onBeforeMount(() => {
 }
 
 table {
+  th.table-th {
+    --th-vertical-padding: 13px;
+    --th-horizontal-padding: 8px;
+    border: none;
+    border-top: 0;
+    border-right: 0.5px solid var(--border-grey);
+    line-height: 100%;
+  }
   th.base-modal__table-designation {
     width: 260px;
   }
@@ -405,10 +416,6 @@ table.table-yui-kit {
   font-size: 14px;
   border: none;
   width: 100%;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  padding-block: 10px;
 }
 
 table.table-yui-kit tbody.table-yui-kit__tbody {

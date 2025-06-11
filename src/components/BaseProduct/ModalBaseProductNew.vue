@@ -52,12 +52,11 @@
  */
 
 import {
-  eSelectSpan,
   EntityTypes,
   ModuleInclude,
   ModelProduct
 } from '@sep-erp-server/zod-shared';
-import { reactive, computed } from 'vue';
+import { reactive, computed, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -84,7 +83,7 @@ const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
 
 const state = reactive({
   selected: null,
-  isDisabled: false,
+  isDisabled: true,
   tr: {
     cbed: null,
     product: null,
@@ -107,31 +106,13 @@ const state = reactive({
 
 const boxFields = computed(() => ['designation', 'name', 'remove']);
 
-const setDetals = async ({ detal, e }) => {
-  state.selected = {
-    ...detal,
-    type: EntityTypes.detal
-  };
-
-  const res = await detalStore.getOneDetal({
-    id: detal.id,
-    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
-  });
-  detalStore.addOneSelectDetal(res);
-
-  if (state.tr.cbed?.classList.contains('active')) {
-    state.tr.cbed.classList.replace('active', 'passive');
-  }
-  state.tr.detal = eSelectSpan(state.tr.detal, e, 'active');
-};
-
-const infoDetal = () => {
-  if (!state.selected) return false;
+const infoDetal = (): void | false => {
+  if (!state.selected) return;
 
   state.parameters.detal = state.selected.detal.id;
   state.modals.detal = true;
 };
-const infoModalCbed = ({ cb }) => {
+const infoModalCbed = ({ cb }): void | false => {
   if (!cb) return false;
   state.parameters.cbed = cb.id;
   state.modals.cbed = true;
@@ -143,14 +124,47 @@ const infoModalProduct = (product: ModelProduct): void | false => {
   state.modals.product = true;
 };
 
-const setCbed = async ({ cbed, e }) => {
+watch(
+  [() => state.tr.product, () => state.tr.cbed, () => state.tr.detal],
+  value => {
+    console.log('contains class', value);
+    if (value.every(item => item === null)) {
+      state.isDisabled = true;
+    } else {
+      state.isDisabled = false;
+    }
+  }
+);
+
+const setDetals = async ({ detal }): Promise<void> => {
+  state.selected = {
+    ...detal,
+    type: EntityTypes.detal
+  };
+
+  if (state.selected && state.selected?.id == detal.id) {
+    state.tr.detal = null;
+  }
+  const res = await detalStore.getOneDetal({
+    id: detal.id,
+    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
+  });
+  detalStore.addOneSelectDetal(res);
+
+  if (state.tr.cbed === 'active') {
+    state.tr.cbed = 'passive';
+  }
+  state.tr.detal = 'active';
+};
+
+const setCbed = async ({ cbed }): Promise<void | false> => {
   if (state.tr.cbed !== null) {
-    state.tr.cbed?.classList.remove('passive');
+    state.tr.cbed = 'passive';
   }
 
   if (state.selected && state.selected?.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
-    e.classList.remove('active');
+    state.tr.cbed = null;
     state.oneProductListDetal = [];
     return (state.selected = null);
   }
@@ -164,22 +178,32 @@ const setCbed = async ({ cbed, e }) => {
     ...res,
     type: EntityTypes.cbed
   };
-  if (state.tr.product && state.tr.product.classList.contains('active')) {
-    state.tr.product.classList.replace('active', 'passive');
+  if (state.tr.product === 'active') {
+    state.tr.product = 'passive';
   }
-  state.tr.cbed = eSelectSpan(state.tr.cbed, e, 'active');
+
+  if (state.tr.detal === 'active') {
+    state.tr.detal = null;
+  }
+  state.tr.cbed = 'active';
 };
 
-const setProduct = async ({ product, e }) => {
+const setProduct = async ({ product }): Promise<void | false> => {
   if (state.tr.product !== null) {
-    state.tr.product.classList.remove('passive');
+    state.tr.product = 'passive';
   }
   if (state.selected?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
+    state.tr.product = null;
+    if (state.tr.detal === 'active') {
+      state.tr.detal = null;
+    }
+    if (state.tr.cbed === 'active' || state.tr.cbed === 'passive') {
+      state.tr.cbed = null;
+    }
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
-    e.classList.remove('active');
     state.selected = null;
     return;
   }
@@ -197,7 +221,14 @@ const setProduct = async ({ product, e }) => {
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  state.tr.product = eSelectSpan(state.tr.product, e, 'active');
+  if (state.tr.detal === 'active') {
+    state.tr.detal = null;
+  }
+  if (state.tr.cbed === 'active' || state.tr.cbed === 'passive') {
+    state.tr.cbed = null;
+  }
+
+  state.tr.product = 'active';
 };
 
 const closeModal = (): void => {
@@ -219,5 +250,18 @@ const response = (list): void => {
 :deep(.data-items) {
   --background: #f8f9fd;
   --primary: var(--background);
+}
+
+:deep(table) {
+  width: 100%;
+  & th.base-modal__table-name {
+    width: 505px;
+  }
+  & th.base-modal__table-remove {
+    width: 50px;
+  }
+  &.table-yui-kit td.table-yui-kit__td button.button-yui-kit {
+    margin-left: 3px;
+  }
 }
 </style>
