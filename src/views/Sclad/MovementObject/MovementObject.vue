@@ -11,6 +11,7 @@
       <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"
         is-range
+        :range="state.date"
         class="movement-object__calendar"
         @change="unmountDate"
       />
@@ -64,7 +65,7 @@
             <!-- Дата и время создания -->
             <YTableTd
               class="center"
-              @click="openComing(hist)"
+              @click="openComing(hist.waybill_id)"
               :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
             >
               <div class="text-underline" v-if="hist.coming && hist.coming > 0">
@@ -138,22 +139,36 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
   loader: false,
-
+  data: null,
+  date: {
+    start: null,
+    end: null
+  },
   waybillId: null,
   keyUpComing: null,
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
   ),
-  data: null,
-  date: null,
   movementTableItems
 });
 
-const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
-  state.date = range;
-  if (state.data) {
-    await fetchHistory();
+const wrapDate = (range: IRangeForDatePicker): void => {
+  if (range.start === null) {
+    state.date.end = range.end || new Date(8.64e15);
+    state.date.start = new Date(0);
+    return;
   }
+  if (range.end === null) {
+    state.date.start = range.start || new Date(0);
+    state.date.end = new Date(8.64e15);
+    return;
+  }
+  state.date = range;
+};
+
+const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
+  wrapDate(range);
+  await fetchHistory();
 };
 
 const unmountParentFilter = async (
@@ -167,6 +182,9 @@ const unmountParentFilter = async (
 const fetchHistory = async (): Promise<void> => {
   if (!state.data) return;
   state.loader = true;
+  if (state.date.start === null && state.date.end === null) {
+    wrapDate(state.date);
+  }
   await movementObjectStore.fetchOneObjectHistory({
     parentItems: state.data,
     date: state.date
@@ -174,11 +192,10 @@ const fetchHistory = async (): Promise<void> => {
   state.loader = false;
 };
 
-const openComing = (hist: { waybill_id: number }): void => {
-  const { waybill_id } = hist;
-  if (!waybill_id) return showMessage('', 'Приход не найден', 'w');
+const openComing = (waybillId: number): void => {
+  if (!waybillId) return showMessage('', 'Приход не найден', 'w');
 
-  state.waybillId = waybill_id;
+  state.waybillId = waybillId;
   state.keyUpComing = random(1, 999);
 };
 </script>
@@ -193,6 +210,7 @@ const openComing = (hist: { waybill_id: number }): void => {
 .movement-object__filters {
   display: grid;
   grid-template-columns: 400px 1fr;
+  justify-content: start;
   gap: 10px;
   margin-top: -10px;
   & :deep(.select-list-yui-kit) {
@@ -256,5 +274,13 @@ span.movement-object__table__td-consumption {
   display: inline-flex;
   align-items: center;
   place-content: center;
+}
+
+:deep(button.date-picker-yui-kit__header-btn) {
+  & button.ghost-yui-kit {
+    padding: 0;
+    margin: 0;
+    min-height: 24px;
+  }
 }
 </style>
