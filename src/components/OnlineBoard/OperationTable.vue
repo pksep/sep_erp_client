@@ -100,9 +100,7 @@
             }"
             :class="
               'center ' +
-              (operation.markCreated >= item.actualCount
-                ? 'success_operation'
-                : 'work_operation')
+              calculateOperationStyle(operation.markCreated, item.actualCount)
             "
           >
             <p v-if="!operation"></p>
@@ -153,7 +151,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import {
@@ -217,6 +215,17 @@ const drawOperations = ({ operations }) => {
   }
 
   return operations;
+};
+
+const calculateOperationStyle = (
+  markCreated: number,
+  actualCount: number
+): string => {
+  return markCreated >= actualCount
+    ? 'success_operation'
+    : markCreated === 0
+      ? 'work_operation'
+      : 'process_operation';
 };
 
 const selectItem = (item, e) => {

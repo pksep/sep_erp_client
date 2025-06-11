@@ -16,7 +16,24 @@ export default {
       priceHors: 'Standard hourly rate',
       uthetWorkTime: 'Time tracking'
     },
-    profile: 'My profile'
+    profile: 'My profile',
+    deficits: {
+      designation: 'Designation',
+      name: 'Name',
+      dueDate: 'Due Date',
+      plannedDeliveryDate: 'Planned Delivery Date',
+      deficit: 'Deficit',
+      searchPlaceholder: 'Search by order number, article, or name',
+      potentialStock: 'Potential for Order Warehouse',
+      stock: 'Stock',
+      status: 'Status',
+      qwq: 'Own',
+      minStock: 'Min. Stock',
+      recommendedStock: 'Recommended Stock',
+      timeNormPerUnit: 'Time Norm per Unit',
+      orderedForProduction: 'Ordered for Production',
+      actualStock: 'Actual Stock'
+    }
   },
   roles: {
     title: {

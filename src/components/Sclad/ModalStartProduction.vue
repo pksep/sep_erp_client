@@ -297,7 +297,7 @@ const changeKolvo = (idx, value): void => {
       'Указанное количество неверно, для запуска в производство',
       'w'
     );
-  state.komplect[idx].myQuantity = value;
+  state.komplect[idx].my_kolvo = value;
 };
 
 const start = async (): Promise<void> => {
