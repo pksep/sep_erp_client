@@ -114,7 +114,7 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
@@ -172,12 +172,20 @@ const formatForTableHandle = actions => {
   return formatForTable(actions);
 };
 
-onMounted(async () => {
-  actionsStore.clearAllActions();
-  await fetchActions();
+watch(
+  () => props.open,
+  async () => {
+    if (!props.entityId) {
+      return closeModal();
+    }
+    if (props.open) {
+      actionsStore.clearAllActions();
+      await fetchActions();
 
-  state.openModal = true;
-});
+      state.openModal = true;
+    }
+  }
+);
 </script>
 
 <style scoped>

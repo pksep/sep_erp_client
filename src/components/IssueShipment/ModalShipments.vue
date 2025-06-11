@@ -51,9 +51,9 @@
             </div>
           </div>
           <ModalHistoryAction
-            v-if="state.actionModal && state.getOneShipments?.number_order"
-            :open="state.actionModal && state.getOneShipments?.number_order"
-            :type="'shipment'"
+            :open="state.actionModal"
+            @close="state.actionModal = false"
+            :type="ActionEntityTypes.shipment"
             :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
@@ -251,17 +251,14 @@
       />
 
       <ModalShComlit
-        v-if="state.showShipModal"
+        :open="state.showShipModal"
+        @close="state.showShipModal = false"
         :shipments-id="state.getOneShipments.id"
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
-        @unmount="unmountShipModal"
-        :selected-sh="state.addedShipments"
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
-      <YButton type="outline" @click="state.openModal = false">
-        Отменить
-      </YButton>
+      <YButton type="outline" @click="handleCloseModal"> Отменить </YButton>
       <YButton
         :disabled="!state.addedShipments.length"
         @click="handleShip"
@@ -292,10 +289,10 @@ import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
-import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import { toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -343,19 +340,21 @@ const state = reactive({
   })
 });
 
-const unmountShipModal = (changed: boolean): void => {
-  if (changed) {
-    state.childrens = [];
-  }
-  state.showShipModal = false;
+const handleCloseModal = (): void => {
+  emit('unmount-close');
 };
 
 watch(
   () => props.open,
   async () => {
+    if (!props.idShipments) {
+      handleCloseModal();
+      return;
+    }
     if (props.open) await loadData();
     state.openModal = props.open;
-  }
+  },
+  { immediate: true }
 );
 
 const handleOpenModalDocument = (): void => {
@@ -370,10 +369,6 @@ const handleOpenModalDocument = (): void => {
 const handleCloseModalDocument = (): void => {
   state.baseFile = null;
   state.openModalBase = false;
-};
-
-const handleCloseModal = (): void => {
-  emit('unmount-close');
 };
 
 const historyAction = (): void => {
@@ -458,6 +453,7 @@ const childrenSord = async (id): Promise<void> => {
 
 const loadData = async (): Promise<void> => {
   state.loader = true;
+  state.addedShipments = [];
   try {
     if (!props.idShipments) {
       state.openModal = false;

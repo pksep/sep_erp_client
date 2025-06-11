@@ -49,7 +49,7 @@ export interface IModalNormTimeOperationProps extends IDataTestidProp {
 }
 
 export interface IModalShComplitList extends IDataTestidProp, IYModal {
-  shipmentId: number;
+  shipmentId?: number;
   dataTestid?: string;
 }
 

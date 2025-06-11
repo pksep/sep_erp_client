@@ -7,13 +7,13 @@
       :data-testid="`${props.dataTestid}-Table-Wrapper`"
       @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
     >
-      <YTableNew
+      <YTable
         class="shipments-table"
         id="tableshipments"
         :data-testid="`${props.dataTestid}-Table`"
       >
         <template #head>
-          <YHeadTableRowNew
+          <YHeadTableRow
             class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
@@ -162,7 +162,7 @@
             >
               Н/Ч осталось
             </YTableTh>
-          </YHeadTableRowNew>
+          </YHeadTableRow>
         </template>
         <template #search>
           <YSearch
@@ -175,7 +175,7 @@
           />
         </template>
         <template #body>
-          <YTableRowNew
+          <YTableRow
             v-for="(shipments, index) of state.getShipments"
             :key="shipments"
             @click="() => handleActiveShipment(shipments)"
@@ -235,7 +235,7 @@
             </YTableTd>
 
             <YTableTd
-              class="table-yui-kit__td"
+              class="table-yui-kit__td center"
               width="64"
               :data-testid="`${props.dataTestid}-Tbody-Number${shipments.id}`"
             >
@@ -286,14 +286,14 @@
               </div>
             </YTableTd>
             <YTableTd
-              class="table-yui-kit__td"
+              class="table-yui-kit__td center"
               width="69"
               :data-testid="`${props.dataTestid}-Product-Kol${shipments.id}`"
             >
               {{ shipments.kol }}
             </YTableTd>
             <YTableTd
-              class="table-yui-kit__td"
+              class="table-yui-kit__td center"
               width="69"
               :data-testid="`${props.dataTestid}-Product-DateOrder${shipments.id}`"
             >
@@ -305,7 +305,7 @@
               }}
             </YTableTd>
             <YTableTd
-              class="table-yui-kit__td"
+              class="table-yui-kit__td center"
               width="84"
               :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
             >
@@ -384,7 +384,7 @@
               :width="props.inModal ? '157' : '181'"
               :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
             >
-              <span v-if="props.inModal">{{
+              <span v-if="props.inModal || props.isSclad">{{
                 dateToFormat(shipments.date_by_urgency)
               }}</span>
               <UrgencyCalendar
@@ -437,9 +437,9 @@
             >
               -
             </YTableTd>
-          </YTableRowNew>
+          </YTableRow>
         </template>
-      </YTableNew>
+      </YTable>
 
       <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
       <ModalDescription
@@ -461,9 +461,8 @@
         :data-testid="`${props.dataTestid}-ModalShipmentComplect`"
       />
       <ModalShipments
-        v-if="state.selectedShipment?.id"
         :open="state.showModalShipments"
-        :idShipments="state.selectedShipment.id"
+        :idShipments="state.selectedShipment?.id"
         :shipmentSclad="props.isSclad"
         @unmount_shpment="unmount_shpment"
         @unmount-close="unmountCloseShipmentModal"
@@ -550,7 +549,6 @@ const state = reactive({
 
   loader: false,
 
-  keyModalShipments: random(1, 999),
   showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
@@ -695,7 +693,6 @@ const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
-    state.keyModalShipments = random(1, 999);
     state.showModalShipments = true;
   }
 };
@@ -914,6 +911,10 @@ div.shipments-content {
     & > div {
       margin: 0;
     }
+  }
+
+  & .icon-yui-kit.red5 {
+    color: var(--color, var(--red5));
   }
 }
 

@@ -164,7 +164,7 @@
         :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
         @close="unmountCloseDescriptionModal"
       />
-      <ModalShComlitUpdateNew
+      <ModalShComlitUpdate
         :open="!!state.selectedComplit?.id"
         :complit="state.selectedComplit"
         :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
@@ -204,7 +204,7 @@ import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
-import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 
 defineOptions({
   name: 'OrderComplitTable'

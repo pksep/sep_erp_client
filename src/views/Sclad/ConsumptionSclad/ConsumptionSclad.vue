@@ -151,11 +151,10 @@
     :data-testid="`ConsumptionSclad-Modal-ExpendituresComplect${state.selectPosition?.id}`"
   />
   <ModalShComlitUpdate
-    v-if="state.selectedShComplit"
-    :key="state.shComplitKey"
+    :open="!!state.shComplitModal"
     :complit="state.selectedShComplit"
-    @unmount="unmountBasesModal"
-    :data-testid="`ConsumptionSclad-Modal-ShComlitUpdate${state.shComplitKey}`"
+    :data-testid="`ConsumptionSclad-Modal-ShComplitUpdate${state.selectedShComplit.id}`"
+    @close="state.shComplitModal = false"
   />
   <ModalShipments
     :open="state.isShowShipmentModal"
@@ -176,7 +175,6 @@
 import { random } from 'lodash';
 import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { onMounted, reactive } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
@@ -184,6 +182,7 @@ import HeadFilter from '@/components/Sclad/ConsumptionSclad/HeadFilter';
 import { useExpenditureStore } from '@/stores/expenditure';
 import { IHeadFilter } from './interfaces/filter';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 
 const expenditureStore = useExpenditureStore();
 
@@ -198,7 +197,7 @@ const state = reactive({
   isShowShipmentModal: false,
 
   selectedShComplit: null,
-  shComplitKey: null,
+  shComplitModal: false,
 
   selectedWaybill: null,
   waybillKey: null,
@@ -221,14 +220,10 @@ const unountFilter = async (filter: IHeadFilter): Promise<void> => {
 const renderEntityType = (val: string): any =>
   ({ cbed: 'Сб.', product: 'Изд.', detal: 'Деталь' })[val];
 
-const unmountBasesModal = async (): Promise<void> => {
-  await refreshRequst();
-};
-
 const selectBases = (item: any, e: HTMLElement): void => {
   if (item.sh_complit) {
     state.selectedShComplit = item.sh_complit;
-    state.shComplitKey = random(1, 999);
+    state.shComplitModal = true;
   }
 
   if (item.waybill) {

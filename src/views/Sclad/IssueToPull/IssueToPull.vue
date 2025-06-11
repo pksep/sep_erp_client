@@ -42,31 +42,29 @@
       </YButton>
     </div>
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
-    <template v-if="!!state.selectShipments?.id">
-      <ModalShComlitNew
-        :open="state.showShipmentModal"
-        @close="state.showShipmentModal = false"
-        :shipments-id="state.selectShipments.id"
-        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
-      />
-      <ModalShComplitListNew
-        :open="state.showShComplitModal"
-        :shipment-id="state.selectShipments.id"
-        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments.id}`"
-        @close="state.showShComplitModal = false"
-      />
-    </template>
+    <ModalShComlit
+      :open="state.showShipmentModal"
+      @close="state.showShipmentModal = false"
+      :shipments-id="state.selectShipments?.id"
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments?.id}`"
+    />
+    <ModalShComplitList
+      :open="state.showShComplitModal"
+      :shipment-id="state.selectShipments?.id"
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
+      @close="state.showShComplitModal = false"
+    />
   </BasePage>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import ModalShComplitListNew from '@/components/Sclad/ModalShComplitListNew.vue';
+import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { ModelShipments } from '@sep-erp-server/zod-shared';
-import ModalShComlitNew from '@/components/Sclad/IssueToPull/ModalShComlitNew.vue';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 
 const authStore = useAuthStore();
 const state = reactive({

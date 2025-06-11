@@ -410,10 +410,10 @@
     />
 
     <ModalShComlitUpdate
-      v-if="state.modalShComplitKey"
-      :key="state.modalShComplitKey"
+      :open="!!state.shComplitModal"
       :complit="{ id: state.entityId }"
       :data-testid="`TableAction-Modal-ShComplitUpdate${state.entityId}`"
+      @close="state.shComplitModal = null"
     />
 
     <ModalAddOperation
@@ -448,7 +448,6 @@ import ModalMark from '@/components/Sclad/ModalMark';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { useActionsStore } from '@/stores/actions';
@@ -489,6 +488,7 @@ import MovementObjectTooltip from '@/components/Actions/Tooltips/MovementObjectT
 import DeliveryTooltip from '@/components/Actions/Tooltips/DeliveryTooltip';
 import StockOrderItemTooltip from '@/components/Actions/Tooltips/StockOrderItemTooltip';
 import StockOrderTooltip from '@/components/Actions/Tooltips/StockOrderTooltip';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 
 const actionsStore = useActionsStore();
 const operationStore = useOperationStore();
@@ -516,7 +516,7 @@ const state = reactive({
   modalOperationKey: null,
   modalShipmentKey: null,
   modalWaybillKey: null,
-  modalShComplitKey: null,
+  shComplitModal: false,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
   getTypeOperations: [],
@@ -709,7 +709,7 @@ const checkModalType = item => {
       state.entityId = item.waybill_id;
       break;
     case ActionEntityTypes.shcomplit:
-      state.modalShComplitKey = random(1, 999);
+      state.shComplitModal = true;
       state.entityId = item.shcomplit_id;
       break;
     case ActionEntityTypes.mark:
