@@ -437,7 +437,9 @@ const save = async (): Promise<void> => {
     production_task_id: props.productionTaksId || null
   };
 
+  state.loader = true;
   const res = await marksStore.fetchCreateMarks(data);
+  state.loader = false;
   emit('unmount', res);
   closeModal();
 };
