@@ -73,10 +73,8 @@ onMounted(() => {
 <style>
 .qr-table {
   display: grid;
-  max-width: 10in;
-  margin-right: 125px;
-  margin-left: 125px;
-  grid-template-columns: repeat(auto-fill, minmax(1.1in, 1fr));
+  max-width: 8.3in;
+  grid-template-columns: repeat(auto-fill, minmax(1.2in, 1fr));
   place-content: center;
   & .qr-table__empty {
     grid-column: 1 / -1;
