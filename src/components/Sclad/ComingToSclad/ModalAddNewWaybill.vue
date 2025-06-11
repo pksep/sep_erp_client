@@ -578,7 +578,7 @@ const handleCreateWaybill = async (): Promise<void> => {
   if (props.type === WaybilTypeComingEnums.cbed) {
     for (const coming of state.choosedComing) {
       if (!coming.kitsSelected) {
-        let kits = await getKitsByAssembleId(coming.id, coming.maxCreateKol);
+        const kits = await getKitsByAssembleId(coming.id, coming.maxCreateKol);
         kits.filter(kit => kit.countToReceived > 0);
 
         coming.kitsSelected = kits.map(kit => ({

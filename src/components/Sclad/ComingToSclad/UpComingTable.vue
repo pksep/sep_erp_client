@@ -80,7 +80,7 @@
             :text="
               $t(
                 isAssemble
-                  ? $t(`entityType.${product.type}`)
+                  ? `entityType.${product.type}`
                   : `recources.${product.type}`
               )
             "

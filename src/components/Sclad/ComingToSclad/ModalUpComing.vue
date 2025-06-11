@@ -14,7 +14,7 @@
     <template #title> Накладная {{ state.waybill?.name }}</template>
 
     <template #default>
-      <div class="modal-up-coming__main">
+      <div id="modal-up-coming__content" class="modal-up-coming__main">
         <p class="modal-up-coming__provider-label">
           <span class="modal-up-coming__provider-title"> Поставщик: </span>
 
@@ -101,6 +101,7 @@ import {
 import { isEqual } from 'lodash';
 import { showMessage } from '@/utils';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const waybillsStore = useWaybillsStore();
 
@@ -148,7 +149,7 @@ const unmountDocuments = (documents: ModelDocuments[]): void => {
 
 const handlePrint = (): void => {
   printJS({
-    printable: 'modal-up-coming__content',
+    printable: 'waybill-template-modal__content',
     type: 'html',
     targetStyles: ['*']
   });
