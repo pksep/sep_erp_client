@@ -2,7 +2,7 @@ import { IPrintableOrderComplit } from '@/components/Sclad/OrderCompit/interface
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useShipmentStore } from '@/stores/shipments';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {

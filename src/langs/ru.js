@@ -3,6 +3,7 @@ import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
+  IzdType,
   StatusStockOrderEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
@@ -442,6 +443,63 @@ export default {
     }
   },
   deficit: {
+    detal: {
+      filters: {
+        titles: {
+          status: 'Статус',
+          deficit: 'Дефицит'
+        }
+      },
+      table: {
+        headers: {
+          designation: 'Обозначение',
+          name: 'Наименование',
+          dateUrgency: 'Дата по срочности',
+          datePlane: 'Дата плановой отгрузки',
+          deficit: 'Дефицит',
+          orderDemand: 'Потребность...',
+          balance: 'Остаток',
+          takingIntoAccountCbedAndProduct: 'С учетом прихода Сб и Изд',
+          status: 'Статус',
+          minBalance: 'Мин. остаток',
+          recommendedBalance: 'Рек. остаток',
+          CNC: 'ЧПУ',
+          standartTimePerUnit: 'Норма времени на одну единицу',
+          count: 'СВОЕ',
+          orderFromProduction: 'Заказано на производстве',
+          deficitTakingIntoAccount: 'Дефицит с учетом произв.',
+          realBalance: 'Реальный остаток...'
+        },
+        search: {
+          placeholder: 'Поиск по обозначению и наименованию'
+        },
+        cnc: {
+          yes: 'Да',
+          no: 'Нет'
+        },
+        actions: {
+          order: 'Заказ',
+          note: 'Примечание',
+          techProcess: 'Тех. процесс'
+        },
+        tooltip: {
+          orderDemand: 'Потребность по заказам склада',
+          minBalance: 'Минимальный остаток',
+          recommendedBalance: 'Рекомендуемый остаток',
+          count: 'Кол-во (по ум.=рекомендуемому кол-ву)',
+          realBalance:
+            'Реальный остаток с учетом планируемых отгрузок и планируемого производства',
+          orderNote: 'Заказы, примечание и др.'
+        },
+        status: {
+          [statusWorkingsDeficit.notOrder]: 'Не заказано',
+          [statusWorkingsDeficit.order]: 'Заказано'
+        }
+      },
+      buttons: {
+        putIntoProduction: 'Запустить в производство'
+      }
+    },
     izd: {
       filters: {
         titles: {
@@ -505,7 +563,12 @@ export default {
         recommendationForOrdering: 'Рекомендации к заказу',
         myQuantity: 'Свое кол-во'
       },
-      placeholder: 'Поиск по номеру заказа'
+      placeholder: 'Поиск по номеру заказа',
+      types: {
+        [IzdType.cbed]: 'Сборка',
+        [IzdType.detal]: 'Деталь',
+        [IzdType.product]: 'Изделие'
+      }
     },
     textarea: {
       placeholder: 'Введите примечание'

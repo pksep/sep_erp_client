@@ -43,7 +43,7 @@
 <script setup lang="ts">
 import { onMounted, onUpdated, reactive, watch } from 'vue';
 import { IDatePicterRangeProps } from '@/UI/interfaces/interfaces';
-import { comparison, dataFormat } from '@sep-erp-server/zod-shared';
+import { comparison, dateToFormat } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
   fromTodayTime: false,
@@ -52,12 +52,20 @@ const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
 
 const emits = defineEmits(['unmount', 'unmount_handler']);
 const isCurrentDate = props.fromTodayTime
-  ? new Date(new Date().setHours(0, 0, 0, 0))
-  : new Date(new Date().setFullYear(new Date().getFullYear() - 40));
+  ? convertUTCToLocal(new Date(new Date().setHours(0, 0, 0, 0)))
+  : convertUTCToLocal(
+      new Date(new Date().setFullYear(new Date().getFullYear() - 40)).setHours(
+        0,
+        0,
+        0,
+        0
+      )
+    );
 const state = reactive({
   masks: {
     input: 'DD.MM.YYYY'
   },
+
   range: {
     start: isCurrentDate,
     end: new Date(new Date().setHours(23, 59, 59, 999))
@@ -66,36 +74,30 @@ const state = reactive({
 
 watch(
   () => state.range,
-  () => {
+  async newVal => {
     const data = {
-      start: new Date(
-        Date.UTC(
-          new Date(state.range.start).getUTCFullYear(),
-          new Date(state.range.start).getUTCMonth(),
-          new Date(state.range.start).getUTCDate(),
-          0,
-          0,
-          0,
-          0
-        )
-      ),
-      end: new Date(
-        Date.UTC(
-          new Date(state.range.end).getUTCFullYear(),
-          new Date(state.range.end).getUTCMonth(),
-          new Date(state.range.end).getUTCDate(),
-          23,
-          59,
-          59,
-          999
-        )
-      )
+      start: convertUTCToLocal(newVal.start),
+      end: convertUTCToLocal(newVal.end)
     };
     emits('unmount', data);
     emits('unmount_handler', data);
   },
   { deep: true }
 );
+
+function convertUTCToLocal(utcDateString) {
+  const date = new Date(utcDateString);
+
+  const timezoneOffsetMinutes = date.getTimezoneOffset();
+  const timezoneOffsetHours = -timezoneOffsetMinutes / 60;
+
+  const offsetMs = timezoneOffsetHours * 60 * 60 * 1000;
+  const localDate = new Date(date.getTime() + offsetMs);
+
+  const isoString = localDate.toISOString();
+
+  return isoString;
+}
 
 const clearDate = () => {
   const date40YearsAgo = new Date();
@@ -106,12 +108,16 @@ const clearDate = () => {
 onUpdated(() => {
   if (props.set_ranges) {
     // Сравниваем если пропс == с уже заданым - ничего не делаем.
+
     if (
       comparison(
-        dataFormat(state.range.start),
-        dataFormat(props.set_ranges.start)
+        dateToFormat(state.range.start),
+        dateToFormat(props.set_ranges.start)
       ) &&
-      comparison(dataFormat(state.range.end), dataFormat(props.set_ranges.end))
+      comparison(
+        dateToFormat(state.range.end),
+        dateToFormat(props.set_ranges.end)
+      )
     )
       return false;
 
@@ -119,7 +125,9 @@ onUpdated(() => {
   }
 });
 
-onMounted(() => emits('unmount', state.range));
+onMounted(() => {
+  emits('unmount', state.range);
+});
 </script>
 
 <style scoped>
