@@ -608,7 +608,6 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
   state.formData.append('name_check', state.nameCheck);
   state.formData.append('date_create', state.dateCreate);
   state.formData.append('transport', state.transport);
-  state.formData.append('shipments_id', shId);
   state.formData.append('responsible_user_id', state.responsibleUser?.id || '');
   state.formData.append('creater_user_id', state.createrUser?.id || '');
   state.formData.append('childrens', JSON.stringify(child));
