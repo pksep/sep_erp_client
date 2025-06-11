@@ -280,7 +280,6 @@
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
     />
   </YModal>
-  {{ console.error(state.date) }}
 </template>
 
 <script setup lang="ts">

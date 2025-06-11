@@ -247,7 +247,6 @@ const click = (item: any): void => {
 
 const updateData = async () => {
   state.loader = true;
-  console.error(state.dateRange);
   state.items = await productionTaskStore.fetchGetResultWorks({
     dateRange: state.dateRange
   });
