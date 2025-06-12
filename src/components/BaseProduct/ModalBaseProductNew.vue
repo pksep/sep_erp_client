@@ -11,18 +11,21 @@
     @unmount="closeModal"
   >
     <TableProduct
-      @unmount_set_product="setProduct"
-      @unmount_db_set_product="infoModalProduct"
+      @unmount-set="setProduct"
+      @unmount-db-set="infoModalProduct"
+      :status="state.status.product"
     />
     <TableCbed
-      @unmount_set_cbed="setCbed"
-      @unmount_db_set_cbed="infoModalCbed"
+      @unmount-set="setCbed"
+      @unmount-db-set="infoModalCbed"
+      :status="state.status.cbed"
       :list-cbed="state.oneProductListCbed"
     />
     <TableDetal
       v-if="props.isShowDetal"
-      @unmount_set_detal="setDetals"
-      @unmount_db_set_detal="infoDetal"
+      @unmount-set="setDetals"
+      @unmount-db-set="infoDetal"
+      :status="state.status.detal"
       :list-detal="state.oneProductListDetal"
     />
   </BaseModal>
@@ -60,9 +63,9 @@ import { reactive, computed, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct.vue';
-import TableCbed from '@/components/CbEd/TableCbed.vue';
-import TableDetal from '@/components/BaseDetal/TableDetal.vue';
+import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
+import TableCbed from '@/components/CbEd/TableCbedNew.vue';
+import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -84,7 +87,7 @@ const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
 const state = reactive({
   selected: null,
   isDisabled: true,
-  tr: {
+  status: {
     cbed: null,
     product: null,
     detal: null
@@ -125,9 +128,12 @@ const infoModalProduct = (product: ModelProduct): void | false => {
 };
 
 watch(
-  [() => state.tr.product, () => state.tr.cbed, () => state.tr.detal],
+  [
+    () => state.status.product,
+    () => state.status.cbed,
+    () => state.status.detal
+  ],
   value => {
-    console.log('contains class', value);
     if (value.every(item => item === null)) {
       state.isDisabled = true;
     } else {
@@ -143,7 +149,7 @@ const setDetals = async ({ detal }): Promise<void> => {
   };
 
   if (state.selected && state.selected?.id == detal.id) {
-    state.tr.detal = null;
+    state.status.detal = null;
   }
   const res = await detalStore.getOneDetal({
     id: detal.id,
@@ -151,20 +157,20 @@ const setDetals = async ({ detal }): Promise<void> => {
   });
   detalStore.addOneSelectDetal(res);
 
-  if (state.tr.cbed === 'active') {
-    state.tr.cbed = 'passive';
+  if (state.status.cbed === 'active') {
+    state.status.cbed = 'passive';
   }
-  state.tr.detal = 'active';
+  state.status.detal = 'active';
 };
 
 const setCbed = async ({ cbed }): Promise<void | false> => {
-  if (state.tr.cbed !== null) {
-    state.tr.cbed = 'passive';
+  if (state.status.cbed !== null) {
+    state.status.cbed = 'passive';
   }
 
   if (state.selected && state.selected?.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
-    state.tr.cbed = null;
+    state.status.cbed = null;
     state.oneProductListDetal = [];
     return (state.selected = null);
   }
@@ -178,29 +184,28 @@ const setCbed = async ({ cbed }): Promise<void | false> => {
     ...res,
     type: EntityTypes.cbed
   };
-  if (state.tr.product === 'active') {
-    state.tr.product = 'passive';
+  if (state.status.product === 'active') {
+    state.status.product = 'passive';
   }
 
-  if (state.tr.detal === 'active') {
-    state.tr.detal = null;
+  if (state.status.detal === 'active') {
+    state.status.detal = null;
   }
-  state.tr.cbed = 'active';
+  state.status.cbed = 'active';
 };
 
-const setProduct = async ({ product }): Promise<void | false> => {
-  if (state.tr.product !== null) {
-    state.tr.product = 'passive';
+const setProduct = async (product: ModelProduct): Promise<void | false> => {
+  if (state.status.product !== null) {
+    state.status.product = 'passive';
   }
   if (state.selected?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
-    state.tr.product = null;
-    if (state.tr.detal === 'active') {
-      state.tr.detal = null;
+    if (state.status.detal === 'active') {
+      state.status.detal = null;
     }
-    if (state.tr.cbed === 'active' || state.tr.cbed === 'passive') {
-      state.tr.cbed = null;
+    if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
+      state.status.cbed = null;
     }
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
@@ -213,22 +218,22 @@ const setProduct = async ({ product }): Promise<void | false> => {
   });
   if (!res) return false;
 
-  state.selected = {
-    ...res,
-    type: EntityTypes.product
-  };
   productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  if (state.tr.detal === 'active') {
-    state.tr.detal = null;
+  if (state.status.detal === 'active') {
+    state.status.detal = null;
   }
-  if (state.tr.cbed === 'active' || state.tr.cbed === 'passive') {
-    state.tr.cbed = null;
+  if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
+    state.status.cbed = null;
   }
+  state.status.product = 'active';
 
-  state.tr.product = 'active';
+  state.selected = {
+    ...res,
+    type: EntityTypes.product
+  };
 };
 
 const closeModal = (): void => {

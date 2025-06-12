@@ -32,4 +32,10 @@ export interface ITableProductProps extends IDataTestidProp {
   filterParams?: IStateFilterProduct;
 }
 
+export interface ITableProductNewProps extends IDataTestidProp {
+  light?: boolean;
+  filterParams?: IStateFilterProduct;
+  status?: 'active' | 'passive' | null;
+}
+
 export interface IStateFilterProduct extends IFilterBaseDetal {}
