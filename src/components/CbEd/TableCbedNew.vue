@@ -39,7 +39,7 @@
         <tr
           v-for="cb in state.allCbed"
           :key="cb"
-         :class="['table-yui-kit__tr', activateElement(cb.id)]"
+          :class="['table-yui-kit__tr', activateElement(cb.id)]"
           @click="umountSetElements(cb)"
           @dblclick="unmountDbClick(cb)"
           :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
@@ -102,7 +102,6 @@ const state = reactive({
   loader: false
 });
 
-
 const { entity, activateElement } = useActiveElements(props);
 
 watch(
@@ -125,8 +124,7 @@ const umountSetElements = (cb: ModelCbed): void => {
   emits('unmountSet', cb);
 };
 
-const unmountDbClick = (cb: ModelCbed): void =>
-  emits('unmountDbSet', cb);
+const unmountDbClick = (cb: ModelCbed): void => emits('unmountDbSet', cb);
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {

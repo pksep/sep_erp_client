@@ -57,7 +57,9 @@
 import {
   EntityTypes,
   ModuleInclude,
-  ModelProduct
+  ModelProduct,
+  ModelDetal,
+  ModelCbed
 } from '@sep-erp-server/zod-shared';
 import { reactive, computed, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
@@ -142,20 +144,27 @@ watch(
   }
 );
 
-const setDetals = async ({ detal }): Promise<void> => {
-  state.selected = {
-    ...detal,
-    type: EntityTypes.detal
-  };
-
-  if (state.selected && state.selected?.id == detal.id) {
+const setDetals = async (detal: ModelDetal): Promise<void> => {
+  if (state.selected && state.selected?.id === detal.id) {
+    if (state.status.product === 'passive' && state.status.cbed !== 'passive') {
+      state.status.product = 'active';
+    }
+    if (state.status.cbed === 'passive') {
+      state.status.cbed = 'active';
+    }
     state.status.detal = null;
+    state.selected = null;
+    return;
   }
   const res = await detalStore.getOneDetal({
     id: detal.id,
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
   });
   detalStore.addOneSelectDetal(res);
+  state.selected = {
+    ...detal,
+    type: EntityTypes.detal
+  };
 
   if (state.status.cbed === 'active') {
     state.status.cbed = 'passive';
@@ -163,14 +172,23 @@ const setDetals = async ({ detal }): Promise<void> => {
   state.status.detal = 'active';
 };
 
-const setCbed = async ({ cbed }): Promise<void | false> => {
+const setCbed = async (cbed: ModelCbed): Promise<void | false> => {
   if (state.status.cbed !== null) {
     state.status.cbed = 'passive';
   }
 
-  if (state.selected && state.selected?.id == cbed.id) {
+  if (
+    (state.selected && state.selected?.id == cbed.id) ||
+    state.status.cbed === 'active'
+  ) {
     detalStore.clearFilterDetalByProduct();
     state.status.cbed = null;
+    if (state.status.detal === 'active') {
+      state.status.detal = null;
+    }
+    if (state.status.product === 'passive') {
+      state.status.product = 'active';
+    }
     state.oneProductListDetal = [];
     return (state.selected = null);
   }
@@ -184,6 +202,7 @@ const setCbed = async ({ cbed }): Promise<void | false> => {
     ...res,
     type: EntityTypes.cbed
   };
+
   if (state.status.product === 'active') {
     state.status.product = 'passive';
   }
@@ -198,7 +217,7 @@ const setProduct = async (product: ModelProduct): Promise<void | false> => {
   if (state.status.product !== null) {
     state.status.product = 'passive';
   }
-  if (state.selected?.id === product.id) {
+  if (state.selected?.id === product.id || state.status.product === 'active') {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
     if (state.status.detal === 'active') {
@@ -207,6 +226,7 @@ const setProduct = async (product: ModelProduct): Promise<void | false> => {
     if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
       state.status.cbed = null;
     }
+    state.status.product = null;
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
     state.selected = null;
@@ -240,7 +260,7 @@ const closeModal = (): void => {
   emits('close');
 };
 
-const response = (list): void => {
+const response = (list: unknown[]): void => {
   emits('unmount', list);
   closeModal();
 };
