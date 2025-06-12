@@ -169,6 +169,7 @@ const deleteItem = (inx: number): void => {
   state.tableItems.forEach(item => {
     if (item.entities) {
       item.entities = item.entities.filter(entity => entity.id !== inx);
+      state.items = item.entities
     }
   });
 };

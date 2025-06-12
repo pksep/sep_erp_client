@@ -72,7 +72,10 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import BaseModal from '@/layouts/BaseModal.vue';
-import type { IModalBaseProductAllProps } from '@/components/BaseProduct/interfaces/interfaces';
+import type {
+  IModalBaseProductAllProps,
+  ITableProductNewProps
+} from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -111,13 +114,13 @@ const state = reactive({
 
 const boxFields = computed(() => ['designation', 'name', 'remove']);
 
-const infoDetal = (): void | false => {
-  if (!state.selected) return;
-
-  state.parameters.detal = state.selected.detal.id;
+const infoDetal = (detal: ModelDetal): void | false => {
+  if (!detal) return false;
+  state.parameters.detal = detal.id;
   state.modals.detal = true;
 };
-const infoModalCbed = ({ cb }): void | false => {
+
+const infoModalCbed = (cb: ModelCbed): void | false => {
   if (!cb) return false;
   state.parameters.cbed = cb.id;
   state.modals.cbed = true;
@@ -256,11 +259,19 @@ const setProduct = async (product: ModelProduct): Promise<void | false> => {
   };
 };
 
+const resetStatus = (status: {
+  product: ITableProductNewProps['status'];
+  cbed: ITableProductNewProps['status'];
+  detal: ITableProductNewProps['status'];
+}): void => Object.keys(status).forEach(k => (status[k] = null));
+
 const closeModal = (): void => {
+  resetStatus(state.status);
   emits('close');
 };
 
 const response = (list: unknown[]): void => {
+  resetStatus(state.status);
   emits('unmount', list);
   closeModal();
 };

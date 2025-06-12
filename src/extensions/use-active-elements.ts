@@ -9,7 +9,6 @@ export function useActiveElements(props: { status: string }) {
   watch(
     () => props.status,
     newStatus => {
-      console.log(newStatus);
       entity.status = newStatus;
     }
   );
