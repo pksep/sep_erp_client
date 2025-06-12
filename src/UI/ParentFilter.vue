@@ -16,7 +16,8 @@
       </YButton>
       <YButton
         type="outline"
-        disabled
+        :disabled="isEntityMapEmpty(state.tableItems)"
+        @click.stop="removeAllItems"
         size="little"
         :data-testid="`${props.dataTestid}-Button-Clear`"
       >
@@ -157,6 +158,12 @@ const handleBaseProduct = (): void => {
   state.openBaseProduct = true;
 };
 
+const removeAllItems = (): void => {
+  state.tableItems.clear();
+  state.items = [];
+  emits('unmount', state.items);
+};
+
 const unmountBaseProduct = (items): void => {
   state.tableItems = useParentTableItems({
     entities: items
@@ -169,9 +176,10 @@ const deleteItem = (inx: number): void => {
   state.tableItems.forEach(item => {
     if (item.entities) {
       item.entities = item.entities.filter(entity => entity.id !== inx);
-      state.items = item.entities
+      state.items = item.entities;
     }
   });
+  emits('unmount', state.items);
 };
 </script>
 

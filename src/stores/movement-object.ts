@@ -30,6 +30,9 @@ export const useMovementObjectStore = defineStore('movement_object', {
     },
     addMovementObjectHistory(history) {
       this._movementObjectHistory = history;
+    },
+    clearMovementObjectHistory() {
+      this._movementObjectHistory = [];
     }
   }
 });

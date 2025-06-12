@@ -171,10 +171,12 @@ const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
   await fetchHistory();
 };
 
-const unmountParentFilter = async (
-  data: IParentItems[]
-): Promise<void | false> => {
-  if (!data) return false;
+const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
+  if (!data || data.length === 0) {
+    state.data = [];
+    movementObjectStore.clearMovementObjectHistory();
+    return;
+  }
   state.data = data.map(obj => ({ id: obj.id, type: obj.type }));
   await fetchHistory();
 };
