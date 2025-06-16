@@ -132,7 +132,9 @@
                         data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
                       >
                         <router-link
-                          :to="{ path: `/complect_kit/${state.ass.id}` }"
+                          :to="{
+                            path: `/complect_kit/${state.ass.id}/null/null`
+                          }"
                           target="_blank"
                           data-testid="ModalAddWaybill-WaybillDetails-KitCollectionLink"
                         >
@@ -643,7 +645,9 @@
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsCell`"
                   >
                     <router-link
-                      :to="{ path: `/complect_kit/${cbed.assemble.id}` }"
+                      :to="{
+                        path: `/complect_kit/${cbed.assemble.id}/null/null`
+                      }"
                       target="_blank"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsLink`"
                     >
@@ -712,7 +716,15 @@
                     class="center"
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-InKitsCell`"
                   >
-                    {{ cbed.in_kit }}
+                    <router-link
+                      :to="{
+                        path: `/complect_kit/0/${cbed.id}/${Neo4jEntityTypes.cbed}`
+                      }"
+                      target="_blank"
+                      data-testid="ModalAddWaybill-WaybillDetails-InKitsCell-Link"
+                    >
+                      <span class="href">{{ cbed.in_kit }} </span>
+                    </router-link>
                   </td>
                   <!-- В наборах -->
                   <td
@@ -1104,7 +1116,15 @@
                     class="center"
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-InKitsCell`"
                   >
-                    {{ det.in_kit }}
+                    <router-link
+                      :to="{
+                        path: `/complect_kit/0/${det.id}/${Neo4jEntityTypes.detal}`
+                      }"
+                      target="_blank"
+                      data-testid="ModalAddWaybill-WaybillDetails-InKitsCell-Link"
+                    >
+                      <span class="href">{{ det.in_kit }} </span>
+                    </router-link>
                   </td>
                   <!-- В наборах -->
                   <td
@@ -1980,7 +2000,8 @@ import {
   dataFormat,
   dateToFormat,
   EnumCompanyType,
-  compressJson
+  compressJson,
+  Neo4jEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';

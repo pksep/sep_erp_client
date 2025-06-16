@@ -68,7 +68,7 @@ import TableResultWorkers from '@/components/ResultWork/Table.vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 
 import { useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';

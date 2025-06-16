@@ -77,7 +77,7 @@ import useActionTable from '@/extensions/actions/use-action-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { isEqual } from 'lodash';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableActionNew from '@/components/Actions/TableActionNew.vue';
 import { getDefaultDate, ONE_DAY } from '@/utils';
