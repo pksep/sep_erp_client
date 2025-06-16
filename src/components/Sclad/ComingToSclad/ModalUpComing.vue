@@ -92,7 +92,6 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { useWaybillsStore } from '@/stores/waybills';
 import UpComingTable from '@/components/Sclad/ComingToSclad/UpComingTable.vue';
-import printJS from 'print-js';
 import {
   ModelDocuments,
   ModelWaybill,
@@ -101,6 +100,8 @@ import {
 import { isEqual } from 'lodash';
 import { showMessage } from '@/utils';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
+import { printFromHtml } from '@/utils/print/print-from-html';
+import { TPrinterChangesStyles } from '@/utils/print/interface';
 
 const waybillsStore = useWaybillsStore();
 
@@ -146,11 +147,69 @@ const unmountDocuments = (documents: ModelDocuments[]): void => {
   state.documents = documents;
 };
 
+/**
+ * Вызывает печать открытого элемента
+ */
 const handlePrint = (): void => {
-  printJS({
-    printable: 'waybill-template-modal__content',
-    type: 'html',
-    targetStyles: ['*']
+  // назначаем ширину столбцов в процентном соотношение
+  const changesStyles: TPrinterChangesStyles = {
+    '.up-coming-table__th_designation': {
+      width: '14%'
+    },
+    '.up-coming-table__th_count': {
+      width: '9%'
+    },
+    '.up-coming-table__row_total': {
+      position: 'static'
+    }
+  };
+
+  switch (state.waybill.type_сoming) {
+    // Стили для таблицы поставщиков
+    case WaybilTypeComingEnums.provider:
+      changesStyles['.up-coming-table__th_type'] = {
+        width: '10%'
+      };
+
+      changesStyles['.up-coming-table__th_ez'] = {
+        width: '10%'
+      };
+
+      changesStyles['.up-coming-table__th_sum'] = {
+        width: '9%'
+      };
+
+      changesStyles['.up-coming-table__th_note'] = {
+        width: '24%'
+      };
+
+      changesStyles['.up-coming-table__th_name'] = {
+        width: '24%'
+      };
+
+      break;
+
+    // стили для таблицы сборок
+    case WaybilTypeComingEnums.cbed:
+      changesStyles['.up-coming-table__th_type'] = {
+        width: '6%'
+      };
+
+      changesStyles['.up-coming-table__th_name'] = {
+        width: '71%'
+      };
+      break;
+
+    // стили для таблицы металлообработки
+    default:
+      changesStyles['.up-coming-table__th_name'] = {
+        width: '77%'
+      };
+      break;
+  }
+
+  printFromHtml('#waybill-template-modal__content', {
+    changesStyles
   });
 };
 
@@ -303,6 +362,7 @@ watch(
 .modal-up-coming__table {
   max-height: 30vh;
 }
+
 .modal-up-coming__buttons,
 .modal-up-coming__buttons-block {
   display: flex;

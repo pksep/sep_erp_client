@@ -1,11 +1,25 @@
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import { TChangeStyleProperties } from '@/utils/changeStyleProperties/interface';
+import { TPrinterChangesStyles } from '@/utils/print/interface';
 import printJS from 'print-js';
-
+/**
+ * Вызывает печать переданного элемента
+ * @param html печатуемый элемент
+ * @param options параметры
+ *
+ * @example изменение стилей для печати
+ * ```ts
+ *  const changesStyles = {
+ *    'th': {
+ *      width: '100%'
+ *    }
+ *  }
+ * ```
+ * @returns
+ */
 export const printFromHtml = (
   html: HTMLElement | string,
   options?: {
-    changesStyles?: Record<string, TChangeStyleProperties<string>>;
+    changesStyles?: TPrinterChangesStyles;
   }
 ): void => {
   // Получаем элемент для печати из строки или уже переданного элемента
@@ -44,18 +58,21 @@ export const printFromHtml = (
 /**
  * Инициализация изменений стилей для элементов внутри root
  * @param {HTMLElement} root
- * @param {Record<string, TChangeStyleProperties<string>>} changes
+ * @param {TPrinterChangesStyles} changes
  */
 const initChangesStyles = (
   root: HTMLElement,
-  changes?: Record<string, TChangeStyleProperties<string>>
+  changes?: TPrinterChangesStyles
 ) => {
   const changesStyles = changes || {};
 
   // Дефолтные изменения стилей для печати прокручиваемых элементов
   // в частности table
   changesStyles['.scroll-wrapper__slot'] = {
+    // установка длины элемента переданного или по умолчанию 800pt
+    width: changesStyles['.scroll-wrapper__slot']?.width || '800pt',
     'max-height': 'none',
+    height: 'auto',
     overflow: 'visible'
   };
 
@@ -65,11 +82,11 @@ const initChangesStyles = (
 /**
  * Выполняем изменения стилей для переданных селекторов внутри root по переданным функциям
  * @param {HTMLElement} root
- * @param {Record<string, TChangeStyleProperties<string>>} changesStyles
+ * @param {TPrinterChangesStyles} changesStyles
  */
 const changeStyles = (
   root: HTMLElement,
-  changesStyles: Record<string, TChangeStyleProperties<string>>
+  changesStyles: TPrinterChangesStyles
 ): void => {
   const elementChanges = Object.entries(changesStyles);
 

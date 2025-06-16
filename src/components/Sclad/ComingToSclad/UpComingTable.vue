@@ -258,7 +258,7 @@ const handleDblclick = (
   height: 66px;
 }
 
-.up-coming-table__row:last-child {
+.up-coming-table__row_total {
   position: sticky;
   bottom: 0;
   background-color: var(--white);
