@@ -26,6 +26,7 @@
           <YButton
             :disabled="state.isDefaultValue"
             class="actions__button"
+            size="small"
             @click="resetFilters"
           >
             Сбросить
@@ -128,7 +129,7 @@ const changeFilters = async (): Promise<void> => {
       : new Date(2000, 0, 1),
     end: range.value.end
       ? getUTCDate(new Date(range.value.end.getTime() + ONE_DAY))
-      : new Date(new Date().setHours(0, 0, 0, 0))
+      : new Date(new Date().setHours(23, 59, 59, 59))
   };
 
   await fetchActions({
