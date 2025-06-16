@@ -41,7 +41,6 @@
 
           <TableActionNew
             :actions="getActions"
-            ref="tableRef"
             class="actions__table"
             @unmount-scroll="formatedCallPagination"
           />
@@ -71,7 +70,7 @@ import {
   reactive,
   toRaw,
   useTemplateRef,
-  watchEffect
+  watch
 } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
@@ -106,7 +105,7 @@ const state = reactive<{
   loader: false
 });
 
-const { clearActions, fetchActions, callPagination, page, getActions } =
+const { clearActions, fetchActions, callPagination, getActions } =
   useActionTable({
     loader: state.loader,
     dateRange: range.value
@@ -114,8 +113,6 @@ const { clearActions, fetchActions, callPagination, page, getActions } =
 
 const categoriesRef =
   useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
-const tableRef =
-  useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef');
 
 const changeFilters = async (): Promise<void> => {
   state.loader = true;
@@ -160,24 +157,31 @@ const unmountCloseChooseUserModal = (): void => {
   state.isShowUserChose = false;
 };
 
-watchEffect(() => {
-  let isDefault = true;
-  if (isDefault) isDefault = state.choosenCategory === 'all';
-  if (isDefault) isDefault = isEqual(toRaw(range.value), defaultDate);
-  if (isDefault) isDefault = state.choosenUser.length === 0;
-  state.isDefaultValue = isDefault;
-  changeFilters();
-});
+watch(
+  [
+    () => state.choosenUser,
+    () => state.choosenCategory,
+    () => range.value.start,
+    () => range.value.end
+  ],
+  () => {
+    let isDefault = true;
+    if (isDefault) isDefault = state.choosenCategory === 'all';
+    if (isDefault) isDefault = isEqual(toRaw(range.value), defaultDate);
+    if (isDefault) isDefault = state.choosenUser.length === 0;
+    state.isDefaultValue = isDefault;
+    changeFilters();
+  }
+);
 
-const formatedCallPagination = async (event: Event): Promise<void> => {
+const formatedCallPagination = (event: Event): void => {
   const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
     ? state.choosenUser.map(id => Number(id))
     : undefined;
 
-  await callPagination(event, {
+  callPagination(event, {
     type_object: type,
-    offset: page.value,
     responsible_id: usersIds,
     rangeDate: range.value
   });
