@@ -667,16 +667,14 @@ import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/i
 import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable.vue';
 import ModalComingTableAssemble from '@/components/Sclad/ComingToSclad/ModalComingTable.vue';
 import {
-  IProductList,
-  PositionItemType,
-  WaybilTypeComingEnums
-} from '@/stores/dto/waybill/create-waybill.dto';
-import {
   returnEzName,
   posToDeliveries,
   compareShipmentWorkingDate,
   returnTypePosition,
-  ActionEntityTypes
+  ActionEntityTypes,
+  WaybilTypeComingEnums,
+  IProductList,
+  PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { useWaybillsStore } from '@/stores/waybills';
 import { useDeliveriesStore } from '@/stores/deliveries';
