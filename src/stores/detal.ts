@@ -9,14 +9,15 @@ import {
   GetIncludeDetalDtoType,
   GetOneDetalDtoType,
   GetRemainsDetalDtoType,
+  GetDetalDeficitDto,
   IGetArchiveEntities,
   IPaginationReturnData,
-  IzdType,
+  IResponseRowsPagination,
+  ModelDetalDeficit,
   ModelDetal,
   sortState,
   UpCreateDetalDtoType
 } from '@sep-erp-server/zod-shared';
-import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
 
@@ -306,7 +307,9 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit(data: GetDetalDeficitDtoType): Promise<ModelDetal[]> {
+    async fetchDeficit(
+      data: GetDetalDeficitDtoType
+    ): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> {
       try {
         const result = await Req(`api/detal/deficits`, {
           method: 'POST',
@@ -521,21 +524,27 @@ export const useDetalStore = defineStore('detal', {
       }
       this.addOneSelectDetal(this._select_detal);
     },
-    addDeficit(result) {
-      const updatedRows = result.map(detal => {
-        return {
-          ...detal,
-          my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
-        };
-      });
+    addDeficit(result: IResponseRowsPagination<ModelDetalDeficit>) {
+      this._detalCount = result.count;
 
-      this.setDetalMutation(updatedRows);
+      if (!this._detal || this._detal.length === 0) {
+        this.setDetalMutation(result.rows);
+      } else {
+        this._detal = this._detal.concat(result.rows);
+      }
     },
     /**
      * Очищаем польностью стор
      */
     resetState() {
       Object.assign(this, defaultState);
+    },
+    setProductById(id: number, detal): void {
+      const item = this._detal.find(item => item.id === id);
+
+      if (item) {
+        Object.assign(item, detal);
+      }
     }
   }
 });

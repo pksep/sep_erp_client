@@ -26,7 +26,11 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox size="big" v-model="state.obj.attention" />
+              <YCheckbox
+                size="big"
+                v-model="state.obj.attention"
+                id="attention"
+              />
             </div>
           </div>
         </section>

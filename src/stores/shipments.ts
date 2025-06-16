@@ -20,6 +20,7 @@ import {
   IPaginationReturnData
 } from '@sep-erp-server/zod-shared';
 import { getDateForRequest } from '@/utils/date/get-date-for-request';
+import { showMessage } from '@/utils';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -63,7 +64,13 @@ export const useShipmentStore = defineStore('shipments', {
         body: data
       });
 
-      if (!res.ok) return false;
+      const result = await res.json();
+
+      if (!res.ok) {
+        showMessage('', result.message, 'e');
+        return false;
+      }
+
       return true;
     },
     async fetchShComplitPagination(

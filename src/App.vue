@@ -178,9 +178,9 @@ a {
 }
 
 .block {
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-  padding: 8px;
+  padding: 20px;
+  border-radius: 5px;
+  background-color: var(--blue15);
 }
 
 input {

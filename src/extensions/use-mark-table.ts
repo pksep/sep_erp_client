@@ -40,8 +40,8 @@ const useMarkTable = () => {
     handleScroll({
       event,
       fetchFunction: paginationFetch.bind(null, data),
-      filesCount: getMarksCount.value,
-      allFilesLength: getMarks.value.length,
+      itemsCount: getMarksCount.value,
+      itemsLength: getMarks.value.length,
       state: state,
       scrollElement: '.result-work__table-scroll'
     });

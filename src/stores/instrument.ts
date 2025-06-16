@@ -422,11 +422,16 @@ export const useInstrumentStore = defineStore('instrument', {
       this._subtypeIntstrument.push(PTInstrument);
     },
     filterAllpInstrument(instrument) {
-      if (!instrument.pInstruments) this._subtypeIntstrument = [];
-
-      this._subtypeIntstrument = instrument.pInstruments;
-      if (!instrument.nameInstruments) this._instrument = [];
-      this._instrument = instrument.nameInstruments.filter(el => !el.ban);
+      if (!instrument.pInstruments) {
+        this._subtypeIntstrument = [];
+      } else {
+        this._subtypeIntstrument = instrument.pInstruments;
+      }
+      if (!instrument.nameInstruments) {
+        this._instrument = [];
+      } else {
+        this._instrument = instrument.nameInstruments.filter(el => !el.ban);
+      }
     },
     removePTInstrument(id) {
       this._subtypeIntstrument = this._subtypeIntstrument.filter(

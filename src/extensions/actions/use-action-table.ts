@@ -1,7 +1,7 @@
 import { IOptionsUseActionTable } from '@/extensions/actions/interface';
 import { useActionsStore } from '@/stores/actions';
 import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import { handleScroll } from '@/utils/pagination';
 import { storeToRefs } from 'pinia';
 import { IRangeForDatePicker } from 'sep-yui';
@@ -63,8 +63,8 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     await handleScroll({
       event,
       fetchFunction: paginationFetch.bind(null, data),
-      filesCount: getActionsCount.value,
-      allFilesLength: getActions.value.length,
+      itemsCount: getActionsCount.value,
+      itemsLength: getActions.value.length,
       state,
       scrollElement: '.scroll-wrapper__slot'
     });

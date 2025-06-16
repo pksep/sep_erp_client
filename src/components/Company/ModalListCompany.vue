@@ -182,6 +182,7 @@ onMounted(async () => {
     display: grid;
     justify-items: left;
     gap: 15px;
+    padding: 30px 30px 180px;
 
     & > h3 {
       margin: 0;
@@ -254,7 +255,7 @@ table.table-yui-kit {
   padding: 15px;
   border-radius: 10px;
   gap: 20px;
-  width: 100%;
+  width: 1057px;
 }
 
 .center {
@@ -277,5 +278,9 @@ table.table-yui-kit {
 
 table.table-yui-kit td.table-yui-kit__td div.badges > div {
   margin: 0;
+}
+
+.table-yui-kit {
+  border: 1px solid #d3d3d3;
 }
 </style>
