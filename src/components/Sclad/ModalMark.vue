@@ -298,7 +298,7 @@ import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import { convertUTCToLocal, getUTCDate } from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -342,7 +342,7 @@ const state = reactive({
   quantityShipped: 0,
   brak: false,
   executionTime: 0,
-  date: convertUTCToLocal(new Date()),
+  date: new Date(),
   operationId: null,
   userOptaions: [],
   objDesignation: '',
