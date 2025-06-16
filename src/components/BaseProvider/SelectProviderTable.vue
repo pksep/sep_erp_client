@@ -237,8 +237,9 @@ table.table-yui-kit thead.table-yui-kit__thead {
 
 table.table-yui-kit tr.table-yui-kit__tr {
   height: 40px;
-  &.active td.table-yui-kit__td {
-    background-color: var(--blue11);
+  &.active,
+  &:hover {
+    background-color: var(--blue21);
   }
 }
 
@@ -261,13 +262,6 @@ table.table-yui-kit td.table-yui-kit__td {
 :deep(.checkbox-yui-kit_small) {
   margin: 0;
   padding: 0;
-}
-
-:deep(
-    table.table-yui-kit tr.table-yui-kit__tr:hover,
-    table.table-yui-kit tr.table-yui-kit__tr.active
-  ) {
-  background-color: transparent;
 }
 
 .add_button {

@@ -159,23 +159,25 @@
           {{ dateToFormat(contact.createdAt) }}
         </YTableTd>
       </YTableRowNew>
+
+      <Teleport to="body">
+        <ModalContact
+          v-if="state.showModal"
+          :id="state.selectedContactId"
+          @close="closeModal"
+          @update="unmountUpdateContact"
+        />
+
+        <ModalCompany
+          v-if="state.showCompanyModal"
+          :id="state.selectedCompanyId"
+          @close="closeCompanyModal"
+          @unmount-update="unmountSaveCompany"
+        />
+        <Loader v-if="state.loader" />
+      </Teleport>
     </template>
   </YTableNew>
-
-  <ModalContact
-    v-if="state.showModal"
-    :id="state.selectedContactId"
-    @close="closeModal"
-    @update="unmountUpdateContact"
-  />
-
-  <ModalCompany
-    v-if="state.showCompanyModal"
-    :id="state.selectedCompanyId"
-    @close="closeCompanyModal"
-    @unmount-update="unmountSaveCompany"
-  />
-  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
