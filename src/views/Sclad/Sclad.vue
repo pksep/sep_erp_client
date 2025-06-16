@@ -285,7 +285,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'completeSets', true)"
           class="small-width-div type-operation"
-          @click="router.push({ path: '/complect_kit/0' })"
+          @click="router.push({ path: '/complect_kit/0/null/null' })"
           data-testid="Sclad-completeSets"
         >
           {{ $tt('sclad.sets') }}

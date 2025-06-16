@@ -1,4 +1,4 @@
-import getUTCDate from './get-utc-date';
+import { getUTCDate } from './get-utc-date';
 
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IConfigUTCDate } from '@/types/config-utc-date';

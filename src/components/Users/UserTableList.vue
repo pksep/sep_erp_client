@@ -259,8 +259,8 @@ const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getUsersCount,
-    allFilesLength: state.getUsersPaginate.length,
+    itemsCount: state.getUsersCount,
+    itemsLength: state.getUsersPaginate.length,
     state: state,
     scrollElement: '.user-table-list__scroll-table'
   });

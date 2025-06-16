@@ -307,8 +307,8 @@ const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: props.totalCount,
-    allFilesLength: props.items.length,
+    itemsCount: props.totalCount,
+    itemsLength: props.items.length,
     state: state,
     scrollElement: '.revision__table-pagination'
   });

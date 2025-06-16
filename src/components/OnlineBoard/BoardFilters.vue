@@ -18,6 +18,9 @@
           :default_item="false"
           :key="randomUUID"
         />
+        <h4 data-testid="BoardFilters-sortByDateShipments">
+          Дата планируемой отгрузки:
+        </h4>
         <YCalendar
           is-range
           @change="unmountDatepickerRange"
