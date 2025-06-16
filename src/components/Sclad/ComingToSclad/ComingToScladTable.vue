@@ -141,25 +141,27 @@
         </ComingToScladTooltip>
       </template>
 
-      <ModalDescription
-        :open="state.isShowDescrtiptionModal"
-        @unmount-close="unmountCloseDescription"
-        :parametrs="state.description"
-        :data-testid="`ComingToSclad-Modal-Description${state.keyDescription}`"
-      />
+      <Teleport to="body">
+        <ModalDescription
+          :open="state.isShowDescrtiptionModal"
+          @unmount-close="unmountCloseDescription"
+          :parametrs="state.description"
+          :data-testid="`ComingToSclad-Modal-Description${state.keyDescription}`"
+        />
 
-      <ModalUpComing
-        :open="state.isShowUpComingModal"
-        :order="state.dblclickWaybill"
-        @unmount-close="unmountCloseUpComing"
-      />
+        <ModalUpComing
+          :open="state.isShowUpComingModal"
+          :order="state.dblclickWaybill"
+          @unmount-close="unmountCloseUpComing"
+        />
 
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.itemFiles"
-        :key="state.keyWhenModalGenerateFileOpen"
-        :data-testid="`ComingToSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
-      />
+        <ModalOpenFile
+          :parametrs="state.itemFiles"
+          v-if="state.itemFiles"
+          :key="state.keyWhenModalGenerateFileOpen"
+          :data-testid="`ComingToSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
+        />
+      </Teleport>
     </template>
   </YTableNew>
 </template>

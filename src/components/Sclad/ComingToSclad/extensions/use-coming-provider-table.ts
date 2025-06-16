@@ -200,35 +200,49 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
    * Моковые данные
    * TODO удалить при реализации бэка
    */
-  const getMockProvider = (): IProviderItem[] => [
-    {
-      id: 0,
-      countParish: 1,
-      name: 'Штурвал',
-      note: 'Деревянный',
-      sum: 0,
-      type: RecourcesEntityEnum.instrument,
-      unitType: UnitsEnum.pc
-    },
-    {
-      id: 2,
-      countParish: 4,
-      name: 'Машина',
-      note: 'Крутая',
-      sum: 0,
-      type: RecourcesEntityEnum.inventary,
-      unitType: UnitsEnum.pc
-    },
-    {
-      id: 3,
-      countParish: 1,
-      name: 'Камень',
-      note: '',
-      sum: 0,
-      type: RecourcesEntityEnum.material,
-      unitType: UnitsEnum.pc
-    }
-  ];
+  const getMockProvider = (): IProviderItem[] => {
+    const mock = [
+      {
+        id: 0,
+        countParish: 1,
+        name: 'Штурвал',
+        note: 'Деревянный',
+        sum: 0,
+        type: RecourcesEntityEnum.instrument,
+        unitType: UnitsEnum.pc
+      },
+      {
+        id: 2,
+        countParish: 4,
+        name: 'Машина',
+        note: 'Крутая',
+        sum: 0,
+        type: RecourcesEntityEnum.inventary,
+        unitType: UnitsEnum.pc
+      },
+      {
+        id: 3,
+        countParish: 1,
+        name: 'Камень',
+        note: '',
+        sum: 0,
+        type: RecourcesEntityEnum.material,
+        unitType: UnitsEnum.pc
+      }
+    ];
+
+    const result =
+      state.searchString === ''
+        ? mock
+        : mock.filter(item => {
+            const search = state.searchString.toLocaleLowerCase();
+            const name = item.name.toLocaleLowerCase();
+
+            return name.includes(search);
+          });
+
+    return result;
+  };
 
   return {
     state,

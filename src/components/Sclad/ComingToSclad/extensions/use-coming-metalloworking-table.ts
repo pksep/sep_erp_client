@@ -95,11 +95,15 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
     const result: IComing[] = comming.map(metalloworking => {
       const isSelected: boolean = false;
       const countParish = metalloworking.maxCreateKol;
+      const discontinued = metalloworking?.detal?.discontinued || false;
+      const attention = metalloworking?.detal?.attention || false;
 
       return {
         ...metalloworking,
         isSelected,
-        countParish
+        countParish,
+        discontinued,
+        attention
       };
     });
 

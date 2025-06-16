@@ -33,7 +33,11 @@
           </div>
 
           <div class="coming-to-sclad__buttons">
-            <YButton class="coming-to-sclad__button" @click="handlePrint">
+            <YButton
+              class="coming-to-sclad__button"
+              size="small"
+              @click="handlePrint"
+            >
               <template #left-icon>
                 <YIcon
                   class="coming-to-sclad__icon"
@@ -48,7 +52,11 @@
               </template>
             </YButton>
 
-            <YButton class="coming-to-sclad__button" @click="handleComing">
+            <YButton
+              class="coming-to-sclad__button"
+              size="small"
+              @click="handleComing"
+            >
               {{ $t('comingToSclad.buttons.parish') }}
             </YButton>
           </div>
@@ -214,12 +222,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.table-scroll {
-  max-height: 660px;
-  height: calc(100vh - 300px);
-  overflow: auto;
-}
-
 .coming-to-sclad__content,
 .coming-to-sclad__main {
   display: flex;
@@ -253,7 +255,7 @@ onUnmounted(() => {
 }
 
 .coming-to-sclad__table {
-  max-height: calc(100vh - 300px);
+  max-height: calc(100vh - 285px);
 }
 
 .coming-to-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
@@ -266,7 +268,7 @@ onUnmounted(() => {
   justify-content: flex-end;
 }
 
-button.coming-to-sclad__button {
-  padding: 8px 13px;
+.coming-to-sclad__buttons button.coming-to-sclad__button {
+  padding: 10.5px 13px;
 }
 </style>

@@ -78,7 +78,7 @@
         :key="coming.id"
         class="coming-table__row"
         :class="{ 'coming-table__row_disabled': !coming.maxCreateKol }"
-        @click="handleChangeSelected(coming, !coming.isSelected)"
+        @mousedown="handleChangeSelected(coming, !coming.isSelected)"
       >
         <YTableTd class="coming-table__td">
           <div class="coming-table__wrapper">
@@ -88,7 +88,7 @@
               size="small"
               :disabled="!coming.maxCreateKol"
               @change="isSelected => handleChangeSelected(coming, isSelected)"
-              @click.stop
+              @mousedown.stop
             />
           </div>
         </YTableTd>
@@ -96,6 +96,7 @@
         <YTableTd
           class="coming-table__td"
           @click.stop="togglePopover(coming.id, $event)"
+          @mousedown.stop
         >
           <div class="coming-table__wrapper">
             <YPopover
@@ -134,9 +135,27 @@
         <!-- Наименование -->
         <YTableTd
           class="coming-table__td coming-table__td_link"
-          @click.stop="handleClickName(coming)"
+          @click="handleClickName(coming)"
+          @mousedown.stop
         >
-          {{ coming.name }}
+          <div class="coming-table__label">
+            {{ coming.name }}
+
+            <div
+              class="coming-table__icons"
+              v-if="coming.discontinued || coming.attention"
+            >
+              <DiscontinuedIcon v-if="coming.discontinued" />
+
+              <YIcon
+                class="coming-table__alert"
+                name="alert-triangle"
+                width="20"
+                height="20"
+                v-if="coming.attention"
+              />
+            </div>
+          </div>
         </YTableTd>
 
         <!-- Тип -->
@@ -153,7 +172,7 @@
           {{ coming.kolvo_shipments }} / {{ coming.kolvo_create }}
         </YTableTd>
 
-        <!-- Кол-во/ План приход -->
+        <!-- Кол-во на приход -->
         <YTableTd
           v-if="isMetalloworking"
           class="coming-table__td coming-table__td_input"
@@ -165,14 +184,15 @@
             :max="coming.maxCreateKol"
             :min="coming.maxCreateKol ? 1 : 0"
             v-model="coming.countParish"
-            @click.stop
+            @mousedown.stop
           />
         </YTableTd>
 
         <YTableTd
           v-if="isCbed"
           class="coming-table__td coming-table__td_center coming-table__td_link"
-          @click.stop="handleClickOnParish(coming)"
+          @click="handleClickOnParish(coming)"
+          @mousedown.stop
         >
           {{ coming.countParish }}
         </YTableTd>
@@ -255,6 +275,7 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
@@ -276,13 +297,13 @@ const isTotalAvailable = computed(() =>
   state.comings.some(coming => Boolean(coming.maxCreateKol))
 );
 
+const props = defineProps<IComingTableProps>();
+const emit = defineEmits<IComingTableEmit>();
+
 const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
 const isMetalloworking = computed(
   () => props.type === WaybilTypeComingEnums.metal
 );
-
-const props = defineProps<IComingTableProps>();
-const emit = defineEmits<IComingTableEmit>();
 
 const state = reactive<{
   comings: IComingWithPopover[];
@@ -582,9 +603,6 @@ th.coming-table__th {
   cursor: pointer;
 }
 
-.coming-table__popver {
-}
-
 .coming-table__input {
   width: 100%;
 }
@@ -593,5 +611,20 @@ th.coming-table__th {
   width: 85px;
   height: 76px;
   border-radius: 5px;
+}
+
+.coming-table__label {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.coming-table__icons {
+  display: flex;
+  align-items: center;
+}
+
+.coming-table__alert {
+  color: var(--orange4);
 }
 </style>

@@ -7,7 +7,7 @@ import { useUsersStore } from '@/stores/users';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { ModelAssemble } from '@sep-erp-server/zod-shared';
+import { ModelAssembleComing, ParentType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 
@@ -20,10 +20,14 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     page: number;
     searchString: string;
+    parentType: ParentType | null;
+    parentId: number | null;
   }>({
     isScrolling: false,
     page: 0,
-    searchString: ''
+    searchString: '',
+    parentType: null,
+    parentId: null
   });
 
   watch(
@@ -38,7 +42,11 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     const func = async (): Promise<void> => {
       await assembleStore.fetchAssembleComing({
         page: state.page,
-        searchString: state.searchString
+        searchString: state.searchString,
+        parentData: {
+          parentId: state.parentType ? state.parentId : null,
+          parentType: state.parentType
+        }
       });
     };
 
@@ -83,15 +91,23 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     return func();
   };
 
-  const getAssembleComing = (comming: ModelAssemble[]): IComing[] => {
+  const getAssembleComing = (comming: ModelAssembleComing[]): IComing[] => {
     const result: IComing[] = comming.map(assemble => {
       const isSelected: boolean = false;
       const countParish = assemble.maxCreateKol;
+      const discontinued =
+        assemble?.product?.discontinued ||
+        assemble?.cbed?.discontinued ||
+        false;
+      const attention =
+        assemble?.product?.attention || assemble?.cbed?.attention || false;
 
       return {
         ...assemble,
         isSelected,
-        countParish
+        countParish,
+        discontinued,
+        attention
       };
     });
 

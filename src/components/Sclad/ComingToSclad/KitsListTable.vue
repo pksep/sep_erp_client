@@ -40,7 +40,7 @@
         v-for="(kit, idx) in state.kits"
         :key="kit.id"
         class="kits-list-table__row"
-        @click="handleSelect(kit, !kit.isSelected)"
+        @mousedown="handleSelect(kit, !kit.isSelected)"
       >
         <YTableTd class="kits-list-table__td">
           <div class="kits-list-table__wrapper">
@@ -50,13 +50,13 @@
               size="small"
               :disabled="kit.isDisabled"
               @change="isSelected => handleSelect(kit, isSelected)"
-              @click.stop
+              @mousedown.stop
             />
           </div>
         </YTableTd>
 
         <YTableTd class="kits-list-table__td kits-list-table__td_center">
-          {{ idx }}
+          {{ idx + 1 }}
         </YTableTd>
 
         <YTableTd class="kits-list-table__td">
@@ -85,7 +85,7 @@
               "
               :model-value="kit.countToReceived"
               :disabled="!kit.isSelected"
-              @click.stop
+              @mousedown.stop
               @update:modelValue="value => handleInput(kit, value)"
             />
             <div class="kits-list-table__description">
@@ -284,6 +284,7 @@ th.kits-list-table__th {
 }
 
 .kits-list-table__th_count {
+  --th-horizontal-padding: 12px;
   width: 150px;
 }
 

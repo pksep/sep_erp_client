@@ -1,10 +1,11 @@
 import type {
   IProductList,
+  ModelAssembleComing,
   ModelAssembleKit,
   ModelDocuments,
-  ModelMetaloworkingComing,
   ModelWaybill,
   ParentType,
+  PositionItemType,
   UnitsEnum,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -129,9 +130,14 @@ export interface IModalAddNewWaybillEmit extends IYModalEmit {
   (e: 'unmount-create', waybill: ModelWaybill): void;
 }
 
-export interface IComing extends ModelMetaloworkingComing {
+export interface IComing extends Omit<ModelAssembleComing, 'type'> {
   isSelected: boolean;
   countParish: number;
+  type: PositionItemType;
+  discontinued: boolean;
+  attention: boolean;
+  // для сборок массив выбранных наборов и их количества
+  kitsSelected?: { id: number; count_to_received: number }[];
 }
 
 export interface IComingWithPopover extends IComing {

@@ -72,6 +72,7 @@
                 class="modal-add-new-waybill__table"
                 @unmount-select="unmountSelectProbiveComing"
                 @unmount-scroll="callPagination"
+                @unmount-search="unmountSearch"
               />
             </template>
           </ContrastBlock>
@@ -79,6 +80,7 @@
           <div class="modal-add-new-waybill__actions-buttons">
             <YButton
               v-if="isProvider"
+              size="small"
               class="modal-add-new-waybill__button"
               @click="handleAddedFromBase"
             >
@@ -97,6 +99,7 @@
             <YButton
               class="modal-add-new-waybill__button"
               :disabled="!isDisabled"
+              size="small"
               @click="handleChoseComings"
             >
               <template #left-icon>
@@ -134,8 +137,6 @@
           />
         </div>
       </div>
-
-      <Loader v-if="state.loader" data-testid="ModalAddNewWaybill-Loader" />
     </template>
 
     <template #bottom>
@@ -151,7 +152,7 @@
 
         <YButton
           class="modal-add-new-waybill__button"
-          :disabled="!hasAccess"
+          :disabled="!hasAccess || !isExitsChoosedItems"
           @click="handleCreateWaybill"
         >
           Добавить
@@ -181,6 +182,8 @@
         @unmount-close="unmountCloseModal"
         @unmount-select="unmountSelectFromBase"
       />
+
+      <Loader v-if="state.loader" data-testid="ModalAddNewWaybill-Loader" />
     </template>
   </WaybillTemplateModal>
 </template>
@@ -226,6 +229,7 @@ defineOptions({
 // Тут потому что ограничена видимость
 /**
  * Оборачивает основную функцию в лоадер
+ * и назначет элементы в зависимости от типа модального окна
  */
 const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
   calle: T
@@ -233,16 +237,39 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
   return async (...args: Parameters<T>) => {
     try {
       state.loader = true;
+
+      // подгружаем данные
       const result = await calle(...args);
       return result;
     } finally {
       switch (props.type) {
         case WaybilTypeComingEnums.metal:
+          // получаем форматированные данные
           state.allComing = getMetalloworkingComing(getMetaloworkings.value);
           break;
 
         case WaybilTypeComingEnums.cbed:
+          // получаем форматированные данные
           state.allComing = getAssembleComing(getAssembles.value);
+
+          // если есть старые данные
+          if (state.oldComing.length) {
+            // заменяем у сборок кол-во на приход, если запрашиваются старые данные, которые были изменены
+            state.allComing = state.allComing.map(coming => {
+              const oldComing = state.oldComing.find(
+                oldComing => oldComing.id === coming.id
+              );
+
+              if (oldComing) {
+                return {
+                  ...coming,
+                  countParish: oldComing.countParish
+                };
+              }
+
+              return coming;
+            });
+          }
           break;
 
         /**
@@ -255,9 +282,22 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
         default:
           break;
       }
-
       state.loader = false;
     }
+  };
+};
+
+/**
+ *  Оборачивает функцию очистики данных
+ */
+const clearDecorator = <T extends () => any>(calle: T) => {
+  return () => {
+    // если модальное окно сборок, то сохраняем старые данные
+    if (props.type === WaybilTypeComingEnums.cbed) {
+      state.oldComing = JSON.parse(JSON.stringify(state.allComing));
+    }
+
+    return calle();
   };
 };
 
@@ -286,7 +326,8 @@ const {
   getKitsByAssembleId
 } = useComingAssembleTable({
   decorators: {
-    fetch: fetchDecorator
+    fetch: fetchDecorator,
+    clearPagination: clearDecorator
   }
 });
 
@@ -350,9 +391,9 @@ const state = reactive<{
   description: string;
   documents: ModelDocuments[];
   loader: boolean;
-  // metalloworkingComing: ModelMetaloworking[];
-  // assembleComing: ModelAssemble[];
   allComing: IComing[];
+  // Старый значения, для сохранения измененых данных
+  oldComing: IComing[];
   selectedComing: IComing[];
   choosedComing: IComing[];
   allProviderItems: IProviderItem[];
@@ -370,10 +411,9 @@ const state = reactive<{
   description: '',
   documents: [],
   loader: false,
-  // metalloworkingComing: [],
   allComing: [],
+  oldComing: [],
   allProviderItems: [],
-  // assembleComing: [],
   selectedComing: [],
   choosedComing: [],
   isSclad: false,
@@ -719,8 +759,11 @@ const init = async (): Promise<void> => {
   state.isSclad = props.type !== WaybilTypeComingEnums.provider;
 
   if (props.parentData) {
+    stateAssemble.parentId = props.parentData.parentId;
     stateMetalloworking.parentId = props.parentData.parentId;
+
     stateMetalloworking.parentType = props.parentData.parentType;
+    stateAssemble.parentType = props.parentData.parentType;
   }
 
   await loadData();
@@ -794,6 +837,7 @@ watch(
       init();
     } else {
       state.allComing = [];
+      state.oldComing = [];
       state.selectedComing = [];
       state.selectedProviderComing = [];
       state.choosedComing = [];

@@ -212,7 +212,7 @@
                 "
                 data-testid="TableComplect-TableComplect-RowOrderedCell"
               >
-                {{ ass.cbed.production_ordered }}
+                {{ ass?.cbed?.production_ordered }}
               </td>
               <!-- Заказано -->
               <td

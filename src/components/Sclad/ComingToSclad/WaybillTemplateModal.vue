@@ -91,6 +91,7 @@ const props = withDefaults(defineProps<IWaybillTemplateModalProps>(), {
 });
 
 const emit = defineEmits<IWaybillTamplateModalEmit>();
+const slots = defineSlots();
 
 const state = reactive<{
   description: string;
@@ -129,7 +130,9 @@ watch(
       state.description = props.description;
       state.documents = props.documents;
 
-      state.lastWaybill = await waybillStore.fetchGetLastWaybill();
+      // получаем последнию накладную при отсутствие переданного title
+      if (!slots.title)
+        state.lastWaybill = await waybillStore.fetchGetLastWaybill();
     }
   },
   {

@@ -317,7 +317,7 @@ th.coming-provier-table__th {
 }
 
 .coming-provier-table__th_note {
-  width: 301px;
+  width: 299px;
 }
 
 .coming-provier-table__image {
