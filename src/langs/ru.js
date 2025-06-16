@@ -320,7 +320,7 @@ export default {
   },
   parentFilter: {
     buttons: {
-      chooseObject: 'Выбрать обьект',
+      chooseObject: 'Выбрать объект',
       clear: 'Сбросить'
     },
     description: 'Ничего не выбрано. Нажмите «Выбрать объект», чтобы добавить.',

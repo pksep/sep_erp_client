@@ -7,6 +7,7 @@
       <ParentFilter
         data-testid="MovementObject-ParentFilter"
         @unmount="unmountParentFilter"
+        is-one
       />
       <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"
@@ -68,12 +69,19 @@
               @click="openComing(hist.waybill_id)"
               :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
             >
-              <div class="text-underline" v-if="hist.coming && hist.coming > 0">
-                <span class="movement-object__table__td-coming">
+              <template v-if="hist.coming && hist.coming > 0">
+                <span
+                  :class="[
+                    `movement-object__table__td-coming`,
+                    {
+                      'text-underline': hist.waybill_id
+                    }
+                  ]"
+                >
                   {{ hist.coming }}
                   <YIcon name="arrow-up" width="16" height="16" />
                 </span>
-              </div>
+              </template>
               <template v-else> 0 </template>
             </YTableTd>
             <!-- Приход -->
@@ -215,6 +223,7 @@ const openComing = (waybillId: number): void => {
   justify-content: start;
   gap: 10px;
   margin-top: -10px;
+
   & :deep(.select-list-yui-kit) {
     --width: 400px;
   }
@@ -227,27 +236,35 @@ const openComing = (waybillId: number): void => {
 
 .movement-object__table {
   height: calc(100vh - 235px);
+
   & .table-td {
     --td-vertical-padding: 11px;
   }
+
   & th {
     height: 66px;
   }
+
   & th.movement-object-table__th-number {
     width: 65px;
   }
+
   & th.movement-object-table__th-dateTime {
     width: 300px;
   }
+
   & th.movement-object-table__th-incoming {
     width: 125px;
   }
+
   & th.movement-object-table__th-outgoing {
     width: 125px;
   }
+
   & th.movement-object-table__th-balance {
     width: 125px;
   }
+
   & th.movement-object-table__th-base {
     width: 400px;
   }
@@ -257,9 +274,11 @@ span.movement-object__table__td-coming {
   display: inline-flex;
   align-items: center;
   place-content: center;
+  text-align: center;
   color: var(--text-green);
   position: relative;
-  &::after {
+
+  &.text-underline::after {
     content: '';
     position: absolute;
     bottom: -2px;

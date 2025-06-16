@@ -125,6 +125,7 @@
   <ModalBaseProduct
     :open="state.openBaseProduct"
     :list="state.items"
+    :is-one="props.isOne"
     @unmount="unmountBaseProduct"
     @close="state.openBaseProduct = false"
     :data-testid="`${props.dataTestid}Modal`"
@@ -237,9 +238,11 @@ table.simple-table-yui-kit.parent-filter__table {
 
   & th.parent-filter-table__header-designation {
     width: 110px;
+    line-height: 100%;
   }
   & th.parent-filter-table__header-remove {
     width: 30px;
+    line-height: 100%;
   }
   & td.parent-filter-table__sub-header-title {
     --td-vertical-padding: 2.5px;

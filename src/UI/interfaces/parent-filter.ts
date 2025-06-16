@@ -1,7 +1,9 @@
 import type { IDataTestidProp } from '@/utils/types/types';
 import { EntityTypes } from '@sep-erp-server/zod-shared';
 
-export interface IParentFilterType extends IDataTestidProp {}
+export interface IParentFilterType extends IDataTestidProp {
+  isOne?: boolean;
+}
 
 export interface IParentItems {
   id: number;

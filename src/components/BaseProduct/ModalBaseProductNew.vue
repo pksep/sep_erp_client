@@ -5,6 +5,7 @@
     :list="props.list"
     :box-fields="boxFields"
     :is-disabled="state.isDisabled"
+    :get-one="props.isOne"
     :data-testid="props.dataTestid"
     v-model="state.selected"
     @response="response"
@@ -267,11 +268,15 @@ const resetStatus = (status: {
 
 const closeModal = (): void => {
   resetStatus(state.status);
+  state.oneProductListCbed = [];
+  state.oneProductListDetal = [];
   emits('close');
 };
 
 const response = (list: unknown[]): void => {
   resetStatus(state.status);
+  state.oneProductListCbed = [];
+  state.oneProductListDetal = [];
   emits('unmount', list);
   closeModal();
 };
@@ -290,12 +295,15 @@ const response = (list: unknown[]): void => {
 
 :deep(table) {
   width: 100%;
+
   & th.base-modal__table-name {
     width: 505px;
   }
+
   & th.base-modal__table-remove {
     width: 50px;
   }
+
   &.table-yui-kit td.table-yui-kit__td button.button-yui-kit {
     margin-left: 3px;
   }
