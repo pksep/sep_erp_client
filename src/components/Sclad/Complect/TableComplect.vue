@@ -694,8 +694,8 @@ const returnFirstDate = ass => {
 const returnUrgencyDate = (metall): string =>
   dateToFormat(metall?.shipment?.date_by_urgency);
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const returnShipmentsDateModal = async izd => {

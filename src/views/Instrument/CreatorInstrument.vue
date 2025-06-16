@@ -9,7 +9,7 @@
               <span>Наименование: </span>
               <YInput
                 class="initial editor__information-input"
-                v-model="state.obj.name"
+                v-model="state.entity.name"
                 placeholder="Введите наименование"
               />
             </div>
@@ -35,7 +35,7 @@
               </label>
               <YCheckbox
                 size="big"
-                v-model="state.obj.attention"
+                v-model="state.entity.attention"
                 id="attention"
               />
             </div>
@@ -47,7 +47,7 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="!state.obj.parentId && !state.editedParent"
+              :disabled="!state.entity.parentId && !state.editedParent"
               @click="handleChangeParent"
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -59,14 +59,14 @@
               :items="getRootParentItems"
               @search="serhType"
               @clickMat="clickTInstrument"
-              :selected-item-id="state.obj.rootParentId"
+              :selected-item-id="state.entity.rootParentId"
             />
             <DynamicComponentTableNew
               :title="'Подтип'"
               :items="getParentItems"
               @search="serhPType"
               @clickMat="clickPTInstrument"
-              :selected-item-id="state.obj.parentId"
+              :selected-item-id="state.entity.parentId"
             />
           </div>
         </section>
@@ -87,7 +87,7 @@
               <span>Срок поставки в днях:</span>
               <YInputNumber
                 class="editor__parameters__input initial"
-                v-model="state.obj.deliveryTime"
+                v-model="state.entity.deliveryTime"
                 :min="0"
               />
             </div>
@@ -95,7 +95,7 @@
               <span>Среднестатистическое мес. потребление: </span>
               <YInputNumber
                 class="editor__parameters__input initial"
-                v-model="state.obj.mountUsed"
+                v-model="state.entity.mountUsed"
                 :min="0"
               />
             </div>
@@ -103,7 +103,7 @@
               <span>Минимальный остаток на складе: </span>
               <YInputNumber
                 class="editor__parameters__input initial"
-                v-model="state.obj.min_remaining"
+                v-model="state.entity.min_remaining"
                 :min="0"
               />
             </div>
@@ -111,7 +111,10 @@
 
           <div class="editor__providers">
             <h3 class="editor__headings">Поставщики</h3>
-            <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
+            <table
+              class="table-yui-kit"
+              v-if="state.entity.providers.length > 0"
+            >
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="193">ИНН</th>
@@ -124,7 +127,7 @@
               <tbody class="table-yui-kit__tbody">
                 <tr
                   class="table-yui-kit__tr"
-                  v-for="provider of state.obj.providers"
+                  v-for="provider of state.entity.providers"
                   :key="provider.id"
                 >
                   <td class="table-yui-kit__td">{{ provider.inn }}</td>
@@ -143,7 +146,7 @@
             </table>
             <div
               v-if="state.hasAccess"
-              :class="{ 'justify-end': state.obj.providers.length > 0 }"
+              :class="{ 'justify-end': state.entity.providers.length > 0 }"
             >
               <YButton @click="addProvider" size="small">
                 <template v-slot:left-icon>
@@ -163,12 +166,12 @@
             class="initial editor__description-textarea"
             placeholder="Введите описание / примечание"
             maxlength="250"
-            v-model.trim="state.obj.description"
+            v-model.trim="state.entity.description"
           />
         </section>
         <section class="editor__media">
           <h3 class="editor__description-headings">Медиа файлы</h3>
-          <AttachFileComponent v-model="state.obj.documents" editable />
+          <AttachFileComponent v-model="state.entity.documents" editable />
         </section>
       </div>
     </div>
@@ -177,20 +180,20 @@
       exit-path="/basetools"
       :type="props.is"
       :action="props.action"
-      :name="state.obj.name"
+      :name="state.entity.name"
     />
     <ModalBaseFiles
       v-if="state.modals.fileModal"
-      :fileArrModal="state.obj.documents"
+      :fileArrModal="state.entity.documents"
       @unmount="unmountFileModal"
       @close="closeFileModal"
-      :search="state.obj.designation"
+      :search="state.entity.designation"
     />
 
     <ModalListProvider
       v-if="state.modals.showProvider"
       @unmount="state.modals.showProvider = false"
-      :default-providers="state.obj.providers"
+      :default-providers="state.entity.providers"
       @change="unmountProviderModal"
     />
     <Loader v-if="state.loader" />
@@ -199,7 +202,7 @@
       :open="state.modals.historyModal"
       @close="state.modals.historyModal = false"
       :type="props.is"
-      :entity-id="state.obj.id"
+      :entity-id="state.entity.id"
       :name="state.historyActionName"
     />
     <YModal
@@ -210,7 +213,7 @@
       :open="state.modals.accessoryModal"
       @close="state.modals.accessoryModal = false"
     >
-      <NodeTable :file="state.obj" />
+      <NodeTable :file="state.entity" />
     </YModal>
   </main>
 </template>
@@ -245,7 +248,7 @@ const instrumentStore = useInstrumentStore();
 
 const state = reactive({
   formData: null,
-  obj: {
+  entity: {
     id: 0,
     name: '',
     parentId: 0,
@@ -292,11 +295,11 @@ const emits = defineEmits(['save']);
 
 const defaultOptionResponsible = ref(null);
 
-const obj = defineModel();
+const entity = defineModel();
 
 const unmountFileModal = (res): void => {
   if (res)
-    state.obj.documents = res.map(file => ({
+    state.entity.documents = res.map(file => ({
       ...file,
       path: file.path.includes(PATH_TO_FILE_CDN)
         ? file.path
@@ -311,11 +314,11 @@ const closeFileModal = () => {
 };
 
 const unselectProvider = (id: number) => {
-  state.obj.providers = state.obj.providers.filter(p => p.id !== id);
+  state.entity.providers = state.entity.providers.filter(p => p.id !== id);
 };
 
 const unmountProviderModal = (res): void => {
-  state.obj.providers = res;
+  state.entity.providers = res;
 };
 
 const serhType = inst => {
@@ -326,7 +329,7 @@ const serhPType = inst => {
 };
 
 const filterUsers = (val: string): void => {
-  state.obj.responsible =
+  state.entity.responsible =
     state.getUsers.find(item => item.initial === val)?.id || 0;
 };
 
@@ -334,49 +337,55 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickTInstrument = (instrument: ModelInstrument) => {
-  state.obj.parentId = 0;
-  if (state.obj.rootParentId === instrument.id) {
-    state.obj.rootParentId = 0;
+  state.entity.parentId = 0;
+  if (state.entity.rootParentId === instrument.id) {
+    state.entity.rootParentId = 0;
     instrumentStore.fetchAllInstrumentsSubtype();
   } else {
-    state.obj.rootParentId = instrument.id;
+    state.entity.rootParentId = instrument.id;
     instrumentStore.filterAllpInstrument(instrument);
   }
 };
 const clickPTInstrument = PTInstrument => {
-  state.obj.parentId = PTInstrument.id;
+  state.entity.parentId = PTInstrument.id;
   if (PTInstrument.NodePtTInstrument) {
-    state.obj.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
+    state.entity.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
   } else {
-    state.obj.rootParentId =
+    state.entity.rootParentId =
       PTInstrument.instruments[0].NodePtTInstrument.instrumentId;
   }
 };
 
 const getParentItems = computed(() => {
-  if (state.obj.parentId) {
-    return state.allSubtypeInstrument.filter(s => s.id === state.obj.parentId);
+  if (state.entity.parentId) {
+    return state.allSubtypeInstrument.filter(
+      s => s.id === state.entity.parentId
+    );
   }
 
   return !state.editedParent && props.action !== ActionsEnum.create
-    ? [state.obj.parent]
+    ? [state.entity.parent]
     : state.allSubtypeInstrument;
 });
 
 const getRootParentItems = computed(() => {
-  if (state.obj.parentId) {
-    return state.allTypeInstrument.filter(s => s.id === state.obj.rootParentId);
+  if (state.entity.parentId) {
+    return state.allTypeInstrument.filter(
+      s => s.id === state.entity.rootParentId
+    );
   }
 
   return !state.editedParent && props.action !== ActionsEnum.create
-    ? [state.obj.rootParent]
+    ? [state.entity.rootParent]
     : state.allTypeInstrument;
 });
 
 const handleChangeParent = () => {
-  state.obj.parentId = !state.editedParent ? 0 : state.obj.parent.id;
+  state.entity.parentId = !state.editedParent ? 0 : state.entity.parent.id;
 
-  state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParent.id;
+  state.entity.rootParentId = !state.editedParent
+    ? 0
+    : state.entity.rootParent.id;
 
   if (props.action !== ActionsEnum.create) {
     state.editedParent = !state.editedParent;
@@ -386,46 +395,46 @@ const handleChangeParent = () => {
   }
 };
 const checkNameUniq = async () => {
-  const hash = sha256(state.obj.name);
+  const hash = sha256(state.entity.name);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
-    const result = await instrumentStore.checkNameUniq(state.obj.name);
+    const result = await instrumentStore.checkNameUniq(state.entity.name);
     state.idWithThisName = result;
     state.hashObjet[hash] = result;
   }
 };
 const save = async (): Promise<void> => {
-  if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
-  if (state.obj.name.length < 3)
+  if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
+  if (state.entity.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
   await checkNameUniq();
   if (
     state.idWithThisName &&
-    (Number(state.obj.id) !== state.idWithThisName ||
+    (Number(state.entity.id) !== state.idWithThisName ||
       props.action !== ActionsEnum.update)
   )
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   if (!state.formData) state.formData = new FormData();
 
   if (props.action === ActionsEnum.update) {
-    state.formData.append('id', state.obj.id);
+    state.formData.append('id', state.entity.id);
   }
-  state.formData.append('name', state.obj.name);
-  state.formData.append('deliveryTime', state.obj.deliveryTime);
-  state.formData.append('mountUsed', state.obj.mountUsed);
-  state.formData.append('minRemaining', state.obj.min_remaining);
-  state.formData.append('description', state.obj.description);
-  state.formData.append('attention', state.obj.attention);
-  state.formData.append('parentId', state.obj.parentId);
-  state.formData.append('rootParentId', state.obj.rootParentId);
+  state.formData.append('name', state.entity.name);
+  state.formData.append('deliveryTime', state.entity.deliveryTime);
+  state.formData.append('mountUsed', state.entity.mountUsed);
+  state.formData.append('minRemaining', state.entity.min_remaining);
+  state.formData.append('description', state.entity.description);
+  state.formData.append('attention', state.entity.attention);
+  state.formData.append('parentId', state.entity.parentId);
+  state.formData.append('rootParentId', state.entity.rootParentId);
   state.formData.append(
     'companyIds',
-    JSON.stringify(state.obj.providers.map(p => p.id))
+    JSON.stringify(state.entity.providers.map(p => p.id))
   );
-  state.formData.append('responsibleUserId', state.obj.responsible || null);
+  state.formData.append('responsibleUserId', state.entity.responsible || null);
 
-  const files = state.obj.documents.map(file => file.id);
+  const files = state.entity.documents.map(file => file.id);
   state.formData.append('documentsBase', JSON.stringify(files));
 
   emits('save', state.formData);
@@ -438,21 +447,21 @@ const addProvider = () => {
 };
 
 watch(
-  () => obj.value,
+  () => entity.value,
   () => {
-    state.obj = obj.value;
+    state.entity = entity.value;
   }
 );
 
 onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value;
+    state.entity = entity.value;
   }
 
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCache: false });
   defaultOptionResponsible.value = state.getUsers.find(
-    val => val.id === state.obj.responsible
+    val => val.id === state.entity.responsible
   )?.login;
 
   await instrumentStore.fetchAllInstrumentsType();

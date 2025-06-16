@@ -749,13 +749,13 @@ const unmount_operation_path_metal = async metall => {
 };
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id) {
+  if (!data?.entity?.id) {
     state.loader = true;
     await clearAllMetallworking();
     state.loader = false;
     return null;
   }
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
 
   state.loader = true;
   shipmentListRef.value?.clearFilter();
@@ -763,7 +763,7 @@ const unmountSelectObject = async data => {
   metalWorkingStore.clearAllMetallworkingData();
 
   state.parentData.parentType = select_type;
-  state.parentData.parentId = obj.id;
+  state.parentData.parentId = entity.id;
   await updateData();
   state.loader = false;
 };
@@ -797,8 +797,8 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const showInformIzdel = id => {
@@ -832,9 +832,9 @@ const combackArchive = async () => {
   return showMessage('', 'Металлообработка возвращена из архива', 's');
 };
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.span = eSelectSpan(state.span, e);
-  state.selectMetalloworking = obj;
+  state.selectMetalloworking = entity;
 };
 
 const removeObject = async () => {

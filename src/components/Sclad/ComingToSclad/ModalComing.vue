@@ -851,7 +851,7 @@ const unmount_position = position_list => {
   if (!position_list) return false;
 
   for (const item of position_list) {
-    const position = item.obj;
+    const position = item.entity;
     position.type = item.type;
 
     const result = posToDeliveries(position, state.product);

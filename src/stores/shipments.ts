@@ -216,11 +216,11 @@ export const useShipmentStore = defineStore('shipments', {
       const result = res.json();
       return result;
     },
-    async fetchAllShipmentsById(obj: {
+    async fetchAllShipmentsById(entity: {
       id: number;
       light: boolean;
     }): Promise<ModelShipments | false> {
-      const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
+      const res = await Req(`api/shipments/light/${entity.id}/${entity.light}`);
       if (!res.ok) return false;
 
       const result = await res.json();

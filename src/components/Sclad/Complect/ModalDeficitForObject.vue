@@ -1289,15 +1289,15 @@ const openRevisionPage = (
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
-const setObject = (obj, type) => {
-  if (!obj.id) return;
+const setObject = (entity, type) => {
+  if (!entity.id) return;
 
   if (type === IzdType.detal) {
-    state.parametrsDetal = obj?.id;
+    state.parametrsDetal = entity?.id;
     state.detalModalKey = random(1, 999);
   }
   if (type === IzdType.cbed) {
-    state.parametrsCbed = obj?.id;
+    state.parametrsCbed = entity?.id;
     state.cbedModalKey = random(1, 999);
   }
 };

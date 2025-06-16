@@ -9,13 +9,11 @@ import {
   GetIncludeDetalDtoType,
   GetOneDetalDtoType,
   GetRemainsDetalDtoType,
-  GetDetalDeficitDto,
   IGetArchiveEntities,
   IPaginationReturnData,
   IResponseRowsPagination,
   ModelDetalDeficit,
   ModelDetal,
-  sortState,
   UpCreateDetalDtoType
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
@@ -445,9 +443,7 @@ export const useDetalStore = defineStore('detal', {
       }
       this._detal = this._detal.filter(detal => detal.attention);
     },
-    filterDetalToDate() {
-      this.dete_id = sortState(this._detal, this.dete_id);
-    },
+
     filterDetalToMyObject(user_id) {
       if (this._tmp_responsible.length == 0)
         this._tmp_responsible = this._detal;

@@ -9,7 +9,7 @@
               <span>Наименование: </span>
               <YInput
                 class="initial editor__information-input"
-                v-model="state.obj.name"
+                v-model="state.entity.name"
                 placeholder="Введите наименование"
               />
             </div>
@@ -28,7 +28,7 @@
               </label>
               <YCheckbox
                 size="big"
-                v-model="state.obj.attention"
+                v-model="state.entity.attention"
                 id="attention"
               />
             </div>
@@ -51,23 +51,23 @@
               :title="'Тип (инструмента или оснастки)'"
               :items="
                 !state.editedParent && props.action !== ActionsEnum.create
-                  ? [state.obj.rootParent]
+                  ? [state.entity.rootParent]
                   : state.allTypeInventary
               "
               @search="serhType"
               @clickMat="clickType"
-              :selected-item-id="state.obj.rootParentId"
+              :selected-item-id="state.entity.rootParentId"
             />
             <DynamicComponentTableNew
               :title="'Подтип'"
               :items="
                 !state.editedParent && props.action !== ActionsEnum.create
-                  ? [state.obj.parent]
+                  ? [state.entity.parent]
                   : state.allSubtypeInventary
               "
               @search="serhPType"
               @clickMat="clickSubType"
-              :selected-item-id="state.obj.parentId"
+              :selected-item-id="state.entity.parentId"
             />
           </div>
         </section>
@@ -88,7 +88,7 @@
               <span>Срок поставки в днях:</span>
               <YInputNumber
                 class="editor__parameters__input initial"
-                v-model="state.obj.deliveryTime"
+                v-model="state.entity.deliveryTime"
                 :min="0"
               />
             </div>
@@ -96,7 +96,7 @@
               <span>Среднестатистическое мес. потребление: </span>
               <YInputNumber
                 class="editor__parameters__input initial"
-                v-model="state.obj.mountUsed"
+                v-model="state.entity.mountUsed"
                 :min="0"
               />
             </div>
@@ -104,7 +104,7 @@
               <span>Минимальный остаток на складе: </span>
               <YInputNumber
                 class="editor__parameters__input initial"
-                v-model="state.obj.minRemaining"
+                v-model="state.entity.minRemaining"
                 :min="0"
               />
             </div>
@@ -112,7 +112,10 @@
 
           <div class="editor__providers">
             <h3 class="editor__headings">Поставщики</h3>
-            <AttachProvidersComponent editable v-model="state.obj.providers" />
+            <AttachProvidersComponent
+              editable
+              v-model="state.entity.providers"
+            />
           </div>
         </section>
       </div>
@@ -124,12 +127,12 @@
             class="initial editor__description-textarea"
             placeholder="Введите описание / примечание"
             maxlength="250"
-            v-model.trim="state.obj.description"
+            v-model.trim="state.entity.description"
           />
         </section>
         <section class="editor__media">
           <h3 class="editor__description-headings">Медиа файлы</h3>
-          <AttachFileComponent v-model="state.obj.documents" editable />
+          <AttachFileComponent v-model="state.entity.documents" editable />
         </section>
       </div>
     </div>
@@ -138,14 +141,14 @@
       exit-path="/inventary"
       :type="props.is"
       :action="props.action"
-      :name="state.obj.name"
+      :name="state.entity.name"
     />
     <ModalBaseFiles
       v-if="state.modals.fileModal"
-      :fileArrModal="state.obj.documents"
+      :fileArrModal="state.entity.documents"
       @unmount="unmountFileModal"
       @close="closeFileModal"
-      :search="state.obj.designation"
+      :search="state.entity.designation"
     />
 
     <Loader v-if="state.loader" />
@@ -154,7 +157,7 @@
       :open="state.modals.historyModal"
       @close="state.modals.historyModal = false"
       :type="props.is"
-      :entity-id="state.obj.id"
+      :entity-id="state.entity.id"
       :name="state.historyActionName"
     />
   </main>
@@ -190,7 +193,7 @@ const inventaryStore = useInventaryStore();
 
 const state = reactive({
   formData: null,
-  obj: {
+  entity: {
     id: 0,
     name: '',
     parentId: 0,
@@ -235,7 +238,7 @@ const state = reactive({
     },
     {
       key: 'Наименование:',
-      value: state.obj.name
+      value: state.entity.name
     }
   ])
 });
@@ -244,11 +247,11 @@ const emits = defineEmits(['save']);
 
 const defaultOptionResponsible = ref(null);
 
-const obj = defineModel();
+const entity = defineModel();
 
 const unmountFileModal = (res): void => {
   if (res)
-    state.obj.documents = res.map(file => ({
+    state.entity.documents = res.map(file => ({
       ...file,
       path: file.path.includes(PATH_TO_FILE_CDN)
         ? file.path
@@ -270,7 +273,7 @@ const serhPType = inv => {
 };
 
 const filterUsers = (val: string): void => {
-  state.obj.responsible =
+  state.entity.responsible =
     state.getUsers.find(item => item.initial === val)?.id || 0;
 };
 
@@ -278,23 +281,25 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickType = (inventary: ModelInventary) => {
-  state.obj.parentId = 0;
-  if (state.obj.rootParentId === inventary.id) {
-    state.obj.rootParentId = 0;
+  state.entity.parentId = 0;
+  if (state.entity.rootParentId === inventary.id) {
+    state.entity.rootParentId = 0;
     inventaryStore.fetchAllPInventary();
   } else {
-    state.obj.rootParentId = inventary.id;
+    state.entity.rootParentId = inventary.id;
     inventaryStore.pushAllPTInventary(inventary.pt_inventary);
   }
 };
 const clickSubType = (subType: ModelPTInventary) => {
-  state.obj.parentId = subType.id;
-  state.obj.rootParentId = subType.inventary_type_id;
+  state.entity.parentId = subType.id;
+  state.entity.rootParentId = subType.inventary_type_id;
 };
 const handleChangeParent = () => {
-  state.obj.parentId = !state.editedParent ? 0 : state.obj.parent.id;
+  state.entity.parentId = !state.editedParent ? 0 : state.entity.parent.id;
 
-  state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParent.id;
+  state.entity.rootParentId = !state.editedParent
+    ? 0
+    : state.entity.rootParent.id;
 
   state.editedParent = !state.editedParent;
   if (!state.editedParent) {
@@ -302,46 +307,46 @@ const handleChangeParent = () => {
   }
 };
 const checkNameUniq = async () => {
-  const hash = sha256(state.obj.name);
+  const hash = sha256(state.entity.name);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
-    const result = await inventaryStore.checkNameUniq(state.obj.name);
+    const result = await inventaryStore.checkNameUniq(state.entity.name);
     state.idWithThisName = result;
     state.hashObjet[hash] = result;
   }
 };
 const save = async (): Promise<void> => {
-  if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
-  if (state.obj.name.length < 3)
+  if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
+  if (state.entity.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
   await checkNameUniq();
   if (
     state.idWithThisName &&
-    (Number(state.obj.id) !== state.idWithThisName ||
+    (Number(state.entity.id) !== state.idWithThisName ||
       props.action !== ActionsEnum.update)
   )
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
   if (!state.formData) state.formData = new FormData();
 
   if (props.action === ActionsEnum.update) {
-    state.formData.append('id', state.obj.id);
+    state.formData.append('id', state.entity.id);
   }
-  state.formData.append('name', state.obj.name);
-  state.formData.append('deliveryTime', state.obj.deliveryTime);
-  state.formData.append('minRemaining', state.obj.minRemaining);
-  state.formData.append('mountUsed', state.obj.mountUsed);
-  state.formData.append('description', state.obj.description);
-  state.formData.append('attention', state.obj.attention);
-  state.formData.append('parentSubtypeId', state.obj.parentId);
-  state.formData.append('parentTypeId', state.obj.rootParentId);
+  state.formData.append('name', state.entity.name);
+  state.formData.append('deliveryTime', state.entity.deliveryTime);
+  state.formData.append('minRemaining', state.entity.minRemaining);
+  state.formData.append('mountUsed', state.entity.mountUsed);
+  state.formData.append('description', state.entity.description);
+  state.formData.append('attention', state.entity.attention);
+  state.formData.append('parentSubtypeId', state.entity.parentId);
+  state.formData.append('parentTypeId', state.entity.rootParentId);
   state.formData.append(
     'companyIds',
-    JSON.stringify(state.obj.providers.map(p => p.id))
+    JSON.stringify(state.entity.providers.map(p => p.id))
   );
-  state.formData.append('responsibleUserId', state.obj.responsible || null);
+  state.formData.append('responsibleUserId', state.entity.responsible || null);
 
-  const files = state.obj.documents.map(file => file.id);
+  const files = state.entity.documents.map(file => file.id);
   state.formData.append('fileBase', JSON.stringify(files));
 
   emits('save', state.formData);
@@ -350,21 +355,21 @@ const save = async (): Promise<void> => {
 };
 
 watch(
-  () => obj.value,
+  () => entity.value,
   () => {
-    state.obj = obj.value;
+    state.entity = entity.value;
   }
 );
 
 onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value;
+    state.entity = entity.value;
   }
 
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCache: false });
   defaultOptionResponsible.value = state.getUsers.find(
-    val => val.id === state.obj.responsible
+    val => val.id === state.entity.responsible
   )?.login;
 
   await inventaryStore.fetchAllInventary();

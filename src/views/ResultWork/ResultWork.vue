@@ -45,13 +45,13 @@
     </div>
     <TableResultWorkers
       v-if="!state.loader"
-      v-model="state.obj"
+      v-model="state.entity"
       :date-range="state.dateRange"
     />
     <ModalUsersList
       v-show="state.openModal"
       :open-modal="state.openModal"
-      :users-list="state.obj.userIds"
+      :users-list="state.entity.userIds"
       @unmount="unmountUser"
       :data-testid="`ResultWork-ModalUsersList${random(1, 999)}`"
       @close="state.openModal = false"
@@ -82,7 +82,7 @@ const userStore = useUsersStore();
 const route = useRoute();
 
 const state = reactive({
-  obj: {
+  entity: {
     typeOperation: null,
     userIds: null,
     updateData: false
@@ -131,8 +131,11 @@ watch(
   () => state.choosenUsers,
   newValue => {
     const valueNumbers = newValue.map(item => Number(item));
-    if (valueNumbers.length > 0 && !isEqual(state.obj.userIds, valueNumbers)) {
-      state.obj.userIds = valueNumbers;
+    if (
+      valueNumbers.length > 0 &&
+      !isEqual(state.entity.userIds, valueNumbers)
+    ) {
+      state.entity.userIds = valueNumbers;
     }
   }
 );
@@ -140,9 +143,9 @@ watch(
 const clearResponsibleUser = (): void => {
   state.userInitials = [];
   state.selectTypeOperation = 'Все';
-  state.obj.userIds = null;
+  state.entity.userIds = null;
   state.choosenUsers = [];
-  state.obj.typeOperation = null;
+  state.entity.typeOperation = null;
   state.dateRange = getDefaultDate();
   state.isClearDisabled = true;
 };
@@ -151,12 +154,12 @@ const clearBaseFilter = (value: []): void => {
   if (Array.isArray(value)) {
     state.choosenUsers = [];
     state.userInitials = [];
-    state.obj.userIds = null;
+    state.entity.userIds = null;
   }
 };
 
 const selectOperation = (val: string): void => {
-  state.obj.typeOperation = state.getTypeOperations.find(
+  state.entity.typeOperation = state.getTypeOperations.find(
     operation => operation.name === val
   )?.id;
   state.selectTypeOperation = val;
@@ -170,7 +173,7 @@ const unmountUser = (user: TCroppedUser[]): void => {
     hint: value.initial
   }));
   state.choosenUsers = user.map(item => String(item.id));
-  state.obj.userIds = user.map(item => item.id);
+  state.entity.userIds = user.map(item => item.id);
 };
 
 const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {

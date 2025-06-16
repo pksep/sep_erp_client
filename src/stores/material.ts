@@ -490,8 +490,8 @@ export const useMaterialStore = defineStore('material', {
 
       const result = await res.json();
       const new_result = [];
-      for (const obj of result) {
-        new_result.push({ ...obj.mat, dev: obj.dev });
+      for (const entity of result) {
+        new_result.push({ ...entity.mat, dev: entity.dev });
       }
       this.sortMaterialbyParent(new_result);
       return result;

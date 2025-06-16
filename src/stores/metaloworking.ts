@@ -240,7 +240,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
     },
     updateProcessMetallworking(newMetall: any): void {
       const metalloworking = this._metaloworkings.find(
-        obj => obj.id === newMetall.id
+        entity => entity.id === newMetall.id
       );
       if (!metalloworking) return;
 

@@ -500,15 +500,15 @@ watch(
   }
 );
 
-const organiseListCbedDetal = (obj: any, type: IzdType) => {
+const organiseListCbedDetal = (entity: any, type: IzdType) => {
   return {
     type: type,
-    obj: {
-      id: obj.id,
-      name: obj.name,
-      designation: obj.designation
+    entity: {
+      id: entity.id,
+      name: entity.name,
+      designation: entity.designation
     },
-    kol: obj.quantity
+    kol: entity.quantity
   };
 };
 

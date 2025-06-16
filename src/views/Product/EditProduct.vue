@@ -3,7 +3,7 @@
   <Creator
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
-    v-model="state.obj"
+    v-model="state.entity"
     :is="ActionEntityTypes.product"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -50,7 +50,7 @@ const assembleStore = useAssembleStore();
 const state = reactive({
   id: null,
   loader: false,
-  obj: null,
+  entity: null,
   isOpenConfirm: false,
   dataMedia: [],
   getOneSelectProduct: computed(() => productStore.getOneSelectProduct),
@@ -77,7 +77,7 @@ const updateProduct = async (): Promise<void> => {
 };
 
 const updateForEdit = async (): Promise<void> => {
-  state.obj = {
+  state.entity = {
     id: state.getOneSelectProduct.id,
     name: state.getOneSelectProduct.name,
     articl: state.getOneSelectProduct.articl,
@@ -123,7 +123,7 @@ const updateForEdit = async (): Promise<void> => {
     const { techProcesses } = await productStore.getOneProductTechProcess(
       state.getOneSelectProduct.id
     );
-    if (techProcesses) state.obj.techProcesses = techProcesses;
+    if (techProcesses) state.entity.techProcesses = techProcesses;
   }
 };
 

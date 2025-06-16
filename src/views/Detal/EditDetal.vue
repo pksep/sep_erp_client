@@ -3,7 +3,7 @@
   <Creator
     v-else
     data-testid="EditDetal"
-    v-model="state.obj"
+    v-model="state.entity"
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
     :is="ActionEntityTypes.detal"
     :action="
@@ -27,7 +27,7 @@ import Loader from '@/UI/Loader.vue';
 
 const state = reactive({
   loader: false,
-  obj: {},
+  entity: {},
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
     id: null,
@@ -50,7 +50,7 @@ const updateForEditDetal = async () => {
     ...item,
     notEditable: true
   }));
-  state.obj = {
+  state.entity = {
     id: state.getOneSelectDetal.id,
     name: state.getOneSelectDetal.name,
     designation: state.getOneSelectDetal.designation,
@@ -73,20 +73,20 @@ const updateForEditDetal = async () => {
   };
 
   if (state.getOneSelectDetal.mat_zag) {
-    state.obj.matZag = await materialStore.fetchGetOneMaterial({
+    state.entity.matZag = await materialStore.fetchGetOneMaterial({
       id: state.getOneSelectDetal.mat_zag,
       light: false
     });
   }
 
-  state.obj.matZagZam = state.getOneSelectDetal.materials?.find(
+  state.entity.matZagZam = state.getOneSelectDetal.materials?.find(
     item => item.id === state.getOneSelectDetal.mat_zag_zam
   );
 
   const { techProcesses } = await detalStore.getOneDetalTechProcess(
     state.getOneSelectDetal.id
   );
-  if (techProcesses) state.obj.techProcesses = techProcesses;
+  if (techProcesses) state.entity.techProcesses = techProcesses;
 };
 
 const saveDetal = async (

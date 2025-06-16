@@ -9,7 +9,6 @@ import {
   ModelEquipment,
   ModelEquipmentPType,
   ModelEquipmentType,
-  sortState,
   UpdateEquipmentDtoType,
   UpdateEquipmentTypeDtoType
 } from '@sep-erp-server/zod-shared';
@@ -457,9 +456,7 @@ export const useEquipmentStore = defineStore('equipment', {
       }
       this._equipments = this._equipments.filter(detal => detal.attention);
     },
-    filterEquipmentToDate() {
-      this._dateIs = sortState(this._equipments, this._dateIs);
-    },
+
     filterEquipmentToMyObject(user_id) {
       if (this._tmpResponsible.length == 0)
         this._tmpResponsible = this._equipments;

@@ -1,6 +1,6 @@
 <template>
   <div class="attach-provider-component">
-    <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
+    <table class="table-yui-kit" v-if="state.entity.providers.length > 0">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="192">ИНН</th>
@@ -11,7 +11,7 @@
       <tbody class="table-yui-kit__tbody">
         <tr
           class="table-yui-kit__tr"
-          v-for="(provider, i) of state.obj.providers"
+          v-for="(provider, i) of state.entity.providers"
           :key="provider.id"
         >
           <td class="table-yui-kit__td">{{ provider.inn }}</td>
@@ -35,7 +35,7 @@
       @click="state.showSelectProviderModal = true"
       :class="{
         'attach-provider-component__btn': true,
-        'no-empty': state.obj.providers?.length
+        'no-empty': state.entity.providers?.length
       }"
       size="small"
     >
@@ -48,7 +48,7 @@
     <ModalListProvider
       v-if="state.showSelectProviderModal"
       @unmount="state.showSelectProviderModal = false"
-      :default-providers="state.obj.providers"
+      :default-providers="state.entity.providers"
       @change="unmountProvidersModal"
     />
   </div>
@@ -66,15 +66,15 @@ const props = withDefaults(defineProps<IAttachProviderComponent>(), {
 const state = reactive({
   isEdit: props.editable,
   showSelectProviderModal: false,
-  obj: {
+  entity: {
     providers: []
   }
 });
 
-const obj = defineModel();
+const entity = defineModel();
 
 onMounted(async () => {
-  state.obj = { providers: obj };
+  state.entity = { providers: entity };
 });
 
 watch(
@@ -85,11 +85,11 @@ watch(
 );
 
 const unmountProvidersModal = (res): void => {
-  state.obj.providers = res;
+  state.entity.providers = res;
 };
 
 const deleteProvider = (index: number): void => {
-  state.obj.providers = state.obj.providers.filter((_, i) => i !== index);
+  state.entity.providers = state.entity.providers.filter((_, i) => i !== index);
 };
 </script>
 

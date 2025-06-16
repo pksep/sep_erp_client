@@ -213,12 +213,11 @@ export const useAssembleStore = defineStore('assemble', {
      * @param {*} data : {
      *  offset: number
      *  status: string
-     *  date_rande: { start: date, end: date }
-     *  search_str: string | null
-     *  sort_kit_count: string,
-     *  responsible_user: number,
-     *  assembly_id: number
-     * isShowDeactivate:boolean
+     *  searchStr: string | null
+     *  sortKitCount: string,
+     *  responsibleId: number,
+     *  assemblyId: number
+     *  isShowDeactivate:boolean
      * }
      * @returns
      */
@@ -257,9 +256,9 @@ export const useAssembleStore = defineStore('assemble', {
      *
      * @param {*} data : {
      *  status: string
-     *  date_rande: { start: date, end: date }
-     *  search_str: string | null
-     *  sort_kit_count: string
+     *  dateRande: { start: date, end: date }
+     *  searchStr: string | null
+     *  sortKitCount: string
      *  responsible_user: number
      * }
      * @returns
@@ -366,7 +365,9 @@ export const useAssembleStore = defineStore('assemble', {
       this._assembleCount = 0;
     },
     updateProcessAssemble(newAssemble: any): void {
-      const assembly = this._assembles.find(obj => obj.id === newAssemble.id);
+      const assembly = this._assembles.find(
+        entity => entity.id === newAssemble.id
+      );
       if (!assembly) return;
       const kits = assembly?.assembly_kits?.slice(0);
       Object.assign(assembly, newAssemble);

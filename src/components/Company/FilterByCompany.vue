@@ -14,14 +14,14 @@
     </div>
     <YAccordion
       class="filters_by_company__accordion"
-      v-if="state.obj.companies.length"
+      v-if="state.entity.companies.length"
       open
     >
       <template v-slot:summary>
         <p>Компании:</p>
       </template>
       <div class="filters_by_company__accordion__content">
-        <div v-for="(item, i) in state.obj.companies" :key="item.id">
+        <div v-for="(item, i) in state.entity.companies" :key="item.id">
           <YIcon name="exit-small" @click="deleteCompany(i)" />
           <p>{{ item.name }}</p>
         </div>
@@ -38,7 +38,7 @@
     v-if="state.showSelectCompanyModal"
     @unmount="handleUnmount"
     @change="unmountCompaniesModal"
-    :default-companies="state.obj.companies"
+    :default-companies="state.entity.companies"
   />
 </template>
 
@@ -54,18 +54,18 @@ const state = reactive({
   selectedCompanyId: null,
   showModal: false,
   showSelectCompanyModal: false,
-  obj: {
+  entity: {
     companies: []
   }
 });
 
 const unmountCompaniesModal = (res): void => {
-  state.obj.companies = res;
+  state.entity.companies = res;
 };
 
 const deleteCompany = (index: number): void => {
-  state.obj.companies = state.obj.companies.filter((_, i) => i !== index);
-  emits('unmount', state.obj.companies);
+  state.entity.companies = state.entity.companies.filter((_, i) => i !== index);
+  emits('unmount', state.entity.companies);
 };
 
 const closeModal = () => {
@@ -74,7 +74,7 @@ const closeModal = () => {
 };
 
 const handleUnmount = () => {
-  emits('unmount', state.obj.companies);
+  emits('unmount', state.entity.companies);
   state.showSelectCompanyModal = false;
 };
 

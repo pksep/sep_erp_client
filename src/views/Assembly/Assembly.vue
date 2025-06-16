@@ -754,13 +754,13 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.span = eSelectSpan(state.span, e);
-  state.selectAssembly = obj;
+  state.selectAssembly = entity;
 };
 
 const removeObject = async () => {
@@ -807,7 +807,7 @@ const openDocuments = async (
 ): Promise<void> => {
   state.showModalFiles = true;
   state.loader = true;
-  const obj =
+  const entity =
     typeIzd === AssemblyTypeIzdEnum.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
@@ -819,9 +819,9 @@ const openDocuments = async (
         });
   state.loader = false;
 
-  if (!obj?.documents?.length) return showMessage('', 'Документов нет', 'w');
+  if (!entity?.documents?.length) return showMessage('', 'Документов нет', 'w');
 
-  state.itemFiles = obj.documents;
+  state.itemFiles = entity.documents;
 };
 
 const openOperationPath = assemble => {

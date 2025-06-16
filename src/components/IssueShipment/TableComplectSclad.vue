@@ -115,7 +115,7 @@
               atl="Показать"
               v-if="
                 organiseListToFormat({
-                  kol: shipments.kol,
+                  quantity: shipments.kol,
                   listCbed: shipments?.product?.listCbed,
                   listDetal: shipments?.product?.listDetal
                 }).length
