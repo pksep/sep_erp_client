@@ -22,7 +22,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       operationId: data.operationId,
       responsible_id: data.responsible_id,
       searchString: data.searchString || searchString.value,
-      rangeDate: options.dateRange
+      rangeDate: data.rangeDate || options.dateRange
     });
   };
 

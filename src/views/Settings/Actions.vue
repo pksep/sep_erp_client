@@ -130,7 +130,7 @@ const changeFilters = async (): Promise<void> => {
 
   const requestRange: IRangeForDatePicker = {
     start: range.value.start ? getUTCDate(range.value.start) : new Date(0),
-    end: range.value.end ? getUTCDate(range.value.end) : new Date(8.64e15)
+    end: range.value.end ? range.value.end : new Date(8.64e15)
   };
 
   await fetchActions({
