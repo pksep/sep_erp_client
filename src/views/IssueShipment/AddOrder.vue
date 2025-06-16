@@ -512,7 +512,11 @@ const organiseListCbedDetal = (obj: any, type: IzdType) => {
 };
 
 const openChangeProductModal = (): void => {
-  if (state?.getOneShipments?.id && state.getOneShipments?.sh_complits?.length)
+  if (
+    route.params.edit === 'true' &&
+    state?.getOneShipments?.id &&
+    state.getOneShipments?.sh_complits?.length
+  )
     return showMessage(
       '',
       'Вы не можете сменить изделие для заказа с активными отгрузками.',
