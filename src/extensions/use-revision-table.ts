@@ -21,13 +21,16 @@ const revisionTable = <State>({
       entityType: typeObject,
       userId: state.userId
     };
+    state.selected.updateQuantity = data.quantity;
     emit('unmount', data);
     state.openDialog = false;
   };
 
   const updateQuantity = (entity: any, input: number): void => {
+    if (!input) {
+      return showMessage('', 'Неверно переданы параметры', 'e');
+    }
     let newCount = input;
-    state.openDialog = true;
 
     if (isNaN(newCount)) {
       newCount = 0;
@@ -42,6 +45,7 @@ const revisionTable = <State>({
       );
     }
 
+    state.openDialog = true;
     state.selected = entity;
     state.updateQuantity = Number(newCount);
   };

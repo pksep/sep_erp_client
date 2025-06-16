@@ -86,25 +86,24 @@
             v-if="props.typeObject === EntityTypes.product"
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
-            {{ item?.designation }}
+            {{ item.articl || item.designation }}
           </YTableTd>
           <YTableTd
             v-if="props.typeObject !== EntityTypes.material"
             data-testid="TableRevisionPagination-TableData-Designation"
           >
-            {{ item.articl || item.designation }}
+            {{ item?.designation }}
           </YTableTd>
           <YTableTd data-testid="TableRevisionPagination-TableData-Name">
-            {{ item.name
-            }}<AttentionIcon v-if="item.attention" /><DiscontinuedIcon
-              v-if="item.discontinued"
-            />
+            {{ item.name }}
+            <AttentionIcon v-if="item.attention" />
+            <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
             class="center"
             data-testid="TableRevisionPagination-TableData-Current"
           >
-            {{ item?.update_kolvo || item.quantity }}
+            {{ item.updateQuantity || item.quantity }}
           </YTableTd>
           <YTableTd
             class="center"
@@ -114,10 +113,11 @@
               class="table-input"
               size="small"
               :min="0"
-              :model-value="item.quantity"
-              @update:model-value="(val: number) => (state.tempQuantity = val)"
+              is-integer
+              :model-value="Number(item.quantity)"
+              @update:model-value="setValue"
               @keyup.enter="updateQuantity(item, state.tempQuantity)"
-              @focus="clickItem(item)"
+              @click.stop="clickInput(item)"
               @mousedown.stop
             />
           </YTableTd>
@@ -158,9 +158,10 @@
           type="primary"
           size="small"
           @click="unmountPrompt"
+          @keyup.enter="unmountPrompt"
           data-testid="TableRevisionPagination-ConfirmDialog-Approve"
-          >{{ $tt('dialogButtons.approve') }}</YButton
-        >
+          >{{ $tt('dialogButtons.approve') }}
+        </YButton>
       </div>
     </YDialog>
   </div>
@@ -182,8 +183,7 @@ import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AttentionIcon from '@/UI/AttentionIcon.vue';
 
-import { EntityTypes } from '@sep-erp-server/zod-shared';
-import type { GetRemainsDto } from '@/stores/dto/sclad/get-remains.dto';
+import { EntityTypes, GetRemainsDto } from '@sep-erp-server/zod-shared';
 import type {
   ITableRevisionPaginationProps,
   IRevisionEmits
@@ -234,6 +234,18 @@ watch(
     await updateData();
   }
 );
+
+const setValue = (val: number): void => {
+  if (!val) {
+    return;
+  }
+  state.tempQuantity = Number(val);
+};
+
+const clickInput = (item): void => {
+  if (state.activeElements.has(item.id)) return;
+  clickItem(item);
+};
 
 const clearPaginationData = (): void => {
   state.page = 0;
@@ -336,6 +348,7 @@ onMounted(async () => {
   background-color: var(--white);
   padding: 12px;
   gap: 10px;
+
   & h4 {
     color: var(--text-blue);
     margin: 0;
@@ -347,9 +360,11 @@ onMounted(async () => {
   margin-right: 9px;
   --th-vertical-padding: 6.5px;
   --th-horizontal-padding: 8px;
+
   & th {
     line-height: initial;
   }
+
   & td {
     --td-vertical-padding: 4.5px;
     word-wrap: break-word;
@@ -365,6 +380,7 @@ th.blue {
 .table-input {
   --white: var(--blue9);
   width: 100%;
+
   & :deep(.input-yui-kit__input) {
     padding: 5px 8px !important;
   }
@@ -372,17 +388,20 @@ th.blue {
 
 .table__revision-table__dialog.dialog-yui-kit {
   --background: var(--white);
+
   & :deep(.dialog-yui-kit__dialog-content) {
     display: grid;
     gap: 15px;
     justify-items: center;
   }
+
   h3.table__revision-table__dialog-title {
     font-weight: bold;
     font-size: 20px;
     margin: 0;
     margin-top: 5px;
   }
+
   p.table__revision-table__dialog-paragraph {
     font-size: 14px;
     font-weight: bold;
@@ -398,12 +417,14 @@ th.blue {
   gap: 10px;
   grid-auto-flow: column;
   margin-bottom: 5px;
+
   & button.button-yui-kit {
     display: grid;
     width: 170px;
     height: 35px;
     padding: 9px 13px;
     justify-items: center;
+
     &:first-child {
       --blue1: #181818;
     }
@@ -414,21 +435,26 @@ table {
   & th.revision__table-pagination-quantity {
     width: 195px;
   }
+
   & col.revision__table-pagination__col-number {
     width: 130px;
   }
+
   & col.revision__table-pagination__col-designation {
     width: 115px;
   }
+
   & col.revision__table-pagination__col-current {
     width: 80px;
   }
+
   & col.revision__table-pagination__col-actual {
     width: 115px;
   }
 }
 
 .revision__table-pagination:has(.scroll-wrapper__track_vertical) {
+  margin-right: -10px;
   margin-left: 0;
 }
 </style>

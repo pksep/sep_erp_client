@@ -335,7 +335,10 @@ onMounted(async () => {
 
 .revision__switch {
   display: flex;
-  margin-top: -15px;
+  &:deep(.switch-yui-kit-list) {
+    gap: 6px;
+  }
+  margin-top: -10px;
 }
 
 :deep(li.switch-yui-kit-item) {

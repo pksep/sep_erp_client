@@ -57,7 +57,7 @@
             v-if="props.typeObject !== EntityTypes.material"
             data-testid="TableRevision-TableData-Designation"
           >
-            {{ item.entity?.articl || item.entity?.designation || '-' }}
+            {{ item.entity?.designation || '-' }}
           </YTableTd>
           <YTableTd data-testid="TableRevision-TableData-Name"
             >{{ item.entity?.name
