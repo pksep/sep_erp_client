@@ -518,7 +518,7 @@ const openChangeProductModal = (): void => {
       'Вы не можете сменить изделие для заказа с активными отгрузками.',
       'w'
     );
-  state.openModalProduct = true;
+  state.showProduct = true;
 };
 
 const unmount_buyer = async buyer => {
