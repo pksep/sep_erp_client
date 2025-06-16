@@ -3,7 +3,6 @@ import { useActionsStore } from '@/stores/actions';
 import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
 import { handleScroll } from '@/utils/pagination';
 import { storeToRefs } from 'pinia';
-import { IRangeForDatePicker } from 'sep-yui';
 import { reactive, ref } from 'vue';
 
 const useActionTable = (options?: IOptionsUseActionTable) => {
@@ -14,10 +13,6 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     isScrolling: false,
     page: 0
   });
-  const rangeDate = ref<IRangeForDatePicker>({
-    start: options.dateRange.start,
-    end: options.dateRange.end
-  });
 
   const fetchActions = async (data: ActionsByParamDto): Promise<void> => {
     await actionStore.fetchActionsByObject({
@@ -27,7 +22,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       operationId: data.operationId,
       responsible_id: data.responsible_id,
       searchString: data.searchString || searchString.value,
-      rangeDate: rangeDate.value
+      rangeDate: options.dateRange
     });
   };
 
@@ -64,8 +59,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     paginationFetch,
     clearActions,
     searchString,
-    callPagination,
-    rangeDate
+    callPagination
   };
 };
 

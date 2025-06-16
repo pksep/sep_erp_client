@@ -84,8 +84,13 @@ import { getDefaultDate } from '@/utils';
 
 const defaultDate: IRangeForDatePicker = getDefaultDate();
 
+const startNowDate: Date = new Date(new Date().setHours(0, 0, 0, 0));
+
 const { range, handleChange } = useCalendar({
-  defaultRange: defaultDate
+  defaultRange: {
+    start: startNowDate,
+    end: defaultDate.end
+  }
 });
 
 const choosenIdUser = computed(() => state.choosenUser.map(id => Number(id)));
@@ -124,10 +129,8 @@ const changeFilters = async (): Promise<void> => {
     : undefined;
 
   const requestRange: IRangeForDatePicker = {
-    start: range.value.start
-      ? getUTCDate(range.value.start)
-      : defaultDate.start,
-    end: range.value.end ? getUTCDate(range.value.end) : defaultDate.end
+    start: range.value.start ? getUTCDate(range.value.start) : new Date(0),
+    end: range.value.end ? getUTCDate(range.value.end) : new Date(8.64e15)
   };
 
   await fetchActions({
@@ -166,7 +169,11 @@ watch(
   () => {
     let isDefault = true;
     if (isDefault) isDefault = state.choosenCategory === 'all';
-    if (isDefault) isDefault = isEqual(toRaw(range.value), defaultDate);
+    if (isDefault)
+      isDefault = isEqual(toRaw(range.value), {
+        start: startNowDate,
+        end: defaultDate.end
+      });
     if (isDefault) isDefault = state.choosenUser.length === 0;
     state.isDefaultValue = isDefault;
     changeFilters();
@@ -187,7 +194,10 @@ const formatedCallPagination = (event: Event): void => {
 };
 
 const resetFilters = (): void => {
-  range.value = defaultDate;
+  range.value = {
+    start: startNowDate,
+    end: defaultDate.end
+  };
 
   state.choosenUser = [];
   state.choosenCategory = 'all';
@@ -208,6 +218,7 @@ onMounted(async () => {
 .actions {
   --base-page-font-size: 16px;
 }
+
 .actions__content {
   display: flex;
   flex-direction: column;
@@ -249,6 +260,7 @@ onMounted(async () => {
 .actions .actions__select :deep(.filter__options) {
   display: none;
 }
+
 .actions__button {
   padding: 10.5px 13px;
 }
