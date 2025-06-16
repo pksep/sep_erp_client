@@ -183,7 +183,7 @@ const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
     state.dateRange.end = new Date(8.64e15);
     return;
   }
-  state.dateRange = val;
+  if (val.start <= val.end) state.dateRange = val;
 };
 
 onMounted(async () => {

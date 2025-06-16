@@ -73,7 +73,6 @@ import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import { getDefaultDate } from '@/utils';
 
 const emit = defineEmits(['unmount-select-shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
