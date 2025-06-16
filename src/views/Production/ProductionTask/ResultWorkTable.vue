@@ -209,7 +209,6 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { ModelUser } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { useRouter } from 'vue-router';
-import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const productionTaskStore = useProductionTaskStore();
 const router = useRouter();
@@ -218,8 +217,8 @@ const state = reactive({
   selectItem: null,
   items: null,
   dateRange: {
-    start: convertUTCToLocal(new Date(new Date().setHours(0, 0, 0, 0))),
-    end: convertUTCToLocal(new Date(new Date().setHours(23, 59, 59, 999)))
+    start: new Date(new Date().setHours(0, 0, 0, 0)),
+    end: new Date(new Date().setHours(23, 59, 59, 999))
   },
   loader: false,
   isPrint: false
