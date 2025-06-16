@@ -1,6 +1,5 @@
 <template>
   <div class="add-order-component" :data-testid="props.dataTestid">
-    {{ console.error(state.getOneShipments) }}
     <h3
       v-if="!Number(route.params.parent)"
       :data-testid="`${props.dataTestid}-EditTitle`"
@@ -162,7 +161,7 @@
                   :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
                 >
                   <YButton
-                    @click="openProductsModal"
+                    @click="openChangeProductModal"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
                     >Выбрать</YButton
                   >
@@ -650,11 +649,6 @@ const changeDateShipments = date => {
 
 const changeDateByUrgency = date => {
   state.date_by_urgency = date;
-};
-
-const openProductsModal = () => {
-  state.kol = 1;
-  state.showProduct = true;
 };
 
 const copyProduct = () => {
