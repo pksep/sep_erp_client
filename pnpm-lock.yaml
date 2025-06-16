@@ -24,8 +24,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@sep-erp-server/zod-shared':
-        specifier: ^0.0.274
-        version: 0.0.274
+        specifier: ^0.0.285
+        version: 0.0.285
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.3))(eslint-plugin-vue@9.33.0(eslint@8.57.1))(eslint@8.57.1)
@@ -848,8 +848,8 @@ packages:
   '@rushstack/eslint-patch@1.11.0':
     resolution: {integrity: sha512-zxnHvoMQVqewTJr/W4pKjF0bMGiKJv1WX7bSrkl46Hg0QjESbzBROWK0Wg4RphzSOS5Jiy7eFimmM3UgMrMZbQ==}
 
-  '@sep-erp-server/zod-shared@0.0.274':
-    resolution: {integrity: sha512-0pHYiWsrhQvsoVU1/UWgYayweiFn6PD0t8nobdnfSC/h8D8D9lTWKh9THwcKXyS2dCrJ3/87cHJVxr8lAXlEcA==}
+  '@sep-erp-server/zod-shared@0.0.285':
+    resolution: {integrity: sha512-5y/VOIZGCBi+HsUVVfsAy9QrXYlAWIHDh48f+g4OXYGgGNXDSn/N20eeoO2r2IneB6YCu37ypk+2HG9T2ESUHg==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -4084,8 +4084,8 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-  zod@3.25.56:
-    resolution: {integrity: sha512-rd6eEF3BTNvQnR2e2wwolfTmUTnp70aUTqr0oaGbHifzC3BKJsoV+Gat8vxUMR1hwOKBs6El+qWehrHbCpW6SQ==}
+  zod@3.25.64:
+    resolution: {integrity: sha512-hbP9FpSZf7pkS7hRVUrOjhwKJNyampPgtXKc3AN6DsWtoHsg2Sb4SQaS4Tcay380zSwd2VPo9G9180emBACp5g==}
 
 snapshots:
 
@@ -4718,12 +4718,12 @@ snapshots:
 
   '@rushstack/eslint-patch@1.11.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.274':
+  '@sep-erp-server/zod-shared@0.0.285':
     dependencies:
       '@types/lodash': 4.17.17
       lodash: 4.17.21
       lz-string: 1.5.0
-      zod: 3.25.56
+      zod: 3.25.64
 
   '@socket.io/component-emitter@3.1.2': {}
 
@@ -8674,4 +8674,4 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  zod@3.25.56: {}
+  zod@3.25.64: {}

@@ -1,5 +1,6 @@
 <template>
   <div class="add-order-component" :data-testid="props.dataTestid">
+    {{ console.error(state.getOneShipments) }}
     <h3
       v-if="!Number(route.params.parent)"
       :data-testid="`${props.dataTestid}-EditTitle`"
@@ -151,7 +152,7 @@
                 <span
                   v-if="!!state.selectedProduct"
                   class="link"
-                  @click="state.openModalProduct = true"
+                  @click="openChangeProductModal"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   >{{ state.selectedProduct?.name }}
                   <DiscontinuedIcon v-if="state.selectedProduct?.discontinued"
@@ -509,6 +510,16 @@ const organiseListCbedDetal = (obj: any, type: IzdType) => {
     },
     kol: obj.quantity
   };
+};
+
+const openChangeProductModal = (): void => {
+  if (state?.getOneShipments?.id && state.getOneShipments?.sh_complits?.length)
+    return showMessage(
+      '',
+      'Вы не можете сменить изделие для заказа с активными отгрузками.',
+      'w'
+    );
+  state.openModalProduct = true;
 };
 
 const unmount_buyer = async buyer => {
