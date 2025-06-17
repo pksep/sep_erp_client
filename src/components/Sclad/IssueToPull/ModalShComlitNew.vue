@@ -606,7 +606,7 @@ const save = async () => {
 
 const fetchSave = async (child = [], shId = state.shipments.id) => {
   if (!shId) return showMessage('', 'Выберите задачу, ошибка в ID', 'w');
-
+  state.formData = new FormData();
   state.formData.append('date_order', state.dateOrder);
   state.formData.append('number_order', state.numberOrder);
   state.formData.append(
