@@ -223,8 +223,8 @@ const responsProduct = (product: ModelProduct): void => {
   files.value.products.push(product);
   productStore
     .attachFileToProduct({
-      product_id: product.id,
-      file_id: files.value?.id
+      productId: product.id,
+      fileId: files.value?.id
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();

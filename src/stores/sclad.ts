@@ -1,14 +1,9 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { useProductStore } from '@/stores/product';
-import { useCbedStore } from '@/stores/cbed';
-import { useMaterialStore } from '@/stores/material';
-import { useDetalStore } from '@/stores/detal';
 import {
   DtoNeedsByParentZodType,
   GetRemainsDtoZodType,
   GetRevisionHistoryDtoZodType,
-  IzdType,
   RevisionUpdateDtoZodType
 } from '@sep-erp-server/zod-shared';
 
@@ -32,24 +27,7 @@ export const useScladStore = defineStore('sclad', {
       const result = await res.json();
       return result;
     },
-    async fetchRemains(type_object) {
-      const result = await Reqi(`api/sclad/remains/${type_object}`);
-      if (!result) return false;
 
-      const productStore = useProductStore();
-      const cbedStore = useCbedStore();
-      const materialStore = useMaterialStore();
-      const detalStore = useDetalStore();
-
-      if (type_object === IzdType.detal) detalStore.setDetalMutation(result);
-      else if (type_object === IzdType.product)
-        productStore.addAllProduct(result);
-      else if (type_object === IzdType.cbed) cbedStore.addAllCbed(result);
-      else if (type_object === 'material')
-        materialStore.pushAllMaterials(result);
-
-      return result;
-    },
     async fetchRemainsPagination(dto: GetRemainsDtoZodType) {
       const result = await Reqi(`api/sclad/remains`, {
         method: 'POST',
@@ -127,14 +105,7 @@ export const useScladStore = defineStore('sclad', {
       });
       return res;
     },
-    /**
-     * Обнулить все наборы - in_kit = 0
-     * @returns true || false
-     */
-    async fetchResetInSets() {
-      const res = await Reqi(`api/sclad/reset_in_sets`);
-      return res;
-    },
+
     clearRevision() {
       this._revisionCount = 0;
       this._revision = [];

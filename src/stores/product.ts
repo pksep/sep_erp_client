@@ -224,11 +224,11 @@ export const useProductStore = defineStore('product', {
     },
 
     async attachFileToProduct(data: {
-      product_id: number;
-      file_id: number;
+      productId: number;
+      fileId: number;
     }): Promise<ModelDocuments> {
       const res = await Req(
-        `api/product/files/${data.product_id}/${data.file_id}`
+        `api/product/files/${data.productId}/${data.fileId}`
       );
       if (!res.ok) return null;
 
@@ -366,73 +366,11 @@ export const useProductStore = defineStore('product', {
         Object.assign(item, product);
       }
     },
-    searchProduct(str) {
-      if (!this._filterProduct.length) this._filterProduct = this._product;
-      this._product = this._filterProduct;
-      return (this._product = this._product.filter(
-        product =>
-          product.articl?.slice(0, str.length).toLowerCase() ==
-            str.toLowerCase() ||
-          product.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
-          product.designation?.slice(0, str.length).toLowerCase() ==
-            str.toLowerCase()
-      ));
-    },
+
     reverseMidlevareProduct() {
       if (!this._middleware_state.length) return false;
       this._product = this._middleware_state;
       this._middleware_state = [];
-    },
-    productToShipmentsSort(product) {
-      if (this._middleware_state.length == 0)
-        this._middleware_state = this._product;
-      this._product = [];
-
-      for (const id of product) {
-        if (!id) continue;
-        for (const prod_two of this._middleware_state) {
-          if (prod_two.id == id) this._product.push(prod_two);
-        }
-      }
-    },
-    changeStatusDeficitProduct(status) {
-      if (this._middleware_state.length < 1)
-        this._middleware_state = this._product;
-
-      this._product = this._middleware_state;
-      if (status === 'Все') return false;
-      this._product = this._product.filter(el => {
-        if (status === 'Заказано' && isShipments(el)) return el;
-        else if (status === 'Не заказано' && !isShipments(el)) return el;
-      });
-
-      function isShipments(izd) {
-        return (
-          izd.quantity + izd.production_ordered - izd.shipments_kolvo >=
-          izd.min_remaining
-        );
-      }
-    },
-    changeKolDeficitProduct(props) {
-      if (this._middleware_state.length < 1)
-        this._middleware_state = this._product;
-
-      this._product = this._middleware_state;
-      if (props.status === 'Все') return false;
-
-      this._product = this._product.filter(el => {
-        if (props.status === 'Общий' && el.deficit < 0) return el;
-        if (props.status === 'По заказам покупателя' && el.shipments_kolvo > 0)
-          return el;
-      });
-
-      this._product = this._product.sort((a, b) => a - b);
-    },
-    resetInKitsProduct() {
-      this._product = this._product.map(el => {
-        el.in_kit = 0;
-        return el;
-      });
     },
     addDeficit(result: IResponseRowsPagination<any>) {
       const updatedRows = result.rows.map(product => {
@@ -444,12 +382,6 @@ export const useProductStore = defineStore('product', {
       this._productCount = result.count;
 
       this.addNewProducts(updatedRows);
-    },
-    /**
-     * Очищаем польностью стор
-     */
-    resetState() {
-      Object.assign(this, defaultState);
     }
   }
 });
