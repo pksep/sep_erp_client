@@ -298,7 +298,7 @@ import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import { convertUTCToLocal, getUTCDate } from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -342,7 +342,7 @@ const state = reactive({
   quantityShipped: 0,
   brak: false,
   executionTime: 0,
-  date: convertUTCToLocal(new Date()),
+  date: new Date(),
   operationId: null,
   userOptaions: [],
   objDesignation: '',
@@ -382,7 +382,7 @@ const changeMarkKol = (event): void => {
   } else {
     showMessage(
       '',
-      `Кол-во выполненных не может быть более ${state.objMaxDet} и не менее ${state.quantityShipped || 1}`,
+      `Кол-во выполненных не может быть более ${state.objMaxDet} и не менее или равной ${state.quantityShipped || 1}`,
       'w'
     );
     event.target.value = state.actualKol;
@@ -435,7 +435,9 @@ const save = async (): Promise<void> => {
     production_task_id: props.productionTaksId || null
   };
 
+  state.loader = true;
   const res = await marksStore.fetchCreateMarks(data);
+  state.loader = false;
   emit('unmount', res);
   closeModal();
 };

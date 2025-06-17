@@ -52,15 +52,14 @@ const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
 
 const emits = defineEmits(['unmount', 'unmount_handler']);
 const isCurrentDate = props.fromTodayTime
-  ? convertUTCToLocal(new Date(new Date().setHours(0, 0, 0, 0)))
-  : convertUTCToLocal(
-      new Date(new Date().setFullYear(new Date().getFullYear() - 40)).setHours(
-        0,
-        0,
-        0,
-        0
-      )
+  ? new Date(new Date().setHours(0, 0, 0, 0))
+  : new Date(new Date().setFullYear(new Date().getFullYear() - 40)).setHours(
+      0,
+      0,
+      0,
+      0
     );
+
 const state = reactive({
   masks: {
     input: 'DD.MM.YYYY'
@@ -76,28 +75,14 @@ watch(
   () => state.range,
   async newVal => {
     const data = {
-      start: convertUTCToLocal(newVal.start),
-      end: convertUTCToLocal(newVal.end)
+      start: newVal.start,
+      end: newVal.end
     };
     emits('unmount', data);
     emits('unmount_handler', data);
   },
   { deep: true }
 );
-
-function convertUTCToLocal(utcDateString) {
-  const date = new Date(utcDateString);
-
-  const timezoneOffsetMinutes = date.getTimezoneOffset();
-  const timezoneOffsetHours = -timezoneOffsetMinutes / 60;
-
-  const offsetMs = timezoneOffsetHours * 60 * 60 * 1000;
-  const localDate = new Date(date.getTime() + offsetMs);
-
-  const isoString = localDate.toISOString();
-
-  return isoString;
-}
 
 const clearDate = () => {
   const date40YearsAgo = new Date();
