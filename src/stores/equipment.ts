@@ -326,11 +326,11 @@ export const useEquipmentStore = defineStore('equipment', {
     },
 
     async attachFileToEquipment(data: {
-      eq_id: number;
-      file_id: number;
+      equipmentId: number;
+      fileId: number;
     }): Promise<ModelDocuments> {
       const res = await Req(
-        `api/equipment/files/${data.eq_id}/${data.file_id}`
+        `api/equipment/files/${data.equipmentId}/${data.fileId}`
       );
       if (!res.ok) return false;
       const result = await res.json();
@@ -405,12 +405,7 @@ export const useEquipmentStore = defineStore('equipment', {
       }
       this._equipmentSubtype = equipmentT.equipmentsPT;
     },
-    filterAllEquipmentById(id) {
-      this._equipmentType = this._equipmentType.filter(eq => eq.id == id.type);
-      this._equipmentSubtype = this._equipmentSubtype.filter(
-        eq => eq.id == id.pType
-      );
-    },
+
     pushAllEquipmentsPT(data): void {
       this._equipmentSubtype = data;
     },
@@ -446,26 +441,6 @@ export const useEquipmentStore = defineStore('equipment', {
 
       this._equipments = this._equipments.filter(
         t => t.name.slice(0, eq.length).toLowerCase() == eq.toLowerCase()
-      );
-    },
-    filterToAttentionEq() {
-      if (this._tmpAttention.length == 0) this._tmpAttention = this._equipments;
-      else {
-        this._equipments = this._tmpAttention;
-        return (this._tmpAttention = []);
-      }
-      this._equipments = this._equipments.filter(detal => detal.attention);
-    },
-
-    filterEquipmentToMyObject(user_id) {
-      if (this._tmpResponsible.length == 0)
-        this._tmpResponsible = this._equipments;
-      else {
-        this._equipments = this._tmpResponsible;
-        return (this._tmpResponsible = []);
-      }
-      this._equipments = this._equipments.filter(
-        eq => eq.responsibleId == user_id
       );
     },
     clearCascheEquipment() {

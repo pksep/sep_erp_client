@@ -240,8 +240,8 @@ const responsEquipment = (eq: ModelEquipment): void => {
   files.value.equipments.push(eq);
   equipmentStore
     .attachFileToEquipment({
-      eq_id: eq.id,
-      file_id: files.value?.id
+      equipmentId: eq.id,
+      fileId: files.value?.id
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -251,8 +251,8 @@ const responsTools = async (instruments: ModelInstrument): Promise<void> => {
   state.show['addingFileToTools'] = false;
   if (!instruments || !files.value?.id) return;
   const documentInsturment = await instrumentStore.attachFileToInstrument({
-    instr_id: instruments.id,
-    file_id: files.value?.id
+    instrumentIid: instruments.id,
+    fileId: files.value?.id
   });
   if (documentInsturment?.id) {
     filesStore.setOneSelectedFile(documentInsturment);
@@ -309,8 +309,8 @@ const responsInventary = (inventary: ModelInventary): void => {
   files.value.inventary.push(inventary);
   inventaryStore
     .attachFileToInventary({
-      inventary_id: inventary.id,
-      file_id: files.value?.id
+      inventaryId: inventary.id,
+      fileId: files.value?.id
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();

@@ -104,31 +104,6 @@ export const useIssueStore = defineStore('issue', {
           }
         }
       });
-    },
-    filterIssueForMe(instans) {
-      if (this._instansForMe.length == 0) this._instansForMe = this._forMeIssue;
-      if (instans == 0) return (this._forMeIssue = this._instansForMe);
-
-      this._forMeIssue = this._instansForMe.filter(
-        e => e.status == this._statusList[instans]
-      );
-    },
-    filterIssueToMe(instans) {
-      if (this._instansToMe.length == 0) this._instansToMe = this._myIssues;
-      if (instans == 0) return (this._myIssues = this._instansToMe);
-
-      this._myIssues = this._instansToMe.filter(
-        e => e.status == this._statusList[instans]
-      );
-    },
-    filterIssueControllerMe(instans) {
-      if (this._instansControllerMe.length == 0)
-        this._instansControllerMe = this._myController;
-      if (instans == 0) return (this._myController = this._instansControllerMe);
-
-      this._myController = this._instansControllerMe.filter(
-        e => e.status == this._statusList[instans]
-      );
     }
   }
 });

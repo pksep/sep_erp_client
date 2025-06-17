@@ -314,11 +314,11 @@ export const useInstrumentStore = defineStore('instrument', {
       this.pushAllNameInstrument(result);
     },
     async attachFileToInstrument(data: {
-      instr_id: number;
-      file_id: number;
+      instrumentIid: number;
+      fileId: number;
     }): Promise<ModelDocuments> {
       const res = await Req(
-        `api/instrument/files/${data.instr_id}/${data.file_id}`
+        `api/instrument/files/${data.instrumentIid}/${data.fileId}`
       );
       if (!res.ok) return false;
       const result = await res.json();
@@ -443,20 +443,6 @@ export const useInstrumentStore = defineStore('instrument', {
         pt.id == result.id ? result : pt
       );
     },
-    filterAllInstrumentNyId(id) {
-      this._InstrumentType = this._InstrumentType.filter(
-        pI => pI.id == id.type
-      );
-      this._subtypeIntstrument = this._subtypeIntstrument.filter(
-        p => p.id == id.pType
-      );
-    },
-    throwInstansInstruments() {
-      this._instansTInstrument = [];
-      this._instansPTInstrument = [];
-      this._instrument = [];
-      this._linkId = 0;
-    },
     getInstansTools(instance_type) {
       this._searchTypeInst = [];
       this._searchPTypeInst = [];
@@ -536,14 +522,6 @@ export const useInstrumentStore = defineStore('instrument', {
       this._instrument = [];
       this._InstrumentType = [];
       this._subtypeIntstrument = [];
-    },
-    filterToAttentionTools() {
-      if (this.tmpAttention.length == 0) this.tmpAttention = this._instrument;
-      else {
-        this._instrument = this.tmpAttention;
-        return (this.tmpAttention = []);
-      }
-      this._instrument = this._instrument.filter(detal => detal.attention);
     }
   }
 });

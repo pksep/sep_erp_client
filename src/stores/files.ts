@@ -50,12 +50,6 @@ export const useFilesStore = defineStore('files', {
       debouncedFetch(data, deleteOlds);
     },
 
-    async fetchAvaChange(id: number) {
-      const res = await Req(`api/documents/avachanges/${id}`);
-      if (!res.ok) return false;
-      return true;
-    },
-
     async checkNameUniq(name: string): Promise<number | boolean> {
       const res = await Req(`api/documents/name/check`, {
         method: 'post',
@@ -107,25 +101,6 @@ export const useFilesStore = defineStore('files', {
       if (!res.ok) return null;
       this.setOneSelectedFile(result);
       return result;
-    },
-
-    async checkedType(data: ChangeTypeDtoType) {
-      const res = await Req(`api/documents/editype`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-
-      if (!res.ok)
-        return {
-          type: 'e',
-          message: 'Произошла ошика при изменении типа файла'
-        };
-
-      return { type: 's', message: 'Тип успешно изменен' };
     },
 
     async updateDataFile(data: UpdateDocumentDtoType): Promise<ModelDocuments> {

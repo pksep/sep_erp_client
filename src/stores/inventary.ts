@@ -333,11 +333,11 @@ export const useInventaryStore = defineStore('inventary', {
       this.banInventaryMutation(id);
     },
     async attachFileToInventary(data: {
-      inventary_id: number;
-      file_id: number;
+      inventaryId: number;
+      fileId: number;
     }): Promise<ModelDocuments> {
       const res = await Req(
-        `api/inventary/files/${data.inventary_id}/${data.file_id}`
+        `api/inventary/files/${data.inventaryId}/${data.fileId}`
       );
       if (!res.ok) return null;
 
@@ -460,22 +460,6 @@ export const useInventaryStore = defineStore('inventary', {
     addAllInventary(inventary) {
       this._inventary = inventary;
     },
-    filterByTypeInventary(id) {
-      this._searchTypeInv = this._inventaryType;
-      this._inventaryType = this._inventaryType.filter(inv => inv.id == id);
-    },
-    filterByPTypeInventary(id) {
-      this._searchPTypeInv = this._inventarySubtype;
-      this._inventarySubtype = this._inventarySubtype.filter(
-        inv => inv.inventary_type_id == id
-      );
-    },
-    clearFilterTypeInventary() {
-      this._inventaryType = this._searchTypeInv;
-    },
-    clearFilterPTypeInventary() {
-      this._inventarySubtype = this._searchPTypeInv;
-    },
     banInventaryMutation(id) {
       this._inventary = this._inventary.filter(inv => inv.id != id);
     },
@@ -483,14 +467,6 @@ export const useInventaryStore = defineStore('inventary', {
       if (this._instansInventary.length == 0)
         this._instansInventary = this._inventary;
       this._inventary = inventary.filter(inv => !inv.ban);
-    },
-    filterToAttentionInventary() {
-      if (this._tmpAttention.length == 0) this._tmpAttention = this._inventary;
-      else {
-        this._inventary = this._tmpAttention;
-        return (this._tmpAttention = []);
-      }
-      this._inventary = this._inventary.filter(detal => detal.attention);
     },
     clearCacheInventary() {
       this._inventary = [];
