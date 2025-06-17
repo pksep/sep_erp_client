@@ -74,13 +74,12 @@ import {
   watch
 } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
-import { TCroppedUser } from '@/stores/interfaces/users';
-import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { isEqual } from 'lodash';
-import { getUTCDate } from '@/utils/date/get-utc-date';
+import { getDefaultDate } from '@/utils';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableActionNew from '@/components/Actions/TableActionNew.vue';
-import { getDefaultDate } from '@/utils';
+import type { TCroppedUser } from '@/stores/interfaces/users';
+import type { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 
 const defaultDate: IRangeForDatePicker = getDefaultDate();
 
@@ -128,22 +127,10 @@ const changeFilters = async (): Promise<void> => {
     ? state.choosenUser.map(id => Number(id))
     : undefined;
 
-  if (!range.value?.start) {
-    range.value.start = new Date(0);
-  }
-  if (!range.value?.end) {
-    range.value.end = new Date(8.64e15);
-  }
-
-  const requestRange: IRangeForDatePicker = {
-    start: getUTCDate(range.value.start),
-    end: range.value.end
-  };
-
   await fetchActions({
     type_object: type,
     responsible_id: usersIds,
-    rangeDate: requestRange
+    rangeDate: range.value
   });
 
   state.loader = false;
