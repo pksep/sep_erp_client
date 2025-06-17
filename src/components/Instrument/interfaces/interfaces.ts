@@ -1,9 +1,9 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ITypeInstrument } from '@/stores/interfaces/instrument';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   InstansTypeInstrument,
+  ModelPInstrument,
   TypeSubTypeEntities
 } from '@sep-erp-server/zod-shared';
 
@@ -11,7 +11,7 @@ export interface IModalAddEditInstrumentProps extends IDataTestidProp, IYModal {
   parametrs?: {
     type: ActionsEnum.create | ActionsEnum.update;
     instrument: TypeSubTypeEntities;
-    parent?: ITypeInstrument | null;
+    parent?: ModelPInstrument | null;
     data?: {
       name?: string;
       id?: number;

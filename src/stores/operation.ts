@@ -1,4 +1,3 @@
-import { ITypeOperation } from '@/stores/interfaces/operation';
 import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import {
@@ -14,7 +13,7 @@ import { defineStore } from 'pinia';
 
 export const useOperationStore = defineStore('operation', {
   state: () => ({
-    _typeOperations: [] as ITypeOperation[],
+    _typeOperations: [] as ModelTypeOperation[],
     _operationNewList: []
   }),
   getters: {

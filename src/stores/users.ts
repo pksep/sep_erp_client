@@ -3,14 +3,11 @@ import { defineStore } from 'pinia';
 import {
   GetUsersDto,
   IGetArchiveEntities,
-  CheckTabelUniqueDto
+  CheckTabelUniqueDto,
+  IPaginationReturnData,
+  ModelUser
 } from '@sep-erp-server/zod-shared';
-import {
-  IFullUser,
-  IPaginationUsers,
-  IUser,
-  IUserData
-} from '@/stores/interfaces/users';
+import { IFullUser, IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import AttachFileToUserDto from '@/stores/dto/users/attach-file-to-user.dto';
 
@@ -126,7 +123,7 @@ export const useUsersStore = defineStore('users', {
      */
     async getAllUsersPagination(
       data: GetUsersDto
-    ): Promise<IPaginationUsers | null> {
+    ): Promise<IPaginationReturnData<ModelUser> | null> {
       const res = await Req(`api/users/pagination/all`, {
         method: 'post',
         headers: {

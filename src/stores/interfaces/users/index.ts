@@ -33,8 +33,3 @@ export interface IFullUser extends IUser {
 export interface IUserData extends IFullUser {
   documents: ModelDocuments[];
 }
-
-export interface IPaginationUsers {
-  count: number;
-  rows: IUser[] | IFullUser[];
-}

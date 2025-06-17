@@ -1,9 +1,6 @@
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import {
-  IGetOperarationListResponse,
-  IUpdateStatusProductionTaskData
-} from '@/stores/interfaces/production-task';
+import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import {
   CreateProductionTaskDtoZodType,
   GetProductionTaskByUserDtoZodType,
@@ -241,7 +238,7 @@ export const useProductionTaskStore = defineStore('production_task', {
      * @param data
      * @returns
      */
-    async addingProductionTask(data: AddingProductionTaskDto) {
+    async addingProductionTask(data: UpdateStatusProductionTaskEnumDtoZodType) {
       const result = await Reqi(`api/production-task/add-items`, {
         method: 'PUT',
         body: JSON.stringify(data),
@@ -267,7 +264,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       this._productionTask = this._productionTask.concat(result.rows);
       this._countProductionTask = result.count;
     },
-    refreshStatusProductionTask(result: IUpdateStatusProductionTaskData) {
+    refreshStatusProductionTask(
+      result: UpdateStatusProductionTaskEnumDtoZodType
+    ) {
       const findProductionTask = this._productionTask.find(
         el => el.id === result.productionTaskId
       );
