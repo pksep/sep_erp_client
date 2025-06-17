@@ -19,14 +19,6 @@ export const useDeliveriesStore = defineStore('deliveries', {
       if (!res.ok) return false;
       return true;
     },
-    async fetchGetDeliveries() {
-      const res = await Req(`api/deliveries`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.setAllDeliveries(result);
-      return result;
-    },
 
     async fetchGetDeliveriesPagination(data) {
       data.page++;
