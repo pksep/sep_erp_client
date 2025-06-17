@@ -149,66 +149,12 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this._middlewareZag = [];
       this._middlewareDate = [];
     },
-    allMetaloworking(result) {
-      this._metaloworkings = [];
-      this._filterMetal = [];
-      this._middleware = [];
-      this._middlewareStatus = [];
-      this._middlewareZag = [];
-      this._middlewareDate = [];
-
-      const arr = [];
-
-      for (const met of result) {
-        if (met.number_order.split('_').length > 1)
-          met.number_order = met.number_order.split('_')[0];
-        met.tech_process = [];
-        if (met.detal && met.detal.techProcesses)
-          met.tech_process = met.detal.techProcesses;
-
-        arr.push(met);
-      }
-
-      this._metaloworkings = arr;
-    },
-    sortMetalloworkignByPrecent() {
-      this._metaloworkings = this._metaloworkings.sort(
-        (a, b) => Number(b.precentCreated) - Number(a.precentCreated)
-      );
-    },
     deleteMetalloworking(id) {
       this._metaloworkings = this._metaloworkings.filter(
         metal => metal.id != id
       );
     },
 
-    allMetaloworkingOperation(result) {
-      this._metaloworkings = [];
-      const arr = [];
-      try {
-        for (const r of result) {
-          if (r.work.number_order.split('_').length > 1)
-            r.work.number_order = r.work.number_order.split('_')[0];
-
-          r.work.tech_process = [];
-          if (r.work.detal && r.work.detal.techProcesses)
-            r.work.tech_process = r.work.detal.techProcesses;
-
-          const { description, id, ...operation } = r.operation;
-          arr.push({
-            ...operation,
-            ...r.work,
-            description,
-            operation_id: id,
-            mark: r.mark
-          });
-        }
-      } catch (err) {
-        console.error(err);
-      }
-
-      this._metaloworkings = arr;
-    },
     updateMetalloWorkingMark(data: UpdateMetalloWorkingMarkDto) {
       this._metaloworkings = this._metaloworkings.map(currentMo => {
         if (currentMo.id === data.mark.metaloworking_id) {
@@ -222,18 +168,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
         }
       });
     },
-    /**
-     * Фильтрация по массиву id деталей
-     * @param {*} state
-     * @param {*} detal_ids
-     */
 
-    breackFIlterMetal() {
-      if (this._filterMetal.length) {
-        this._metaloworkings = this._filterMetal;
-        this._filterMetal = [];
-      }
-    },
     addMetallworkingPagination(result) {
       this._metaloworkings = this._metaloworkings.concat(result.rows);
       this._metaloworkingsCount = result.rows.length ? result.count : 0;
@@ -257,24 +192,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
           createCount: returnKolvoCreateWorking(updatedOperation.marks)
         };
       }
-    },
-    sortMetallZag(str) {
-      if (!this._middlewareZag.length)
-        this._middlewareZag = this._metaloworkings;
-      if (!str) this._metaloworkings = this._middlewareZag;
-
-      this._metaloworkings = this._middlewareZag.filter(
-        metal =>
-          (metal?.detal?.mat_za_obj &&
-            metal?.detal?.mat_za_obj?.name
-              .toLowerCase()
-              ?.indexOf(str.toLowerCase(), 0) != -1) ||
-          metal?.detal?.name.toLowerCase()?.indexOf(str.toLowerCase(), 0) !=
-            -1 ||
-          metal?.detal?.designation
-            .toLowerCase()
-            ?.indexOf(str.toLowerCase(), 0) != -1
-      );
     }
   }
 });

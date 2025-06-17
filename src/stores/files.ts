@@ -2,7 +2,6 @@ import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { debounce } from 'lodash';
 import {
-  ChangeTypeDtoType,
   CreateArrDocumentsDtoType,
   ModelDocuments,
   QueryPaginationDtoType,

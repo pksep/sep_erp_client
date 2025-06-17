@@ -111,22 +111,7 @@ export const useOperationStore = defineStore('operation', {
       const result = await res.json();
       return result;
     },
-    async updateOperationTech(data: UpOperationTechDto): Promise<void> {
-      const res = await Req(`api/operation/operation/up/tech`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify({
-          ...data
-        })
-      });
 
-      if (!res.ok) return null;
-      const result = await res.json();
-      this.updateOperationToList(result);
-    },
     async banOperation(id: number): Promise<void> {
       const res = await Req(`api/operation/operation/${id}`, {
         method: 'delete'

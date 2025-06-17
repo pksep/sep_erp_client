@@ -273,8 +273,8 @@ const responsMaterials = (materials: ModelMaterial[]): void => {
     files.value.materials.push(entity);
     materialStore
       .attachFileToMaterial({
-        mat_id: entity.id,
-        file_id: files.value?.id
+        materialId: entity.id,
+        fileId: files.value?.id
       })
       .then(() => showMessage('', messageTest, 's'));
   }

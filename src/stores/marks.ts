@@ -58,17 +58,7 @@ export const useMarkStore = defineStore('mark', {
       }
       return res;
     },
-    /**
-     * @param {*} _id
-     * @returns
-     */
-    async fetchMarksByOperation(_id: number): Promise<ModelMarks[]> {
-      const res = await Req(`api/marks/marks/byoperation/${_id}`);
-      if (!res.ok) return null;
 
-      const result = await res.json();
-      return result;
-    },
     async fetchCreateMarks(
       data: CreateMarkDto & { date_build: Date }
     ): Promise<ModelMarks> {
