@@ -248,7 +248,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/issuetopull',
-    name: 'Склад Задачи на отгрузку',
+    name: 'Склад: Задачи на отгрузку',
     component: IssueToPull,
     meta: { parent: '/sclad' }
   },

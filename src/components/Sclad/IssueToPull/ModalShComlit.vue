@@ -10,27 +10,38 @@
       <div class="block" data-testid="ModalShComlit-HeadBlock">
         <div class="row1">
           <div>
-            <span data-testid="ModalShComlit-Label-OrderNumber"
+            <span
+              class="info-title"
+              data-testid="ModalShComlit-Label-OrderNumber"
               >№ Заказа:
             </span>
-            <YInput
-              data-testid="ModalShComlit-Input-OrderNumber"
-              class="initial"
-              placeholder="№ Заказа:"
-              v-model="state.numberOrder"
-            />
+            <span>{{ state.numberOrder || '-' }}</span>
           </div>
           <div>
-            <span data-testid="ModalShComlit-Label-FabricNumber"
+            <span
+              class="info-title"
+              data-testid="ModalShComlit-Label-FabricNumber"
               >Артикул:
             </span>
-            <YInput
-              v-model="state.fabricNumber"
-              class="initial"
-              data-testid="ModalShComlit-Input-FabricNumber"
-              placeholder="Артикул:"
-            />
+            <span>{{ state.fabricNumber || '-' }}</span>
           </div>
+          <div>
+            <span class="info-title" data-testid="ModalShComlit-Label-OrderDate"
+              >Дата заказа:
+            </span>
+            <span>{{ dateToFormat(state.dateOrder) }}</span>
+          </div>
+          <div>
+            <span
+              class="info-title"
+              data-testid="ModalShComlit-Label-ActualShipmentDate"
+              >Дата плановой отгрузки:
+            </span>
+            <span>{{ dateToFormat(state.dateShipments) }}</span>
+          </div>
+        </div>
+
+        <div class="row2">
           <div>
             <YSelectFilter
               class="editor__information-responsible"
@@ -51,19 +62,7 @@
               :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
             />
           </div>
-        </div>
-        <div class="row2">
-          <div>
-            <span data-testid="ModalShComlit-Label-ActualShipmentDate"
-              >Дата плановой отгрузки:
-            </span>
-            <YCalendar
-              is-small
-              @change="val => (state.dateShipments = val)"
-              :set-date="state.dateShipments"
-              data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
-            />
-          </div>
+
           <div>
             <span data-testid="ModalShComlit-Label-ActualShipmentDate"
               >Дата фактической отгрузки:
@@ -73,17 +72,6 @@
               @change="val => (state.dateShipmentsFakt = val)"
               :set-date="state.dateShipmentsFakt"
               data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
-            />
-          </div>
-          <div>
-            <span data-testid="ModalShComlit-Label-OrderDate"
-              >Дата заказа:
-            </span>
-            <YCalendar
-              is-small
-              @change="val => (state.dateOrder = val)"
-              :set-date="state.dateOrder"
-              data-testid="ModalShComlit-DatePicter-OrderDate"
             />
           </div>
         </div>
@@ -231,15 +219,17 @@
                 <YTableTd
                   class="center"
                   data-testid="ModalShComlit-TableBody-NeedByShipment"
+                  @dblclick.stop
                 >
                   <YInputNumber
                     size="small"
-                    class="initial table-input input-number"
+                    class="minor table-input input-number"
                     :disabled="!shipmentShildren.countToShipp"
-                    :v-model="shipmentShildren.countToShipp"
+                    v-model="shipmentShildren.countToShipp"
                     :max="shipmentShildren.product.quantity"
                     :style="{ width: '70px' }"
                     :min="1"
+                    is-integer
                     data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                   />
                 </YTableTd>
@@ -412,14 +402,16 @@
       >
         Отгрузить
       </YButton>
-      <p
-        data-testid="ModalShComlit-Text-Ship"
+      <YTooltip
+        hint="Вы не можете отгрузить заказ. Нет свободных изделий к отгрузке"
+        position="top-left"
+        size="small"
         v-else-if="state.hasAcess"
-        style="color: red; font-weight: bold; text-align: center"
       >
-        Вы не можете отгрузить заказ. <br />
-        Нет свободных изделий к отгрузке
-      </p>
+        <YButton data-testid="ModalShComlit-Button-Ship" disabled>
+          Отгрузить
+        </YButton>
+      </YTooltip>
       <YButton
         type="outline"
         class="print-button"
@@ -439,14 +431,14 @@
     :shipment-id="state.selectShipment?.id"
     :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
   />
-  <ModalUsersList
+  <ModalListUser
     v-if="state.showModalUser"
     :get-one="true"
     @close="state.showModalUser = false"
     :users-list="state.responsibleUser?.id ? [state.responsibleUser.id] : []"
     :open-modal="state.showModalUser"
     @unmount="unmountUserModal"
-    :data-testid="`ModalShComlit-ModalUsersList${state.keyModalUser}`"
+    :data-testid="`ModalShComlit-ModalListUser`"
   />
 
   <ModalListBuyer
@@ -473,13 +465,6 @@
     view-only
   />
 
-  <ModalUsersListToShComplit
-    v-if="state.showModalUserToShComplit"
-    :key="state.keyModalUserToShComplit"
-    :get_one="true"
-    @unmount="unmountUserModalToShComplit"
-    data-testid="ModalShComlit-ModalUsersListToShComplit"
-  />
   <Loader v-if="state.loader" data-testid="ModalShComlit-Loader" />
   <ModalProduct
     v-if="!!state.selectedProductId"
@@ -503,10 +488,9 @@
  */
 
 import { random } from 'lodash';
-import ModalUsersList from '@/components/Users/ModalListUser';
-import ModalUsersListToShComplit from '@/components/Users/ModalListUser';
+import ModalListUser from '@/components/Users/ModalListUser';
 import { showMessage, unwrapTitle } from '@/utils';
-import { reactive, computed, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import {
@@ -546,11 +530,6 @@ const state = reactive({
   isChangeFolderFile: false,
   showComplectModal: false,
   showModalUser: false,
-  keyModalUser: random(1, 999),
-
-  showModalUserToShComplit: false,
-  keyModalUserToShComplit: random(1, 999),
-
   shipments: null,
 
   dateOrder: new Date().toLocaleDateString('ru-RU'),
@@ -572,7 +551,6 @@ const state = reactive({
   selectShipment: null,
   documentsData: [],
   tableDocumentKey: random(10, 999),
-  countToShipp: 0,
   dateShipmentsFakt: new Date().toDateString(),
   showCompanyModal: false,
   selectedProductId: null,
@@ -610,23 +588,13 @@ const unmountUserModal = data => {
 
   state.selectShippedId = null;
   state.typeOpen = '';
-  state.keyModalUser = null;
 };
 
 const filterUsers = (
   val: string,
   type: 'createrUser' | 'responsibleUser'
 ): void => {
-  state[type] = state.getUsers.find(item => item.initial === val)?.id || 0;
-};
-
-const unmountUserModalToShComplit = data => {
-  if (!data) return false;
-
-  if (state.typeOpen === 'responsible') state.responsibleUser = data;
-  if (state.typeOpen === 'createUser') state.createrUser = data;
-  state.selectShippedId = null;
-  state.typeOpen = '';
+  state[type] = state.getUsers.find(item => item.initial === val);
 };
 
 const update = () => {
@@ -650,14 +618,15 @@ const selectUser = (
   state.selectShippedId = shipmentId;
 
   state.showModalUser = true;
-  state.keyModalUser = random(1, 999);
 };
 
 const save = async () => {
   const child = state.childrens
     .map(el => ({
       id: el.id,
-      shipped: el.countToShipp
+      shipped: el.countToShipp,
+      builderId: el.builder?.id || null,
+      controllerId: el.controller?.id || null
     }))
     .filter(shipmentChildren => shipmentChildren.shipped);
 
@@ -727,9 +696,6 @@ watch(
       if (!props.shipmentsId) {
         return closeModal();
       }
-      if (!props.selectedSh?.length) {
-        showMessage('', 'Выберите задачу на отгрузку', 'w');
-      }
       state.childrens = [];
       try {
         await usersStore.getAllUsers({ light: true, checkedCache: false });
@@ -745,8 +711,8 @@ watch(
           state.loader = false;
         }
 
-        if (props.selectedSh?.length) {
-          state.childrens = props.selectedSh;
+        if (props.selectedShipments?.length) {
+          state.childrens = props.selectedShipments;
         }
 
         state.childrens = state.childrens.map(children => {
@@ -817,11 +783,17 @@ const printModal = (): void => {
 
 .row1 {
   align-items: end;
+  border-bottom: 1px solid var(--grey13);
 
   & span {
     color: var(--black3);
-    margin-bottom: 12px;
+    margin-bottom: 15px;
     display: inline-block;
+
+    &.info-title {
+      color: var(--grey6);
+      margin-right: 10px;
+    }
   }
 
   & :deep(.filter__header) {
@@ -933,6 +905,7 @@ table {
 
   & .reset-button {
     width: 32px;
+    min-width: 32px;
   }
 }
 
@@ -957,5 +930,9 @@ table {
 
 :deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {
   height: 150px;
+}
+
+:deep(.tooltip-yui-kit__hint) {
+  --hint-width: 273px;
 }
 </style>

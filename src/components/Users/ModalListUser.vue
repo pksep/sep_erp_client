@@ -26,7 +26,11 @@
           class="table-yui-kit__border"
           data-testid="ModalListUser-Table-Wrapper"
         >
-          <table class="table-yui-kit" data-testid="ModalListUser-Table">
+          <table
+            v-if="!props.getOne"
+            class="table-yui-kit"
+            data-testid="ModalListUser-Table"
+          >
             <thead
               class="table-yui-kit__thead"
               data-testid="ModalListUser-Table-Thead"
@@ -221,7 +225,7 @@ onMounted(async () => {
 
 <style scoped>
 .modal-yui-kit {
-  width: 42.5%;
+  width: 820px;
   padding: 30px;
   overflow-x: hidden;
 }

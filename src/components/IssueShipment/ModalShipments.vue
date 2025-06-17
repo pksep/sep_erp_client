@@ -94,7 +94,7 @@
                 </div>
               </YTooltip>
               <span
-                class="link"
+                class="link break-all"
                 @click="state.openModalProduct = true"
                 :data-testid="`${props.dataTestid}-Product-Name`"
                 >{{ state.getOneShipments.product?.name
@@ -102,6 +102,7 @@
                   v-if="state.getOneShipments.product?.name"
                   class="vertical_middle"
                   :content="state.getOneShipments.product?.name"
+                  @click.stop
                 />
               </span>
             </div>
@@ -112,7 +113,7 @@
                 >Покупатель:</span
               >
               <span
-                class="link"
+                class="link break-all"
                 @click="state.openModalBuyer = true"
                 :data-testid="`${props.dataTestid}-Company-Name`"
                 >{{ state.getOneShipments.company?.name
@@ -120,6 +121,7 @@
                   v-if="state.getOneShipments.company?.name"
                   class="vertical_middle"
                   :content="state.getOneShipments.company?.name"
+                  @click.stop
               /></span>
             </div>
             <div :data-testid="`${props.dataTestid}-Base`">
@@ -129,7 +131,7 @@
                 >Основание:</span
               >
               <span
-                class="link"
+                class="link break-all"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-Link`"
                 >{{ toShortText(state.getOneShipments.base)
@@ -137,6 +139,7 @@
                   v-if="state.getOneShipments.base"
                   class="vertical_middle"
                   :content="state.getOneShipments.base"
+                  @click.stop
               /></span>
             </div>
           </div>
@@ -168,6 +171,7 @@
 
       <div
         class="table-section"
+        id="print-content"
         :data-testid="`${props.dataTestid}-TableSection`"
       >
         <div
@@ -211,6 +215,7 @@
       <div
         v-if="state.addedShipments.length"
         class="table-section selected"
+        id="selected-print-content"
         :data-testid="`${props.dataTestid}-SelectFromOrder`"
       >
         <div :data-testid="`${props.dataTestid}-SelectFromOrder-Wrapper`">
@@ -255,6 +260,7 @@
         @close="state.showShipModal = false"
         :shipments-id="state.getOneShipments.id"
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
+        :selected-shipments="state.addedShipments"
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
@@ -265,6 +271,31 @@
         :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         >Отгрузить</YButton
       >
+
+      <div class="print-buttons" v-if="props.shipmentSclad">
+        <YButton
+          @click="printSelectedShipments"
+          type="outline"
+          class="no-print print-button"
+          :data-testid="`${props.dataTestid}-HandlePrint`"
+        >
+          <template #left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать с выбранными
+        </YButton>
+        <YButton
+          @click="printShipments"
+          type="outline"
+          class="no-print print-button"
+          :data-testid="`${props.dataTestid}-HandlePrint`"
+        >
+          <template #left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
+      </div>
     </div>
   </YModal>
 </template>
@@ -293,6 +324,7 @@ import { toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
+import print from 'print-js';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -465,6 +497,26 @@ const loadData = async (): Promise<void> => {
   }
 
   state.loader = false;
+};
+
+const printShipments = (): void => {
+  print({
+    printable: 'print-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Остальные позиции по заказу',
+    font_size: '10pt'
+  });
+};
+
+const printSelectedShipments = (): void => {
+  print({
+    printable: 'selected-print-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Выбранные на отгрузку',
+    font_size: '10pt'
+  });
 };
 
 onBeforeMount(async () => {
@@ -655,6 +707,15 @@ onBeforeMount(async () => {
 
 .description-section__textearea {
   color: #09101d;
+}
+
+.print-buttons {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  display: flex;
+  gap: 15px;
+  height: 50px;
 }
 
 :deep(

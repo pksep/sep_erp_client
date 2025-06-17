@@ -113,6 +113,7 @@
   </div>
   <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
   <YButton
+    v-if="!props.getOne"
     size="small"
     class="modal-list-user__section-button-add"
     @click="returnUsers"
@@ -213,12 +214,16 @@ watch(
 );
 
 const getCheckUser = (user: ModelUser): void => {
+  if (props.getOne) {
+    state.checkUserList.clear();
+    state.checkUserList.add(user.id);
+    emits('unmountUserToShow', [user]);
+  }
+
   if (state.checkUserList.has(user.id)) {
     state.checkUserList.delete(user.id);
-  } else {
-    if (props.getOne) state.checkUserList.clear();
-    state.checkUserList.add(user.id);
   }
+  state.checkUserList.add(user.id);
 };
 
 const fetchUsersWithPagination = async (): Promise<any> => {

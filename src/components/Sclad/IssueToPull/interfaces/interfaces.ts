@@ -4,7 +4,7 @@ import { IYModal } from '@/UI/interfaces/interfaces';
 export interface IModalShComlitProps extends IDataTestidProp, IYModal {
   shipmentsId?: number | null;
   change_complect?: any;
-  selectedSh?: any[];
+  selectedShipments?: any[];
 }
 
 export interface IModalShComlitUpdateProps extends IDataTestidProp, IYModal {

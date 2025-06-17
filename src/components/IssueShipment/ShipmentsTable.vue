@@ -5,12 +5,14 @@
         'in-modal': props.inModal
       }"
       :data-testid="`${props.dataTestid}-Table-Wrapper`"
-      @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
     >
       <YTable
         class="shipments-table"
         id="tableshipments"
         :data-testid="`${props.dataTestid}-Table`"
+        @unmount-scroll="
+          e => nextTick(() => !props.inModal && callPagination(e))
+        "
       >
         <template #head>
           <YHeadTableRow
@@ -318,8 +320,8 @@
               }"
               :data-testid="`${props.dataTestid}-Tbody-ShipmentsBase${shipments.id}`"
               width="179"
-              @click="openDocuments(shipments)"
-              @dblclick="
+              @click.stop="openDocuments(shipments)"
+              @dblclick.stop="
                 e => {
                   if (shipments.base) {
                     e.stopPropagation();
@@ -788,7 +790,7 @@ const callPagination = event => {
     filesCount: state.getShipmentsCount,
     allFilesLength: state.getShipments.length,
     state: state,
-    scrollElement: '.table-yui-kit-with-scroll'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
@@ -891,7 +893,7 @@ div.shipments-content {
 }
 
 .shipments-table {
-  max-height: calc(100vh - 300px);
+  max-height: calc(100vh - 320px);
 
   & th {
     line-height: 100%;

@@ -127,8 +127,11 @@ const checkNameExistingHandleUtilit = async (
 };
 
 const mergeAttributes = (original: any[], updates: any[]): any[] => {
-  const updatesById = _.keyBy(updates, 'id');
   const existingIds = new Set(original.map(e => e.id));
+  const updatesById = _.keyBy(
+    updates.filter(e => !existingIds.has(e.id)),
+    'id'
+  );
 
   const merged = original.map(e =>
     updatesById[e.id] ? { ...e, ...updatesById[e.id] } : e
