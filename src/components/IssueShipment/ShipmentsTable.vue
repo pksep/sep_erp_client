@@ -641,13 +641,12 @@ watch([() => props.range?.start, () => props.range?.end], async () => {
   state.loader = true;
   shipmentsStore.clearShipments();
   state.currentPage = 0;
-  state.searchString = '';
   await updateData();
   state.loader = false;
 });
 
 watch(
-  () => props.is_print,
+  () => props.isPrint,
   val => {
     if (!val) return false;
     state.description_show = true;
@@ -673,7 +672,6 @@ watch(
       state.loader = true;
       shipmentsStore.clearShipments();
       state.currentPage = 0;
-      state.searchString = '';
       state.sortStatusFromProps = newValue;
       await updateData();
       state.loader = false;
@@ -682,12 +680,11 @@ watch(
 );
 
 watch(
-  () => props.buyer_id,
+  () => props.buyerId,
   async newValue => {
     state.loader = true;
     shipmentsStore.clearShipments();
     state.currentPage = 0;
-    state.searchString = '';
     state.buyerIdFromProps = newValue;
     await updateData();
     state.loader = false;
@@ -846,8 +843,8 @@ const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getShipmentsCount,
-    allFilesLength: state.getShipments.length,
+    itemsCount: state.getShipmentsCount,
+    itemsLength: state.getShipments.length,
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });

@@ -17,7 +17,7 @@ const useCalendar = (
     if (value !== null) {
       if (typeof value === 'object' && 'start' in value && 'end' in value) {
         range.value = value;
-      }
+            }
       if (isDate(value)) {
         date.value = value;
       }

@@ -151,7 +151,7 @@
                 <span
                   v-if="!!state.selectedProduct"
                   class="link"
-                  @click="state.openModalProduct = true"
+                  @click="openChangeProductModal"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   >{{ state.selectedProduct?.name }}
                   <DiscontinuedIcon v-if="state.selectedProduct?.discontinued"
@@ -161,7 +161,7 @@
                   :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
                 >
                   <YButton
-                    @click="openProductsModal"
+                    @click="openChangeProductModal"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
                     >Выбрать</YButton
                   >
@@ -513,6 +513,20 @@ const organiseListCbedDetal = (obj: any, type: IzdType) => {
   };
 };
 
+const openChangeProductModal = (): void => {
+  if (
+    route.params.edit === 'true' &&
+    state?.getOneShipments?.id &&
+    state.getOneShipments?.sh_complits?.length
+  )
+    return showMessage(
+      '',
+      'Вы не можете сменить изделие для заказа с активными отгрузками.',
+      'w'
+    );
+  state.showProduct = true;
+};
+
 const unmount_buyer = async buyer => {
   state.selectedCompany = buyer;
 };
@@ -641,11 +655,6 @@ const changeDateShipments = date => {
 
 const changeDateByUrgency = date => {
   state.date_by_urgency = date;
-};
-
-const openProductsModal = () => {
-  state.kol = 1;
-  state.showProduct = true;
 };
 
 const copyProduct = () => {

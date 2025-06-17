@@ -79,7 +79,10 @@ export const useMarkStore = defineStore('mark', {
         },
         body: JSON.stringify(data)
       });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        const result = await res.json();
+        return result?.data;
+      }
       return false;
     },
     async fetchOneMark(id: number, isIncludeBan = false) {

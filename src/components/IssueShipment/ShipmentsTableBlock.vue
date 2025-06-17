@@ -78,10 +78,10 @@ import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { getDefaultDate } from '@/utils';
 
-const emit = defineEmits(['unmount_select_shipment']);
+const emit = defineEmits(['unmount-select-shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   isSclad: false,
-  is_print: false,
+  isPrint: false,
   isShowKitRemnants: false,
   isShowPlus: false,
   enableSelecting: false
@@ -145,7 +145,7 @@ const clearAllFilters = async () => {
 
 const unmountTableShipments = sh => {
   state.selectShipments = sh;
-  emit('unmount_select_shipment', sh);
+  emit('unmount-select-shipment', sh);
 };
 
 defineExpose({
@@ -156,7 +156,6 @@ defineExpose({
 <style scoped>
 .shipments_filter {
   display: flex;
-  margin-top: 15px;
   height: 44px;
   gap: 10px;
 }
