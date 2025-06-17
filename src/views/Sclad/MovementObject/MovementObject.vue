@@ -16,7 +16,7 @@
       <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"
         is-range
-        :range="state.date"
+        :range="state.range"
         class="movement-object__calendar"
         @change="unmountDate"
       />
@@ -179,6 +179,10 @@ const state = reactive({
     start: null,
     end: null
   },
+  range: {
+    start: null,
+    end: null
+  },
   waybillId: null,
   keyUpComing: null,
   movementObjectsHistory: computed(
@@ -198,11 +202,12 @@ const wrapDate = (range: IRangeForDatePicker): void => {
     state.date.end = new Date(8.64e15);
     return;
   }
-  state.date = range;
+  state.date = range
 };
 
 const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
-  wrapDate(range);
+  state.range = range;
+  wrapDate(state.range);
   await fetchHistory();
 };
 
@@ -219,7 +224,7 @@ const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
 const fetchHistory = async (): Promise<void> => {
   if (!state.data) return;
   state.loader = true;
-  if (state.date.start === null && state.date.end === null) {
+  if (state.range.start === null && state.range.end === null) {
     wrapDate(state.date);
   }
   await movementObjectStore.fetchOneObjectHistory({
@@ -230,7 +235,7 @@ const fetchHistory = async (): Promise<void> => {
 };
 
 const printPage = (): void => {
-  state.isPrint = true
+  state.isPrint = true;
   print({
     printable: 'movement-object',
     type: 'html',

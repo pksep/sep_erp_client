@@ -33,114 +33,122 @@
         {{ $tt('baseModal.add') }}
       </YButton>
 
-      <div
-        class="table-yui-kit__border"
-        v-if="state.list.length > 0 && !props.getOne"
-        :data-testid="`${props.dataTestid}-Table-Box`"
-      >
-        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-          <thead
-            class="table-yui-kit__thead"
-            :data-testid="`${props.dataTestid}-Thead`"
+      <template v-if="$slots['integrated']">
+        <slot name="integrated" />
+      </template>
+      <template v-else>
+        <div
+          class="table-yui-kit__border"
+          v-if="state.list.length > 0 && !props.getOne"
+          :data-testid="`${props.dataTestid}-Table-Box`"
+        >
+          <table
+            class="table-yui-kit"
+            :data-testid="`${props.dataTestid}-Table`"
           >
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            <thead
+              class="table-yui-kit__thead"
+              :data-testid="`${props.dataTestid}-Thead`"
             >
-              <template
-                v-for="item of state.baseModalboxTableItems.header"
-                :key="item.label"
+              <tr
+                class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-Thead-TableRow`"
               >
-                <YTableTh
-                  v-if="boxFileds(item.label)"
-                  :class="`base-modal__table-${item.label}`"
-                  :data-testid="`${props.dataTestid}-Thead-${toPascalCase(item.label)}`"
+                <template
+                  v-for="item of state.baseModalboxTableItems.header"
+                  :key="item.label"
                 >
-                  {{ $tt(`baseModal.boxTable.${item.label}`) }}
-                </YTableTh>
-              </template>
-            </tr>
-          </thead>
-          <tbody class="table-yui-kit__tbody">
-            <tr
-              class="table-yui-kit__tr"
-              v-for="item of state.list"
-              :key="item.id"
-              :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
-            >
-              <td
-                v-if="boxFileds('designation')"
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Designation`"
-              >
-                <template v-if="!props.isDesignationPossibleToEdit">
-                  {{ item.designation }}
+                  <YTableTh
+                    v-if="boxFileds(item.label)"
+                    :class="`base-modal__table-${item.label}`"
+                    :data-testid="`${props.dataTestid}-Thead-${toPascalCase(item.label)}`"
+                  >
+                    {{ $tt(`baseModal.boxTable.${item.label}`) }}
+                  </YTableTh>
                 </template>
-
-                <YInput
-                  v-if="props.isDesignationPossibleToEdit"
-                  type="text"
-                  v-model="item.designation"
-                  class="table-input initial"
-                  :data-testid="`${props.dataTestid}-Designation-Input`"
-                  placeholder="Введите обозначение"
-                />
-              </td>
-              <td
-                class="table-yui-kit__td"
-                v-if="boxFileds('name')"
-                :data-testid="`${props.dataTestid}-Tbody-Name`"
+              </tr>
+            </thead>
+            <tbody class="table-yui-kit__tbody">
+              <tr
+                class="table-yui-kit__tr"
+                v-for="item of state.list"
+                :key="item.id"
+                :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
               >
-                {{ item.name }}
-                <DiscontinuedIcon v-if="item.discontinued" />
-              </td>
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Unit`"
-                v-if="boxFileds('ez')"
-              >
-                <YDropdown
-                  v-if="false"
-                  class="base-modal__dropdown"
-                  :options="state.units"
-                  @change="val => (item.units = state.units.indexOf(val) + 1)"
-                  :defaultOption="state.units[item.units - 1]"
-                  :data-testid="`${props.dataTestid}-Unit-Dropdown`"
-                />
-                {{ state.units[item.units - 1] }}
-              </td>
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Number`"
-                v-if="boxFileds('number')"
-              >
-                <YInputNumber
-                  size="small"
-                  :model-value="item.quantity"
-                  @update:model-value="event => changeKolvo(event, item)"
-                  class="table-input active"
-                  :min="1"
-                  :data-testid="`${props.dataTestid}-Quantity-Input`"
-                />
-              </td>
-              <td
-                v-if="boxFileds('remove')"
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Remove`"
-              >
-                <YButton
-                  type="ghost"
-                  @click="deleteItem(item.id)"
-                  size="small"
-                  :data-testid="`${props.dataTestid}-Remove-Button`"
+                <td
+                  v-if="boxFileds('designation')"
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-Designation`"
                 >
-                  <YIcon name="delete-small" />
-                </YButton>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                  <template v-if="!props.isDesignationPossibleToEdit">
+                    {{ item.designation }}
+                  </template>
+
+                  <YInput
+                    v-if="props.isDesignationPossibleToEdit"
+                    type="text"
+                    v-model="item.designation"
+                    class="table-input initial"
+                    :data-testid="`${props.dataTestid}-Designation-Input`"
+                    placeholder="Введите обозначение"
+                  />
+                </td>
+                <td
+                  class="table-yui-kit__td"
+                  v-if="boxFileds('name')"
+                  :data-testid="`${props.dataTestid}-Tbody-Name`"
+                >
+                  {{ item.name }}
+                  <DiscontinuedIcon v-if="item.discontinued" />
+                </td>
+                <td
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-Unit`"
+                  v-if="boxFileds('ez')"
+                >
+                  <YDropdown
+                    v-if="false"
+                    class="base-modal__dropdown"
+                    :options="state.units"
+                    @change="val => (item.units = state.units.indexOf(val) + 1)"
+                    :defaultOption="state.units[item.units - 1]"
+                    :data-testid="`${props.dataTestid}-Unit-Dropdown`"
+                  />
+                  {{ state.units[item.units - 1] }}
+                </td>
+                <td
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-Number`"
+                  v-if="boxFileds('number')"
+                >
+                  <YInputNumber
+                    size="small"
+                    :model-value="item.quantity"
+                    @update:model-value="event => changeKolvo(event, item)"
+                    class="table-input active"
+                    :min="1"
+                    :data-testid="`${props.dataTestid}-Quantity-Input`"
+                  />
+                </td>
+                <td
+                  v-if="boxFileds('remove')"
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-Remove`"
+                >
+                  <YButton
+                    type="ghost"
+                    @click="deleteItem(item.id)"
+                    size="small"
+                    :data-testid="`${props.dataTestid}-Remove-Button`"
+                  >
+                    <YIcon name="delete-small" />
+                  </YButton>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </section>
     <div
       class="base-modal__section-button-return"
@@ -222,11 +230,11 @@ const respons = (): void => {
   const add = !state.list.some(item => item.id === selected.value.id);
 
   const defaultList = {
-    designation: selected.value.designation,
-    name: selected.value.name,
-    id: selected.value.id,
-    type: selected.value.type ?? null,
-    discontinued: selected.value.discontinued,
+    designation: selected.value.designation ?? null,
+    name: selected.value.name ?? null,
+    id: selected.value?.id ?? null,
+    type: selected.value?.type ?? null,
+    discontinued: selected.value.discontinued ?? null,
     quantity: 1,
     units: 1,
     characteristics: selected.value.characteristics || null

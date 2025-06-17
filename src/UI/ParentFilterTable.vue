@@ -70,25 +70,60 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { onBeforeMount, onUnmounted, reactive, watch } from 'vue';
+import { useParentTableItems } from '@/UI/items/parent-filter';
 import type {
   IParentTableItems,
-  IParentFilterTableEmits
+  IParentFilterEmits,
+  EntriesEntityType
 } from './interfaces/parent-filter';
 
 const props = withDefaults(defineProps<IParentTableItems>(), {
   dataTestid: 'ParentFilter-Table'
 });
 
-const emits = defineEmits<IParentFilterTableEmits>();
+const emits = defineEmits<IParentFilterEmits>();
 
 const state = reactive({
-  tableItems: props.tableItems
+  tableItems: new Map()
 });
 
-const deleteItem = (inx: number): void => {
-  emits('unmount-remove', inx);
+const updateTableItems = (items: EntriesEntityType[]): void => {
+  if (!items?.length) {
+    state.tableItems.clear();
+    return;
+  }
+  state.tableItems = useParentTableItems({
+    entities: items
+  });
 };
+
+watch(
+  () => props.items,
+  item => updateTableItems(item),
+  { deep: true }
+);
+
+const deleteItem = (inx: number): void => {
+  let items = [];
+  state.tableItems.forEach(item => {
+    if (item.entities) {
+      item.entities = item.entities.filter(entity => entity.id !== inx);
+      items = item.entities;
+    }
+  });
+  if (!items.length) {
+    state.tableItems.clear();
+  }
+
+  emits('unmount', items);
+};
+
+onBeforeMount(() => updateTableItems(props.items));
+
+onUnmounted(() => {
+  state.tableItems.clear();
+});
 </script>
 
 <style scoped>
@@ -138,4 +173,3 @@ button.button-yui-kit.remove-button {
   }
 }
 </style>
-

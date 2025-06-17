@@ -3,12 +3,11 @@
     :openModal="props.open"
     title="База продукции"
     :list="props.list"
-    :box-fields="boxFields"
     :is-disabled="state.isDisabled"
-    :get-one="props.isOne"
     :data-testid="props.dataTestid"
     v-model="state.selected"
     @response="response"
+    @response-add="responseAdd"
     @unmount="closeModal"
   >
     <TableProduct
@@ -29,7 +28,8 @@
       :status="state.status.detal"
       :list-detal="state.oneProductListDetal"
     />
-    <template #intetgrated-table>
+    <template #integrated>
+      <ParentFilterTable :table-items="state.tableItems" />
     </template>
   </BaseModal>
   <ModalProduct
@@ -64,7 +64,7 @@ import {
   ModelDetal,
   ModelCbed
 } from '@sep-erp-server/zod-shared';
-import { reactive, computed, watch } from 'vue';
+import { reactive, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -79,6 +79,7 @@ import type {
   IModalBaseProductAllProps,
   ITableProductNewProps
 } from '@/components/BaseProduct/interfaces/interfaces';
+import ParentFilterTable from '@/UI/ParentFilterTable.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -111,11 +112,10 @@ const state = reactive({
     product: null
   },
 
+  tableItems: new Map(),
   oneProductListCbed: [],
   oneProductListDetal: []
 });
-
-const boxFields = computed(() => ['designation', 'name', 'remove']);
 
 const infoDetal = (detal: ModelDetal): void | false => {
   if (!detal) return false;
@@ -279,6 +279,7 @@ const response = (list: unknown[]): void => {
   resetStatus(state.status);
   state.oneProductListCbed = [];
   state.oneProductListDetal = [];
+
   emits('unmount', list);
   closeModal();
 };

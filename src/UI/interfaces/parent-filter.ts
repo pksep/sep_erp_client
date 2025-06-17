@@ -3,7 +3,8 @@ import {
   ModelProduct,
   ModelCbed,
   ModelDetal,
-  EntityTypes
+  EntityTypes,
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 
 export interface IParentFilterType extends IDataTestidProp {
@@ -16,19 +17,18 @@ export interface IParentItems {
   type: EntityTypes;
 }
 
-export type EntityMap = Map<string, { entities: EntriesType[] }>;
+export type EntriesType = ModelDetal | ModelCbed | ModelProduct;
+
+export type EntriesEntityType = EntriesType & {
+  type: ActionEntityTypes;
+};
+
+export type EntityMap = Map<string, { entities: EntriesEntityType[] }>;
 
 export interface IParentTableItems extends IDataTestidProp {
-  tableItems: EntityMap;
-  items: IParentItems[];
+  items: EntriesEntityType[];
 }
 
 export interface IParentFilterEmits {
   (e: 'unmount', items: IParentItems[]): void;
 }
-
-export interface IParentFilterTableEmits {
-  (e: 'unmount-remove', inx: number): void;
-}
-
-export type EntriesType = ModelDetal | ModelCbed | ModelProduct;

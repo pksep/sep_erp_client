@@ -16,7 +16,7 @@
       </YButton>
       <YButton
         type="outline"
-        :disabled="isEntityMapEmpty(state.tableItems)"
+        :disabled="state.items?.length === 0"
         @click.stop="removeAllItems"
         size="little"
         :data-testid="`${props.dataTestid}-Button-Clear`"
@@ -43,10 +43,9 @@
     <template #options>
       <hr class="parent-filter__hr" />
       <ParentFilterTable
-        v-if="!isEntityMapEmpty(state.tableItems)"
+        v-if="state.items?.length"
         :items="state.items"
-        :table-items="state.tableItems"
-        @unmount-remove="deleteItem"
+        @unmount="deleteItem"
       />
       <span
         class="parent-filter__description"
@@ -62,7 +61,6 @@
     :list="state.items"
     :is-one="props.isOne"
     @unmount="unmountBaseProduct"
-    @close="state.openBaseProduct = false"
     :data-testid="`${props.dataTestid}Modal`"
   />
 </template>
@@ -73,7 +71,6 @@ import type {
   IParentFilterType,
   IParentFilterEmits
 } from './interfaces/parent-filter';
-import { isEntityMapEmpty, useParentTableItems } from './items/parent-filter';
 
 import ParentFilterTable from './ParentFilterTable.vue';
 import ModalBaseProduct from '@/components/BaseProduct/ModalBaseProductNew.vue';
@@ -87,7 +84,6 @@ const emits = defineEmits<IParentFilterEmits>();
 const state = reactive({
   openBaseProduct: false,
   isParentFilterOpened: false,
-  tableItems: new Map(),
   items: []
 });
 
@@ -96,27 +92,18 @@ const handleBaseProduct = (): void => {
 };
 
 const removeAllItems = (): void => {
-  state.tableItems.clear();
   state.items = [];
   emits('unmount', state.items);
 };
 
 const unmountBaseProduct = (items): void => {
-  state.tableItems = useParentTableItems({
-    entities: items
-  });
   state.items = items;
   emits('unmount', items);
 };
 
-const deleteItem = (inx: number): void => {
-  state.tableItems.forEach(item => {
-    if (item.entities) {
-      item.entities = item.entities.filter(entity => entity.id !== inx);
-      state.items = item.entities;
-    }
-  });
-  emits('unmount', state.items);
+const deleteItem = (items): void => {
+  state.items = items;
+  emits('unmount', items);
 };
 </script>
 
@@ -167,5 +154,4 @@ const deleteItem = (inx: number): void => {
   height: 1px;
   width: calc(inherit - 2px);
 }
-
 </style>

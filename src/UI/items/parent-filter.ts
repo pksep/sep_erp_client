@@ -1,5 +1,5 @@
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
-import { EntityMap, EntriesType } from '../interfaces/parent-filter';
+import { EntityMap, EntriesEntityType } from '../interfaces/parent-filter';
 
 const parentTableBodyLabel = 'parentFilter.table.rowTitle';
 
@@ -34,7 +34,7 @@ const customCompare = (
 export const useParentTableItems = ({
   entities
 }: {
-  entities: Array<EntriesType & { type: ActionEntityTypes }>;
+  entities: Array<EntriesEntityType>;
 }): EntityMap => {
   const entityMap = new Map();
 
