@@ -1,10 +1,7 @@
 <template>
   <div class="qr-table" :data-testid="props.dataTestid" id="qr-table">
-    <template v-for="yIndex in props.items?.length" :key="`${yIndex}-y`">
-      <template
-        v-for="xIndex in props.items[0]?.cells?.length + 1"
-        :key="`${xIndex}-x`"
-      >
+    <template v-for="yIndex in props.items.length" :key="`${yIndex}-y`">
+      <template v-for="xIndex in getXIndex(props.items)" :key="`${xIndex}-x`">
         <div
           v-show="xIndex !== 1"
           class="qr-table__block"
@@ -39,10 +36,15 @@ import type {
 } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<IQRTableRackProps>(), {
-  dataTestid: 'QrTableRack'
+  dataTestid: 'QrTableRack',
+  items: []
 });
 
 const emit = defineEmits<IQRTableRackEmits>();
+
+const getXIndex = (arr: any[]): number => {
+  return arr[0]?.cells?.length + 1;
+};
 
 const generateCellsNames = (xIndex: number, yIndex: number): string => {
   return `${
