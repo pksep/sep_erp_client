@@ -14,6 +14,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     page: 0
   });
 
+
   const fetchActions = async (data: ActionsByParamDto): Promise<void> => {
     await actionStore.fetchActionsByObject({
       type_object: data.type_object,

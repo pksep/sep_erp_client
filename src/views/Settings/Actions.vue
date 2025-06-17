@@ -128,9 +128,16 @@ const changeFilters = async (): Promise<void> => {
     ? state.choosenUser.map(id => Number(id))
     : undefined;
 
+  if (!range.value?.start) {
+    range.value.start = new Date(0);
+  }
+  if (!range.value?.end) {
+    range.value.end = new Date(8.64e15);
+  }
+
   const requestRange: IRangeForDatePicker = {
-    start: range.value.start ? getUTCDate(range.value.start) : new Date(0),
-    end: range.value.end ? range.value.end : new Date(8.64e15)
+    start: getUTCDate(range.value.start),
+    end: range.value.end
   };
 
   await fetchActions({
