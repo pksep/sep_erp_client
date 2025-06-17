@@ -29,6 +29,8 @@
       :status="state.status.detal"
       :list-detal="state.oneProductListDetal"
     />
+    <template #intetgrated-table>
+    </template>
   </BaseModal>
   <ModalProduct
     :id="state.parameters.product"

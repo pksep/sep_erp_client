@@ -1,5 +1,9 @@
 <template>
-  <div :class="[`editor-buttons`, props.class]" :data-testid="props.dataTestid" id="buttons">
+  <div
+    :class="[`editor-buttons`, props.class]"
+    :data-testid="props.dataTestid"
+    id="buttons"
+  >
     <template v-if="!$slots['default']">
       <div
         class="editor-button__center"

@@ -160,11 +160,12 @@ import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { $tt } from '@/utils/translate';
+import print from 'print-js';
 
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import print from 'print-js';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
@@ -173,6 +174,7 @@ const movementObjectStore = useMovementObjectStore();
 const state = reactive({
   loader: false,
   data: null,
+  isPrint: false,
   date: {
     start: null,
     end: null
@@ -228,11 +230,12 @@ const fetchHistory = async (): Promise<void> => {
 };
 
 const printPage = (): void => {
+  state.isPrint = true
   print({
     printable: 'movement-object',
     type: 'html',
     targetStyles: ['*'],
-    documentTitle: 'Производственнная задание: ',
+    documentTitle: $tt('views.movement.title'),
     ignoreElements: ['buttons'],
     font_size: '10pt'
   });
@@ -268,6 +271,7 @@ const openComing = (waybillId: number): void => {
 :deep(.movement-object__buttons.editor-buttons) {
   height: initial;
   padding: 10px;
+  margin-bottom: 10px;
   position: static;
   width: inherit;
   & > div {
@@ -281,7 +285,7 @@ const openComing = (waybillId: number): void => {
 }
 
 .movement-object__table {
-  height: calc(100vh - 235px);
+  height: calc(100vh - 305px);
 
   & .table-td {
     --td-vertical-padding: 11px;
@@ -361,5 +365,15 @@ span.movement-object__table__td-consumption {
 
 button.editor-buttons__button.button-yui-kit {
   height: 40px;
+}
+</style>
+
+<style>
+@media print {
+  .movement-object {
+    background-color: #f8f9fd !important;
+    -webkit-print-color-adjust: exact; /* Forces background color to print */
+    print-color-adjust: exact;
+  }
 }
 </style>

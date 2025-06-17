@@ -1,12 +1,5 @@
-import {
-  ModelProduct,
-  ModelCbed,
-  ModelDetal,
-  ActionEntityTypes
-} from '@sep-erp-server/zod-shared';
-
-type EntriesType = ModelDetal | ModelCbed | ModelProduct;
-type EntityMap = Map<string, { entities: EntriesType }>;
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityMap, EntriesType } from '../interfaces/parent-filter';
 
 const parentTableBodyLabel = 'parentFilter.table.rowTitle';
 
