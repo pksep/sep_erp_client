@@ -1,8 +1,9 @@
 <template>
-  <div class="table-action">
+  <div class="table-action" :class="props.dataTestid">
     <YTableNew
       class="table-action__table"
       is-show-vertical-scroll
+      @unmount-scroll="unmountPagination"
       :data-testId="`TableAction-${state.id}`"
     >
       <template #head>
@@ -108,16 +109,20 @@
 </template>
 
 <script setup lang="ts">
-import { ITableActionNewProps } from '@/components/Actions/interfaces/interfaces';
 import { reactive, useId } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import type {
+  ITableActionNewProps,
+  ITableActionNewEmits
+} from '@/components/Actions/interfaces/interfaces';
 
-defineOptions({
-  name: 'TableActionNew'
+const props = withDefaults(defineProps<ITableActionNewProps>(), {
+  dataTestid: 'TableAction'
 });
-defineProps<ITableActionNewProps>();
+
+const emits = defineEmits<ITableActionNewEmits>();
 
 const state = reactive<{
   id: string;
@@ -130,6 +135,10 @@ const state = reactive<{
   parametrs: null,
   openPopover: {}
 });
+
+const unmountPagination = (e: Event): void => {
+  emits('unmount-scroll', e);
+};
 
 const openPopover = (id: number): void => {
   if (!state.openPopover[id]) {

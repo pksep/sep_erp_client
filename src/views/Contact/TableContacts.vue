@@ -305,12 +305,13 @@ const paginationWithLoad = async (): Promise<any> => {
   state.loader = false;
   return res;
 };
+
 const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationWithLoad,
-    filesCount: state.allContactsCount,
-    allFilesLength: state.allContacts.length,
+    itemsCount: state.allContactsCount,
+    itemsLength: state.allContacts.length,
     state: state,
     scrollElement: '.table-yui-kit__tbody-with-scroll'
   });

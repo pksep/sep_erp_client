@@ -252,6 +252,7 @@
 
       <ModalShComlit
         v-if="state.showShipModal"
+        :open="state.showShipModal"
         :shipments-id="state.getOneShipments.id"
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
         @unmount="unmountShipModal"
@@ -347,6 +348,7 @@ const unmountShipModal = (changed: boolean): void => {
   if (changed) {
     state.childrens = [];
   }
+  handleCloseModal();
   state.showShipModal = false;
 };
 
@@ -355,6 +357,7 @@ watch(
   async () => {
     if (props.open) await loadData();
     state.openModal = props.open;
+    if (!props.open) state.addedShipments = [];
   }
 );
 

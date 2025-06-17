@@ -203,7 +203,7 @@
 
 <script setup lang="ts">
 import print from 'print-js';
-import { nextTick, reactive } from 'vue';
+import { nextTick, onBeforeMount, reactive } from 'vue';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { ModelUser } from '@sep-erp-server/zod-shared';
@@ -217,8 +217,8 @@ const state = reactive({
   selectItem: null,
   items: null,
   dateRange: {
-    start: `${new Date(new Date().setHours(12, 0, 0, 0))}`,
-    end: `${new Date(new Date().setHours(23, 59, 59, 999))}`
+    start: new Date(new Date().setHours(0, 0, 0, 0)),
+    end: new Date(new Date().setHours(23, 59, 59, 999))
   },
   loader: false,
   isPrint: false
@@ -281,6 +281,10 @@ const openResultWorks = (user: ModelUser) => {
     query
   });
 };
+
+onBeforeMount(async () => {
+  await updateData();
+});
 </script>
 
 <style scoped>

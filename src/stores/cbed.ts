@@ -9,10 +9,8 @@ import {
 } from '@/stores/dto/cbed.dto';
 import {
   IGetArchiveEntities,
-  IPaginationReturnData,
-  IzdType
+  IPaginationReturnData
 } from '@sep-erp-server/zod-shared';
-import { myQuantityForDeficit } from '@/utils/deficits';
 import { debounce } from 'lodash';
 
 const defaultState = {
@@ -20,6 +18,8 @@ const defaultState = {
   _cbedCount: 0,
   _middleware_state: [],
   _filterCbed: [],
+  _deficits: [],
+  _deficitsCount: 0,
   _select_cbed: null,
 
   _tmp_attention: [],
@@ -35,7 +35,9 @@ export const useCbedStore = defineStore('cbed', {
   getters: {
     allCbed: state => state._cbed,
     totalCbedCount: state => state._cbedCount,
-    getOneSelectCbEd: state => state._select_cbed
+    getOneSelectCbEd: state => state._select_cbed,
+    getDeficitPaginate: state => state._deficits,
+    getDeficitsCount: state => state._deficitsCount
   },
   actions: {
     async openDraftsCbed(_id) {
@@ -183,7 +185,6 @@ export const useCbedStore = defineStore('cbed', {
     },
 
     /**
-     *
      * @param {*} data
      * @example {includes: ['documents'], id}
      * @returns
@@ -288,22 +289,23 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return [];
       return await res.json();
     },
+
     /**
-     *
-     * @param {*} data : {
-        cbed_id: number;
-        is_appended_materials?: boolean;
+    *
+    * @param {*} data : {
+    cbed_id: number;
+    is_appended_materials?: boolean;
 
-        attributes?: string[];
-        attributes_detals?: string[];
-        attributes_materials?: string[];
+    attributes?: string[];
+    attributes_detals?: string[];
+    attributes_materials?: string[];
 
-        includes?: any[];
-        includes_detals?: any[];
-        includes_materials?: any[];
-      }
-     * @returns
-     */
+    includes?: any[];
+    includes_detals?: any[];
+    includes_materials?: any[];
+    }
+    * @returns
+    */
     async getAllChildrensListCbed(data) {
       const res = await Reqi(`api/cbed/graph-childrens`, {
         method: 'POST',
@@ -317,21 +319,21 @@ export const useCbedStore = defineStore('cbed', {
     },
 
     /**
-     *
-     * @param {*} data : {
-        cbed_id: number;
-        is_appended_materials?: boolean;
+    *
+    * @param {*} data : {
+    cbed_id: number;
+    is_appended_materials?: boolean;
 
-        attributes?: string[];
-        attributes_detals?: string[];
-        attributes_materials?: string[];
+    attributes?: string[];
+    attributes_detals?: string[];
+    attributes_materials?: string[];
 
-        includes?: any[];
-        includes_detals?: any[];
-        includes_materials?: any[];
-      }
-     * @returns
-     */
+    includes?: any[];
+    includes_detals?: any[];
+    includes_materials?: any[];
+    }
+    * @returns
+    */
     async getAllChildrensListCbedGraph(data) {
       const res = await Reqi(`api/cbed/graph-childrens`, {
         method: 'POST',
@@ -369,6 +371,22 @@ export const useCbedStore = defineStore('cbed', {
         // Intentionally ignoring the error
       }
     },
+    async fetchPaginateDeficit(data) {
+      const result = await Reqi(`api/cbed/deficits/pagination`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (data.page === 0) {
+        this.setDeficitPagination(result);
+      } else {
+        this.addDeficitPagination(result);
+      }
+      return result;
+    },
     reverseMidlevareCbed() {
       if (!this._middleware_state.length) return false;
       this._cbed = this._middleware_state;
@@ -402,6 +420,18 @@ export const useCbedStore = defineStore('cbed', {
       this._cbedCount = 0;
       this._cbed = [];
     },
+    clearAllDeficits() {
+      this._deficitsCount = 0;
+      this._deficits = [];
+    },
+    addDeficitPagination(cbed: IPaginationReturnData<any>) {
+      this._deficits = this._deficits.concat(cbed.rows);
+      this._deficitsCount = cbed.rows.length ? cbed.count : 0;
+    },
+    setDeficitPagination(res: IPaginationReturnData<any>) {
+      this._deficits = res.rows;
+      this._deficitsCount = res.count;
+    },
     addAllCbedPagination(cbed: IPaginationReturnData<any>) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.count;
@@ -434,7 +464,9 @@ export const useCbedStore = defineStore('cbed', {
       );
     },
     getAllCbEdByProduct(product) {
-      if (!this._middleware_state.length) this._middleware_state = this._cbed;
+      if (!this._middleware_state.length) {
+        this._middleware_state = this._cbed;
+      }
 
       this._cbed = this._middleware_state;
 
@@ -451,7 +483,9 @@ export const useCbedStore = defineStore('cbed', {
             const cbed_new = cb;
             if (pars) {
               for (const uu of pars) {
-                if (uu.id == cb.id) cbed_new['kolvo_for_product'] = uu.quantity;
+                if (uu.id == cb.id) {
+                  cbed_new['kolvo_for_product'] = uu.quantity;
+                }
               }
             }
             newCB.push(cbed_new);
@@ -466,9 +500,17 @@ export const useCbedStore = defineStore('cbed', {
         return e;
       });
     },
+    setCbedById(id: number, entity): void {
+      const item = this._cbed.find(item => item.id === id);
+
+      if (item) {
+        Object.assign(item, entity);
+      }
+    },
     changeStatusDeficitCbed(status) {
-      if (this._middleware_state.length < 1)
+      if (this._middleware_state.length < 1) {
         this._middleware_state = this._cbed;
+      }
 
       this._cbed = this._middleware_state;
       if (status == 'Все') return false;
@@ -486,16 +528,18 @@ export const useCbedStore = defineStore('cbed', {
       }
     },
     changeDeficitCbed(props) {
-      if (this._middleware_state.length < 1)
+      if (this._middleware_state.length < 1) {
         this._middleware_state = this._cbed;
+      }
 
       this._cbed = this._middleware_state;
       if (props.status == 'Все') return false;
 
       this._cbed = this._cbed.filter(el => {
         if (props.status == 'Общий' && el.deficit < 0) return el;
-        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
+        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0) {
           return el;
+        }
       });
 
       this._cbed = this._cbed.sort((a, b) => a - b);
@@ -507,14 +551,8 @@ export const useCbedStore = defineStore('cbed', {
       });
     },
     addDeficit(result) {
-      const updatedRows = result.map(cbed => {
-        return {
-          ...cbed,
-          my_kolvo: myQuantityForDeficit(cbed, IzdType.cbed)
-        };
-      });
-
-      this.addAllCbed(updatedRows);
+      this.addAllCbed(result);
+      return result;
     },
     /**
      * Очищаем польностью стор
