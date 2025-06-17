@@ -6,8 +6,7 @@ import {
   ModelOperation,
   ModelTypeOperation,
   UpCreateOperationDto,
-  UpdateTypeOperationDto,
-  UpOperationTechDto
+  UpdateTypeOperationDto
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
