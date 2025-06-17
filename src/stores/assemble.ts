@@ -58,15 +58,6 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
-    async fethcActualInKit(): Promise<boolean> {
-      const res = await Req(`api/assemble/actual/kit`, {
-        method: 'put'
-      });
-      if (!res.ok) return;
-
-      const result = await res.json();
-      return result;
-    },
     async getAssembleKitById(id: number): Promise<ModelAssembleKit> {
       const res = await Req(`api/assemble/complectkit/${id}`);
       if (!res.ok) return null;
@@ -274,10 +265,10 @@ export const useAssembleStore = defineStore('assemble', {
     },
     async fetchUpdateAssembleKitResponsible(data: {
       id: number;
-      user_id: number;
+      userId: number;
     }): Promise<void> {
       const res = await Req(
-        `api/assemble/complectkit/update_responsible/${data.id}/${data.user_id}`
+        `api/assemble/complectkit/update_responsible/${data.id}/${data.userId}`
       );
       if (!res.ok) return null;
       const result: ModelAssemble = await res.json();
@@ -297,15 +288,15 @@ export const useAssembleStore = defineStore('assemble', {
       this.kitUpdateResponsible(result);
       return true;
     },
-    async fetchAsseblyByIzdId({ id, type_izd }): Promise<ModelAssemble> {
-      return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
+    async fetchAsseblyByIzdId({ id, typeIzd }): Promise<ModelAssemble> {
+      return await Reqi(`api/assemble/byizd/${id}/${typeIzd}`);
     },
     async fetchAssemblyKitUncomplect({
-      kit_id,
-      uncomplect_quntity
+      kitId,
+      uncomplectQuntity
     }): Promise<boolean> {
       const res = await Req(
-        `api/assemble/uncomplect/${kit_id}/${uncomplect_quntity}`,
+        `api/assemble/uncomplect/${kitId}/${uncomplectQuntity}`,
         {
           method: 'delete'
         }
@@ -316,8 +307,8 @@ export const useAssembleStore = defineStore('assemble', {
       this.changeAssemblyKit(result);
       return true;
     },
-    async fetchAssemblyKitBan(kit_id: number): Promise<boolean> {
-      const res = await Req(`api/assemble/complect/ban/${kit_id}`, {
+    async fetchAssemblyKitBan(kitId: number): Promise<boolean> {
+      const res = await Req(`api/assemble/complect/ban/${kitId}`, {
         method: 'delete'
       });
 
@@ -328,27 +319,27 @@ export const useAssembleStore = defineStore('assemble', {
      * Получаем excel таблицу Сборки в blob
      * @returns
      */
-    async fetchExportExcelAssembly() {
+    async fetchExportExcelAssembly(): Promise<Blob> {
       const res = await Req(`api/assemble/upload_to_excel`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const blob = await res.blob();
 
       return blob;
     },
     /**
-     * @params izd_id : number
-     * @params izd_type : 'cbed' | 'product'
+     * @params izdId : number
+     * @params izdType : 'cbed' | 'product'
      * @return {
      *  collected : number,
      *  submitted: number
      * }}
      */
-    async countValueKitByObj({ izd_id, izd_type }): Promise<{
+    async countValueKitByObj({ izdId, izdType }): Promise<{
       collected: number;
       submitted: number;
     } | null> {
       const result = await Reqi(
-        `api/assemble/count_value_by_obj/${izd_id}/${izd_type}`
+        `api/assemble/count_value_by_obj/${izdId}/${izdType}`
       );
 
       return result;
@@ -436,59 +427,11 @@ export const useAssembleStore = defineStore('assemble', {
     deleteAssemble(id) {
       this._assembles = this._assembles.filter(ass => ass.id != id);
     },
-    allAssembleOperation(result) {
-      this._assembles = [];
-      const arr = [];
-
-      for (const r of result) {
-        r.work.tech_process = [];
-        if (r.work.cbed && r.work.cbed?.techProcesses)
-          r.work.tech_process = r.work.cbed.techProcesses;
-
-        const { description, id, ...operation } = r.operation;
-        arr.push({ ...operation, ...r.work, description, operation_id: id });
-      }
-
-      this._assembles = arr;
-    },
 
     breackFIlterAssembl() {
       if (this._filterAssembl.length) this._assembles = this._filterAssembl;
     },
-    setFIlterAssembly() {
-      this._filterAssembl = this._assembles;
-      this.clearAssemble();
-    },
-    sortAssemply(str) {
-      if (!this._filterAssembl.length) this._filterAssembl = this._assembles;
-      if (!str) return (this._assembles = this._filterAssembl);
 
-      this._assembles = this._filterAssembl.filter(
-        ass =>
-          ass?.cbed?.name.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1 ||
-          ass?.cbed?.designation.toLowerCase()?.indexOf(str.toLowerCase(), 0) !=
-            -1
-      );
-    },
-    sortAssemblyType(type) {
-      if (!this._filterAssembl.length) this._filterAssembl = this._assembles;
-      if (type === 'all') return (this._assembles = this._filterAssembl);
-
-      this._assembles = this._filterAssembl.filter(
-        ass => ass.type_izd === type
-      );
-    },
-    sortAssemblyReadiness(val) {
-      if (!this._filterAssReadiness.length)
-        this._filterAssReadiness = this._assembles;
-      if (val === 'any') return (this._assembles = this._filterAssReadiness);
-
-      this._assembles = this._filterAssReadiness.filter(ass => {
-        const actualCollected = moreMinusNum(ass?.collected - ass.kolvo_create);
-        if (val === 'yes' && actualCollected) return ass;
-        if (val === 'no' && !actualCollected) return ass;
-      });
-    },
     kitUpdateResponsible(updKit) {
       for (const item of this._assembles) {
         if (item.id !== updKit?.assemble_id) continue;

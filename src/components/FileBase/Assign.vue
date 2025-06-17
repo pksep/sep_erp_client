@@ -205,8 +205,8 @@ const responsCbed = (cbeds: ModelCbed[]): void => {
     files.value.cbeds.push(entity);
     cbedStore
       .attachFileToCbed({
-        cbed_id: entity.id,
-        file_id: files.value?.id
+        cbedId: entity.id,
+        fileId: files.value?.id
       })
       .then(() => showMessage('', messageTest, 's'));
   }

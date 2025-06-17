@@ -1157,8 +1157,8 @@ const pushingComplect = async (): Promise<void> => {
       if (!cbed) continue;
 
       const { collected } = await assembleStore.countValueKitByObj({
-        izd_id: cbed.id,
-        izd_type: ActionEntityTypes.cbed
+        izdId: cbed.id,
+        izdType: ActionEntityTypes.cbed
       });
       cbed.collected = collected;
 

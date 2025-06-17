@@ -192,10 +192,10 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async attachFileToCbed(data: {
-      cbed_id: number;
-      file_id: number;
+      cbedId: number;
+      fileId: number;
     }): Promise<ModelDocuments> {
-      const res = await Req(`api/cbed/files/${data.cbed_id}/${data.file_id}`);
+      const res = await Req(`api/cbed/files/${data.cbedId}/${data.fileId}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
@@ -262,18 +262,7 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-    async getOneCbEdSpetification(data: {
-      id: number;
-      is_full: boolean;
-    }): Promise<ModelCbed> {
-      const res = await Req(
-        `api/cbed/one/spetification/${data.id}/${data.is_full}`
-      );
-      if (!res.ok) return null;
 
-      const result = await res.json();
-      return result;
-    },
     /**
     *
     * @param {*} data : {
@@ -304,33 +293,6 @@ export const useCbedStore = defineStore('cbed', {
       return res;
     },
 
-    /**
-    *
-    * @param {*} data : {
-    cbed_id: number;
-    is_appended_materials?: boolean;
-
-    attributes?: string[];
-    attributes_detals?: string[];
-    attributes_materials?: string[];
-
-    includes?: any[];
-    includes_detals?: any[];
-    includes_materials?: any[];
-    }
-    * @returns
-    */
-    async getAllChildrensListCbedGraph(data) {
-      const res = await Reqi(`api/cbed/graph-childrens`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      return res;
-    },
     /**
      * Получаем все дефицитные позиции для Сборок
      * @returns
@@ -378,27 +340,6 @@ export const useCbedStore = defineStore('cbed', {
       this._cbed = this._middleware_state;
       this._middleware_state = [];
     },
-    clearCbed() {
-      this._cbed = [];
-    },
-    cbedToShipmentsSort(cbed) {
-      if (this._middleware_state.length == 0) {
-        this._middleware_state = this._cbed;
-        this._cbed = [];
-      }
-
-      for (const id of cbed) {
-        let check = true;
-        for (const cb_two of this._cbed) {
-          if (cb_two.id == id) check = false;
-        }
-        if (check) {
-          for (const item of this._middleware_state) {
-            if (item.id == id) this._cbed.push(item);
-          }
-        } else check = false;
-      }
-    },
     addAllCbed(cbed) {
       this._cbed = cbed;
     },
@@ -410,7 +351,7 @@ export const useCbedStore = defineStore('cbed', {
       this._deficitsCount = 0;
       this._deficits = [];
     },
-    addDeficitPagination(cbed: IPaginationReturnData<any>) {
+    addDeficitPagination(cbed: IPaginationReturnData<ModelCbed>) {
       this._deficits = this._deficits.concat(cbed.rows);
       this._deficitsCount = cbed.rows.length ? cbed.count : 0;
     },
@@ -437,49 +378,6 @@ export const useCbedStore = defineStore('cbed', {
     deleteCbedByIdMutation(id) {
       this._cbed = this._cbed.filter(cb => cb.id != id);
     },
-    searchCbed(str) {
-      if (!this._filterCbed.length) this._filterCbed = this._cbed;
-
-      this._cbed = this._filterCbed;
-
-      this._cbed = this._cbed.filter(
-        prod =>
-          prod.designation.slice(0, str.length).toLowerCase() ==
-            str.toLowerCase() ||
-          prod.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-      );
-    },
-    getAllCbEdByProduct(product) {
-      if (!this._middleware_state.length) {
-        this._middleware_state = this._cbed;
-      }
-
-      this._cbed = this._middleware_state;
-
-      const newCB = [];
-      for (const cb of this._cbed) {
-        for (const prod of product.cbeds) {
-          let pars = null;
-          try {
-            if (product.listCbed) pars = product.listCbed;
-          } catch (e) {
-            // Intentionally ignoring the error
-          }
-          if (prod.id == cb.id) {
-            const cbed_new = cb;
-            if (pars) {
-              for (const uu of pars) {
-                if (uu.id == cb.id) {
-                  cbed_new['kolvo_for_product'] = uu.quantity;
-                }
-              }
-            }
-            newCB.push(cbed_new);
-          }
-        }
-      }
-      this._cbed = newCB;
-    },
     clearFilterCbedByProduct() {
       this._cbed = this._middleware_state.map(e => {
         if (e.kolvo_for_product) e.kolvo_for_product = 0;
@@ -493,58 +391,10 @@ export const useCbedStore = defineStore('cbed', {
         Object.assign(item, entity);
       }
     },
-    changeStatusDeficitCbed(status) {
-      if (this._middleware_state.length < 1) {
-        this._middleware_state = this._cbed;
-      }
 
-      this._cbed = this._middleware_state;
-      if (status == 'Все') return false;
-
-      this._cbed = this._cbed.filter(el => {
-        if (status == 'Заказано' && isShipments(el)) return el;
-        else if (status == 'Не заказано' && !isShipments(el)) return el;
-      });
-
-      function isShipments(izd) {
-        return (
-          izd.quantity + izd.production_ordered - izd.deficit_by_sclad >=
-          izd.min_remaining
-        );
-      }
-    },
-    changeDeficitCbed(props) {
-      if (this._middleware_state.length < 1) {
-        this._middleware_state = this._cbed;
-      }
-
-      this._cbed = this._middleware_state;
-      if (props.status == 'Все') return false;
-
-      this._cbed = this._cbed.filter(el => {
-        if (props.status == 'Общий' && el.deficit < 0) return el;
-        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0) {
-          return el;
-        }
-      });
-
-      this._cbed = this._cbed.sort((a, b) => a - b);
-    },
-    resetInKitsCbed() {
-      this._cbed = this._cbed.map(el => {
-        el.in_kit = 0;
-        return el;
-      });
-    },
     addDeficit(result) {
       this.addAllCbed(result);
       return result;
-    },
-    /**
-     * Очищаем польностью стор
-     */
-    resetState() {
-      Object.assign(this, defaultState);
     }
   }
 });

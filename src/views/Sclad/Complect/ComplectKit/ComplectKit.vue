@@ -732,7 +732,7 @@ const unmount_user = async user => {
   if (state.type_open_user === 'set_for_kits') {
     assembleStore.fetchUpdateAssembleKitResponsible({
       id: state.getAssembles[state.selectUserIndex]?.kit?.id,
-      user_id: user?.id
+      userId: user?.id
     });
   }
   if (state.type_open_user === 'filter_responsible') {
