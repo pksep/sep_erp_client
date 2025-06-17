@@ -1,5 +1,9 @@
 <template>
-  <BasePage data-testid="MovementObject" class="movement-object">
+  <BasePage
+    data-testid="MovementObject"
+    class="movement-object"
+    id="movement-object"
+  >
     <template #title>
       {{ $tt('views.movement.title') }}
     </template>
@@ -116,6 +120,25 @@
         </template>
       </YTableNew>
     </section>
+    <ButtonSaveAndCancel
+      class="movement-object__buttons"
+      data-testid="MovementObject-ButtonsRight"
+    >
+      <div class="editor-button__right">
+        <YButton
+          type="primary"
+          class="editor-buttons__button"
+          @click="printPage"
+          size="small"
+          :data-testid="`MovementObject-ButtonsRight-Print`"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
+      </div>
+    </ButtonSaveAndCancel>
     <ModalUpComing
       :key="state.keyUpComing"
       v-if="state.keyUpComing"
@@ -141,8 +164,10 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import print from 'print-js';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -202,6 +227,17 @@ const fetchHistory = async (): Promise<void> => {
   state.loader = false;
 };
 
+const printPage = (): void => {
+  print({
+    printable: 'movement-object',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Производственнная задание: ',
+    ignoreElements: ['buttons'],
+    font_size: '10pt'
+  });
+};
+
 const openComing = (waybillId: number): void => {
   if (!waybillId) return showMessage('', 'Приход не найден', 'w');
 
@@ -226,6 +262,16 @@ const openComing = (waybillId: number): void => {
 
   & :deep(.select-list-yui-kit) {
     --width: 400px;
+  }
+}
+
+:deep(.movement-object__buttons.editor-buttons) {
+  height: initial;
+  padding: 10px;
+  position: static;
+  width: inherit;
+  & > div {
+    height: initial;
   }
 }
 
@@ -303,5 +349,17 @@ span.movement-object__table__td-consumption {
     margin: 0;
     min-height: 24px;
   }
+}
+
+.editor-button__right {
+  display: grid;
+  grid-auto-flow: column;
+  grid-column-start: 3;
+  gap: 18px;
+  justify-self: end;
+}
+
+button.editor-buttons__button.button-yui-kit {
+  height: 40px;
 }
 </style>

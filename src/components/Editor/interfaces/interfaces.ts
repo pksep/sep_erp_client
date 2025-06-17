@@ -33,7 +33,8 @@ export interface ICharacteristicBlanksTableProps extends IDataTestidProp {
 }
 
 export interface IButtonSaveAndCancelProps extends IDataTestidProp {
-  exitPath: string;
+  exitPath?: string;
+  class?: string;
   type?: ActionEntityTypes;
   name?: string;
   action?: ActionsEnum;
