@@ -162,26 +162,26 @@ export const useStockOrderStore = defineStore('stock-order', {
      * @returns
      */
     async fetchStockOrderByObject({
-      id_object,
-      type_object
+      entityId,
+      typeObject
     }): Promise<ModelStockOrderItem[]> {
       const res = await Req(
-        `api/stock-order/by_obj_id/${id_object}/${type_object}`
+        `api/stock-order/by_obj_id/${entityId}/${typeObject}`
       );
       if (!res.ok) return [];
 
       const result = await res.json();
       return result;
     },
-    async fetchStockOrderItemDelete(id_item: number): Promise<boolean> {
-      const res = await Req(`api/stock-order/items/${id_item}`, {
+    async fetchStockOrderItemDelete(entityId: number): Promise<boolean> {
+      const res = await Req(`api/stock-order/items/${entityId}`, {
         method: 'delete'
       });
       if (!res) return false;
       return true;
     },
-    async getOneStockOrderItem(id_item: number): Promise<ModelStockOrderItem> {
-      const res = await Req(`api/stock-order/item/${id_item}`);
+    async getOneStockOrderItem(entityId: number): Promise<ModelStockOrderItem> {
+      const res = await Req(`api/stock-order/item/${entityId}`);
       if (!res) return null;
       const result = res.json();
       return result;
@@ -240,18 +240,9 @@ export const useStockOrderStore = defineStore('stock-order', {
         );
       }
     },
-    addOneStockOrder(stockOrder) {
-      this._stockOrders.push(stockOrder);
-    },
 
     deleteOneStockOrder(_id: number): void {
       this._stockOrders = this._stockOrders.filter(el => el.id != _id);
-    },
-    /**
-     * Очищаем польностью стор
-     */
-    resetState() {
-      Object.assign(this, defaultState);
     }
   }
 });

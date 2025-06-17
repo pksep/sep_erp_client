@@ -1739,8 +1739,8 @@ const initFetch = async () => {
     }
 
     const wokring = await stockOrderStore.fetchStockOrderByObject({
-      id_object: state.izdel.id,
-      type_object: props.assembly.type_izd
+      entityId: state.izdel.id,
+      typeObject: props.assembly.type_izd
     });
 
     state.loader = false;

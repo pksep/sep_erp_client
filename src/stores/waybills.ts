@@ -50,36 +50,36 @@ export const useWaybillsStore = defineStore('waybills', {
           searchString: data.searchString
         })
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.setAllWaybill(result);
       return result;
     },
-    async fetchWaybillById(waybill_id: number): Promise<ModelWaybill> {
-      const result = await Reqi(`api/waybill/${waybill_id}`);
+    async fetchWaybillById(waybillId: number): Promise<ModelWaybill> {
+      const result = await Reqi(`api/waybill/${waybillId}`);
       return result;
     },
     async getWaybillByStockOrder({
-      stock_order_id,
-      stock_type
+      stockOrderId,
+      stockType
     }): Promise<ModelWaybill[]> {
       const res = await Reqi(
-        `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
+        `api/waybill/getByStockOrder/${stockOrderId}/${stockType}`
       );
       return res;
     },
-    setAllWaybill(result) {
+    setAllWaybill(result): void {
       this._waybills = this._waybills.concat(result.rows);
       this._waybillsCount = result.rows.length
         ? result.count
         : this._waybills.length;
     },
-    clearWaybill() {
+    clearWaybill(): void {
       this._waybills = [];
     },
 
-    removeWaybillById(id) {
+    removeWaybillById(id: number): void {
       this._waybills = this._waybills.filter(el => el.id != id);
       this._middlewareDateWaybill = this._middlewareDateWaybill.filter(
         el => el.id != id

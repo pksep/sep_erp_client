@@ -326,8 +326,8 @@ const responsUser = (users: ModelUser[]): void => {
     files.value.users.push(entity);
     usersStore
       .attachFileToUser({
-        user_id: entity.id,
-        file_id: files.value?.id
+        userId: entity.id,
+        fileId: files.value?.id
       })
       .then(() => showMessage('', messageTest, 's'));
   }

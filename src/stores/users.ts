@@ -65,21 +65,6 @@ export const useUsersStore = defineStore('users', {
 
       return res.json();
     },
-    async changeRoleById(id: number, oldId: number) {
-      const res = await Req(`api/users/role/${id}/${oldId}`, {
-        method: 'post'
-      });
-      if (!res.ok) return false;
-
-      return res.json();
-    },
-
-    async getUserWithRole(id: number) {
-      const res = await Req(`api/users/role/${id}`);
-      if (!res.ok) return [];
-
-      return res.json();
-    },
     /**
      * Получаем и возвращаем всех актуальных пользователей
      * @param {GetAllUsersDto} data
@@ -182,7 +167,7 @@ export const useUsersStore = defineStore('users', {
       return respons;
     },
     async attachFileToUser(data: AttachFileToUserDto) {
-      const res = await Req(`api/users/files/${data.user_id}/${data.file_id}`);
+      const res = await Req(`api/users/files/${data.userId}/${data.fileId}`);
       if (!res.ok) return;
 
       const result = await res.json();

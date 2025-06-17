@@ -9,9 +9,6 @@ import {
   ShipmentsPaginateDto,
   UpCreateShipmentsDto,
   differencesShipments,
-  comparison,
-  shipmentsNull,
-  dateToFormat,
   ChangeDateUrgencyDto,
   ModelShipments,
   ShipmentsListPaginationResponseDto,
@@ -304,17 +301,6 @@ export const useShipmentStore = defineStore('shipments', {
     setAllShipments(shipments) {
       this._shipments = shipments;
     },
-    allShipments(result) {
-      if (result?.rows) {
-        this._shipments = this._shipments.concat(
-          differencesShipments(result.rows)
-        );
-        this._shipmentsCount = result.count;
-      } else {
-        this._shipments = differencesShipments(result);
-      }
-      shipmentsNull(this._shipments);
-    },
     allShipmentsPagination(result) {
       this._shipments = this._shipments.concat(result.rows);
       this._shipmentsCount = result.rows.length ? result.count : 0;
@@ -364,59 +350,6 @@ export const useShipmentStore = defineStore('shipments', {
     },
     deleteComplit(id) {
       this._shComplits = this._shComplits.filter(el => el.id !== id);
-    },
-
-    /**
-     * @todo удалить. нигде не используется
-     * @date 13.01.2025
-     */
-    filterShComplitData(range) {
-      if (!this._dateSortShcomplit.length)
-        this._dateSortShcomplit = this._shComplits;
-
-      const start = new Date(range.start).toLocaleDateString('ru-RU');
-      const end = new Date(range.end).toLocaleDateString('ru-RU');
-      this._shComplits = this._dateSortShcomplit.filter(el => {
-        if (
-          el.date_order &&
-          comparison(start, dateToFormat(el.date_shipments_fakt), '<=') &&
-          comparison(end, dateToFormat(el.date_shipments_fakt), '>=')
-        )
-          return el;
-      });
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 13.01.2025
-     */
-    searchComplitSh(str) {
-      if (!this._strSortComplit.length) this._strSortComplit = this._shComplits;
-
-      this._shComplits = this._strSortComplit;
-      this._shComplits = this._shComplits.filter(el => {
-        const productArticl = el?.shipments?.product?.articl;
-        if (productArticl && el.number_complit) {
-          return (
-            productArticl.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            productArticl.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
-            el.number_complit.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            el.number_complit.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-          );
-        } else if (el.number_complit)
-          return (
-            el.number_complit.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            el.number_complit.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-          );
-        else
-          return (
-            el.number_order.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            el.number_order.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-          );
-      });
     }
   }
 });

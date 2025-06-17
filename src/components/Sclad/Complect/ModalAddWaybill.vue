@@ -2426,8 +2426,8 @@ const initFetch = async () => {
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
   const wokring = await stockOrderStore.fetchStockOrderByObject({
-    id_object: state.ass.cbed_id,
-    type_object: state.ass.type_izd
+    entityId: state.ass.cbed_id,
+    typeObject: state.ass.type_izd
   });
   state.loader = false;
 
