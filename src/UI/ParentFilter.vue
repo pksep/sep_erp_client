@@ -229,12 +229,16 @@ const deleteItem = (inx: number): void => {
 }
 
 table.simple-table-yui-kit.parent-filter__table {
-  --th-vertical-padding: 6px;
+  --th-vertical-padding: 7.5px;
   --th-horizontal-padding: 7px;
   --td-vertical-padding: 5px;
   --td-horizontal-padding: 5px;
-  line-height: 100%;
   --border-radius: 10px;
+  font-size: 12px;
+
+  & th.table-th {
+    line-height: 100%;
+  }
 
   & th.parent-filter-table__header-designation {
     width: 110px;
