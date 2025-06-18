@@ -229,7 +229,8 @@ const fetchHistory = async (): Promise<void> => {
   }
   await movementObjectStore.fetchOneObjectHistory({
     parentItems: state.data,
-    date: state.date
+    date: state.date,
+    page: 0
   });
   state.loader = false;
 };

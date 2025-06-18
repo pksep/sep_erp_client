@@ -29,7 +29,8 @@ export const useMovementObjectStore = defineStore('movement_object', {
       return res;
     },
     addMovementObjectHistory(history) {
-      this._movementObjectHistory = history;
+      this._movementObjectHistory = history.rows;
+      this._movementObjectHistoryCount = history.count;
     },
     clearMovementObjectHistory() {
       this._movementObjectHistory = [];
