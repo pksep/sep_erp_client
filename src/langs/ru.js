@@ -5,7 +5,8 @@ import {
   EnumRequisitesUserType,
   IzdType,
   StatusStockOrderEnum,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  EnumSubdivision
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -15,6 +16,16 @@ export default {
       technologicalProcessOperations: 'Операции технологического процесса',
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
+    },
+    racks: {
+      title: 'Стеллажи',
+      createTitle: 'Создать стеллаж',
+      editTitle: 'Редактирование стеллажа'
+    },
+    buttons: {
+      create: 'Создать',
+      edit: 'Редактировать',
+      archive: 'Архив'
     },
     profile: 'Мой профиль',
     deficits: {
@@ -65,6 +76,14 @@ export default {
       changeHistory: 'История изменений',
       accessory: 'Принадлежность',
       publication: 'Публикация'
+    },
+    racks: {
+      inputs: {
+        deept: 'Глубина:',
+        xSize: 'Кол-во полок:',
+        ySize: 'Кол-во рядов:'
+      },
+      headerTitle: 'Ширина/Высота'
     }
   },
   roles: {
@@ -610,6 +629,13 @@ export default {
         note: 'Примечание',
         complectation: 'Комплектация'
       }
+    }
+  },
+  userBlock: {
+    subdivision: {
+      [EnumSubdivision.Metaloworking]: 'Металлообработка',
+      [EnumSubdivision.Assemble]: 'Сборка',
+      [EnumSubdivision.Sclad]: 'Склад'
     }
   }
 };

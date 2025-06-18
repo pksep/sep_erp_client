@@ -171,12 +171,12 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/racks/create',
-    name: 'Создать стеллаж',
+    name: $tt('views.racks.createTitle'),
     component: CreateRack
   },
   {
     path: '/racks/edit/:id',
-    name: 'Редактировать стеллаж',
+    name: $tt('views.racks.editTitle'),
     component: EditRack
   },
   {

@@ -385,7 +385,7 @@ import { useMarkStore } from '@/stores/marks';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { ONE_DAY, getDefaultDate } from '@/utils';
+import { ONE_DAY } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 
@@ -454,12 +454,11 @@ watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
 const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: Date; end: Date } => {
-  const defaultDate = getDefaultDate();
   return {
-    start: dateRange?.start
-      ? getUTCDate(new Date(dateRange?.start?.getTime() + ONE_DAY))
-      : defaultDate.start,
-    end: dateRange.end ? getUTCDate(dateRange?.end) : defaultDate.end
+    start: dateRange?.start ? getUTCDate(dateRange?.start) : null,
+    end: dateRange.end
+      ? getUTCDate(new Date(dateRange?.end?.getTime() + ONE_DAY))
+      : null
   };
 };
 
