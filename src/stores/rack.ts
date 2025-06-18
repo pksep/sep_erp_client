@@ -8,6 +8,7 @@ import {
   UpdateRackDto
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 
 export const useRackStore = defineStore('rack', {
   state: () => ({
@@ -144,8 +145,16 @@ export const useRackStore = defineStore('rack', {
         method: 'delete'
       });
 
-      if (!res.ok) return null;
+      if (!res.ok) {
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return null;
+      }
 
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result: ModelRack = await res.json();
       this.deleteOneRack(rackId);
       return result;

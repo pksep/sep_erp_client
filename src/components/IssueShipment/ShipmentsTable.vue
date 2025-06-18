@@ -1,495 +1,544 @@
 <template>
-  <div class="shipments-content" :data-testid="props.dataTestid">
-    <div
-      :class="{
-        'in-modal': props.inModal
-      }"
-      :data-testid="`${props.dataTestid}-Table-Wrapper`"
-      @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
-    >
-      <YTableNew
-        class="shipments-table"
-        id="tableshipments"
-        :data-testid="`${props.dataTestid}-Table`"
+  <YTable class="shipments-table" @unmount-scroll="callPagination">
+    <template #head>
+      <YHeadTableRow
+        class="shipments-table__head-row"
+        :data-testid="`${props.dataTestid}-Thead-TableRow`"
       >
-        <template #head>
-          <YHeadTableRowNew
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Thead-TableRow`"
-          >
-            <YTableTh
-              v-if="props.enableSelecting"
-              class="table-yui-kit__th colored"
-              id="check"
-              width="50"
-              :data-testid="`${props.dataTestid}-Thead-Popover`"
-            >
-              <YCheckbox
-                v-if="!props.deleteIcon"
-                size="small"
-                :disabled="isDisableCheckedAll()"
-                @update:model-value="checked => handleCheckAll(checked)"
-                :model-value="isCheckedAll()"
-              />
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              id="check"
-              width="26"
-              :data-testid="`${props.dataTestid}-Thead-CheckNoSetting`"
-            >
-              {{ ' ' }}
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="64"
-              :data-testid="`${props.dataTestid}-Thead-Number`"
-            >
-              №
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="116"
-              :data-testid="`${props.dataTestid}-Thead-Order`"
-            >
-              Заказ
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="119"
-              :data-testid="`${props.dataTestid}-Thead-Article`"
-            >
-              Артикул изделия
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              :width="props.inModal ? '190' : '251'"
-              :data-testid="`${props.dataTestid}-Thead-Name`"
-            >
-              Наименование изделия
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="69"
-              :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
-            >
-              Кол-во, шт
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="69"
-              :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
-            >
-              Кол-во, дней
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="84"
-              :data-testid="`${props.dataTestid}-Thead-RemainDays`"
-            >
-              Осталось дней
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="179"
-              :data-testid="`${props.dataTestid}-Thead-Main`"
-            >
-              Основание
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="179"
-              :data-testid="`${props.dataTestid}-Thead-Buyer`"
-            >
-              Покупатель
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="122"
-              :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
-            >
-              Уровень комплектации
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="101"
-              :data-testid="`${props.dataTestid}-Thead-Status`"
-            >
-              Статус
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              :width="props.inModal ? '157' : '181'"
-              :data-testid="`${props.dataTestid}-Thead-DateByUrgency`"
-            >
-              Дата по срочности
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="119"
-              :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
-            >
-              Дата плановой отгрузки
-            </YTableTh>
-            <YTableTh
-              class="table-yui-kit__th colored"
-              width="119"
-              :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
-            >
-              Дата фактической отгрузки
-            </YTableTh>
-            <YTableTh
-              v-if="props.inModal"
-              width="120"
-              class="table-yui-kit__th colored"
-              :data-testid="`${props.dataTestid}-Thead-StartRequired`"
-            >
-              Н/Ч требуется
-            </YTableTh>
-            <YTableTh
-              v-if="props.inModal"
-              width="120"
-              class="table-yui-kit__th colored"
-              :data-testid="`${props.dataTestid}-Thead-StartComplete`"
-            >
-              Н/Ч выполнено
-            </YTableTh>
-            <YTableTh
-              v-if="props.inModal"
-              width="120"
-              class="table-yui-kit__th colored"
-              :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
-            >
-              Н/Ч осталось
-            </YTableTh>
-          </YHeadTableRowNew>
-        </template>
-        <template #search>
-          <YSearch
-            :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
-            class="shipments-table__search"
-            @enter="keySearch"
-            v-model="state.searchString"
-            show-history
-            :data-testid="`${props.dataTestid}-Thead-SearchInput`"
-          />
-        </template>
-        <template #body>
-          <YTableRowNew
-            v-for="(shipments, index) of state.getShipments"
-            :key="shipments"
-            @click="() => handleActiveShipment(shipments)"
-            @dblclick="() => openShipmentModal(shipments)"
-            :class="[
-              'table-yui-kit__tr',
-              { active: state.activedShipment?.id === shipments.id }
-            ]"
-            :data-testid="`${props.dataTestid}-Tbody-TableRow${shipments.id}`"
-          >
-            <YTableTd
-              class="table-yui-kit__td center"
-              width="50"
-              @click.stop="checkShipments(shipments)"
-              v-if="props.enableSelecting"
-            >
-              <YIcon v-if="props.deleteIcon" name="delete-small" class="red5" />
-              <YCheckbox
-                v-else
-                type="checkbox"
-                :model-value="isChecked(shipments.id)"
-                @update:model-value="checkShipments(shipments)"
-                @click.stop
-                :disabled="isDisabledStatus(shipments.status)"
-              />
-            </YTableTd>
-            <YTableTd
-              class="p-5"
-              width="26"
-              @click="openPopover(shipments.id)"
+        <YTableTh
+          v-if="props.enableSelecting"
+          class="shipments-table__th table-yui-kit__th colored"
+          id="check"
+          width="50"
+          :data-testid="`${props.dataTestid}-Thead-Popover`"
+        >
+          <div class="shipments-table__wrapper">
+            <YCheckbox
+              v-if="!props.deleteIcon"
+              size="small"
+              :disabled="isDisableCheckedAll()"
+              @update:model-value="checked => handleCheckAll(checked)"
+              :model-value="isCheckedAll()"
+            />
+          </div>
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th table-yui-kit__th colored"
+          id="check"
+          width="26"
+          :data-testid="`${props.dataTestid}-Thead-CheckNoSetting`"
+        />
+
+        <YTableTh
+          class="shipments-table__th"
+          width="64"
+          :data-testid="`${props.dataTestid}-Thead-Number`"
+        >
+          №</YTableTh
+        >
+
+        <YTableTh
+          class="shipments-table__th"
+          width="116"
+          :data-testid="`${props.dataTestid}-Thead-Order`"
+        >
+          Заказ
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="119"
+          :data-testid="`${props.dataTestid}-Thead-Article`"
+        >
+          Артикул изделия</YTableTh
+        >
+
+        <YTableTh
+          class="shipments-table__th"
+          :width="props.inModal ? '190' : '251'"
+          :data-testid="`${props.dataTestid}-Thead-Name`"
+        >
+          Наименование изделия
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="69"
+          :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
+        >
+          Кол-во, шт
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="69"
+          :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
+        >
+          Кол-во, дней
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="84"
+          :data-testid="`${props.dataTestid}-Thead-RemainDays`"
+        >
+          Осталось дней
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="179"
+          :data-testid="`${props.dataTestid}-Thead-Main`"
+        >
+          Основание
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="179"
+          :data-testid="`${props.dataTestid}-Thead-Buyer`"
+        >
+          Покупатель
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="122"
+          :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
+        >
+          Уровень комплектации
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="101"
+          :data-testid="`${props.dataTestid}-Thead-Status`"
+        >
+          Статус
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          :width="props.inModal ? '157' : '181'"
+          :data-testid="`${props.dataTestid}-Thead-DateByUrgency`"
+        >
+          Дата по срочности
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="119"
+          :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
+        >
+          Дата плановой отгрузки
+        </YTableTh>
+
+        <YTableTh
+          class="shipments-table__th"
+          width="119"
+          :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+        >
+          Дата фактической отгрузки
+        </YTableTh>
+
+        <YTableTh
+          v-if="props.inModal"
+          class="shipments-table__th"
+          width="120"
+          :data-testid="`${props.dataTestid}-Thead-StartRequired`"
+        >
+          Н/Ч требуется
+        </YTableTh>
+
+        <YTableTh
+          v-if="props.inModal"
+          class="shipments-table__th"
+          width="120"
+          :data-testid="`${props.dataTestid}-Thead-StartComplete`"
+        >
+          Н/Ч выполнено
+        </YTableTh>
+
+        <YTableTh
+          v-if="props.inModal"
+          class="shipments-table__th"
+          width="120"
+          :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
+        >
+          Н/Ч осталось</YTableTh
+        >
+      </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        class="shipments-table__search"
+        :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
+        @enter="keySearch"
+        v-model="state.searchString"
+        show-history
+        :data-testid="`${props.dataTestid}-Thead-SearchInput`"
+      />
+    </template>
+
+    <template #body>
+      <YTableRow
+        v-for="(shipments, index) of state.getShipments"
+        class="shipments-table__row"
+        :class="[
+          'table-yui-kit__tr',
+          { active: state.activedShipment?.id === shipments.id }
+        ]"
+        :key="shipments"
+        :data-testid="`${props.dataTestid}-Tbody-TableRow${shipments.id}`"
+        @click="() => handleActiveShipment(shipments)"
+        @dblclick="() => openShipmentModal(shipments)"
+      >
+        <!-- Выбор элемента -->
+        <YTableTd
+          v-if="props.enableSelecting"
+          class="shipments-table__td"
+          width="50"
+          @click.stop="checkShipments(shipments)"
+        >
+          <div class="shipments-table__wrapper">
+            <YIcon v-if="props.deleteIcon" name="delete-small" class="red5" />
+
+            <YCheckbox
+              v-else
+              type="checkbox"
+              :model-value="isChecked(shipments.id)"
+              @update:model-value="checkShipments(shipments)"
               @click.stop
-              :data-testid="`${props.dataTestid}-Tbody-Popover${shipments.id}`"
-            >
-              <YPopover
-                :is-show="state.openPopover[shipments.id]"
-                @close="() => (state.openPopover[shipments.id] = false)"
-                :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
-                :options="[
-                  {
-                    value: 'Комплектация',
-                    function: () => {
-                      state.selectedShipment = shipments;
-                      state.showShipmentComplectModal = true;
-                    }
-                  },
-                  {
-                    value: 'Примечание',
-                    function: () => openDescription(shipments.description)
-                  },
-                  {
-                    value: 'Накладной на комплектацию',
-                    function: () => openWaybillModal(shipments)
+              size="small"
+              :disabled="isDisabledStatus(shipments.status)"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- Действия -->
+        <YTableTd
+          class="shipments-table__td"
+          width="26"
+          :data-testid="`${props.dataTestid}-Tbody-Popover${shipments.id}`"
+          @click="openPopover(shipments.id)"
+          @click.stop
+        >
+          <div class="shipments-table__wrapper">
+            <YPopover
+              :is-show="state.openPopover[shipments.id]"
+              @close="() => (state.openPopover[shipments.id] = false)"
+              :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
+              :options="[
+                {
+                  value: 'Комплектация',
+                  function: () => {
+                    state.selectedShipment = shipments;
+                    state.showShipmentComplectModal = true;
                   }
-                ]"
-                tooltip="Комплектация, примечание и др."
-              />
-            </YTableTd>
-
-            <YTableTd
-              class="table-yui-kit__td"
-              width="64"
-              :data-testid="`${props.dataTestid}-Tbody-Number${shipments.id}`"
-            >
-              {{ index + 1 }}
-            </YTableTd>
-
-            <YTableTd
-              class="table-yui-kit__td left"
-              width="116"
-              :data-testid="`${props.dataTestid}-Tbody-NumberOrder${shipments.id}`"
-            >
-              {{ shipments.number_order }}
-            </YTableTd>
-
-            <YTableTd
-              class="table-yui-kit__td left"
-              width="119"
-              :data-testid="`${props.dataTestid}-Tbody-Article${shipments.id}`"
-            >
-              {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
-            </YTableTd>
-
-            <YTableTd
-              class="table-yui-kit__td left link"
-              :width="props.inModal ? '190' : '251'"
-              @click.stop="state.selectedProductId = shipments.product?.id"
-              @dblclick.stop="state.selectedProductId = shipments.product?.id"
-              :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
-            >
-              <div
-                class="table-yui-kit__wrapper"
-                :data-testid="`${props.dataTestid}-Product-Wrapper`"
-              >
-                {{ shipments.product ? shipments.product.name : 'Нет Изделия'
-                }}<span
-                  class="warning-block"
-                  v-if="shipments.bron"
-                  :data-testid="`${props.dataTestid}-Product-WarningBlock`"
-                >
-                  <YIcon
-                    name="alert-triangle"
-                    width="20"
-                    height="20"
-                    class="warning-block"
-                  />
-                </span>
-                <DiscontinuedIcon v-if="shipments.product?.discontinued" />
-              </div>
-            </YTableTd>
-            <YTableTd
-              class="table-yui-kit__td"
-              width="69"
-              :data-testid="`${props.dataTestid}-Product-Kol${shipments.id}`"
-            >
-              {{ shipments.kol }}
-            </YTableTd>
-            <YTableTd
-              class="table-yui-kit__td"
-              width="69"
-              :data-testid="`${props.dataTestid}-Product-DateOrder${shipments.id}`"
-            >
-              {{
-                dateDifferenceHandle(
-                  shipments.date_order,
-                  shipments.date_shipments
-                )
-              }}
-            </YTableTd>
-            <YTableTd
-              class="table-yui-kit__td"
-              width="84"
-              :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
-            >
-              {{ daysToGo(shipments.date_shipments) }}
-            </YTableTd>
-            <YTableTd
-              :class="{
-                'table-yui-kit__td left': true,
-                link: !!shipments.base
-              }"
-              :data-testid="`${props.dataTestid}-Tbody-ShipmentsBase${shipments.id}`"
-              width="179"
-              @click="openDocuments(shipments)"
-              @dblclick="
-                e => {
-                  if (shipments.base) {
-                    e.stopPropagation();
-                  }
+                },
+                {
+                  value: 'Примечание',
+                  function: () => openDescription(shipments.description)
+                },
+                {
+                  value: 'Накладной на комплектацию',
+                  function: () => openWaybillModal(shipments)
                 }
-              "
-            >
-              {{ shipments.base ? shortText(shipments.base) : '-' }}
-            </YTableTd>
-            <YTableTd
-              :class="{
-                'table-yui-kit__td left': true,
-                link: !!shipments.company
-              }"
-              :data-testid="`${props.dataTestid}-Tbody-Buyers${shipments.id}`"
-              width="179"
-              @click.stop="openBuyerModal(shipments.company_id)"
-              @dblclick.stop="openBuyerModal(shipments.company_id)"
-            >
-              {{ shipments.company ? shipments.company?.name : 'нет' }}
-            </YTableTd>
-            <YTableTd
-              class="table-yui-kit__td"
-              width="122"
-              :data-testid="`${props.dataTestid}-Tbody-CircleProgress${shipments.id}`"
-            >
-              <div
-                class="td-flex"
-                :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
-              >
-                <YCircularProgress
-                  :percent="shipments?.lvl_complectation || 0"
-                  :data-testid="`${props.dataTestid}-CircleProgress`"
-                />
-                {{ (shipments?.lvl_complectation || 0) + '%' }}
-              </div>
-            </YTableTd>
-            <YTableTd
-              class="table-yui-kit__td left"
-              width="100"
-              :data-testid="`${props.dataTestid}-Tbody-Status${shipments.id}`"
-            >
-              <YBadges
-                class="badge"
-                v-if="!!shipments.status"
-                :data-testid="`${props.dataTestid}-Status-Badge`"
-                :text="shipments.status"
-                :type="
-                  {
-                    Удалено: 'pink',
-                    Отгружено: 'green',
-                    Заказано: 'orange',
-                    Просрочено: 'red'
-                  }[shipments.status]
-                "
-                readonly
-                disabled
-              />
-            </YTableTd>
-            <YTableTd
-              class="table-yui-kit__td left"
-              :width="props.inModal ? '157' : '181'"
-              :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
-            >
-              <span v-if="props.inModal">{{
-                dateToFormat(shipments.date_by_urgency)
-              }}</span>
-              <UrgencyCalendar
-                v-else
-                :date="shipments.date_by_urgency"
-                :shipment-id="shipments.id"
-                :data-testid="`${props.dataTestid}-UrgencyCalendar`"
-              />
-            </YTableTd>
-            <YTableTd
-              class="table-yui-kit__td left"
-              width="119"
-              :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
-            >
-              {{ dateToFormat(shipments.date_shipments) }}
-            </YTableTd>
-            <YTableTd
-              class="table-yui-kit__td left"
-              width="119"
-              :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
-            >
-              {{
-                shipments.sh_complits?.[0]?.date_shipments_fakt &&
-                shipments.status === 'Отгружено'
-                  ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
-                  : '-'
-              }}
-            </YTableTd>
-            <YTableTd
-              v-if="props.inModal"
-              width="120"
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-StartRequired${shipments.id}`"
-            >
-              -
-            </YTableTd>
-            <YTableTd
-              v-if="props.inModal"
-              width="120"
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-StartComplete${shipments.id}`"
-            >
-              -
-            </YTableTd>
-            <YTableTd
-              v-if="props.inModal"
-              width="120"
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-StartPutIt${shipments.id}`"
-            >
-              -
-            </YTableTd>
-          </YTableRowNew>
-        </template>
-      </YTableNew>
+              ]"
+              tooltip="Комплектация, примечание и др."
+            />
+          </div>
+        </YTableTd>
 
-      <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
-      <ModalDescription
-        :open="state.showDescriptionModal"
-        :parametrs="state.description"
-        @close="state.showDescriptionModal = false"
-        :data-testid="`${props.dataTestid}-ModalDescription`"
-      />
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.itemFiles !== null"
-        :key="state.keyWhenModalGenerateFileOpen"
-        :data-testid="`${props.dataTestid}-ModalOpenFile`"
-      />
-      <ModalShipmentComplect
-        v-if="state.showShipmentComplectModal"
-        :shipment="state.selectedShipment"
-        @close="state.showShipmentComplectModal = false"
-        :data-testid="`${props.dataTestid}-ModalShipmentComplect`"
-      />
-      <ModalShipments
-        v-if="state.selectedShipment?.id"
-        :open="state.showModalShipments"
-        :idShipments="state.selectedShipment.id"
-        :shipmentSclad="props.isSclad"
-        @unmount_shpment="unmount_shpment"
-        @unmount-close="unmountCloseShipmentModal"
-        :data-testid="`${props.dataTestid}-ModalShipment`"
-      />
-      <ModalAddWaybill
-        v-if="state.keyAddWaybill && state.selectedAss?.id"
-        :key="state.keyAddWaybill"
-        :type_open="'open'"
-        :assemblyId="state.selectedAss?.id"
-        :data-testid="`${props.dataTestid}-ModalAddWaybill`"
-      />
-      <ModalProduct
-        v-if="!!state.selectedProductId"
-        :id="state.selectedProductId"
-        @unmount="state.selectedProductId = null"
-        :data-testid="`${props.dataTestid}-ModalProduct`"
-      />
-      <ModalCompany
-        v-if="state.showModalBuyer"
-        :id="state.modalBuyerId"
-        @close="state.showModalBuyer = false"
-        :data-testid="`${props.dataTestid}-ModalCompany`"
-      />
-    </div>
-  </div>
+        <!-- Нумерация № -->
+        <YTableTd
+          class="shipments-table__td shipments-table__td_center"
+          width="64"
+          :data-testid="`${props.dataTestid}-Tbody-Number${shipments.id}`"
+        >
+          {{ index + 1 }}
+        </YTableTd>
+
+        <!-- Заказ -->
+        <YTableTd
+          class="shipments-table__td"
+          width="116"
+          :data-testid="`${props.dataTestid}-Tbody-NumberOrder${shipments.id}`"
+        >
+          {{ shipments.number_order }}
+        </YTableTd>
+
+        <!-- Артикул изделия -->
+        <YTableTd
+          class="shipments-table__td"
+          width="119"
+          :data-testid="`${props.dataTestid}-Tbody-Article${shipments.id}`"
+        >
+          {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
+        </YTableTd>
+
+        <!-- Наименование изделия -->
+        <YTableTd
+          class="shipments-table__td link"
+          :width="props.inModal ? '190' : '251'"
+          :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
+          @click.stop="state.selectedProductId = shipments.product?.id"
+          @dblclick.stop="state.selectedProductId = shipments.product?.id"
+        >
+          <div
+            class="table-yui-kit__wrapper"
+            :data-testid="`${props.dataTestid}-Product-Wrapper`"
+          >
+            {{ shipments.product ? shipments.product.name : 'Нет Изделия'
+            }}<span
+              class="warning-block"
+              v-if="shipments.bron"
+              :data-testid="`${props.dataTestid}-Product-WarningBlock`"
+            >
+              <YIcon
+                name="alert-triangle"
+                width="20"
+                height="20"
+                class="warning-block"
+              />
+            </span>
+            <DiscontinuedIcon v-if="shipments.product?.discontinued" />
+          </div>
+        </YTableTd>
+
+        <!-- Кол-во, шт -->
+        <YTableTd
+          class="shipments-table__td shipments-table__td_center"
+          width="69"
+          :data-testid="`${props.dataTestid}-Product-Kol${shipments.id}`"
+        >
+          {{ shipments.kol }}
+        </YTableTd>
+
+        <!-- Кол-во, дней -->
+        <YTableTd
+          class="shipments-table__td shipments-table__td_center"
+          width="69"
+          :data-testid="`${props.dataTestid}-Product-DateOrder${shipments.id}`"
+        >
+          {{
+            dateDifferenceHandle(shipments.date_order, shipments.date_shipments)
+          }}
+        </YTableTd>
+
+        <!-- Осталось дней -->
+        <YTableTd
+          class="shipments-table__td shipments-table__td_center shipments-table__td_red"
+          width="84"
+          :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+        >
+          {{ daysToGo(shipments.date_shipments) }}
+        </YTableTd>
+
+        <!-- Основание -->
+        <YTableTd
+          class="shipments-table__td"
+          :class="{
+            'table-yui-kit__td left': true,
+            link: !!shipments.base
+          }"
+          :data-testid="`${props.dataTestid}-Tbody-ShipmentsBase${shipments.id}`"
+          width="179"
+          @click="openDocuments(shipments)"
+          @dblclick="
+            e => {
+              if (shipments.base) {
+                e.stopPropagation();
+              }
+            }
+          "
+        >
+          {{ shipments.base ? shortText(shipments.base) : '-' }}
+        </YTableTd>
+
+        <!-- Покупатель -->
+        <YTableTd
+          class="shipments-table__td"
+          :class="{
+            'table-yui-kit__td left': true,
+            link: !!shipments.company
+          }"
+          :data-testid="`${props.dataTestid}-Tbody-Buyers${shipments.id}`"
+          width="179"
+          @click.stop="openBuyerModal(shipments.company_id)"
+          @dblclick.stop="openBuyerModal(shipments.company_id)"
+        >
+          {{ shipments.company ? shipments.company?.name : 'нет' }}
+        </YTableTd>
+
+        <!-- Уровень комплектации -->
+        <YTableTd
+          class="shipments-table__td shipments-table__td_center"
+          width="122"
+          :data-testid="`${props.dataTestid}-Tbody-CircleProgress${shipments.id}`"
+        >
+          <div
+            class="td-flex"
+            :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
+          >
+            <YCircularProgress
+              :percent="shipments?.lvl_complectation || 0"
+              :data-testid="`${props.dataTestid}-CircleProgress`"
+            />
+            {{ (shipments?.lvl_complectation || 0) + '%' }}
+          </div>
+        </YTableTd>
+        <!-- Статус -->
+        <YTableTd
+          class="shipments-table__td"
+          width="100"
+          :data-testid="`${props.dataTestid}-Tbody-Status${shipments.id}`"
+        >
+          <YBadges
+            class="badge"
+            v-if="!!shipments.status"
+            :data-testid="`${props.dataTestid}-Status-Badge`"
+            :text="shipments.status"
+            :type="
+              {
+                Удалено: 'pink',
+                Отгружено: 'green',
+                Заказано: 'orange',
+                Просрочено: 'red'
+              }[shipments.status]
+            "
+            readonly
+            disabled
+          />
+        </YTableTd>
+
+        <!-- Дата по срочности -->
+        <YTableTd
+          class="shipments-table__td"
+          :width="props.inModal ? '157' : '181'"
+          :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
+        >
+          <span v-if="props.inModal">{{
+            dateToFormat(shipments.date_by_urgency)
+          }}</span>
+          <UrgencyCalendar
+            v-else
+            :date="shipments.date_by_urgency"
+            :shipment-id="shipments.id"
+            :data-testid="`${props.dataTestid}-UrgencyCalendar`"
+          />
+        </YTableTd>
+
+        <!-- Дата плановой отгрузки -->
+        <YTableTd
+          class="shipments-table__td"
+          width="119"
+          :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+        >
+          {{ dateToFormat(shipments.date_shipments) }}
+        </YTableTd>
+
+        <!-- Дата фактической отгрузки -->
+        <YTableTd
+          class="shipments-table__td"
+          width="119"
+          :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
+        >
+          {{
+            shipments.sh_complits?.[0]?.date_shipments_fakt &&
+            shipments.status === 'Отгружено'
+              ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
+              : '-'
+          }}
+        </YTableTd>
+
+        <!-- Н/Ч требуется -->
+        <YTableTd
+          v-if="props.inModal"
+          class="shipments-table__td"
+          width="120"
+          :data-testid="`${props.dataTestid}-Tbody-StartRequired${shipments.id}`"
+        >
+          -
+        </YTableTd>
+
+        <!-- Н/Ч выполнено -->
+        <YTableTd
+          v-if="props.inModal"
+          class="shipments-table__td"
+          width="120"
+          :data-testid="`${props.dataTestid}-Tbody-StartComplete${shipments.id}`"
+        >
+          -
+        </YTableTd>
+
+        <!-- Н/Ч осталось -->
+        <YTableTd
+          class="shipments-table__td"
+          v-if="props.inModal"
+          width="120"
+          :data-testid="`${props.dataTestid}-Tbody-StartPutIt${shipments.id}`"
+        >
+          -
+        </YTableTd>
+      </YTableRow>
+
+      <Teleport to="body">
+        <Loader
+          v-if="state.loader"
+          :data-testid="`${props.dataTestid}-Loader`"
+        />
+        <ModalDescription
+          :open="state.showDescriptionModal"
+          :parametrs="state.description"
+          @close="state.showDescriptionModal = false"
+          :data-testid="`${props.dataTestid}-ModalDescription`"
+        />
+        <ModalOpenFile
+          :parametrs="state.itemFiles"
+          v-if="state.itemFiles !== null"
+          :key="state.keyWhenModalGenerateFileOpen"
+          :data-testid="`${props.dataTestid}-ModalOpenFile`"
+        />
+        <ModalShipmentComplect
+          v-if="state.showShipmentComplectModal"
+          :shipment="state.selectedShipment"
+          @close="state.showShipmentComplectModal = false"
+          :data-testid="`${props.dataTestid}-ModalShipmentComplect`"
+        />
+        <ModalShipments
+          v-if="state.selectedShipment?.id"
+          :open="state.showModalShipments"
+          :id-shipments="state.selectedShipment.id"
+          :shipment-sclad="props.isSclad"
+          @unmount_shpment="unmount_shpment"
+          @unmount-close="unmountCloseShipmentModal"
+          :data-testid="`${props.dataTestid}-ModalShipment`"
+        />
+        <ModalAddWaybill
+          v-if="state.keyAddWaybill && state.selectedAss?.id"
+          :key="state.keyAddWaybill"
+          :type_open="'open'"
+          :assemblyId="state.selectedAss?.id"
+          :data-testid="`${props.dataTestid}-ModalAddWaybill`"
+        />
+        <ModalProduct
+          v-if="!!state.selectedProductId"
+          :id="state.selectedProductId"
+          @unmount="state.selectedProductId = null"
+          :data-testid="`${props.dataTestid}-ModalProduct`"
+        />
+        <ModalCompany
+          v-if="state.showModalBuyer"
+          :id="state.modalBuyerId"
+          @close="state.showModalBuyer = false"
+          :data-testid="`${props.dataTestid}-ModalCompany`"
+        />
+      </Teleport>
+    </template>
+  </YTable>
 </template>
 <script setup lang="ts">
 import print from 'print-js';
@@ -504,7 +553,7 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
-import { reactive, computed, watch, onMounted, nextTick } from 'vue';
+import { reactive, computed, watch, onMounted } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@sep-erp-server/zod-shared';
@@ -520,7 +569,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
-const emit = defineEmits(['unmount', 'select', 'delete']);
+const emit = defineEmits(['unmount', 'select', 'delete', 'scroll']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
@@ -666,6 +715,11 @@ const openPopover = (id: number): void => {
 };
 
 const keySearch = async (str: string): Promise<void> => {
+  if (props.inModal) {
+    state.searchEnteredString = str;
+    return;
+  }
+
   if (!props.enableSelecting) {
     shipmentsStore.clearShipments();
     state.currentPage = 0;
@@ -784,14 +838,15 @@ const paginationFetch = async () => {
   }
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
+  if (props.inModal) return;
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.getShipmentsCount,
     itemsLength: state.getShipments.length,
     state: state,
-    scrollElement: '.table-yui-kit-with-scroll'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
@@ -887,51 +942,8 @@ defineExpose({
 </script>
 
 <style scoped>
-div.shipments-content {
-  padding: 15px;
-  background-color: var(--white);
-  border-radius: 10px;
-}
-
-.shipments-table {
-  max-height: calc(100vh - 300px);
-
-  & th {
-    line-height: 100%;
-    height: 66px;
-  }
-
-  & td {
-    width: 100px;
-    word-break: break-word;
-  }
-
-  & .td-flex {
-    margin-left: 22px;
-    display: flex;
-    gap: 10px;
-
-    & > div {
-      margin: 0;
-    }
-  }
-}
-
-.shipments-table__search {
-  max-width: 590px;
-  height: 40px !important;
-}
-
-.table-yui-kit__td input[type='checkbox'],
-.table-yui-kit__th input[type='checkbox'] {
-  cursor: pointer;
-  width: 16px;
-  height: 16px;
-}
-
-.table-yui-kit__wrapper {
-  display: flex;
-  align-items: center;
+:deep(.badge .badges-text) {
+  padding: 2px 4px 4px 5px;
 }
 
 :deep(.date-picker-yui-kit__wrapper .small) {
@@ -943,7 +955,86 @@ div.shipments-content {
   height: 32px;
 }
 
-:deep(.badge .badges-text) {
-  padding: 2px 4px 4px 5px;
+:deep(.td-row-all) {
+  background: transparent;
+}
+
+.popover-yui-kit {
+  & :deep(.icon-yui-kit) {
+    color: var(--grey4);
+  }
+}
+
+.table-yui-kit__td input[type='checkbox'] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+
+.table-yui-kit__th input[type='checkbox'] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+
+div.date-picker-yui-kit {
+  & div.vc-header {
+    margin-top: 10px !important;
+  }
+  & .vc-popover-content {
+    margin-top: var(--popover-vertical-content-offset) !important;
+  }
+}
+span.vc-popover-caret {
+  display: none;
+}
+
+.table-yui-kit__wrapper {
+  display: flex;
+  align-items: center;
+}
+
+th.shipments-table__th {
+  --th-vertical-padding: 8.5px;
+  line-height: 100%;
+}
+
+.shipments-table__td {
+  hyphens: auto;
+  word-wrap: break-word;
+}
+
+.shipments-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.shipments-table__search {
+  max-width: 566px;
+}
+
+.shipments-table__row:nth-child(2n) {
+  background-color: var(--blue15);
+}
+
+.shipments-table__td_center {
+  text-align: center;
+}
+.shipments-table__td_red {
+  color: var(--color, var(--red5));
+}
+
+.td-flex {
+  display: flex;
+  justify-content: flex-start;
+  width: calc(14px + 10px + 6ch);
+  height: 1lh;
+  gap: 10px;
+  margin-left: 50%;
+  transform: translateX(-50%);
+
+  & > div {
+    margin: 0;
+  }
 }
 </style>

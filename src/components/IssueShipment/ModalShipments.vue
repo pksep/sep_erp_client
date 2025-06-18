@@ -53,7 +53,7 @@
           <ModalHistoryAction
             v-if="state.actionModal && state.getOneShipments?.number_order"
             :open="state.actionModal && state.getOneShipments?.number_order"
-            :type="'shipment'"
+            :type="ActionEntityTypes.shipment"
             :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
@@ -185,12 +185,15 @@
                 : 'Остальные позиции по заказу'
             }}
           </h4>
-          <ShipmentsTable
-            :shipments="state.childrens"
-            in-modal
-            :enable-selecting="props.shipmentSclad"
-            @select="shipments => (state.selectedShipments = shipments)"
-          />
+          <div class="modal-shipments__table-wrapper">
+            <ShipmentsTable
+              class="modal-shipments__table"
+              :shipments="state.childrens"
+              in-modal
+              :enable-selecting="props.shipmentSclad"
+              @select="shipments => (state.selectedShipments = shipments)"
+            />
+          </div>
         </div>
       </div>
 
@@ -217,14 +220,17 @@
           <h4 :data-testid="`${props.dataTestid}-SelectFromOrder-Title`">
             Выбранные на отгрузку
           </h4>
-          <ShipmentsTable
-            :shipments="state.addedShipments"
-            :data-testid="`${props.dataTestid}-ShipmentsTable`"
-            in-modal
-            enable-selecting
-            delete-icon
-            @delete="handleDeleteShipment"
-          />
+          <div class="modal-shipments__table-wrapper">
+            <ShipmentsTable
+              class="modal-shipments__table"
+              :shipments="state.addedShipments"
+              :data-testid="`${props.dataTestid}-ShipmentsTable`"
+              in-modal
+              enable-selecting
+              delete-icon
+              @delete="handleDeleteShipment"
+            />
+          </div>
         </div>
       </div>
 
@@ -668,5 +674,15 @@ onBeforeMount(async () => {
     fieldset.input-yui-kit.description-section__textearea .input-yui-kit__input
   ) {
   height: 137px;
+}
+
+.modal-shipments__table-wrapper {
+  padding: 15px;
+  background-color: var(--white);
+  border-radius: 10px;
+}
+
+.modal-shipments__table {
+  max-height: 600px;
 }
 </style>
