@@ -639,11 +639,13 @@ export const useMaterialStore = defineStore('material', {
     },
     pushAllMaterialsPagination(data) {
       this._materials = this._materials.concat(data.rows);
+      this._materialsCount = data.count;
     },
 
     setAllMaterialsSubtypePagination(data) {
       this._subtypeMaterials = data.rows;
-      this._subtypeMaterialsCount = data.count;
+      this._subtypeMaterialsCount =
+        data.count === 0 ? data.rows.length : data.count;
     },
     setAllMaterialsTypePagination(data) {
       this._materialTypes = data.rows;

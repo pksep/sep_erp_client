@@ -59,7 +59,9 @@
           >
             {{ item.entity?.designation || '-' }}
           </YTableTd>
-          <YTableTd data-testid="TableRevision-TableData-Name"
+          <YTableTd
+            data-testid="TableRevision-TableData-Name"
+            class="table__revision-table-td__name"
             >{{ item.entity?.name
             }}<DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
@@ -188,8 +190,8 @@ const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getRevisionCount,
-    allFilesLength: state.getRevisions.length,
+    itemsCount: state.getRevisionCount,
+    itemsLength: state.getRevisions.length,
     state: state,
     scrollElement: '.revision__history__table-pagination'
   });
@@ -230,7 +232,6 @@ defineExpose({
 
 .revision__history__table-pagination {
   height: calc(100vh - 312px);
-  margin-right: 9px;
   --th-vertical-padding: 16px;
   --th-horizontal-padding: 8px;
   & th {
@@ -271,6 +272,11 @@ th.revision-history-table__th-type {
 }
 
 .revision__history__table-pagination:has(.scroll-wrapper__track_vertical) {
-  margin-right: 0px;
+  margin-right: -9px;
+}
+
+.table__revision-table-td__name {
+  overflow: hidden;
+  overflow-wrap: break-word;
 }
 </style>

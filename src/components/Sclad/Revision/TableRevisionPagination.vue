@@ -94,7 +94,10 @@
           >
             {{ item?.designation }}
           </YTableTd>
-          <YTableTd data-testid="TableRevisionPagination-TableData-Name">
+          <YTableTd
+            class="table__revision-table-td__name"
+            data-testid="TableRevisionPagination-TableData-Name"
+          >
             {{ item.name }}
             <AttentionIcon v-if="item.attention" />
             <DiscontinuedIcon v-if="item.discontinued" />
@@ -357,7 +360,6 @@ onMounted(async () => {
 
 .revision__table-pagination {
   height: calc(100vh - 312px);
-  margin-right: 9px;
   --th-vertical-padding: 6.5px;
   --th-horizontal-padding: 8px;
 
@@ -454,7 +456,12 @@ table {
 }
 
 .revision__table-pagination:has(.scroll-wrapper__track_vertical) {
-  margin-right: -10px;
+  margin-right: -9px;
   margin-left: 0;
+}
+
+.table__revision-table-td__name {
+  overflow: hidden;
+  overflow-wrap: break-word;
 }
 </style>

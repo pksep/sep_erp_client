@@ -5,10 +5,10 @@ import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import {
-  IzdType,
   ModelRevision,
   IResponseRowsPagination,
-  GetRemainsDto
+  GetRemainsDto,
+  EntityTypes
 } from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
@@ -40,11 +40,12 @@ export const useScladStore = defineStore('sclad', {
       const materialStore = useMaterialStore();
       const detalStore = useDetalStore();
 
-      if (type_object === IzdType.detal) detalStore.setDetalMutation(result);
-      else if (type_object === IzdType.product)
+      if (type_object === EntityTypes.detal)
+        detalStore.setDetalMutation(result);
+      else if (type_object === EntityTypes.product)
         productStore.addAllProduct(result);
-      else if (type_object === IzdType.cbed) cbedStore.addAllCbed(result);
-      else if (type_object === 'material')
+      else if (type_object === EntityTypes.cbed) cbedStore.addAllCbed(result);
+      else if (type_object === EntityTypes.material)
         materialStore.pushAllMaterials(result);
 
       return result;
@@ -158,6 +159,7 @@ export const useScladStore = defineStore('sclad', {
     },
     addRemaimsPagination(res) {
       this._remains = this._remains.concat(res.rows);
+      console.log('res', res.count);
       this._remainsCount = res.rows.length ? res.count : 0;
     },
     setRemaimsPagination(res) {
@@ -174,6 +176,7 @@ export const useScladStore = defineStore('sclad', {
     },
     setRevision(new_revision) {
       this._revision = new_revision.rows;
+      this._revisionCount = new_revision.count;
     }
   }
 });

@@ -67,7 +67,7 @@ export default {
     table: {
       quantity: 'Количество',
       type: 'Тип',
-      search: 'Поиск по обозначению, наименованию и артиклу',
+      search: 'Поиск по обозначению, артиклу и наименованию',
       searchNotProduct: 'Поиск по обозначению и наименованию',
       searchMaterial: 'Поиск по наименованию',
       factoryNumber: 'Артикул',
