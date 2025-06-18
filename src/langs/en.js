@@ -5,7 +5,8 @@ import {
   EnumRequisitesUserType,
   EntityTypes,
   StatusStockOrderEnum,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  EnumSubdivision
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -616,6 +617,13 @@ export default {
         note: 'Note',
         complectation: 'Completions'
       }
+    }
+  },
+  userBlock: {
+    subdivision: {
+      [EnumSubdivision.Metaloworking]: 'Metalloworking',
+      [EnumSubdivision.Assemble]: 'Assembly',
+      [EnumSubdivision.Sclad]: 'Sclad'
     }
   }
 };
