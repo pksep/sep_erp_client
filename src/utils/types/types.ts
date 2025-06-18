@@ -1,8 +1,8 @@
 export type IHandleScroll = {
   event: any;
   fetchFunction: () => Promise<void>;
-  filesCount: number;
-  allFilesLength: number;
+  itemsCount: number;
+  itemsLength: number;
   state: any;
   scrollElement: string;
   doc?: Document;

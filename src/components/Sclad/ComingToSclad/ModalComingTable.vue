@@ -100,8 +100,8 @@
                 class="center"
                 :data-testid="`ModalComingTable-Product-OrderMadeLeft${prod.id}`"
               >
-                {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
-                {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
+                {{ prod.kolvo_shipments }} | {{ prod.maxCreateKol }} |
+                {{ moreMinNull(prod.kolvo_shipments - prod.maxCreateKol || 0) }}
               </td>
               <!-- Заказано/Сделано/Осталось -->
 
@@ -419,8 +419,8 @@ const callPagination = debounce(async event => {
   await handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: props.count,
-    allFilesLength: props.items.length,
+    itemsCount: props.count,
+    itemsLength: props.items.length,
     state: state,
     scrollElement: '.table-scroll'
   });

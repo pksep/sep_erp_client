@@ -1,8 +1,8 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
-import { ONE_DAY, getDefaultDate, areDatesEqual } from './date/default-date';
-import type { OptionsObject } from 'sep-yui';
+import { ONE_DAY, areDatesEqual } from './date/default-date';
+import type { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { sha256 } from 'js-sha256';
 import _ from 'lodash';
 
@@ -69,10 +69,10 @@ const getDefaultDate = (
   let end: Date;
   if (endYear !== undefined) {
     end = new Date(endYear, 11, 31); // December 31st of the endYear
-    end.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 59);
   } else {
     end = new Date();
-    end.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 59);
   }
 
   return { start, end };
