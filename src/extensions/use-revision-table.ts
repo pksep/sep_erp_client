@@ -27,10 +27,8 @@ const revisionTable = <State>({
   };
 
   const updateQuantity = (entity: any, input: number): void => {
-    if (!input) {
-      return showMessage('', 'Неверно переданы параметры', 'e');
-    }
     let newCount = input;
+    state.updateQuantity = Number(newCount);
 
     if (isNaN(newCount)) {
       newCount = 0;
@@ -47,7 +45,6 @@ const revisionTable = <State>({
 
     state.openDialog = true;
     state.selected = entity;
-    state.updateQuantity = Number(newCount);
   };
   return { updateQuantity, unmountPrompt };
 };

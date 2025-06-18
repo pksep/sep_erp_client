@@ -240,6 +240,7 @@ watch(
 
 const setValue = (val: number): void => {
   if (!val) {
+    state.tempQuantity = 0;
     return;
   }
   state.tempQuantity = Number(val);
