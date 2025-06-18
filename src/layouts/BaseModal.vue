@@ -33,8 +33,8 @@
         {{ $tt('baseModal.add') }}
       </YButton>
 
-      <template v-if="$slots['integrated']">
-        <slot name="integrated" />
+      <template v-if="$slots['add-table']">
+        <slot name="add-table" />
       </template>
       <template v-else>
         <div
@@ -181,7 +181,12 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { toPascalCase } from '@/utils';
 import { baseModalboxTableItems } from './base-modal';
 
-const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
+const emits = defineEmits([
+  'unmount',
+  'response',
+  'response-add',
+  'setIgnoreIds'
+]);
 const selected = defineModel();
 
 const props = withDefaults(defineProps<IBaseModalProps>(), {
@@ -241,11 +246,13 @@ const respons = (): void => {
   };
   if (add && !props.getOne) {
     state.list = [...state.list, defaultList];
+    emits('response-add', state.list)
 
     setIgnoreIdsList();
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
+    emits('response-add', state.list)
 
     setIgnoreIdsList();
     return;

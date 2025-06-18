@@ -2,7 +2,7 @@
   <BaseModal
     :openModal="props.open"
     title="База продукции"
-    :list="props.list"
+    :list="state.list"
     :is-disabled="state.isDisabled"
     :data-testid="props.dataTestid"
     v-model="state.selected"
@@ -28,8 +28,13 @@
       :status="state.status.detal"
       :list-detal="state.oneProductListDetal"
     />
-    <template #integrated>
-      <ParentFilterTable :table-items="state.tableItems" />
+    <template v-slot:add-table>
+      <ParentFilterTable
+        class="base-product__filter-table"
+        v-if="state.list?.length"
+        :items="state.list"
+        @unmount="deleteList"
+      />
     </template>
   </BaseModal>
   <ModalProduct
@@ -96,6 +101,7 @@ const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
 const state = reactive({
   selected: null,
   isDisabled: true,
+  list: props.list,
   status: {
     cbed: null,
     product: null,
@@ -275,6 +281,19 @@ const closeModal = (): void => {
   emits('close');
 };
 
+watch(
+  () => props.list,
+  () => deleteList(props.list)
+);
+
+const deleteList = (list: unknown[]): void => {
+  state.list = list;
+};
+
+const responseAdd = (): void => {
+  state.list = [state.selected];
+};
+
 const response = (list: unknown[]): void => {
   resetStatus(state.status);
   state.oneProductListCbed = [];
@@ -296,19 +315,38 @@ const response = (list: unknown[]): void => {
   --primary: var(--background);
 }
 
-:deep(table) {
-  width: 100%;
+table.simple-table-yui-kit.base-product__filter-table {
+  --th-vertical-padding: 12.5px;
+  --td-vertical-padding: 4.5px;
+  --td-horizontal-padding: 8px;
+  --td-font-size: 14px;
+  width: 50%;
 
-  & th.base-modal__table-name {
+  & :deep(th.parent-filter-table__header-designation) {
+    width: 260px;
+  }
+
+  & :deep(th.parent-filter-table__header-name) {
     width: 505px;
   }
 
-  & th.base-modal__table-remove {
+  & :deep(th.parent-filter-table__header-remove) {
     width: 50px;
   }
 
-  &.table-yui-kit td.table-yui-kit__td button.button-yui-kit {
-    margin-left: 3px;
+  & :deep(button.button-yui-kit) {
+    margin-left: 3.5px;
+  }
+
+  &:deep(td.parent-filter-table__sub-header-title) {
+    --td-vertical-padding: 6.5px;
+    --td-font-size: 16px;
+    line-height: 100%;
+  }
+
+  &:deep(svg.icon-yui-kit) {
+    width: 24px;
+    height: 24px;
   }
 }
 </style>

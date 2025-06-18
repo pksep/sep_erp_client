@@ -61,6 +61,7 @@
     :list="state.items"
     :is-one="props.isOne"
     @unmount="unmountBaseProduct"
+    @close="state.openBaseProduct = false"
     :data-testid="`${props.dataTestid}Modal`"
   />
 </template>
@@ -69,7 +70,9 @@
 import { reactive } from 'vue';
 import type {
   IParentFilterType,
-  IParentFilterEmits
+  IParentFilterEmits,
+  EntriesEntityType,
+  IParentItems
 } from './interfaces/parent-filter';
 
 import ParentFilterTable from './ParentFilterTable.vue';
@@ -96,14 +99,16 @@ const removeAllItems = (): void => {
   emits('unmount', state.items);
 };
 
-const unmountBaseProduct = (items): void => {
+const unmountBaseProduct = (
+  items: EntriesEntityType[] | IParentItems[]
+): void => {
   state.items = items;
-  emits('unmount', items);
+  emits('unmount', items as IParentItems[]);
 };
 
-const deleteItem = (items): void => {
+const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   state.items = items;
-  emits('unmount', items);
+  emits('unmount', items as IParentItems[]);
 };
 </script>
 

@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, onUnmounted, reactive, watch } from 'vue';
+import { onMounted, onUnmounted, reactive, watch } from 'vue';
 import { useParentTableItems } from '@/UI/items/parent-filter';
 import type {
   IParentTableItems,
@@ -119,7 +119,7 @@ const deleteItem = (inx: number): void => {
   emits('unmount', items);
 };
 
-onBeforeMount(() => updateTableItems(props.items));
+onMounted(() => updateTableItems(props.items));
 
 onUnmounted(() => {
   state.tableItems.clear();

@@ -202,7 +202,7 @@ const wrapDate = (range: IRangeForDatePicker): void => {
     state.date.end = new Date(8.64e15);
     return;
   }
-  state.date = range
+  state.date = range;
 };
 
 const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
