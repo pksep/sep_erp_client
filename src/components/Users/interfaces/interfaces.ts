@@ -157,6 +157,8 @@ export interface IStableContactInfoProps extends IUserContactInfoEntity {
   dateWorkUp?: Date;
   optionsRole: OptionsObject[];
   currentRole: OptionsObject | null;
+  optionsSubdivision: OptionsObject[];
+  currentSubdivision: OptionsObject | null;
 }
 
 export interface IStableContactInfoEmit {
@@ -170,6 +172,7 @@ export interface IStableContactInfoEmit {
     value: IRangeForDatePicker | Date | null
   ): void;
   (e: 'unmount-change-role', id: string): void;
+  (e: 'unmount-change-subdivision', subdivision: string);
 }
 
 export interface IRequisitsContactInfoProps extends IUserContactInfoEntity {}
