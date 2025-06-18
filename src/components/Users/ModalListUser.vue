@@ -22,15 +22,11 @@
           :get-one="props.getOne"
         />
         <div
-          v-if="state.userListArr.length"
+          v-if="state.userListArr.length && !props.getOne"
           class="table-yui-kit__border"
           data-testid="ModalListUser-Table-Wrapper"
         >
-          <table
-            v-if="!props.getOne"
-            class="table-yui-kit"
-            data-testid="ModalListUser-Table"
-          >
+          <table class="table-yui-kit" data-testid="ModalListUser-Table">
             <thead
               class="table-yui-kit__thead"
               data-testid="ModalListUser-Table-Thead"

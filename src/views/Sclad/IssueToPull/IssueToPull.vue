@@ -16,6 +16,7 @@
         type="primary"
         @click="openShComplit"
         data-testid="IssueToPull-Button-Ship-Complit"
+        size="small"
       >
         Открыть отгрузки
       </YButton>
@@ -26,6 +27,7 @@
         type="primary"
         @click="openShipment"
         data-testid="IssueToPull-Button-Ship"
+        size="small"
       >
         Отгрузить
       </YButton>
@@ -34,6 +36,7 @@
         type="primary"
         @click="printPage"
         data-testid="IssueToPull-Button-Print"
+        size="small"
       >
         <template v-slot:left-icon>
           <YIcon :width="16" :height="16" name="printer" />

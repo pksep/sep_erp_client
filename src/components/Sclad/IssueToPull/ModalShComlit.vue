@@ -226,9 +226,14 @@
                     class="minor table-input input-number"
                     :disabled="!shipmentShildren.countToShipp"
                     v-model="shipmentShildren.countToShipp"
-                    :max="shipmentShildren.product.quantity"
+                    :max="
+                      Math.min(
+                        shipmentShildren.product.quantity,
+                        shipmentShildren.kol
+                      )
+                    "
                     :style="{ width: '70px' }"
-                    :min="1"
+                    :min="0"
                     is-integer
                     data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                   />
@@ -246,9 +251,13 @@
                   @click="openDocuments(shipmentShildren)"
                   data-testid="ModalShComlit-TableBodyChild-Base"
                 >
-                  <span :class="{ link: !!shipmentShildren.base }">{{
-                    shipmentShildren.base || '-'
-                  }}</span>
+                  <span
+                    :class="{
+                      link: !!shipmentShildren.base,
+                      'break-all': true
+                    }"
+                    >{{ toShortText(shipmentShildren.base || '-', 50) }}</span
+                  >
                 </YTableTd>
                 <YTableTd
                   data-testid="ModalShComlit-TableBodyChild-Buyer"
@@ -256,9 +265,15 @@
                     state.selectedCopmanyId = shipmentShildren?.company?.id
                   "
                 >
-                  <span :class="{ link: !!shipmentShildren?.company?.name }">{{
-                    shipmentShildren?.company?.name || '-'
-                  }}</span>
+                  <span
+                    :class="{
+                      link: !!shipmentShildren?.company?.name,
+                      'break-all': true
+                    }"
+                    >{{
+                      toShortText(shipmentShildren?.company?.name || '-')
+                    }}</span
+                  >
                 </YTableTd>
                 <YTableTd>
                   <div
@@ -489,7 +504,7 @@
 
 import { random } from 'lodash';
 import ModalListUser from '@/components/Users/ModalListUser';
-import { showMessage, unwrapTitle } from '@/utils';
+import { showMessage, toShortText, unwrapTitle } from '@/utils';
 import { computed, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';

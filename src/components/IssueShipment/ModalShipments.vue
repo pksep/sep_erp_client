@@ -97,13 +97,7 @@
                 class="link break-all"
                 @click="state.openModalProduct = true"
                 :data-testid="`${props.dataTestid}-Product-Name`"
-                >{{ state.getOneShipments.product?.name
-                }}<CopyIcon
-                  v-if="state.getOneShipments.product?.name"
-                  class="vertical_middle"
-                  :content="state.getOneShipments.product?.name"
-                  @click.stop
-                />
+                >{{ state.getOneShipments.product?.name }}
               </span>
             </div>
             <div :data-testid="`${props.dataTestid}-Company`">
@@ -116,13 +110,8 @@
                 class="link break-all"
                 @click="state.openModalBuyer = true"
                 :data-testid="`${props.dataTestid}-Company-Name`"
-                >{{ state.getOneShipments.company?.name
-                }}<CopyIcon
-                  v-if="state.getOneShipments.company?.name"
-                  class="vertical_middle"
-                  :content="state.getOneShipments.company?.name"
-                  @click.stop
-              /></span>
+                >{{ state.getOneShipments.company?.name }}</span
+              >
             </div>
             <div :data-testid="`${props.dataTestid}-Base`">
               <span
@@ -134,13 +123,8 @@
                 class="link break-all"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-Link`"
-                >{{ toShortText(state.getOneShipments.base)
-                }}<CopyIcon
-                  v-if="state.getOneShipments.base"
-                  class="vertical_middle"
-                  :content="state.getOneShipments.base"
-                  @click.stop
-              /></span>
+                >{{ toShortText(state.getOneShipments.base) }}</span
+              >
             </div>
           </div>
           <div
@@ -274,6 +258,7 @@
 
       <div class="print-buttons" v-if="props.shipmentSclad">
         <YButton
+          size="small"
           @click="printSelectedShipments"
           type="outline"
           class="no-print print-button"
@@ -285,6 +270,7 @@
           Печать с выбранными
         </YButton>
         <YButton
+          size="small"
           @click="printShipments"
           type="outline"
           class="no-print print-button"
@@ -322,7 +308,6 @@ import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
 import { toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
-import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import print from 'print-js';
 

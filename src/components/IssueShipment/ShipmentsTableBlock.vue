@@ -31,6 +31,7 @@
         pill
         :disabled="state.isClearDisabled"
         :data-testid="`${props.dataTestid}-Clear`"
+        size="small"
         >Сбросить</YButton
       >
     </div>

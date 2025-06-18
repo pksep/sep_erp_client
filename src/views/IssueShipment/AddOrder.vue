@@ -150,7 +150,7 @@
               >
                 <span
                   v-if="!!state.selectedProduct"
-                  class="link"
+                  class="link break-all"
                   @click="state.openModalProduct = true"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   >{{ state.selectedProduct?.name }}
@@ -197,7 +197,7 @@
               >
                 <span
                   v-if="!!state.selectedCompany"
-                  class="link"
+                  class="link break-all"
                   :data-testid="`${props.dataTestid}-Buyer-SelectedCompany`"
                   @click="state.openModalBuyer = true"
                   >{{ state.selectedCompany?.name }}</span
@@ -235,7 +235,7 @@
               >
               <span
                 v-else
-                class="link"
+                class="link break-all"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-HandleOpenModalDocument`"
                 >{{ toShortText(state.base) }}</span

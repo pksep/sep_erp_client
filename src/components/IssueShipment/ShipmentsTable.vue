@@ -341,7 +341,11 @@
               @click.stop="openBuyerModal(shipments.company_id)"
               @dblclick.stop="openBuyerModal(shipments.company_id)"
             >
-              {{ shipments.company ? shipments.company?.name : 'нет' }}
+              {{
+                shipments.company
+                  ? toShortText(shipments.company.name, 50)
+                  : 'нет'
+              }}
             </YTableTd>
             <YTableTd
               class="table-yui-kit__td"
@@ -495,7 +499,7 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { showMessage, toShortText } from '@/utils/';
 import {
   dateToFormat,
   IzdType,
@@ -587,15 +591,6 @@ const state = reactive({
 const isDisabledStatus = (status: string) =>
   state.disabledStatuses.includes(status);
 
-watch([() => props.range?.start, () => props.range?.end], async () => {
-  state.range = props.range;
-  state.loader = true;
-  shipmentsStore.clearShipments();
-  state.currentPage = 0;
-  await updateData();
-  state.loader = false;
-});
-
 watch(
   () => props.isPrint,
   val => {
@@ -617,13 +612,29 @@ watch(
 );
 
 watch(
-  () => props.shipmentStatus,
-  async (newValue, oldValue) => {
-    if (newValue !== oldValue || newValue.length === 2) {
+  [
+    () => props.range?.start,
+    () => props.range?.end,
+    () => props.shipmentStatus
+  ],
+  async ([newStart, newEnd, newStatus], [oldStart, oldEnd, oldStatus]) => {
+    const rangeChanged = newStart !== oldStart || newEnd !== oldEnd;
+    const statusChanged = newStatus !== oldStatus || newStatus?.length === 2;
+
+    if (rangeChanged || statusChanged) {
       state.loader = true;
+
+      if (rangeChanged) {
+        state.range = props.range;
+      }
+
+      if (statusChanged) {
+        state.sortStatusFromProps = props.shipmentStatus;
+      }
+
       shipmentsStore.clearShipments();
       state.currentPage = 0;
-      state.sortStatusFromProps = newValue;
+
       await updateData();
       state.loader = false;
     }
