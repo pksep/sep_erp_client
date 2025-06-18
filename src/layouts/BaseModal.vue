@@ -246,13 +246,13 @@ const respons = (): void => {
   };
   if (add && !props.getOne) {
     state.list = [...state.list, defaultList];
-    emits('response-add', state.list)
+    emits('response-add', state.list);
 
     setIgnoreIdsList();
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
-    emits('response-add', state.list)
+    emits('response-add', state.list);
 
     setIgnoreIdsList();
     return;
