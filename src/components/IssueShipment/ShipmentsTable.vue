@@ -2,7 +2,8 @@
   <div class="shipments-content" :data-testid="props.dataTestid">
     <div
       :class="{
-        'in-modal': props.inModal
+        'in-modal': props.inModal,
+        'is-sclad': props.isSclad
       }"
       :data-testid="`${props.dataTestid}-Table-Wrapper`"
     >
@@ -798,8 +799,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getShipmentsCount,
-    allFilesLength: state.getShipments.length,
+    itemsCount: state.getShipmentsCount,
+    itemsLength: state.getShipments.length,
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });
@@ -901,6 +902,10 @@ div.shipments-content {
   padding: 15px;
   background-color: var(--white);
   border-radius: 10px;
+
+  & .is-sclad {
+    height: calc(100vh - 320px);
+  }
 }
 
 .shipments-table {

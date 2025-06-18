@@ -241,7 +241,7 @@
 
       <ModalShComlit
         :open="state.showShipModal"
-        @close="state.showShipModal = false"
+        @close="handleCloseShComlit"
         :shipments-id="state.getOneShipments.id"
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
         :selected-shipments="state.addedShipments"
@@ -407,6 +407,13 @@ const handleDeleteShipment = (shipment: ModelShipments): void => {
 
 const handleShip = (): void => {
   state.showShipModal = true;
+};
+
+const handleCloseShComlit = (changed: boolean): void => {
+  state.showShipModal = false;
+  if (changed) {
+    loadData();
+  }
 };
 
 const childrenSord = async (id): Promise<void> => {

@@ -233,7 +233,7 @@
                       )
                     "
                     :style="{ width: '70px' }"
-                    :min="0"
+                    :min="1"
                     is-integer
                     data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                   />
