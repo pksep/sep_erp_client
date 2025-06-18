@@ -28,7 +28,7 @@ const handleScroll = async (data: IHandleScroll): Promise<void> => {
   const currentScrollTop = scrollBlock.scrollTop;
   const shouldFetchFiles =
     scrollBottom < scrollBlock.clientHeight * 0.15 &&
-    data.filesCount > data.allFilesLength;
+    data.itemsCount > data.itemsLength;
 
   if (shouldFetchFiles) {
     data.state.isScrolling = true;

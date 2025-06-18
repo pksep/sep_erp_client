@@ -39,6 +39,7 @@ export interface ITableDetalProps extends IDataTestidProp {
   filterParams?: IFilterBaseDetal;
   light?: boolean;
   status?: 'active' | 'passive' | null;
+  idsToIgnore?: number[];
 }
 
 export interface IFilterBaseDetal {

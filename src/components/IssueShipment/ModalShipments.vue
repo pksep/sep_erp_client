@@ -53,7 +53,7 @@
           <ModalHistoryAction
             v-if="state.actionModal && state.getOneShipments?.number_order"
             :open="state.actionModal && state.getOneShipments?.number_order"
-            :type="'shipment'"
+            :type="ActionEntityTypes.shipment"
             :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
@@ -97,8 +97,13 @@
                 class="link"
                 @click="state.openModalProduct = true"
                 :data-testid="`${props.dataTestid}-Product-Name`"
-                >{{ state.getOneShipments.product?.name }}</span
-              >
+                >{{ state.getOneShipments.product?.name
+                }}<CopyIcon
+                  v-if="state.getOneShipments.product?.name"
+                  class="vertical_middle"
+                  :content="state.getOneShipments.product?.name"
+                />
+              </span>
             </div>
             <div :data-testid="`${props.dataTestid}-Company`">
               <span
@@ -110,8 +115,12 @@
                 class="link"
                 @click="state.openModalBuyer = true"
                 :data-testid="`${props.dataTestid}-Company-Name`"
-                >{{ state.getOneShipments.company?.name }}</span
-              >
+                >{{ state.getOneShipments.company?.name
+                }}<CopyIcon
+                  v-if="state.getOneShipments.company?.name"
+                  class="vertical_middle"
+                  :content="state.getOneShipments.company?.name"
+              /></span>
             </div>
             <div :data-testid="`${props.dataTestid}-Base`">
               <span
@@ -123,8 +132,12 @@
                 class="link"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-Link`"
-                >{{ toShortText(state.getOneShipments.base) }}</span
-              >
+                >{{ toShortText(state.getOneShipments.base)
+                }}<CopyIcon
+                  v-if="state.getOneShipments.base"
+                  class="vertical_middle"
+                  :content="state.getOneShipments.base"
+              /></span>
             </div>
           </div>
           <div
@@ -172,12 +185,15 @@
                 : 'Остальные позиции по заказу'
             }}
           </h4>
-          <ShipmentsTable
-            :shipments="state.childrens"
-            in-modal
-            :enable-selecting="props.shipmentSclad"
-            @select="shipments => (state.selectedShipments = shipments)"
-          />
+          <div class="modal-shipments__table-wrapper">
+            <ShipmentsTable
+              class="modal-shipments__table"
+              :shipments="state.childrens"
+              in-modal
+              :enable-selecting="props.shipmentSclad"
+              @select="shipments => (state.selectedShipments = shipments)"
+            />
+          </div>
         </div>
       </div>
 
@@ -204,14 +220,17 @@
           <h4 :data-testid="`${props.dataTestid}-SelectFromOrder-Title`">
             Выбранные на отгрузку
           </h4>
-          <ShipmentsTable
-            :shipments="state.addedShipments"
-            :data-testid="`${props.dataTestid}-ShipmentsTable`"
-            in-modal
-            enable-selecting
-            delete-icon
-            @delete="handleDeleteShipment"
-          />
+          <div class="modal-shipments__table-wrapper">
+            <ShipmentsTable
+              class="modal-shipments__table"
+              :shipments="state.addedShipments"
+              :data-testid="`${props.dataTestid}-ShipmentsTable`"
+              in-modal
+              enable-selecting
+              delete-icon
+              @delete="handleDeleteShipment"
+            />
+          </div>
         </div>
       </div>
 
@@ -239,6 +258,7 @@
 
       <ModalShComlit
         v-if="state.showShipModal"
+        :open="state.showShipModal"
         :shipments-id="state.getOneShipments.id"
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
         @unmount="unmountShipModal"
@@ -282,6 +302,7 @@ import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import { toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
+import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -333,6 +354,7 @@ const unmountShipModal = (changed: boolean): void => {
   if (changed) {
     state.childrens = [];
   }
+  handleCloseModal();
   state.showShipModal = false;
 };
 
@@ -341,6 +363,7 @@ watch(
   async () => {
     if (props.open) await loadData();
     state.openModal = props.open;
+    if (!props.open) state.addedShipments = [];
   }
 );
 
@@ -512,7 +535,7 @@ onBeforeMount(async () => {
           border-radius: 10px;
 
           & .attach-file-component {
-            --white: --blue15;
+            background-color: transparent;
           }
 
           & h3 {
@@ -567,6 +590,10 @@ onBeforeMount(async () => {
             font-size: 14px;
             line-height: 16.94px;
             text-decoration: underline;
+
+            & .vertical_middle {
+              margin-left: 10px;
+            }
           }
         }
       }
@@ -647,5 +674,15 @@ onBeforeMount(async () => {
     fieldset.input-yui-kit.description-section__textearea .input-yui-kit__input
   ) {
   height: 137px;
+}
+
+.modal-shipments__table-wrapper {
+  padding: 15px;
+  background-color: var(--white);
+  border-radius: 10px;
+}
+
+.modal-shipments__table {
+  max-height: 600px;
 }
 </style>
