@@ -103,12 +103,20 @@ const unmountBaseProduct = (
   items: EntriesEntityType[] | IParentItems[]
 ): void => {
   state.items = items;
-  emits('unmount', items as IParentItems[]);
+  if (props.isOne) {
+    emits('unmount', items[0] as IParentItems);
+  } else {
+    emits('unmount', items as IParentItems[]);
+  }
 };
 
 const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   state.items = items;
-  emits('unmount', items as IParentItems[]);
+  if (props.isOne) {
+    emits('unmount', items[0] as IParentItems);
+  } else {
+    emits('unmount', items as IParentItems[]);
+  }
 };
 </script>
 

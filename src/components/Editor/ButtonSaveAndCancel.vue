@@ -74,7 +74,7 @@
         class="editor-button__right"
         v-if="
           props.action === ActionsEnum.update &&
-          props.type !== ActionEntityTypes.shipment
+          props.type !== ActionEntityTypes.rack
         "
         :data-testid="`${props.dataTestid}-ButtonsRight`"
       >

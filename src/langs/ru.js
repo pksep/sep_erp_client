@@ -12,7 +12,7 @@ import {
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Единицы измерения',
+      unitsOfMeasurement: 'Единицы измерения (изменено)',
       technologicalProcessOperations: 'Операции технологического процесса',
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'

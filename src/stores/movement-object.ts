@@ -4,10 +4,12 @@ import { GetOneObjectHistorySchemaType } from '@sep-erp-server/zod-shared';
 
 export const useMovementObjectStore = defineStore('movement_object', {
   state: () => ({
-    _movementObjectHistory: []
+    _movementObjectHistory: [],
+    _movementObjectHistoryCount: 0
   }),
   getters: {
-    movementObjectsHistory: state => state._movementObjectHistory
+    movementObjectsHistory: state => state._movementObjectHistory,
+    movementObjectsHistoryCount: state => state._movementObjectHistoryCount
   },
   actions: {
     async fetchOneObjectHistory(data: GetOneObjectHistorySchemaType) {
@@ -19,7 +21,13 @@ export const useMovementObjectStore = defineStore('movement_object', {
         },
         body: JSON.stringify(data)
       });
-      if (res) this.addMovementObjectHistory(res);
+      if (res) {
+        if (data.page === 0) {
+          this.setMovementObjectHistory(res);
+        } else {
+          this.addMovementObjectHistory(res);
+        }
+      }
       return res;
     },
 
@@ -28,10 +36,19 @@ export const useMovementObjectStore = defineStore('movement_object', {
       if (!res?.ok) false;
       return res;
     },
-    addMovementObjectHistory(history) {
+    setMovementObjectHistory(history) {
       this._movementObjectHistory = history.rows;
       this._movementObjectHistoryCount = history.count;
     },
+    addMovementObjectHistory(history) {
+      this._movementObjectHistory = this._movementObjectHistory.concat(
+        history.rows
+      );
+      this._movementObjectHistoryCount = history.rows.length
+        ? history.count
+        : 0;
+    },
+
     clearMovementObjectHistory() {
       this._movementObjectHistory = [];
     }

@@ -17,7 +17,7 @@ export default {
       priceHors: 'Standard hourly rate',
       uthetWorkTime: 'Time tracking'
     },
-    profile: 'My profile',
+    profile: 'My Profile',
     deficits: {
       designation: 'Designation',
       name: 'Name',

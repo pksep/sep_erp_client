@@ -24,6 +24,7 @@
     <section class="movement-object__section">
       <YTableNew
         class="movement-object__table"
+        @unmount-scroll="callPagination"
         data-testid="MovementObject-MovementObject-Table"
       >
         <template #head>
@@ -169,10 +170,12 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
+import { handleScroll } from '@/utils/pagination';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
   loader: false,
+  page: 0,
   data: null,
   isPrint: false,
   date: {
@@ -185,6 +188,9 @@ const state = reactive({
   },
   waybillId: null,
   keyUpComing: null,
+  movementObjectsHistoryCount: computed(
+    () => movementObjectStore.movementObjectsHistoryCount
+  ),
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
   ),
@@ -211,13 +217,18 @@ const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
   await fetchHistory();
 };
 
-const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
-  if (!data || data.length === 0) {
-    state.data = [];
-    movementObjectStore.clearMovementObjectHistory();
+const clearHistory = (): void => {
+  state.page = 0;
+  movementObjectStore.clearMovementObjectHistory();
+};
+
+const unmountParentFilter = async (data: IParentItems): Promise<void> => {
+  if (!data) {
+    state.data = null;
     return;
   }
-  state.data = data.map(obj => ({ id: obj.id, type: obj.type }));
+  state.data = { id: data.id, type: data.type };
+  clearHistory();
   await fetchHistory();
 };
 
@@ -230,9 +241,26 @@ const fetchHistory = async (): Promise<void> => {
   await movementObjectStore.fetchOneObjectHistory({
     parentItems: state.data,
     date: state.date,
-    page: 0
+    page: state.page
   });
   state.loader = false;
+};
+
+const paginationFetch = async (): Promise<any> => {
+  state.page++;
+  const res = await fetchHistory();
+  return res;
+};
+
+const callPagination = (event: Event): void => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.movementObjectsHistoryCount,
+    itemsLength: state.movementObjectsHistory.length,
+    state: state,
+    scrollElement: '.movement-object__table'
+  });
 };
 
 const printPage = (): void => {
