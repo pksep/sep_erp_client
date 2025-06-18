@@ -13,6 +13,6 @@ export const returnEmptyCell = (widthToSet?: number): CellType => {
 export const returnEmptyShelf = (): ShelfType => {
   return {
     cells: [returnEmptyCell()],
-    height: 1
+    height: 4
   };
 };
