@@ -1,6 +1,6 @@
 <template>
   <div data-testid="Employment-Table-Wrapper">
-    <table data-testid="Employment-Table">
+    <table data-testid="Employment-Table" id="tablebody">
       <thead class="fixed_table" data-testid="EmploymentTable-TableHead">
         <tr data-testid="EmploymentTable-TableHead-TitleRow">
           <th rowspan="2" data-testid="EmploymentTable-TableHead-TabNumber">
