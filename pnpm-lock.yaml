@@ -24,7 +24,7 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@sep-erp-server/zod-shared':
-        specifier: ^0.0.289
+        specifier: 0.0.289
         version: 0.0.289
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0

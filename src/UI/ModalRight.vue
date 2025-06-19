@@ -2,21 +2,27 @@
   <YModal
     class="modal-right right-menu-modal"
     v-bind="props"
-    @close="closeModal"
+    @close="$emit('unmount-close')"
+    @unmounted="$emit('unmount-unmounted')"
+    @end-animation="$emit('unmount-end-animation')"
   >
-    <div class="modal-right__content" :class="classContent">
-      <div class="modal-right__main" :class="classMain">
-        <h4 v-if="$slots['title']" class="modal-right__title">
-          <slot name="title"></slot>
-        </h4>
+    <YLoader v-if="loader" class="modal-right__loader" />
 
-        <slot></slot>
-      </div>
+    <template v-else>
+      <div class="modal-right__content" :class="classContent">
+        <div class="modal-right__main" :class="classMain">
+          <h4 v-if="$slots['title']" class="modal-right__title">
+            <slot name="title"></slot>
+          </h4>
 
-      <div v-if="$slots['bottom']" class="modal-right__bottom">
-        <slot name="bottom"></slot>
+          <slot></slot>
+        </div>
+
+        <div v-if="$slots['bottom']" class="modal-right__bottom">
+          <slot name="bottom"></slot>
+        </div>
       </div>
-    </div>
+    </template>
   </YModal>
 </template>
 
@@ -29,12 +35,15 @@ defineOptions({
 });
 
 const slots = useSlots();
-const props = withDefaults(defineProps<IYModal>(), {
+const props = withDefaults(defineProps<IYModal & { loader?: boolean }>(), {
   width: 'clamp(587px, 30vw, 900px)',
-  height: '100vh'
+  height: '100vh',
+  loader: false
 });
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
+  (e: 'unmount-unmounted'): void;
+  (e: 'unmount-end-animation'): void;
 }>();
 
 const state = reactive<{
@@ -128,5 +137,10 @@ onMounted(() => {
 
   border-radius: 10px;
   box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.07);
+}
+
+.modal-right .modal-right__loader {
+  height: 100%;
+  justify-content: center;
 }
 </style>

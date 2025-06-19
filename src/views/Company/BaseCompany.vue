@@ -25,12 +25,11 @@
         </div>
       </div>
       <div>
-        <div class="base_company__content__table">
-          <TableCompany
-            @select="handleSelectCompanies"
-            :params="state.params"
-          />
-        </div>
+        <TableCompany
+          class="base_company__content__table"
+          @select="handleSelectCompanies"
+          :params="state.params"
+        />
         <div class="base_company__content__buttons">
           <YButton size="small" type="primary" @click="state.showModal = true">
             <template v-slot:left-icon>
@@ -192,7 +191,7 @@ h3 {
   }
 }
 
-:deep(.base_company__content .base_company__content__table .table) {
+.base_company__content__table {
   height: calc(100vh - 241px);
 }
 </style>
