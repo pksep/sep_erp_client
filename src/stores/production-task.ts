@@ -22,22 +22,6 @@ import {
   UpdateProductionTaskMarksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType
 } from '@sep-erp-server/zod-shared';
-import {
-  AddingProductionTaskDto,
-  GetResultWorksDto,
-  GetTOperationsListDto,
-  ICreateProductionTaskData,
-  IGetOperarationListResponse,
-  IGetProductionTaskPafination,
-  IGetTaskByUser,
-  IOnlineBoardData,
-  IPlanProductionTaskData,
-  IUpdateMarks,
-  IUpdateProductionTaskData,
-  IUpdateStatusProductionTaskData,
-  ProductionTaskByEntityDto,
-  ProductionTaskByTypeOperatoinDto
-} from '@/stores/interfaces/production-task';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -228,7 +212,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       return result;
     },
-    async fetchGetResultWorks(data: GetResultWorksDto): Promise<IUnicalUsers> {
+    async fetchGetResultWorks(
+      data: GetResultWorksDtoZodType
+    ): Promise<ResultWorksResponse> {
       const result = await Reqi(`api/production-task/result-works`, {
         method: 'POST',
         body: JSON.stringify(data),
