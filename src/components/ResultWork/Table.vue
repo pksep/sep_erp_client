@@ -1,12 +1,10 @@
 <template>
   <section class="result-work__table-section" data-testid="ResultWork-Table">
     <div class="result-work__section" data-testid="ResultWork-Table-Section">
-      <div
-        @scroll="callPagination"
-        data-testid="ResultWork-TableSection-Scroll"
-      >
+      <div data-testid="ResultWork-TableSection-Scroll">
         <YTableNew
           class="result-work-table"
+          @unmount-scroll="callPagination"
           id="result-work__table"
           data-testid="ResultWork-TableSection-ScrollTable"
         >
@@ -515,7 +513,7 @@ const callPagination = (event: Event) => {
     itemsCount: state.getMarksCount,
     itemsLength: state.getMarks.length,
     state: state,
-    scrollElement: '.result-work__table-scroll'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
