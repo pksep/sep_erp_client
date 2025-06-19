@@ -31,8 +31,8 @@ export const useScladStore = defineStore('sclad', {
       const result = await res.json();
       return result;
     },
-    async fetchRemains(type_object) {
-      const result = await Reqi(`api/sclad/remains/${type_object}`);
+    async fetchRemains(entityType: EntityTypes) {
+      const result = await Reqi(`api/sclad/remains/${entityType}`);
       if (!result) return false;
 
       const productStore = useProductStore();
@@ -40,12 +40,11 @@ export const useScladStore = defineStore('sclad', {
       const materialStore = useMaterialStore();
       const detalStore = useDetalStore();
 
-      if (type_object === EntityTypes.detal)
-        detalStore.setDetalMutation(result);
-      else if (type_object === EntityTypes.product)
+      if (entityType === EntityTypes.detal) detalStore.setDetalMutation(result);
+      else if (entityType === EntityTypes.product)
         productStore.addAllProduct(result);
-      else if (type_object === EntityTypes.cbed) cbedStore.addAllCbed(result);
-      else if (type_object === EntityTypes.material)
+      else if (entityType === EntityTypes.cbed) cbedStore.addAllCbed(result);
+      else if (entityType === EntityTypes.material)
         materialStore.pushAllMaterials(result);
 
       return result;
@@ -159,7 +158,6 @@ export const useScladStore = defineStore('sclad', {
     },
     addRemaimsPagination(res) {
       this._remains = this._remains.concat(res.rows);
-      console.log('res', res.count);
       this._remainsCount = res.rows.length ? res.count : 0;
     },
     setRemaimsPagination(res) {
