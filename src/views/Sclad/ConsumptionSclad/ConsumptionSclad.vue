@@ -159,16 +159,16 @@
   />
   <ModalShipments
     :open="state.isShowShipmentModal"
-    :id-shipments="state.selectSh.id"
-    :data-testid="`ConsumptionSclad-Modal-Shipments${state.selectSh.id}`"
+    :id-shipments="state?.selectSh?.id"
+    :data-testid="`ConsumptionSclad-Modal-Shipments${state?.selectSh?.id}`"
     @unmount-close="unmountCloseShipmentModal"
   />
   <ModalUpComing
     :key="state.waybillKey"
     v-if="state.selectedWaybill"
-    :waybill_id="state.selectedWaybill.id"
+    :waybill_id="state?.selectedWaybill?.id"
     @unmount="unmountBasesModal"
-    :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill.id}`"
+    :data-testid="`ConsumptionSclad-Modal-Upcoming${state?.selectedWaybill?.id}`"
   />
   <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader-Main" />
 </template>
