@@ -207,7 +207,7 @@ const getUserLogin = (userId: number): string => {
 
 onMounted(async () => {
   state.loader = true;
-  await clearAllData()
+  await clearAllData();
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
 });
