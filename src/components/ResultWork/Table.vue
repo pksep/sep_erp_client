@@ -1,9 +1,7 @@
 <template>
   <section class="result-work__table-section" data-testid="ResultWork-Table">
     <div class="result-work__section" data-testid="ResultWork-Table-Section">
-      <div
-        data-testid="ResultWork-TableSection-Scroll"
-      >
+      <div data-testid="ResultWork-TableSection-Scroll">
         <YTableNew
           class="result-work-table"
           @unmount-scroll="callPagination"
