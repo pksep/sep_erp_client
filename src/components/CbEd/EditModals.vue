@@ -21,7 +21,7 @@
     <ModalComplect
       v-if="state.show_complect_modal && props.izd"
       :key="props.parametrsDetal.key"
-      :parametrs="{ type: props.typeIzd, obj: props.izd }"
+      :parametrs="{ type: props.typeIzd, entity: props.izd }"
       :data-testid="`${props.dataTestid}-ModalComplect`"
     />
   </div>

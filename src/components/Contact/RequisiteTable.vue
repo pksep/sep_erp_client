@@ -38,12 +38,12 @@
             >
               <YInput
                 v-if="state.isEdit"
-                v-model="state.obj.requisites[i].value"
+                v-model="state.entity.requisites[i].value"
                 :placeholder="requisitePlaceholders[requisite.title.type]"
                 class="initial"
                 :data-testid="`${props.dataTestid}-ValueInput${i}`"
               />
-              <span v-else>{{ state.obj.requisites[i].value }}</span>
+              <span v-else>{{ state.entity.requisites[i].value }}</span>
             </td>
             <td
               class="table-yui-kit__td"
@@ -132,13 +132,13 @@ const requisitePlaceholders = ref({
 
 const state = reactive({
   isEdit: props.editable,
-  obj: {
+  entity: {
     requisites: shallowReactive([])
   },
   requisitesWithDisabled: []
 });
 
-const obj = defineModel();
+const entity = defineModel();
 
 watch(
   () => props.editable,
@@ -148,12 +148,12 @@ watch(
 );
 
 watch(
-  () => state.obj.requisites,
+  () => state.entity.requisites,
   () => {
     const requiredRequisites = ['address', 'phone', 'website', 'email'];
     const existingRequisitesType = [];
 
-    state.requisitesWithDisabled = state.obj.requisites.map(requisite => {
+    state.requisitesWithDisabled = state.entity.requisites.map(requisite => {
       let disabled: boolean = true;
 
       if (!existingRequisitesType.includes(requisite.title.type)) {
@@ -176,7 +176,7 @@ watch(
 );
 
 const addRequisite = (): void => {
-  state.obj.requisites.push({
+  state.entity.requisites.push({
     title: {
       type: 'address'
     },
@@ -185,7 +185,7 @@ const addRequisite = (): void => {
 };
 
 const deleteRequisite = (index: number): void => {
-  state.obj.requisites.splice(index, 1);
+  state.entity.requisites.splice(index, 1);
 };
 
 const selectTypeRequisite = (item: string, index: number): void => {
@@ -193,18 +193,18 @@ const selectTypeRequisite = (item: string, index: number): void => {
     r => requisiteLabel.value[r] === item
   );
 
-  state.obj.requisites[index].title.type = newValue;
+  state.entity.requisites[index].title.type = newValue;
 };
 
 watch(
-  () => obj.value,
+  () => entity.value,
   () => {
-    state.obj = Object.assign(state.obj, { requisites: obj.value });
+    state.entity = Object.assign(state.entity, { requisites: entity.value });
   }
 );
 
 onMounted(async () => {
-  state.obj = Object.assign(state.obj, { requisites: obj.value });
+  state.entity = Object.assign(state.entity, { requisites: entity.value });
 });
 </script>
 

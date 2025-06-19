@@ -203,10 +203,10 @@ const openModal = (id, type) => {
   }
 };
 
-const delitComplect = obj => {
+const delitComplect = entity => {
   state.komplect =
     state.komplect ||
-    [].filter(el => el.obj.id != obj.obj.id && el.type == obj.type);
+    [].filter(el => el.entity.id != entity.entity.id && el.type == entity.type);
 };
 
 const changeKolIzd = (inx, el) => {
@@ -231,7 +231,7 @@ watchEffect(async () => {
 
   try {
     state.komplect = organiseListToFormat({
-      kol: result.kol,
+      quantity: result.kol,
       listCbed: result.product?.listCbed || [],
       listDetal: result.product?.listDetal || []
     });

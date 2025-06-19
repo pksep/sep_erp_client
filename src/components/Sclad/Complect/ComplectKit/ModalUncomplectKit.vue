@@ -187,8 +187,8 @@ const startToWokring = async (inx: number): Promise<void> => {
 
   state.loader = true;
   const res = await assembleStore.fetchAssemblyKitUncomplect({
-    kit_id: id,
-    uncomplect_quntity: uncomplectQuntity
+    kitId: id,
+    uncomplectQuntity
   });
   state.loader = false;
 

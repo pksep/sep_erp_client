@@ -1,7 +1,10 @@
 import { IAction } from '@/components/Actions/interfaces/interfaces';
-import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
-import { TPaginationActions } from '@/stores/interfaces/actions';
 import { Reqi } from '@/utils/req';
+import {
+  ActionsByParamDtoZodType,
+  IPaginationReturnData,
+  ModelActions
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useActionsStore = defineStore('actions', {
@@ -25,8 +28,8 @@ export const useActionsStore = defineStore('actions', {
      * @returns
      */
     async fetchActionsByObject(
-      data: ActionsByParamDto
-    ): Promise<TPaginationActions> {
+      data: ActionsByParamDtoZodType
+    ): Promise<IPaginationReturnData<ModelActions>> {
       const res = await Reqi(`api/actions/get-by-params`, {
         method: 'POST',
         headers: {
@@ -44,15 +47,15 @@ export const useActionsStore = defineStore('actions', {
       }
       return res;
     },
-    addActionsPagination(result: TPaginationActions) {
+    addActionsPagination(result: IPaginationReturnData<ModelActions>): void {
       this._actions = this._actions.concat(result.rows);
       this._actionsCount = result.rows.length ? result.count : 0;
     },
-    setActionsPagination(result: TPaginationActions) {
+    setActionsPagination(result: IPaginationReturnData<ModelActions>) {
       this._actions = result.rows;
       this._actionsCount = result.rows.length ? result.count : 0;
     },
-    clearAllActions() {
+    clearAllActions(): void {
       this._actions = [];
       this._actionsCount = 0;
     }

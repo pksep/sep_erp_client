@@ -1,12 +1,10 @@
 <template>
   <section class="result-work__table-section" data-testid="ResultWork-Table">
     <div class="result-work__section" data-testid="ResultWork-Table-Section">
-      <div
-        @scroll="callPagination"
-        data-testid="ResultWork-TableSection-Scroll"
-      >
+      <div data-testid="ResultWork-TableSection-Scroll">
         <YTableNew
           class="result-work-table"
+          @unmount-scroll="callPagination"
           id="result-work__table"
           data-testid="ResultWork-TableSection-ScrollTable"
         >
@@ -346,9 +344,8 @@
       Печать
     </YButton>
     <ModalDescription
-      v-if="state.openModal"
       @close="state.openModal = false"
-      :open-modal="state.openModal"
+      :open="state.openModal"
       :parametrs="state.description"
       :data-testid="`ResultWork-ModalDescription`"
     />
@@ -426,7 +423,7 @@ const state = reactive({
   showModal: {}
 });
 
-const obj = defineModel<IResultWorkModel>();
+const entity = defineModel<IResultWorkModel>();
 
 const openDescription = description => {
   state.openModal = true;
@@ -444,12 +441,15 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
-  clearPaginationData();
-  state.loader = true;
-  await updateData(obj.value);
-  state.loader = false;
-});
+watch(
+  [() => entity.value?.typeOperation, () => entity.value?.userIds],
+  async () => {
+    clearPaginationData();
+    state.loader = true;
+    await updateData(entity.value);
+    state.loader = false;
+  }
+);
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
@@ -464,9 +464,9 @@ const wrapDate = (
 
 const handleSearch = async (newValue: string): Promise<void> => {
   state.searchData = newValue;
-  obj.value.searchValue = state.searchData;
+  entity.value.searchValue = state.searchData;
   clearPaginationData();
-  await updateData(obj.value);
+  await updateData(entity.value);
 };
 
 watch(
@@ -478,7 +478,7 @@ watch(
       end: newValue[1]
     });
     clearPaginationData();
-    await updateData(obj.value);
+    await updateData(entity.value);
 
     state.loader = false;
   }
@@ -497,7 +497,7 @@ const updateData = async (dataObject?: any): Promise<void> => {
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
-  await updateData(obj.value);
+  await updateData(entity.value);
   state.loader = false;
 };
 
@@ -512,10 +512,10 @@ const callPagination = (event: Event) => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getMarksCount,
+    itemsCount: state.getMarksCount,
     itemsLength: state.getMarks.length,
     state: state,
-    scrollElement: '.result-work__table-scroll'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
@@ -549,10 +549,10 @@ onMounted(async () => {
 
   state.dateRange = wrapDate(props.dateRange);
 
-  if (obj.value?.searchValue) state.searchData = obj.value.searchValue;
+  if (entity.value?.searchValue) state.searchData = entity.value.searchValue;
 
   state.loader = true;
-  await updateData(obj.value);
+  await updateData(entity.value);
 
   state.loader = false;
 });

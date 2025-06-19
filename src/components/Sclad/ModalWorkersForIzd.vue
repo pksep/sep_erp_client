@@ -210,7 +210,7 @@ const changeKolShipments = async (val, inx) => {
   state.komplect[inx].count_shipments = newShipmentsCount;
 
   const data = {
-    count_shipments: newShipmentsCount,
+    countShipments: newShipmentsCount,
     description: state.komplect[inx].description,
     id: _id
   };
@@ -237,8 +237,8 @@ onMounted(async () => {
   if (!state.work || !props.izd?.id) return destroyModalF();
 
   state.komplect = await stockOrderStore.fetchStockOrderByObject({
-    id_object: props.izd.id,
-    type_object: state.type
+    entityId: props.izd.id,
+    typeObject: state.type
   });
 
   for (const item of state.komplect) {
