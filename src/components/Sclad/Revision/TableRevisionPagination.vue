@@ -2,7 +2,7 @@
   <Loader v-if="state.loader" data-testid="TableRevisionPagination-Loader" />
   <div :data-testid="props.dataTestid" class="revision__table">
     <h4>{{ $tt('revision.table.quantity') }}: {{ props.totalCount }}</h4>
-    <YTableNew
+    <YTable
       @unmount-scroll="callPagination"
       class="revision__table-pagination"
     >
@@ -126,7 +126,7 @@
           </YTableTd>
         </YTableRowNew>
       </template>
-    </YTableNew>
+    </YTable>
     <YDialog
       :open="state.openDialog"
       @close="state.openDialog = false"

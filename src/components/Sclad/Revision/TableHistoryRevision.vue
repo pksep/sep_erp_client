@@ -3,7 +3,7 @@
     <h4 data-testid="TableRevision-History-Title">
       {{ $tt('revision.historyTable.title') }}
     </h4>
-    <YTableNew
+    <YTable
       @unmount-scroll="callPagination"
       class="revision__history__table-pagination"
     >
@@ -93,7 +93,7 @@
           </YTableTd>
         </YTableRowNew>
       </template>
-    </YTableNew>
+    </YTable>
   </div>
 </template>
 
