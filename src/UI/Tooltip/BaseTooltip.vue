@@ -182,14 +182,13 @@ const handleMouseLeave = (): void => {
   }
 
   state.isMouseEnter = false;
-  // устанавливаем таймер, чтобы пользователь успел навести мышь на подсказку
+
   hideHint();
 };
 
 const handleHintMouseLeave = (): void => {
   state.isMouseHintEnter = false;
 
-  if (state.isMouseDownOnHint) return;
   hideHint();
 };
 
@@ -204,6 +203,9 @@ const handleOnEnterAnimate = (): void => {
  * Скрываем подсказку по таймеру
  */
 const hideHint = (): void => {
+  // Если пользователь зажал мышь внутри подсказки, то не закрываем подсказку
+  if (state.isMouseDownOnHint) return;
+
   state.timeout.leave = setTimeout(() => {
     if (!state.isMouseHintEnter && !state.isMouseEnter) {
       state.isShow = false;
