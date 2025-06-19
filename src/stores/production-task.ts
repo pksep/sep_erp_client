@@ -228,10 +228,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       return result;
     },
-    async fetchGetResultWorks(
-      data: GetResultWorksDtoZodType
-    ): Promise<ResultWorksResponse> {
-
     async fetchGetResultWorks(data: GetResultWorksDto): Promise<IUnicalUsers> {
       const result = await Reqi(`api/production-task/result-works`, {
         method: 'POST',
