@@ -70,8 +70,7 @@
             width="55%"
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
-            {{ product.name
-            }}<DiscontinuedIcon v-if="product.discontinued" />
+            {{ product.name }}<DiscontinuedIcon v-if="product.discontinued" />
           </td>
         </tr>
       </template>

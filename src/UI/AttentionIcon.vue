@@ -37,4 +37,3 @@ const props = withDefaults(defineProps<IDataTestidProp>(), {
   }
 }
 </style>
-
