@@ -505,7 +505,11 @@
               npo-copy-content
               :data-testid="`TableOperation-TableCell-DescriptionDetal${metal.id}`"
             >
-              {{ metal.entity ? metal.entity.designation : 'Нет детали' }}
+              {{
+                metal.entity?.designation
+                  ? metal.entity.designation
+                  : 'Нет Обозначения'
+              }}
             </td>
             <!--  Наименование Детали  -->
             <td
