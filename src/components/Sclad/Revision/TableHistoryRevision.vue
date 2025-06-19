@@ -84,8 +84,8 @@
             {{ getTimer(item.createdAt) }}
           </YTableTd>
           <YTableTd
-            class="center"
             data-testid="TableRevision-TableData-EntityType"
+            class="center table__revision-table-td__name"
           >
             {{
               $tt(`entityNames.${state?.selectedObject || EntityTypes.product}`)
@@ -207,6 +207,7 @@ const getUserLogin = (userId: number): string => {
 
 onMounted(async () => {
   state.loader = true;
+  await clearAllData()
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
 });
@@ -268,7 +269,7 @@ th.revision-history-table__th-dateTime {
 }
 
 th.revision-history-table__th-type {
-  width: 79px;
+  width: 80px;
 }
 
 .revision__history__table-pagination:has(.scroll-wrapper__track_vertical) {

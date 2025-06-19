@@ -302,12 +302,6 @@ onBeforeMount(async () => {
     });
   }
 });
-
-onMounted(async () => {
-  state.loader = true;
-  await tableRevisionRef.value.clearAllData();
-  state.loader = false;
-});
 </script>
 
 <style scoped>
