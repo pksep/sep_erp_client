@@ -15,7 +15,6 @@ export interface IYModal {
   open: boolean;
   width?: string;
   height?: string;
-  loader?: boolean;
   animateType?: string;
 }
 

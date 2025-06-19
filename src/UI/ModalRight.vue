@@ -35,7 +35,7 @@ defineOptions({
 });
 
 const slots = useSlots();
-const props = withDefaults(defineProps<IYModal>(), {
+const props = withDefaults(defineProps<IYModal & { loader?: boolean }>(), {
   width: 'clamp(587px, 30vw, 900px)',
   height: '100vh',
   loader: false
