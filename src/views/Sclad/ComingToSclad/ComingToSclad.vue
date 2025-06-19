@@ -84,6 +84,7 @@
 
       <ModalComing
         :open="state.isShowComingModal"
+        :loader="true"
         @unmount-close="unmountCloseComing"
       />
 

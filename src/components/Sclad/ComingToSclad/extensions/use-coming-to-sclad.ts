@@ -11,6 +11,7 @@ import { handleScroll } from '@/utils/pagination';
 import {
   DateRangeType,
   dateToFormat,
+  IProductList,
   ModelWaybill,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -166,10 +167,13 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
 
       const [providerName, providerType] = getProvider(waybill);
 
+      const product = getProductItems(waybill);
+
       const sum = getSum(waybill);
 
       return {
         ...waybill,
+        product,
         arrivalDate,
         titleFile,
         providerName,
@@ -211,6 +215,18 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     }
 
     return [provider, providerType];
+  };
+
+  /**
+   * Получаем продукт в приходе
+   */
+  const getProductItems = (wabyill: ModelWaybill): IProductList[] => {
+    // const result: IProductList = {
+    //   id: wabyill,
+    //   name: wabyill?.detal?.name || '',
+    // };
+
+    return wabyill.product;
   };
 
   const getSum = (waybill: ModelWaybill): string => {

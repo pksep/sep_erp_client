@@ -3,6 +3,7 @@
     :description="state.description"
     :documents="state.documents"
     v-bind="props"
+    :loader="state.loader"
     width="1255px"
     is-edit
     @unmount-close="unmountClose"
@@ -182,8 +183,6 @@
         @unmount-close="unmountCloseModal"
         @unmount-select="unmountSelectFromBase"
       />
-
-      <Loader v-if="state.loader" data-testid="ModalAddNewWaybill-Loader" />
     </template>
   </WaybillTemplateModal>
 </template>
@@ -214,8 +213,8 @@ import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { showMessage } from '@/utils';
 import {
+  CreateWaybillProductDto,
   EnumCompanyType,
-  IProductList,
   ModelCompany,
   ModelDocuments,
   PositionItemType,
@@ -727,7 +726,7 @@ const setKitsToAssemble = async (
 /**
  * Получаем продукт для отправки на сервер
  */
-const getProductList = (data: IComing[] | any[]): IProductList[] => {
+const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
   const cloned = JSON.parse(JSON.stringify(data));
 
   return cloned.map(currentElement => {
@@ -736,18 +735,59 @@ const getProductList = (data: IComing[] | any[]): IProductList[] => {
       currentElement.entityId ||
       (isCbed ? currentElement.cbed_id : currentElement.product_id);
 
+    const quantity = Number(currentElement.countParish);
+
+    const material_id =
+      currentElement.type === PositionItemType.material ? id : null;
+    const tools_id = currentElement.type === PositionItemType.tools ? id : null;
+    const product_id =
+      currentElement.type === PositionItemType.product ? id : null;
+    const inventary_id =
+      currentElement.type === PositionItemType.inventary ? id : null;
+    const instrument_id =
+      currentElement.type === PositionItemType.instrument ? id : null;
+    const cbed_id = currentElement.type === PositionItemType.cbed ? id : null;
+    const detal_id = currentElement.type === PositionItemType.detal ? id : null;
+    const equipment_id =
+      currentElement.type === PositionItemType.equipment ? id : null;
+
+    const assemble_id =
+      props.type === WaybilTypeComingEnums.cbed
+        ? currentElement.worker_id
+        : null;
+    const metalloworking_id =
+      props.type === WaybilTypeComingEnums.metal
+        ? currentElement.worker_id
+        : null;
+    const provider_id =
+      props.type === WaybilTypeComingEnums.provider
+        ? currentElement.worker_id
+        : null;
+
+    console.log(currentElement);
+
     return {
       art: currentElement.designation || currentElement.articl,
       name: currentElement.name,
-      id: id,
-      kol: currentElement.countParish,
-      ez: 1,
-      worker_id: currentElement.worker_id,
+      quantity,
+      ez_id: 1,
+      entity_type: currentElement.type,
+      worker_type: props.type,
       description: currentElement.description,
       sum: currentElement.sum,
-      type: currentElement.type,
-      kitsSelected: currentElement.kitsSelected,
-      units_type: currentElement?.units_type || null
+      kits_selected: currentElement.kitsSelected,
+      unit_type: currentElement?.units_type || null,
+      material_id,
+      tools_id,
+      product_id,
+      inventary_id,
+      instrument_id,
+      cbed_id,
+      detal_id,
+      equipment_id,
+      assemble_id,
+      metalloworking_id,
+      provider_id
     };
   });
 };

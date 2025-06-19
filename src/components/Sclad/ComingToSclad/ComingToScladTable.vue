@@ -63,7 +63,7 @@
     <template #body>
       <template v-for="(waybill, idx) in state.waybills" :key="waybill.id">
         <ComingToScladTooltip
-          :product="waybill.product"
+          :product="waybill.waybill_product"
           :type="waybill.type_сoming"
         >
           <template #default="{ handleMouseEnter, handleMouseLeave }">

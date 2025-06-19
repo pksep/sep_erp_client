@@ -60,7 +60,7 @@
       >
         <!-- Обозначение -->
         <YTableTd class="up-coming-table__td">
-          {{ product.art || '-' }}
+          {{ product.designation || '-' }}
         </YTableTd>
 
         <!-- Наименование -->
@@ -80,8 +80,8 @@
             :text="
               $t(
                 isAssemble
-                  ? `entityType.${product.type}`
-                  : `recources.${product.type}`
+                  ? `entityType.${product.entity_type}`
+                  : `recources.${product.entity_type}`
               )
             "
           />
@@ -92,12 +92,16 @@
           v-if="isProvider"
           class="up-coming-table__td up-coming-table__td_center"
         >
-          {{ product.ez || '-' }}
+          {{
+            product?.ez?.short_name
+              ? $t(`unitDefignation.${product.ez.short_name}`)
+              : 'шт'
+          }}
         </YTableTd>
 
         <!-- Кол-во -->
         <YTableTd class="up-coming-table__td up-coming-table__td_center">
-          {{ product.kol }}
+          {{ product.quantity }}
         </YTableTd>
 
         <!-- Примечание -->
@@ -162,7 +166,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { IUpComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import {
-  IProductList,
+  ModelWaybillProduct,
   PositionItemType,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -173,6 +177,33 @@ defineOptions({
 });
 
 const props = defineProps<IUpComingTableProps>();
+
+const items = computed(() =>
+  props.items.map(item => {
+    const name =
+      item?.cbed?.name ||
+      item?.product?.name ||
+      item?.detal?.name ||
+      item?.tools?.name ||
+      item?.instrument?.name ||
+      item?.inventary?.name ||
+      item?.equipment?.name ||
+      item?.material?.name ||
+      '';
+
+    const designation =
+      item?.cbed?.designation ||
+      item?.product?.designation ||
+      item?.detal?.designation ||
+      '-';
+
+    return {
+      ...item,
+      name,
+      designation
+    };
+  })
+);
 
 const totalSum = computed(() =>
   props.items.reduce((sum, item) => sum + item.sum, 0)
@@ -215,31 +246,37 @@ const unmountCloseModal = (): void => {
 
 /**
  * Открываем моадльное окно в зависимости от переданной сущности
- * @param {IProductList} product
+ * @param {ModelWaybillProduct} product
  */
 
-const handleDblclick = (
-  // есть старые записи с типом 'mat'
-  product: Omit<IProductList, 'type'> & { type: PositionItemType | 'mat' }
-): void => {
-  state.selectedId = product.id;
-
-  switch (product.type) {
+const handleDblclick = (product: ModelWaybillProduct): void => {
+  switch (product.entity_type) {
     case PositionItemType.detal:
-      state.isShowDetalModal = true;
+      if (product.detal_id) {
+        state.selectedId = product.detal_id;
+        state.isShowDetalModal = true;
+      }
       break;
 
     case PositionItemType.cbed:
-      state.isShowCbedModal = true;
+      if (product.cbed_id) {
+        state.selectedId = product.cbed_id;
+        state.isShowCbedModal = true;
+      }
       break;
 
     case PositionItemType.product:
-      state.isShowProductModal = true;
+      if (product.product_id) {
+        state.selectedId = product.product_id;
+        state.isShowProductModal = true;
+      }
       break;
 
     case PositionItemType.material:
-    case 'mat':
-      state.isShowMatertialModal = true;
+      if (product.material_id) {
+        state.selectedId = product.material_id;
+        state.isShowMatertialModal = true;
+      }
       break;
 
     default:

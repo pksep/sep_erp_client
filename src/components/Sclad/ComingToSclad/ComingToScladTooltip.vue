@@ -71,8 +71,8 @@
                 :text="
                   $t(
                     isAssemble
-                      ? `entityType.${item.type}`
-                      : `recources.${item.type}`
+                      ? `entityType.${item.entity_type}`
+                      : `recources.${item.entity_type}`
                   )
                 "
               />
@@ -80,7 +80,11 @@
 
             <!-- ЕИ -->
             <td v-if="isProvider" class="coming-to-sclad-tooltip__td">
-              {{ item.ez }}
+              {{
+                item?.ez.short_name
+                  ? $t(`unitDefignation.${item.ez.short_name}`)
+                  : 'шт'
+              }}
             </td>
 
             <!-- Кол-во -->
@@ -141,7 +145,7 @@ const items = computed(() => {
     totalSum: 0,
     products: props.product.map(product => {
       let unitsType = '';
-      switch (product.units_type) {
+      switch (product.ez_id) {
         case 1:
           unitsType = $tt('unitDefignation.pcs');
           break;
@@ -167,14 +171,30 @@ const items = computed(() => {
           break;
       }
 
-      const totalSum = product.kol ? product.kol * product.sum : 0;
+      const totalSum = product.quantity ? product.quantity * product.sum : 0;
+
+      const designation =
+        product?.cbed?.designation ||
+        product?.product?.designation ||
+        product?.detal?.designation ||
+        '-';
+      const name =
+        product?.cbed?.name ||
+        product?.product?.name ||
+        product?.material?.name ||
+        product?.detal?.name ||
+        product?.equipment?.name ||
+        product?.instrument?.name ||
+        product?.inventary?.name ||
+        product?.tools?.name ||
+        '-';
 
       return {
         ...product,
-        designation: product.art || '',
-        name: product.name || '',
+        designation,
+        name,
         unitsType,
-        kol: product.kol || '',
+        kol: product.quantity || '',
         description: product?.description || '',
         sum: product.sum || 0,
         totalSum

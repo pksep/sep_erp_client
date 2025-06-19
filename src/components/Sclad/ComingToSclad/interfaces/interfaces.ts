@@ -1,9 +1,9 @@
 import type {
-  IProductList,
   ModelAssembleComing,
   ModelAssembleKit,
   ModelDocuments,
   ModelWaybill,
+  ModelWaybillProduct,
   ParentType,
   PositionItemType,
   UnitsEnum,
@@ -100,12 +100,12 @@ export interface IComingToScladWaybillWithActions
 }
 
 export interface IComingToScladTooltipProps {
-  product: IProductList[];
+  product: ModelWaybillProduct[];
   type: WaybilTypeComingEnums;
 }
 
 export interface IUpComingTableProps extends IDataTestidProp {
-  items: IProductList[];
+  items: ModelWaybillProduct[];
   type: WaybilTypeComingEnums;
 }
 

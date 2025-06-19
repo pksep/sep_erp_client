@@ -29,7 +29,7 @@
 
             <UpComingTable
               :type="state.waybill.type_сoming"
-              :items="props.order.product"
+              :items="props.order.waybill_product"
               class="modal-up-coming__table"
             />
           </div>
@@ -247,12 +247,6 @@ const showResMessage = (waybill: null | void): void => {
  */
 const updateWaybill = async (): Promise<void | null> => {
   let documentsIds: number[] | undefined = undefined;
-
-  console.log(
-    state.oldDocuments,
-    state.documents,
-    isEqual(state.oldDocuments, state.documents)
-  );
 
   if (!isEqual(state.oldDocuments, state.documents))
     documentsIds = state.documents.map(document => document.id);
