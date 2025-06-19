@@ -16,7 +16,7 @@ import {
   ProductionTaskByEntityDto,
   ProductionTaskByTypeOperatoinDto
 } from '@/stores/interfaces/production-task';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { IUnicalUsers, StockOrderType } from '@sep-erp-server/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -191,7 +191,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       return result;
     },
-    async fetchGetResultWorks(data: GetResultWorksDto) {
+    async fetchGetResultWorks(data: GetResultWorksDto): Promise<IUnicalUsers> {
       const result = await Reqi(`api/production-task/result-works`, {
         method: 'POST',
         body: JSON.stringify(data),
