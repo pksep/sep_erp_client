@@ -160,7 +160,9 @@
                     data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsCell"
                   >
                     <router-link
-                      :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                      :to="{
+                        path: `/complect_kit/${state.assembly.id}/null/null`
+                      }"
                       target="_blank"
                       data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsLink"
                     >

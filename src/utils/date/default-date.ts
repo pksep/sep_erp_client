@@ -1,4 +1,4 @@
-import getUTCDate from './get-utc-date';
+import { getUTCDate } from './get-utc-date';
 
 import { getLastTime } from 'sep-yui';
 import type { IRangeForDatePicker } from 'sep-yui';

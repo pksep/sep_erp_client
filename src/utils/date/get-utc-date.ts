@@ -1,4 +1,4 @@
-const getUTCDate = (date: Date): Date => {
+export const getUTCDate = (date: Date): Date => {
   const dateObject = {
     year: date.getFullYear(),
     month: date.getMonth(),
@@ -7,4 +7,16 @@ const getUTCDate = (date: Date): Date => {
   return new Date(Date.UTC(dateObject.year, dateObject.month, dateObject.day));
 };
 
-export default getUTCDate;
+export const convertUTCToLocal = utcDateString => {
+  const date = new Date(utcDateString);
+
+  const timezoneOffsetMinutes = date.getTimezoneOffset();
+  const timezoneOffsetHours = -timezoneOffsetMinutes / 60;
+
+  const offsetMs = timezoneOffsetHours * 60 * 60 * 1000;
+  const localDate = new Date(date.getTime() + offsetMs);
+
+  const isoString = localDate.toISOString();
+
+  return isoString;
+};

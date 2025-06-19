@@ -92,9 +92,12 @@
         :date-work-up
         :options-role
         :current-role="currentRole"
+        :options-subdivision="optionsSubdivision"
+        :current-subdivision="currentSubdivision"
         @unmount-change-role="unmountsChangeRole"
         @unmount-change-birthday="handleChangeBirthday"
         @unmount-change-date-work-up="handleChangedateWorkUp"
+        @unmount-change-subdivision="unmountsChangeSubdivision"
       />
 
       <RequisitsContactInfo
@@ -362,7 +365,7 @@ import { useRolesStore } from '@/stores/roles';
 import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import PATH_TO_SERVER from '@/utils/path';
 import {
   ActionEntityTypes,
@@ -379,6 +382,8 @@ import { computed, onMounted, toRaw, useTemplateRef, watch } from 'vue';
 import StableContactInfo from '@/components/Users/StableContactInfo.vue';
 import RequisitsContactInfo from '@/components/Users/RequisitsContactInfo.vue';
 import { useAuthStore } from '@/stores/auth';
+import { EnumSubdivision } from '@sep-erp-server/zod-shared';
+import { $tt } from '@/utils/translate';
 
 defineOptions({
   name: 'UsersBlock'
@@ -442,6 +447,7 @@ const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
 
   return result;
 });
+
 const currentRole = computed<OptionsObject | null>(() => {
   const role = optionsRole.value.find(
     role => String(user.value.rolesId) === role.key
@@ -449,6 +455,24 @@ const currentRole = computed<OptionsObject | null>(() => {
 
   return role || null;
 });
+
+const currentSubdivision = computed<OptionsObject | null>(() => {
+  const subdivision = optionsSubdivision.value.find(
+    subdivision => String(user.value.subdivision) === subdivision.key
+  );
+
+  return subdivision || null;
+});
+
+const optionsSubdivision = computed<OptionsObject[]>(() => {
+  const result = Object.values(EnumSubdivision).map(subdivision => ({
+    key: subdivision,
+    value: $tt(`userBlock.subdivision.${subdivision}`)
+  }));
+
+  return result;
+});
+
 const filesPath = computed(() => {
   if (state.files) {
     const result = state.files.map(file => ({
@@ -650,6 +674,14 @@ const unmountsChangeRole = (id: string): void => {
   }
 };
 
+const unmountsChangeSubdivision = (subdivision: string): void => {
+  if (subdivision !== 'null') {
+    user.value.subdivision = subdivision;
+  } else {
+    user.value.subdivision = null;
+  }
+};
+
 const unmountsChangeRequisitType = (
   requisiteObj: RequisiteUserZodType,
   type: EnumRequisitesUserType
@@ -697,6 +729,7 @@ watch([() => props.type, () => props.user], async () => {
         remote_work: props.user.remote_work,
         rolesId: props.user.rolesId,
         tabel: props.user.tabel,
+        subdivision: props.user.subdivision,
         image: null,
         requisites: structuredClone(toRaw(props.user.requisites)),
         newPassword: null
@@ -763,6 +796,7 @@ const setStageData = (): void => {
       primetch: props.user.primetch,
       remote_work: props.user.remote_work,
       rolesId: props.user.rolesId,
+      subdivision: props.user.subdivision,
       tabel: props.user.tabel,
       image: null,
       requisites: structuredClone(toRaw(props.user.requisites)),

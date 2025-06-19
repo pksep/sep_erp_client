@@ -1,10 +1,10 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
-import type { ModelUser } from '@sep-erp-server/zod-shared';
 import { getDefaultDate, areDatesEqual } from './date/default-date';
-import type { OptionsObject } from 'sep-yui';
 import { sha256 } from 'js-sha256';
-import _ from 'lodash';
+import { keyBy } from 'lodash';
+import type { ModelUser } from '@sep-erp-server/zod-shared';
+import type { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 
 const showMessage = (
   title: string,
@@ -69,10 +69,10 @@ const getDefaultDate = (
   let end: Date;
   if (endYear !== undefined) {
     end = new Date(endYear, 11, 31); // December 31st of the endYear
-    end.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 59);
   } else {
     end = new Date();
-    end.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 59);
   }
 
   return { start, end };
@@ -127,7 +127,7 @@ const checkNameExistingHandleUtilit = async (
 };
 
 const mergeAttributes = (original: any[], updates: any[]): any[] => {
-  const updatesById = _.keyBy(updates, 'id');
+  const updatesById = keyBy(updates, 'id');
   const existingIds = new Set(original.map(e => e.id));
 
   const merged = original.map(e =>

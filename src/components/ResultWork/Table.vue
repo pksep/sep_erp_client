@@ -385,9 +385,8 @@ import { useMarkStore } from '@/stores/marks';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { getDefaultDate } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 
 import {
   ActionEntityTypes,
@@ -451,13 +450,10 @@ watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
   state.loader = false;
 });
 
-const wrapDate = (
-  dateRange: IRangeForDatePicker
-): { start: Date; end: Date } => {
-  const defaultDate = getDefaultDate();
+const wrapDate = (dateRange: IRangeForDatePicker): IRangeForDatePicker => {
   return {
-    start: dateRange?.start ? getUTCDate(dateRange?.start) : defaultDate.start,
-    end: dateRange.end ? dateRange?.end : defaultDate.end
+    start: getUTCDate(dateRange?.start) || null,
+    end: dateRange?.end || null
   };
 };
 
@@ -512,7 +508,7 @@ const callPagination = (event: Event) => {
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getMarksCount,
-    allFilesLength: state.getMarks.length,
+    itemsLength: state.getMarks.length,
     state: state,
     scrollElement: '.result-work__table-scroll'
   });

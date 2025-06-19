@@ -160,7 +160,8 @@
                   :key="shipment?.id"
                   class="modal-shipments-to-ized__row"
                   :class="{
-                    'not-deficit': shipment?.deficitByShipments === 0
+                    'modal-shipments-to-ized__row_not-deficit':
+                      shipment?.deficitByShipments === 0
                   }"
                   @click="openShipments(shipment.id)"
                   :data-testid="`ModalShipmentsToIzed-Tbody-List${shipment.id}`"
@@ -458,6 +459,7 @@
         :id="props.id"
         :key="state.modalNeedShipKey"
         :type="props.type"
+        :acess="hasAcess"
         :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
         v-if="state.modalNeedShipKey && props.id"
       />
@@ -481,7 +483,7 @@
 import { random } from 'lodash';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import { reactive, onBeforeMount, onMounted } from 'vue';
+import { reactive, onBeforeMount, onMounted, computed } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -493,14 +495,20 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import { useAuthStore } from '@/stores/auth';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
+const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
 
 const productionTaskStore = useProductionTaskStore();
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
+);
 
 const state = reactive({
   shipmentsId: null,
@@ -768,5 +776,9 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__td_center {
   text-align: center;
+}
+
+.modal-shipments-to-ized__row_not-deficit {
+  background-color: var(--grey1);
 }
 </style>
