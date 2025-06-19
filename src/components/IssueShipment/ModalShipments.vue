@@ -1,6 +1,10 @@
 <template>
   <YModal :open @close="handleCloseModal" class="right-menu-modal">
-    <div class="modal-shipments-component" v-if="state.getOneShipments">
+    <div
+      class="modal-shipments-component"
+      v-if="state.getOneShipments"
+      id="print-content"
+    >
       <h3>
         Заказ {{ state.pretterNumberOrder }}
         <span
@@ -155,7 +159,6 @@
 
       <div
         class="table-section"
-        id="print-content"
         :data-testid="`${props.dataTestid}-TableSection`"
       >
         <div
@@ -497,7 +500,18 @@ const printShipments = (): void => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Остальные позиции по заказу',
-    font_size: '10pt'
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
   });
 };
 
@@ -507,7 +521,18 @@ const printSelectedShipments = (): void => {
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Выбранные на отгрузку',
-    font_size: '10pt'
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
   });
 };
 

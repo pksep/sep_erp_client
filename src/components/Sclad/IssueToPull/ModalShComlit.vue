@@ -13,7 +13,7 @@
             <span
               class="info-title"
               data-testid="ModalShComlit-Label-OrderNumber"
-              >№ Заказа:
+              >№ заказа:
             </span>
             <span>{{ state.numberOrder || '-' }}</span>
           </div>
@@ -776,10 +776,6 @@ const printModal = (): void => {
 </script>
 
 <style scoped>
-.modal-content {
-  height: calc(100vh - 194px);
-  overflow-y: auto;
-}
 .block {
   margin-bottom: 20px;
   & > p {
@@ -932,7 +928,8 @@ table {
   padding: 15px;
   box-shadow: 0 0 22px 0 #00000012;
   border-radius: 10px;
-  position: relative;
+  position: sticky;
+  bottom: 30px;
   background-color: var(--white);
 
   .print-button {

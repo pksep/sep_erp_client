@@ -118,7 +118,7 @@
     :open="!!state.selectShComplitId"
     :complit="{ id: state.selectShComplitId }"
     :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShComplitId}`"
-    @close="state.selectShComplitId = null"
+    @close="handleCloseShComlit"
   />
   <ModalShipments
     :open="state.shipmentModal"
@@ -173,39 +173,48 @@ const openShipmentModal = (shipmentId: number): void => {
   state.shipmentModal = true;
 };
 
+const handleCloseShComlit = (isChanged: number): void => {
+  state.selectShComplitId = null;
+  if (isChanged) {
+    closeModal();
+  }
+};
+
 watch(
   () => props.open,
   async () => {
-    if (!props.shipmentId) return closeModal();
-    state.loader = true;
-    state.selectShipment = await shipmentsStore.fetchGetOneShipment(
-      props.shipmentId
-    );
+    if (props.open) {
+      if (!props.shipmentId) return closeModal();
+      state.loader = true;
+      state.selectShipment = await shipmentsStore.fetchGetOneShipment(
+        props.shipmentId
+      );
 
-    const data = [];
-    state.selectShipment?.sh_complits?.forEach(shComplit => {
-      const object: ITableShipmentsList = {};
-      object.rowSpan = shComplit.shipments?.length + 1;
-      object.numberComplit = shComplit.number_complit;
-      object.dateShipmentsFakt = shComplit.date_shipments_fakt;
-      object.id = shComplit.id;
-
-      data.push(object);
-
-      shComplit.shipments.forEach(shipment => {
+      const data = [];
+      state.selectShipment?.sh_complits?.forEach(shComplit => {
         const object: ITableShipmentsList = {};
+        object.rowSpan = shComplit.shipments?.length + 1;
+        object.numberComplit = shComplit.number_complit;
+        object.dateShipmentsFakt = shComplit.date_shipments_fakt;
+        object.id = shComplit.id;
 
-        object.numberOrder = shipment.number_order;
-        object.id = shipment.id;
-        object.kol = shComplit.shipped_shipments.find(
-          sh => sh.id === shipment.id
-        )?.shipped;
         data.push(object);
-      });
-    });
 
-    state.shipmentList = data;
-    state.loader = false;
+        shComplit.shipments.forEach(shipment => {
+          const object: ITableShipmentsList = {};
+
+          object.numberOrder = shipment.number_order;
+          object.id = shipment.id;
+          object.kol = shComplit.shipped_shipments.find(
+            sh => sh.id === shipment.id
+          )?.shipped;
+          data.push(object);
+        });
+      });
+
+      state.shipmentList = data;
+      state.loader = false;
+    }
   }
 );
 </script>

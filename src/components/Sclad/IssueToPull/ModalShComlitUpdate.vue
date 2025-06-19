@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     width="1536px"
-    @close="closeModal"
+    @close="closeModal()"
     class="modal-sh-complit-list"
   >
     <template #title>Информация об отгрузке</template>
@@ -418,7 +418,7 @@ const combackComplit = async () => {
   if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
   else showMessage('', 'Не удалось поменять статус', 'e');
 
-  return closeModal();
+  return closeModal(!!result);
 };
 
 const selectUser = (
@@ -461,8 +461,8 @@ const fetchUpdate = async () => {
   return closeModal();
 };
 
-const closeModal = () => {
-  emits('close');
+const closeModal = (changed = false): void => {
+  emits('close', changed);
 };
 
 const selectCompany = (company: ModelCompany) => {
