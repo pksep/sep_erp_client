@@ -7,13 +7,13 @@
       :data-testid="`${props.dataTestid}-Table-Wrapper`"
       @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
     >
-      <YTableNew
+      <YTable
         class="shipments-table"
         id="tableshipments"
         :data-testid="`${props.dataTestid}-Table`"
       >
         <template #head>
-          <YHeadTableRowNew
+          <YHeadTableRow
             class="table-yui-kit__tr"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
@@ -162,7 +162,7 @@
             >
               Н/Ч осталось
             </YTableTh>
-          </YHeadTableRowNew>
+          </YHeadTableRow>
         </template>
         <template #search>
           <YSearch
@@ -175,7 +175,7 @@
           />
         </template>
         <template #body>
-          <YTableRowNew
+          <YTableRow
             v-for="(shipments, index) of state.getShipments"
             :key="shipments"
             @click="() => handleActiveShipment(shipments)"
@@ -226,7 +226,7 @@
                     function: () => openDescription(shipments.description)
                   },
                   {
-                    value: 'Накладной на комплектацию',
+                    value: 'Накладная на комплектацию',
                     function: () => openWaybillModal(shipments)
                   }
                 ]"
@@ -437,9 +437,9 @@
             >
               -
             </YTableTd>
-          </YTableRowNew>
+          </YTableRow>
         </template>
-      </YTableNew>
+      </YTable>
 
       <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
       <ModalDescription
@@ -469,12 +469,12 @@
         @unmount-close="unmountCloseShipmentModal"
         :data-testid="`${props.dataTestid}-ModalShipment`"
       />
-      <ModalAddWaybill
-        v-if="state.keyAddWaybill && state.selectedAss?.id"
-        :key="state.keyAddWaybill"
-        :type_open="'open'"
+      <ModalAddWaybillNew
+        :open="state.showWaybill"
         :assemblyId="state.selectedAss?.id"
+        type_open="add"
         :data-testid="`${props.dataTestid}-ModalAddWaybill`"
+        @close="state.showWaybill = false"
       />
       <ModalProduct
         v-if="!!state.selectedProductId"
@@ -503,7 +503,6 @@ import {
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch, onMounted, nextTick } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -516,6 +515,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalAddWaybillNew from '@/components/Sclad/Complect/ModalAddWaybillNew.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -560,7 +560,7 @@ const state = reactive({
   buyerIdFromProps: 0,
   searchString: '',
   searchEnteredString: '',
-  keyAddWaybill: null,
+  showWaybill: false,
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getShipments: computed(
@@ -813,8 +813,10 @@ const openWaybillModal = async shipments => {
   state.loader = false;
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
-  state.keyAddWaybill = random(1, 999);
-  state.selectedAss = assembly;
+  else {
+    state.showWaybill = true;
+    state.selectedAss = assembly;
+  }
 };
 
 const isChecked = (id: number) =>
