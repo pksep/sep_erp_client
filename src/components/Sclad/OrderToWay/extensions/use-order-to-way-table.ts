@@ -107,8 +107,8 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getStockOrdersCount.value,
-      allFilesLength: getStockOrders.value.length,
+      itemsCount: getStockOrdersCount.value,
+      itemsLength: getStockOrders.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot',
       doc: document
