@@ -34,7 +34,7 @@
               >Выделить в поиске
             </label>
 
-            <YCheckbox v-model="state.obj.attention" />
+            <YCheckbox v-model="state.obj.attention" id="attention" />
           </div>
 
           <h4>ФИО</h4>
@@ -99,7 +99,7 @@
     </div>
 
     <BanDialog
-      :dialogOpen="state.banDialogOpen"
+      :dialog-open="state.banDialogOpen"
       name="Контакт"
       @ban="banContact"
       @cancel="() => (state.banDialogOpen = false)"

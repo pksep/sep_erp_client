@@ -1232,8 +1232,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getMetaloworkingsCount,
-    allFilesLength: state.getMetaloworkings.length,
+    itemsCount: state.getMetaloworkingsCount,
+    itemsLength: state.getMetaloworkings.length,
     state: state,
     scrollElement: '.scroll-table'
   });
@@ -1252,7 +1252,7 @@ onUnmounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({
     light: true,
-    checkedCaсhе: false,
+    checkedCache: false,
     includeRole: false
   });
   metalWorkingStore.clearMetallworking();

@@ -82,7 +82,7 @@
                     : 'Введите наименование'
                 "
                 v-model="state.arrItemsData[index].NameDocument"
-                @update:modelValue="checkUniqueName(index)"
+                @update:model-value="checkUniqueName(index)"
                 required
               />
             </span>

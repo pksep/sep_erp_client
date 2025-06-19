@@ -119,9 +119,9 @@
                 >
                   <YCheckbox
                     size="small"
-                    :modelValue="state.selectedBuyer?.id === buyer.id"
+                    :model-value="state.selectedBuyer?.id === buyer.id"
                     :data-testid="`${props.dataTestid}-Checkbox`"
-                    @update:modelValue="
+                    @update:model-value="
                       () =>
                         (state.selectedBuyer =
                           state.selectedBuyer?.id !== buyer.id ? buyer : null)
@@ -321,8 +321,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.allBuyersCount,
-    allFilesLength: state.allBuyers.length,
+    itemsCount: state.allBuyersCount,
+    itemsLength: state.allBuyers.length,
     state: state,
     scrollElement: '.table-yui-kit__tbody-with-scroll'
   });

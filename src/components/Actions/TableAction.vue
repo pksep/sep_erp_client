@@ -4,6 +4,7 @@
       class="table-action__table"
       is-show-vertical-scroll
       :data-testId="`TableAction-${state.id}`"
+      @unmount-scroll="unmountScroll"
     >
       <template #head>
         <YHeadTableRowNew
@@ -108,7 +109,10 @@
 </template>
 
 <script setup lang="ts">
-import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
+import {
+  ITableActionEmits,
+  ITableActionProps
+} from '@/components/Actions/interfaces/interfaces';
 import { reactive, useId } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils';
@@ -118,6 +122,7 @@ defineOptions({
   name: 'TableAction'
 });
 defineProps<ITableActionProps>();
+const emit = defineEmits<ITableActionEmits>();
 
 const state = reactive<{
   id: string;
@@ -130,6 +135,10 @@ const state = reactive<{
   parametrs: null,
   openPopover: {}
 });
+
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
+};
 
 const openPopover = (id: number): void => {
   if (!state.openPopover[id]) {

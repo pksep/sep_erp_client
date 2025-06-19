@@ -795,16 +795,19 @@ const openIzd = ass => {
   }
 };
 
-const openDescription = description => {
+const openDescription = (description: string): void => {
   state.description = description;
   state.showDescriptionModal = true;
 };
 
-const openDocuments = async (id, type_izd) => {
+const openDocuments = async (
+  id: number,
+  typeIzd: AssemblyTypeIzdEnum
+): Promise<void> => {
   state.showModalFiles = true;
   state.loader = true;
   const obj =
-    type_izd === AssemblyTypeIzdEnum.cbed
+    typeIzd === AssemblyTypeIzdEnum.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
           id
@@ -963,8 +966,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
+    itemsCount: state.getAssemblesCount,
+    itemsLength: state.getAssembles.length,
     state: state,
     scrollElement: '.scroll-table'
   });

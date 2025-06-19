@@ -289,6 +289,7 @@ onMounted(async () => {
     display: grid;
     justify-items: left;
     gap: 15px;
+    padding: 30px 30px 180px;
 
     & > h3 {
       margin: 0;

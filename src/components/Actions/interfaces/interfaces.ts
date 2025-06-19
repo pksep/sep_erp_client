@@ -2,9 +2,7 @@ import { IUser } from '@/stores/interfaces/users';
 import type { IDataBaseEntity, IDataTestidProp } from '@/utils/types/types';
 import { ActionEntityTypes, ModelActions } from '@sep-erp-server/zod-shared';
 export interface ITableActionProps extends IDataTestidProp {
-  typeObjects: any;
-  type: string | null;
-  responsibleUserId: number | null;
+  actions: IAction[];
 }
 
 export interface ITooltipProps extends IDataTestidProp {
@@ -18,8 +16,8 @@ export interface ICategoriesFiltersEmit {
   (e: 'unmount-choose', value: TChooseActionEntityTypes): void;
 }
 
-export interface ITableActionProps {
-  actions: IAction[];
+export interface ITableActionEmits {
+  (e: 'unmount-scroll', event: Event): void;
 }
 
 export interface IAction

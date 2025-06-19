@@ -973,8 +973,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
+    itemsCount: state.getAssemblesCount,
+    itemsLength: state.getAssembles.length,
     state: state,
     scrollElement: '.scroll-table'
   });
@@ -986,7 +986,7 @@ onBeforeMount(async () => {
   clearPaginationData();
   await usersStore.getAllUsers({
     light: true,
-    checkedCaсhе: false,
+    checkedCache: false,
     includeRole: false
   });
   await initialAssembleTypeOperation();

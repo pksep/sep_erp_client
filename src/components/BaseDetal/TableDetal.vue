@@ -92,7 +92,8 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<ITableDetalProps>(), {
-  light: false
+  light: false,
+  idsToIgnore: () => []
 });
 
 const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
@@ -100,7 +101,9 @@ const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
-  allDetal: computed(() => detalStore.allDetal),
+  allDetal: computed(() =>
+    detalStore.allDetal.filter(item => !props.idsToIgnore.includes(item.id))
+  ),
   unmountPaginationData: null
 });
 

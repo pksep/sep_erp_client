@@ -88,7 +88,7 @@ const changeMeta = (to: any, from: any, next: any): void => {
 
     routes[index].meta.parent = from.path;
   } else {
-    routes[index].meta = { parent: null };
+    routes[index].meta = { parent: to?.meta?.parent || null };
   }
   next();
 };
@@ -171,12 +171,12 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/racks/create',
-    name: 'Создать стеллаж',
+    name: $tt('views.racks.createTitle'),
     component: CreateRack
   },
   {
     path: '/racks/edit/:id',
-    name: 'Редактировать стеллаж',
+    name: $tt('views.racks.editTitle'),
     component: EditRack
   },
   {
@@ -198,7 +198,7 @@ export const routes: RouteRecordRaw[] = [
     meta: { parent: '/sclad' }
   },
   {
-    path: '/complect_kit/:assembly_id',
+    path: '/complect_kit/:assembly_id/:childId/:childType',
     name: 'Скомплектованные наборы',
     component: Complectkit,
     props: true,
@@ -312,7 +312,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/deficitcbed',
-    name: 'Дефицит сборок',
+    name: 'Дефицит сборочных единиц',
     component: DeficitCbed,
     meta: { parent: '/sclad' }
   },

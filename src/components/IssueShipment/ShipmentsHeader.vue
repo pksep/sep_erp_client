@@ -94,7 +94,8 @@
             :data-testid="`${props.dataTestid}-DateShipments-Date`"
           >
             {{
-              state.getOneShipments.sh_complits?.[0]?.date_shipments_fakt
+              state.getOneShipments.sh_complits?.[0]?.date_shipments_fakt &&
+              state.getOneShipments.status === 'Отгружено'
                 ? dateToFormat(
                     state.getOneShipments.sh_complits[0].date_shipments_fakt
                   )

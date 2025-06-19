@@ -1,6 +1,6 @@
 import type { IConfigUTCDate } from '@/types/config-utc-date';
 
-const getUTCDate = (
+export const getUTCDate = (
   date: Date,
   config: IConfigUTCDate = { isNow: false }
 ): Date => {
@@ -24,4 +24,16 @@ const getUTCDate = (
   );
 };
 
-export default getUTCDate;
+export const convertUTCToLocal = utcDateString => {
+  const date = new Date(utcDateString);
+
+  const timezoneOffsetMinutes = date.getTimezoneOffset();
+  const timezoneOffsetHours = -timezoneOffsetMinutes / 60;
+
+  const offsetMs = timezoneOffsetHours * 60 * 60 * 1000;
+  const localDate = new Date(date.getTime() + offsetMs);
+
+  const isoString = localDate.toISOString();
+
+  return isoString;
+};
