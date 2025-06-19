@@ -4,6 +4,7 @@
     title="База продукции"
     :list="state.list"
     :is-disabled="state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
     :data-testid="props.dataTestid"
     v-model="state.selected"
     @response="response"
@@ -101,6 +102,7 @@ const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
 const state = reactive({
   selected: null,
   isDisabled: true,
+  isDisabledAdd: true,
   list: props.list,
   status: {
     cbed: null,
@@ -288,6 +290,7 @@ watch(
 
 const deleteList = (list: unknown[]): void => {
   state.list = list;
+  state.isDisabledAdd = false;
 };
 
 const responseAdd = (): void => {

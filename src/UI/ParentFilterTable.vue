@@ -50,7 +50,10 @@
             {{ item?.designation }}
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-NameProduct`">
-            {{ item?.name }}
+            {{ item?.name
+            }}<DiscontinuedIcon v-if="item.discontinued" /><AttentionIcon
+              v-if="item.attention"
+            />
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
             <YButton
@@ -77,6 +80,8 @@ import type {
   IParentFilterEmits,
   EntriesEntityType
 } from './interfaces/parent-filter';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AttentionIcon from '@/UI/AttentionIcon.vue';
 
 const props = withDefaults(defineProps<IParentTableItems>(), {
   dataTestid: 'ParentFilter-Table'

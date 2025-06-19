@@ -71,14 +71,7 @@
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
             {{ product.name
-            }}<span
-              class="warning-block"
-              v-if="product.attention"
-              :data-testid="`TableProduct-TableBody-Attention${product.id}`"
-            >
-              <YIcon name="alert-triangle" width="20" height="20" />
-            </span>
-            <DiscontinuedIcon v-if="product.discontinued" />
+            }}<DiscontinuedIcon v-if="product.discontinued" />
           </td>
         </tr>
       </template>

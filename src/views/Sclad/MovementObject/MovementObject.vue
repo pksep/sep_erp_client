@@ -155,7 +155,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import { reactive, computed } from 'vue';
+import { reactive, computed, onUnmounted } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
@@ -225,6 +225,7 @@ const clearHistory = (): void => {
 const unmountParentFilter = async (data: IParentItems): Promise<void> => {
   if (!data) {
     state.data = null;
+    clearHistory();
     return;
   }
   state.data = { id: data.id, type: data.type };
@@ -281,6 +282,10 @@ const openComing = (waybillId: number): void => {
   state.waybillId = waybillId;
   state.keyUpComing = random(1, 999);
 };
+
+onUnmounted(() => {
+  clearHistory();
+});
 </script>
 
 <style scoped>

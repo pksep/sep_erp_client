@@ -165,7 +165,7 @@
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
-        :disabled="state.isDisabled && props.getOne"
+        :disabled="(state.isDisabled && props.getOne) || state.isDisabledAdd"
       >
         {{ $tt('baseModal.add') }}
       </YButton>
@@ -197,6 +197,7 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
 
 interface IStateType {
   isDisabled: boolean;
+  isDisabledAdd: boolean;
   idsToIgnore: number[];
   isDelete: boolean;
   units: UnitsEnum[];
@@ -207,6 +208,7 @@ interface IStateType {
 
 const state = reactive<IStateType>({
   isDisabled: true,
+  isDisabledAdd: true,
   isDelete: false,
   idsToIgnore: [],
   units: Object.values(UnitsEnum),
@@ -220,6 +222,10 @@ const boxFileds = (title: string): boolean =>
 
 watchEffect(() => {
   state.isDisabled = props.isDisabled;
+});
+
+watchEffect(() => {
+  state.isDisabledAdd = props.isDisabledAdd;
 });
 
 watchEffect(() => {
@@ -246,6 +252,7 @@ const respons = (): void => {
   };
   if (add && !props.getOne) {
     state.list = [...state.list, defaultList];
+    state.isDisabledAdd = false;
     emits('response-add', state.list);
 
     setIgnoreIdsList();
@@ -277,6 +284,8 @@ const deleteItem = id => {
 
 const closeModal = (): void => {
   state.openModal = false;
+  state.isDisabledAdd = true;
+  state.isDisabled = true;
   emits('unmount');
 };
 
