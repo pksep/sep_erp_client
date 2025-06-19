@@ -27,7 +27,7 @@
     "pinia": "^2.3.1",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.6.0",
-    "sep-yui": "^0.1.41",
+    "sep-yui": "link:local-packages/sep-yui",
     "socket.io-client": "^4.8.1",
     "universal-cookie": "^7.2.2",
     "uuid": "^9.0.1",
