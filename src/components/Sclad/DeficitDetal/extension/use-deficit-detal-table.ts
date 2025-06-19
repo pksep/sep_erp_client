@@ -143,8 +143,8 @@ export const useDeficitDetalTable = (options?: {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: allDetalCount.value,
-      allFilesLength: allDetal.value.length,
+      itemsCount: allDetalCount.value,
+      itemsLength: allDetal.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
