@@ -10,6 +10,17 @@
         :from-today-time="true"
         data-testid="ResultWork-DatePicterRange-dateRange"
       />
+
+      <YDropdown
+        :options="
+          Object.values(EnumSubdivision).map(subdivision =>
+            $tt(`userBlock.subdivision.${subdivision}`)
+          )
+        "
+        :default-option="EnumSubdivisionRu.Assemble"
+        @change="item => unmountChangeStatus(item)"
+        :data-testid="`ResultWork-TypeDropdown`"
+      />
     </div>
     <div
       :class="{
@@ -32,115 +43,8 @@
           </tr>
         </thead>
         <tbody data-testid="ResultWork-Body">
-          <tr>
-            <td
-              colspan="7"
-              class="center"
-              data-testid="ResultWork-Td-Metaloworking"
-            >
-              Металлообработка
-            </td>
-          </tr>
           <tr
-            v-for="(item, inx) of state.items?.metaloworking"
-            :key="inx"
-            :class="{
-              'td-row': true,
-              'td-row-all': item.tag === state.selectItem?.tag,
-              tooltip: true
-            }"
-            @click="click(item)"
-            data-testid="ResultWork-Tbody-Tr"
-          >
-            <td class="center" data-testid="ResultWork-Td-Number">
-              {{ inx + 1 }}
-            </td>
-            <td data-testid="ResultWork-Td-Tabel" class="center">
-              {{ item.user?.tabel || '-' }}
-            </td>
-            <td class="center" data-testid="ResultWork-Td-User">
-              {{ item.user?.login || '-' }}
-            </td>
-            <td class="center" data-testid="ResultWork-Td-Date">
-              {{ item.entitiesCount }}
-            </td>
-            <td class="center" data-testid="ResultWork-Td-Operation">
-              {{ item.positionCount }}
-            </td>
-            <td class="center" data-testid="ResultWork-Td-Type">
-              {{ item.executionTime }}
-            </td>
-
-            <td class="center" data-testid="ResultWork-Td-Detals">
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-                @click="openResultWorks(item.user)"
-                data-testid="ResultWork-Detals"
-              />
-            </td>
-          </tr>
-          <tr>
-            <td
-              colspan="7"
-              class="center"
-              data-testid="ResultWork-Td-Metaloworking"
-            >
-              Сборка
-            </td>
-          </tr>
-          <tr
-            v-for="(item, inx) of state.items?.assemblies"
-            :key="inx"
-            :class="{
-              'td-row': true,
-              'td-row-all': item.tag === state.selectItem?.tag,
-              tooltip: true
-            }"
-            @click="click(item)"
-            data-testid="ResultWork-Tbody-Tr"
-          >
-            <td class="center" data-testid="ResultWork-Td-Number">
-              {{ inx + 1 }}
-            </td>
-            <td data-testid="ResultWork-Td-Tabel" class="center">
-              {{ item.user?.tabel || '-' }}
-            </td>
-            <td class="center" data-testid="ResultWork-Td-User">
-              {{ item.user?.login || '-' }}
-            </td>
-            <td class="center" data-testid="ResultWork-Td-Date">
-              {{ item.entitiesCount }}
-            </td>
-            <td class="center" data-testid="ResultWork-Td-Operation">
-              {{ item.positionCount }}
-            </td>
-            <td class="center" data-testid="ResultWork-Td-Type">
-              {{ item.executionTime }}
-            </td>
-
-            <td class="center" data-testid="ResultWork-Td-Detals">
-              <img
-                src="@/assets/img/link.jpg"
-                class="link_img"
-                atl="Показать"
-                @click="openResultWorks(item.user)"
-                data-testid="ResultWork-Detals"
-              />
-            </td>
-          </tr>
-          <tr>
-            <td
-              colspan="7"
-              class="center"
-              data-testid="ResultWork-Td-Metaloworking"
-            >
-              Склад
-            </td>
-          </tr>
-          <tr
-            v-for="(item, inx) of state.items?.sclad"
+            v-for="(item, inx) of state.items"
             :key="inx"
             :class="{
               'td-row': true,
@@ -206,7 +110,11 @@ import print from 'print-js';
 import { nextTick, onBeforeMount, reactive } from 'vue';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModelUser } from '@sep-erp-server/zod-shared';
+import {
+  EnumSubdivision,
+  ModelUser,
+  EnumSubdivisionRu
+} from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { useRouter } from 'vue-router';
 
@@ -216,6 +124,13 @@ const router = useRouter();
 const state = reactive({
   selectItem: null,
   items: null,
+  allSubdivisionTypes: [
+    EnumSubdivision.Assemble,
+    EnumSubdivision.Sclad,
+    EnumSubdivision.Metaloworking
+  ],
+
+  subdivisonType: EnumSubdivision.Assemble,
   dateRange: {
     start: new Date(new Date().setHours(0, 0, 0, 0)),
     end: new Date(new Date().setHours(23, 59, 59, 999))
@@ -239,6 +154,22 @@ const changeDatePicterRange = async (val: {
   }
 };
 
+const unmountChangeStatus = async (val: EnumSubdivisionRu): Promise<void> => {
+  switch (val) {
+    case EnumSubdivisionRu.Metaloworking:
+      state.subdivisonType = EnumSubdivision.Metaloworking;
+      break;
+    case EnumSubdivisionRu.Assemble:
+      state.subdivisonType = EnumSubdivision.Assemble;
+      break;
+    case EnumSubdivisionRu.Sclad:
+      state.subdivisonType = EnumSubdivision.Sclad;
+      break;
+  }
+
+  await updateData();
+};
+
 const click = (item: any): void => {
   state.selectItem = item;
   emits('unmount-click', item);
@@ -247,7 +178,8 @@ const click = (item: any): void => {
 const updateData = async () => {
   state.loader = true;
   state.items = await productionTaskStore.fetchGetResultWorks({
-    dateRange: state.dateRange
+    dateRange: state.dateRange,
+    subdivisonType: state.subdivisonType
   });
   state.loader = false;
 };
