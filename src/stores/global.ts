@@ -19,7 +19,7 @@ export const useGlobalStore = defineStore('global', {
     getHistorySearch: state => state._historySearch
   },
   actions: {
-    addHistorySearch(search_item) {
+    addHistorySearch(search_item: string): void {
       if (search_item) {
         if (this._historySearch.length && this._historySearch[0] == search_item)
           return;

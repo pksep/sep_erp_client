@@ -162,7 +162,7 @@ const save = async () => {
   }
 
   const data = {
-    count_shipments: state.count_shipments,
+    countShipments: state.count_shipments,
     description: state.description,
     id: props.treatment.id
   };

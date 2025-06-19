@@ -21,7 +21,7 @@
     v-if="state.showComplectModal && props.izd"
     data-testid="ModalsOpen-ModalComplect"
     :key="state.keyComplectModal"
-    :parametrs="{ type: props.typeIzd, obj: props.izd }"
+    :parametrs="{ type: props.typeIzd, entity: props.izd }"
   />
 </template>
 

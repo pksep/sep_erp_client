@@ -187,8 +187,8 @@ const responsDetal = (detals: ModelDetal[]): void => {
     files.value.detals.push(entity);
     filesStore
       .setDetalForFile({
-        id_detal: entity.id,
-        id_document: files.value?.id
+        idDetal: entity.id,
+        idDocument: files.value?.id
       })
       .then(() => showMessage('', messageTest, 's'));
   }
@@ -205,8 +205,8 @@ const responsCbed = (cbeds: ModelCbed[]): void => {
     files.value.cbeds.push(entity);
     cbedStore
       .attachFileToCbed({
-        cbed_id: entity.id,
-        file_id: files.value?.id
+        cbedId: entity.id,
+        fileId: files.value?.id
       })
       .then(() => showMessage('', messageTest, 's'));
   }
@@ -223,8 +223,8 @@ const responsProduct = (product: ModelProduct): void => {
   files.value.products.push(product);
   productStore
     .attachFileToProduct({
-      product_id: product.id,
-      file_id: files.value?.id
+      productId: product.id,
+      fileId: files.value?.id
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -240,8 +240,8 @@ const responsEquipment = (eq: ModelEquipment): void => {
   files.value.equipments.push(eq);
   equipmentStore
     .attachFileToEquipment({
-      eq_id: eq.id,
-      file_id: files.value?.id
+      equipmentId: eq.id,
+      fileId: files.value?.id
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -251,8 +251,8 @@ const responsTools = async (instruments: ModelInstrument): Promise<void> => {
   state.show['addingFileToTools'] = false;
   if (!instruments || !files.value?.id) return;
   const documentInsturment = await instrumentStore.attachFileToInstrument({
-    instr_id: instruments.id,
-    file_id: files.value?.id
+    instrumentIid: instruments.id,
+    fileId: files.value?.id
   });
   if (documentInsturment?.id) {
     filesStore.setOneSelectedFile(documentInsturment);
@@ -273,8 +273,8 @@ const responsMaterials = (materials: ModelMaterial[]): void => {
     files.value.materials.push(entity);
     materialStore
       .attachFileToMaterial({
-        mat_id: entity.id,
-        file_id: files.value?.id
+        materialId: entity.id,
+        fileId: files.value?.id
       })
       .then(() => showMessage('', messageTest, 's'));
   }
@@ -309,8 +309,8 @@ const responsInventary = (inventary: ModelInventary): void => {
   files.value.inventary.push(inventary);
   inventaryStore
     .attachFileToInventary({
-      inventary_id: inventary.id,
-      file_id: files.value?.id
+      inventaryId: inventary.id,
+      fileId: files.value?.id
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -326,8 +326,8 @@ const responsUser = (users: ModelUser[]): void => {
     files.value.users.push(entity);
     usersStore
       .attachFileToUser({
-        user_id: entity.id,
-        file_id: files.value?.id
+        userId: entity.id,
+        fileId: files.value?.id
       })
       .then(() => showMessage('', messageTest, 's'));
   }

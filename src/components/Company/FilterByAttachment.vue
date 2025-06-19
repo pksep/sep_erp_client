@@ -19,7 +19,7 @@
       <YAccordion
         :key="attachment.is"
         class="filters_by_company__accordion"
-        v-if="state.obj[attachment.is].length"
+        v-if="state.entity[attachment.is].length"
         open
         data-testid="FiltersByCompany-Accordion"
       >
@@ -33,7 +33,7 @@
           data-testid="FiltersByCompany-Accordion-Content"
         >
           <div
-            v-for="(item, i) in state.obj[attachment.is]"
+            v-for="(item, i) in state.entity[attachment.is]"
             :key="item.id"
             :data-testid="`FiltersByCompany-Accordion-Attachments${item.id}`"
           >
@@ -89,7 +89,7 @@
 
   <SelectAttachmentModal
     :open="state.showAttachmentModal"
-    :list="state.obj[state.is]"
+    :list="state.entity[state.is]"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"
     :is="state.is"
@@ -108,8 +108,8 @@ const emits = defineEmits(['unmount']);
 const state = reactive({
   showDialog: false,
   showAttachmentModal: false,
-  is: null as ActionEntityTypes | null,
-  obj: {
+  is: ActionEntityTypes.material,
+  entity: {
     [ActionEntityTypes.material]: [],
     [ActionEntityTypes.equipment]: [],
     [ActionEntityTypes.instrument]: [],
@@ -140,8 +140,8 @@ const state = reactive({
 });
 
 const deleteAttachment = (index: number, is: ActionEntityTypes) => {
-  state.obj[is] = state.obj[is].filter((_, i) => i !== index);
-  emits('unmount', state.obj);
+  state.entity[is] = state.entity[is].filter((_, i) => i !== index);
+  emits('unmount', state.entity);
 };
 
 const handleClickCard = (element: any) => {
@@ -150,9 +150,9 @@ const handleClickCard = (element: any) => {
 };
 
 const setAttachment = (res: any): void => {
-  state.obj[state.is] = res;
+  state.entity[state.is] = res;
 
-  emits('unmount', state.obj);
+  emits('unmount', state.entity);
   state.showDialog = false;
 };
 
