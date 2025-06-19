@@ -239,6 +239,7 @@ const unmountsSaveUser = async (
     primetch: form.primetch,
     remoteWork: JSON.stringify(form.remote_work),
     roles: String(form.rolesId),
+    subdivision: form?.subdivision || null,
     tabel: form.tabel,
     dateUnWork: form.dateUnWork,
     requisites: JSON.stringify(form.requisites)

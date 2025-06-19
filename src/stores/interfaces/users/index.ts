@@ -27,6 +27,7 @@ export interface IFullUser extends IUser {
   banReason: string | null;
   last_online?: string;
   rolesId: number;
+  subdivision: string;
   createdAt: string;
   updatedAt: string;
 }
