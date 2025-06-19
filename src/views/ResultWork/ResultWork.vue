@@ -8,8 +8,8 @@
       <YCalendar
         is-range
         data-testid="ResultWork-ResponsibleBlock-Calendar"
-        :range="state.dateRange"
-        @change="changeDatePicker"
+        :range
+        @change="handleChange"
       />
 
       <YBaseFilter
@@ -46,7 +46,7 @@
     <TableResultWorkers
       v-if="!state.loader"
       v-model="state.obj"
-      :date-range="state.dateRange"
+      :date-range="range"
     />
     <ModalUsersList
       v-show="state.openModal"
@@ -74,12 +74,19 @@ import { useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
 
 import type { TCroppedUser } from '@/stores/interfaces/users';
-import type { IRangeForDatePicker } from 'sep-yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import useCalendar from '@/extensions/use-calendar';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
+
+const { range, handleChange } = useCalendar({
+  defaultRange: {
+    start: new Date(new Date().setHours(0, 0, 0, 0)),
+    end: new Date(new Date().setHours(23, 59, 59, 59))
+  }
+});
 
 const state = reactive({
   obj: {
@@ -171,22 +178,6 @@ const unmountUser = (user: TCroppedUser[]): void => {
   }));
   state.choosenUsers = user.map(item => String(item.id));
   state.obj.userIds = user.map(item => item.id);
-};
-
-const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
-  if (val.start === null) {
-    state.isClearDisabled = false;
-    state.dateRange.end = val.end || new Date(8.64e15);
-    state.dateRange.start = new Date(0);
-    return;
-  }
-  if (val.end === null) {
-    state.isClearDisabled = false;
-    state.dateRange.start = val.start || new Date(0);
-    state.dateRange.end = new Date(8.64e15);
-    return;
-  }
-  state.dateRange = val;
 };
 
 onMounted(async () => {
