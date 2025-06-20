@@ -214,8 +214,8 @@ const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    itemsCount: count.value,
-    itemsLength: items.value.length,
+    filesCount: count.value,
+    allFilesLength: items.value.length,
     state: state,
     scrollElement: `.${type.value}`
   });

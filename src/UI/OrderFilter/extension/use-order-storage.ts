@@ -61,8 +61,8 @@ const useOrderStorage = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getStockOrdersCount.value,
-      itemsLength: getStockOrders.value.length,
+      filesCount: getStockOrdersCount.value,
+      allFilesLength: getStockOrders.value.length,
       state: state,
       scrollElement: options.scrollSelector || '.scroll-wrapper__slot',
       doc: document
