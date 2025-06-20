@@ -183,7 +183,7 @@ import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AttentionIcon from '@/UI/AttentionIcon.vue';
 
-import { EntityTypes, GetRemainsDto } from '@sep-erp-server/zod-shared';
+import { EntityTypes, GetRemainsDtoZodType } from '@sep-erp-server/zod-shared';
 import type {
   ITableRevisionPaginationProps,
   IRevisionEmits
@@ -288,7 +288,7 @@ const keySearch = async (str: string): Promise<void> => {
 
 const updateData = async (entityId: number = null): Promise<void> => {
   state.loader = true;
-  const paginationData: GetRemainsDto = {
+  const paginationData: GetRemainsDtoZodType = {
     page: state.page,
     searchString: state.searchString,
     entityType: props.typeObject

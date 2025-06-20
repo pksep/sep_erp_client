@@ -7,9 +7,10 @@ import { useDetalStore } from '@/stores/detal';
 import {
   ModelRevision,
   IResponseRowsPagination,
-  GetRemainsDto,
+  GetRemainsDtoZodType,
   EntityTypes,
-  DtoNeedsByParentZodType
+  DtoNeedsByParentZodType,
+  GetRevisionHistoryDtoZodType
 } from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
@@ -51,7 +52,7 @@ export const useScladStore = defineStore('sclad', {
       return result;
     },
     async fetchRemainsPagination(
-      dto: GetRemainsDto
+      dto: GetRemainsDtoZodType
     ): Promise<IResponseRowsPagination<any>> {
       const result = await Reqi(`api/sclad/remains`, {
         method: 'POST',
@@ -70,7 +71,7 @@ export const useScladStore = defineStore('sclad', {
       return result;
     },
     async putRemains(
-      data: GetRemainsDto
+      data: GetRemainsDtoZodType
     ): Promise<IResponseRowsPagination<ModelRevision> | false> {
       const res = await Req(`api/sclad/remains`, {
         method: 'put',
@@ -87,7 +88,7 @@ export const useScladStore = defineStore('sclad', {
       return result;
     },
     async fetchHistoryRevision(
-      data: GetRemainsDto
+      data: GetRevisionHistoryDtoZodType
     ): Promise<IResponseRowsPagination<ModelRevision> | false> {
       const res = await Req(`api/sclad/revision/`, {
         method: 'POST',
