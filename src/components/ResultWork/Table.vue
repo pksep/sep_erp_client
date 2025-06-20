@@ -368,7 +368,7 @@
       :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
       @unmount="unmountEntityModal"
     />
-    {{ console.error('hello 1', entity) }}
+
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </section>
 </template>
