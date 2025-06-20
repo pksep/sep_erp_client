@@ -1,7 +1,7 @@
 <template>
   <CreatorMaterial
     title="Создание материала"
-    v-model="state.obj"
+    v-model="state.entity"
     :is="ActionEntityTypes.material"
     :action="ActionsEnum.create"
     @save="saveMaterial"
@@ -24,7 +24,7 @@ const materialStore = useMaterialStore();
 
 const state = reactive({
   formData: null,
-  obj: {
+  entity: {
     name: '',
     deliveryTime: 0,
     mountUsed: '',

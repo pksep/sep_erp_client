@@ -344,9 +344,8 @@
       Печать
     </YButton>
     <ModalDescription
-      v-if="state.openModal"
       @close="state.openModal = false"
-      :open-modal="state.openModal"
+      :open="state.openModal"
       :parametrs="state.description"
       :data-testid="`ResultWork-ModalDescription`"
     />
@@ -369,6 +368,7 @@
       :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
       @unmount="unmountEntityModal"
     />
+
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </section>
 </template>
@@ -424,7 +424,33 @@ const state = reactive({
   showModal: {}
 });
 
-const obj = defineModel<IResultWorkModel>();
+const entity = defineModel<IResultWorkModel>();
+
+watch(
+  [() => entity.value?.typeOperation, () => entity.value?.userIds],
+  async () => {
+    clearPaginationData();
+    state.loader = true;
+    await updateData(entity.value);
+    state.loader = false;
+  },
+  { deep: true }
+);
+
+watch(
+  [() => props.dateRange.start, () => props.dateRange.end],
+  async newValue => {
+    state.loader = true;
+    state.dateRange = wrapDate({
+      start: newValue[0],
+      end: newValue[1]
+    });
+    clearPaginationData();
+    await updateData(entity.value);
+
+    state.loader = false;
+  }
+);
 
 const openDescription = description => {
   state.openModal = true;
@@ -442,13 +468,6 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
-  clearPaginationData();
-  state.loader = true;
-  await updateData(obj.value);
-  state.loader = false;
-});
-
 const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: Date; end: Date } => {
@@ -462,25 +481,10 @@ const wrapDate = (
 
 const handleSearch = async (newValue: string): Promise<void> => {
   state.searchData = newValue;
-  obj.value.searchValue = state.searchData;
+  entity.value.searchValue = state.searchData;
   clearPaginationData();
-  await updateData(obj.value);
+  await updateData(entity.value);
 };
-
-watch(
-  [() => props.dateRange.start, () => props.dateRange.end],
-  async newValue => {
-    state.loader = true;
-    state.dateRange = wrapDate({
-      start: newValue[0],
-      end: newValue[1]
-    });
-    clearPaginationData();
-    await updateData(obj.value);
-
-    state.loader = false;
-  }
-);
 
 const updateData = async (dataObject?: any): Promise<void> => {
   await marksStore.fetchResultWorkMarks({
@@ -495,7 +499,7 @@ const updateData = async (dataObject?: any): Promise<void> => {
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
-  await updateData(obj.value);
+  await updateData(entity.value);
   state.loader = false;
 };
 
@@ -547,10 +551,10 @@ onMounted(async () => {
 
   state.dateRange = wrapDate(props.dateRange);
 
-  if (obj.value?.searchValue) state.searchData = obj.value.searchValue;
+  if (entity.value?.searchValue) state.searchData = entity.value.searchValue;
 
   state.loader = true;
-  await updateData(obj.value);
+  await updateData(entity.value);
 
   state.loader = false;
 });

@@ -133,27 +133,27 @@ const state = reactive({
     () => movementObjectStore.movementObjectsHistory
   ),
   type: null,
-  obj: null,
+  entity: null,
   range: null
 });
 
 const unmountDate = async range => {
   state.range = range;
-  if (state.obj) {
+  if (state.entity) {
     await fetchHistory();
   }
 };
 
 const unmount_select_object = async data => {
   if (!data) return false;
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
   state.type = select_type;
-  state.obj = obj;
+  state.entity = entity;
   await fetchHistory();
 };
 
 const fetchHistory = async () => {
-  if (!state.obj) return;
+  if (!state.entity) return;
   state.loader = true;
 
   const startDate = getDateForRequest(state.range?.start || '1970-01-01');
@@ -161,7 +161,7 @@ const fetchHistory = async () => {
 
   state.range = await movementObjectStore.fetchOneObjectHistory({
     type: state.type,
-    id: state.obj.id,
+    id: state.entity.id,
     startDate,
     endDate
   });

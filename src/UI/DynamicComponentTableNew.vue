@@ -30,7 +30,7 @@
               'table-yui-kit__tr',
               { active: props.selectedItemId === mat?.id }
             ]"
-            :key="mat"
+            :key="mat?.id"
             @click="emit('clickMat', mat, props.type ? props.type : '')"
           >
             <td class="table-yui-kit__td">

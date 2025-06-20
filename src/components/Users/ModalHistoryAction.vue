@@ -91,8 +91,8 @@ const fetchActions = async () => {
   try {
     state.loader = true;
     await actionsStore.fetchActionsByObject({
-      type_object: props.type,
-      id_object: props.objectId,
+      typeObject: props.type,
+      idObject: props.objectId,
       offset: state.offset
     });
     state.loader = false;

@@ -2,10 +2,12 @@ import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import {
+  CompaniesPaginationDtoZodType,
   CreateCompanyDtoZodType,
   ModelCompany,
   UpdateCompanyDtoZodType
 } from '@sep-erp-server/zod-shared/dist/company';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 export const useCompanyStore = defineStore('company', {
   state: () => ({
@@ -19,7 +21,7 @@ export const useCompanyStore = defineStore('company', {
     getOneCompany: (state): ModelCompany => state._oneCompany
   },
   actions: {
-    async fetchAllCompaniesPagination(data) {
+    async fetchAllCompaniesPagination(data: CompaniesPaginationDtoZodType) {
       const res = await Req(`api/companies/pagination`, {
         method: 'post',
         headers: {
@@ -39,14 +41,17 @@ export const useCompanyStore = defineStore('company', {
       this._companiesCount = result.count;
       return true;
     },
-    async fetchOneCompany(id: number) {
+    async fetchOneCompany(id: number): Promise<boolean> {
       const res = await Req(`api/companies/${id}`);
       if (!res.ok) return false;
 
       this._oneCompany = await res.json();
       return true;
     },
-    async fetchIncludesCompany(id: number, includes: string[]) {
+    async fetchIncludesCompany(
+      id: number,
+      includes: string[]
+    ): Promise<boolean> {
       const res = await Req(`api/companies/include`, {
         method: 'post',
         headers: {
@@ -112,7 +117,7 @@ export const useCompanyStore = defineStore('company', {
 
       return true;
     },
-    async deleteCompanyById(id: number) {
+    async deleteCompanyById(id: number): Promise<boolean> {
       const res = await Req(`api/companies/${id}`, {
         method: 'delete'
       });
@@ -127,7 +132,7 @@ export const useCompanyStore = defineStore('company', {
       this._oneCompany = null;
       return true;
     },
-    async bulkDeleteCompaniesById(ids: number[]) {
+    async bulkDeleteCompaniesById(ids: number[]): Promise<boolean> {
       const res = await Req(`api/companies/bulk/${ids.toString()}`, {
         method: 'delete'
       });
@@ -142,7 +147,10 @@ export const useCompanyStore = defineStore('company', {
       this._oneCompany = null;
       return true;
     },
-    async attachFileToCompany(companyId: number, documentId: number) {
+    async attachFileToCompany(
+      companyId: number,
+      documentId: number
+    ): Promise<ModelDocuments> {
       const res = await Req(
         `api/companies/attach-document/${companyId}/${documentId}`,
         {

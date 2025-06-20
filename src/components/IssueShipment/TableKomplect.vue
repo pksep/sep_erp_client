@@ -182,7 +182,7 @@
               :data-testid="`TableKomplect-Cell-ComplectationImage${shipments.id}`"
               v-if="
                 getList({
-                  kol: shipments.kol,
+                  quantity: shipments.kol,
                   listCbed: shipments.product?.listCbed,
                   listDetal: shipments.product?.listDetal
                 }).length
@@ -516,7 +516,7 @@ const dateDifferenceHandle = (date1, date2): number => {
 const getList = (data: {
   listDetal: SPETIFICATION_FOR_OBJECT[];
   listCbed: SPETIFICATION_FOR_OBJECT[];
-  kol: number;
+  quantity: number;
 }): ReturnType<typeof organiseListToFormat> => {
   return organiseListToFormat(data);
 };
@@ -524,7 +524,7 @@ const getList = (data: {
 const openComplectation = (shipments): void => {
   if (
     !organiseListToFormat({
-      kol: shipments.kol,
+      quantity: shipments.kol,
       listCbed: shipments.product?.listCbed,
       listDetal: shipments.product?.listDetal
     })

@@ -122,7 +122,7 @@ const state = reactive({
   val_sort_status: 'Просрочено,Заказано',
   val_change_offset: 0,
   val_sort_buyer_id: 0,
-  val_search_str: null,
+  searchStr: null,
 
   loader: false,
   banDialog: false,
