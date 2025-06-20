@@ -256,7 +256,8 @@ export default {
     [ActionEntityTypes.production_task]: 'Production task',
     [ActionEntityTypes.type_operation]: 'Operation type',
     [ActionEntityTypes.contact]: 'Contact',
-    [ActionEntityTypes.company]: 'Company'
+    [ActionEntityTypes.company]: 'Company',
+    [ActionEntityTypes.revision]: 'Revision'
   },
   entityTypes: {
     [EntityTypes.product]: 'Products',

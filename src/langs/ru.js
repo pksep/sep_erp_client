@@ -298,7 +298,8 @@ export default {
     [ActionEntityTypes.production_task]: 'Производственная задача',
     [ActionEntityTypes.type_operation]: 'Тип операции',
     [ActionEntityTypes.contact]: 'Контакт',
-    [ActionEntityTypes.company]: 'Компания'
+    [ActionEntityTypes.company]: 'Компания',
+    [ActionEntityTypes.revision]: 'Ревизия'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',
