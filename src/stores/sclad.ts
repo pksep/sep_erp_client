@@ -8,7 +8,8 @@ import {
   ModelRevision,
   IResponseRowsPagination,
   GetRemainsDto,
-  EntityTypes
+  EntityTypes,
+  DtoNeedsByParentZodType
 } from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
@@ -129,7 +130,7 @@ export const useScladStore = defineStore('sclad', {
      * }
      * @returns
      */
-    async fetchNeedsByParent(data) {
+    async fetchNeedsByParent(data: DtoNeedsByParentZodType) {
       const res = await Reqi(`api/sclad/needs_by_parent/`, {
         method: 'POST',
         headers: {
@@ -140,14 +141,7 @@ export const useScladStore = defineStore('sclad', {
       });
       return res;
     },
-    /**
-     * Обнулить все наборы - in_kit = 0
-     * @returns true || false
-     */
-    async fetchResetInSets() {
-      const res = await Reqi(`api/sclad/reset_in_sets`);
-      return res;
-    },
+
     clearRevision() {
       this._revisionCount = 0;
       this._revision = [];

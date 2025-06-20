@@ -11,7 +11,7 @@ export const useNotificationsStore = defineStore('notifications', {
     getTimeout: state => state._timeout / 1000
   },
   actions: {
-    addUserActionNotified(action: AddUserActionNotifiedDto) {
+    addUserActionNotified(action: AddUserActionNotifiedDto): void {
       const lastItem = this._userActionNotified.at(-1);
       const existingIndex = this._userActionNotified.findIndex(
         item => item.id === action.id
@@ -32,13 +32,13 @@ export const useNotificationsStore = defineStore('notifications', {
       }, this._timeout);
     },
 
-    removeUserActionNotified(_id) {
+    removeUserActionNotified(_id: number): void {
       this._userActionNotified = this._userActionNotified.filter(
         item => item.id !== _id
       );
     },
 
-    removeAllUserActionNotified() {
+    removeAllUserActionNotified(): void {
       this._userActionNotified = [];
     }
   }

@@ -25,12 +25,10 @@ const saveCbed = async (
   const res = await cbedStore.createNewCbEd(formData);
 
   if (res) {
+    router.push({
+      path: `/cbed/edit/false/${res.id}`
+    });
     done();
-    setTimeout(() => {
-      router.push({
-        path: `/cbed/edit/false/${res.id}`
-      });
-    }, 1000);
   }
 };
 </script>

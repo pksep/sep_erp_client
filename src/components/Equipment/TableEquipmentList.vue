@@ -43,9 +43,9 @@
       @dbchange="dblclickItem"
     />
     <ModalInformation
-      v-if="state.showModal"
+      :open="state.showModal"
+      @unmount="state.showModal = false"
       :id="state.equipment?.id"
-      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
@@ -135,7 +135,6 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
 
 const dblclickItem = async (): Promise<void> => {
   state.showModal = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
 const clearEquipmentType = () => {

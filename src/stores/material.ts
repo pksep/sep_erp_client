@@ -1,6 +1,19 @@
 import { defineStore } from 'pinia';
 import Req, { Reqi } from '@/utils/req';
-import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  CreateMaterialDtoZodType,
+  CreateSubtypeMaterialDtoZodType,
+  GetMaterialIncludeDtoZodType,
+  GetMaterialsPaginateDtoZodType,
+  GetMaterialsProviderPaginateDtoZodType,
+  IGetArchiveEntities,
+  IPaginationReturnData,
+  ModelDocuments,
+  ModelMaterial,
+  ModelSubtypeMaterial,
+  ModelTypeMaterial,
+  UpCreateTypeMaterialDtoZodType
+} from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
 export const useMaterialStore = defineStore('material', {
@@ -54,7 +67,7 @@ export const useMaterialStore = defineStore('material', {
     getLinkId: state => state._linkId
   },
   actions: {
-    async checkNameUniq(name: string) {
+    async checkNameUniq(name: string): Promise<number> {
       const res = await Req(`api/material/name/check`, {
         method: 'post',
         headers: {
@@ -68,7 +81,7 @@ export const useMaterialStore = defineStore('material', {
       const result = await res.json();
       return result;
     },
-    async getAllTypeMaterial() {
+    async getAllTypeMaterial(): Promise<ModelTypeMaterial> {
       const res = await Req(`api/material/type-material`);
       const result = await res.json();
 
@@ -101,7 +114,12 @@ export const useMaterialStore = defineStore('material', {
      * }
      * @returns {count: Number, rows: Array}
      */
-    async fetchAllTypeMaterialPagination(data) {
+    async fetchAllTypeMaterialPagination(
+      data: GetMaterialsPaginateDtoZodType & {
+        subTypeId: number;
+        typeId: number;
+      }
+    ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -123,14 +141,16 @@ export const useMaterialStore = defineStore('material', {
       }
       return result;
     },
-    async getOneTypeMaterial(_id) {
+    async getOneTypeMaterial(_id: number): Promise<ModelTypeMaterial> {
       const res = await Req(`api/material/materials/one/${_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
 
       return result;
     },
-    async getAllSubtypeMaterial(instans = 'all') {
+    async getAllSubtypeMaterial(
+      instans = 'all'
+    ): Promise<ModelSubtypeMaterial> {
       const res = await Req(`api/material/subtype-material/${instans}`);
       const result = await res.json();
 
@@ -150,7 +170,12 @@ export const useMaterialStore = defineStore('material', {
      * }
      * @returns {count: Number, rows: Array}
      */
-    async fetchAllSubtypeMaterialPagination(data) {
+    async fetchAllSubtypeMaterialPagination(
+      data: GetMaterialsPaginateDtoZodType & {
+        subTypeId: number;
+        typeId: number;
+      }
+    ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -171,7 +196,9 @@ export const useMaterialStore = defineStore('material', {
       }
       return result;
     },
-    async createMaterialType(materialTypes) {
+    async createMaterialType(
+      materialTypes: UpCreateTypeMaterialDtoZodType
+    ): Promise<void> {
       const res = await Req(`api/material/type-material`, {
         method: 'post',
         headers: {
@@ -187,7 +214,9 @@ export const useMaterialStore = defineStore('material', {
 
       this.addTypeMaterial(result);
     },
-    async createSubType(subtype) {
+    async createSubType(
+      subtype: CreateSubtypeMaterialDtoZodType
+    ): Promise<void> {
       const res = await Req(`api/material/subtype`, {
         method: 'post',
         headers: {
@@ -205,15 +234,17 @@ export const useMaterialStore = defineStore('material', {
 
       this.pushNewSubtype(result);
     },
-    async removeMaterialType(id) {
+    async removeMaterialType(id: number): Promise<void> {
       const res = await Req(`api/material/type-material/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       this.deleteMaterialType(id);
     },
-    async updateTypeMaterial(typeMaterial) {
+    async updateTypeMaterial(
+      typeMaterial: UpCreateTypeMaterialDtoZodType
+    ): Promise<void> {
       const res = await Req(`api/material/type-material/update`, {
         method: 'post',
         headers: {
@@ -230,7 +261,9 @@ export const useMaterialStore = defineStore('material', {
 
       this.pushNewMaterialType(result);
     },
-    async updateSubtypeMaterial(materialSubtype) {
+    async updateSubtypeMaterial(
+      materialSubtype: CreateSubtypeMaterialDtoZodType & { parentId: number }
+    ) {
       const res = await Req(`api/material/subtype/update`, {
         method: 'post',
         headers: {
@@ -251,38 +284,33 @@ export const useMaterialStore = defineStore('material', {
         subtypeMatId: materialSubtype.parentId
       });
     },
-    async deleteSubtype(id) {
+    async deleteSubtype(id: number): Promise<void> {
       const res = await Req(`api/material/subtype/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       this.deleteSubtypeMaterial(id);
     },
-    async getOneSubType(id) {
+    async getOneSubType(id: number): Promise<ModelSubtypeMaterial> {
       const result = await Reqi(`api/material/typematerialid/${id}`);
-      if (!result) return false;
+      if (!result) return null;
 
       this.setOneTypeMaterialMytation(result);
       this.addOneSubtypeMaterialType(result);
       return result;
     },
-    async createNewMaterial(data) {
+    async createNewMaterial(
+      data: CreateMaterialDtoZodType
+    ): Promise<ModelMaterial> {
       const res = await Req(`api/material/material/`, {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       return await res.json();
     },
-    async removeMaterial(id) {
-      const res = await Req(`api/material/material/${id}`, {
-        method: 'delete'
-      });
-      if (!res.ok) return false;
-      this.getAllTypeMaterial();
-    },
-    async bannedMaterial(id) {
+    async bannedMaterial(id: number): Promise<boolean> {
       const res = await Req(`api/material/ban/${id}`, {
         method: 'delete'
       });
@@ -297,26 +325,17 @@ export const useMaterialStore = defineStore('material', {
      * @param {id: Number, light: true || false} data
      * @returns
      */
-    async fetchGetOneMaterial(data: { id: number; light: boolean }) {
+    async fetchGetOneMaterial(data: {
+      id: number;
+      light: boolean;
+    }): Promise<ModelMaterial> {
       const res = await Req(
         `api/material/material/get/${data.id}/${data.light}`
       );
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addOneMaterial(result);
-      return result;
-    },
-    /**
-     * @optimize эндпоинт слишком толстый.
-     * лучше использовать fetchGetAllMaterialsPagination
-     * @date 16.05.2024
-     */
-    async fetchGetAllMaterials() {
-      const res = await Req(`api/material/material`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.pushAllMaterials(result);
       return result;
     },
 
@@ -333,7 +352,12 @@ export const useMaterialStore = defineStore('material', {
      * }
      * @returns {count: Number, rows: Array}
      */
-    async fetchGetAllMaterialsPagination(data) {
+    async fetchGetAllMaterialsPagination(
+      data: GetMaterialsPaginateDtoZodType & {
+        subTypeId: number;
+        typeId: number;
+      }
+    ): Promise<IPaginationReturnData<ModelMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -346,7 +370,7 @@ export const useMaterialStore = defineStore('material', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data.page === 0) {
         this.setAllMaterialsPagination(result);
@@ -357,7 +381,9 @@ export const useMaterialStore = defineStore('material', {
       return result;
     },
 
-    async fetchGetAllMaterialsProviderPagination(data) {
+    async fetchGetAllMaterialsProviderPagination(
+      data: GetMaterialsProviderPaginateDtoZodType
+    ): Promise<IPaginationReturnData<ModelMaterial>> {
       const res = await Req(`api/material/pagination/materials-provider`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -366,7 +392,7 @@ export const useMaterialStore = defineStore('material', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data?.providerId) {
         this.pushAllMaterialsProvidersPagination(result);
@@ -375,7 +401,9 @@ export const useMaterialStore = defineStore('material', {
       }
     },
 
-    async fetchGetAllMaterialsTypeProviderPagination(data) {
+    async fetchGetAllMaterialsTypeProviderPagination(
+      data: GetMaterialsProviderPaginateDtoZodType
+    ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
       const res = await Req(`api/material/pagination/typematerials-provider`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -384,7 +412,7 @@ export const useMaterialStore = defineStore('material', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data?.providerId) {
         this.pushAllMaterialsTypeProviderPagination(result);
@@ -392,7 +420,9 @@ export const useMaterialStore = defineStore('material', {
         this.pushAllMaterialsTypePagination(result);
       }
     },
-    async fetchGetAllMaterialsSubtypeProviderPagination(data) {
+    async fetchGetAllMaterialsSubtypeProviderPagination(
+      data: GetMaterialsProviderPaginateDtoZodType
+    ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
       const res = await Req(
         `api/material/pagination/subtypematerials-provider`,
         {
@@ -404,7 +434,7 @@ export const useMaterialStore = defineStore('material', {
           }
         }
       );
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data?.providerId) {
         this.pushAllMaterialsSubtypeProviderPagination(result);
@@ -413,7 +443,9 @@ export const useMaterialStore = defineStore('material', {
       }
     },
 
-    async fetchGetArchiveMaterials(data: IGetArchiveEntities) {
+    async fetchGetArchiveMaterials(
+      data: IGetArchiveEntities
+    ): Promise<ModelMaterial[]> {
       const res = await Req(`api/material/material/archive/`, {
         method: 'post',
         headers: {
@@ -422,7 +454,7 @@ export const useMaterialStore = defineStore('material', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
 
       this.pushAllMaterials(result);
@@ -433,20 +465,11 @@ export const useMaterialStore = defineStore('material', {
       return [];
     },
 
-    async fetchGetAllShipmentsMaterial() {
-      const res = await Req(`api/material/materialshipment`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      const new_result = [];
-      for (const obj of result) {
-        new_result.push({ ...obj.mat, dev: obj.dev });
-      }
-      this.sortMaterialbyParent(new_result);
-      return result;
-    },
-    async attachFileToMaterial(data) {
-      return await Reqi(`api/material/files/${data.mat_id}/${data.file_id}`);
+    async attachFileToMaterial(data: {
+      materialId: number;
+      fileId: number;
+    }): Promise<ModelDocuments> {
+      return await Reqi(`api/material/files/${data.materialId}/${data.fileId}`);
     },
     /**
      *
@@ -459,7 +482,9 @@ export const useMaterialStore = defineStore('material', {
      *  id: Number,
      * }
      */
-    async getIncludeForMaterial(data) {
+    async getIncludeForMaterial(
+      data: GetMaterialIncludeDtoZodType
+    ): Promise<ModelMaterial> {
       return await Reqi(`api/material/material/include`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -486,56 +511,6 @@ export const useMaterialStore = defineStore('material', {
     },
     clearTypeMaterialProvider() {
       this._materialTypesProvider = [];
-    },
-
-    sortMaterialbyParent(result) {
-      this._materials = result;
-      this._materialTypes = [];
-      this._subtypeMaterials = [];
-
-      for (const mat of result) {
-        let check = false;
-        if (mat.typeMaterial) {
-          for (const inx in this._materialTypes) {
-            if (this._materialTypes[inx].id == mat.typeMaterial.id) {
-              check = true;
-              this._materialTypes[inx].materials.push(mat);
-            }
-          }
-          if (!check)
-            this._materialTypes.push({
-              ...mat.typeMaterial,
-              materials: [mat]
-            });
-          else check = false;
-          if (!this._materialTypes.length)
-            this._materialTypes.push({
-              ...mat.typeMaterial,
-              materials: [mat]
-            });
-        }
-
-        check = false;
-        if (mat.subtypeMaterial) {
-          for (const inx in this._subtypeMaterials) {
-            if (this._subtypeMaterials[inx].id == mat.subtypeMaterial.id) {
-              check = true;
-              this._subtypeMaterials[inx].materials.push(mat);
-            }
-          }
-          if (!check)
-            this._subtypeMaterials.push({
-              ...mat.subtypeMaterial,
-              materials: [mat]
-            });
-          else check = false;
-          if (!this._subtypeMaterials.length)
-            this._subtypeMaterials.push({
-              ...mat.subtypeMaterial,
-              materials: [mat]
-            });
-        }
-      }
     },
     sortAllForeficitMaterial(result) {
       for (const item of this._subtypeMaterials) {
@@ -566,11 +541,6 @@ export const useMaterialStore = defineStore('material', {
       }
 
       this._materials = result;
-    },
-    throwInstans() {
-      this._instansTypeMaterial = [];
-      this._instansSubtypeMaterial = [];
-      this._linkId = 0;
     },
     getInstansMaterial(instans) {
       this._searchMaterial = [];
@@ -719,44 +689,11 @@ export const useMaterialStore = defineStore('material', {
     filterBannedMaterial(id) {
       this._materials = this._materials.filter(material => material.id != id);
     },
-    filterMaterialById(id) {
-      this._materialTypes = this._materialTypes.filter(m => m.id == id);
-    },
-    filterSubtypeMaterialById(id) {
-      this._subtypeMaterials = this._subtypeMaterials.filter(m => m.id == id);
-    },
+
     filterByNameMaterial(mat) {
       this._materials = mat.materials;
     },
-    /**
-     * Фильтрует тип и подтипы в находящиеся
-     * обьекте подпод материала
-     * @param {*} mat
-     */
-    filterByNameMaterialSubtype(mat) {
-      if (this._stateMaterialTime.length == 0)
-        this._stateMaterialTime = this._materials;
-      if (this._stateSubtypeMaterialTime.length == 0)
-        this._stateSubtypeMaterialTime = this._subtypeMaterials;
 
-      this._materials = mat.materials;
-      this._subtypeMaterials = [];
-      for (const name_m of mat.materials) {
-        if (!name_m.subtypeMaterial) continue;
-        for (const pm of this._stateSubtypeMaterialTime) {
-          if (pm.id == name_m.subtypeMaterial.id) {
-            let check = true;
-            for (const pm_two of this._subtypeMaterials) {
-              if (pm_two.id == pm.id) check = false;
-            }
-            if (check) {
-              this._subtypeMaterials.push(pm);
-              continue;
-            } else check = false;
-          }
-        }
-      }
-    },
     filterByNameMaterialById({ materials }) {
       if (!materials && !materials?.length) return [];
       if (!this._searchMaterial.length) this._searchMaterial = this._materials;
@@ -769,27 +706,6 @@ export const useMaterialStore = defineStore('material', {
     },
     pushAllMaterials(data) {
       this._materials = data;
-    },
-
-    searchTypeMutation(tm) {
-      if (!this._searchTypeMaterial.length)
-        this._searchTypeMaterial = this._materialTypes;
-
-      this._materialTypes = this._searchTypeMaterial;
-      if (!tm) return;
-
-      this._materialTypes = this._materialTypes.filter(
-        t => t.name?.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
-      );
-    },
-    searchSubtypeMaterial(tm) {
-      if (!this._searchSubtypeMaterials.length)
-        this._searchSubtypeMaterials = this._subtypeMaterials;
-      this._subtypeMaterials = this._searchSubtypeMaterials;
-      if (!tm) return;
-      this._subtypeMaterials = this._subtypeMaterials.filter(
-        t => t.name?.toLowerCase().indexOf(tm.toLowerCase(), 0) != -1
-      );
     },
     searchMaterialMutation(tm) {
       if (!this._searchMaterial.length) this._searchMaterial = this._materials;
@@ -861,12 +777,7 @@ export const useMaterialStore = defineStore('material', {
     setOneTypeMaterialMytation(materialTypes) {
       this._setOneTypeM = materialTypes;
     },
-    // Кладем
-    setDeficitToPlan(mats) {
-      if (!this._stateMaterialTime.length)
-        this._stateMaterialTime = this._materials;
-      this._materials = mats;
-    },
+
     unsetSortMaterial() {
       if (this._stateMaterialTime.length)
         this._materials = this._stateMaterialTime;
