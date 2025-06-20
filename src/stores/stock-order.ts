@@ -5,7 +5,9 @@ import {
   GetStockOrderPaginationDto,
   IResponseRowsPagination,
   GetOneStockOrderDto,
-  ModelStockOrder
+  ModelStockOrder,
+  IPaginationReturnData,
+  AllStockOrderPaginationDto
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -35,7 +37,9 @@ export const useStockOrderStore = defineStore('stock-order', {
 
       if (res) this.addAllStockOrders(res);
     },
-    async fetchAllStockOrdersWithPagination(data) {
+    async fetchAllStockOrdersWithPagination(
+      data: AllStockOrderPaginationDto
+    ): Promise<IPaginationReturnData<ModelStockOrder> | null> {
       const res = await Req(`api/stock-order/pagination`, {
         method: 'post',
         headers: {
@@ -44,10 +48,11 @@ export const useStockOrderStore = defineStore('stock-order', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addAllStockOrdersPagination(result);
+      return result;
     },
     async fetchAllStockOrdersToWayPagination(
       data: GetStockOrderPaginationDto

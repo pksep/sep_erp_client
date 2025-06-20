@@ -10,7 +10,7 @@ const useCalendar = (
 ) => {
   const date = ref<Date | null>(options.defaultDate);
   const range = ref<IRangeForDatePicker>(
-    options.defaultRange || { start: new Date(), end: new Date() }
+    options.defaultRange || { start: new Date(2020, 0, 1), end: new Date() }
   );
 
   const handleChange = (value: IRangeForDatePicker | Date | null): void => {
