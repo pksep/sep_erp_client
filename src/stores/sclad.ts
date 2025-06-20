@@ -99,6 +99,7 @@ export const useScladStore = defineStore('sclad', {
         body: JSON.stringify(data)
       });
 
+
       if (!res.ok) return false;
 
       const result = await res.json();
