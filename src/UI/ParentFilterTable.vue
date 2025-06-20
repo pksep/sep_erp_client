@@ -49,10 +49,17 @@
           >
             {{ item?.designation }}
           </YTableTd>
-          <YTableTd :data-testid="`${props.dataTestid}-Tbody-NameProduct`">
+          <YTableTd
+            class="parent-filter__table-td__name"
+            :data-testid="`${props.dataTestid}-Tbody-NameProduct`"
+          >
             {{ item?.name
-            }}<DiscontinuedIcon v-if="item.discontinued" /><AttentionIcon
+            }}<DiscontinuedIcon
+              class="parent-filter__table-td__name-discontuned"
+              v-if="item.discontinued"
+            /><AttentionIcon
               v-if="item.attention"
+              class="parent-filter__table-td__name-attention"
             />
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
@@ -160,6 +167,17 @@ table.simple-table-yui-kit.parent-filter__table {
     color: var(--text-blue);
     font-weight: bold;
     text-align: center;
+  }
+
+  & td.table-td.parent-filter__table-td__name {
+    overflow: hidden;
+    overflow-wrap: break-word;
+    & .parent-filter__table-td__name-attention {
+      &:deep(svg.icon-yui-kit) {
+        width: inherit;
+        height: inherit;
+      }
+    }
   }
 
   & :deep(tbody.simple-table-yui-kit__body:has(tr.table-row:last-child)) {

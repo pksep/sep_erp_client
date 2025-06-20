@@ -129,6 +129,7 @@
         <YButton
           type="primary"
           class="editor-buttons__button"
+          disabled
           @click="printPage"
           size="small"
           :data-testid="`MovementObject-ButtonsRight-Print`"
@@ -225,6 +226,7 @@ const clearHistory = (): void => {
 const unmountParentFilter = async (data: IParentItems): Promise<void> => {
   if (!data) {
     state.data = null;
+    state.range = null;
     clearHistory();
     return;
   }
@@ -270,9 +272,9 @@ const printPage = (): void => {
     printable: 'movement-object',
     type: 'html',
     targetStyles: ['*'],
+    scanStyles: true,
     documentTitle: $tt('views.movement.title'),
-    ignoreElements: ['buttons'],
-    font_size: '10pt'
+    ignoreElements: ['buttons']
   });
 };
 
@@ -410,6 +412,7 @@ button.editor-buttons__button.button-yui-kit {
 <style>
 @media print {
   .movement-object {
+    rotate: 90deg;
     background-color: #f8f9fd !important;
     -webkit-print-color-adjust: exact; /* Forces background color to print */
     print-color-adjust: exact;
