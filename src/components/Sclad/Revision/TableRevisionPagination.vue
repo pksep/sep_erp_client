@@ -118,7 +118,7 @@
               @update:model-value="setValue"
               @keyup.enter="updateQuantity(item, state.tempQuantity)"
               @click.stop="clickInput(item)"
-              @mousedown.stop
+              @mousedown.stop="clickInput(item)"
             />
           </YTableTd>
         </YTableRow>
@@ -291,7 +291,8 @@ const updateData = async (entityId: number = null): Promise<void> => {
   const paginationData: GetRemainsDtoZodType = {
     page: state.page,
     searchString: state.searchString,
-    entityType: props.typeObject
+    entityType: props.typeObject,
+    entityId: null
   };
 
   if (entityId) paginationData.entityId = entityId;
