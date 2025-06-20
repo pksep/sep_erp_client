@@ -137,11 +137,12 @@ export const useShipmentStore = defineStore('shipments', {
      * @param {*} data {
      * 	paginate: number,
      * 	status: string,
-     * 	date_range: {
+     * 	dateRange: {
      * 		start: new Date(),
      * 		end: new Date(),
      * 	},
-     * buyer_id: number
+     * companyId: number,
+     * statusStr?: string
      * }
      * @returns
      */
@@ -151,11 +152,11 @@ export const useShipmentStore = defineStore('shipments', {
       };
 
       const startDate = getDateForRequest(
-        data.date_range?.start || '1970-01-01'
+        data.dateRange?.start || '1970-01-01'
       );
-      const endDate = getDateForRequest(data.date_range?.end || '2100-12-31');
+      const endDate = getDateForRequest(data.dateRange?.end || '2100-12-31');
 
-      formattedData.date_range = {
+      formattedData.dateRange = {
         start: startDate,
         end: endDate
       };
@@ -173,33 +174,6 @@ export const useShipmentStore = defineStore('shipments', {
       const result = await res.json();
       this.allShipmentsPagination(result);
       return result;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 15.10.2024
-     */
-    /**
-     *
-     * @param {*} data = {
-     * 	status: string,
-     * 	date_range = {
-     * 		start: new Date,
-     * 		end: new Date()
-     * 	},
-     * 	buyer_id: number
-     * }
-     * @returns
-     */
-    async fetchShipmentsStatusCount(data: ShipmentsCountDto) {
-      const res = await Reqi(`api/shipments/count`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      return res;
     },
 
     async fetchDeleteShipments(id) {

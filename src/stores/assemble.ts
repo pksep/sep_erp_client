@@ -277,11 +277,11 @@ export const useAssembleStore = defineStore('assemble', {
     async countAssembleKit(
       data = {
         status: 'Собрано',
-        date_range: {
+        dateRange: {
           start: new Date(),
           end: new Date()
         },
-        search_str: null,
+        searchStr: null,
         responsible_user: 0
       }
     ) {
