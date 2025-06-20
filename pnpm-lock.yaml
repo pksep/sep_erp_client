@@ -24,13 +24,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@sep-erp-server/zod-shared':
-<<<<<<< HEAD
-        specifier: ^0.0.294
-        version: 0.0.294
-=======
-        specifier: ^0.0.300
-        version: 0.0.300
->>>>>>> canary
+        specifier: ^0.0.305
+        version: 0.0.305
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.3))(eslint-plugin-vue@9.33.0(eslint@8.57.1))(eslint@8.57.1)
@@ -333,13 +328,10 @@ packages:
     resolution: {integrity: sha512-Y1GkI4ktrtvmawoSq+4FCVHNryea6uR+qUQy0AGxLSsjCX0nVmkYQMBLHDkXZuo5hGx7eYdnIaslsdBFm7zbUw==}
     engines: {node: '>=6.9.0'}
 
-<<<<<<< HEAD
   '@babel/types@7.27.6':
     resolution: {integrity: sha512-ETyHEk2VHHvl9b9jZP5IHPavHYk57EhanlRRuae9XCpb/j5bDCbPPMOBfCWhnl/7EDJz0jEMCi/RhccCE8r1+Q==}
     engines: {node: '>=6.9.0'}
 
-=======
->>>>>>> canary
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
     engines: {node: '>=12'}
@@ -842,13 +834,8 @@ packages:
   '@rushstack/eslint-patch@1.11.0':
     resolution: {integrity: sha512-zxnHvoMQVqewTJr/W4pKjF0bMGiKJv1WX7bSrkl46Hg0QjESbzBROWK0Wg4RphzSOS5Jiy7eFimmM3UgMrMZbQ==}
 
-<<<<<<< HEAD
-  '@sep-erp-server/zod-shared@0.0.294':
-    resolution: {integrity: sha512-3aVW929ujVALXP/D+Jd9A8mseNCr8XgKK5KFSg3k1hN+qR8c+NeUayTl56N7bI6vPM9Rwjis0+LSz1V4XKsDQQ==}
-=======
-  '@sep-erp-server/zod-shared@0.0.300':
-    resolution: {integrity: sha512-LWw2dF7Yi1ctN3pfH76w8WIkA3M1+PT+LtQ6YCr1+vz51KP3KY+4MvMYvZs1Ys4YWdBGJuU6NaUA2GAgLjCglw==}
->>>>>>> canary
+  '@sep-erp-server/zod-shared@0.0.305':
+    resolution: {integrity: sha512-tJc1qOq0nqQIQhJvlHutSPz1qw0t9Kd3Lf1Q2tqD0doJEXSXHQirS9Gdi8ARXbCt40QT3MaiJ5sav8WE5FDSNA==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -1330,13 +1317,8 @@ packages:
     resolution: {integrity: sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==}
     engines: {node: '>=6'}
 
-<<<<<<< HEAD
-  caniuse-lite@1.0.30001723:
-    resolution: {integrity: sha512-1R/elMjtehrFejxwmexeXAtae5UO9iSyFn6G/I806CYC/BLyyBk1EPhrKBkWhy6wM6Xnm47dSJQec+tLJ39WHw==}
-=======
-  caniuse-lite@1.0.30001718:
-    resolution: {integrity: sha512-AflseV1ahcSunK53NfEs9gFWgOEmzr0f+kaMFA4xiLZlr9Hzt7HxcSpIFcnNCUkz6R6dWKa54rUz3HUmI3nVcw==}
->>>>>>> canary
+  caniuse-lite@1.0.30001724:
+    resolution: {integrity: sha512-WqJo7p0TbHDOythNTqYujmaJTvtYRZrjpP8TCvH6Vb9CYJerJNKamKzIWOM4BkQatWj9H2lYulpdAQNBe7QhNA==}
 
   cfb@1.2.2:
     resolution: {integrity: sha512-KfdUZsSOw19/ObEWasvBP/Ac4reZvAGauZhs6S/gqNhXhI7cKwvlH7ulj+dOEYnca4bm4SGo8C1bTAQvnTjgQA==}
@@ -1649,13 +1631,8 @@ packages:
   duplexer2@0.1.4:
     resolution: {integrity: sha512-asLFVfWWtJ90ZyOUHMqk7/S2w2guQKxUI2itj3d92ADHhxUSbCMGi1f1cBcJ7xM1To+pE/Khbwo1yuNbMEPKeA==}
 
-<<<<<<< HEAD
-  electron-to-chromium@1.5.170:
-    resolution: {integrity: sha512-GP+M7aeluQo9uAyiTCxgIj/j+PrWhMlY7LFVj8prlsPljd0Fdg9AprlfUi+OCSFWy9Y5/2D/Jrj9HS8Z4rpKWA==}
-=======
-  electron-to-chromium@1.5.165:
-    resolution: {integrity: sha512-naiMx1Z6Nb2TxPU6fiFrUrDTjyPMLdTtaOd2oLmG8zVSg2hCWGkhPyxwk+qRmZ1ytwVqUv0u7ZcDA5+ALhaUtw==}
->>>>>>> canary
+  electron-to-chromium@1.5.171:
+    resolution: {integrity: sha512-scWpzXEJEMrGJa4Y6m/tVotb0WuvNmasv3wWVzUAeCgKU0ToFOhUW6Z+xWnRQANMYGxN4ngJXIThgBJOqzVPCQ==}
 
   emoji-regex@10.4.0:
     resolution: {integrity: sha512-EC+0oUMY1Rqm4O6LLrgjtYDvcVYTy7chDnM4Q7030tP4Kwj3u/pR6gP9ygnp2CJMK5Gq+9Q2oqmrFJAz01DXjw==}
@@ -3715,11 +3692,7 @@ snapshots:
       '@babel/generator': 7.27.5
       '@babel/parser': 7.27.5
       '@babel/template': 7.27.2
-<<<<<<< HEAD
       '@babel/types': 7.27.6
-=======
-      '@babel/types': 7.27.3
->>>>>>> canary
       debug: 4.4.1
       globals: 11.12.0
     transitivePeerDependencies:
@@ -3740,14 +3713,11 @@ snapshots:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.27.1
 
-<<<<<<< HEAD
   '@babel/types@7.27.6':
     dependencies:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.27.1
 
-=======
->>>>>>> canary
   '@esbuild/aix-ppc64@0.21.5':
     optional: true
 
@@ -4080,11 +4050,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.11.0': {}
 
-<<<<<<< HEAD
-  '@sep-erp-server/zod-shared@0.0.294':
-=======
-  '@sep-erp-server/zod-shared@0.0.300':
->>>>>>> canary
+  '@sep-erp-server/zod-shared@0.0.305':
     dependencies:
       '@types/lodash': 4.17.17
       lodash: 4.17.21
@@ -4691,8 +4657,8 @@ snapshots:
 
   browserslist@4.25.0:
     dependencies:
-      caniuse-lite: 1.0.30001723
-      electron-to-chromium: 1.5.170
+      caniuse-lite: 1.0.30001724
+      electron-to-chromium: 1.5.171
       node-releases: 2.0.19
       update-browserslist-db: 1.1.3(browserslist@4.25.0)
 
@@ -4746,11 +4712,7 @@ snapshots:
 
   callsites@3.1.0: {}
 
-<<<<<<< HEAD
-  caniuse-lite@1.0.30001723: {}
-=======
-  caniuse-lite@1.0.30001718: {}
->>>>>>> canary
+  caniuse-lite@1.0.30001724: {}
 
   cfb@1.2.2:
     dependencies:
@@ -5079,11 +5041,7 @@ snapshots:
     dependencies:
       readable-stream: 2.3.8
 
-<<<<<<< HEAD
-  electron-to-chromium@1.5.170: {}
-=======
-  electron-to-chromium@1.5.165: {}
->>>>>>> canary
+  electron-to-chromium@1.5.171: {}
 
   emoji-regex@10.4.0: {}
 
