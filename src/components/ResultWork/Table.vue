@@ -368,6 +368,7 @@
       :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
       @unmount="unmountEntityModal"
     />
+    {{ console.error('hello 1', entity) }}
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </section>
 </template>
@@ -425,6 +426,32 @@ const state = reactive({
 
 const entity = defineModel<IResultWorkModel>();
 
+watch(
+  [() => entity.value?.typeOperation, () => entity.value?.userIds],
+  async () => {
+    clearPaginationData();
+    state.loader = true;
+    await updateData(entity.value);
+    state.loader = false;
+  },
+  { deep: true }
+);
+
+watch(
+  [() => props.dateRange.start, () => props.dateRange.end],
+  async newValue => {
+    state.loader = true;
+    state.dateRange = wrapDate({
+      start: newValue[0],
+      end: newValue[1]
+    });
+    clearPaginationData();
+    await updateData(entity.value);
+
+    state.loader = false;
+  }
+);
+
 const openDescription = description => {
   state.openModal = true;
   state.description = description;
@@ -440,16 +467,6 @@ const clearPaginationData = () => {
   state.page = 0;
   marksStore.clearMarksData();
 };
-
-watch(
-  [() => entity.value?.typeOperation, () => entity.value?.userIds],
-  async () => {
-    clearPaginationData();
-    state.loader = true;
-    await updateData(entity.value);
-    state.loader = false;
-  }
-);
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
@@ -468,21 +485,6 @@ const handleSearch = async (newValue: string): Promise<void> => {
   clearPaginationData();
   await updateData(entity.value);
 };
-
-watch(
-  [() => props.dateRange.start, () => props.dateRange.end],
-  async newValue => {
-    state.loader = true;
-    state.dateRange = wrapDate({
-      start: newValue[0],
-      end: newValue[1]
-    });
-    clearPaginationData();
-    await updateData(entity.value);
-
-    state.loader = false;
-  }
-);
 
 const updateData = async (dataObject?: any): Promise<void> => {
   await marksStore.fetchResultWorkMarks({

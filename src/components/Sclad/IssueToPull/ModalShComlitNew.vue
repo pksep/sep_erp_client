@@ -607,24 +607,24 @@ const save = async () => {
 const fetchSave = async (child = [], shId = state.shipments.id) => {
   if (!shId) return showMessage('', 'Выберите задачу, ошибка в ID', 'w');
   state.formData = new FormData();
-  state.formData.append('date_order', state.dateOrder);
-  state.formData.append('number_order', state.numberOrder);
+  state.formData.append('dateOrder', state.dateOrder);
+  state.formData.append('numberOrder', state.numberOrder);
   state.formData.append(
-    'date_shipments',
+    'dateShipments',
     dateToTimestampFormat(state.dateShipments)
   );
   state.formData.append(
-    'date_shipments_fakt',
+    'dateShipmentsFakt',
     dateToTimestampFormat(state.dateShipmentsFakt)
   );
-  state.formData.append('fabric_number', state.fabricNumber);
+  state.formData.append('fabricNumber', state.fabricNumber);
   state.formData.append('description', state.description);
-  state.formData.append('name_check', state.nameCheck);
-  state.formData.append('date_create', state.dateCreate);
+  state.formData.append('nameCheck', state.nameCheck);
+  state.formData.append('dateCreate', state.dateCreate);
   state.formData.append('transport', state.transport);
 
-  state.formData.append('responsible_user_id', state.responsibleUser?.id || '');
-  state.formData.append('creater_user_id', state.createrUser?.id || '');
+  state.formData.append('responsibleUserId', state.responsibleUser?.id || '');
+  state.formData.append('createrUserId', state.createrUser?.id || '');
   state.formData.append('childrens', JSON.stringify(child));
   state.formData.append(
     'docs',
