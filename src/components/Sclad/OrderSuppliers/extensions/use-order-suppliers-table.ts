@@ -179,6 +179,8 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const getTooltipItems = (
     items: ModelStockOrderItem[]
   ): IOrderSuppliersTootilip[] => {
+    console.log(items);
+
     return [];
   };
 
