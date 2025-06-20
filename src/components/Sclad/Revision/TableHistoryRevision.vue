@@ -8,7 +8,7 @@
       class="revision__history__table-pagination"
     >
       <template #head>
-        <YHeadTableRowNew>
+        <YHeadTableRow>
           <YTableTh
             class="revision-history-table__th-number"
             data-testid="TableRevision-TableHead-Number"
@@ -32,7 +32,7 @@
               {{ $tt(item.label) }}
             </YTableTh>
           </template>
-        </YHeadTableRowNew>
+        </YHeadTableRow>
       </template>
       <template #search>
         <YSearch
@@ -45,7 +45,7 @@
       </template>
 
       <template #body>
-        <YTableRowNew
+        <YTableRow
           v-for="(item, key) of state.getRevisions"
           :key="key"
           :data-testid="`TableRevision-TableBody-Row${item.id}`"
@@ -91,7 +91,7 @@
               $tt(`entityNames.${state?.selectedObject || EntityTypes.product}`)
             }}
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
       </template>
     </YTable>
   </div>

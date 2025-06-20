@@ -16,7 +16,7 @@
         </colgroup>
       </template>
       <template #head>
-        <YTableRowNew data-testid="TableRevisionPagination-TableRow-Header">
+        <YTableRow data-testid="TableRevisionPagination-TableRow-Header">
           <YTableTh
             :colspan="props.typeObject === EntityTypes.product ? '3' : '2'"
             scope="col"
@@ -33,8 +33,8 @@
           >
             {{ $tt('revision.table.quantity') }}
           </YTableTh>
-        </YTableRowNew>
-        <YTableRowNew data-testid="TableRevisionPagination-TableRow-Columns">
+        </YTableRow>
+        <YTableRow data-testid="TableRevisionPagination-TableRow-Columns">
           <template
             v-for="item of state.revisionTableItems.header"
             :key="item.label"
@@ -52,7 +52,7 @@
               {{ $tt(item.label) }}
             </YTableTh>
           </template>
-        </YTableRowNew>
+        </YTableRow>
       </template>
       <template #search>
         <YSearch
@@ -64,7 +64,7 @@
         />
       </template>
       <template #body>
-        <YTableRowNew
+        <YTableRow
           v-for="item in props.items"
           :key="item.id"
           class="td-row"
@@ -121,7 +121,7 @@
               @mousedown.stop
             />
           </YTableTd>
-        </YTableRowNew>
+        </YTableRow>
       </template>
     </YTable>
     <YDialog
