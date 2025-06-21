@@ -475,7 +475,7 @@ const destroyModalF = (): void => {
 
 const emitElememt = (selectObj, type) => {
   destroyModalF();
-  emits('unmount', { obj: selectObj, type });
+  emits('unmount', { entity: selectObj, type });
 };
 
 const delSelectedPos = (arr, _id) => {

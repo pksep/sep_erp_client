@@ -113,8 +113,8 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getShComplitsCount.value,
-      allFilesLength: getShComplits.value.length,
+      itemsCount: getShComplitsCount.value,
+      itemsLength: getShComplits.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });

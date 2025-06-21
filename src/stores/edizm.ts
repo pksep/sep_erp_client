@@ -1,4 +1,8 @@
 import Req, { Reqi } from '@/utils/req';
+import {
+  CreateEdizmDtoZodType,
+  UpdateEdizmDtoZodType
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useEdizmStore = defineStore('edizm', {
@@ -11,19 +15,19 @@ export const useEdizmStore = defineStore('edizm', {
     allTypeEdizm: state => state._typeEdizm
   },
   actions: {
-    async getAllEdizm() {
+    async getAllEdizm(): Promise<void> {
       const edizm = await Reqi(`api/settings/edizm`);
 
       this.updateEdizm(edizm);
     },
 
-    async getAllTypeEdizm() {
+    async getAllTypeEdizm(): Promise<void> {
       const eType = await Reqi(`api/settings/typeedizm`);
 
       this.updateTypeEdizm(eType);
     },
 
-    async createEdizm(edizm) {
+    async createEdizm(edizm: CreateEdizmDtoZodType): Promise<void> {
       const res = await Req(`api/settings/edizm`, {
         method: 'post',
         headers: {
@@ -33,7 +37,7 @@ export const useEdizmStore = defineStore('edizm', {
         body: JSON.stringify({
           name: edizm.name,
           short_name: edizm.short_name,
-          _typeEdizmId: edizm._typeEdizmId
+          typeEdizmId: edizm.typeEdizmId
         })
       });
       const result = await res.json();
@@ -41,7 +45,7 @@ export const useEdizmStore = defineStore('edizm', {
       this.addEdizm(result);
     },
 
-    async removeEdizm(id) {
+    async removeEdizm(id: number) {
       const res = await Req(`api/settings/edizm/${id}`, {
         method: 'delete'
       });
@@ -49,7 +53,7 @@ export const useEdizmStore = defineStore('edizm', {
       this.getAllEdizm();
       return result;
     },
-    async fetchUpdateEdizm(ez) {
+    async fetchUpdateEdizm(ez: UpdateEdizmDtoZodType): Promise<void> {
       const res = await Req(`api/settings/edizm/update`, {
         method: 'post',
         headers: {

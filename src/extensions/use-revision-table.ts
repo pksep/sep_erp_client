@@ -8,9 +8,9 @@ const revisionTable = (state, emit) => {
     if (!val || !state.type_object) return false;
 
     const data = {
-      new_kolvo: state.update_kolvo,
-      id_object: state.selected.id,
-      type_object: state.type_object
+      newKolvo: state.update_kolvo,
+      idObject: state.selected.id,
+      typeObject: state.type_object
     };
     state.selected.update_kolvo = state.update_kolvo;
     emit('unmount', data);

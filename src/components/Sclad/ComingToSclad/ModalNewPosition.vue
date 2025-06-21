@@ -150,18 +150,18 @@ const props = defineProps<IDataTestidProp>();
 const unmount_table = data => {
   if (!data) return false;
 
-  const { obj, type } = data;
+  const { entity, type } = data;
 
   let check = true;
   for (const mat of state.position_list) {
-    if (mat.obj.id == obj.id && mat.type == type) check = false;
+    if (mat.entity.id == entity.id && mat.type == type) check = false;
   }
   // units_measurement
   if (check)
     state.position_list.push({
       kol: 1,
-      name: obj.name,
-      obj: obj,
+      name: entity.name,
+      entity: entity,
       type: type
     });
   else check = true;
@@ -173,7 +173,8 @@ const returnTypePositions = (type: TypeCategoryEnum) =>
 const delProd = mat => {
   const arr = [];
   for (const item of state.position_list) {
-    if (item.obj.id == mat.obj.id && item.obj.type == mat.obj.type) continue;
+    if (item.entity.id == mat.entity.id && item.entity.type == mat.entity.type)
+      continue;
     arr.push(item);
   }
   state.position_list = arr;

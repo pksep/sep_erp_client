@@ -1,7 +1,7 @@
-import { CreateRoleDto } from '@/stores/dto/roles/create-role.dto';
 import { IRole } from '@/stores/interfaces/roles/interface';
 import { useRolesStore } from '@/stores/roles';
 import { showMessage } from '@/utils';
+import { CreateRoleDtoZodType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
 
@@ -37,7 +37,7 @@ const useDolznUser = () => {
     }
   };
 
-  const createRole = async (data: CreateRoleDto): Promise<void> => {
+  const createRole = async (data: CreateRoleDtoZodType): Promise<void> => {
     const res = await rolesStore.createRole(data);
 
     if (res === null) {

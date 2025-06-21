@@ -113,7 +113,7 @@
                       >Наименование: </span
                     ><input
                       type="text"
-                      :value="state.obj.name"
+                      :value="state.entity.name"
                       data-testid="ModalProvider-Input-ProviderName"
                     />
                   </p>
@@ -122,7 +122,7 @@
                       >ИНН: </span
                     ><input
                       type="text"
-                      :value="state.obj.inn"
+                      :value="state.entity.inn"
                       data-testid="ModalProvider-Input-ProviderInn"
                     />
                   </p>
@@ -131,7 +131,7 @@
                       >КПП: </span
                     ><input
                       type="text"
-                      :value="state.obj.cpp"
+                      :value="state.entity.cpp"
                       data-testid="ModalProvider-Input-ProviderCpp"
                     />
                   </p>
@@ -152,7 +152,7 @@
                         >
                           <tr
                             class="td-row"
-                            v-for="rek in state.obj.rekvisit"
+                            v-for="rek in state.entity.rekvisit"
                             :key="rek.id"
                             :data-testid="`ModalProvider-Table-Requisites${rek.id}`"
                           >
@@ -179,7 +179,7 @@
                         >
                           <tr
                             class="td-row"
-                            v-for="cont in state.obj.contact"
+                            v-for="cont in state.entity.contact"
                             :key="cont.id"
                             :data-testid="`ModalProvider-Table-ContactsRow${cont.id}`"
                           >
@@ -202,7 +202,7 @@
                         </h3>
                         <textarea
                           maxlength="250"
-                          :value="state.obj.description"
+                          :value="state.entity.description"
                           class="table_rek"
                           data-testid="ModalProvider-Textarea-ProviderDescription"
                         ></textarea>
@@ -267,7 +267,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
-  obj: {
+  entity: {
     name: '',
     inn: '',
     cpp: '',
@@ -289,19 +289,19 @@ const setProvider = (provider, e?) => {
   }
   if (e) state.tr = eSelectSpan(state.tr, e);
   state.provider = provider;
-  state.obj.name = provider.name || '';
-  state.obj.inn = provider.inn || '';
-  state.obj.cpp = provider.cpp || '';
-  state.obj.description = provider.description || '';
+  state.entity.name = provider.name || '';
+  state.entity.inn = provider.inn || '';
+  state.entity.cpp = provider.cpp || '';
+  state.entity.description = provider.description || '';
 
-  if (provider.contacts) state.obj.contact = JSON.parse(provider.contacts);
-  else state.obj.contact = [];
+  if (provider.contacts) state.entity.contact = JSON.parse(provider.contacts);
+  else state.entity.contact = [];
 
-  if (provider.rekvisit) state.obj.rekvisit = JSON.parse(provider.rekvisit);
-  else state.obj.rekvisit = [];
+  if (provider.rekvisit) state.entity.rekvisit = JSON.parse(provider.rekvisit);
+  else state.entity.rekvisit = [];
 
-  if (provider.documents) state.obj.documents = provider.documents;
-  else state.obj.documents = [];
+  if (provider.documents) state.entity.documents = provider.documents;
+  else state.entity.documents = [];
 };
 
 const returnProvider = () => {

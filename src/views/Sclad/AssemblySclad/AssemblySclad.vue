@@ -568,8 +568,8 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, computed, onBeforeUnmount, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
+  AssembleIzdEnum,
   compareShipmentWorkingDate,
   dateToFormat,
   EntityTypes,
@@ -663,7 +663,7 @@ const unmountSelectObject = async (data: any): Promise<void> => {
   assembleStore.clearAssemble();
   clearPaginationData();
 
-  if (!data?.obj?.id || data?.select_type === IzdType.detal) {
+  if (!data?.entity?.id || data?.select_type === IzdType.detal) {
     state.parentData = {
       parentType: null,
       parentId: null
@@ -672,12 +672,12 @@ const unmountSelectObject = async (data: any): Promise<void> => {
     return null;
   }
 
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
   state.loader = true;
   shipmentListRef.value?.clearFilter();
   state.parentData = {
     parentType: select_type,
-    parentId: obj.id
+    parentId: entity.id
   };
   await updateData();
   state.loader = false;
@@ -747,12 +747,12 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const showOperationLength = (obj: any): void =>
-  obj?.tech_process?.operations?.length || 0;
+const showOperationLength = (entity: any): void =>
+  entity?.tech_process?.operations?.length || 0;
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.span = eSelectSpan(state.span, e);
-  state.selectAssembly = obj;
+  state.selectAssembly = entity;
 };
 
 const printPage = () => {
@@ -831,25 +831,20 @@ const openIzd = (ass: any): boolean => {
   }
 };
 
-const returnShipmentsDateModal = (
-  izd: any,
-  type: AssembleFilterTypeIzd
-): void => {
+const returnShipmentsDateModal = (izd: any, type: AssembleIzdEnum): void => {
   state.typeForShipment =
-    type === AssembleFilterTypeIzd.cbed
-      ? EntityTypes.cbed
-      : EntityTypes.product;
+    type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
 
-const selectItem = (el, obj: ModelAssemble): void => {
+const selectItem = (el, entity: ModelAssemble): void => {
   el.classList.toggle('checkbox_block_select');
   const foundedAssembleIndex = state.selecitonTr.findIndex(
-    selectedAssemble => selectedAssemble.id === obj.id
+    selectedAssemble => selectedAssemble.id === entity.id
   );
   if (foundedAssembleIndex === -1) {
-    state.selecitonTr.push(obj);
+    state.selecitonTr.push(entity);
   } else {
     state.selecitonTr.splice(foundedAssembleIndex, 1);
   }

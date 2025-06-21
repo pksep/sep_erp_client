@@ -229,14 +229,12 @@ import {
   StatusWorkingsEnum,
   compareShipmentWorkingDate,
   moreMinusNum,
+  WaybilTypeComingEnums,
   returnStatus,
-  precentWorksAsOperation
+  precentWorksAsOperation,
+  PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import {
-  PositionItemType,
-  WaybilTypeComingEnums
-} from '@/stores/dto/waybill/create-waybill.dto';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const emit = defineEmits([

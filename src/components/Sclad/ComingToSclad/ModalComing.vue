@@ -667,16 +667,14 @@ import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/i
 import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable.vue';
 import ModalComingTableAssemble from '@/components/Sclad/ComingToSclad/ModalComingTable.vue';
 import {
-  IProductList,
-  PositionItemType,
-  WaybilTypeComingEnums
-} from '@/stores/dto/waybill/create-waybill.dto';
-import {
   returnEzName,
   posToDeliveries,
   compareShipmentWorkingDate,
   returnTypePosition,
-  ActionEntityTypes
+  ActionEntityTypes,
+  WaybilTypeComingEnums,
+  IProductList,
+  PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { useWaybillsStore } from '@/stores/waybills';
 import { useDeliveriesStore } from '@/stores/deliveries';
@@ -851,7 +849,7 @@ const unmount_position = position_list => {
   if (!position_list) return false;
 
   for (const item of position_list) {
-    const position = item.obj;
+    const position = item.entity;
     position.type = item.type;
 
     const result = posToDeliveries(position, state.product);
@@ -938,7 +936,7 @@ const pushToServer = async () => {
   if (!state.selected_products.length && !state.scladArrSelected.length)
     return showMessage('', 'Выберите позиции для прихода', 'w');
 
-  state.formData.append('id', state.provider?.material_id || null);
+  state.formData.append('material_id', state.provider?.material_id || null);
   state.formData.append('provider_id', state.provider?.id || null);
   state.formData.append('sclad', String(state.sclad));
   state.formData.append('description', state.description);
