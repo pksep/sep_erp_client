@@ -82,6 +82,13 @@
               data-testid="Production-EmploymentTable-Component"
             />
           </div>
+          <button
+            class="btn-small"
+            @click="printPage"
+            data-testid="MetalloworkingSclad-PrintControls-PrintButton"
+          >
+            Печать
+          </button>
         </div>
 
         <div class="result-works-table" v-if="!state.loader">
@@ -120,6 +127,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import Loader from '@/UI/Loader';
+import print from 'print-js';
 
 const router = useRouter();
 
@@ -147,6 +155,17 @@ const openOperationTablo = (userId: number): void => {
 
   const { href } = router.resolve({ path: `/online-board/${userId}` });
   window.open(href, '_blank');
+};
+
+const printPage = () => {
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Действующие производственные задания',
+    ignoreElements: [],
+    font_size: '10pt'
+  });
 };
 
 onMounted(async () => {

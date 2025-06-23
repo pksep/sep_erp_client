@@ -1,8 +1,9 @@
 import Req, { Reqi } from '@/utils/req';
 import {
-  CreateWaybillDto,
+  CreateMetaloworkingDtoZodType,
+  IPaginationReturnData,
   ModelWaybill,
-  UpdateWaybillDto
+  UpdateWaybillDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -19,8 +20,8 @@ export const useWaybillsStore = defineStore('waybills', {
   },
   actions: {
     async fetchPushWaybillCreate(
-      dto: CreateWaybillDto
-    ): Promise<ModelWaybill | null> {
+      data: CreateMetaloworkingDtoZodType
+    ): Promise<ModelWaybill> {
       try {
         const res = await Req(`api/waybill/create`, {
           headers: {
@@ -28,7 +29,7 @@ export const useWaybillsStore = defineStore('waybills', {
             'Content-Type': 'application/json'
           },
           method: 'POST',
-          body: JSON.stringify(dto)
+          body: JSON.stringify(data)
         });
         if (!res.ok) return null;
 
@@ -42,7 +43,7 @@ export const useWaybillsStore = defineStore('waybills', {
       }
     },
 
-    async fetchWaybill(data) {
+    async fetchWaybill(data): Promise<IPaginationReturnData<ModelWaybill>> {
       const res = await Req(`api/waybill/pagination`, {
         headers: {
           Accept: 'application/json',
@@ -51,7 +52,7 @@ export const useWaybillsStore = defineStore('waybills', {
         method: 'POST',
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.setAllWaybill(result);
@@ -63,7 +64,7 @@ export const useWaybillsStore = defineStore('waybills', {
     },
 
     async fetchUpdateWaybill(
-      dto: UpdateWaybillDto
+      dto: UpdateWaybillDtoZodType
     ): Promise<ModelWaybill | null> {
       {
         const res = await Req('api/waybill/update', {
@@ -85,9 +86,9 @@ export const useWaybillsStore = defineStore('waybills', {
       }
     },
 
-    async getWaybillByStockOrder({ stock_order_id, stock_type }) {
+    async getWaybillByStockOrder({ stockOrderId, stockType }) {
       const res = await Reqi(
-        `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
+        `api/waybill/getByStockOrder/${stockOrderId}/${stockType}`
       );
       return res;
     },
@@ -107,7 +108,7 @@ export const useWaybillsStore = defineStore('waybills', {
         ? result.count
         : this._waybills.length;
     },
-    clearWaybill() {
+    clearWaybill(): void {
       this._waybills = [];
     },
 

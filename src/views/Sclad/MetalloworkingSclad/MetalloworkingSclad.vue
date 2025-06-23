@@ -707,12 +707,12 @@ const unmount_user = async user => {
 };
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id || data?.select_type === IzdType.detal) {
+  if (!data?.entity?.id || data?.select_type === IzdType.detal) {
     await clearAllMetallworking();
 
     return null;
   }
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
 
   state.loader = true;
   shipmentListRef.value?.clearFilter();
@@ -720,7 +720,7 @@ const unmountSelectObject = async data => {
   metalWorkingStore.clearAllMetallworkingData();
 
   state.parentData.parentType = select_type;
-  state.parentData.parentId = obj.id;
+  state.parentData.parentId = entity.id;
   await updateData();
   state.loader = false;
 };
@@ -807,9 +807,9 @@ const showInformIzdel = id => {
   state.detalModalKey = random(1, 999);
 };
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.span = eSelectSpan(state.span, e);
-  state.selectMetalloworking = obj;
+  state.selectMetalloworking = entity;
 };
 
 const printPage = () => {
@@ -873,26 +873,27 @@ const OpenWorkersForIzd = metal => {
   state.WorkersForIzdIzd = metal?.detal;
 };
 
-const selectItem = (el, obj) => {
+const selectItem = (el, entity) => {
   el.classList.toggle('checkbox_block_select');
 
-  state.seleciton_tr = state.seleciton_tr.filter(el => el.id !== obj);
+  state.seleciton_tr = state.seleciton_tr.filter(el => el.id !== entity);
 
   let find = false;
   for (const item of state.seleciton_tr) {
-    if (item.id === obj.id) find = true;
+    if (item.id === entity.id) find = true;
   }
 
-  if (find) state.seleciton_tr = state.seleciton_tr.filter(el => el.id !== obj);
-  else if (!find || !state.seleciton_tr.length) state.seleciton_tr.push(obj);
+  if (find)
+    state.seleciton_tr = state.seleciton_tr.filter(el => el.id !== entity);
+  else if (!find || !state.seleciton_tr.length) state.seleciton_tr.push(entity);
 };
 
 const toArchive = () => {
   state.promtKeys = random(1, 999);
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const openOperationPath = metalowork => {
@@ -950,8 +951,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getMetaloworkingsCount,
-    allFilesLength: state.getMetaloworkings.length,
+    itemsCount: state.getMetaloworkingsCount,
+    itemsLength: state.getMetaloworkings.length,
     state: state,
     scrollElement: '.scroll-table'
   });

@@ -55,7 +55,7 @@
       <ModalCompany v-if="state.showModal" @close="state.showModal = false" />
 
       <BanDialog
-        :dialogOpen="state.banDialogOpen"
+        :dialog-open="state.banDialogOpen"
         name="компании"
         @ban="banCompanies"
         @cancel="() => (state.banDialogOpen = false)"
@@ -79,6 +79,8 @@ import { IFilterAttachmentList } from '@/components/Company/interfaces/interface
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
 const authStore = useAuthStore();
+const companyStore = useCompanyStore();
+
 const state = reactive({
   hasAccess: computed(() =>
     authStore.hasRoleAccess('companyBase', 'changeEverything')
@@ -101,8 +103,6 @@ const state = reactive({
   }
 });
 
-const companyStore = useCompanyStore();
-
 const unmountFilterParams = async (params): Promise<void> => {
   state.params = {
     ...state.params,
@@ -118,12 +118,14 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
 };
 
 const unmountFilterByAttachment = async (
-  obj: IFilterAttachmentList
+  entity: IFilterAttachmentList
 ): Promise<void> => {
-  state.params.filterByEntities.materialIds = obj.material.map(m => m.id);
-  state.params.filterByEntities.equipmentIds = obj.equipment.map(e => e.id);
-  state.params.filterByEntities.instrumentIds = obj.instrument.map(i => i.id);
-  state.params.filterByEntities.inventaryIds = obj.inventary.map(i => i.id);
+  state.params.filterByEntities.materialIds = entity.material.map(m => m.id);
+  state.params.filterByEntities.equipmentIds = entity.equipment.map(e => e.id);
+  state.params.filterByEntities.instrumentIds = entity.instrument.map(
+    i => i.id
+  );
+  state.params.filterByEntities.inventaryIds = entity.inventary.map(i => i.id);
 };
 
 const handleSelectCompanies = (ids: number[]): void => {

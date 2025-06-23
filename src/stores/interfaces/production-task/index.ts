@@ -2,6 +2,7 @@ import { IDescriptionFilters } from '@/views/Production/ProductionTask/CreatePro
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   EntityTypes,
+  EnumSubdivision,
   PositionItemType,
   StatusProductionTaskEnum,
   StockOrderType
@@ -28,6 +29,7 @@ interface IOperationPosition {
 export interface IProductionTaskPositions {
   quantity: number;
   id: number;
+  idx: number;
   operationPositions: IOperationPosition[];
 }
 
@@ -38,6 +40,7 @@ export interface ICreateProductionTaskData {
   readonly productionOperationPos: IProductionTaskPositions[];
   readonly description: string;
 }
+
 export interface IGetProductionTaskPafination {
   page: number;
   status?: StatusProductionTaskEnum;
@@ -116,4 +119,10 @@ export class ProductionTaskByEntityDto {
 
 export class GetResultWorksDto {
   dateRange: { start: string; end: string } | null;
+  subdivisonType: EnumSubdivision;
+}
+
+export class AddingProductionTaskDto {
+  productionOperationPos: IProductionTaskPositions[];
+  productionTaskId: number;
 }

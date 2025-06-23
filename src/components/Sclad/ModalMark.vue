@@ -269,7 +269,6 @@
         </button>
       </div>
     </div>
-
     <Loader v-if="state.loader" />
     <ModalHistoryAction
       open
@@ -282,6 +281,7 @@
     />
   </YModal>
 </template>
+
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:
@@ -291,14 +291,14 @@
  */
 import * as _ from 'lodash';
 import { random } from 'lodash';
-import { getDefaultDate, showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -321,8 +321,6 @@ const props = withDefaults(defineProps<IModalMarkProps>(), {
 });
 const emit = defineEmits(['unmount', 'close']);
 
-const defaultDate = getDefaultDate();
-
 const state = reactive({
   loader: false,
   currentMark: null,
@@ -344,11 +342,11 @@ const state = reactive({
   quantityShipped: 0,
   brak: false,
   executionTime: 0,
-  date: defaultDate.end,
+  date: new Date(),
   operationId: null,
   userOptaions: [],
   objDesignation: '',
-  historyActionName: computed(() => [
+  historyActionName: computed((): any[] => [
     {
       key: 'Отметка о выполнении от',
       value: state.date
@@ -361,7 +359,7 @@ const state = reactive({
   },
 
   timeExecutionOneOperation: computed(
-    () => _.round(state.executionTime / state.kol, 2) || 0
+    (): number => _.round(state.executionTime / state.kol, 2) || 0
   ),
 
   actionModalKey: null,
@@ -384,7 +382,7 @@ const changeMarkKol = (event): void => {
   } else {
     showMessage(
       '',
-      `Кол-во выполненных не может быть более ${state.objMaxDet} и не менее ${state.quantityShipped || 1}`,
+      `Кол-во выполненных не может быть более ${state.objMaxDet} и не менее или равной ${state.quantityShipped || 1}`,
       'w'
     );
     event.target.value = state.actualKol;
@@ -437,7 +435,9 @@ const save = async (): Promise<void> => {
     production_task_id: props.productionTaksId || null
   };
 
+  state.loader = true;
   const res = await marksStore.fetchCreateMarks(data);
+  state.loader = false;
   emit('unmount', res);
   closeModal();
 };
@@ -478,7 +478,7 @@ const markActualisation = (): void => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 
   if (props.update) {
     if (!props.markId) return closeModal();

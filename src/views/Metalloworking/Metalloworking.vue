@@ -730,11 +730,6 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th12',
   'th15'
 ]);
-const selectUser = type_open => {
-  state.type_open_user = type_open;
-  state.showModalUser = true;
-  state.keyModalUser = random(1, 999);
-};
 
 const unmount_user = async user => {
   if (user?.id) {
@@ -754,13 +749,13 @@ const unmount_operation_path_metal = async metall => {
 };
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id) {
+  if (!data?.entity?.id) {
     state.loader = true;
     await clearAllMetallworking();
     state.loader = false;
     return null;
   }
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
 
   state.loader = true;
   shipmentListRef.value?.clearFilter();
@@ -768,9 +763,15 @@ const unmountSelectObject = async data => {
   metalWorkingStore.clearAllMetallworkingData();
 
   state.parentData.parentType = select_type;
-  state.parentData.parentId = obj.id;
+  state.parentData.parentId = entity.id;
   await updateData();
   state.loader = false;
+};
+
+const selectUser = type_open => {
+  state.type_open_user = type_open;
+  state.showModalUser = true;
+  state.keyModalUser = random(1, 999);
 };
 
 const keySearch = async str => {
@@ -796,8 +797,8 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const showInformIzdel = id => {
@@ -831,9 +832,9 @@ const combackArchive = async () => {
   return showMessage('', 'Металлообработка возвращена из архива', 's');
 };
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.span = eSelectSpan(state.span, e);
-  state.selectMetalloworking = obj;
+  state.selectMetalloworking = entity;
 };
 
 const removeObject = async () => {
@@ -1011,11 +1012,16 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getMetaloworkingsCount,
-    allFilesLength: state.getMetaloworkings.length,
+    itemsCount: state.getMetaloworkingsCount,
+    itemsLength: state.getMetaloworkings.length,
     state: state,
     scrollElement: '.scroll-table'
   });
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMetallworking();
 };
 
 onMounted(async () => {
@@ -1031,11 +1037,6 @@ onBeforeUnmount(async () => {
   metalWorkingStore.clearAllMetallworkingData();
   state.loader = false;
 });
-
-const cleanSelectedShipments = async (): Promise<void> => {
-  await shipmentListRef.value?.clearFilter();
-  await clearAllMetallworking();
-};
 </script>
 <style scoped>
 .table_block {

@@ -22,10 +22,6 @@
             !Исполнители не выбраны
           </span>
         </p>
-
-        <div class="del-icon" @click.stop="removeEvent(item)">
-          <unicon name="glass-tea" fill="#ee0942d0" width="20" />
-        </div>
       </div>
     </div>
   </div>
@@ -45,7 +41,6 @@ import ModalOperation from '@/views/Production/ProductionTask/ModalOperation';
 import { IOperationTableProps } from './interfaces/operation-table';
 
 const props = withDefaults(defineProps<IOperationTableProps>(), {});
-const emits = defineEmits(['remove-item']);
 
 const state = reactive({
   selectOperation: null,
@@ -63,10 +58,6 @@ const isNotSelectedUsers = (operation: any): boolean => {
     el => !el.selectedUsers.length
   );
   return findNonSelectedUsers ? true : false;
-};
-
-const removeEvent = ({ tOperationId }) => {
-  emits('remove-item', tOperationId);
 };
 </script>
 

@@ -1,24 +1,24 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalKomplect-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalKomplect-destroyModalRight"
+  <ModalRight width="758px" v-bind="props" @close="closeModal">
+    <template #title
+      >Комплектация заказа {{ props.shipments?.number_order }}</template
     >
-      <div :style="hiddens" data-testid="ModalKomplect-Hiddens">
-        <h3 data-testid="ModalKomplect-Order-Number">
-          Комплектация заказа {{ props.shipments?.number_order }}
-        </h3>
+    <div id="komplect">
+      <div :data-testid="props.dataTestid">
         <div v-if="state.komplect.length">
-          <table data-testid="ModalKomplect-Komplect-Table">
-            <thead data-testid="ModalKomplect-TableHead">
-              <tr data-testid="ModalKomplect-TableHead-Row">
-                <th data-testid="ModalKomplect-TableHead-Number">№</th>
-                <th
+          <YTable data-testid="ModalKomplect-Komplect-Table">
+            <template #colspan>
+              <col style="width: 30px" />
+              <col style="width: 115px" />
+              <col style="width: 300px" />
+              <col />
+            </template>
+            <template #head>
+              <YHeadTableRowNew data-testid="ModalKomplect-TableHead-Row">
+                <YTableTh data-testid="ModalKomplect-TableHead-Number"
+                  >№</YTableTh
+                >
+                <YTableTh
                   v-if="props.change_complect || props.is_change_komplit"
                   data-testid="ModalKomplect-TableHead-Action"
                 >
@@ -28,28 +28,32 @@
                     width="20"
                     data-testid="ModalKomplect-TableHead-ActionIcon"
                   />
-                </th>
-                <th data-testid="ModalKomplect-TableHead-Designation">
+                </YTableTh>
+                <YTableTh data-testid="ModalKomplect-TableHead-Designation">
                   Обозначение
-                </th>
-                <th data-testid="ModalKomplect-TableHead-Name">Наименование</th>
-                <th data-testid="ModalKomplect-TableHead-Quantity">Кол-во</th>
-              </tr>
-            </thead>
-            <tbody data-testid="ModalKomplect-TableBody">
-              <tr
+                </YTableTh>
+                <YTableTh data-testid="ModalKomplect-TableHead-Name"
+                  >Наименование</YTableTh
+                >
+                <YTableTh data-testid="ModalKomplect-TableHead-Quantity"
+                  >Кол-во</YTableTh
+                >
+              </YHeadTableRowNew>
+            </template>
+            <template #body>
+              <YTableRowNew
                 v-for="(izd, inx) of state.komplect"
                 :key="izd.id"
                 class="td-row"
                 :data-testid="`ModalKomplect-TableBody-row-${izd.id}`"
               >
-                <td
+                <YTableTd
                   class="center"
                   :data-testid="`ModalKomplect-TableBody-row-number-${izd.id}`"
                 >
                   {{ inx + 1 }}
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   v-if="props.change_complect || props.is_change_komplit"
                   :data-testid="`ModalKomplect-TableBody-row-action-${izd.id}`"
                 >
@@ -64,23 +68,23 @@
                       :data-testid="`ModalKomplect-TableBody-RowActionCheckboxDelete${izd.id}`"
                     ></p>
                   </div>
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   style="width: 10%"
                   @click="openModal(izd.id, izd.type)"
                   :data-testid="`ModalKomplect-TableBody-row-Designation${izd.id}`"
                 >
                   {{ izd.designation }}
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   style="width: 99%"
                   @click="openModal(izd.id, izd.type)"
                   :data-testid="`ModalKomplect-TableBody-RowName${izd.id}`"
                 >
                   {{ izd.name }}
                   <DiscontinuedIcon v-if="izd.discontinued" />
-                </td>
-                <td
+                </YTableTd>
+                <YTableTd
                   class="center"
                   :data-testid="`ModalKomplect-TableBody-RowQuantity${izd.id}`"
                 >
@@ -98,25 +102,23 @@
                     :data-testid="`ModalKomplect-TableBody-RowQuantitySpan${izd.id}`"
                     >{{ izd.quantity }}</span
                   >
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </YTableTd>
+              </YTableRowNew>
+            </template>
+          </YTable>
 
-          <PrintComplet
-            :shipments="props.shipments"
-            v-if="state.print_show"
-            @unmount_print="unmount_print"
-            data-testid="ModalKomplect-Print-Complet"
-          />
           <div class="btn-control" data-testid="ModalKomplect-Button-Control">
-            <button
-              class="btn-add btn-small"
+            <YButton
+              class="no-print"
+              size="small"
               @click="printComplit"
               data-testid="ModalKomplect-Button-Print"
             >
+              <template v-slot:left-icon>
+                <YIcon width="16" height="16" name="printer" />
+              </template>
               Печать
-            </button>
+            </YButton>
           </div>
         </div>
         <strong v-else data-testid="ModalKomplect-NoCompletation"
@@ -136,7 +138,7 @@
       :key="state.cbedModalKey"
       :data-testid="`ModalKomplect-Modal-Cbed${state.parametrs_cbed}`"
     />
-  </div>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -147,23 +149,21 @@
  */
 
 import { random } from 'lodash';
-import PrintComplet from '@/components/IssueShipment/PrintComplect';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import { computed, reactive, watchEffect } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
 import { organiseListToFormat } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalRight from '@/UI/ModalRight.vue';
+import print from 'print-js';
 
 const authStore = useAuthStore();
 const shipmentStore = useShipmentStore();
 
-const emit = defineEmits([]);
-const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
-  useModal(emit);
+const emit = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalKomplectProps>(), {});
 
 const state = reactive({
@@ -172,19 +172,20 @@ const state = reactive({
   cbedModalKey: random(1, 999),
   parametrs_detal: null,
   detalModalKey: random(1, 999),
-
-  print_show: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });
 
-const unmount_print = () => {
-  state.print_show = false;
-};
-
 const printComplit = () => {
-  state.print_show = true;
+  print({
+    printable: 'komplect',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Комплектация заказа',
+    font_size: '10pt',
+    maxWidth: '100%'
+  });
 };
 
 const openModal = (id, type) => {
@@ -202,17 +203,22 @@ const openModal = (id, type) => {
   }
 };
 
-const delitComplect = obj => {
+const delitComplect = entity => {
   state.komplect =
     state.komplect ||
-    [].filter(el => el.obj.id != obj.obj.id && el.type == obj.type);
+    [].filter(el => el.entity.id != entity.entity.id && el.type == entity.type);
 };
 
 const changeKolIzd = (inx, el) => {
   state.komplect[inx].kol = Number(el.value);
 };
 
-onMounted(async () => {
+const closeModal = () => {
+  emit('close');
+};
+
+watchEffect(async () => {
+  if (!props.shipmentId) return;
   const result: any = await shipmentStore.fetchAllShipmentsById({
     id: props.shipmentId,
     light: true
@@ -222,13 +228,13 @@ onMounted(async () => {
 
   try {
     state.komplect = organiseListToFormat({
-      kol: result.kol,
-      listCbed: result.product.listCbed,
-      listDetal: result.product.listDetal
+      quantity: result.kol,
+      listCbed: result.product?.listCbed || [],
+      listDetal: result.product?.listDetal || []
     });
   } catch (e) {
     console.error(e);
-    return destroyModalF();
+    return closeModal();
   }
 });
 </script>
@@ -237,5 +243,9 @@ onMounted(async () => {
 textarea {
   height: 130px;
   width: 99%;
+}
+
+.btn-control > .no-print {
+  margin-right: 0;
 }
 </style>

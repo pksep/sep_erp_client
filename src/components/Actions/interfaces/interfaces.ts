@@ -18,8 +18,12 @@ export interface ICategoriesFiltersEmit {
   (e: 'unmount-choose', value: TChooseActionEntityTypes): void;
 }
 
-export interface ITableActionNewProps {
+export interface ITableActionNewProps extends IDataTestidProp {
   actions: IAction[];
+}
+
+export interface ITableActionNewEmits {
+  (e: 'unmount-scroll', event: Event): void;
 }
 
 export interface IAction

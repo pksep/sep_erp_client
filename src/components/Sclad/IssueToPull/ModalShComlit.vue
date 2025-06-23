@@ -189,7 +189,7 @@
                       atl="Показать"
                       v-if="
                         organiseListToFormat({
-                          kol: shipmentShildren?.kol,
+                          quantity: shipmentShildren?.kol,
                           listCbed: shipmentShildren?.product?.listCbed,
                           listDetal: shipmentShildren?.product?.listDetal
                         }).length
@@ -356,8 +356,8 @@
         </div>
       </div>
       <ModalKomplect
-        v-if="state.selectShipment?.id"
-        :key="state.komplectGenerateKey"
+        :open="state.showComplectModal"
+        @close="state.showComplectModal = false"
         :shipment-id="state.selectShipment?.id"
         :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
       />
@@ -410,7 +410,6 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalUsersListToShComplit from '@/components/Users/ModalListUser';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { showMessage } from '@/utils';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -423,6 +422,7 @@ import {
 import { IModalShComlitProps } from './interfaces/interfaces';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -440,8 +440,8 @@ const state = reactive({
   showModalFiles: false,
   isChangeFolderFile: false,
   formData: new FormData(),
+  showComplectModal: false,
 
-  komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
 
@@ -557,7 +557,7 @@ const update = () => {
 };
 
 const openComplectation = shipment => {
-  state.komplectGenerateKey = random(1, 999);
+  state.showComplectModal = true;
   state.selectShipment = shipment;
 };
 
@@ -593,24 +593,24 @@ const save = async () => {
 const fetchSave = async (child = [], shId = state.shipments.id) => {
   if (!shId) return showMessage('', 'Выберите задачу, ошибка в ID', 'w');
 
-  state.formData.append('date_order', state.dateOrder);
-  state.formData.append('number_order', state.numberOrder);
+  state.formData.append('dateOrder', state.dateOrder);
+  state.formData.append('numberOrder', state.numberOrder);
   state.formData.append(
-    'date_shipments',
+    'dateShipments',
     dateToTimestampFormat(state.dateShipments)
   );
   state.formData.append(
-    'date_shipments_fakt',
+    'dateShipmentsFakt',
     dateToTimestampFormat(state.dateShipmentsFakt)
   );
-  state.formData.append('fabric_number', state.fabricNumber);
+  state.formData.append('fabricNumber', state.fabricNumber);
   state.formData.append('description', state.description);
-  state.formData.append('name_check', state.nameCheck);
-  state.formData.append('date_create', state.dateCreate);
+  state.formData.append('nameCheck', state.nameCheck);
+  state.formData.append('dateCreate', state.dateCreate);
   state.formData.append('transport', state.transport);
-  state.formData.append('shipments_id', shId);
-  state.formData.append('responsible_user_id', state.responsibleUser?.id || '');
-  state.formData.append('creater_user_id', state.createrUser?.id || '');
+  state.formData.append('shipmentsId', shId);
+  state.formData.append('responsibleUserId', state.responsibleUser?.id || '');
+  state.formData.append('createrUserId', state.createrUser?.id || '');
   state.formData.append('childrens', JSON.stringify(child));
   state.formData.append(
     'docs',

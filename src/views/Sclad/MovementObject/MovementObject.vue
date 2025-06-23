@@ -132,13 +132,13 @@ const state = reactive({
     () => movementObjectStore.movementObjectsHistory
   ),
   type: null,
-  obj: null,
+  entity: null,
   range: null
 });
 
 const unmountDate = async (range): Promise<void> => {
   state.range = range;
-  if (state.obj) {
+  if (state.entity) {
     await fetchHistory();
   }
 };
@@ -149,14 +149,14 @@ const unmountCloseWaybillModal = (): void => {
 
 const unmount_select_object = async (data): Promise<void> => {
   if (!data) return;
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
   state.type = select_type;
-  state.obj = obj;
+  state.entity = entity;
   await fetchHistory();
 };
 
 const fetchHistory = async (): Promise<void> => {
-  if (!state.obj) return;
+  if (!state.entity) return;
   state.loader = true;
 
   const startDate = getDateForRequest(state.range?.start || '1970-01-01');
@@ -164,7 +164,7 @@ const fetchHistory = async (): Promise<void> => {
 
   state.range = await movementObjectStore.fetchOneObjectHistory({
     type: state.type,
-    id: state.obj.id,
+    id: state.entity.id,
     startDate,
     endDate
   });

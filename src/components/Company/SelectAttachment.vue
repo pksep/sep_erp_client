@@ -1,7 +1,7 @@
 <template>
   <div class="select_attachment">
     <template v-for="attachment in state.attachmentDialogElements">
-      <div v-for="item in state.obj[attachment.is]" :key="item.id">
+      <div v-for="item in state.entity[attachment.is]" :key="item.id">
         <p>{{ item.name }}</p>
       </div>
     </template>
@@ -142,7 +142,7 @@ const state = reactive({
   showAttachmentModal: false,
   is: RecourcesEntityEnum.material,
   isEdit: props.editable,
-  obj: {
+  entity: {
     materials: [] as ModelMaterial[],
     equipments: [] as ModelEquipment[],
     instruments: [] as ModelInstrument[],
@@ -176,22 +176,22 @@ const state = reactive({
 const tableData = computed(() => {
   switch (state.is) {
     case RecourcesEntityEnum.material:
-      return state.obj.materials;
+      return state.entity.materials;
     case RecourcesEntityEnum.equipment:
-      return state.obj.equipments;
+      return state.entity.equipments;
     case RecourcesEntityEnum.instrument:
-      return state.obj.instruments;
+      return state.entity.instruments;
     case RecourcesEntityEnum.inventary:
-      return state.obj.inventary;
+      return state.entity.inventary;
     default:
       return [];
   }
 });
 
-const obj = defineModel<IAttachmentList>();
+const entity = defineModel<IAttachmentList>();
 
 onMounted(async () => {
-  state.obj = obj.value;
+  state.entity = entity.value;
 });
 
 watch(
@@ -202,9 +202,9 @@ watch(
 );
 
 watch(
-  () => obj.value,
+  () => entity.value,
   () => {
-    state.obj = obj.value;
+    state.entity = entity.value;
   }
 );
 
@@ -216,22 +216,22 @@ const handleClickCard = (element: any) => {
 const setAttachment = (res: any): void => {
   switch (state.is) {
     case RecourcesEntityEnum.material:
-      state.obj.materials = res;
+      state.entity.materials = res;
       break;
     case RecourcesEntityEnum.equipment:
-      state.obj.equipments = res;
+      state.entity.equipments = res;
       break;
     case RecourcesEntityEnum.instrument:
-      state.obj.instruments = res;
+      state.entity.instruments = res;
       break;
     case RecourcesEntityEnum.inventary:
-      state.obj.inventary = res;
+      state.entity.inventary = res;
       break;
     default:
       break;
   }
 
-  emits('unmount', state.obj);
+  emits('unmount', state.entity);
   state.showDialog = false;
 };
 

@@ -261,7 +261,7 @@
                   ? 'Такое наименование уже существует'
                   : 'Введите наименование'
               "
-              @update:modelValue="checkUniqueName"
+              @update:model-value="checkUniqueName"
               :data-testid="`${props.dataTestid}-ParametersFile-Input`"
               required
             />
@@ -504,7 +504,7 @@ const update = async (): Promise<void> => {
   const data = {
     name: state.name + '.' + state.typeFile.name,
     version: state.version,
-    responsible_user_id: state.responsibleUserId,
+    responsibleUserId: state.responsibleUserId,
     id: state.id,
     description: state.description,
     ava: state.ava,

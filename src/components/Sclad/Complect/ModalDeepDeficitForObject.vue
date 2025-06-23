@@ -1437,7 +1437,7 @@ const state = reactive({
   /**
    *  izd_detal_arr = [{
    *  kol: Number,
-   *  obj: {name: String, designation: String, type: String, id: Number, obj: {...}},
+   *  entity: {name: String, designation: String, type: String, id: Number, entity: {...}},
    *  type: String,
    *  ava_path: String,
    *  CB: {ava_path: String, designation: String}
@@ -1659,7 +1659,9 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
 
   if (assemble?.length) {
     const assemblyId = assemble[0].id;
-    window.open(`${window.location.origin}/complect_kit/${assemblyId}`);
+    window.open(
+      `${window.location.origin}/complect_kit/${assemblyId}/null/null`
+    );
   } else {
     showMessage('', 'Изделие не отправлено на сборку', 'i');
   }
@@ -1736,8 +1738,8 @@ const initFetch = async () => {
     }
 
     const wokring = await stockOrderStore.fetchStockOrderByObject({
-      id_object: state.izdel.id,
-      type_object: props.assembly.type_izd
+      entityId: state.izdel.id,
+      typeObject: props.assembly.type_izd
     });
 
     state.loader = false;

@@ -34,7 +34,7 @@
         <TableCbed
           @unmount_set_cbed="setCbed"
           @unmount_db_set_cbed="infoModalCbed"
-          :listCbed="state.oneProductListCbed"
+          :list-cbed="state.oneProductListCbed"
           data-testid="ModalBaseProductAll-TableCbed"
         />
         <p
@@ -475,7 +475,7 @@ const destroyModalF = (): void => {
 
 const emitElememt = (selectObj, type) => {
   destroyModalF();
-  emits('unmount', { obj: selectObj, type });
+  emits('unmount', { entity: selectObj, type });
 };
 
 const delSelectedPos = (arr, _id) => {

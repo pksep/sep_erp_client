@@ -3,14 +3,11 @@ import { defineStore } from 'pinia';
 import {
   GetUsersDto,
   IGetArchiveEntities,
-  CheckTabelUniqueDto
+  CheckTabelUniqueDto,
+  IPaginationReturnData,
+  ModelUser
 } from '@sep-erp-server/zod-shared';
-import {
-  IFullUser,
-  IPaginationUsers,
-  IUser,
-  IUserData
-} from '@/stores/interfaces/users';
+import { IFullUser, IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import AttachFileToUserDto from '@/stores/dto/users/attach-file-to-user.dto';
 
@@ -68,21 +65,6 @@ export const useUsersStore = defineStore('users', {
 
       return res.json();
     },
-    async changeRoleById(id: number, oldId: number) {
-      const res = await Req(`api/users/role/${id}/${oldId}`, {
-        method: 'post'
-      });
-      if (!res.ok) return false;
-
-      return res.json();
-    },
-
-    async getUserWithRole(id: number) {
-      const res = await Req(`api/users/role/${id}`);
-      if (!res.ok) return [];
-
-      return res.json();
-    },
     /**
      * Получаем и возвращаем всех актуальных пользователей
      * @param {GetAllUsersDto} data
@@ -92,9 +74,9 @@ export const useUsersStore = defineStore('users', {
       data: GetAllUsersDto
     ): Promise<IUser[] | IFullUser[] | null> {
       // Если пользователи уже есть - возвращаем созраненный результат
-      const { light = false, checkedCaсhе = false, includeRole = false } = data;
+      const { light = false, checkedCache = false, includeRole = false } = data;
 
-      if (checkedCaсhе && this._users.length) return this._users;
+      if (checkedCache && this._users.length) return this._users;
 
       const result = await Reqi(`api/users/list/${light}/${includeRole}`);
       if (!result) return null;
@@ -117,7 +99,7 @@ export const useUsersStore = defineStore('users', {
      * Получаем и возвращаем всех актуальных пользователей с пагинацией
      * @param {*} data : {
      *  light: boolean
-     *  checkedCaсhе boolean,
+     *  checkedCache boolean,
      *  searchSring: string,
      *  page: number,
      *  ids: number[]
@@ -126,7 +108,7 @@ export const useUsersStore = defineStore('users', {
      */
     async getAllUsersPagination(
       data: GetUsersDto
-    ): Promise<IPaginationUsers | null> {
+    ): Promise<IPaginationReturnData<ModelUser> | null> {
       const res = await Req(`api/users/pagination/all`, {
         method: 'post',
         headers: {
@@ -185,7 +167,7 @@ export const useUsersStore = defineStore('users', {
       return respons;
     },
     async attachFileToUser(data: AttachFileToUserDto) {
-      const res = await Req(`api/users/files/${data.user_id}/${data.file_id}`);
+      const res = await Req(`api/users/files/${data.userId}/${data.fileId}`);
       if (!res.ok) return;
 
       const result = await res.json();

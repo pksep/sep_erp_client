@@ -1,13 +1,13 @@
 <template>
-  <main data-testid="IssueShipment">
-    <h3 data-testid="IssueShipment-Title-ShippingTasks">Задачи на отгрузку</h3>
+  <BasePage data-testid="IssueShipment">
+    <template #title> Задачи на отгрузку </template>
     <ShipmentsTableBlock
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
       :is-show-plus="false"
       :is-sclad="false"
-      :is_print="state.is_print"
-      :isShowKitRemnants="true"
-      @unmount_select_shipment="unmount_table_shipments"
+      :is-print="state.isPrint"
+      is-show-kit-remnants
+      @unmount-select-shipment="unmountSelectShipment"
     />
 
     <div
@@ -90,7 +90,7 @@
       v-if="state.loader"
       data-testid="IssueShipment-ActionsButtons-Loader"
     />
-  </main>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
@@ -101,6 +101,8 @@ import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BanDialog from '@/UI/BanDialog';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import { ModelShipments } from '@sep-erp-server/zod-shared';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
@@ -109,7 +111,7 @@ const state = reactive({
   selectShipments: null,
   tr: null,
   sort_buyer_key: 0,
-  is_print: false,
+  isPrint: false,
   status_sort_key: 0,
 
   promtKeys: null,
@@ -120,7 +122,7 @@ const state = reactive({
   val_sort_status: 'Просрочено,Заказано',
   val_change_offset: 0,
   val_sort_buyer_id: 0,
-  val_search_str: null,
+  searchStr: null,
 
   loader: false,
   banDialog: false,
@@ -130,8 +132,8 @@ const state = reactive({
   )
 });
 
-const unmount_table_shipments = select_shipemnts => {
-  state.selectShipments = select_shipemnts;
+const unmountSelectShipment = (shipment: ModelShipments): void => {
+  state.selectShipments = shipment;
 };
 
 const archive = async () => {
@@ -149,8 +151,8 @@ const unmount_promt = async result => {
 };
 
 const printPage = () => {
-  state.is_print = true;
-  setTimeout(() => (state.is_print = false));
+  state.isPrint = true;
+  setTimeout(() => (state.isPrint = false));
 };
 </script>
 

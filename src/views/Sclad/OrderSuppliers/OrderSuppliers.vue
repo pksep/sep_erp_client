@@ -658,8 +658,8 @@ const updateData = async (): Promise<void> => {
   state.loader = false;
 };
 
-const openWorkers = obj => {
-  state.selectWorkerId = obj.id;
+const openWorkers = entity => {
+  state.selectWorkerId = entity.id;
   state.showWorker = true;
 };
 
@@ -690,8 +690,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getAllDeliveriesCount + state.getStockOrdersCount,
-    allFilesLength: state.getAllDeliveries.length + state.getStockOrders.length,
+    itemsCount: state.getAllDeliveriesCount + state.getStockOrdersCount,
+    itemsLength: state.getAllDeliveries.length + state.getStockOrders.length,
     state: state,
     scrollElement: '.scroll-table'
   });

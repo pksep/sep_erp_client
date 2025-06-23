@@ -189,7 +189,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, GetRemainsDtoZodType } from '@sep-erp-server/zod-shared';
 import ModalPromptMini from '@/UI/ModalPromptMini.vue';
 import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed, watch } from 'vue';
@@ -203,7 +203,6 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useDetalStore } from '@/stores/detal';
 import { useRoute } from 'vue-router';
-import { GetRemainsDto } from '@/stores/dto/sclad/get-remains.dto';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const route = useRoute();
@@ -277,9 +276,10 @@ const keySearch = async str => {
 
 const updateData = async (entityId: number = null) => {
   state.loader = true;
-  const paginationData: GetRemainsDto = {
+  const paginationData: GetRemainsDtoZodType = {
     page: state.page,
     searchString: state.searchString,
+    entityId: null,
     typeObject: props.typeObject
   };
 
@@ -309,8 +309,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: props.totalCount,
-    allFilesLength: props.items.length,
+    itemsCount: props.totalCount,
+    itemsLength: props.items.length,
     state: state,
     scrollElement: '.main_container__table-content'
   });

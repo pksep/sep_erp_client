@@ -9,7 +9,7 @@ import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -107,8 +107,8 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getStockOrdersCount.value,
-      allFilesLength: getStockOrders.value.length,
+      itemsCount: getStockOrdersCount.value,
+      itemsLength: getStockOrders.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot',
       doc: document

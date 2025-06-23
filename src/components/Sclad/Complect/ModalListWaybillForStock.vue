@@ -61,7 +61,7 @@
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:
- * /complect_kit/0 Скомплектованные наборы
+ * /complect_kit/0/null/null Скомплектованные наборы
  * [DiscoveryConditions]:
  * Кликнул на иконку плюсик в графе  "Инфо об отгрузке"
  */
@@ -86,8 +86,8 @@ const state = reactive({
 onMounted(async () => {
   state.loader = true;
   const wbls = await providerStore.getWaybillByStockOrder({
-    stock_order_id: props.stock_id,
-    stock_type: props.stock_type
+    stockOrderId: props.stock_id,
+    stockType: props.stock_type
   });
   state.loader = false;
   try {

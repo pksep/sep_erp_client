@@ -391,7 +391,7 @@
     <ModalTechProcess
       v-if="state.modalTechProcessKey"
       :key="state.modalTechProcessKey"
-      :techProcessID="state.entityId"
+      :tech-process-id="state.entityId"
       :data-testid="`TableAction-Modal-TechProcess${state.entityId}`"
     />
 
@@ -589,7 +589,7 @@ const getTooltipInfo = (item, index: number) => {
       state.entityIdTooltip = item.provider_id;
       break;
     case ActionEntityTypes.buyer:
-      state.entityIdTooltip = item.buyer_id;
+      state.entityIdTooltip = item.buyerId;
       break;
     case ActionEntityTypes.cbed:
       state.entityIdTooltip = item.cbed_id;
@@ -745,9 +745,9 @@ const fetchActions = async () => {
   try {
     state.loader = true;
     const data: any = {
-      type_object: props.type,
-      responsible_id: props.responsibleUserId,
-      id_object: state.id_object,
+      typeObject: props.type,
+      responsibleId: props.responsibleUserId,
+      idObject: state.id_object,
       offset: state.offset,
       searchString: state.searchString
     };
@@ -775,8 +775,8 @@ const callPagination = event => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: state.getActionsCount,
-      allFilesLength: state.getActions.length,
+      itemsCount: state.getActionsCount,
+      itemsLength: state.getActions.length,
       state: state,
       scrollElement: '.scroll-table'
     });

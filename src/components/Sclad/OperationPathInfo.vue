@@ -297,7 +297,7 @@ const addMark = operation => {
 
   state.isUpdate = false;
   state.set_operation = operation;
-  const obj = {
+  const entity = {
     ...operation,
     ...props.izdeles,
     operationId: operation.id,
@@ -309,7 +309,7 @@ const addMark = operation => {
   state.objId = props.izdeles.id;
   state.operationId = operation.id;
   state.objOperationId = operation.tOperationId;
-  state.mark_data = obj;
+  state.mark_data = entity;
 };
 
 const deleteMarkChild = async (markId: number): Promise<void> => {
@@ -388,7 +388,7 @@ onMounted(async () => {
 
   await setTechProcess();
 
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 });
 
 defineExpose({

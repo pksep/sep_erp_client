@@ -160,7 +160,9 @@
                     data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsCell"
                   >
                     <router-link
-                      :to="{ path: `/complect_kit/${state.assembly.id}` }"
+                      :to="{
+                        path: `/complect_kit/${state.assembly.id}/null/null`
+                      }"
                       target="_blank"
                       data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsLink"
                     >
@@ -1159,8 +1161,8 @@ const pushingComplect = async (): Promise<void> => {
       if (!cbed) continue;
 
       const { collected } = await assembleStore.countValueKitByObj({
-        izd_id: cbed.id,
-        izd_type: ActionEntityTypes.cbed
+        izdId: cbed.id,
+        izdType: ActionEntityTypes.cbed
       });
       cbed.collected = collected;
 
@@ -1198,7 +1200,8 @@ const pushingComplect = async (): Promise<void> => {
     const det = state.izdel.listDetal;
     for (const iz of det) {
       const detal = await detalStore.getOneDetal({
-        id: iz.id
+        id: iz.id,
+        modelsInclude: []
       });
       if (!detal) continue;
 
@@ -1220,8 +1223,8 @@ const pushingComplect = async (): Promise<void> => {
         await scladStore.fetchNeedsByParent({
           type: IzdType.detal,
           id: detal.id,
-          parent_id: state.izdel.id,
-          parent_type: state.assembly.type_izd
+          parentId: state.izdel.id,
+          parentType: state.assembly.type_izd
         });
 
       state.izdel.dets.push({
@@ -1290,15 +1293,15 @@ const openRevisionPage = (
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
-const setObject = (obj, type) => {
-  if (!obj.id) return;
+const setObject = (entity, type) => {
+  if (!entity.id) return;
 
   if (type === IzdType.detal) {
-    state.parametrsDetal = obj?.id;
+    state.parametrsDetal = entity?.id;
     state.detalModalKey = random(1, 999);
   }
   if (type === IzdType.cbed) {
-    state.parametrsCbed = obj?.id;
+    state.parametrsCbed = entity?.id;
     state.cbedModalKey = random(1, 999);
   }
 };

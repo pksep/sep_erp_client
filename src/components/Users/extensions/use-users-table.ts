@@ -1,7 +1,8 @@
-import { IFullUser, IPaginationUsers } from '@/stores/interfaces/users';
+import { IFullUser } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
 import { isArrayFullUser } from '@/utils/guards/users/is-full-user';
 import { handleScroll } from '@/utils/pagination';
+import { IPaginationReturnData, ModelUser } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted } from 'vue';
 import { ref, watch } from 'vue';
@@ -34,7 +35,9 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     }
   );
 
-  const fetchUsersWithPagination = async (): Promise<IPaginationUsers> => {
+  const fetchUsersWithPagination = async (): Promise<
+    IPaginationReturnData<ModelUser>
+  > => {
     const res = await usersStore.getAllUsersPagination({
       light: false,
       searchSring: searchStr.value,
@@ -62,8 +65,8 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getUsersCount.value,
-      allFilesLength: getUsersPaginate.value.length,
+      itemsCount: getUsersCount.value,
+      itemsLength: getUsersPaginate.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });

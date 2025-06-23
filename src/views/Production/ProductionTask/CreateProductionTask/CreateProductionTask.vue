@@ -134,10 +134,14 @@ import {
 import OperationTable from '@/views/Production/ProductionTask/OperationTable';
 import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
 import { showMessage } from '@/utils/';
-import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
-import { StockOrderType, copyObject } from '@sep-erp-server/zod-shared';
+import {
+  CreateProductionTaskDtoZodType,
+  StockOrderType,
+  copyObject
+} from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 import { useRoute } from 'vue-router';
+import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 
 const route = useRoute();
 const productionTaskStore = useProductionTaskStore();
@@ -203,6 +207,7 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
     searchStr: filters.searchStr,
     range: filters.range,
+    sortReadiness: filters.sortReadiness,
     typeOperationIds: filters.typeOperationIds
   };
 
@@ -225,10 +230,10 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
 };
 
 const createProductionTask = async (
-  dueDate: Date,
+  dueDate: string,
   typeWork: StockOrderType
 ) => {
-  const productionOperations =
+  let productionOperations =
     typeWork === StockOrderType.metall
       ? state.metaloworkingPositions
       : state.assemblyPositions;
@@ -241,33 +246,9 @@ const createProductionTask = async (
       ? state.uniqueOperationsMo
       : state.uniqueOperationsAss;
 
-  for (const item of productionOperations) {
-    item.operationPositions = operations
-      .map(operation => {
-        const filtersMyPositions = operation.productionOperatioins.filter(
-          position => position.id === item.id
-        );
+  productionOperations = useFormatPosition(productionOperations, operations);
 
-        return filtersMyPositions
-          .map(el => {
-            const currentOperation = el.entity.techProcesses.operations.filter(
-              ops => ops.tOperationId === operation.tOperationId
-            );
-
-            return currentOperation.map(curOperation => ({
-              id: curOperation.id,
-              full_name: operation.full_name,
-              tOperationId: operation.tOperationId,
-              employeeIds: el.selectedUsers
-            }));
-          })
-          .flat();
-      })
-      .filter(operation => operation.length)
-      .flat();
-  }
-
-  const data: ICreateProductionTaskData = {
+  const data: CreateProductionTaskDtoZodType = {
     dueDate,
     typeWork,
     details_filters: state.historySearch,

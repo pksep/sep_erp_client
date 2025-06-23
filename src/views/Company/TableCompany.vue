@@ -20,8 +20,8 @@
           <div class="table-company__wrapper">
             <YCheckbox
               size="small"
-              @update:modelValue="checked => checkCompaniesAll(checked)"
-              :modelValue="isCheckedAll()"
+              @update:model-value="checked => checkCompaniesAll(checked)"
+              :model-value="isCheckedAll()"
             />
           </div>
         </YTableTh>
@@ -58,8 +58,8 @@
             <YCheckbox
               size="small"
               class="table-company__checkbox"
-              :modelValue="isChecked(company.id)"
-              @update:modelValue="checkCompany(company.id)"
+              :model-value="isChecked(company.id)"
+              @update:model-value="checkCompany(company.id)"
               @click.stop
             />
           </div>
@@ -228,10 +228,10 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.allCompaniesCount,
-    allFilesLength: state.allCompanies.length,
+    itemsCount: state.allCompaniesCount,
+    itemsLength: state.allCompanies.length,
     state: state,
-    scrollElement: '.scroll-wrapper'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 

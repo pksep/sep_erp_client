@@ -427,7 +427,6 @@ import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
-import { ITypeOperation } from '@/stores/interfaces/operation';
 import { IUser } from '@/stores/interfaces/users';
 import {
   OperationTehCutType,
@@ -441,7 +440,7 @@ const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const authStore = useAuthStore();
 const state = reactive({
-  operations: [] as ITypeOperation[],
+  operations: [],
   isCreate: false,
 
   selected: null,
@@ -619,7 +618,7 @@ const setTypeOperation = async (): Promise<void> => {
 onMounted(async () => {
   state.loader = true;
   await Promise.all([
-    usersStore.getAllUsers({ light: true, checkedCaсhе: false }),
+    usersStore.getAllUsers({ light: true, checkedCache: false }),
     setTypeOperation()
   ]);
 

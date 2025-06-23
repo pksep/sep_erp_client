@@ -172,8 +172,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getRevisionCount,
-    allFilesLength: state.getRevisions.length,
+    itemsCount: state.getRevisionCount,
+    itemsLength: state.getRevisions.length,
     state: state,
     scrollElement: '.main_container__table-content-history'
   });
@@ -189,7 +189,7 @@ const getUserLogin = user_id => {
 
 onMounted(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   state.loader = false;
 });
 

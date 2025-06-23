@@ -297,14 +297,14 @@ const changeKolvo = (idx, value): void => {
       'Указанное количество неверно, для запуска в производство',
       'w'
     );
-  state.komplect[idx].myQuantity = value;
+  state.komplect[idx].my_kolvo = value;
 };
 
 const start = async (): Promise<void> => {
   if (!props.parametrs || !props.parametrs.izd)
     return showMessage('', 'Сначала выберите изделие', 'w');
 
-  const workers_data = {
+  const workersData = {
     date_order: dateToTimestampFormat(state.date_order),
     number_order: state.number_order,
     description: state.description,
@@ -317,7 +317,7 @@ const start = async (): Promise<void> => {
     // если количество не выбрано, то пропускаем
     if (komplect.myQuantity < 1) continue;
 
-    data['my_kolvo'] = komplect.myQuantity;
+    data['my_kolvo'] = Number(komplect.myQuantity);
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
     working.push({
@@ -331,8 +331,8 @@ const start = async (): Promise<void> => {
 
   state.loader = true;
   const res = await stockOrderStore.fetchCreateStockOrder({
-    workers_complect: working,
-    workers_data
+    workersComplect: working,
+    workersData
   });
   state.loader = false;
   endResult(res);
@@ -424,6 +424,7 @@ th.modal-start-production__th:nth-child(4) {
 
 td.modal-start-production__td {
   hyphens: auto;
+  word-wrap: break-word;
   --td-vertical-padding: 4.5px;
 }
 

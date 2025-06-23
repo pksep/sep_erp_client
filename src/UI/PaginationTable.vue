@@ -28,6 +28,7 @@
             <tr
               class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-TableRow-Search`"
+              v-if="props.showSearch"
             >
               <td
                 class="table-yui-kit__td table-yui-kit__td-search"
@@ -231,8 +232,8 @@ const callPagination = (event: Event): void => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: count.value,
-      allFilesLength: items.value.length,
+      itemsCount: count.value,
+      itemsLength: items.value.length,
       state: state,
       scrollElement: `.${type.value}`
     });

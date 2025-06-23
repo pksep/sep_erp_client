@@ -18,9 +18,9 @@
         v-model="state.sort_type"
         data-testid="Assembly-Select-SortByType"
       >
-        <option :value="AssembleFilterTypeIzd.all">Все</option>
-        <option :value="AssembleFilterTypeIzd.cbed">Сборки</option>
-        <option :value="AssembleFilterTypeIzd.product">Изделия</option>
+        <option :value="AssembleIzdEnum.all">Все</option>
+        <option :value="AssembleIzdEnum.cbed">Сборки</option>
+        <option :value="AssembleIzdEnum.product">Изделия</option>
       </select>
       <strong
         style="margin-left: 20px"
@@ -573,8 +573,10 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import {
+  AssembleIzdEnum,
   dateToFormat,
   moreMinusNum,
+  SortReadinesEnum,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -597,7 +599,6 @@ import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import { AssembleFilterTypeIzd } from './interface/assembly';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import {
@@ -661,10 +662,10 @@ const state = reactive({
   selectShipmentId: null,
   searchString: '',
 
-  sort_type: AssembleFilterTypeIzd.all,
-  sortTypeValue: AssembleFilterTypeIzd.all,
+  sort_type: AssembleIzdEnum.all,
+  sortTypeValue: AssembleIzdEnum.all,
   sort_readiness: 'any',
-  sortReadinessValue: 'any',
+  sortReadinessValue: SortReadinesEnum.any,
   starting_print: false,
   keyModalUser: 0,
   responsibleUserId: null,
@@ -694,7 +695,7 @@ watch(
 
 watch(
   () => state.sort_readiness,
-  async (newVal, oldVal) => {
+  async (newVal: SortReadinesEnum, oldVal) => {
     if (newVal !== oldVal) {
       state.loader = true;
       clearPaginationData();
@@ -757,13 +758,13 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.span = eSelectSpan(state.span, e);
-  state.selectAssembly = obj;
+  state.selectAssembly = entity;
 };
 
 const removeObject = async () => {
@@ -799,16 +800,19 @@ const openIzd = ass => {
   }
 };
 
-const openDescription = description => {
+const openDescription = (description: string): void => {
   state.description = description;
   state.showDescriptionModal = true;
 };
 
-const openDocuments = async (id, type_izd) => {
+const openDocuments = async (
+  id: number,
+  typeIzd: AssemblyTypeIzdEnum
+): Promise<void> => {
   state.showModalFiles = true;
   state.loader = true;
-  const obj =
-    type_izd === AssemblyTypeIzdEnum.cbed
+  const entity =
+    typeIzd === AssemblyTypeIzdEnum.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
           id
@@ -819,9 +823,9 @@ const openDocuments = async (id, type_izd) => {
         });
   state.loader = false;
 
-  if (!obj?.documents?.length) return showMessage('', 'Документов нет', 'w');
+  if (!entity?.documents?.length) return showMessage('', 'Документов нет', 'w');
 
-  state.itemFiles = obj.documents;
+  state.itemFiles = entity.documents;
 };
 
 const openOperationPath = assemble => {
@@ -842,9 +846,7 @@ const returnFirstDate = ass => {
 
 const returnShipmentsDateModal = (izd, type) => {
   state.typeForShipment =
-    type === AssembleFilterTypeIzd.cbed
-      ? EntityTypes.cbed
-      : EntityTypes.product;
+    type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
@@ -928,6 +930,7 @@ const updateData = async () => {
     shipmentId: state.selectShipmentId,
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
+    parentData: null,
     sortReadines: state.sortReadinessValue,
     responsibleUserId: state.responsibleUserId
   });
@@ -944,8 +947,8 @@ const clearAllAssemble = async (data?: any): Promise<void> => {
   state.loader = true;
   assembleStore.clearAssemble();
   state.responsibleUserId = null;
-  state.sortTypeValue = AssembleFilterTypeIzd.all;
-  state.sortReadinessValue = 'any';
+  state.sortTypeValue = AssembleIzdEnum.all;
+  state.sortReadinessValue = SortReadinesEnum.any;
   state.selectShipmentId = data?.shipmentId ? data.shipmentId : null;
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
   state.productIds = data?.product_ids?.length ? data.product_ids : [];
@@ -967,8 +970,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
+    itemsCount: state.getAssemblesCount,
+    itemsLength: state.getAssembles.length,
     state: state,
     scrollElement: '.scroll-table'
   });

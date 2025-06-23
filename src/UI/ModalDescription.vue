@@ -25,6 +25,7 @@ import {
   IModalDescriptionProps
 } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
+import { onUnmounted } from 'vue';
 
 const emits = defineEmits<IModalDescriptionEmit>();
 
@@ -43,6 +44,10 @@ watch(
     if (props.parametrs) state.description = props.parametrs;
   }
 );
+
+onUnmounted(() => {
+  state.description = null;
+});
 </script>
 
 <style scoped>

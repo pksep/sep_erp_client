@@ -237,9 +237,9 @@ const startToWokring = async (inx: number): Promise<void> => {
   }
 
   formData.append('description', description || '');
-  formData.append('receiving_user_id', receiving_user_id || 0);
-  formData.append('id_kit', id);
-  formData.append('added_quantity', assembly_kit.setValue);
+  formData.append('receivingUserId', receiving_user_id || 0);
+  formData.append('idKit', id);
+  formData.append('addedQuantity', assembly_kit.setValue);
 
   state.loader = true;
   const res = await assembleStore.fetchUpdateAssembleKit(formData);
@@ -261,7 +261,7 @@ onMounted(async () => {
     })
   };
   state.assemblyKit = state.assembly.assembly_kits;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 
   state.loader = false;
 });

@@ -4,8 +4,10 @@ import {
   ActionEntityTypes,
   EntityTypes,
   EnumRequisitesUserType,
+  IzdType,
   StatusStockOrderEnum,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  EnumSubdivision
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -16,11 +18,44 @@ export default {
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
     },
+    racks: {
+      title: 'Стеллажи',
+      createTitle: 'Создать стеллаж',
+      editTitle: 'Редактирование стеллажа'
+    },
+    buttons: {
+      create: 'Создать',
+      edit: 'Редактировать',
+      archive: 'Архив'
+    },
+    profile: 'Мой профиль',
+    deficits: {
+      designation: 'Обозначение',
+      name: 'Наименование',
+      dueDate: 'Дата срочности',
+      plannedDeliveryDate: 'Дата плановой отгрузки',
+      deficit: 'Дефицит',
+      searchPlaceholder: 'Поиск по обозначению и наименованию',
+      potentialStock: 'Потребность...',
+      potentialStockTooltip: 'Потребность по заказам склада',
+      stock: 'Остаток',
+      status: 'Статус',
+      qwq: 'СВОЕ',
+      qwqTooltip: 'Кол-во (по ум.=рекомендуемому кол-ву)',
+      minStock: 'Мин. остаток',
+      minStockTooltip: 'Минимальный остаток',
+      recommendedStock: 'Рек. остаток',
+      recommendedStockTooltip: 'Рекомендуемый остаток',
+      timeNormPerUnit: 'Норма времени на одну единицу',
+      orderedForProduction: 'Заказано на производстве',
+      actualStock: 'Реальный остаток...',
+      actualStockTooltip:
+        'Реальный остаток с учетом планируемых отгрузок и планируемого производства'
+    },
     ostatkiPCBD: {
       title: 'Остатки продукции, сборок и деталей',
       additionToTitle: 'на складе'
-    },
-    profile: 'Мой профиль'
+    }
   },
   tables: {
     product: {
@@ -42,6 +77,14 @@ export default {
       changeHistory: 'История изменений',
       accessory: 'Принадлежность',
       publication: 'Публикация'
+    },
+    racks: {
+      inputs: {
+        deept: 'Глубина:',
+        xSize: 'Кол-во полок:',
+        ySize: 'Кол-во рядов:'
+      },
+      headerTitle: 'Ширина/Высота'
     }
   },
   roles: {
@@ -54,8 +97,8 @@ export default {
     }
   },
   sclad: {
-    deficit: 'Дефицит продукции',
-    assemblies: 'Дефицит Сборочных Единиц',
+    deficit: 'Дефицит Продукции',
+    assemblies: 'Дефицит сборочных единиц',
     partsDeficit: 'Дефицит Деталей',
     balances: 'Остатки продукции, сборок и деталей на складе',
     revision: 'Ревизия',
@@ -296,6 +339,29 @@ export default {
       inKits: 'В наборах'
     }
   },
+  resultWork: {
+    table: {
+      tabelNumber: 'Табельный номер',
+      employee: 'Сотрудник',
+      date: 'Дата',
+      operation: 'Операция',
+      essence: 'Сущность',
+      oneItem: 'За 1 шт.',
+      party: 'За партию',
+      allTime: 'Всего н.ч.',
+      image: 'Изображение',
+      type: 'Тип',
+      name: 'Наименование',
+      designation: 'Обозначение',
+      quantity: 'Кол-во',
+      preTime: 'Подг. вр., Н.Ч.',
+      preTimeFull: 'Подготовительное время Н.Ч.',
+      auxTime: 'Всп. вр., Н.Ч.',
+      auxTimeFull: 'Вспомогательное время Н.Ч.',
+      machTime: 'Маш. вр., Н.Ч.',
+      machTimeFull: 'Машинное время Н.Ч.'
+    }
+  },
   orderFilter: {
     title: 'Фильтр по заказу',
     chips: {
@@ -477,6 +543,63 @@ export default {
     }
   },
   deficit: {
+    detal: {
+      filters: {
+        titles: {
+          status: 'Статус',
+          deficit: 'Дефицит'
+        }
+      },
+      table: {
+        headers: {
+          designation: 'Обозначение',
+          name: 'Наименование',
+          dateUrgency: 'Дата по срочности',
+          datePlane: 'Дата плановой отгрузки',
+          deficit: 'Дефицит',
+          orderDemand: 'Потребность...',
+          balance: 'Остаток',
+          takingIntoAccountCbedAndProduct: 'С учетом прихода Сб и Изд',
+          status: 'Статус',
+          minBalance: 'Мин. остаток',
+          recommendedBalance: 'Рек. остаток',
+          CNC: 'ЧПУ',
+          standartTimePerUnit: 'Норма времени на одну единицу',
+          count: 'СВОЕ',
+          orderFromProduction: 'Заказано на производстве',
+          deficitTakingIntoAccount: 'Дефицит с учетом произв.',
+          realBalance: 'Реальный остаток...'
+        },
+        search: {
+          placeholder: 'Поиск по обозначению и наименованию'
+        },
+        cnc: {
+          yes: 'Да',
+          no: 'Нет'
+        },
+        actions: {
+          order: 'Заказ',
+          note: 'Примечание',
+          techProcess: 'Тех. процесс'
+        },
+        tooltip: {
+          orderDemand: 'Потребность по заказам склада',
+          minBalance: 'Минимальный остаток',
+          recommendedBalance: 'Рекомендуемый остаток',
+          count: 'Кол-во (по ум.=рекомендуемому кол-ву)',
+          realBalance:
+            'Реальный остаток с учетом планируемых отгрузок и планируемого производства',
+          orderNote: 'Заказы, примечание и др.'
+        },
+        status: {
+          [statusWorkingsDeficit.notOrder]: 'Не заказано',
+          [statusWorkingsDeficit.order]: 'Заказано'
+        }
+      },
+      buttons: {
+        putIntoProduction: 'Запустить в производство'
+      }
+    },
     izd: {
       filters: {
         titles: {
@@ -540,7 +663,12 @@ export default {
         recommendationForOrdering: 'Рекомендации к заказу',
         myQuantity: 'Свое кол-во'
       },
-      placeholder: 'Поиск по номеру заказа'
+      placeholder: 'Поиск по номеру заказа',
+      types: {
+        [IzdType.cbed]: 'Сборка',
+        [IzdType.detal]: 'Деталь',
+        [IzdType.product]: 'Изделие'
+      }
     },
     textarea: {
       placeholder: 'Введите примечание'
@@ -590,5 +718,12 @@ export default {
     [RecourcesEntityEnum.instrument]: 'Инструмент',
     [RecourcesEntityEnum.inventary]: 'Техника',
     [RecourcesEntityEnum.equipment]: 'Обородование'
+  },
+  userBlock: {
+    subdivision: {
+      [EnumSubdivision.Metaloworking]: 'Металлообработка',
+      [EnumSubdivision.Assemble]: 'Сборка',
+      [EnumSubdivision.Sclad]: 'Склад'
+    }
   }
 };

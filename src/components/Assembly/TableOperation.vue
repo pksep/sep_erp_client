@@ -896,8 +896,8 @@ const updateMark = (ass, mark: ModelMarks): void => {
   state.markUpdateKey = random(1, 999);
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const openOperationPath = assemble => {
@@ -977,8 +977,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
+    itemsCount: state.getAssemblesCount,
+    itemsLength: state.getAssembles.length,
     state: state,
     scrollElement: '.scroll-table'
   });
@@ -990,7 +990,7 @@ onBeforeMount(async () => {
   clearPaginationData();
   await usersStore.getAllUsers({
     light: true,
-    checkedCaсhе: false,
+    checkedCache: false,
     includeRole: false
   });
   await initialAssembleTypeOperation();

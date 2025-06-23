@@ -7,7 +7,7 @@
   >
     <div
       class="company-modal"
-      v-if="state.obj"
+      v-if="state.entity"
       :data-testid="`${props.dataTestid}-Company`"
     >
       <div
@@ -68,8 +68,9 @@
                   >Выделить в поиске
                 </label>
                 <YCheckbox
+                  id="attention"
                   size="big"
-                  v-model="state.obj.attention"
+                  v-model="state.entity.attention"
                   :data-testid="`${props.dataTestid}-Attention-Checkbox`"
                 />
               </div>
@@ -83,7 +84,7 @@
             </h4>
             <YTextarea
               class="company-modal-content__info__left__textarea initial"
-              v-model="state.obj.description"
+              v-model="state.entity.description"
               :readonly="!state.isEdit"
               placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea`"
@@ -95,7 +96,7 @@
               </h4>
               <AttachFileComponent
                 :data-testid="`${props.dataTestid}-AttachFileComponent`"
-                v-model="state.obj.documents"
+                v-model="state.entity.documents"
                 :editable="state.isEdit"
               />
             </section>
@@ -109,12 +110,16 @@
               :data-testid="`${props.dataTestid}-ModalContentRight-Heading`"
             >
               <div :data-testid="`${props.dataTestid}-Heading-Buyers`">
-                <p :data-testid="`${props.dataTestid}-Provider-Paragraph`">
+                <label
+                  for="provider"
+                  :data-testid="`${props.dataTestid}-Provider-Paragraph`"
+                >
                   Поставщик
-                </p>
+                </label>
                 <YCheckbox
+                  id="provider"
                   :model-value="
-                    state.obj.type.includes(EnumCompanyType.provider)
+                    state.entity.type.includes(EnumCompanyType.provider)
                   "
                   @update:model-value="toggleType(EnumCompanyType.provider)"
                   :disabled="!state.isEdit"
@@ -122,22 +127,34 @@
                 />
               </div>
               <div :data-testid="`${props.dataTestid}-Buyer`">
-                <p :data-testid="`${props.dataTestid}-Buyer-Title`">
+                <label
+                  for="buyer"
+                  :data-testid="`${props.dataTestid}-Buyer-Title`"
+                >
                   Покупатель
-                </p>
+                </label>
                 <YCheckbox
-                  :model-value="state.obj.type.includes(EnumCompanyType.buyer)"
+                  id="buyer"
+                  :model-value="
+                    state.entity.type.includes(EnumCompanyType.buyer)
+                  "
                   @update:model-value="toggleType(EnumCompanyType.buyer)"
                   :disabled="!state.isEdit"
                   :data-testid="`${props.dataTestid}-Buyer-Checkbox`"
                 />
               </div>
               <div :data-testid="`${props.dataTestid}-Diler`">
-                <p :data-testid="`${props.dataTestid}-Diler-Paragraph`">
+                <label
+                  for="dealer"
+                  :data-testid="`${props.dataTestid}-Diler-Paragraph`"
+                >
                   Дилер
-                </p>
+                </label>
                 <YCheckbox
-                  :model-value="state.obj.type.includes(EnumCompanyType.dealer)"
+                  id="dealer"
+                  :model-value="
+                    state.entity.type.includes(EnumCompanyType.dealer)
+                  "
                   @update:model-value="toggleType(EnumCompanyType.dealer)"
                   :disabled="!state.isEdit"
                   :data-testid="`${props.dataTestid}-Diler-Checkbox`"
@@ -161,7 +178,7 @@
                   >
                   <YInput
                     v-if="state.isEdit"
-                    v-model="state.obj.name"
+                    v-model="state.entity.name"
                     class="initial"
                     placeholder="Введите Наименование"
                     :data-testid="`${props.dataTestid}-Name-Input`"
@@ -169,9 +186,9 @@
                   <div
                     v-else
                     class="short-information__information-text"
-                    :data-testid="`${props.dataTestid}-Obj-Name`"
+                    :data-testid="`${props.dataTestid}-entity-Name`"
                   >
-                    <span>{{ state.obj.name }}</span>
+                    <span>{{ state.entity.name }}</span>
                   </div>
                 </div>
                 <div :data-testid="`${props.dataTestid}-Inn`">
@@ -182,7 +199,7 @@
                   >
                   <YInput
                     v-if="state.isEdit"
-                    v-model="state.obj.inn"
+                    v-model="state.entity.inn"
                     class="initial"
                     placeholder="Введите ИНН"
                     :data-testid="`${props.dataTestid}-Inn-Input`"
@@ -193,7 +210,7 @@
                     :data-testid="`${props.dataTestid}-Text-Object`"
                   >
                     <span :data-testid="`${props.dataTestid}-Object-Text`">{{
-                      state.obj.inn
+                      state.entity.inn
                     }}</span>
                   </div>
                 </div>
@@ -205,7 +222,7 @@
                   >
                   <YInput
                     v-if="state.isEdit"
-                    v-model="state.obj.cpp"
+                    v-model="state.entity.cpp"
                     class="initial"
                     placeholder="Введите КПП"
                     :data-testid="`${props.dataTestid}-Kpp-Input`"
@@ -216,7 +233,7 @@
                     :data-testid="`${props.dataTestid}-Kpp-Object`"
                   >
                     <span :data-testid="`${props.dataTestid}-Object-Kpp`">{{
-                      state.obj.cpp
+                      state.entity.cpp
                     }}</span>
                   </div>
                 </div>
@@ -230,7 +247,7 @@
               <RequisiteTable
                 :editable="state.isEdit"
                 :data-testid="`${props.dataTestid}-Requistes-Table`"
-                v-model="state.obj.requisites"
+                v-model="state.entity.requisites"
               />
             </div>
 
@@ -241,7 +258,7 @@
               <AttachContactComponent
                 :editable="state.isEdit"
                 :data-testid="`${props.dataTestid}-AttachContactComponent`"
-                v-model="state.obj.contacts"
+                v-model="state.entity.contacts"
               />
             </div>
           </div>
@@ -249,11 +266,11 @@
 
         <div
           class="company-modal-content__orders"
-          v-if="state.obj.type.length > 0"
+          v-if="state.entity.type.length > 0"
           :data-testid="`${props.dataTestid}-CompanyOrders-Wrapper`"
         >
           <CompanyOrders
-            :type="state.obj.type"
+            :type="state.entity.type"
             :data-testid="`${props.dataTestid}-CompanyOrders`"
           />
         </div>
@@ -264,7 +281,7 @@
         >
           <SelectAttachment
             @unmount="unmountAttachment"
-            v-model="state.obj"
+            v-model="state.entity"
             :editable="state.isEdit"
             :data-testid="`${props.dataTestid}-SelectAttachment`"
           />
@@ -326,7 +343,7 @@
     </div>
 
     <BanDialog
-      :dialogOpen="state.banDialogOpen"
+      :dialog-open="state.banDialogOpen"
       name="Компания"
       :data-testid="`${props.dataTestid}-BanDialog`"
       @ban="banCompany"
@@ -338,7 +355,7 @@
     v-if="state.historyModal"
     :type="ActionEntityTypes.company"
     :open="state.historyModal"
-    :entity-id="state.obj.id"
+    :entity-id="state.entity.id"
     :name="state.historyActionName"
     :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     @close="state.historyModal = false"
@@ -377,7 +394,7 @@ const companyStore = useCompanyStore();
 const state = reactive({
   openModal: false,
   company: computed(() => companyStore.getOneCompany),
-  obj: null,
+  entity: null,
   banDialogOpen: false,
   isEdit: false,
   action: ActionsEnum.update,
@@ -397,11 +414,11 @@ onMounted(async () => {
       'inventary',
       'contacts'
     ]);
-    state.obj = JSON.parse(JSON.stringify(state.company));
+    state.entity = JSON.parse(JSON.stringify(state.company));
   } else {
     state.action = ActionsEnum.create;
     state.isEdit = true;
-    state.obj = {
+    state.entity = {
       name: '',
       inn: '',
       cpp: '',
@@ -463,36 +480,36 @@ const closeModal = () => {
   emits('close');
 };
 
-const unmountAttachment = async (obj: IAttachmentList): Promise<void> => {
-  state.obj.materials = obj.materials;
-  state.obj.equipments = obj.equipments;
-  state.obj.instruments = obj.instruments;
-  state.obj.inventary = obj.inventary;
+const unmountAttachment = async (entity: IAttachmentList): Promise<void> => {
+  state.entity.materials = entity.materials;
+  state.entity.equipments = entity.equipments;
+  state.entity.instruments = entity.instruments;
+  state.entity.inventary = entity.inventary;
 };
 
 const saveCompany = async (): Promise<void> => {
   let isOk: boolean;
   const data: CreateCompanyDtoZodType = {
-    name: state.obj.name,
-    inn: state.obj.inn,
-    cpp: state.obj.cpp,
-    description: state.obj.description,
-    attention: state.obj.attention,
-    type: state.obj.type,
-    requisites: state.obj.requisites,
-    documentIds: state.obj.documents.map(item => item.id),
-    contactIds: state.obj.contacts.map(item => item.id),
-    materialIds: state.obj.materials.map(item => item.id),
-    equipmentIds: state.obj.equipments.map(item => item.id),
-    instrumentIds: state.obj.instruments.map(item => item.id),
-    inventaryIds: state.obj.inventary.map(item => item.id)
+    name: state.entity.name,
+    inn: state.entity.inn,
+    cpp: state.entity.cpp,
+    description: state.entity.description,
+    attention: state.entity.attention,
+    type: state.entity.type,
+    requisites: state.entity.requisites,
+    documentIds: state.entity.documents.map(item => item.id),
+    contactIds: state.entity.contacts.map(item => item.id),
+    materialIds: state.entity.materials.map(item => item.id),
+    equipmentIds: state.entity.equipments.map(item => item.id),
+    instrumentIds: state.entity.instruments.map(item => item.id),
+    inventaryIds: state.entity.inventary.map(item => item.id)
   };
   if (state.action === ActionsEnum.create) {
     isOk = await companyStore.addCompany(data);
   } else {
     const updatedData: UpdateCompanyDtoZodType = {
       ...data,
-      id: state.obj.id
+      id: state.entity.id
     };
     isOk = await companyStore.updateCompany(updatedData);
   }
@@ -513,16 +530,16 @@ const cancelEdit = (): void => {
     closeModal();
     return;
   }
-  state.obj = JSON.parse(JSON.stringify(state.company));
+  state.entity = JSON.parse(JSON.stringify(state.company));
   state.isEdit = false;
 };
 
 const toggleType = (type: EnumCompanyType): void => {
-  const index = state.obj.type.indexOf(type);
+  const index = state.entity.type.indexOf(type);
   if (index === -1) {
-    state.obj.type.push(type);
+    state.entity.type.push(type);
   } else {
-    state.obj.type.splice(index, 1);
+    state.entity.type.splice(index, 1);
   }
 };
 </script>
