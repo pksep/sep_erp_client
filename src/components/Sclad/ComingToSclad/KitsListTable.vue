@@ -148,9 +148,11 @@ watch(
  * @param isSelected
  */
 const handleTotalSelected = (isSelected: boolean): void => {
+  const countToReceived = isSelected ? 1 : 0;
   state.kits = state.kits.map(kit => ({
     ...kit,
-    isSelected: kit.isDisabled ? false : isSelected
+    isSelected: kit.isDisabled ? false : isSelected,
+    countToReceived: kit.isDisabled ? 0 : countToReceived
   }));
 
   state.isAllSelected = isSelected;
