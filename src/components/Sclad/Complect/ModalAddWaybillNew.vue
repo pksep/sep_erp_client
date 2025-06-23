@@ -8,9 +8,7 @@
     <template #title>
       Накладная на комплектацию
       {{
-        state.ass?.type_izd === AssembleFilterTypeIzd.cbed
-          ? 'Сборки'
-          : 'Изделия'
+        state.ass?.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия'
       }}
       № от
       {{ dataReturn() }}
@@ -30,7 +28,7 @@
             <h3 data-testid="ModalAddWaybill-WaybillDetails-InfoHeading">
               Информация по
               {{
-                state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+                state.ass?.type_izd === ActionEntityTypes.cbed
                   ? 'Сборочной единице'
                   : 'Изделию'
               }}
@@ -403,7 +401,7 @@
           <h3 data-testid="ModalAddWaybill-Complectation-Header">
             Комплектация
             {{
-              state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+              state.ass?.type_izd === ActionEntityTypes.cbed
                 ? 'Сборочной единицы'
                 : 'Изделия'
             }}
@@ -689,10 +687,7 @@
                     <YTableTd
                       class="center"
                       @click="
-                        openNeedsShipmentsToSclad(
-                          cbed,
-                          AssembleFilterTypeIzd.cbed
-                        )
+                        openNeedsShipmentsToSclad(cbed, ActionEntityTypes.cbed)
                       "
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ScladNeedCell`"
                     >
@@ -1903,7 +1898,6 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
   moreMinusNum,
   compareShipmentWorkingDate,
@@ -2049,7 +2043,7 @@ const unmountOperationPath = async assemble => {
 
 const getComplectEntity = async () => {
   const typeIzd =
-    state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+    state.ass?.type_izd === ActionEntityTypes.cbed
       ? IzdType.cbed
       : IzdType.product;
 
