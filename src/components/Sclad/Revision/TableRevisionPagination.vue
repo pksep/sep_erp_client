@@ -118,7 +118,7 @@
               @update:model-value="setValue"
               @keyup.enter="updateQuantity(item, state.tempQuantity)"
               @click.stop="clickInput(item)"
-              @mousedown.stop="clickInput(item)"
+              @focused.stop="clickItem(item)"
             />
           </YTableTd>
         </YTableRow>
