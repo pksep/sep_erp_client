@@ -437,6 +437,11 @@ const save = async (): Promise<void> => {
   const files = state.entity.documents.map(file => file.id);
   state.formData.append('documentsBase', JSON.stringify(files));
 
+  showMessage(
+    '',
+    `Инструмент успешно ${props.action === ActionsEnum.update ? 'Обновлен' : 'Создан'}.`,
+    's'
+  );
   emits('save', state.formData);
 
   state.formData = null;

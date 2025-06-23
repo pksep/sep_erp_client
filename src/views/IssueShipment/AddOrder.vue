@@ -747,9 +747,9 @@ const saveOrder = async () => {
 
     if (res) {
       showMessage('', 'Заказ успешно создан!', 's');
-      router.replace(`/addorder/true/false/${res.id}`).then(() => {
-        window.location.reload();
-      });
+      state.loader = true;
+      setTimeout(() => router.replace(`/addorder/true/false/${res.id}`), 300);
+      state.loader = false;
     } else {
       showMessage('', 'Произошла ошибка при создании заказа', 'e');
     }
