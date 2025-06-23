@@ -3,7 +3,7 @@
   <CreatorEquipment
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} оборудования`"
-    v-model="state.obj"
+    v-model="state.entity"
     :is="ActionEntityTypes.equipment"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -30,7 +30,7 @@ const state = reactive({
   formData: null,
   itemFiles: null,
   showProvider: false,
-  obj: {
+  entity: {
     name: '',
     deliveryTime: '',
     invNymber: '',
@@ -75,23 +75,23 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
 
 const checkedUpdate = async () => {
   if (route.params.copy == 'false') {
-    state.obj.id = state.getOneNameEquipment.id;
+    state.entity.id = state.getOneNameEquipment.id;
   }
 
-  state.obj.name = state.getOneNameEquipment.name;
-  state.obj.deliveryTime = state.getOneNameEquipment.deliveryTime;
-  state.obj.invNymber = state.getOneNameEquipment.invNymber;
-  state.obj.min_remaining = state.getOneNameEquipment.min_remaining;
-  state.obj.description = state.getOneNameEquipment.description;
-  state.obj.documents = state.getOneNameEquipment.documents;
-  state.obj.attention = state.getOneNameEquipment.attention;
-  state.obj.responsible = state.getOneNameEquipment.responsibleId;
-  state.obj.rootParentId = state.getOneNameEquipment.rootParentId;
-  state.obj.parentId = state.getOneNameEquipment.equipmentPTypeId;
-  state.obj.rootParent = state.getOneNameEquipment.equipmentType;
-  state.obj.parent = state.getOneNameEquipment.equipmentPType;
-  state.obj.providers = state.getOneNameEquipment.companies;
-  state.obj.nameInstrument = state.getOneNameEquipment.nameInstrument;
+  state.entity.name = state.getOneNameEquipment.name;
+  state.entity.deliveryTime = state.getOneNameEquipment.deliveryTime;
+  state.entity.invNymber = state.getOneNameEquipment.invNymber;
+  state.entity.min_remaining = state.getOneNameEquipment.min_remaining;
+  state.entity.description = state.getOneNameEquipment.description;
+  state.entity.documents = state.getOneNameEquipment.documents;
+  state.entity.attention = state.getOneNameEquipment.attention;
+  state.entity.responsible = state.getOneNameEquipment.responsibleId;
+  state.entity.rootParentId = state.getOneNameEquipment.rootParentId;
+  state.entity.parentId = state.getOneNameEquipment.equipmentPTypeId;
+  state.entity.rootParent = state.getOneNameEquipment.equipmentType;
+  state.entity.parent = state.getOneNameEquipment.equipmentPType;
+  state.entity.providers = state.getOneNameEquipment.companies;
+  state.entity.nameInstrument = state.getOneNameEquipment.nameInstrument;
 };
 
 const getEquipment = async (id: number): Promise<void> => {

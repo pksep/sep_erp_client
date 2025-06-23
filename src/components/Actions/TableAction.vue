@@ -741,9 +741,9 @@ const fetchActions = async () => {
   try {
     state.loader = true;
     const data: any = {
-      type_object: props.type,
-      responsible_id: props.responsibleUserId,
-      id_object: state.id_object,
+      typeObject: props.type,
+      responsibleId: props.responsibleUserId,
+      idObject: state.id_object,
       offset: state.offset,
       searchString: state.searchString
     };

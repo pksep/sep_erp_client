@@ -6,7 +6,7 @@
   >
     <div class="modal-files-content">
       <h3 class="modal-files-title">Библиотека документов</h3>
-      <AttachFileComponent :editable="props.editable" v-model="obj" />
+      <AttachFileComponent :editable="props.editable" v-model="entity" />
     </div>
   </YModal>
 </template>
@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<IAttachFileComponent>(), {
   editable: false
 });
 
-const obj = defineModel();
+const entity = defineModel();
 const emit = defineEmits(['close']);
 
 const state = reactive({

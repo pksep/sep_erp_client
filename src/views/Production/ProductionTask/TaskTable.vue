@@ -90,6 +90,7 @@
 
 <script setup lang="ts">
 import {
+  GetProductionTaskDtoZodType,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
@@ -97,7 +98,6 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { isArray } from 'lodash';
-import { IGetProductionTaskPafination } from '@/stores/interfaces/production-task';
 
 interface ITaskTableProps {
   showStatus: boolean;
@@ -193,9 +193,10 @@ const callPagination = event => {
 };
 
 const fetchTaskList = async () => {
-  const params: IGetProductionTaskPafination = {
+  const params: GetProductionTaskDtoZodType = {
     page: state.currentPage,
-    status: props.status
+    status: props.status,
+    responsibleUserIds: []
   };
 
   if (isArray(props.responsibleUserIds) && props.responsibleUserIds.length)

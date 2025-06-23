@@ -1,17 +1,18 @@
-import { ITypeOperation } from '@/stores/interfaces/operation';
 import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateTypeOperationDto,
+  ITypeOperationInWork,
+  ModelOperation,
+  ModelTypeOperation,
   UpCreateOperationDto,
-  UpdateTypeOperationDto,
-  UpOperationTechDto
+  UpdateTypeOperationDto
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useOperationStore = defineStore('operation', {
   state: () => ({
-    _typeOperations: [] as ITypeOperation[],
+    _typeOperations: [] as ModelTypeOperation[],
     _operationNewList: []
   }),
   getters: {
@@ -19,7 +20,7 @@ export const useOperationStore = defineStore('operation', {
     allOperationNewList: state => state._operationNewList
   },
   actions: {
-    async createTypeOperation(data: CreateTypeOperationDto) {
+    async createTypeOperation(data: CreateTypeOperationDto): Promise<void> {
       const res = await Req(`api/operation/typeoperation`, {
         headers: {
           Accept: 'application/json',
@@ -50,7 +51,7 @@ export const useOperationStore = defineStore('operation', {
 
       return result;
     },
-    async updateTypeOperation(data: UpdateTypeOperationDto) {
+    async updateTypeOperation(data: UpdateTypeOperationDto): Promise<void> {
       const res = await Req(`api/operation/typeoperation/update`, {
         headers: {
           Accept: 'application/json',
@@ -67,9 +68,9 @@ export const useOperationStore = defineStore('operation', {
         return showMessage('', result.message, 'e');
       }
     },
-    async getAllTypeOperations(light = false) {
+    async getAllTypeOperations(light = false): Promise<ModelTypeOperation[]> {
       const res = await Req(`api/operation/typeoperation/${light}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addListTypeOperations(result);
@@ -84,15 +85,17 @@ export const useOperationStore = defineStore('operation', {
      *
      * @returns
      */
-    async getAllTypeOperationsStatic({ forWorking = 'metall' }) {
+    async getAllTypeOperationsStatic({
+      forWorking = 'metall'
+    }): Promise<ITypeOperationInWork[]> {
       const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addListTypeOperations(result);
       return result;
     },
-    async deleteTypeOperation(id) {
+    async deleteTypeOperation(id: number): Promise<ModelTypeOperation> {
       const res = await Req(`api/operation/typeoperation/${id}`, {
         method: 'delete'
       });
@@ -100,53 +103,38 @@ export const useOperationStore = defineStore('operation', {
       this.deleteTypeOperationMutation(id);
       return result;
     },
-    async fetchOneOperationById(id: number) {
+    async fetchOneOperationById(id: number): Promise<ModelOperation> {
       const res = await Req(`api/operation/operation/get/${id}`);
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
-    async updateOperationTech(data: UpOperationTechDto) {
-      const res = await Req(`api/operation/operation/up/tech`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify({
-          ...data
-        })
-      });
 
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.updateOperationToList(result);
-    },
-    async banOperation(id) {
+    async banOperation(id: number): Promise<void> {
       const res = await Req(`api/operation/operation/${id}`, {
         method: 'delete'
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       this.banOperationMuttation(id);
     },
-    async createOperation(data: UpCreateOperationDto) {
+    async createOperation(data: UpCreateOperationDto): Promise<void> {
       const result = await Reqi(`api/operation/operation`, {
         method: 'post',
         body: data
       });
 
-      if (!result) return false;
+      if (!result) return null;
       this.addNewOperationToList(result);
     },
-    async updateOperation(data: UpCreateOperationDto) {
+    async updateOperation(data: UpCreateOperationDto): Promise<void> {
       const result = await Reqi(`api/operation/operation/update`, {
         method: 'post',
         body: data
       });
 
-      if (!result) return false;
+      if (!result) return null;
       this.updateOperationToList(result);
     },
     addNewTypeOperation(to) {

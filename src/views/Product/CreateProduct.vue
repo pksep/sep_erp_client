@@ -24,12 +24,10 @@ const saveProduct = async (
   const res = await productStore.createNewProduct(formData);
 
   if (res) {
+    router.push({
+      path: `/product/edit/false/${res.id}`
+    });
     done();
-    setTimeout(() => {
-      router.push({
-        path: `/product/edit/false/${res.id}`
-      });
-    }, 1000);
   }
 };
 </script>

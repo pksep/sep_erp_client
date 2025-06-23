@@ -230,6 +230,7 @@ import type {
 } from '@/components/Materials/interfaces/interfaces';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { useMaterialStore } from '@/stores/material';
+import { onUnmounted } from 'vue';
 
 const authStore = useAuthStore();
 const materialStore = useMaterialStore();
@@ -245,7 +246,7 @@ const state = reactive<{
   nameType: string;
   density: any;
   hashObjet: any;
-  characters: Record<TCharacter, IMaterialCharacter>;
+  characters: Record<TCharacter, IMaterialCharacter> | null;
 }>({
   hashObjet: {},
   nameType: '',
@@ -384,6 +385,10 @@ const create = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
+
+onUnmounted(() => {
+  state.characters = null;
+});
 </script>
 
 <style scoped>

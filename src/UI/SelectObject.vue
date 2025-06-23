@@ -230,13 +230,13 @@ const unmountObjectModal = result => {
     return emits('unmount', state.manyObjects);
   }
 
-  if (result?.obj) state.setObject = result.obj;
+  if (result?.entity) state.setObject = result.entity;
 
   state.select_type = result.type;
 
   emits('unmount', {
     select_type: state.select_type,
-    obj: state.setObject
+    entity: state.setObject
   });
 };
 

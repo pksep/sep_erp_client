@@ -226,7 +226,7 @@ const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
     if (res.action == ActionsEnum.create)
       await instrumentStore.addNewTInstrument({
         name: res.name,
-        instance_type: res.instance_type
+        instanceType: res.instance_type
       });
   }
 

@@ -118,12 +118,14 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
 };
 
 const unmountFilterByAttachment = async (
-  obj: IFilterAttachmentList
+  entity: IFilterAttachmentList
 ): Promise<void> => {
-  state.params.filterByEntities.materialIds = obj.material.map(m => m.id);
-  state.params.filterByEntities.equipmentIds = obj.equipment.map(e => e.id);
-  state.params.filterByEntities.instrumentIds = obj.instrument.map(i => i.id);
-  state.params.filterByEntities.inventaryIds = obj.inventary.map(i => i.id);
+  state.params.filterByEntities.materialIds = entity.material.map(m => m.id);
+  state.params.filterByEntities.equipmentIds = entity.equipment.map(e => e.id);
+  state.params.filterByEntities.instrumentIds = entity.instrument.map(
+    i => i.id
+  );
+  state.params.filterByEntities.inventaryIds = entity.inventary.map(i => i.id);
 };
 
 const handleSelectCompanies = (ids: number[]): void => {

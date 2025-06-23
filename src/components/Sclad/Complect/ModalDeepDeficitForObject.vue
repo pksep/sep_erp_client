@@ -1436,7 +1436,7 @@ const state = reactive({
   /**
    *  izd_detal_arr = [{
    *  kol: Number,
-   *  obj: {name: String, designation: String, type: String, id: Number, obj: {...}},
+   *  entity: {name: String, designation: String, type: String, id: Number, entity: {...}},
    *  type: String,
    *  ava_path: String,
    *  CB: {ava_path: String, designation: String}
@@ -1739,8 +1739,8 @@ const initFetch = async () => {
     }
 
     const wokring = await stockOrderStore.fetchStockOrderByObject({
-      id_object: state.izdel.id,
-      type_object: props.assembly.type_izd
+      entityId: state.izdel.id,
+      typeObject: props.assembly.type_izd
     });
 
     state.loader = false;
