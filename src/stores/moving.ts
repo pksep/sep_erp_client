@@ -9,18 +9,6 @@ export const useMovingStore = defineStore('moving', {
     getMoving: state => state._moving
   },
   actions: {
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchAllMovings() {
-      const res = await Req(`api/moving`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allMoving(result);
-      return result;
-    },
     async fetchCreateMoving(data) {
       const res = await Req(`api/moving`, {
         method: 'post',
@@ -33,9 +21,6 @@ export const useMovingStore = defineStore('moving', {
 
       if (!res.ok) return false;
       return true;
-    },
-    allMoving(result) {
-      this._moving = result;
     }
   }
 });

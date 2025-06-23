@@ -892,8 +892,8 @@ const updateMark = (ass, mark: ModelMarks): void => {
   state.markUpdateKey = random(1, 999);
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const openOperationPath = assemble => {

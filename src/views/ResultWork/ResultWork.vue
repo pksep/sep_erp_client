@@ -9,8 +9,8 @@
         is-range
         to-last-time
         data-testid="ResultWork-ResponsibleBlock-Calendar"
-        :range="state.dateRange"
-        @change="changeDatePicker"
+        :range
+        @change="handleChange"
       />
 
       <YBaseFilter
@@ -46,13 +46,13 @@
     </div>
     <TableResultWorkers
       v-if="!state.loader"
-      v-model="state.obj"
-      :date-range="state.dateRange"
+      v-model="state.entity"
+      :date-range="range"
     />
     <ModalUsersList
       v-show="state.openModal"
       :open-modal="state.openModal"
-      :users-list="state.obj.userIds"
+      :users-list="state.entity.userIds"
       @unmount="unmountUser"
       :data-testid="`ResultWork-ModalUsersList${random(1, 999)}`"
       @close="state.openModal = false"
@@ -65,8 +65,8 @@
 import { random, isEqual } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 
-import TableResultWorkers from '@/components/ResultWork/Table.vue';
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
+import TableResultWorkers from '@/components/ResultWork/Table';
+import ModalUsersList from '@/components/Users/ModalListUser';
 import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
 
@@ -74,15 +74,16 @@ import { useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
 
 import type { TCroppedUser } from '@/stores/interfaces/users';
-import type { IRangeForDatePicker } from 'sep-yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import useCalendar from '@/extensions/use-calendar';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
 
 const state = reactive({
-  obj: {
+  entity: {
     typeOperation: null,
     userIds: null,
     updateData: false
@@ -100,6 +101,13 @@ const state = reactive({
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   allTypeOperations: [],
   keyModalUser: 0
+});
+
+const { range, handleChange } = useCalendar({
+  defaultRange: {
+    start: getUTCDate(state.dateRange.start),
+    end: state.dateRange.end
+  }
 });
 
 watch(
@@ -128,8 +136,11 @@ watch(
   () => state.choosenUsers,
   newValue => {
     const valueNumbers = newValue.map(item => Number(item));
-    if (valueNumbers.length > 0 && !isEqual(state.obj.userIds, valueNumbers)) {
-      state.obj.userIds = valueNumbers;
+    if (
+      valueNumbers.length > 0 &&
+      !isEqual(state.entity.userIds, valueNumbers)
+    ) {
+      state.entity.userIds = valueNumbers;
     }
   }
 );
@@ -137,9 +148,9 @@ watch(
 const clearResponsibleUser = (): void => {
   state.userInitials = [];
   state.selectTypeOperation = 'Все';
-  state.obj.userIds = null;
+  state.entity.userIds = null;
   state.choosenUsers = [];
-  state.obj.typeOperation = null;
+  state.entity.typeOperation = null;
   state.dateRange = getDefaultDate();
   state.isClearDisabled = true;
 };
@@ -148,12 +159,12 @@ const clearBaseFilter = (value: []): void => {
   if (Array.isArray(value)) {
     state.choosenUsers = [];
     state.userInitials = [];
-    state.obj.userIds = null;
+    state.entity.userIds = null;
   }
 };
 
 const selectOperation = (val: string): void => {
-  state.obj.typeOperation = state.getTypeOperations.find(
+  state.entity.typeOperation = state.getTypeOperations.find(
     operation => operation.name === val
   )?.id;
   state.selectTypeOperation = val;
@@ -167,23 +178,7 @@ const unmountUser = (user: TCroppedUser[]): void => {
     hint: value.initial
   }));
   state.choosenUsers = user.map(item => String(item.id));
-  state.obj.userIds = user.map(item => item.id);
-};
-
-const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
-  if (val.start === null) {
-    state.isClearDisabled = false;
-    state.dateRange.end = val.end || new Date(8.64e15);
-    state.dateRange.start = new Date(0);
-    return;
-  }
-  if (val.end === null) {
-    state.isClearDisabled = false;
-    state.dateRange.start = val.start || new Date(0);
-    state.dateRange.end = new Date(8.64e15);
-    return;
-  }
-  if (val.start <= val.end) state.dateRange = val;
+  state.entity.userIds = user.map(item => item.id);
 };
 
 onMounted(async () => {

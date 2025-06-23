@@ -141,7 +141,7 @@ export const useContactsStore = defineStore('contacts', {
 
       return result;
     },
-    async deleteContactById(id: number) {
+    async deleteContactById(id: number): Promise<boolean> {
       const res = await Req(`api/contacts/${id}`, {
         method: 'delete'
       });
@@ -156,7 +156,7 @@ export const useContactsStore = defineStore('contacts', {
       this._oneContact = null;
       return true;
     },
-    async bulkDeleteContactsById(ids: number[]) {
+    async bulkDeleteContactsById(ids: number[]): Promise<boolean> {
       const res = await Req(`api/contacts/bulk/${ids.toString()}`, {
         method: 'delete'
       });

@@ -1074,11 +1074,11 @@ onMounted(async () => {
   }
 
   const incldes = {
-    is_appended_materials: true,
-    includes_detals: ['materials'],
+    isAppendedMaterials: true,
+    includesDetals: ['materials'],
     attributes: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
-    attributes_cbeds: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
-    attributes_detals: [
+    attributesCbeds: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
+    attributesDetals: [
       'id',
       'name',
       'designation',
@@ -1087,8 +1087,8 @@ onMounted(async () => {
       'workpiece_characterization',
       'discontinued'
     ],
-    attributes_materials: ['id', 'name', 'instance_type'],
-    is_appended_parent_attr: true
+    attributesMaterials: ['id', 'name', 'instance_type'],
+    isAppendedParentAttr: true
   };
 
   state.openModal = true;
@@ -1098,11 +1098,11 @@ onMounted(async () => {
   state.deepSpetification =
     props.type === ActionEntityTypes.cbed
       ? await cbedStore.getAllChildrensListCbed({
-          cbed_id: props.id,
+          cbedId: props.id,
           ...incldes
         })
       : await productStore.getAllChildrensListProduct({
-          product_id: props.id,
+          productId: props.id,
           ...incldes
         });
 

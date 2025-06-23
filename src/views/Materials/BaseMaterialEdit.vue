@@ -3,7 +3,7 @@
   <CreatorMaterial
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} материала`"
-    v-model="state.obj"
+    v-model="state.entity"
     :is="ActionEntityTypes.material"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -32,7 +32,7 @@ const state = reactive({
   isEditTypeSubtype: false,
   attention: false,
   loader: false,
-  obj: {
+  entity: {
     name: '',
     deliveryTime: 0,
     mountUsed: '',
@@ -95,20 +95,20 @@ const checkedUpdate = async (id: number) => {
   });
   state.loader = false;
 
-  state.obj.id = state.getOneMaterial.id;
-  state.obj.name = state.getOneMaterial.name;
-  state.obj.description = state.getOneMaterial.description;
-  state.obj.parentId = state.getOneMaterial.subtypeMaterial.id;
-  state.obj.rootParentId = state.getOneMaterial.typeMaterial.id;
-  state.obj.deliveryTime = state.getOneMaterial.deliveryTime;
-  state.obj.attention = state.getOneMaterial.attention;
-  state.obj.unitsMeasurement = state.getOneMaterial.units_measurement;
-  state.obj.characteristics = state.getOneMaterial.characteristics;
-  state.obj.typeMaterial = state.getOneMaterial.typeMaterial;
+  state.entity.id = state.getOneMaterial.id;
+  state.entity.name = state.getOneMaterial.name;
+  state.entity.description = state.getOneMaterial.description;
+  state.entity.parentId = state.getOneMaterial.subtypeMaterial.id;
+  state.entity.rootParentId = state.getOneMaterial.typeMaterial.id;
+  state.entity.deliveryTime = state.getOneMaterial.deliveryTime;
+  state.entity.attention = state.getOneMaterial.attention;
+  state.entity.unitsMeasurement = state.getOneMaterial.units_measurement;
+  state.entity.characteristics = state.getOneMaterial.characteristics;
+  state.entity.typeMaterial = state.getOneMaterial.typeMaterial;
 
-  state.obj.documents = includes.documents;
-  state.obj.providers = includes.companies;
-  state.obj.accessory = {
+  state.entity.documents = includes.documents;
+  state.entity.providers = includes.companies;
+  state.entity.accessory = {
     buyers: includes.companies,
     detals: includes.detals,
     cbeds: includes.cbeds,

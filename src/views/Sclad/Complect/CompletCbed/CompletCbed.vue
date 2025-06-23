@@ -45,10 +45,10 @@ const unmount_select_object = data => {
     state.loader = false;
     return;
   }
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
   assembleStore.clearAssemble();
   state.parentType = {
-    parent_id: obj.id,
+    parent_id: entity.id,
     parent_type: select_type
   };
 

@@ -109,7 +109,7 @@ export const useDeficitDetalTable = (options?: {
       const func =
         async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
           const res = await detalStore.fetchDeficit({
-            stautsWorking: state.selectEnumStatus,
+            statusWorking: state.selectEnumStatus,
             statusDeficit: state.selectEnumDeficit,
             shipmentIds: shipmentsIds,
             detalIds: detalIds,
@@ -143,8 +143,8 @@ export const useDeficitDetalTable = (options?: {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: allDetalCount.value,
-      allFilesLength: allDetal.value.length,
+      itemsCount: allDetalCount.value,
+      itemsLength: allDetal.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });

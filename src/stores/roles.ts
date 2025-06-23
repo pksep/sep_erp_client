@@ -1,10 +1,12 @@
-import { CreateRoleDto } from '@/stores/dto/roles/create-role.dto';
-import EditRoleByIdDto from '@/stores/dto/roles/edit-role-by-id.dto';
-import { FetchUpdateAccessesRoleDto } from '@/stores/dto/roles/fetch-update-accesses-role.dto';
 import { IRole } from '@/stores/interfaces/roles/interface';
 import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
-import { ModelRole } from '@sep-erp-server/zod-shared';
+import {
+  CreateRoleDtoZodType,
+  ModelRole,
+  UpdateAssetsDtoZodType,
+  UpdateRoleDtoZodType
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useRolesStore = defineStore('roles', {
@@ -23,9 +25,9 @@ export const useRolesStore = defineStore('roles', {
       this.updateRoles(result);
       return result;
     },
-    async getRoleByPk(id: number) {
+    async getRoleByPk(id: number): Promise<ModelRole[]> {
       const res = await Req(`api/roles/one/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
@@ -59,7 +61,7 @@ export const useRolesStore = defineStore('roles', {
 
       return true;
     },
-    async createRole(param: CreateRoleDto): Promise<IRole | null> {
+    async createRole(param: CreateRoleDtoZodType): Promise<IRole | null> {
       const res = await Req(`api/roles/`, {
         method: 'post',
         headers: {
@@ -78,7 +80,7 @@ export const useRolesStore = defineStore('roles', {
 
       return result;
     },
-    async editRoleById(param: EditRoleByIdDto): Promise<IRole | null> {
+    async editRoleById(param: UpdateRoleDtoZodType): Promise<IRole | null> {
       const res = await Req(`api/roles/update`, {
         method: 'post',
         headers: {
@@ -103,7 +105,7 @@ export const useRolesStore = defineStore('roles', {
 
       return result;
     },
-    async fetchUpdateAccessesRole(data: FetchUpdateAccessesRoleDto) {
+    async fetchUpdateAccessesRole(data: UpdateAssetsDtoZodType) {
       const res = await Reqi(`api/roles/accesses`, {
         method: 'post',
         headers: {

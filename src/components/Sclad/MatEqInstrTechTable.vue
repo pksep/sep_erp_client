@@ -259,28 +259,28 @@ const state = reactive({
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype)
 });
 
-const clickToSort = (span, obj, type_click, type_object) => {
+const clickToSort = (span, entity, type_click, type_object) => {
   if (type_click == 'type')
     state.span_type = eSelectSpan(state.span_type, span);
   else state.span_ptype = eSelectSpan(state.span_ptype, span);
 
   switch (type_object) {
     case 'material':
-      materialStore.filterByNameMaterial(obj);
+      materialStore.filterByNameMaterial(entity);
       break;
     case 'equipment':
-      if (type_click == 'type') equipmentStore.filterAllPTEquipment(obj);
-      if (type_click == 'podT') equipmentStore.getOneEquipmentPType(obj.id);
+      if (type_click == 'type') equipmentStore.filterAllPTEquipment(entity);
+      if (type_click == 'podT') equipmentStore.getOneEquipmentPType(entity.id);
       break;
     case 'instrument':
-      if (type_click == 'type') instrumentStore.filterAllpInstrument(obj);
-      if (type_click == 'podT') instrumentStore.getAllPTInstances(obj.id);
+      if (type_click == 'type') instrumentStore.filterAllpInstrument(entity);
+      if (type_click == 'podT') instrumentStore.getAllPTInstances(entity.id);
       break;
     case 'tech':
       if (type_click == 'type')
-        inventaryStore.filterNameInventaryByPT(obj.inventary);
+        inventaryStore.filterNameInventaryByPT(entity.inventary);
       if (type_click == 'podT')
-        inventaryStore.filterNameInventaryByPT(obj.inventary);
+        inventaryStore.filterNameInventaryByPT(entity.inventary);
       break;
   }
 };
@@ -302,9 +302,9 @@ const keySearch = str => {
   }
 };
 
-const setProd = (obj, span, type) => {
+const setProd = (entity, span, type) => {
   state.span_name = eSelectSpan(state.span_name, span);
-  emit('unmount', { obj, type });
+  emit('unmount', { entity, type });
 };
 
 const clearAllState = () => {
