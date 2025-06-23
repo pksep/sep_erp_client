@@ -130,4 +130,10 @@ const responseProduct = () => {
   background: var(--white);
   gap: 20px;
 }
+.modal-all-product {
+  --width: 27.5vw;
+}
+:deep(div.table-yui-kit__border) {
+  margin: 0;
+}
 </style>
