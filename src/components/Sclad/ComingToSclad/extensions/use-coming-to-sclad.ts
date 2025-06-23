@@ -5,7 +5,7 @@ import {
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useWaybillsStore } from '@/stores/waybills';
-import getUTCDate from '@/utils/date/get-utc-date';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -117,8 +117,8 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getAllWaybillsCount.value,
-      allFilesLength: getAllWaybills.value.length,
+      itemsCount: getAllWaybillsCount.value,
+      itemsLength: getAllWaybills.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot',
       doc: document
