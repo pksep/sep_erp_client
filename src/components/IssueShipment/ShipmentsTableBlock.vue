@@ -121,7 +121,7 @@ const unmountSortStatus = async val => {
 
 const selectBuyer = (buyer: ModelCompany) => {
   state.selectedBuyer = buyer;
-  console.error(buyer);
+
   state.isClearDisabled = false;
 };
 
