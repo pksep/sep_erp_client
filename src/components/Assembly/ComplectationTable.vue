@@ -25,9 +25,7 @@
           </th>
         </tr>
       </thead>
-      {{
-        console.error(state.komplect)
-      }}
+
       <tbody data-testid="ComplectationTable-Tbody-Body">
         <tr
           class="td-row"
