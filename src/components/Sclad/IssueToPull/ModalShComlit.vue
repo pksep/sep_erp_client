@@ -233,7 +233,7 @@
                       )
                     "
                     :style="{ width: '70px' }"
-                    :min="1"
+                    :min="!shipmentShildren.countToShipp ? 0 : 1"
                     is-integer
                     data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                   />
@@ -928,7 +928,8 @@ table {
   padding: 15px;
   box-shadow: 0 0 22px 0 #00000012;
   border-radius: 10px;
-  position: sticky;
+  position: absolute;
+  width: 1476px;
   bottom: 30px;
   background-color: var(--white);
 
@@ -938,6 +939,10 @@ table {
     right: 15px;
     bottom: 15px;
   }
+}
+
+.modal-content {
+  padding-bottom: 100px;
 }
 
 :deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {
