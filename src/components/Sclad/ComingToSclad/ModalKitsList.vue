@@ -51,7 +51,6 @@
 
 import { showMessage } from '@/utils';
 import { computed, onUnmounted, reactive, watch } from 'vue';
-import { useAssembleStore } from '@/stores/assemble';
 import {
   IKitAssemble,
   IModalKitsListEmit,
@@ -59,8 +58,6 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import KitsListTable from '@/components/Sclad/ComingToSclad/KitsListTable.vue';
-
-const assembleStore = useAssembleStore();
 
 const emits = defineEmits<IModalKitsListEmit>();
 const props = withDefaults(defineProps<IModalKitsListProps>(), {
