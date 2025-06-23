@@ -1,6 +1,7 @@
 import {
   EntityTypes,
   IzdType,
+  ModelProductDeficit,
   ProductionOperationType,
   StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';

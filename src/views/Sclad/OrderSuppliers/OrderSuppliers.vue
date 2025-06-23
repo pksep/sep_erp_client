@@ -748,7 +748,8 @@ const updateData = async (): Promise<void> => {
       page: state.currentPage,
       searchString: state.searchString,
       typeFilter: state.select_nav,
-      isArchive: state.arhives
+      isArchive: state.arhives,
+      modelsInclude: '[]'
     });
   }
 
@@ -837,8 +838,6 @@ onMounted(async () => {
   overflow-y: scroll;
 }
 
-.order-suppliers {
-}
 .order-suppliers__main,
 .order-suppliers__content {
   display: flex;
@@ -870,13 +869,10 @@ onMounted(async () => {
 }
 
 .order-suppliers__table {
-  height: calc(100vh - 350px);
+  max-height: calc(100vh - 350px);
 }
 
 .order-suppliers__button {
   align-self: flex-end;
-}
-
-.order-suppliers__icon {
 }
 </style>

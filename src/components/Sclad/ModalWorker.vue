@@ -338,7 +338,8 @@ const updateStockOrder = async (): Promise<void> => {
 const getStockOrder = async (): Promise<IStockOrderWithItems> => {
   const stokOrder = await stockOrderStore.fetchOneStockOrder({
     id: props.stockOrderId,
-    itemsSearchString: state.searchString
+    itemsSearchString: state.searchString,
+    light: false
   });
 
   return stokOrder;

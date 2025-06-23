@@ -1,8 +1,13 @@
 import {
   EnumOrderSuppliers,
-  EnumOrderSuppliersItemStatus
+  EnumOrderSuppliersItem
 } from '@/components/Sclad/OrderSuppliers/enum';
-import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import {
+  IModalAction,
+  ITableEmit,
+  IYModal,
+  IYModalEmit
+} from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 export interface IModalAddOrderProps extends IDataTestidProp {
   orderParametr: any;
@@ -15,10 +20,13 @@ export interface ISelectTypeObjectProps extends IDataTestidProp {
 }
 
 export interface IOrderSuppliersTootilip {
-  disgnation: string;
+  designation: string;
   name: string;
-  quantity: string;
+  quantity: number;
   note: string;
+}
+export interface IOrderSuppliersTableEmit extends ITableEmit {
+  (e: 'unmount-delete-stock-order', stockOrderId: number): void;
 }
 
 export interface IOrderSuppliersItem {
@@ -29,10 +37,18 @@ export interface IOrderSuppliersItem {
   numberBill: string;
   sum: number;
   dateArrival: string;
-  status: EnumOrderSuppliersItemStatus;
+  status: string;
   badgesStatus: 'yellow' | 'green' | 'red' | 'pink';
   type: EnumOrderSuppliers;
   tooltips: IOrderSuppliersTootilip[];
 }
 
 export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {}
+
+export interface ITemplateModalOrderSuppliersEmit
+  extends IYModalEmit,
+    IModalAction {}
+
+export interface IModalAddStockOrderSupplyProps extends IYModal {
+  typeItem: EnumOrderSuppliersItem;
+}

@@ -71,12 +71,20 @@
         </YCard>
       </div>
     </DefaultTransition>
+
+    <ModalAddStockOrderSupply
+      :type-item="state.typeModal"
+      :open="state.isShowStockOrder"
+      @unmount-close="unmountCloseModal"
+      @unmount-end-animation="unmountEndAnimation"
+    />
   </BaseModal>
 </template>
 
 <script setup lang="ts">
 import { EnumOrderSuppliersItem } from '@/components/Sclad/OrderSuppliers/enum';
 import { IModalCreateOrderSuppliersEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import ModalAddStockOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddStockOrderSupply.vue';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
@@ -92,34 +100,47 @@ const emit = defineEmits<IModalCreateOrderSuppliersEmit>();
 const state = reactive<{
   typeModal: EnumOrderSuppliersItem;
   isShowCard: boolean;
-  isShowDetalModal: boolean;
+  isShowStockOrder: boolean;
   isShowProviderModal: boolean;
-  isShowProductModal: boolean;
 }>({
   typeModal: EnumOrderSuppliersItem.product,
   isShowCard: true,
-  isShowDetalModal: false,
-  isShowProductModal: false,
+  isShowStockOrder: false,
   isShowProviderModal: false
 });
 
+/**
+ * Обрабатывает событие закрытия модального окна
+ */
 const unmountClose = (): void => emit('unmount-close');
+
+/**
+ * Обрабатывает событие закрытия модальных окон создания заказов
+ */
+const unmountCloseModal = (): void => {
+  state.isShowProviderModal = false;
+  state.isShowStockOrder = false;
+};
+
+/**
+ * Обрабатывает событие конца анимации закрытия модальных окон создания заказов
+ */
+const unmountEndAnimation = (): void => {
+  state.isShowCard = true;
+};
 
 const handleClickCard = (type: EnumOrderSuppliersItem): void => {
   state.typeModal = type;
 
   state.isShowCard = false;
 
-  setTimeout(() => {
-    state.isShowCard = true;
-  }, 2000);
+  state.isShowStockOrder = true;
 };
 
 const init = (): void => {
   if (props.open) {
     state.isShowCard = true;
-    state.isShowDetalModal = false;
-    state.isShowProductModal = false;
+    state.isShowStockOrder = false;
     state.isShowProviderModal = false;
   }
 };

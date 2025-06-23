@@ -8,13 +8,14 @@ import {
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
+import useTransate from '@/extensions/use-translate';
 import { useDeliveriesStore } from '@/stores/deliveries';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
-  AllStockOrderPaginationDto,
+  AllStockOrderPaginationDtoZodType,
   DateRangeType,
   dateToFormat,
   ModelStockOrder,
@@ -28,6 +29,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const stockOrderStore = useStockOrderStore();
   const deliveriesStore = useDeliveriesStore();
 
+  const { $tt } = useTransate();
   const { range, handleChange: handleRange } = useCalendar();
   const { type: switchType, handleSwitch } = useSwitch([
     {
@@ -71,7 +73,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     items: []
   });
 
-  watch([() => state.type, () => state.searchString], async () => {
+  watch([() => state.type, () => state.searchString, range], async () => {
     clearPagination();
     await fetchOrderSuppliers();
   });
@@ -131,7 +133,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
    * @returns
    */
   const fetchStockOrder = async (
-    data: AllStockOrderPaginationDto
+    data: AllStockOrderPaginationDtoZodType
   ): Promise<ModelStockOrder[] | null> => {
     const result =
       await stockOrderStore.fetchAllStockOrdersWithPagination(data);
@@ -153,8 +155,12 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     const result: IOrderSuppliersItem[] = stocks.map(stock => {
       const badgesStatus = stock.ban ? 'pink' : 'yellow';
       const status = stock.ban
-        ? EnumOrderSuppliersItemStatus.archive
-        : EnumOrderSuppliersItemStatus.onTheWay;
+        ? $tt(
+            `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.archive}`
+          )
+        : $tt(
+            `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.onTheWay}`
+          );
       const tooltips = getTooltipItems(stock.items);
 
       const name =
@@ -176,12 +182,30 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     return result;
   };
 
+  /**
+   * Получаем список элементов для таблицы из подсказки
+   * @param items
+   * @returns
+   */
   const getTooltipItems = (
     items: ModelStockOrderItem[]
   ): IOrderSuppliersTootilip[] => {
-    console.log(items);
+    return items.map(item => {
+      const name =
+        item?.cbed?.name || item?.detal?.name || item?.product?.name || '';
+      const designation =
+        item?.cbed?.designation ||
+        item?.detal?.designation ||
+        item?.product?.designation ||
+        '';
 
-    return [];
+      return {
+        name,
+        designation,
+        note: item.description,
+        quantity: item.count_shipments
+      };
+    });
   };
 
   /**

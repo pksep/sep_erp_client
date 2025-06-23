@@ -1338,11 +1338,10 @@ button.button-yui-kit.small {
 td.table-yui-kit__td-search {
   padding: 5px !important;
   overflow: visible !important;
-    border-bottom: 0.5px solid #e0e0e0;
+  border-bottom: 0.5px solid #e0e0e0;
 }
 
-table.table-yui-kit
-  tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
+table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
   --background: var(--white);
   background: var(--background) !important;
 }
@@ -1451,4 +1450,47 @@ table.table-yui-kit td {
   .no-print {
     display: none !important;
   }
+}
+
+.tooltip-table {
+  position: relative;
+  max-width: 800px;
+  border: none;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--white);
+  font-size: 14px;
+}
+
+.tooltip-table__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tooltip-table__th {
+  font-weight: 700;
+  background-color: #373d51;
+}
+
+.tooltip-table__th,
+.tooltip-table__td {
+  border: none;
+  border-left: 0.5px solid var(--white);
+  padding: 8px 11.5px;
+  height: 40px;
+}
+
+.tooltip-table__td {
+  background-color: var(--black2);
+  border-bottom: 0.5px solid var(--white);
+}
+
+.tooltip-table__th:first-child,
+.tooltip-table__td:first-child {
+  border-left: none;
+}
+
+.tooltip-table__tr:last-child .tooltip-table__td {
+  border-bottom: none;
 }
