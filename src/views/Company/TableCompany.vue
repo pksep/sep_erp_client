@@ -231,7 +231,7 @@ const callPagination = event => {
     itemsCount: state.allCompaniesCount,
     itemsLength: state.allCompanies.length,
     state: state,
-    scrollElement: '.scroll-wrapper'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 

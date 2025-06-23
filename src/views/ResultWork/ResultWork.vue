@@ -45,7 +45,7 @@
     </div>
     <TableResultWorkers
       v-if="!state.loader"
-      v-model="state.obj"
+      v-model="state.entity"
       :date-range="range"
     />
     <ModalUsersList
@@ -64,8 +64,8 @@
 import { random, isEqual } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 
-import TableResultWorkers from '@/components/ResultWork/Table.vue';
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
+import TableResultWorkers from '@/components/ResultWork/Table';
+import ModalUsersList from '@/components/Users/ModalListUser';
 import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';

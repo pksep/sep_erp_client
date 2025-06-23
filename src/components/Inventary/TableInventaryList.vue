@@ -11,6 +11,7 @@
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.type"
       title="Тип"
+      :show-search="true"
       @unmount-clear-items="clearInventaryType"
       @change="clickItem"
     />
@@ -24,6 +25,7 @@
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.subType"
       title="Подтип"
+      :show-search="true"
       @unmount-clear-items="clearInventarySubtype"
       @change="clickItem"
     />
@@ -35,6 +37,7 @@
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
       :filterParams="state.filterParams"
+      :show-search="true"
       @pagination-function="paginationFunction.inventary"
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearInventary"

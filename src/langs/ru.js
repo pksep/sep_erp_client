@@ -382,6 +382,29 @@ export default {
       inKits: 'В наборах'
     }
   },
+  resultWork: {
+    table: {
+      tabelNumber: 'Табельный номер',
+      employee: 'Сотрудник',
+      date: 'Дата',
+      operation: 'Операция',
+      essence: 'Сущность',
+      oneItem: 'За 1 шт.',
+      party: 'За партию',
+      allTime: 'Всего н.ч.',
+      image: 'Изображение',
+      type: 'Тип',
+      name: 'Наименование',
+      designation: 'Обозначение',
+      quantity: 'Кол-во',
+      preTime: 'Подг. вр., Н.Ч.',
+      preTimeFull: 'Подготовительное время Н.Ч.',
+      auxTime: 'Всп. вр., Н.Ч.',
+      auxTimeFull: 'Вспомогательное время Н.Ч.',
+      machTime: 'Маш. вр., Н.Ч.',
+      machTimeFull: 'Машинное время Н.Ч.'
+    }
+  },
   orderFilter: {
     title: 'Фильтр по заказу',
     chips: {
