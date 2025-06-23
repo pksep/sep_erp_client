@@ -4,7 +4,7 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   ModelMetaloworkingComing,
-  ParentType
+  ParentTypeEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
@@ -18,7 +18,7 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     page: number;
     searchString: string;
-    parentType: ParentType | null;
+    parentType: ParentTypeEnum | null;
     parentId: number | null;
   }>({
     isScrolling: false,
@@ -66,8 +66,8 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getMetaloworkingsCount.value,
-      allFilesLength: getMetaloworkings.value.length,
+      itemsCount: getMetaloworkingsCount.value,
+      itemsLength: getMetaloworkings.value.length,
       state: state,
       scrollElement: '.coming-table .scroll-wrapper__slot',
       doc: document

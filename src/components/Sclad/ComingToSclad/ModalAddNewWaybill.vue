@@ -764,8 +764,6 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
         ? currentElement.worker_id
         : null;
 
-    console.log(currentElement);
-
     return {
       art: currentElement.designation || currentElement.articl,
       name: currentElement.name,

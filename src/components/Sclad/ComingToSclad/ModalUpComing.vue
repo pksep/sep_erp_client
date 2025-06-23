@@ -281,9 +281,8 @@ const initOrder = async (): Promise<void> => {
 
   if (state.waybill) {
     // клонируем документы, чтобы не было ошибок из-за связей
-    const clonedDocuments = structuredClone(toRaw(state.waybill.documents));
-    state.documents = clonedDocuments;
-    state.oldDocuments = clonedDocuments;
+    state.documents = structuredClone(toRaw(state.waybill.documents));
+    state.oldDocuments = structuredClone(toRaw(state.waybill.documents));
   }
 
   editVariable();

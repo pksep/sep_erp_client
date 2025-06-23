@@ -59,7 +59,7 @@
           {{ idx + 1 }}
         </YTableTd>
 
-        <YTableTd class="kits-list-table__td">
+        <YTableTd class="kits-list-table__td kits-list-table__td_center">
           {{ kit.number_order }}
         </YTableTd>
 
@@ -76,6 +76,7 @@
             <YInputNumber
               class="kits-list-table__input minor"
               size="small"
+              is-integer
               :min="kit.isSelected ? 1 : 0"
               :max="
                 Math.min(
@@ -235,8 +236,6 @@ const init = async (): Promise<void> => {
     const isMax = currentQuantity >= props.maxCreateQuantity;
     currentQuantity += Number(kitOrigin.countToReceived);
 
-    console.log('kitOrigin', kitOrigin);
-
     const kit: ITableKitAssemble = {
       ...kitOrigin,
       isSelected: !isMax && isSelected,
@@ -284,7 +283,6 @@ th.kits-list-table__th {
 }
 
 .kits-list-table__th_count {
-  --th-horizontal-padding: 12px;
   width: 150px;
 }
 
@@ -295,9 +293,6 @@ th.kits-list-table__th {
 .kits-list-table__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.kits-list-table__checkbox {
 }
 
 .kits-list-table__label {
@@ -313,11 +308,5 @@ th.kits-list-table__th {
 
 .kits-list-table__description {
   flex-shrink: 0;
-}
-
-.kits-list-table__row {
-}
-
-.kits-list-table__td {
 }
 </style>

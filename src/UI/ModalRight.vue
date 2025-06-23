@@ -6,23 +6,23 @@
     @unmounted="$emit('unmount-unmounted')"
     @end-animation="$emit('unmount-end-animation')"
   >
-    <YLoader v-if="loader" class="modal-right__loader" />
+    <div class="modal-right__content" :class="classContent">
+      <div class="modal-right__main" :class="classMain">
+        <h4 v-if="$slots['title']" class="modal-right__title">
+          <slot name="title"></slot>
+        </h4>
 
-    <template v-else>
-      <div class="modal-right__content" :class="classContent">
-        <div class="modal-right__main" :class="classMain">
-          <h4 v-if="$slots['title']" class="modal-right__title">
-            <slot name="title"></slot>
-          </h4>
-
-          <slot></slot>
-        </div>
-
-        <div v-if="$slots['bottom']" class="modal-right__bottom">
-          <slot name="bottom"></slot>
-        </div>
+        <slot></slot>
       </div>
-    </template>
+
+      <div v-if="$slots['bottom']" class="modal-right__bottom">
+        <slot name="bottom"></slot>
+      </div>
+    </div>
+
+    <div v-if="loader" class="modal-right__loader-wrapper">
+      <YLoader class="modal-right__loader" />
+    </div>
   </YModal>
 </template>
 
@@ -139,8 +139,28 @@ onMounted(() => {
   box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.07);
 }
 
-.modal-right .modal-right__loader {
+.modal-right__loader-wrapper {
+  z-index: 10;
+  position: absolute;
+  top: 0;
+  left: 0;
   height: 100%;
+  width: 100%;
+
+  display: flex;
   justify-content: center;
+  align-items: center;
+
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal-right .modal-right__loader {
+  --width: 185px;
+  width: var(--width);
+  height: var(--width);
+  justify-content: center;
+  border-radius: 16px;
+
+  background-color: var(--white);
 }
 </style>

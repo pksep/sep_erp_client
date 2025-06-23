@@ -1,9 +1,9 @@
 import Req, { Reqi } from '@/utils/req';
 import {
-  CreateMetaloworkingDtoZodType,
+  CreateWaybillDtoZodType,
   IPaginationReturnData,
   ModelWaybill,
-  UpdateWaybillDtoZodType
+  UpdateWaybillDto
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -20,7 +20,7 @@ export const useWaybillsStore = defineStore('waybills', {
   },
   actions: {
     async fetchPushWaybillCreate(
-      data: CreateMetaloworkingDtoZodType
+      data: CreateWaybillDtoZodType
     ): Promise<ModelWaybill> {
       try {
         const res = await Req(`api/waybill/create`, {
@@ -64,7 +64,7 @@ export const useWaybillsStore = defineStore('waybills', {
     },
 
     async fetchUpdateWaybill(
-      dto: UpdateWaybillDtoZodType
+      dto: UpdateWaybillDto
     ): Promise<ModelWaybill | null> {
       {
         const res = await Req('api/waybill/update', {

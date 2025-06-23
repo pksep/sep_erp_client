@@ -4,7 +4,7 @@ import type {
   ModelDocuments,
   ModelWaybill,
   ModelWaybillProduct,
-  ParentType,
+  ParentTypeEnum,
   PositionItemType,
   UnitsEnum,
   WaybilTypeComingEnums
@@ -111,7 +111,7 @@ export interface IUpComingTableProps extends IDataTestidProp {
 
 export interface IModalComingProps extends IYModal {
   parentData?: {
-    parentType: ParentType;
+    parentType: ParentTypeEnum;
     parentId: number;
   };
   kolNeed?: { id: number; kolForIzd: number }[];
@@ -121,7 +121,7 @@ export interface IModalComingEmit extends IYModalEmit {}
 export interface IModalAddNewWaybillProps extends IYModal {
   type: WaybilTypeComingEnums;
   parentData?: {
-    parentType: ParentType;
+    parentType: ParentTypeEnum;
     parentId: number | null;
   };
   kolNeed?: { id: number; kolForIzd: number }[];

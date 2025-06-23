@@ -7,7 +7,10 @@ import { useUsersStore } from '@/stores/users';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { ModelAssembleComing, ParentType } from '@sep-erp-server/zod-shared';
+import {
+  ModelAssembleComing,
+  ParentTypeEnum
+} from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 
@@ -20,7 +23,7 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     page: number;
     searchString: string;
-    parentType: ParentType | null;
+    parentType: ParentTypeEnum | null;
     parentId: number | null;
   }>({
     isScrolling: false,
@@ -68,8 +71,8 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getAssemblesCount.value,
-      allFilesLength: getAssembles.value.length,
+      itemsCount: getAssemblesCount.value,
+      itemsLength: getAssembles.value.length,
       state: state,
       scrollElement: '.coming-table .scroll-wrapper__slot',
       doc: document
@@ -143,7 +146,7 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     // получаем пользователей
     const users = await cachedGetAllUsers({
       light: true,
-      checkedCaсhе: true
+      checkedCache: true
     });
 
     if (!users) return null;

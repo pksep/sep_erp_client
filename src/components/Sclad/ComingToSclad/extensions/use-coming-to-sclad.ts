@@ -22,7 +22,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
   const { $tt } = useTransate();
   const { range, handleChange: handleRange } = useCalendar({
     defaultRange: {
-      start: new Date(2020, 0, 1),
+      start: new Date(),
       end: new Date()
     }
   });
