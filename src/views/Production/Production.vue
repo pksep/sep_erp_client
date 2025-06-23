@@ -75,11 +75,13 @@
           >
           <YDropdown
             :options="
-              Object.values(EnumSubdivision).map(subdivision =>
+              state.allSubdivisionTypes.map(subdivision =>
                 $tt(`userBlock.subdivision.${subdivision}`)
               )
             "
-            :default-option="EnumSubdivisionRu.Assemble"
+            :default-option="
+              $tt(`userBlock.subdivision.${EnumSubdivision.Assemble}`)
+            "
             @change="item => unmountChangeStatus(item)"
             :data-testid="`ResultWork-TypeDropdown`"
           />
@@ -138,7 +140,8 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import Loader from '@/UI/Loader';
 import print from 'print-js';
-import { EnumSubdivision, EnumSubdivisionRu } from '@sep-erp-server/zod-shared';
+import { EnumSubdivision } from '@sep-erp-server/zod-shared';
+import { $tt } from '@/utils/translate';
 
 const router = useRouter();
 
@@ -175,15 +178,15 @@ const openOperationTablo = (userId: number): void => {
   window.open(href, '_blank');
 };
 
-const unmountChangeStatus = async (val: EnumSubdivisionRu): Promise<void> => {
+const unmountChangeStatus = async (val: string): Promise<void> => {
   switch (val) {
-    case EnumSubdivisionRu.Metaloworking:
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Metaloworking}`):
       state.subdivisonType = EnumSubdivision.Metaloworking;
       break;
-    case EnumSubdivisionRu.Assemble:
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Assemble}`):
       state.subdivisonType = EnumSubdivision.Assemble;
       break;
-    case EnumSubdivisionRu.Sclad:
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Sclad}`):
       state.subdivisonType = EnumSubdivision.Sclad;
       break;
   }
