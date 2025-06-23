@@ -110,7 +110,7 @@ export const useDeficitIzdTable = (options?: {
       const func =
         async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
           const res = await productStore.fetchDeficit({
-            stautsWorking: state.selectEnumStatus,
+            statusWorking: state.selectEnumStatus,
             statusDeficit: state.selectEnumDeficit,
             shipmentIds: shipmentsIds,
             productIds: productIds,

@@ -78,9 +78,9 @@ defineExpose({
 
 watch(
   () => props.data,
-  () => {
-    setFiles();
-    changeSlide(props.data[0]?.id);
+  async () => {
+    await setFiles();
+    changeSlide(state.files[0]?.id);
   },
   { deep: true }
 );

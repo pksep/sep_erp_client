@@ -168,6 +168,7 @@
                       style="width: 74px"
                       v-model="state.myCount"
                       :min="1"
+                      :max="state.maxMeKol"
                       class="minor"
                       data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"
                     />
@@ -253,7 +254,7 @@
                       :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxParent`"
                     >
                       <YCheckbox
-                        @update:model-value="addShipments(item)"
+                        @update:model-value="addShipments(item.id)"
                         :model-value="item.id === state.activeShipmentId"
                         :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxSelect`"
                       />
@@ -302,8 +303,8 @@
                       data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetSelectedCheckbox"
                     >
                       <YCheckbox
-                        @update:model-value="addShipments(null)"
-                        :model-value="state.activeShipmentId === null"
+                        @update:model-value="addShipments(0)"
+                        :model-value="state.activeShipmentId === 0"
                         data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetCheckbox"
                       />
                     </div>
@@ -386,10 +387,7 @@
             data-testid="ModalAddWaybill-MainImgContainer"
           >
             <h3>Медиа</h3>
-            <MediaSlider
-              :data="state.avaPath ? [PATH_TO_FILE_CDN + state.avaPath] : []"
-              style="width: 451px"
-            />
+            <MediaSlider :data="state.documents" style="width: 451px" />
           </div>
         </div>
 
@@ -1911,11 +1909,15 @@ import { useScladStore } from '@/stores/sclad';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import { useCbedStore } from '@/stores/cbed';
+import { useProductStore } from '@/stores/product';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
+const cbedStore = useCbedStore();
+const productStore = useProductStore();
 const scladStore = useScladStore();
 const metalWorkingStore = useMetalworkingStore();
 
@@ -1967,9 +1969,6 @@ const state = reactive({
 
   selectWorkerId: null,
   isShowWorkerModal: false,
-
-  isAllKompillet: false,
-
   selectedAssemblyId: null,
   isCanCompletations: true,
   activeShipmentId: null,
@@ -1989,7 +1988,11 @@ const state = reactive({
   actualScladShips: 0,
   openPopoverId: null,
   showWaybill: false,
-  selectedAss: null
+  selectedAss: null,
+  maxMeKol: computed(() =>
+    moreMinusNum(state.actualScladShips - state.ass.collected)
+  ),
+  documents: []
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
@@ -1999,40 +2002,21 @@ watch(
   () => {
     if (props.open) {
       initFetch();
+    } else {
+      state.keyComing = null;
+      state.activeShipmentId = null;
     }
   }
 );
 
 watch(
   () => state.myCount,
-  async newVal => {
-    const maxMeKol = moreMinusNum(state.actualScladShips - state.ass.collected);
-    if (state.isWatchCount) {
-      state.isWatchCount = false;
-      if (newVal > maxMeKol) {
-        state.myCount = maxMeKol;
-        showMessage(
-          '',
-          'Скомплектованных наборов не может быть больше заказанных + скомплектованных наборов',
-          'w'
-        );
-      } else if (newVal < 1) {
-        state.myCount = 1;
-        showMessage(
-          '',
-          'Скомплектованных наборов не может быть меньше единицы',
-          'w'
-        );
-      }
-      await nextTick();
-      state.isWatchCount = true;
+  async () => {
+    await nextTick();
 
-      state.isAllKompillet = true;
-
-      state.miniLoader = true;
-      watchCountsForComplit();
-      setTimeout(() => (state.miniLoader = false), 1000);
-    }
+    state.miniLoader = true;
+    watchCountsForComplit();
+    setTimeout(() => (state.miniLoader = false), 1000);
   }
 );
 
@@ -2112,7 +2096,6 @@ const openRevisionPage = (
 };
 
 const falseStatus = () => {
-  state.isAllKompillet = false;
   return 'Не заказано';
 };
 
@@ -2193,10 +2176,10 @@ const createComplectKit = async () => {
 
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
-    kolvo_collected: state.myCount,
-    assemble_id: state.ass.id,
-    action_sendler_id: 0,
-    shipments_ids: [state.activeShipmentId],
+    kolvoCollected: state.myCount,
+    assembleId: state.ass.id,
+    actionSendlerId: 0,
+    shipmentsIds: [state.activeShipmentId],
     listCbed: compressJson(JSON.stringify(state.initListCbed)),
     listDetal: compressJson(JSON.stringify(state.initListDetal))
   });
@@ -2273,8 +2256,8 @@ const createWaybill = () => {
   state.keyComing = random(1, 999);
 };
 
-const addShipments = item => {
-  state.activeShipmentId = item?.id || null;
+const addShipments = (id: number) => {
+  state.activeShipmentId = state.activeShipmentId === id ? null : id;
 };
 
 const initFetch = async () => {
@@ -2288,9 +2271,23 @@ const initFetch = async () => {
   state.allKolvoLeftToDo = 0;
   state.stockOrders = [];
   state.shipmentsList = [];
+  state.documents = [];
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+  if (ActionEntityTypes.product === state.ass?.type_izd) {
+    const res = await productStore.fetchIncludesProduct({
+      id: state.ass.cbed_id,
+      includes: ['documents']
+    });
+    state.documents = res?.documents || [];
+  } else if (state.ass?.cbed_id) {
+    const res = await cbedStore.fetchIncludesCbed({
+      id: state.ass.cbed_id,
+      includes: ['documents']
+    });
+    state.documents = res?.documents || [];
+  }
   state.loader = false;
 
   state.initListCbed = state.ass.cbed.listCbed.slice(0);
