@@ -1,6 +1,6 @@
 <template>
   <div class="attach-company-component">
-    <table class="table-yui-kit" v-if="state.entity.companies?.length">
+    <YTableSimple class="table-yui-kit" v-if="state.entity.companies?.length">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="68">№</th>
@@ -35,7 +35,7 @@
           </td>
         </tr>
       </tbody>
-    </table>
+    </YTableSimple>
 
     <YButton
       v-if="state.isEdit"

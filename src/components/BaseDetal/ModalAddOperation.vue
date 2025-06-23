@@ -59,7 +59,7 @@
           <div>
             <div>
               <h3>Выбор оборудования</h3>
-              <div>
+              <div class="table-yui-kit__border">
                 <table class="table-yui-kit">
                   <thead class="table-yui-kit__thead">
                     <tr class="table-yui-kit__tr">
@@ -97,7 +97,7 @@
             </div>
             <div>
               <h3>Выбор инструмента</h3>
-              <div>
+              <div class="table-yui-kit__border">
                 <table class="table-yui-kit">
                   <thead class="table-yui-kit__thead">
                     <tr class="table-yui-kit__tr">
@@ -136,7 +136,7 @@
           <div>
             <div>
               <h3>Выбор оснастки</h3>
-              <div>
+              <div class="table-yui-kit__border">
                 <table class="table-yui-kit">
                   <thead class="table-yui-kit__thead">
                     <tr class="table-yui-kit__tr">
@@ -173,7 +173,7 @@
             </div>
             <div>
               <h3>Выбор мерительного интрумента</h3>
-              <div>
+              <div class="table-yui-kit__border">
                 <table class="table-yui-kit">
                   <thead class="table-yui-kit__thead">
                     <tr class="table-yui-kit__tr">

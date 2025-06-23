@@ -126,7 +126,10 @@
                   size="big"
               /></label>
             </div>
-            <table class="table-yui-kit">
+            <YTableSimple
+              class="table-yui-kit"
+              data-testid="CreatorMaterial-Table-Options"
+            >
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="42%">
@@ -152,7 +155,7 @@
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </YTableSimple>
           </div>
 
           <div class="editor__providers">

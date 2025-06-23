@@ -1,6 +1,9 @@
 <template>
   <div class="attach-contact-component" :data-testid="props.dataTestid">
-    <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+    <YTableSimple
+      class="table-yui-kit"
+      :data-testid="`${props.dataTestid}-Table`"
+    >
       <thead
         class="table-yui-kit__thead"
         :data-testid="`${props.dataTestid}-Thead`"
@@ -110,7 +113,7 @@
           </td>
         </tr>
       </tbody>
-    </table>
+    </YTableSimple>
 
     <YButton
       @click="state.showSelectContactModal = true"
