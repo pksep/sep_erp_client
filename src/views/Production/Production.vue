@@ -73,6 +73,16 @@
           <span class="bold" data-testid="Production-EmploymentTable-Title"
             >Действующие производственные задания</span
           >
+          <YDropdown
+            :options="
+              Object.values(EnumSubdivision).map(subdivision =>
+                $tt(`userBlock.subdivision.${subdivision}`)
+              )
+            "
+            :default-option="EnumSubdivisionRu.Assemble"
+            @change="item => unmountChangeStatus(item)"
+            :data-testid="`ResultWork-TypeDropdown`"
+          />
           <div class="scroll-table">
             <EmploymentTable
               v-if="state.getAllTaskForAllUser.length"
@@ -128,6 +138,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import Loader from '@/UI/Loader';
 import print from 'print-js';
+import { EnumSubdivision, EnumSubdivisionRu } from '@sep-erp-server/zod-shared';
 
 const router = useRouter();
 
@@ -139,6 +150,13 @@ const state = reactive({
   getAllTaskForAllUser: computed(
     () => productionTaskStore.getAllTaskForAllUser
   ),
+  allSubdivisionTypes: [
+    EnumSubdivision.Assemble,
+    EnumSubdivision.Sclad,
+    EnumSubdivision.Metaloworking
+  ],
+
+  subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
   loader: true
 });
@@ -157,6 +175,22 @@ const openOperationTablo = (userId: number): void => {
   window.open(href, '_blank');
 };
 
+const unmountChangeStatus = async (val: EnumSubdivisionRu): Promise<void> => {
+  switch (val) {
+    case EnumSubdivisionRu.Metaloworking:
+      state.subdivisonType = EnumSubdivision.Metaloworking;
+      break;
+    case EnumSubdivisionRu.Assemble:
+      state.subdivisonType = EnumSubdivision.Assemble;
+      break;
+    case EnumSubdivisionRu.Sclad:
+      state.subdivisonType = EnumSubdivision.Sclad;
+      break;
+  }
+
+  await productionTaskStore.fetchGetTaskForAllUser(state.subdivisonType);
+};
+
 const printPage = () => {
   print({
     printable: 'tablebody',
@@ -170,7 +204,7 @@ const printPage = () => {
 
 onMounted(async () => {
   // Получаем таски для всех пользоватлей
-  await productionTaskStore.fetchGetTaskForAllUser();
+  await productionTaskStore.fetchGetTaskForAllUser(state.subdivisonType);
   state.loader = false;
 });
 </script>
