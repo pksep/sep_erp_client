@@ -18,7 +18,7 @@
         </YTableTh>
 
         <YTableTh class="kits-list-table__th kits-list-table__th_number">
-          № Заказа
+          № заказа
         </YTableTh>
 
         <YTableTh class="kits-list-table__th kits-list-table__th_complited">
@@ -283,6 +283,7 @@ th.kits-list-table__th {
 }
 
 .kits-list-table__th_count {
+  --th-horizontal-padding: 12px;
   width: 150px;
 }
 
