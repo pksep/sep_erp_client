@@ -65,6 +65,7 @@
           @unmount="unmountTable"
           @unmount-click="unmountClickTable"
           @unmount-clear-data="materialStore.clearMaterial"
+          @unmount-dbl-click="unmountMaterialTable"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
           :type-object="EntityTypes.material"
@@ -93,23 +94,28 @@
 
     <ModalDetal
       v-if="state.openModal.detal"
-      :id="state.parametrsDetal"
+      :id="state.parametrs.detal"
       @unmount="state.openModal.detal = false"
       :data-testid="`Revision-ModalDetal`"
     />
 
     <ModalCbed
       v-if="state.openModal.cbed"
-      :id="state.openCbed"
+      :id="state.parametrs.cbed"
       @unmount="state.openModal.cbed = false"
       :data-testid="`Revision-ModalCbed`"
     />
 
     <ModalProduct
       v-if="state.openModal.product"
-      :id="state.parametrsProduct"
+      :id="state.parametrs.product"
       @unmount="state.openModal.product = false"
       :data-testid="`Revision-ModalProduct`"
+    />
+    <ModalMaterialInformation
+      v-if="state.openModal.material"
+      :id="state.parametrs.material"
+      @close="state.openModal.material = false"
     />
     <Loader v-if="state.loader" data-testid="Revision-Loader" />
   </BasePage>
@@ -121,18 +127,25 @@ import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
+import { $tt } from '@/utils/translate';
 import { useMaterialStore } from '@/stores/material';
 import { useRoute } from 'vue-router';
 
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination';
-import TableHistoryRevision from '@/components/Sclad/Revision/TableHistoryRevision';
-import { $tt } from '@/utils/translate';
+import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination.vue';
+import TableHistoryRevision from '@/components/Sclad/Revision/TableHistoryRevision.vue';
 
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  ModelCbed,
+  ModelDetal,
+  ModelMaterial,
+  ModelProduct
+} from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 
@@ -156,16 +169,17 @@ const state = reactive({
   openModal: {
     cbed: false,
     detal: false,
-    product: false
+    product: false,
+    material: false
+  },
+  parametrs: {
+    product: null,
+    cbed: null,
+    detal: null,
+    material: null
   },
   entity: null,
   typeObject: '',
-  openCbed: null,
-  cbedModalKey: null,
-  detalModalKey: null,
-  parametrsDetal: null,
-  parametrsProduct: null,
-  productModalKey: null,
   selectedItemName: '',
   selectedObjectId: null,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
@@ -179,19 +193,24 @@ const state = reactive({
 });
 const tableRevisionRef = ref(null);
 
-const unmountDetalTable = async (data: any): Promise<void> => {
-  state.parametrsDetal = data.id;
+const unmountDetalTable = async (data: ModelDetal): Promise<void> => {
+  state.parametrs.detal = data.id;
   state.openModal.detal = true;
 };
 
-const unmountProductTable = async (data: any): Promise<void> => {
-  state.parametrsProduct = data.id;
+const unmountProductTable = async (data: ModelProduct): Promise<void> => {
+  state.parametrs.product = data.id;
   state.openModal.product = true;
 };
 
-const unmountCbedTable = async (data: any): Promise<void> => {
-  state.openCbed = data.id;
+const unmountCbedTable = async (data: ModelCbed): Promise<void> => {
+  state.parametrs.cbed = data.id;
   state.openModal.cbed = true;
+};
+
+const unmountMaterialTable = async (data: ModelMaterial): Promise<void> => {
+  state.parametrs.material = data.id;
+  state.openModal.material = true;
 };
 
 const unmountClickTable = async (data: any): Promise<void> => {

@@ -162,7 +162,7 @@ const clearPaginationData = (): void => {
 
 const keySearch = async (key: string): Promise<void> => {
   clearPaginationData();
-  state.searchString = key;
+  state.searchString = key.trim();
   await updateData();
 };
 

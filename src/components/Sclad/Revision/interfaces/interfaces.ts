@@ -17,7 +17,7 @@ export interface ITableRevisionPaginationProps extends IDataTestidProp {
 
 export interface IRevisionEmits {
   (e: 'unmount-click', data: ModelRevision): void;
-  (e: 'unmount-dbl-click', data: ModelRevision): void;
+  (e: 'unmount-dbl-click', data: any): void;
   (e: 'unmount', data: any): void;
   (e: 'unmount-clear-data'): void;
 }
