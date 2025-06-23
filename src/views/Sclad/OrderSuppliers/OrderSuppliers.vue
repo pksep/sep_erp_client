@@ -658,8 +658,8 @@ const updateData = async (): Promise<void> => {
   state.loader = false;
 };
 
-const openWorkers = obj => {
-  state.selectWorkerId = obj.id;
+const openWorkers = entity => {
+  state.selectWorkerId = entity.id;
   state.showWorker = true;
 };
 

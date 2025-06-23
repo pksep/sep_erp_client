@@ -219,17 +219,17 @@ const shipmentListRef = ref(null);
 const tableOperationRef = ref(null);
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id) {
+  if (!data?.entity?.id) {
     await tableOperationRef.value.clearAllAssembly();
     return null;
   }
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
 
   state.loader = true;
   shipmentListRef.value?.clearFilter();
   state.parentData = {
     parentType: select_type,
-    parentId: obj.id
+    parentId: entity.id
   };
   state.loader = false;
 };

@@ -146,6 +146,31 @@
         </template>
       </template>
     </UserRowInfo>
+
+    <UserRowInfo
+      :data-testId="`StableContactInfo-${state.id}-RowInfo`"
+      :can-edit="!isShow && hasAccess"
+      :is-show-delete="false"
+    >
+      <template #title>Подразделение</template>
+
+      <template #default>
+        <template v-if="isShow || !hasAccess">
+          {{ currentSubdivision?.value }}
+        </template>
+
+        <template v-else>
+          <YDropdown
+            class="minor stable-contact-info__row-dropdown"
+            :options="optionsSubdivision"
+            :class="errorClass.subdivisionId"
+            :default-option="currentSubdivision?.value"
+            :data-testId="`StableContactInfo-${state.id}-RowInfo-dropdown`"
+            @change="unmountsChangeSubdivision"
+          />
+        </template>
+      </template>
+    </UserRowInfo>
   </UserContactInfo>
 </template>
 
@@ -169,6 +194,7 @@ withDefaults(defineProps<IStableContactInfoProps>(), {
   isEdit: false,
   hasAccess: false
 });
+
 const emit = defineEmits<IStableContactInfoEmit>();
 
 const state = reactive<{
@@ -191,6 +217,10 @@ const handleChangeDateWorkUp = (
 
 const unmountsChangeRole = (id: string): void => {
   emit('unmount-change-role', id);
+};
+
+const unmountsChangeSubdivision = (subdivision: string): void => {
+  emit('unmount-change-subdivision', subdivision);
 };
 </script>
 

@@ -226,6 +226,10 @@
                 hover: true,
                 work_operation: true,
                 'operation-item': true,
+                [calculateOperationStyle(
+                  item.userOperations.before?.createCount || 0,
+                  item.myQuantity
+                )]: true,
                 success_operation:
                   item.userOperations?.before?.createCount >= item.myQuantity
               }"
@@ -246,7 +250,14 @@
             <!-- Предыдущая операция -->
             <td
               :rowspan="getRowspan(item)"
-              class="center operation-item"
+              :class="{
+                center: true,
+                'operation-item': true,
+                [calculateOperationStyle(
+                  item.userOperations.before?.createCount || 0,
+                  item.myQuantity
+                )]: true
+              }"
               data-testid="Executive-PlanTable-CurrentOperation"
             >
               <p :data-testid="`Executive-TableCell-ParagraphTextOperation`">
@@ -269,6 +280,10 @@
                 hover: true,
                 work_operation: true,
                 'operation-item': true,
+                [calculateOperationStyle(
+                  item.userOperations.after?.createCount || 0,
+                  item.myQuantity
+                )]: true,
                 success_operation:
                   item.userOperations.after?.createCount >= item.myQuantity
               }"
@@ -452,6 +467,17 @@ const getRowspan = (item: any): number =>
 const marksByProductionTask = (item: any): ModelMarks[] => {
   const marks = item?.userOperations?.current?.marks;
   return marks || [];
+};
+
+const calculateOperationStyle = (
+  markCreated: number,
+  actualCount: number
+): string => {
+  return markCreated >= actualCount
+    ? 'success_operation'
+    : markCreated === 0
+      ? 'work_operation'
+      : 'process_operation';
 };
 
 const addNewMark = (item: any): void => {

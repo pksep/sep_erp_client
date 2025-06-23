@@ -1,9 +1,9 @@
 <template>
   <section class="attach-file-component" :data-testid="props.dataTestid">
     <MediaSlider
-      v-if="state.obj.documents.length"
+      v-if="state.entity.documents.length"
       class="media-slider"
-      :data="state.obj.documents.filter(d => !d.ban)"
+      :data="state.entity.documents.filter(d => !d.ban)"
       ref="mediaSliderRef"
       :data-testid="`${props.dataTestid}-MediaSlider`"
     />
@@ -13,7 +13,7 @@
         :data-testid="`${props.dataTestid}-Document`"
       >
         <TableDocument
-          :documents="state.obj.documents.filter(d => !d.ban)"
+          :documents="state.entity.documents.filter(d => !d.ban)"
           :change-slide="changeSlide"
           show-all
           :data-testid="`${props.dataTestid}-DocumentTable`"
@@ -47,7 +47,7 @@
   </section>
   <ModalBaseFiles
     v-if="state.fileModal"
-    :fileArrModal="state.obj.documents"
+    :fileArrModal="state.entity.documents"
     @unmount="unmountFileModal"
     @close="state.fileModal = false"
     :data-testid="`${props.dataTestid}-ModalBaseFiles`"
@@ -71,11 +71,11 @@ const props = withDefaults(defineProps<IAttachFileComponent>(), {
   dataTestid: 'AttachFileComponent'
 });
 
-const obj = defineModel();
+const entity = defineModel();
 const state = reactive({
   isEdit: props.editable,
   fileModal: false,
-  obj: {
+  entity: {
     documents: []
   }
 });
@@ -87,11 +87,11 @@ const changeSlide = (id: number): void => {
 };
 
 const fileUnmount = (res: ModelDocuments): Promise<void> =>
-  res?.files.map(file => state.obj.documents.push(file));
+  res?.files.map(file => state.entity.documents.push(file));
 
 const unmountFileModal = (res): void => {
   if (res)
-    state.obj.documents = res.map(file => ({
+    state.entity.documents = res.map(file => ({
       ...file,
       path: file.path.includes(PATH_TO_FILE_CDN)
         ? file.path
@@ -111,7 +111,7 @@ watch(
 );
 
 onMounted(async () => {
-  state.obj = { documents: obj };
+  state.entity = { documents: entity };
 });
 </script>
 

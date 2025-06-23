@@ -144,8 +144,8 @@ export const useDeficitIzdTable = (options?: {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: allProductsCount.value,
-      allFilesLength: allProduct.value.length,
+      itemsCount: allProductsCount.value,
+      itemsLength: allProduct.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });

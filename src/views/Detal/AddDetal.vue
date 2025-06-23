@@ -1,6 +1,6 @@
 <template>
   <Creator
-    v-model="state.obj"
+    v-model="state.entity"
     data-testid="AddDetal"
     title="Создать деталь"
     :is="ActionEntityTypes.detal"
@@ -50,7 +50,7 @@ const styleObject = {
 };
 
 const state = reactive({
-  obj: {}
+  entity: {}
 });
 
 const saveDetal = async (
@@ -59,12 +59,10 @@ const saveDetal = async (
 ): Promise<void> => {
   const res = await detalStore.createNewDetal(formData);
   if (res) {
+    router.push({
+      path: `/detal/edit/false/${res.id}`
+    });
     done();
-    setTimeout(() => {
-      router.push({
-        path: `/detal/edit/false/${res.id}`
-      });
-    }, 1000);
   }
 };
 

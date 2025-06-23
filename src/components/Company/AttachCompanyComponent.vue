@@ -1,6 +1,6 @@
 <template>
   <div class="attach-company-component">
-    <table class="table-yui-kit" v-if="state.obj.companies?.length">
+    <table class="table-yui-kit" v-if="state.entity.companies?.length">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="68">№</th>
@@ -15,7 +15,7 @@
       <tbody class="table-yui-kit__tbody">
         <tr
           class="table-yui-kit__tr"
-          v-for="(company, i) in state.obj.companies"
+          v-for="(company, i) in state.entity.companies"
           :key="i"
           @dblclick="openCompanyInfo(company.id)"
         >
@@ -42,7 +42,7 @@
       @click="state.showSelectCompanyModal = true"
       :class="{
         'attach-company-component__btn': true,
-        'no-empty': state.obj.companies?.length
+        'no-empty': state.entity.companies?.length
       }"
       size="small"
     >
@@ -62,7 +62,7 @@
       v-if="state.showSelectCompanyModal"
       @unmount="state.showSelectCompanyModal = false"
       @change="unmountCompaniesModal"
-      :default-companies="state.obj.companies"
+      :default-companies="state.entity.companies"
     />
   </div>
 </template>
@@ -82,15 +82,15 @@ const state = reactive({
   selectedCompanyId: null,
   showModal: false,
   showSelectCompanyModal: false,
-  obj: {
+  entity: {
     companies: []
   }
 });
 
-const obj = defineModel();
+const entity = defineModel();
 
 onMounted(async () => {
-  state.obj = { companies: obj };
+  state.entity = { companies: entity };
 });
 
 watch(
@@ -106,11 +106,11 @@ const openCompanyInfo = (id: number) => {
 };
 
 const unmountCompaniesModal = (res): void => {
-  state.obj.companies = res;
+  state.entity.companies = res;
 };
 
 const deleteCompany = (index: number): void => {
-  state.obj.companies = state.obj.companies.filter((_, i) => i !== index);
+  state.entity.companies = state.entity.companies.filter((_, i) => i !== index);
 };
 
 const closeModal = () => {

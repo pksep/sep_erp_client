@@ -1,6 +1,5 @@
 <template>
   <div class="add-order-component" :data-testid="props.dataTestid">
-    {{ console.error(state.getOneShipments) }}
     <h3
       v-if="!Number(route.params.parent)"
       :data-testid="`${props.dataTestid}-EditTitle`"
@@ -162,7 +161,7 @@
                   :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
                 >
                   <YButton
-                    @click="openProductsModal"
+                    @click="openChangeProductModal"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
                     >Выбрать</YButton
                   >
@@ -282,11 +281,13 @@
           <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
             Позиции по Счету:
           </h4>
-          <ShipmentsTable
-            :shipments="state.childrens"
-            in-modal
-            :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
-          />
+          <div class="add-order__table-wrapper">
+            <ShipmentsTable
+              :shipments="state.childrens"
+              in-modal
+              :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
+            />
+          </div>
         </div>
       </div>
 
@@ -500,26 +501,30 @@ watch(
   }
 );
 
-const organiseListCbedDetal = (obj: any, type: IzdType) => {
+const organiseListCbedDetal = (entity: any, type: IzdType) => {
   return {
     type: type,
-    obj: {
-      id: obj.id,
-      name: obj.name,
-      designation: obj.designation
+    entity: {
+      id: entity.id,
+      name: entity.name,
+      designation: entity.designation
     },
-    kol: obj.quantity
+    kol: entity.quantity
   };
 };
 
 const openChangeProductModal = (): void => {
-  if (state?.getOneShipments?.id && state.getOneShipments?.sh_complits?.length)
+  if (
+    route.params.edit === 'true' &&
+    state?.getOneShipments?.id &&
+    state.getOneShipments?.sh_complits?.length
+  )
     return showMessage(
       '',
       'Вы не можете сменить изделие для заказа с активными отгрузками.',
       'w'
     );
-  state.openModalProduct = true;
+  state.showProduct = true;
 };
 
 const unmount_buyer = async buyer => {
@@ -650,11 +655,6 @@ const changeDateShipments = date => {
 
 const changeDateByUrgency = date => {
   state.date_by_urgency = date;
-};
-
-const openProductsModal = () => {
-  state.kol = 1;
-  state.showProduct = true;
 };
 
 const copyProduct = () => {
@@ -1020,5 +1020,10 @@ onMounted(async () => {
     fieldset.input-yui-kit.description-section__textarea .input-yui-kit__input
   ) {
   height: 137px;
+}
+.add-order__table-wrapper {
+  padding: 15px;
+  border-radius: 10px;
+  background-color: var(--white);
 }
 </style>

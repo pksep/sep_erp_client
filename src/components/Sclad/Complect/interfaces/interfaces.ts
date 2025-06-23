@@ -51,7 +51,7 @@ export interface IModalListWaybillForStockProps extends IDataTestidProp {
 }
 
 export interface ITableComplectProps extends IDataTestidProp {
-  type?: IzdType | 'all';
+  type?: IzdType.product | IzdType.cbed;
   parentType?: any;
   modelsInclude?: modelsInclude[];
 }

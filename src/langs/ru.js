@@ -5,7 +5,8 @@ import {
   EnumRequisitesUserType,
   IzdType,
   StatusStockOrderEnum,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  EnumSubdivision
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -15,6 +16,16 @@ export default {
       technologicalProcessOperations: 'Операции технологического процесса',
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
+    },
+    racks: {
+      title: 'Стеллажи',
+      createTitle: 'Создать стеллаж',
+      editTitle: 'Редактирование стеллажа'
+    },
+    buttons: {
+      create: 'Создать',
+      edit: 'Редактировать',
+      archive: 'Архив'
     },
     profile: 'Мой профиль',
     deficits: {
@@ -65,6 +76,14 @@ export default {
       changeHistory: 'История изменений',
       accessory: 'Принадлежность',
       publication: 'Публикация'
+    },
+    racks: {
+      inputs: {
+        deept: 'Глубина:',
+        xSize: 'Кол-во полок:',
+        ySize: 'Кол-во рядов:'
+      },
+      headerTitle: 'Ширина/Высота'
     }
   },
   roles: {
@@ -317,6 +336,29 @@ export default {
       stock: 'Остаток на складе',
       plannedArrival: 'План приход',
       inKits: 'В наборах'
+    }
+  },
+  resultWork: {
+    table: {
+      tabelNumber: 'Табельный номер',
+      employee: 'Сотрудник',
+      date: 'Дата',
+      operation: 'Операция',
+      essence: 'Сущность',
+      oneItem: 'За 1 шт.',
+      party: 'За партию',
+      allTime: 'Всего н.ч.',
+      image: 'Изображение',
+      type: 'Тип',
+      name: 'Наименование',
+      designation: 'Обозначение',
+      quantity: 'Кол-во',
+      preTime: 'Подг. вр., Н.Ч.',
+      preTimeFull: 'Подготовительное время Н.Ч.',
+      auxTime: 'Всп. вр., Н.Ч.',
+      auxTimeFull: 'Вспомогательное время Н.Ч.',
+      machTime: 'Маш. вр., Н.Ч.',
+      machTimeFull: 'Машинное время Н.Ч.'
     }
   },
   orderFilter: {
@@ -610,6 +652,13 @@ export default {
         note: 'Примечание',
         complectation: 'Комплектация'
       }
+    }
+  },
+  userBlock: {
+    subdivision: {
+      [EnumSubdivision.Metaloworking]: 'Металлообработка',
+      [EnumSubdivision.Assemble]: 'Сборка',
+      [EnumSubdivision.Sclad]: 'Склад'
     }
   }
 };
