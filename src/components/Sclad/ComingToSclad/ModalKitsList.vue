@@ -150,7 +150,6 @@ const init = async (): Promise<void> => {
  * Сбрасывает данные модалки
  */
 const reset = (): void => {
-  assembleStore.clearAssemble();
   state.kits = [];
   state.selectKits = [];
 };
