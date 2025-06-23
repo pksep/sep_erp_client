@@ -241,7 +241,7 @@ table.table-yui-kit {
   position: fixed;
   bottom: 0;
   background-color: var(--white);
-  padding-bottom: 30px;
+  margin-bottom: 30px;
 }
 
 .base-modal__section-button-return {
