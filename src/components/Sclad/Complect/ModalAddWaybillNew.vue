@@ -634,7 +634,7 @@
                     </YTableTd>
                     <YTableTd
                       class="link left"
-                      @click.stop="openCbed(cbed)"
+                      @click.stop="openCbedWaybill(cbed)"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DesignationCell`"
                     >
                       {{ cbed.designation }}
@@ -1018,14 +1018,14 @@
                       />
                     </YTableTd>
                     <YTableTd
-                      class="center"
+                      class="link left"
                       @click.stop="openDetal(det)"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DesignationCell`"
                     >
                       {{ det.designation }}
                     </YTableTd>
                     <YTableTd
-                      class="center"
+                      class="link left"
                       @click.stop="openDetal(det)"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                     >
@@ -2312,8 +2312,8 @@ const initFetch = async () => {
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
   const wokring = await stockOrderStore.fetchStockOrderByObject({
-    id_object: state.ass.cbed_id,
-    type_object: state.ass.type_izd
+    entityId: state.ass.cbed_id,
+    typeObject: state.ass.type_izd
   });
   state.loader = false;
 
