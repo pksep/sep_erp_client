@@ -211,9 +211,9 @@ const fetchTaskList = async () => {
 
   if (state.getProductionTask.length < 20 && state.currentPage < 5) {
     await paginationFetch();
+  } else {
+    emits('update-data');
   }
-
-  emits('update-data');
 };
 
 onMounted(async () => {
