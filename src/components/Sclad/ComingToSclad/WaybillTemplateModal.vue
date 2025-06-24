@@ -81,7 +81,7 @@ const placeholder = computed(() =>
 // Заголовое модального окна
 const titleLable = computed(() => {
   if (state.lastWaybill)
-    return `Накладная № ${state.lastWaybill.id} от ${new Date().toLocaleDateString('ru-RU')}`;
+    return `Накладная № ${state.lastWaybill.id + 1} от ${new Date().toLocaleDateString('ru-RU')}`;
 
   return '';
 });
