@@ -345,9 +345,6 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
-:global(body) {
-  overflow-x: hidden;
-}
 .deficit-izd {
   width: 100%;
 }
