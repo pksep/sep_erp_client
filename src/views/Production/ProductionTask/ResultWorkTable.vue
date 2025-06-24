@@ -12,6 +12,7 @@
       />
 
       <YDropdown
+        class="drop-down__relative"
         :options="
           state.allSubdivisionTypes.map(subdivision =>
             $tt(`userBlock.subdivision.${subdivision}`)
@@ -222,6 +223,16 @@ onBeforeMount(async () => {
 .scroll-table-rw {
   width: fit-content;
   direction: ltr;
+}
+
+.drop-down__relative {
+  width: 300px;
+  position: relative;
+}
+
+:deep(.drop-down__relative .select-list-yui-kit__list) {
+  width: 250px;
+  max-height: max-content;
 }
 
 .rw-min {

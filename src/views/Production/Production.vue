@@ -73,18 +73,22 @@
           <span class="bold" data-testid="Production-EmploymentTable-Title"
             >Действующие производственные задания</span
           >
-          <YDropdown
-            :options="
-              state.allSubdivisionTypes.map(subdivision =>
-                $tt(`userBlock.subdivision.${subdivision}`)
-              )
-            "
-            :default-option="
-              $tt(`userBlock.subdivision.${EnumSubdivision.Assemble}`)
-            "
-            @change="item => unmountChangeStatus(item)"
-            :data-testid="`ResultWork-TypeDropdown`"
-          />
+          <div>
+            <YDropdown
+              class="drop-down__relative"
+              :options="
+                state.allSubdivisionTypes.map(subdivision =>
+                  $tt(`userBlock.subdivision.${subdivision}`)
+                )
+              "
+              :default-option="
+                $tt(`userBlock.subdivision.${EnumSubdivision.Assemble}`)
+              "
+              @change="item => unmountChangeStatus(item)"
+              :data-testid="`ResultWork-TypeDropdown`"
+            />
+          </div>
+
           <div class="scroll-table">
             <EmploymentTable
               v-if="state.getAllTaskForAllUser.length"
@@ -216,6 +220,16 @@ onMounted(async () => {
 .production__menu,
 .employment__table {
   width: 58%;
+}
+
+.drop-down__relative {
+  width: 300px;
+  position: relative;
+}
+
+:deep(.drop-down__relative .select-list-yui-kit__list) {
+  width: 250px;
+  max-height: max-content;
 }
 
 .production__menu > div {
