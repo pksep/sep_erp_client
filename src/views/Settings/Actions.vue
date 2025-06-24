@@ -40,7 +40,7 @@
             v-model="state.choosenCategory"
           />
 
-          <TableActionNew
+          <TableAction
             :actions="getActions"
             class="actions__table"
             @unmount-scroll="formatedCallPagination"
@@ -77,9 +77,9 @@ import useActionTable from '@/extensions/actions/use-action-table';
 import { isEqual } from 'lodash';
 import { getDefaultDate } from '@/utils';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
-import TableActionNew from '@/components/Actions/TableActionNew.vue';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import type { IRangeForDatePicker, OptionsObject } from 'sep-yui';
+import TableAction from '@/components/Actions/TableAction.vue';
 
 const defaultDate: IRangeForDatePicker = getDefaultDate();
 

@@ -1,29 +1,39 @@
 <template>
   <div class="attach-company-component">
-    <table class="table-yui-kit" v-if="state.entity.companies?.length">
-      <thead class="table-yui-kit__thead">
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="68">№</th>
-          <th class="table-yui-kit__th colored">Наименование</th>
-          <th
-            class="table-yui-kit__th colored"
+    <YTable class="attach-company-component">
+      <template #head>
+        <YHeadTableRow class="attach-company-component__head-row">
+          <YTableTh class="attach-company-component__th" width="68">№</YTableTh>
+
+          <YTableTh class="attach-company-component__th">Наименование</YTableTh>
+
+          <YTableTh
+            class="attach-company-component__th"
             width="50"
             v-if="state.isEdit"
-          ></th>
-        </tr>
-      </thead>
-      <tbody class="table-yui-kit__tbody">
-        <tr
-          class="table-yui-kit__tr"
+          />
+        </YHeadTableRow>
+      </template>
+
+      <template #body>
+        <YTableRow
+          class="attach-company-component__row"
           v-for="(company, i) in state.entity.companies"
           :key="i"
           @dblclick="openCompanyInfo(company.id)"
         >
-          <td class="table-yui-kit__td center">{{ i + 1 }}</td>
-          <td class="table-yui-kit__td">
+          <YTableTd class="attach-company-component__td center">
+            {{ i + 1 }}
+          </YTableTd>
+
+          <YTableTd class="attach-company-component__td">
             {{ company.name }}
-          </td>
-          <td class="table-yui-kit__td center" v-if="state.isEdit">
+          </YTableTd>
+
+          <YTableTd
+            class="attach-company-component__td center"
+            v-if="state.isEdit"
+          >
             <YButton
               class="table-yui-kit__td__delete-button"
               type="ghost"
@@ -32,10 +42,10 @@
             >
               <YIcon name="delete-small" />
             </YButton>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
 
     <YButton
       v-if="state.isEdit"
@@ -205,13 +215,6 @@ const closeModal = () => {
   }
 }
 
-:deep(
-    table.table-yui-kit tr.table-yui-kit__tr:hover,
-    table.table-yui-kit tr.table-yui-kit__tr.active
-  ) {
-  background-color: transparent;
-}
-
 :deep(button.medium.outline-you-kit) {
   height: 50px;
 }
@@ -232,5 +235,9 @@ const closeModal = () => {
 
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
+}
+
+th.attach-company-component__th {
+  --th-vertical-padding: 12px;
 }
 </style>

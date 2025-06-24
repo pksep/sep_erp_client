@@ -40,69 +40,66 @@
       </span>
     </div>
 
-    <div
+    <YTable
       v-if="state.getActions.length"
-      class="table-yui-kit__border"
-      :data-testid="`${props.dataTestid}-Table-Border`"
+      class="table-yui-kit"
+      :data-testid="`${props.dataTestid}-Table`"
     >
-      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-        <thead :data-testid="`${props.dataTestid}-Table-Thead`">
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+      <template #head>
+        <YHeadTableRow
+          class="modal-history-action__head-row"
+          :data-testid="`${props.dataTestid}-Thead-TableRow`"
+        >
+          <YTableTh
+            class="modal-history-action__th modal-history-action__th_date"
+            :data-testid="`${props.dataTestid}-Thead-Date`"
+            width="185"
           >
-            <th
-              :data-testid="`${props.dataTestid}-Thead-Date`"
-              class="table-yui-kit__th colored"
-              style="width: 185px"
-            >
-              Дата
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              style="width: 210px"
-              :data-testid="`${props.dataTestid}-Thead-User`"
-            >
-              Пользователь
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              style="width: 303px"
-              :data-testid="`${props.dataTestid}-Thead-Action`"
-            >
-              Действие
-            </th>
-          </tr>
-        </thead>
-        <tbody :data-testid="`${props.dataTestid}-Tbody`">
-          <tr
-            class="table-yui-kit__tr"
-            v-for="action in state.getActions"
-            :key="action.id"
-            :data-testid="`${props.dataTestid}-Tbody-TableRow${action.id}`"
+            Дата
+          </YTableTh>
+
+          <YTableTh
+            class="modal-history-action__th modal-history-action__th_user"
+            :data-testid="`${props.dataTestid}-Thead-User`"
+            width="210"
           >
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-Date${action.id}`"
-            >
-              {{ parseDateHandle(action.createdAt) }}
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-Action${action.id}`"
-            >
-              {{ action?.user?.login }}
-            </td>
-            <td
-              class="table-yui-kit__td"
-              :data-testid="`${props.dataTestid}-Tbody-Action${action.id}`"
-              v-html="formatForTableHandle(action.action)"
-            ></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            Пользователь
+          </YTableTh>
+
+          <YTableTh
+            class="modal-history-action__th modal-history-action__th_job"
+            :data-testid="`${props.dataTestid}-Thead-Action`"
+            width="303"
+          >
+            Действие
+          </YTableTh>
+        </YHeadTableRow>
+      </template>
+
+      <template #body>
+        <YTableRow
+          class="modal-history-action__row"
+          v-for="action in state.getActions"
+          :key="action.id"
+          :data-testid="`${props.dataTestid}-Tbody-TableRow${action.id}`"
+        >
+          <YTableTd class="modal-history-action__td">
+            {{ parseDateHandle(action.createdAt) }}
+          </YTableTd>
+
+          <YTableTd class="modal-history-action__td">
+            {{ action?.user?.login }}
+          </YTableTd>
+
+          <YTableTd class="modal-history-action__td">
+            {{ action?.user?.login }}
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
+
     <p v-else>Нет сохраненных действий пользователей</p>
+
     <MiniLoader v-if="state.loader" />
   </YModal>
 </template>
@@ -116,7 +113,6 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
-import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
 
@@ -168,9 +164,10 @@ const parseDateHandle = str => {
   return str && parseDate(new Date(str));
 };
 
-const formatForTableHandle = actions => {
-  return formatForTable(actions);
-};
+//  Оставил для будущего (не понятно назначение)
+// const formatForTableHandle = actions => {
+//   return formatForTable(actions);
+// };
 
 onMounted(async () => {
   actionsStore.clearAllActions();

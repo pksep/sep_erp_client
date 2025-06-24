@@ -18,6 +18,21 @@ export interface IYModal {
   animateType?: string;
 }
 
+export interface IYModalEmit {
+  (e: 'unmount-close'): void;
+  (e: 'unmount-unmounted'): void;
+  (e: 'unmount-end-animation'): void;
+}
+
+export interface ITableEmit {
+  (e: 'unmount-scroll', event: Event): void;
+  (e: 'unmount-search', value: string): void;
+}
+
+export interface ITableItemSelected {
+  isSelected: boolean;
+}
+
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;
@@ -85,6 +100,8 @@ export interface IMiniNavigationProps extends IDataTestidProp {
 export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
   parametrs?: string;
 }
+
+export interface IModalDescriptionEmit extends IYModalEmit {}
 
 export interface IModalPromptMiniProps extends IDataTestidProp {
   text: string;
@@ -170,6 +187,7 @@ export interface IFilterSelectProps extends IDataTestidProp {
   title: string;
   selectedLabel: string | null;
   isOpenModal?: boolean;
+  defaultValue?: string;
 }
 
 export interface IAccordionButton {

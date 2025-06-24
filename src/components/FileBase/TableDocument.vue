@@ -11,102 +11,96 @@
     >
       {{ props.title }}
     </h4>
-    <div
-      class="table-yui-kit__border"
-      :data-testid="`${props.dataTestid}-Table-Border`"
-    >
-      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-        <thead :data-testid="`${props.dataTestid}-Table-Thead`">
-          <tr
-            class="table-yui-kit__tr"
+
+    <YTable :data-testid="`${props.dataTestid}-Table`">
+      <template #head>
+        <YHeadTableRow class="table-document__head-row">
+          <YTableTh
+            class="table-document__th"
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            width="4%"
           >
-            <th
-              class="table-yui-kit__th colored"
-              width="4%"
-              :data-testid="`${props.dataTestid}-Thead-Number`"
-            >
-              №
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              width="27%"
-              :data-testid="`${props.dataTestid}-Thead-Files`"
-            >
-              Файлы
-            </th>
-            <th
-              class="table-yui-kit__th colored table-yui-kit__no-right-border"
-              width="4%"
-              :data-testid="`${props.dataTestid}-Thead-Checkbox`"
-            >
-              <div
-                class="table-document__wrapper"
-                :data-testid="`${props.dataTestid}-Checkbox-Wrapper`"
-              >
-                <YCheckbox
-                  class="table-document__checkbox"
-                  :disabled="!Object.values(state.checked).length"
-                  @change="checkAll"
-                  :model-value="getCheckAll(Object.values(state.checked))"
-                  size="small"
-                  :data-testid="`${props.dataTestid}-Checkbox`"
-                />
-              </div>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <template
-            v-for="(doc, inx) in props.documents.filter(d => !d.ban)"
-            :key="doc.id"
+            №
+          </YTableTh>
+
+          <YTableTh
+            class="table-document__th"
+            :data-testid="`${props.dataTestid}-Thead-Files`"
+            width="27%"
           >
-            <tr
-              :class="[
-                `table-yui-kit__tr`,
-                {
-                  ava: doc.ava
-                }
-              ]"
-              @dblclick="openDocs(doc)"
-              @click="
-                () => {
-                  props.changeSlide?.(doc.id);
-                }
-              "
-              :data-testid="`${props.dataTestid}-Tbody-TableRow${doc.id}`"
+            Файлы
+          </YTableTh>
+
+          <YTableTh
+            class="table-document__th"
+            :data-testid="`${props.dataTestid}-Thead-Checkbox`"
+            width="4%"
+          >
+            <div
+              class="table-document__wrapper"
+              :data-testid="`${props.dataTestid}-Checkbox-Wrapper`"
             >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Number${doc.id}`"
-              >
-                {{ inx + 1 }}
-              </td>
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Name${doc.id}`"
-              >
-                {{ doc.name }}
-              </td>
-              <td
-                class="table-yui-kit__td table-yui-kit__no-right-border"
-                :data-testid="`${props.dataTestid}-Tbody-Checkbox${doc.id}`"
-              >
-                <div class="table-document__wrapper">
-                  <YCheckbox
-                    size="small"
-                    v-model="state.checked[doc.id]"
-                    :disabled="!props.enableChange && checkExtenstion(doc.name)"
-                    class="table-document__checkbox"
-                    :data-testid="`${props.dataTestid}-Checkbox${doc.id}`"
-                  />
-                </div>
-              </td>
-            </tr>
-          </template>
-        </tbody>
-      </table>
-    </div>
+              <YCheckbox
+                class="table-document__checkbox"
+                :disabled="!Object.values(state.checked).length"
+                @change="checkAll"
+                :model-value="getCheckAll(Object.values(state.checked))"
+                size="small"
+                :data-testid="`${props.dataTestid}-Checkbox`"
+              />
+            </div>
+          </YTableTh>
+        </YHeadTableRow>
+      </template>
+
+      <template #body>
+        <YTableRow
+          v-for="(doc, inx) in props.documents.filter(d => !d.ban)"
+          :key="doc.id"
+          class="table-document__row"
+          :class="{
+            ava: doc.ava
+          }"
+          :data-testid="`${props.dataTestid}-Tbody-TableRow${doc.id}`"
+          @dblclick="openDocs(doc)"
+          @click="
+            () => {
+              props.changeSlide?.(doc.id);
+            }
+          "
+        >
+          <YTableTd
+            class="table-document__td table-document__td_center"
+            :data-testid="`${props.dataTestid}-Tbody-Number${doc.id}`"
+          >
+            {{ inx + 1 }}
+          </YTableTd>
+
+          <YTableTd
+            class="table-document__td"
+            :data-testid="`${props.dataTestid}-Tbody-Name${doc.id}`"
+          >
+            {{ doc.name }}
+          </YTableTd>
+
+          <YTableTd
+            class="table-document__td"
+            :data-testid="`${props.dataTestid}-Tbody-Checkbox${doc.id}`"
+          >
+            <div class="table-document__wrapper">
+              <YCheckbox
+                size="small"
+                v-model="state.checked[doc.id]"
+                :disabled="!props.enableChange && checkExtenstion(doc.name)"
+                class="table-document__checkbox"
+                :data-testid="`${props.dataTestid}-Checkbox${doc.id}`"
+              />
+            </div>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
+
     <ModalOpenFile
       :parametrs="state.itemFile"
       editable
@@ -297,42 +291,6 @@ watch(
 </script>
 
 <style scoped>
-div.table-yui-kit__border {
-  margin-bottom: 0px;
-  overflow-x: hidden;
-}
-
-table.table-yui-kit {
-  border: none;
-  margin-top: 0;
-  font-size: 14px;
-  table-layout: fixed;
-  width: 100%;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  --font-color: #1d2433;
-  padding: 11px 8px;
-  font-size: 14px;
-  text-align: center;
-  color: var(--font-color);
-}
-
-table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
-  text-align: start;
-}
-
-table.table-yui-kit th.table-yui-kit__th:last-child {
-  padding: 0;
-}
-
-table.table-yui-kit th.table-yui-kit__th,
-td.table-yui-kit__td {
-  &.table-yui-kit__no-right-border {
-    border-right: 0;
-  }
-}
-
 .table-document {
   display: grid;
   gap: 10px;
@@ -363,5 +321,17 @@ td.table-yui-kit__td {
 .table-document__wrapper {
   display: grid;
   justify-content: center;
+}
+
+th.table-document__th {
+  --th-vertical-padding: 5.5px;
+}
+
+.table-document__td {
+  --td-vertical-padding: 10.5px;
+}
+
+.table-document__td_center {
+  text-align: center;
 }
 </style>
