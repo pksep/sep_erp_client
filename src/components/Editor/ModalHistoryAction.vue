@@ -94,13 +94,6 @@
           <YTableTd class="modal-history-action__td">
             {{ action?.user?.login }}
           </YTableTd>
-
-          <!-- Оставил для будущего (не понятно назначение) -->
-          <!-- <YTableTd
-              class="modal-history-action__td"
-              :data-testid="`${props.dataTestid}-Tbody-Action${action.id}`"
-              v-html="formatForTableHandle(action.action)"
-            /> -->
         </YTableRow>
       </template>
     </YTable>
