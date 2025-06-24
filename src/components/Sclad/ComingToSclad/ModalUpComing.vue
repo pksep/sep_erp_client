@@ -353,7 +353,7 @@ watch(
 }
 
 .modal-up-coming__table {
-  max-height: 30vh;
+  max-height: 500px;
 }
 
 .modal-up-coming__buttons,
