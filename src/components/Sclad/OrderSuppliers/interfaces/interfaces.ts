@@ -1,7 +1,4 @@
-import {
-  EnumOrderSuppliers,
-  EnumOrderSuppliersItem
-} from '@/components/Sclad/OrderSuppliers/enum';
+import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IModalAction,
   ITableEmit,
@@ -9,6 +6,8 @@ import {
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 export interface IModalAddOrderProps extends IDataTestidProp {
   orderParametr: any;
   only_view?: boolean;
@@ -50,5 +49,31 @@ export interface ITemplateModalOrderSuppliersEmit
     IModalAction {}
 
 export interface IModalAddStockOrderSupplyProps extends IYModal {
-  typeItem: EnumOrderSuppliersItem;
+  typeItem: EntityTypes;
+}
+
+export interface IStockOrderSupplyItem {
+  id: number;
+  type: EntityTypes;
+  designation: string;
+  image: string;
+  name: string;
+  onStorage: number;
+  orderedFromCompany: number;
+  minRemeining: number;
+  orderedOnProduction: number;
+  myQuantity: number;
+}
+
+export interface IStockOrderSupplyTableItem extends IStockOrderSupplyItem {
+  isSelected: boolean;
+  popover: IPopoverOption[];
+}
+
+export interface IStockOrderSupplyTableProps {
+  items: IStockOrderSupplyItem[];
+}
+
+export interface IStockOrderSupplyEmit extends ITableEmit {
+  (e: 'unmount-select', selectedItems: { id: number; quantity: number }[]);
 }

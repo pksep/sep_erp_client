@@ -88,6 +88,7 @@ import ModalAddStockOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAdd
 import { IYModal } from '@/UI/interfaces/interfaces';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({
@@ -98,12 +99,12 @@ const props = defineProps<IYModal>();
 const emit = defineEmits<IModalCreateOrderSuppliersEmit>();
 
 const state = reactive<{
-  typeModal: EnumOrderSuppliersItem;
+  typeModal: EntityTypes;
   isShowCard: boolean;
   isShowStockOrder: boolean;
   isShowProviderModal: boolean;
 }>({
-  typeModal: EnumOrderSuppliersItem.product,
+  typeModal: EntityTypes.product,
   isShowCard: true,
   isShowStockOrder: false,
   isShowProviderModal: false
@@ -129,8 +130,29 @@ const unmountEndAnimation = (): void => {
   state.isShowCard = true;
 };
 
+/**
+ * Обарбатывает выбор создаваемого закза
+ * @param type
+ */
 const handleClickCard = (type: EnumOrderSuppliersItem): void => {
-  state.typeModal = type;
+  if (type !== EnumOrderSuppliersItem.provider) {
+    switch (type) {
+      case EnumOrderSuppliersItem.assemble:
+        state.typeModal = EntityTypes.cbed;
+        break;
+      case EnumOrderSuppliersItem.product:
+        state.typeModal = EntityTypes.product;
+        break;
+
+      case EnumOrderSuppliersItem.detal:
+        state.typeModal = EntityTypes.detal;
+        break;
+
+      default:
+        state.typeModal = EntityTypes.material;
+        break;
+    }
+  }
 
   state.isShowCard = false;
 

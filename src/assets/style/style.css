@@ -1494,3 +1494,10 @@ table.table-yui-kit td {
 .tooltip-table__tr:last-child .tooltip-table__td {
   border-bottom: none;
 }
+
+.link {
+  color: var(--blue20);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
