@@ -427,7 +427,6 @@ import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
-import { ITypeOperation } from '@/stores/interfaces/operation';
 import { IUser } from '@/stores/interfaces/users';
 import {
   OperationTehCutType,
@@ -441,7 +440,7 @@ const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const authStore = useAuthStore();
 const state = reactive({
-  operations: [] as ITypeOperation[],
+  operations: [],
   isCreate: false,
 
   selected: null,
@@ -700,7 +699,7 @@ onMounted(async () => {
 
 .operation-teh-page__row:hover,
 .operation-teh-page__row_active {
-  background-color: var(--blue11);
+  background-color: var(--blue21);
 }
 
 .operation-teh-page__td {

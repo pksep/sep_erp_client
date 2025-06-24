@@ -11,6 +11,7 @@
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.type"
       title="Тип"
+      :show-search="true"
       @unmount-clear-items="clearEquipmentType"
       @change="clickItem"
     />
@@ -25,6 +26,7 @@
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.subType"
       title="Подтип"
+      :show-search="true"
       @unmount-clear-items="clearEquipmentSubtype"
       @change="clickItem"
     />
@@ -36,6 +38,7 @@
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
       :filter-params="state.filterParams"
+      :show-search="true"
       @pagination-function="paginationFunction.equipment"
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearEquipment"
@@ -43,9 +46,9 @@
       @dbchange="dblclickItem"
     />
     <ModalInformation
-      v-if="state.showModal"
+      :open="state.showModal"
+      @unmount="state.showModal = false"
       :id="state.equipment?.id"
-      :key="state.keyWhenModalGenerateFileOpen"
     />
   </div>
 </template>
@@ -135,7 +138,6 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
 
 const dblclickItem = async (): Promise<void> => {
   state.showModal = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
 const clearEquipmentType = () => {

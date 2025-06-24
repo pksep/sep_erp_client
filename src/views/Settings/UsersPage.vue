@@ -128,8 +128,8 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/files';
-import { IFile } from '@/stores/interfaces/files';
 import changeStyleProperties from '@/utils/changeStyleProperties';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -332,12 +332,12 @@ const showConfirm = (): void => {
   state.isShowConfirm = true;
 };
 
-const saveFiles = async (formData: FormData): Promise<IFile[]> => {
+const saveFiles = async (formData: FormData): Promise<ModelDocuments[]> => {
   const res = await filesStore.pushDocuments(formData);
   return res;
 };
 
-const deleteFiles = async (files: IFile[]): Promise<void> => {
+const deleteFiles = async (files: ModelDocuments[]): Promise<void> => {
   const requests = [];
   files.forEach(file => {
     requests.push(usersStore.removeFileToUser(state.selectUser.id, file.id));

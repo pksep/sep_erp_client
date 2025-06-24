@@ -1,5 +1,5 @@
-import { IAttrFiles } from '@sep-erp-server/zod-shared';
+import { IAttrFilesReturn } from '@sep-erp-server/zod-shared';
 
-export interface IAttrFile extends Omit<IAttrFiles, 'date'> {
+export interface IAttrFile extends Omit<IAttrFilesReturn, 'date'> {
   date: string;
 }

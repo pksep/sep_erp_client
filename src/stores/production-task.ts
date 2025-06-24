@@ -1,22 +1,28 @@
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import {
-  AddingProductionTaskDto,
-  GetResultWorksDto,
-  GetTOperationsListDto,
-  ICreateProductionTaskData,
-  IGetOperarationListResponse,
-  IGetProductionTaskPafination,
-  IGetTaskByUser,
-  IOnlineBoardData,
-  IPlanProductionTaskData,
-  IUpdateMarks,
-  IUpdateProductionTaskData,
-  IUpdateStatusProductionTaskData,
-  ProductionTaskByEntityDto,
-  ProductionTaskByTypeOperatoinDto
-} from '@/stores/interfaces/production-task';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+  CreateProductionTaskDtoZodType,
+  EnumSubdivision,
+  GetProductionTaskByUserDtoZodType,
+  GetProductionTaskDtoZodType,
+  GetResultWorksDtoZodType,
+  GetTOperationsListDtoZodType,
+  IPaginationReturnData,
+  IUnicalUsers,
+  ModelAssemble,
+  ModelMetaloworking,
+  ModelProductionTask,
+  OnlineBoardWorkingDtoZodType,
+  PlanForProductionTaskDtoZodType,
+  ProductionTaskByEntityDtoZodType,
+  ProductionTaskByTypeOperationDtoZodType,
+  ResultWorksResponse,
+  StockOrderType,
+  UpdateProductionTaskDtoZodType,
+  UpdateProductionTaskMarksDtoZodType,
+  UpdateStatusProductionTaskEnumDtoZodType
+} from '@sep-erp-server/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -38,7 +44,9 @@ export const useProductionTaskStore = defineStore('production_task', {
     getAllTaskForAllUser: state => state._allTaskForAllUser
   },
   actions: {
-    async fetchOnlineBoardItems(data: IOnlineBoardData) {
+    async fetchOnlineBoardItems(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<ModelMetaloworking[] | ModelAssemble[]> {
       const result = await Reqi(`api/online-board/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -47,12 +55,14 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      if (!result) return false;
+      if (!result) return null;
 
       this.refreshOnlineBoardItems(result);
       return result;
     },
-    async fetchOnlineBoardProductionItems(data: IOnlineBoardData) {
+    async fetchOnlineBoardProductionItems(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<ModelProductionTask[]> {
       const result = await Reqi(`api/online-board/production/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -61,12 +71,14 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      if (!result) return false;
+      if (!result) return null;
 
       this.refreshOnlineBoardItems(result);
       return result;
     },
-    async fetchPlanForProductionTask(data: IPlanProductionTaskData) {
+    async fetchPlanForProductionTask(
+      data: PlanForProductionTaskDtoZodType
+    ): Promise<ModelMetaloworking[] | ModelAssemble[]> {
       const result = await Reqi(`api/production-task/by-plan`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -76,12 +88,14 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
 
-      if (!result) return false;
+      if (!result) return null;
 
       this.refreshPlanProductionTask(result, data.workingType);
       return result;
     },
-    async fetchCreateProductionTask(data: ICreateProductionTaskData) {
+    async fetchCreateProductionTask(
+      data: CreateProductionTaskDtoZodType
+    ): Promise<ModelProductionTask> {
       const result = await Reqi(`api/production-task/`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -90,11 +104,13 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      if (!result) return false;
+      if (!result) return null;
 
       return result;
     },
-    async fetchGetProductionTaskPagination(data: IGetProductionTaskPafination) {
+    async fetchGetProductionTaskPagination(
+      data: GetProductionTaskDtoZodType
+    ): Promise<IPaginationReturnData<ModelProductionTask>> {
       const result = await Reqi(`api/production-task/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -104,12 +120,12 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
 
-      if (!result) return false;
+      if (!result) return null;
       this.refreshProductionTask(result);
     },
     async fetchUpdateStatusProductionTask(
-      data: IUpdateStatusProductionTaskData
-    ) {
+      data: UpdateStatusProductionTaskEnumDtoZodType
+    ): Promise<void> {
       const result = await Reqi(`api/production-task/status`, {
         method: 'PUT',
         body: JSON.stringify(data),
@@ -118,10 +134,12 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      if (!result) return false;
+      if (!result) return null;
       this.refreshStatusProductionTask(data);
     },
-    async fetchUpdateProductionTask(data: IUpdateProductionTaskData) {
+    async fetchUpdateProductionTask(
+      data: UpdateProductionTaskDtoZodType
+    ): Promise<ModelProductionTask> {
       const result = await Reqi(`api/production-task/`, {
         method: 'PUT',
         body: JSON.stringify(data),
@@ -133,7 +151,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
-    async fetchGetTaskByUser(data: IGetTaskByUser) {
+    async fetchGetTaskByUser(data: GetProductionTaskByUserDtoZodType) {
       const result = await Reqi(`api/production-task/by-user`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -148,7 +166,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       this.setSelectedPlan(workingPosition);
       return result;
     },
-    async fetchGetTaskCount() {
+    async fetchGetTaskCount(): Promise<number> {
       const result = await Reqi(`api/production-task/count`);
       return result;
     },
@@ -158,13 +176,19 @@ export const useProductionTaskStore = defineStore('production_task', {
       );
       return result;
     },
-    async fetchGetTaskForAllUser() {
-      const result = await Reqi(`api/production-task/for-all-users`);
+    async fetchGetTaskForAllUser(
+      subdivisonType: EnumSubdivision
+    ): Promise<IUnicalUsers[]> {
+      const result = await Reqi(
+        `api/production-task/for-all-users/${subdivisonType}`
+      );
       if (result) this.refreshAllTaskForAllUser(result);
 
       return result;
     },
-    async fetchUpdateMarks(data: IUpdateMarks) {
+    async fetchUpdateMarks(
+      data: UpdateProductionTaskMarksDtoZodType
+    ): Promise<ModelProductionTask> {
       const result = await Reqi(`api/production-task/update-marks`, {
         method: 'PUT',
         body: JSON.stringify(data),
@@ -177,7 +201,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
     async fetchTOpeartionList(
-      data: GetTOperationsListDto
+      data: GetTOperationsListDtoZodType
     ): Promise<IGetOperarationListResponse[]> {
       const result = await Reqi(`api/production-task/toperations-list`, {
         query: data
@@ -185,13 +209,17 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
-    async fetchGetTaskByTOperation(data: ProductionTaskByTypeOperatoinDto) {
+    async fetchGetTaskByTOperation(
+      data: ProductionTaskByTypeOperationDtoZodType
+    ) {
       const result = await Reqi(`api/production-task/by-toperation`, {
         query: data
       });
       return result;
     },
-    async fetchGetResultWorks(data: GetResultWorksDto) {
+    async fetchGetResultWorks(
+      data: GetResultWorksDtoZodType
+    ): Promise<ResultWorksResponse> {
       const result = await Reqi(`api/production-task/result-works`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -202,7 +230,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       return result;
     },
-    async fetchByEntity(data: ProductionTaskByEntityDto) {
+    async fetchByEntity(
+      data: ProductionTaskByEntityDtoZodType
+    ): Promise<ModelProductionTask[]> {
       const result = await Reqi(`api/production-task/by-entity`, {
         query: data
       });
@@ -213,7 +243,7 @@ export const useProductionTaskStore = defineStore('production_task', {
      * @param data
      * @returns
      */
-    async addingProductionTask(data: AddingProductionTaskDto) {
+    async addingProductionTask(data: UpdateStatusProductionTaskEnumDtoZodType) {
       const result = await Reqi(`api/production-task/add-items`, {
         method: 'PUT',
         body: JSON.stringify(data),
@@ -234,12 +264,15 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     cleanProductionTask() {
       this._productionTask = [];
+      this._countProductionTask = 0;
     },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);
       this._countProductionTask = result.count;
     },
-    refreshStatusProductionTask(result: IUpdateStatusProductionTaskData) {
+    refreshStatusProductionTask(
+      result: UpdateStatusProductionTaskEnumDtoZodType
+    ) {
       const findProductionTask = this._productionTask.find(
         el => el.id === result.productionTaskId
       );

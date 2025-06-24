@@ -90,14 +90,14 @@
 
 <script setup lang="ts">
 import {
+  GetProductionTaskDtoZodType,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { isArray } from 'lodash';
-import { IGetProductionTaskPafination } from '@/stores/interfaces/production-task';
 
 interface ITaskTableProps {
   showStatus: boolean;
@@ -147,6 +147,7 @@ watch(
     if (lastVal !== newVal) {
       state.currentPage = 0;
       productionTaskStore.cleanProductionTask();
+      await nextTick();
       await fetchTaskList();
     }
   }
@@ -157,6 +158,7 @@ watch(
   async () => {
     state.currentPage = 0;
     productionTaskStore.cleanProductionTask();
+    await nextTick();
     await fetchTaskList();
   },
   { deep: true }
@@ -193,9 +195,10 @@ const callPagination = event => {
 };
 
 const fetchTaskList = async () => {
-  const params: IGetProductionTaskPafination = {
+  const params: GetProductionTaskDtoZodType = {
     page: state.currentPage,
-    status: props.status
+    status: props.status,
+    responsibleUserIds: []
   };
 
   if (isArray(props.responsibleUserIds) && props.responsibleUserIds.length)
@@ -208,14 +211,13 @@ const fetchTaskList = async () => {
 
   if (state.getProductionTask.length < 20 && state.currentPage < 5) {
     await paginationFetch();
+  } else {
+    emits('update-data');
   }
-
-  emits('update-data');
 };
 
 onMounted(async () => {
   productionTaskStore.cleanProductionTask();
-  await fetchTaskList();
 });
 </script>
 

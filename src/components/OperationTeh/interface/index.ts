@@ -1,13 +1,13 @@
-import { ITypeOperation } from '@/stores/interfaces/operation';
 import { IUser } from '@/stores/interfaces/users';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import { OperationTehTypeEntity } from '@/views/Settings/enum';
 import { IOperationTehOption } from '@/views/Settings/interface';
+import { ModelTypeOperation } from '@sep-erp-server/zod-shared';
 
 export interface IModalOperationTehProps extends IYModal {
   users: IUser[];
   typeEntity: OperationTehTypeEntity;
-  typeOperation: ITypeOperation | null;
+  typeOperation: ModelTypeOperation | null;
 }
 
 export interface IModalOperationTehForm
