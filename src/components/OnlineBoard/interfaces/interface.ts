@@ -16,6 +16,7 @@ export interface IFilterObject {
     cbedIds: number[];
     detalIds: number[];
   };
+  childrenByProductionTaskIds: number[];
   byOrder: {
     customer: OrderTypeEnum | null;
     orderId: number | null;
@@ -42,6 +43,7 @@ export interface IOperationTableProduction {
 
 export interface IStateBoardFilter {
   operationModalKey: string | null;
+  productionTaskModalKey: null | number;
   keyModalUser: string | null;
   showModalUser: boolean;
   rangeToTable?: any;

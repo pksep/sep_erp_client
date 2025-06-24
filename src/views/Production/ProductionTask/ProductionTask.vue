@@ -165,7 +165,7 @@ const state = reactive({
   tOperationMetallList: [],
   tOpeartionAssemblyList: [],
 
-  status: StatusProductionTaskEnum.active,
+  status: null,
 
   keyModalProductionType: null
 });
@@ -322,6 +322,7 @@ const selectedProductionType = (type: StockOrderType) => {
 
 onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checkedCache: false });
+  state.status = StatusProductionTaskEnum.active;
 });
 </script>
 
