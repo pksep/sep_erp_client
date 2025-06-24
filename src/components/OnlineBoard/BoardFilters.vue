@@ -9,13 +9,9 @@
           data-testid="BoardFilters-productionNavigation"
           @unmount="unmountNavOrder"
           :arrData="
-            [
-              'По плану',
-              'По производственному заданию',
-              'По заказу покупателя'
-            ].concat(
+            ['По плану', 'По заказу покупателя'].concat(
               props.type !== OnlineBoardEnum.onlineBoardProduction
-                ? ['По задачам склада']
+                ? ['По задачам склада', 'По производственному заданию']
                 : []
             )
           "
@@ -228,14 +224,21 @@ const unmountNavOrder = result => {
     orderId: null
   };
 
-  if (result === 2) state.productionTaskModalKey = random(1, 999);
-  if (result === 3) state.shipmentsCustomer = [OrderTypeEnum.buyer];
-  else if (result === 4) state.shipmentsCustomer = [OrderTypeEnum.sclad];
-  else {
-    return emit('unmount', state.filterObject);
+  switch (result) {
+    case 2:
+      state.shipmentsCustomer = [OrderTypeEnum.buyer];
+      state.shipmentsModalKey = randomUUID();
+      break;
+    case 3:
+      state.shipmentsCustomer = [OrderTypeEnum.sclad];
+      state.shipmentsModalKey = randomUUID();
+      break;
+    case 4:
+      state.productionTaskModalKey = random(1, 999);
+      break;
+    default:
+      return emit('unmount', state.filterObject);
   }
-
-  state.shipmentsModalKey = randomUUID();
 };
 
 const unmounEmployeOrOperation = result => {
