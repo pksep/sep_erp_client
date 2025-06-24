@@ -810,8 +810,6 @@ onMounted(async () => {
 
 <style scoped>
 .add-order-component {
-  padding-bottom: 110px;
-
   & h3 {
     margin: 10px 0 0;
     font-weight: 400;
@@ -861,6 +859,7 @@ onMounted(async () => {
 
         & .complectaion_block {
           width: 586px;
+          min-height: calc(100vh - 420px);
           padding: 15px;
           background-color: var(--white);
           border-radius: 10px;
