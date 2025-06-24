@@ -377,8 +377,8 @@ const createTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
 
-const isEmptyF = obj => {
-  return isEmpty(obj);
+const isEmptyF = entity => {
+  return isEmpty(entity);
 };
 
 const open3dGNodes = () => {

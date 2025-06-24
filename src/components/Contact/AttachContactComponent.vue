@@ -38,7 +38,7 @@
       <template #body>
         <YTableRow
           class="attach-contact-component__row"
-          v-for="(contact, i) in state.obj.contacts"
+          v-for="(contact, i) in state.entity.contacts"
           :key="i"
           :data-testid="`${props.dataTestid}-Tbody-TableRow${i}`"
           @dblclick="openContactInfo(contact.id)"
@@ -136,7 +136,7 @@
       @unmount="state.showSelectContactModal = false"
       @change="unmountContactsModal"
       :data-testid="`${props.dataTestid}-ModalListContact`"
-      :default-contacts="state.obj.contacts"
+      :default-contacts="state.entity.contacts"
     />
   </div>
 </template>
@@ -159,21 +159,21 @@ const state = reactive({
   selectedContactId: null,
   showModal: false,
   showSelectContactModal: false,
-  obj: {
+  entity: {
     contacts: []
   }
 });
 
-const obj = defineModel();
+const entity = defineModel();
 
 const handleUpdateData = (contact: ModelContact): void => {
-  const updatedContactIndex = state.obj.contacts.findIndex(
+  const updatedContactIndex = state.entity.contacts.findIndex(
     c => c.id === contact.id
   );
   if (updatedContactIndex > -1) {
-    state.obj.contacts[updatedContactIndex] = contact;
+    state.entity.contacts[updatedContactIndex] = contact;
   } else {
-    state.obj.contacts.push(contact);
+    state.entity.contacts.push(contact);
   }
 };
 
@@ -190,7 +190,7 @@ const openContactInfo = (id: number): void => {
 };
 
 const unmountContactsModal = (contacts: ModelContact[]): void => {
-  state.obj.contacts = contacts;
+  state.entity.contacts = contacts;
 };
 
 const addContact = () => {
@@ -199,7 +199,7 @@ const addContact = () => {
 };
 
 const deleteContact = (index: number): void => {
-  state.obj.contacts = state.obj.contacts.filter((_, i) => i !== index);
+  state.entity.contacts = state.entity.contacts.filter((_, i) => i !== index);
 };
 
 const closeModal = () => {
@@ -208,14 +208,14 @@ const closeModal = () => {
 };
 
 watch(
-  () => obj.value,
+  () => entity.value,
   () => {
-    state.obj = Object.assign(state.obj, { contacts: obj.value });
+    state.entity = Object.assign(state.entity, { contacts: entity.value });
   }
 );
 
 onMounted(async () => {
-  state.obj = Object.assign(state.obj, { contacts: obj.value });
+  state.entity = Object.assign(state.entity, { contacts: entity.value });
 });
 </script>
 

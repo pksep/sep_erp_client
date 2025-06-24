@@ -1,9 +1,5 @@
 <template>
-  <YTableNew
-    ref="table"
-    class="table-contacts"
-    @unmount-scroll="callPagination"
-  >
+  <YTable ref="table" class="table-contacts" @unmount-scroll="callPagination">
     <template #colspan>
       <col width="52" />
 
@@ -18,7 +14,7 @@
     </template>
 
     <template #head>
-      <YHeadTableRowNew>
+      <YHeadTableRow>
         <YTableTh class="table-contacts__th">
           <div class="table-contacts__wrapper">
             <YCheckbox
@@ -38,7 +34,7 @@
         <YTableTh class="table-contacts__th">Тип</YTableTh>
 
         <YTableTh class="table-contacts__th">Дата создания</YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -52,7 +48,7 @@
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="contact in state.allContacts"
         :key="contact.id"
         class="table-contacts__tr"
@@ -158,7 +154,7 @@
         <YTableTd class="table-contacts__td">
           {{ dateToFormat(contact.createdAt) }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalContact
@@ -177,7 +173,7 @@
         <Loader v-if="state.loader" />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
@@ -315,7 +311,7 @@ const callPagination = event => {
     itemsCount: state.allContactsCount,
     itemsLength: state.allContacts.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 

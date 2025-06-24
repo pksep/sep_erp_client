@@ -38,7 +38,7 @@
                   class="table-yui-kit__td table-yui-kit__td-search"
                 >
                   <YSearch
-                    placeholder="Поиск по наименованию"
+                    placeholder="Поиск по обозначению, артикулу и наименованию"
                     v-model="state.searchData"
                     @enter="keySearch"
                     show-history

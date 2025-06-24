@@ -1,5 +1,9 @@
 <template>
-  <YTable class="shipments-table" @unmount-scroll="callPagination">
+  <YTable
+    class="shipments-table"
+    table-id="tableshipments"
+    @unmount-scroll="callPagination"
+  >
     <template #head>
       <YHeadTableRow
         class="shipments-table__head-row"
@@ -822,9 +826,9 @@ const updateData = async () => {
   await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
     status: props.shipmentStatus,
-    date_range: state.range,
-    company_id: state.buyerIdFromProps,
-    search_str: state.searchString
+    dateRange: state.range,
+    companyId: state.buyerIdFromProps,
+    searchStr: state.searchString
   });
   state.loader = false;
 };
@@ -863,7 +867,7 @@ const openWaybillModal = async shipments => {
   const { productId } = shipments;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
-    type_izd: IzdType.product
+    typeIzd: IzdType.product
   });
   state.loader = false;
   if (!assembly)

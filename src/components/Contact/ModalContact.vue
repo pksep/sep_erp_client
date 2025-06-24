@@ -1,6 +1,6 @@
 <template>
   <YModal :open="state.openModal" @close="closeModal" class="right-menu-modal">
-    <div class="contact-modal" v-if="state.obj">
+    <div class="contact-modal" v-if="state.entity">
       <div class="contact-modal-content">
         <div class="contact-modal-content__heading">
           <h3 v-if="!state.isEdit">Информация о контакте</h3>
@@ -13,7 +13,7 @@
           <div class="short-information__information">
             <span class="short-information__information-title">ФИО: </span>
             <div class="short-information__information-text">
-              <span>{{ state.obj.initial }}</span>
+              <span>{{ state.entity.initial }}</span>
             </div>
           </div>
           <div class="short-information__information">
@@ -21,7 +21,7 @@
               >Должность:
             </span>
             <div class="short-information__information-text">
-              <span>{{ state.obj.position }}</span>
+              <span>{{ state.entity.position }}</span>
             </div>
           </div>
         </div>
@@ -34,19 +34,19 @@
               >Выделить в поиске
             </label>
 
-            <YCheckbox v-model="state.obj.attention" id="attention" />
+            <YCheckbox v-model="state.entity.attention" id="attention" />
           </div>
 
           <h4>ФИО</h4>
           <YInput
-            v-model="state.obj.initial"
+            v-model="state.entity.initial"
             class="initial"
             placeholder="Введите ФИО"
           />
 
           <h4>Должность</h4>
           <YInput
-            v-model="state.obj.position"
+            v-model="state.entity.position"
             class="initial"
             placeholder="Введите должность"
           />
@@ -55,12 +55,12 @@
         <h4>Контактные данные</h4>
         <RequisiteTable
           :editable="state.isEdit"
-          v-model="state.obj.requisites"
+          v-model="state.entity.requisites"
         />
         <h4>Описание/Примечание</h4>
         <YTextarea
           class="contact-modal-content__textarea initial"
-          v-model="state.obj.description"
+          v-model="state.entity.description"
           :placeholder="primetchPlaceholder"
           :readonly="!state.isEdit"
         />
@@ -68,7 +68,7 @@
         <h4>Компании</h4>
         <AttachCompanyComponent
           :editable="state.isEdit"
-          v-model="state.obj.companies"
+          v-model="state.entity.companies"
         />
       </div>
 
@@ -130,7 +130,7 @@ const primetchPlaceholder = computed(() =>
 const state = reactive({
   openModal: false,
   contact: computed(() => contactStore.getOneContact),
-  obj: null,
+  entity: null,
   banDialogOpen: false,
   isEdit: false,
   action: ActionsEnum.update
@@ -140,12 +140,12 @@ onMounted(async () => {
   if (props.id) {
     await contactStore.fetchOneContact(props.id);
     await contactStore.fetchIncludesContact(props.id, ['companies']);
-    state.obj = JSON.parse(JSON.stringify(state.contact));
+    state.entity = JSON.parse(JSON.stringify(state.contact));
     sortFirstRequisites();
   } else {
     state.action = ActionsEnum.create;
     state.isEdit = true;
-    state.obj = {
+    state.entity = {
       initial: '',
       position: '',
       description: '',
@@ -197,8 +197,8 @@ const closeModal = () => {
 const sortFirstRequisites = (): void => {
   const firstSort = ['address', 'phone', 'website', 'email', 'telegram'];
 
-  if (state.obj?.requisites) {
-    const sortedRequisites = state.obj.requisites.sort((a, b) => {
+  if (state.entity?.requisites) {
+    const sortedRequisites = state.entity.requisites.sort((a, b) => {
       const indexA = firstSort.indexOf(a.title.type);
       const indexB = firstSort.indexOf(b.title.type);
 
@@ -209,12 +209,12 @@ const sortFirstRequisites = (): void => {
       return safeIndexA - safeIndexB;
     });
 
-    state.obj.requisites = sortedRequisites;
+    state.entity.requisites = sortedRequisites;
   }
 };
 
 const saveContact = async (): Promise<void> => {
-  const initial = state.obj.initial.trim();
+  const initial = state.entity.initial.trim();
   if (initial === '') {
     showMessage('', 'ФИО не может быть пустым', 'w');
     return;
@@ -226,11 +226,11 @@ const saveContact = async (): Promise<void> => {
 
   const data: CreateContactDtoZodType = {
     initial,
-    position: state.obj.position || '',
-    description: state.obj.description || '',
-    attention: state.obj.attention,
-    requisites: state.obj.requisites,
-    companyIds: state.obj.companies.map(item => item.id)
+    position: state.entity.position || '',
+    description: state.entity.description || '',
+    attention: state.entity.attention,
+    requisites: state.entity.requisites,
+    companyIds: state.entity.companies.map(item => item.id)
   };
 
   if (state.action === ActionsEnum.create) {
@@ -242,7 +242,7 @@ const saveContact = async (): Promise<void> => {
   } else {
     const updatedData: UpdateCompanyDtoZodType = {
       ...data,
-      id: state.obj.id
+      id: state.entity.id
     };
     const result = await contactStore.updateContact(updatedData);
     if (result) {
@@ -263,7 +263,7 @@ const cancelEdit = (): void => {
     closeModal();
     return;
   }
-  state.obj = JSON.parse(JSON.stringify(state.contact));
+  state.entity = JSON.parse(JSON.stringify(state.contact));
   state.isEdit = false;
 };
 </script>

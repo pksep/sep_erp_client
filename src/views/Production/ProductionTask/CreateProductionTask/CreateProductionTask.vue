@@ -134,8 +134,11 @@ import {
 import OperationTable from '@/views/Production/ProductionTask/OperationTable';
 import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
 import { showMessage } from '@/utils/';
-import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
-import { StockOrderType, copyObject } from '@sep-erp-server/zod-shared';
+import {
+  CreateProductionTaskDtoZodType,
+  StockOrderType,
+  copyObject
+} from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 import { useRoute } from 'vue-router';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
@@ -227,7 +230,7 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
 };
 
 const createProductionTask = async (
-  dueDate: Date,
+  dueDate: string,
   typeWork: StockOrderType
 ) => {
   let productionOperations =
@@ -245,7 +248,7 @@ const createProductionTask = async (
 
   productionOperations = useFormatPosition(productionOperations, operations);
 
-  const data: ICreateProductionTaskData = {
+  const data: CreateProductionTaskDtoZodType = {
     dueDate,
     typeWork,
     details_filters: state.historySearch,
