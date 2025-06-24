@@ -2183,7 +2183,7 @@ const createComplectKit = async () => {
 
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
-    kolvoCollected: state.myCount,
+    kolvoCollected: Number(state.myCount),
     assembleId: state.ass.id,
     actionSendlerId: 0,
     shipmentsIds: [state.activeShipmentId],
