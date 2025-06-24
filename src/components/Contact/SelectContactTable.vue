@@ -126,7 +126,7 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { useContactsStore } from '@/stores/contacts';
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ISelectContactTableProps } from '@/components/Contact/interfaces/interface';
 import { EnumCompanyType, ModelContact } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
@@ -152,7 +152,7 @@ const state = reactive({
   params: null
 });
 
-const tableRef = useTemplateRef('tableRef');
+const tableRef = useTemplateRef<InstanceType<typeof Table>>('tableRef');
 
 const filteredContacts = computed(() =>
   state.allContacts.filter(
