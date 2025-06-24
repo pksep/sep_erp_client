@@ -633,8 +633,7 @@
                       />
                     </YTableTd>
                     <YTableTd
-                      class="link left"
-                      @click.stop="openCbedWaybill(cbed)"
+                      class="left"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DesignationCell`"
                     >
                       {{ cbed.designation }}
@@ -1018,8 +1017,7 @@
                       />
                     </YTableTd>
                     <YTableTd
-                      class="link left"
-                      @click.stop="openDetal(det)"
+                      class="left"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DesignationCell`"
                     >
                       {{ det.designation }}
