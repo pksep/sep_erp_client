@@ -44,6 +44,10 @@ export interface IOrderSuppliersItem {
 
 export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {}
 
+export interface ITemplateModalOrderSuppliersProps extends IYModal {
+  actionDisabled?: boolean;
+}
+
 export interface ITemplateModalOrderSuppliersEmit
   extends IYModalEmit,
     IModalAction {}
@@ -62,7 +66,7 @@ export interface IStockOrderSupplyItem {
   orderedFromCompany: number;
   minRemeining: number;
   orderedOnProduction: number;
-  myQuantity: number;
+  quantity: number;
 }
 
 export interface IStockOrderSupplyTableItem extends IStockOrderSupplyItem {
@@ -70,10 +74,25 @@ export interface IStockOrderSupplyTableItem extends IStockOrderSupplyItem {
   popover: IPopoverOption[];
 }
 
+export interface IStockOrderSupplyChoosedItem extends IStockOrderSupplyItem {
+  myQuantity: number;
+}
+
 export interface IStockOrderSupplyTableProps {
+  type: EntityTypes;
   items: IStockOrderSupplyItem[];
+  hidedIds?: number[];
 }
 
 export interface IStockOrderSupplyEmit extends ITableEmit {
-  (e: 'unmount-select', selectedItems: { id: number; quantity: number }[]);
+  (e: 'unmount-select', selectedItemsId: number[]);
+}
+
+export interface IStockChoosedOrderSupplyTableProps {
+  type: EntityTypes;
+  items: IStockOrderSupplyChoosedItem[];
+}
+
+export interface IStockChoosedOrderSupplyTableEmit {
+  (e: 'unmount-delete-item', id: number): void;
 }

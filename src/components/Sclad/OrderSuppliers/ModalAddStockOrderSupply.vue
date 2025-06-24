@@ -2,6 +2,7 @@
   <TemplateModalOrderSuppliers
     v-bind="props"
     :loader="state.loader"
+    :action-disabled="saveDisabled"
     class="modal-add-stock-order-supply"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-close="unmountClose"
@@ -13,8 +14,10 @@
         <div class="modal-add-stock-order-supply__table-block">
           <ContrastBlock class="modal-add-stock-order-supply__table-wrapper">
             <StockOrderSupplyTable
-              :items="stateTable.items"
               class="modal-add-stock-order-supply__table"
+              :type="typeItem"
+              :items="stateTable.items"
+              :hided-ids="choosedIds"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectRemain"
@@ -25,39 +28,45 @@
             class="modal-add-stock-order-supply__button"
             size="small"
             :disabled="!isSelectedItems"
-            @click="handleClickStartProduction"
+            @click="handleClickChoose"
           >
             Выбрать
           </YButton>
         </div>
-      </div>
 
-      <ModalStartProduction
-        :acess="hasAccess"
-        :parametrs="state.paremetrsForStartProduction"
-        :open="state.isShowStartModal"
-        :data-testid="`ModalAddOrder-Modals-ModalStartProduction${state.isShowStartModal}`"
-        @unmount-save="unmountStartProduction"
-        @unmount-close="unmountCloseModal"
-      />
+        <div
+          v-if="state.choosedItems.length > 0"
+          class="modal-add-stock-order-supply__block"
+        >
+          <h4 class="modal-add-stock-order-supply__block-title">
+            Выбранные позиции
+          </h4>
+
+          <StockChoosedOrderSupplyTable
+            :items="state.choosedItems"
+            :type="typeItem"
+            class="modal-add-stock-order-supply__choosed-table"
+            @unmount-delete-item="unmountDeleteChoosedItem"
+          />
+        </div>
+      </div>
     </template>
   </TemplateModalOrderSuppliers>
 </template>
 
 <script setup lang="ts">
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import useStockOrderSupplyTable from '@/components/Sclad/OrderSuppliers/extensions/use-stock-order-supply-table';
-import { IModalAddStockOrderSupplyProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import {
+  IModalAddStockOrderSupplyProps,
+  IStockOrderSupplyChoosedItem
+} from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import StockChoosedOrderSupplyTable from '@/components/Sclad/OrderSuppliers/StockChoosedOrderSupplyTable.vue';
 import StockOrderSupplyTable from '@/components/Sclad/OrderSuppliers/StockOrderSupplyTable.vue';
 import TemplateModalOrderSuppliers from '@/components/Sclad/OrderSuppliers/TemplateModalOrderSuppliers.vue';
 import { useAuthStore } from '@/stores/auth';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
-import {
-  EntityTypes,
-  IzdType,
-  ModelProductDeficit
-} from '@sep-erp-server/zod-shared';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
@@ -88,6 +97,7 @@ const {
   }
 });
 
+// Доступ пользователя
 const hasAccess = computed(() =>
   authStore.hasRoleAccess(
     'sclad',
@@ -97,6 +107,7 @@ const hasAccess = computed(() =>
   )
 );
 
+// Заголовок
 const titleLabel = computed<string>(() => {
   switch (props.typeItem) {
     case EntityTypes.detal:
@@ -113,23 +124,26 @@ const titleLabel = computed<string>(() => {
   }
 });
 
+// выбранны ли элементы
 const isSelectedItems = computed<boolean>(
   () => state.selectedItemsId.length > 0
 );
 
+// статус возможности запустить производство
+const saveDisabled = computed(() => !hasAccess.value);
+
+const choosedIds = computed(() => state.choosedItems.map(item => item.id));
+
 const state = reactive<{
   selectedItemsId: number[];
+  choosedItems: IStockOrderSupplyChoosedItem[];
   loader: boolean;
-  paremetrsForStartProduction: {
-    izd: any | ModelProductDeficit;
-    type: IzdType;
-  } | null;
   isShowStartModal: boolean;
 }>({
   selectedItemsId: [],
   loader: false,
-  paremetrsForStartProduction: null,
-  isShowStartModal: false
+  isShowStartModal: false,
+  choosedItems: []
 });
 
 const unmountClose = (): void => emit('unmount-close');
@@ -137,65 +151,44 @@ const unmountEndAnimation = (): void => emit('unmount-end-animation');
 
 /**
  * Обрабатывает изменение поиска
- * @param value \
+ * @param value
  */
 const unmountSearch = (value: string): void => {
   stateTable.searchString = value;
 };
 
-const unmountSelectRemain = (
-  selectedItems: { id: number; quantity: number }[]
-) => {
-  state.selectedItemsId = selectedItems.map(item => item.id);
-
-  let type = IzdType.product;
-
-  switch (props.typeItem) {
-    case EntityTypes.cbed:
-      type = IzdType.cbed;
-      break;
-
-    case EntityTypes.product:
-      type = IzdType.product;
-      break;
-
-    case EntityTypes.material:
-    case EntityTypes.detal:
-      type = IzdType.detal;
-      break;
-
-    default:
-      break;
-  }
-
-  const items = stateTable.items
-    .filter(item => state.selectedItemsId.includes(item.id))
-    .map(item => ({
-      ...item,
-      myQuantity:
-        selectedItems.find(selectedItem => selectedItem.id === item.id)
-          .quantity || 0
-    }));
-  state.paremetrsForStartProduction = {
-    type,
-    izd: items
-  };
+/**
+ * Обрабатывает клик на кнопку "Выбрать"
+ * @param selectedItemsId
+ */
+const unmountSelectRemain = (selectedItemsId: number[]) => {
+  state.selectedItemsId = selectedItemsId.filter(item =>
+    selectedItemsId.includes(item)
+  );
 };
 
 /**
- * Обрабатывает закрытие модальных окон
+ * Удаляет выбранный элемент из списка
+ * @param id
  */
-const unmountCloseModal = (): void => {
-  state.isShowStartModal = false;
+const unmountDeleteChoosedItem = (id: number): void => {
+  state.choosedItems = state.choosedItems.filter(item => item.id !== id);
+  state.selectedItemsId = state.selectedItemsId.filter(
+    selectedId => id !== selectedId
+  );
 };
 
-const unmountStartProduction = (): void => {};
 /**
  * Инициализирует данные в модальном окне
  */
 
-const handleClickStartProduction = (): void => {
-  state.isShowStartModal = true;
+const handleClickChoose = (): void => {
+  state.choosedItems = stateTable.items
+    .filter(item => state.selectedItemsId.includes(item.id))
+    .map(item => ({
+      ...item,
+      myQuantity: 0
+    }));
 };
 
 const init = async (): Promise<void> => {

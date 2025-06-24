@@ -113,7 +113,7 @@ const useStockOrderSupplyTable = (
       onStorage: remaining.in_kit,
       orderedFromCompany: remaining.shipments_kolvo,
       orderedOnProduction: remaining.production_ordered,
-      myQuantity: 0,
+      quantity: remaining.qunatity,
       type: toValue(type)
     }));
 

@@ -27,9 +27,10 @@
 
           <YButton
             class="template-modal-order-suppliers__button"
+            :disabled="actionDisabled"
             @click="unmountSave"
           >
-            Сохранить
+            В производство
           </YButton>
         </div>
 
@@ -57,15 +58,19 @@
 </template>
 
 <script setup lang="ts">
-import { ITemplateModalOrderSuppliersEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import {
+  ITemplateModalOrderSuppliersEmit,
+  ITemplateModalOrderSuppliersProps
+} from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 
 defineOptions({
   name: 'TemplateModalOrderSuppliers'
 });
 
-const props = defineProps<IYModal>();
+const props = withDefaults(defineProps<ITemplateModalOrderSuppliersProps>(), {
+  actionDisabled: false
+});
 const emit = defineEmits<ITemplateModalOrderSuppliersEmit>();
 
 const unmountPrint = (): void => emit('unmount-print');

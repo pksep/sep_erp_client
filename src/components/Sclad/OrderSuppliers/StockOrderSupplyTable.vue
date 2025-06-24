@@ -66,12 +66,6 @@
         >
           Заказано на производстве
         </YTableTh>
-
-        <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_quantity"
-        >
-          Свое кол-во
-        </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -135,7 +129,11 @@
         <YTableTd class="stock-order-supply-table__td"> </YTableTd>
 
         <!-- Наименование -->
-        <YTableTd class="stock-order-supply-table__td link" @mousedown.stop>
+        <YTableTd
+          class="stock-order-supply-table__td link"
+          @mousedown.stop
+          @click="handleClickName(item.id)"
+        >
           {{ item.name }}
         </YTableTd>
 
@@ -158,30 +156,51 @@
         <YTableTd class="stock-order-supply-table__td center">
           {{ item.orderedOnProduction }}
         </YTableTd>
-
-        <!-- Свое кол-во -->
-        <YTableTd class="stock-order-supply-table__td">
-          <YInputNumber
-            class="stock-order-supply-table__input minor"
-            is-integer=""
-            size="small"
-            v-model="item.myQuantity"
-            @mousedown.stop
-            @update:modelValue="handleChangeInput"
-          />
-        </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalProduct
+          v-if="state.isShowProduct && state.selectedId"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalCbed
+          v-if="state.isShowCbed && state.selectedId"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalDetal
+          v-if="state.isShowDetal && state.selectedId"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalShipmentsToIzed
+          v-if="state.isShowOrders"
+          :id="state.selectedId"
+          :key="state.keyOrders"
+          :type
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import {
   IStockOrderSupplyTableProps,
   IStockOrderSupplyTableItem,
   IStockOrderSupplyEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -200,9 +219,21 @@ const selectedIds = computed<number[]>(() =>
 const state = reactive<{
   items: IStockOrderSupplyTableItem[];
   isTotalSelect: boolean;
+  selectedId: number | null;
+  isShowProduct: boolean;
+  isShowCbed: boolean;
+  isShowDetal: boolean;
+  isShowOrders: boolean;
+  keyOrders: number | null;
 }>({
   items: [],
-  isTotalSelect: false
+  isTotalSelect: false,
+  selectedId: null,
+  isShowCbed: false,
+  isShowDetal: false,
+  isShowProduct: false,
+  isShowOrders: false,
+  keyOrders: null
 });
 
 /**
@@ -223,27 +254,53 @@ const unmountSearch = (value: string): void => emit('unmount-search', value);
 const unmountSelect = (): void => {
   const selectedItems = state.items
     .filter(item => item.isSelected)
-    .map(item => ({ id: item.id, quantity: item.myQuantity }));
+    .map(item => item.id);
 
   emit('unmount-select', selectedItems);
 };
 
-watch(
-  () => props.items,
-  () => {
-    init();
-  }
-);
-
-const handleChangeInput = (): void => {
-  unmountSelect();
+/**
+ * Обрабатывает закрытие модальных окон
+ */
+const unmountCloseModal = (): void => {
+  state.isShowCbed = false;
+  state.isShowDetal = false;
+  state.isShowProduct = false;
+  state.selectedId = 0;
 };
+
+watch([() => props.items, () => props.hidedIds], () => {
+  init();
+});
 
 /**
  * Обрабатывае нажатие на заказы в меню действий
  */
 const handleClickOrders = (id: number): void => {
-  console.log(id);
+  state.selectedId = id;
+  state.isShowOrders = true;
+  state.keyOrders = random(1, 999);
+};
+
+/**
+ * Обрабатывает клик по наименованию, открывает модальное окно с краткой информацией
+ * @param id
+ */
+const handleClickName = (id: number): void => {
+  state.selectedId = id;
+
+  switch (props.type) {
+    case EntityTypes.cbed:
+      state.isShowCbed = true;
+      break;
+    case EntityTypes.product:
+      state.isShowProduct = true;
+      break;
+    case EntityTypes.detal:
+    case EntityTypes.material:
+      state.isShowDetal = true;
+      break;
+  }
 };
 
 /**
@@ -282,7 +339,11 @@ const setTotalSelect = (): void => {
 };
 
 const getTableItems = (): IStockOrderSupplyTableItem[] => {
-  const result = props.items.map<IStockOrderSupplyTableItem>(item => ({
+  const sorted = props.hidedIds
+    ? props.items.filter(item => !props.hidedIds.includes(item.id))
+    : props.items;
+
+  const result = sorted.map<IStockOrderSupplyTableItem>(item => ({
     ...item,
     isSelected: false,
     popover: [
@@ -374,23 +435,13 @@ th.stock-order-supply-table__th {
   max-width: 655px;
 }
 
-.stock-order-supply-table__row {
-}
-
 .stock-order-supply-table__td {
   hyphens: auto;
-  word-break: break-all;
 }
 
 .stock-order-supply-table__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.stock-order-supply-table__checkbox {
-}
-
-.stock-order-supply-table__popover {
 }
 
 .stock-order-supply-table__input {
