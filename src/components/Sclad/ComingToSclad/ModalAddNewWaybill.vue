@@ -910,6 +910,8 @@ watch(
 }
 
 .modal-add-new-waybill__provider-label {
+  display: flex;
+  gap: 10px;
   margin: 0;
   font-size: 18px;
 }
@@ -935,7 +937,7 @@ watch(
 }
 
 .modal-add-new-waybill__table {
-  height: 396px;
+  height: 500px;
 }
 
 .modal-add-new-waybill__table-wrapper button.modal-add-new-waybill__button {

@@ -87,6 +87,7 @@
         >
           <YInputNumber
             v-model="coming.countParish"
+            is-integer
             class="coming-provider-selected-table__number-input minor"
             :min="0"
             size="small"

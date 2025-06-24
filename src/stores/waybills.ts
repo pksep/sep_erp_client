@@ -1,3 +1,4 @@
+import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateWaybillDtoZodType,
@@ -31,9 +32,15 @@ export const useWaybillsStore = defineStore('waybills', {
           method: 'POST',
           body: JSON.stringify(data)
         });
-        if (!res.ok) return null;
 
         const result = await res.json();
+
+        if (!res.ok) {
+          if (res.status === 400) {
+            showMessage('', result.message, 'e');
+          }
+          return null;
+        }
 
         const waybill = await this.fetchWaybillById(result.id);
         this._waybills.unshift(waybill);

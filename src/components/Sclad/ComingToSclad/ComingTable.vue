@@ -181,6 +181,7 @@
             class="coming-table__input minor"
             size="small"
             :disabled="isCbed"
+            is-integer
             :max="coming.maxCreateKol"
             :min="coming.maxCreateKol ? 1 : 0"
             v-model="coming.countParish"

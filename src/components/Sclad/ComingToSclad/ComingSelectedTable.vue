@@ -62,6 +62,7 @@
           <YInputNumber
             class="coming-selected-table__input minor"
             size="small"
+            is-integer
             :max="coming.maxCreateKol"
             :min="coming.maxCreateKol ? 1 : 0"
             v-model="coming.countParish"

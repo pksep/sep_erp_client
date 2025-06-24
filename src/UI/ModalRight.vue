@@ -37,7 +37,7 @@ defineOptions({
 const slots = useSlots();
 const props = withDefaults(defineProps<IYModal & { loader?: boolean }>(), {
   width: 'clamp(587px, 30vw, 900px)',
-  height: '100vh',
+  height: '100%',
   loader: false
 });
 const emit = defineEmits<{
@@ -162,5 +162,9 @@ onMounted(() => {
   border-radius: 16px;
 
   background-color: var(--white);
+}
+
+.modal-right:has(.modal-right__loader) {
+  overflow: hidden;
 }
 </style>
