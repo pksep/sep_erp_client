@@ -1,7 +1,7 @@
 <template>
-  <YTableNew class="users-file-table">
+  <YTable class="users-file-table">
     <template #head>
-      <YHeadTableRowNew class="users-file-table__head-row">
+      <YHeadTableRow class="users-file-table__head-row">
         <YTableTh class="users-file-table__th users-file-table__cell">
           <div class="users-file-table__cell-wrapper">№</div>
         </YTableTh>
@@ -20,11 +20,11 @@
             />
           </div>
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="(file, idx) in state.files"
         :key="file.id"
         class="users-file-table__row"
@@ -53,9 +53,9 @@
             />
           </div>
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -157,10 +157,6 @@ watchEffect(() => {
 .users-file-table__row {
   transition: all 0.2s ease;
 }
-.users-file-table__row:hover {
-  background-color: var(--blue11);
-  cursor: pointer;
-}
 
 .users-file-table__cell-wrapper {
   display: flex;
@@ -168,7 +164,7 @@ watchEffect(() => {
 }
 
 .users-file-table__td {
-  --td-vertical-padding: 11.5px;
+  --td-vertical-padding: 10.5px;
 }
 
 .users-file-table__td:nth-last-child(2) {

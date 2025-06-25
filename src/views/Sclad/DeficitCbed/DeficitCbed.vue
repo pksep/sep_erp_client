@@ -158,13 +158,15 @@
                   class="deficit-cbed__td"
                   data-testid="DeficitCbed-TableBody-UrgencyDate"
                 >
-                  {{ returnFirstDate(cbed?.shipment, 'date_by_urgency') }}
+                  {{
+                    returnFirstDate(cbed?.actual_shipment, 'date_by_urgency')
+                  }}
                 </YTableTd>
                 <YTableTd
                   class="deficit-cbed__td"
                   data-testid="DeficitCbed-TableBody-PlanDate"
                 >
-                  {{ returnFirstDate(cbed?.shipment, 'date_shipments') }}
+                  {{ returnFirstDate(cbed?.actual_shipment, 'date_shipments') }}
                 </YTableTd>
                 <YTableTd
                   class="deficit-cbed__td deficit-cbed__td-deficit"

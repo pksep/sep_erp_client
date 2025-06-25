@@ -5,10 +5,9 @@
       :class="props.pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'"
     >
       <span
-        class="td-row"
-        @click="e => clcikSpan(1, e.target)"
+        :class="{ 'td-row': true, 'td-row-all': 1 === state.selectIndex }"
+        @click="e => clcikSpan(1)"
         v-if="props.default_item"
-        ref="oneRefs"
         data-testid="MiniNavigation-POS-All"
         >Все</span
       >
@@ -17,20 +16,21 @@
         v-for="(dat, inx) of props.arrData"
         :key="dat"
         :data-testid="`MiniNavigation-POS-Data${inx}`"
-        :class="
-          !props.default_item && inx === (props?.defaultIndex || 0)
-            ? 'td-row td-row-all'
-            : ''
-        "
-        @click="e => clcikSpan(inx + 2, e.target)"
-        >{{ dat }}</span
+        :class="{
+          'td-row': true,
+          'td-row-all':
+            inx + 2 === state.selectIndex ||
+            (!props.default_item && inx === (props?.defaultIndex || 0))
+        }"
+        @click="() => clcikSpan(inx + 2)"
       >
+        {{ dat }}
+      </span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, ref } from 'vue';
 import { IMiniNavigationProps } from '@/UI/interfaces/interfaces';
 
@@ -42,13 +42,13 @@ const props = withDefaults(defineProps<IMiniNavigationProps>(), {
 const emits = defineEmits(['unmount']);
 
 const state = reactive({
-  span: null
+  span: null,
+  selectIndex: props?.defaultIndex || 1
 });
 
 const miniNavRefs = ref(null);
-const oneRefs = ref(null);
 
-const clcikSpan = (inx, e, init = false) => {
+const clcikSpan = (inx, init = false) => {
   const selectInx = props.default_item ? inx : --inx;
 
   if (!init) {
@@ -58,12 +58,12 @@ const clcikSpan = (inx, e, init = false) => {
     }
   }
 
-  state.span = eSelectSpan(state.span, e);
+  state.selectIndex = inx;
   emits('unmount', selectInx);
 };
 
 onMounted(() => {
-  if (oneRefs.value) clcikSpan(1, oneRefs.value, true);
+  clcikSpan(props?.defaultIndex || 1, true);
 });
 </script>
 

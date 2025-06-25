@@ -27,6 +27,7 @@
       <div>
         <div class="base_contact__content__table">
           <TableContacts
+            class="base_contact__table"
             @select="handleSelectContacts"
             :params="state.params"
           />
@@ -203,7 +204,7 @@ h3 {
   gap: 10px !important;
 }
 
-:deep(.table) {
+.base_contact__table {
   height: calc(100vh - 241px);
 }
 </style>

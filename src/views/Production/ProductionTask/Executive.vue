@@ -254,7 +254,7 @@
                 center: true,
                 'operation-item': true,
                 [calculateOperationStyle(
-                  item.userOperations.before?.createCount || 0,
+                  item.userOperations.current?.createCount || 0,
                   item.myQuantity
                 )]: true
               }"

@@ -56,6 +56,7 @@
             @change-status="changeStatus"
             @update-data="filterByProductionTask"
             :status="state.status"
+            :production-operation-type="state.productionType"
             :show-status="true"
             :style="'width: 100%; height: 700px; overflow: scroll'"
             data-testid="ProductionTask-TaskTable"
@@ -151,7 +152,7 @@ const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   userPositions: [],
-
+  productionType: null,
   userPositionTableKey: null,
   getUsers: computed(() => {
     return usersStore.getUsers;
@@ -165,7 +166,7 @@ const state = reactive({
   tOperationMetallList: [],
   tOpeartionAssemblyList: [],
 
-  status: StatusProductionTaskEnum.active,
+  status: null,
 
   keyModalProductionType: null
 });
@@ -236,10 +237,13 @@ const fetchTOpeartionList = async (
 
 const switchProductionOperationType = async (inx: number): Promise<void> => {
   if (inx === 1) {
+    state.productionType = null;
     await filterByProductionTask();
   } else if (inx === 2) {
+    state.productionType = StockOrderType.metall;
     await filterByProductionTask(StockOrderType.metall);
   } else if (inx === 3) {
+    state.productionType = StockOrderType.ass;
     await filterByProductionTask(StockOrderType.ass);
   }
 };
@@ -322,6 +326,7 @@ const selectedProductionType = (type: StockOrderType) => {
 
 onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checkedCache: false });
+  state.status = StatusProductionTaskEnum.active;
 });
 </script>
 

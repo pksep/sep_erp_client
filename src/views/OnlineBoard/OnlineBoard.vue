@@ -80,6 +80,7 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
     searchStr: filters?.searchStr,
     byParents: filters?.byParents,
     byOrder: filters?.byOrder,
+    childrenByProductionTaskIds: filters?.childrenByProductionTaskIds || [],
     userByProductioinTask: filters?.userByProductioinTask
   };
 
