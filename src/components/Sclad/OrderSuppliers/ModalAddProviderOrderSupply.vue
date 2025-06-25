@@ -1,6 +1,6 @@
 <template>
   <TemplateItemModal
-    :description="state.description"
+    :description="stateForm.description"
     :documents="state.documents"
     v-bind="props"
     width="1255px"
@@ -67,9 +67,9 @@
 
       <ContrastBlock class="modal-add-provider-order-supply__base-entity">
         <div class="modal-add-provider-order-supply__block">
-          <YSwitch class="modal-add-provider-order-supply__switch"></YSwitch>
+          <YSwitch class="modal-add-provider-order-supply__switch" />
 
-          <YSwitch class="modal-add-provider-order-supply__switch"></YSwitch>
+          <YSwitch class="modal-add-provider-order-supply__switch" />
 
           <div class="modal-add-provider-order-supply__table"></div>
 
