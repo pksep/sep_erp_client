@@ -5,8 +5,8 @@
       :class="props.pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'"
     >
       <span
-        :class="{ 'td-row': true, 'td-row-all': 1 === state.selectIndex }"
-        @click="e => clcikSpan(1)"
+        :class="{ 'td-row': true, 'td-row-all': state.selectIndex <= 0 }"
+        @click="e => clcikSpan(0)"
         v-if="props.default_item"
         data-testid="MiniNavigation-POS-All"
         >Все</span
@@ -19,10 +19,10 @@
         :class="{
           'td-row': true,
           'td-row-all':
-            inx + 2 === state.selectIndex ||
-            (!props.default_item && inx === (props?.defaultIndex || 0))
+            (!props.default_item && inx === state.selectIndex) ||
+            (props.default_item && inx + 1 === state.selectIndex)
         }"
-        @click="() => clcikSpan(inx + 2)"
+        @click="() => clcikSpan(inx + 1)"
       >
         {{ dat }}
       </span>
@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { IMiniNavigationProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<IMiniNavigationProps>(), {
@@ -43,28 +43,17 @@ const emits = defineEmits(['unmount']);
 
 const state = reactive({
   span: null,
-  selectIndex: props?.defaultIndex || 1
+  selectIndex: props?.defaultIndex || 0
 });
 
 const miniNavRefs = ref(null);
 
-const clcikSpan = (inx, init = false) => {
+const clcikSpan = inx => {
   const selectInx = props.default_item ? inx : --inx;
 
-  if (!init) {
-    const all_tr = miniNavRefs.value.getElementsByClassName('td-row-all');
-    for (const item of all_tr) {
-      item.classList.remove('td-row-all');
-    }
-  }
-
   state.selectIndex = inx;
-  emits('unmount', selectInx);
+  emits('unmount', selectInx + 1);
 };
-
-onMounted(() => {
-  clcikSpan(props?.defaultIndex || 1, true);
-});
 </script>
 
 <style>
