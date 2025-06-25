@@ -18,6 +18,7 @@ import {
   AllStockOrderPaginationDtoZodType,
   DateRangeType,
   dateToFormat,
+  IzdType,
   ModelStockOrder,
   ModelStockOrderItem,
   StockOrderType
@@ -208,7 +209,9 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     });
   };
 
-  const addStockOrder = (stockOrder: ModelStockOrder): void => {};
+  const addStockOrder = (stockOrder: ModelStockOrder, type: IzdType): void => {
+    const order: ModelStockOrder = JSON.parse(JSON.stringify(stockOrder));
+  };
 
   /**
    * Очищает данные
