@@ -211,6 +211,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
   const addStockOrder = (stockOrder: ModelStockOrder, type: IzdType): void => {
     const order: ModelStockOrder = JSON.parse(JSON.stringify(stockOrder));
+    console.log(order, type);
   };
 
   /**
