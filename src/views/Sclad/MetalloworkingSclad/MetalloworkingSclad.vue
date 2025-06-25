@@ -637,7 +637,7 @@ import {
 import AvaTable from '@/UI/AvaTable';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
-import SmalProductionTable from '@/views/Production/ProductionTask/smalProductionTable.vue';
+import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
