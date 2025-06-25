@@ -1,114 +1,108 @@
 <template>
-  <YModal
+  <ModalRight
     :open="state.openModal"
-    @close="closeModal"
-    class="modal-companies right-menu-modal"
     :data-testid="props.dataTestid"
+    width="1150px"
+    class="modal-companies right-menu-modal"
+    @unmount-close="closeModal"
   >
-    <div
-      class="modal-companies-content"
-      :data-testid="`${props.dataTestid}-Content`"
-    >
-      <h3 :data-testid="`${props.dataTestid}-Content-Title`">Компании</h3>
+    <template #title>Компании</template>
 
-      <SelectCompanyTable
-        @select="selectCompany"
-        :selected-companies="state.selectedCompanies"
-        :data-testid="`${props.dataTestid}-SelectCompanyTable`"
-      />
-
-      <table
-        class="table-yui-kit"
-        v-if="state.selectedCompanies.length > 0"
-        :data-testid="`${props.dataTestid}-Table`"
-      >
-        <thead
-          class="table-yui-kit__thead"
-          :data-testid="`${props.dataTestid}-Table-Thead`"
-        >
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Thead-TableRow`"
-          >
-            <th
-              class="table-yui-kit__th colored"
-              width="765"
-              :data-testid="`${props.dataTestid}-Thead-Name`"
-            >
-              Наименование
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              width="50"
-              :data-testid="`${props.dataTestid}-Thead-CompanyId`"
-            ></th>
-          </tr>
-        </thead>
-        <tbody
-          class="table-yui-kit__tbody"
-          :data-testid="`${props.dataTestid}-Tbody`"
-        >
-          <tr
-            class="table-yui-kit__tr"
-            v-for="company of state.selectedCompanies"
-            :key="company.id"
-            :data-testid="`${props.dataTestid}-Tbody-TableRow${company.id}`"
-          >
-            <td
-              class="table-yui-kit__td table-yui-kit__td-left"
-              :data-testid="`${props.dataTestid}-Tbody-Name${company.id}`"
-            >
-              {{ company.name
-              }}<span
-                class="warning-block small"
-                v-if="company.attention"
-                :data-testid="`${props.dataTestid}-Tbody-NameAttention${company.id}`"
-              >
-                <YIcon name="alert-triangle" width="16" height="16" />
-              </span>
-            </td>
-            <td
-              class="table-yui-kit__td center"
-              @click="unselect(company.id)"
-              :data-testid="`${props.dataTestid}-Tbody-Company${company.id}`"
-            >
-              <YButton
-                type="ghost"
-                size="small"
-                :data-testid="`${props.dataTestid}-Company-Button${company.id}`"
-              >
-                <YIcon name="delete-small" />
-              </YButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
+    <template #default>
       <div
-        class="base-modal__footer"
-        :data-testid="`${props.dataTestid}-Footer`"
+        class="modal-companies-content"
+        :data-testid="`${props.dataTestid}-Content`"
       >
-        <div
-          class="base-modal__section-button-return"
-          :data-testid="`${props.dataTestid}-Footer-ButtonReturn`"
+        <SelectCompanyTable
+          @select="selectCompany"
+          :selected-companies="state.selectedCompanies"
+          :data-testid="`${props.dataTestid}-SelectCompanyTable`"
+        />
+
+        <YTable
+          class="modal-companies__table"
+          v-if="state.selectedCompanies.length > 0"
+          :data-testid="`${props.dataTestid}-Table`"
         >
-          <YButton
-            @click="closeModal"
-            type="outline"
-            :data-testid="`${props.dataTestid}-Button-Cancel`"
-          >
-            Отменить
-          </YButton>
-          <YButton
-            @click="unmountCompanies"
-            :data-testid="`${props.dataTestid}-Button-Add`"
-          >
-            Добавить
-          </YButton>
-        </div>
+          <template #head>
+            <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
+              <YTableTh
+                class="table-yui-kit__th modal-companies__th colored"
+                width="760"
+                :data-testid="`${props.dataTestid}-Thead-Name`"
+              >
+                Наименование
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th modal-companies__th colored"
+                width="50"
+                :data-testid="`${props.dataTestid}-Thead-CompanyId`"
+              />
+            </YHeadTableRow>
+          </template>
+
+          <template #body>
+            <YTableRow
+              v-for="company of state.selectedCompanies"
+              :key="company.id"
+              :data-testid="`${props.dataTestid}-Tbody-TableRow${company.id}`"
+            >
+              <YTableTd
+                class="modal-companies__td"
+                :data-testid="`${props.dataTestid}-Tbody-Name${company.id}`"
+              >
+                {{ company.name }}
+                <span
+                  class="warning-block small"
+                  v-if="company.attention"
+                  :data-testid="`${props.dataTestid}-Tbody-NameAttention${company.id}`"
+                >
+                  <YIcon name="alert-triangle" width="16" height="16" />
+                </span>
+              </YTableTd>
+
+              <YTableTd
+                class="modal-companies__td"
+                @click="unselect(company.id)"
+                :data-testid="`${props.dataTestid}-Tbody-Company${company.id}`"
+              >
+                <div class="modal-companies__wrapper center">
+                  <YIcon
+                    name="trash-small"
+                    class="modal-companies__trash"
+                    width="24"
+                    height="24"
+                  />
+                </div>
+              </YTableTd>
+            </YTableRow>
+          </template>
+        </YTable>
       </div>
-    </div>
-  </YModal>
+    </template>
+
+    <template #bottom>
+      <div
+        class="base-modal__section-button-return"
+        :data-testid="`${props.dataTestid}-Footer-ButtonReturn`"
+      >
+        <YButton
+          @click="closeModal"
+          type="outline"
+          :data-testid="`${props.dataTestid}-Button-Cancel`"
+        >
+          Отменить
+        </YButton>
+        <YButton
+          @click="unmountCompanies"
+          :data-testid="`${props.dataTestid}-Button-Add`"
+        >
+          Добавить
+        </YButton>
+      </div>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -123,6 +117,7 @@ import { useAuthStore } from '@/stores/auth';
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
 import type { IModalListCompanyProps } from './interfaces/interface.ts';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const props = withDefaults(defineProps<IModalListCompanyProps>(), {
   defaultCompanies: () => [],
@@ -174,15 +169,10 @@ onMounted(async () => {
 
 <style scoped>
 .modal-companies {
-  width: 1123px;
-  height: 100%;
-  overflow-y: scroll;
-
   & .modal-companies-content {
     display: grid;
     justify-items: left;
     gap: 15px;
-    padding: 30px 30px 180px;
 
     & > h3 {
       margin: 0;
@@ -202,39 +192,10 @@ onMounted(async () => {
 
 .modal-companies__content {
   position: relative;
-  padding: 30px;
 
   display: flex;
   flex-direction: column;
   gap: 30px;
-}
-
-table.table-yui-kit {
-  margin-top: 20px;
-
-  & th.table-yui-kit__th {
-    font-size: 14px;
-  }
-
-  & td.table-yui-kit__td {
-    padding: 3px 8px;
-
-    &.table-yui-kit__td-left {
-      text-align: left;
-    }
-
-    & button.button-yui-kit {
-      padding: 2px;
-
-      & .icon-yui-kit {
-        color: var(--color, var(--red5));
-      }
-    }
-  }
-
-  .warning-block {
-    margin-top: 1px;
-  }
 }
 
 .base-modal__footer {
@@ -247,15 +208,9 @@ table.table-yui-kit {
 .base-modal__section-button-return {
   position: sticky;
   bottom: 30px;
-  display: grid;
-  place-content: center;
-  grid-auto-flow: column;
-  background: var(--white);
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
-  border-radius: 10px;
+  display: flex;
+  justify-content: center;
   gap: 20px;
-  width: 1057px;
 }
 
 .center {
@@ -280,7 +235,22 @@ table.table-yui-kit td.table-yui-kit__td div.badges > div {
   margin: 0;
 }
 
-.table-yui-kit {
-  border: 1px solid #d3d3d3;
+:deep(.select-company-table__table) {
+  height: calc(100vh - 395px);
+}
+
+.modal-companies__table {
+  max-width: 815px;
+}
+.modal-companies__th {
+  height: 40px;
+}
+
+.modal-companies__trash {
+  color: var(--red5);
+}
+
+.modal-companies__td {
+  --td-vertical-padding: 7px;
 }
 </style>
