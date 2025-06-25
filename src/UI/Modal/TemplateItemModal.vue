@@ -58,6 +58,7 @@
           <YButton
             class="template-item-modal__button"
             type="outline"
+            autofocus
             @click="unmountClose"
           >
             Отменить
