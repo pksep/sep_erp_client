@@ -692,8 +692,8 @@ import {
 import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import ModalProductionTask from '../Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
-import SmalProductionTable from '../Production/ProductionTask/smalProductionTable.vue';
+import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
+import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
