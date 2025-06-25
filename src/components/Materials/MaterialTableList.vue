@@ -70,7 +70,6 @@
       :data-testid="`${props.dataTestid}-Table-Item`"
     />
     <ModalMaterialInformation
-      v-if="state.showModal"
       :open-modal="state.showModal"
       @close="closeMaterialInformation"
       :id="Number(state.selectEntities.materialId)"
@@ -293,12 +292,14 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
   }
 };
 
-const dbChange = (): void => {
+const dbChange = (entityId: number): void => {
+  state.selectEntities.materialId = entityId;
   state.showModal = true;
 };
 
 const closeMaterialInformation = (): void => {
   state.showModal = false;
+  state.selectEntities.materialId = false
 };
 
 onMounted(async () => {
