@@ -14,7 +14,7 @@
         placeholder="Тип:"
         is="companyType"
         @change="unmountFilterTypes"
-        :selected-values="[EnumCompanyType.buyer]"
+        :selected-values="[props.typeCompany]"
         label="По типу:"
         show-clear-button
         :data-testid="`${props.dataTestid}-FilterType`"
@@ -241,7 +241,8 @@ import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IModalListBuyerProps>(), {
   defaultBuyer: null,
-  dataTestid: 'ModalListBuyer'
+  dataTestid: 'ModalListBuyer',
+  typeCompany: EnumCompanyType.buyer
 });
 
 const emits = defineEmits(['unmount', 'change']);
@@ -264,7 +265,7 @@ const state = reactive({
     isSortedByAttention: false,
     isSortedByDate: false,
     isSortedByOwn: false,
-    filterByTypes: ['buyer']
+    filterByTypes: [props.typeCompany]
   }
 });
 
@@ -278,7 +279,7 @@ const closeModal = () => {
   emits('unmount');
 };
 
-const unmountFilterTypes = async (types: string[]): Promise<void> => {
+const unmountFilterTypes = async (types: EnumCompanyType[]): Promise<void> => {
   state.currentPage = 0;
   state.params = {
     ...state.params,

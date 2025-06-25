@@ -540,11 +540,12 @@
       :data-testid="`AssemblySclad-PrintControls-ModalPromptMini${state.promtKeys}`"
     />
     <ModalOperationPath
-      @unmount="unmountOperationPath"
-      :assembleId="state.assembleProps.id"
-      v-if="state.showOperationPathModal && state.hasAcess"
-      :key="state.keyOperationPathModal"
-      :data-testid="`AssemblySclad-PrintControls-ModalOperationPath${state.keyOperationPathModal}`"
+      v-if="state.hasAcess"
+      :open="state.showOperationPathModal"
+      :assembleId="state.assembleProps?.id"
+      :data-testid="`AssemblySclad-PrintControls-ModalOperationPath${state.assembleProps?.id}`"
+      @unmount-save="unmountOperationPath"
+      @unmount-close="unmountCloseModal"
     />
     <Loader
       v-if="state.loader"
@@ -619,7 +620,6 @@ const state = reactive({
   selecitonTr: [],
   promtKeys: 0,
 
-  keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   assembleProps: null,
 
@@ -651,6 +651,10 @@ const unmountOperationPath = async (assemble: any): Promise<void> => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
+};
+
+const unmountCloseModal = (): void => {
+  state.showOperationPathModal = false;
 };
 
 const returnUrgencyDate = metall =>
@@ -858,7 +862,6 @@ const openOperationPath = (assemble: any): void => {
   if (!assemble?.tech_process?.operations)
     return showMessage('', 'Нет Технологической операции или операций! ', 'w');
   state.assembleProps = assemble;
-  state.keyOperationPathModal = random(1, 999);
   state.showOperationPathModal = true;
 };
 
