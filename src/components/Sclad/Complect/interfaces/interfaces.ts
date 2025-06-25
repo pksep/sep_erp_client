@@ -11,7 +11,7 @@ export interface IModalUncomplectKitProps extends IDataTestidProp {
   selectKit?: any;
 }
 
-export interface IModalAddWaybillProps extends IDataTestidProp, IYModal {
+export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
   assemblyId?: number;
   typeOpen?: 'see' | 'add';
 }

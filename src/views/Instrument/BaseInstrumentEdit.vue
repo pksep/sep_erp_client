@@ -19,7 +19,6 @@ import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument';
-import { showMessage } from '@/utils';
 import Loader from '@/UI/Loader.vue';
 
 const route = useRoute();
@@ -61,7 +60,6 @@ const state = reactive({
 const saveInstrument = async (formData: FormData): Promise<void> => {
   if (route.params.copy === 'false') {
     await instrumentStore.updateNameInstrument(formData);
-    showMessage('', `Инструмент успешно Обновлена.`, 's');
     setTimeout(() => {
       router.push({
         path: `/basetools`
@@ -69,7 +67,6 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
     }, 1000);
   } else {
     const res = await instrumentStore.addNameInstrument(formData);
-    showMessage('', `Инструмент успешно Создана.`, 's');
     setTimeout(() => {
       router.push({
         path: `/instrument/edit/false/${res.id}`

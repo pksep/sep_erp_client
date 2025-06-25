@@ -117,15 +117,17 @@
           {{ dateToFormat(company.createdAt) }}
         </YTableTd>
       </YTableRowNew>
+
+      <Teleport to="body">
+        <ModalCompany
+          v-if="state.showModal"
+          :id="state.selectedCompanyId"
+          @close="closeModal"
+        />
+        <Loader v-if="state.loader" />
+      </Teleport>
     </template>
   </YTableNew>
-
-  <ModalCompany
-    v-if="state.showModal"
-    :id="state.selectedCompanyId"
-    @close="closeModal"
-  />
-  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
@@ -270,6 +272,7 @@ watch(
   () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
+    state.checkedIds = [];
     state.isFirstLoad = true;
     updateData();
   },
