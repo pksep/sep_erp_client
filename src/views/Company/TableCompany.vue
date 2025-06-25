@@ -272,6 +272,7 @@ watch(
   () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
+    state.checkedIds = [];
     state.isFirstLoad = true;
     updateData();
   },

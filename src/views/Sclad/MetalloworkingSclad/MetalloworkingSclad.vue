@@ -35,6 +35,10 @@
         atl="Показать"
         data-testid="Metalloworking-FilterResp-LinkImg"
       />
+      <SmalProductionTable
+        v-if="state.selectProductionTasks?.length"
+        :items="state.selectProductionTasks"
+      />
     </div>
     <div
       style="margin-top: 20px; display: flex; gap: 10px"
@@ -579,6 +583,7 @@
     />
 
     <ModalProductionTask
+      :production-operation-type="StockOrderType.ass"
       :key="state.productionTaskModalKey"
       v-if="state.productionTaskModalKey"
       @select="selectProductionTask"
@@ -603,8 +608,10 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import {
   dateToFormat,
+  ModelProductionTask,
   moreMinusNum,
-  returnDificit
+  returnDificit,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
@@ -630,6 +637,7 @@ import {
 import AvaTable from '@/UI/AvaTable';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
+import SmalProductionTable from '@/views/Production/ProductionTask/smalProductionTable.vue';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -638,6 +646,7 @@ const state = reactive({
   productionTaskModalKey: null,
   keyWhenModalGenerateFileOpen: random(1, 999),
   childrenByProductionTaskIds: [],
+  selectProductionTasks: [],
   shipmentKey: null,
 
   metaloworking_props: null,
@@ -735,6 +744,7 @@ const unmountSelectObject = async data => {
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
   state.childrenByProductionTaskIds = [];
+  state.selectProductionTasks = [];
   state.parentData.parentType = select_type;
   state.parentData.parentId = entity.id;
   await updateData();
@@ -763,7 +773,7 @@ const unmount_promt = async isOk => {
 };
 
 const selectProductionTask = async (
-  productionTaskId: number
+  productionTask: ModelProductionTask
 ): Promise<void> => {
   state.responsibleUserId = null;
   metalWorkingStore.clearAllMetallworkingData();
@@ -780,7 +790,8 @@ const selectProductionTask = async (
   };
   state.detalIds = [];
   state.shipmentId = null;
-  state.childrenByProductionTaskIds = [productionTaskId];
+  state.childrenByProductionTaskIds = [productionTask?.id];
+  state.selectProductionTasks = [productionTask];
   state.productionTaskModalKey = null;
   clearPaginationData();
   await updateData();
@@ -979,6 +990,7 @@ const clearAllMetallworking = async (data?) => {
   state.shipmentId = data?.shipmentId ? data.shipmentId : null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   state.childrenByProductionTaskIds = [];
+  state.selectProductionTasks = [];
   clearPaginationData();
   await updateData();
   state.loader = false;

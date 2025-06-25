@@ -553,10 +553,12 @@ onMounted(async () => {
 }
 
 .editor__information-attention {
-  display: inline-grid;
+  display: grid;
   grid-auto-flow: column;
   align-items: center;
-  gap: 5px;
+  padding-top: 20px;
+  align-self: center;
+  gap: 10px;
   height: 40px;
   margin-left: 5px;
 }
@@ -621,5 +623,11 @@ onMounted(async () => {
 
 :deep(fieldset.editor__parameters__input .input-yui-kit__input) {
   font-size: 16px;
+}
+
+@media (width <= 1662px) {
+  .editor__information-attention {
+    padding-top: 0;
+  }
 }
 </style>
