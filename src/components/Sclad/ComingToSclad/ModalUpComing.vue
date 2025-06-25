@@ -59,6 +59,7 @@
           <YButton
             class="modal-up-coming__button modal-up-coming__button_printer"
             type="outline"
+            disabled
             @click="handlePrint"
           >
             <template #left-icon>

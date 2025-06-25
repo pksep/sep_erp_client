@@ -326,6 +326,8 @@ onMounted(() => {
 
 .coming-to-sclad-table__td {
   --td-vertical-padding: 9.5px;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .coming-to-sclad-table__td_link {
@@ -356,11 +358,11 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__th_number-order {
-  width: 200px;
+  width: 196px;
 }
 
 .coming-to-sclad-table__th_provider {
-  width: 146px;
+  width: 150px;
 }
 
 .coming-to-sclad-table__th_cause {

@@ -36,6 +36,7 @@
             <YButton
               class="coming-to-sclad__button"
               size="small"
+              disabled
               @click="handlePrint"
             >
               <template #left-icon>

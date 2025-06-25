@@ -307,6 +307,7 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 
 .up-coming-table__td {
   --td-vertical-padding: 10.5px;
+  overflow-wrap: break-word;
 }
 
 .up-coming-table:has(.up-coming-table__badges) .up-coming-table__td {
