@@ -130,6 +130,5 @@ onMounted(async () => {
   display: grid;
   align-content: start;
   gap: 10px;
-  background: var(--white);
 }
 </style>

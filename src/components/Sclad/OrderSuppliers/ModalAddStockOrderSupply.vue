@@ -8,7 +8,7 @@
     @unmount-close="unmountClose"
     @unmount-save="unmountStartProduction"
   >
-    <template #title>{{ titleLabel }}</template>
+    <template #title>{{ titleLabel }} </template>
 
     <template #default>
       <div class="modal-add-stock-order-supply__main">
@@ -90,8 +90,13 @@ defineOptions({
   name: 'ModalAddStockOrderSupply'
 });
 const authStore = useAuthStore();
-const { getWorkersData, getWorkersComplect, startProduction } =
-  useStartProduction();
+const {
+  getWorkersData,
+  getWorkersComplect,
+  startProduction,
+  getNumberOrder,
+  dateOrder
+} = useStartProduction();
 
 const props = defineProps<IModalAddStockOrderSupplyProps>();
 const emit = defineEmits<IModalAddStockOrderSupplyEmit>();
@@ -128,24 +133,34 @@ const hasAccess = computed(() =>
 
 // Заголовок
 const titleLabel = computed<string>(() => {
+  let label = '';
   switch (props.typeItem) {
     case EntityTypes.detal:
-      return 'Создание заказа на металлообработку';
+      label = 'Создание заказа на металлообработку';
+      break;
 
     case EntityTypes.product:
-      return 'Создание заказа на сборку';
+      label = 'Создание заказа на сборку';
+      break;
 
     case EntityTypes.cbed:
-      return 'Создание заказа на сборку';
+      label = 'Создание заказа на сборку';
+      break;
 
     default:
-      return 'Создание заказа на сборку';
+      label = 'Создание заказа на сборку';
+      break;
   }
+
+  label += ' № ' + state.numberOrder + ' от ' + dateOrder;
+  return label;
 });
 
 // выбранны ли элементы
 const isSelectedItems = computed<boolean>(
-  () => state.selectedItemsId.length > 0
+  () =>
+    state.selectedItemsId.filter(id => !choosedIds.value.includes(id)).length >
+    0
 );
 
 const izdTypeValue = computed(() => {
@@ -180,13 +195,15 @@ const state = reactive<{
   choosedItems: IStockOrderSupplyChoosedItem[];
   description: string;
   loader: boolean;
+  numberOrder: string;
   isShowStartModal: boolean;
 }>({
   selectedItemsId: [],
   loader: false,
   description: '',
   isShowStartModal: false,
-  choosedItems: []
+  choosedItems: [],
+  numberOrder: ''
 });
 
 const unmountClose = (): void => emit('unmount-close');
@@ -201,13 +218,11 @@ const unmountSearch = (value: string): void => {
 };
 
 /**
- * Обрабатывает клик на кнопку "Выбрать"
+ * Обрабатывает выбор элементов в таблице
  * @param selectedItemsId
  */
 const unmountSelectRemain = (selectedItemsId: number[]) => {
-  state.selectedItemsId = selectedItemsId.filter(item =>
-    selectedItemsId.includes(item)
-  );
+  state.selectedItemsId = state.selectedItemsId.concat(selectedItemsId);
 };
 
 /**
@@ -257,9 +272,8 @@ const unmountStartProduction = async (): Promise<void> => {
 };
 
 /**
- * Инициализирует данные в модальном окне
+ * Обрабатывает клик на кнопку "Выбрать"
  */
-
 const handleClickChoose = (): void => {
   state.choosedItems = stateTable.items
     .filter(item => state.selectedItemsId.includes(item.id))
@@ -269,8 +283,12 @@ const handleClickChoose = (): void => {
     }));
 };
 
+/**
+ * Инициализирует данные в модальном окне
+ */
 const init = async (): Promise<void> => {
   await fetchEntities();
+  state.numberOrder = await getNumberOrder();
 };
 
 /**

@@ -556,7 +556,7 @@ const {
   unmountSwitch,
   fetchOrderSuppliers,
   callPagination: callPaginationOrderSuppliers,
-  addStockOrder
+  addOrderSupply
 } = useOrderSuppliersTable();
 
 const stateNew = reactive<{
@@ -621,7 +621,7 @@ const unmountCloseModal = (): void => {
 const unmountCreateStockOrder = async (
   stockOrder: ModelStockOrder
 ): Promise<void> => {
-  addStockOrder(stockOrder);
+  addOrderSupply(stockOrder);
 };
 
 const handleOpenModalCreate = (): void => {

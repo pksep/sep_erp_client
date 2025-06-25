@@ -105,7 +105,8 @@ const useStartProduction = () => {
     getNumberOrder,
     getWorkersData,
     getWorkersComplect,
-    startProduction
+    startProduction,
+    dateOrder
   };
 };
 

@@ -218,6 +218,12 @@ export const useStockOrderStore = defineStore('stock-order', {
       });
     },
 
+    async fetchGetStockOrderItemByStockOrerdId(
+      stockOrderId: number
+    ): Promise<ModelStockOrderItem[]> {
+      return await Reqi(`api/stock-order/by-stock-order/${stockOrderId}`);
+    },
+
     clearStockOrders() {
       this._stockOrdersCount = 0;
       this._stockOrders = [];

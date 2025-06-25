@@ -18,7 +18,6 @@ import {
   AllStockOrderPaginationDtoZodType,
   DateRangeType,
   dateToFormat,
-  IzdType,
   ModelStockOrder,
   ModelStockOrderItem,
   StockOrderType
@@ -154,33 +153,44 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     stocks: ModelStockOrder[]
   ): IOrderSuppliersItem[] => {
     const result: IOrderSuppliersItem[] = stocks.map(stock => {
-      const badgesStatus = stock.ban ? 'pink' : 'yellow';
-      const status = stock.ban
-        ? $tt(
-            `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.archive}`
-          )
-        : $tt(
-            `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.onTheWay}`
-          );
-      const tooltips = getTooltipItems(stock.items);
-
-      const name =
-        stock.type === StockOrderType.ass ? 'Сборка' : 'Металлообработка';
-      return {
-        badgesStatus,
-        dateArrival: '-',
-        dateCreation: dateToFormat(stock.createdAt),
-        id: stock.id,
-        name,
-        numberBill: dateToFormat(stock.date_order),
-        numberOrder: stock.number_order,
-        sum: 0,
-        type: EnumOrderSuppliers.stock,
-        status,
-        tooltips
-      };
+      return getOneOrderSupplyItem(stock);
     });
     return result;
+  };
+
+  /**
+   * Получает 1 отформатированный элемент
+   * @param stock
+   * @returns
+   */
+  const getOneOrderSupplyItem = (
+    stock: ModelStockOrder
+  ): IOrderSuppliersItem => {
+    const badgesStatus = stock.ban ? 'pink' : 'yellow';
+    const status = stock.ban
+      ? $tt(
+          `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.archive}`
+        )
+      : $tt(
+          `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.onTheWay}`
+        );
+    const tooltips = getTooltipItems(stock.items);
+
+    const name =
+      stock.type === StockOrderType.ass ? 'Сборка' : 'Металлообработка';
+    return {
+      badgesStatus,
+      dateArrival: '-',
+      dateCreation: dateToFormat(stock.createdAt),
+      id: stock.id,
+      name,
+      numberBill: dateToFormat(stock.date_order),
+      numberOrder: stock.number_order,
+      sum: 0,
+      type: EnumOrderSuppliers.stock,
+      status,
+      tooltips
+    };
   };
 
   /**
@@ -209,9 +219,30 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     });
   };
 
-  const addStockOrder = (stockOrder: ModelStockOrder, type: IzdType): void => {
+  /**
+   * Добавляет в массив 1 заказ.
+   *
+   * Если нет комплектаций в переданном заказе, то она подгрузится
+   * @param stockOrder
+   */
+  const addOrderSupply = async (stockOrder: ModelStockOrder): Promise<void> => {
     const order: ModelStockOrder = JSON.parse(JSON.stringify(stockOrder));
-    console.log(order, type);
+    if (!order.items)
+      order.items = await stockOrderStore.fetchGetStockOrderItemByStockOrerdId(
+        order.id
+      );
+
+    const formated = getOneOrderSupplyItem(order);
+
+    // Проеверка текущего выбранного типа
+    // и возможности добавления переданного элемента
+    let isCanToAddByType = false;
+    const isStockType =
+      (order.type === StockOrderType.ass && state.type === 3) ||
+      (order.type === StockOrderType.metall && state.type === 4);
+    if (state.type === 1 || isStockType) isCanToAddByType = true;
+
+    if (isCanToAddByType) state.items.unshift(formated);
   };
 
   /**
@@ -275,7 +306,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     range,
     handleRange,
     state,
-    addStockOrder,
+    addOrderSupply,
     fetchOrderSuppliers,
     callPagination,
     paginationFetch,

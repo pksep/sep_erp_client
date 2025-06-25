@@ -79,12 +79,19 @@
       @unmount-end-animation="unmountEndAnimation"
       @unmount-create-stock-order="unmountCreateStockOrder"
     />
+
+    <ModalAddProviderOrderSupply
+      :open="state.isShowProviderModal"
+      @unmount-close="unmountCloseModal"
+      @unmount-end-animation="unmountEndAnimation"
+    />
   </BaseModal>
 </template>
 
 <script setup lang="ts">
 import { EnumOrderSuppliersItem } from '@/components/Sclad/OrderSuppliers/enum';
 import { IModalCreateOrderSuppliersEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import ModalAddStockOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddStockOrderSupply.vue';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
@@ -151,6 +158,8 @@ const unmountCreateStockOrder = (stockOrder: ModelStockOrder): void => {
  * @param type
  */
 const handleClickCard = (type: EnumOrderSuppliersItem): void => {
+  state.isShowCard = false;
+
   if (type !== EnumOrderSuppliersItem.provider) {
     switch (type) {
       case EnumOrderSuppliersItem.assemble:
@@ -168,11 +177,10 @@ const handleClickCard = (type: EnumOrderSuppliersItem): void => {
         state.typeModal = EntityTypes.material;
         break;
     }
+    state.isShowStockOrder = true;
+  } else {
+    state.isShowProviderModal = true;
   }
-
-  state.isShowCard = false;
-
-  state.isShowStockOrder = true;
 };
 
 const init = (): void => {
