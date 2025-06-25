@@ -5,6 +5,8 @@
         <tr data-testid="TaskTable-Tr">
           <th data-testid="TaskTable-Th-Number">№</th>
           <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
+          <th data-testid="TaskTable-Th-NumberPZ">Дата</th>
+          <th data-testid="TaskTable-Th-NumberPZ">Описание</th>
         </tr>
       </thead>
       <tbody data-testid="TaskTable-Body">
@@ -24,7 +26,13 @@
             {{ inx + 1 }}
           </td>
           <td class="center" data-testid="TaskTable-Td-NumberPZ">
-            {{ item }}
+            {{ item?.id }}
+          </td>
+          <td class="center" data-testid="TaskTable-Td-due_data">
+            {{ item?.due_data ? dateToFormat(item?.due_data) : '-' }}
+          </td>
+          <td class="center" data-testid="TaskTable-Td-description">
+            {{ item?.description }}
           </td>
         </tr>
       </tbody>
@@ -33,10 +41,11 @@
 </template>
 
 <script setup lang="ts">
+import { dateToFormat, ModelProductionTask } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 interface ISmallTaskTableProps {
-  items: number[];
+  items: ModelProductionTask[];
 }
 
 const props = withDefaults(defineProps<ISmallTaskTableProps>(), {

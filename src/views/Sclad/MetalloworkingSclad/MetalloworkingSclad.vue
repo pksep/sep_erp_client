@@ -36,8 +36,8 @@
         data-testid="Metalloworking-FilterResp-LinkImg"
       />
       <SmalProductionTable
-        v-if="state.childrenByProductionTaskIds?.length"
-        :items="state.childrenByProductionTaskIds"
+        v-if="state.selectProductionTasks?.length"
+        :items="state.selectProductionTasks"
       />
     </div>
     <div
@@ -608,6 +608,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import {
   dateToFormat,
+  ModelProductionTask,
   moreMinusNum,
   returnDificit,
   StockOrderType
@@ -645,6 +646,7 @@ const state = reactive({
   productionTaskModalKey: null,
   keyWhenModalGenerateFileOpen: random(1, 999),
   childrenByProductionTaskIds: [],
+  selectProductionTasks: [],
   shipmentKey: null,
 
   metaloworking_props: null,
@@ -742,6 +744,7 @@ const unmountSelectObject = async data => {
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
   state.childrenByProductionTaskIds = [];
+  state.selectProductionTasks = [];
   state.parentData.parentType = select_type;
   state.parentData.parentId = entity.id;
   await updateData();
@@ -770,7 +773,7 @@ const unmount_promt = async isOk => {
 };
 
 const selectProductionTask = async (
-  productionTaskId: number
+  productionTask: ModelProductionTask
 ): Promise<void> => {
   state.responsibleUserId = null;
   metalWorkingStore.clearAllMetallworkingData();
@@ -787,7 +790,8 @@ const selectProductionTask = async (
   };
   state.detalIds = [];
   state.shipmentId = null;
-  state.childrenByProductionTaskIds = [productionTaskId];
+  state.childrenByProductionTaskIds = [productionTask?.id];
+  state.selectProductionTasks = [productionTask];
   state.productionTaskModalKey = null;
   clearPaginationData();
   await updateData();
@@ -986,6 +990,7 @@ const clearAllMetallworking = async (data?) => {
   state.shipmentId = data?.shipmentId ? data.shipmentId : null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   state.childrenByProductionTaskIds = [];
+  state.selectProductionTasks = [];
   clearPaginationData();
   await updateData();
   state.loader = false;

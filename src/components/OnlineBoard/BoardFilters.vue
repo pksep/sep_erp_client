@@ -19,8 +19,8 @@
           :key="randomUUID"
         />
         <SmalProductionTable
-          v-if="state.filterObject.childrenByProductionTaskIds?.length"
-          :items="state.filterObject.childrenByProductionTaskIds"
+          v-if="state.selectProductionTasks?.length"
+          :items="state.selectProductionTasks"
         />
         <h4 data-testid="BoardFilters-sortByDateShipments">
           Дата планируемой отгрузки:
@@ -140,7 +140,11 @@ import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import { DateMethods, StockOrderType } from '@sep-erp-server/zod-shared';
+import {
+  DateMethods,
+  ModelProductionTask,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import { random } from 'lodash';
@@ -182,7 +186,7 @@ const state = reactive<IStateBoardFilter>({
     },
     childrenByProductionTaskIds: []
   },
-
+  selectProductionTasks: [],
   shipmentsModalKey: null,
   shipmentsInclude: [],
   shipmentsCustomer: [OrderTypeEnum.sclad, OrderTypeEnum.buyer],
@@ -196,8 +200,10 @@ const unmountWorkingOperation = oper => {
   emit('unmount', state.filterObject);
 };
 
-const selectProductionTask = (productionTaskId: number): void => {
-  state.filterObject.childrenByProductionTaskIds = [productionTaskId];
+const selectProductionTask = (productionTask: ModelProductionTask): void => {
+  if (!productionTask) return;
+  state.selectProductionTasks = [productionTask];
+  state.filterObject.childrenByProductionTaskIds = [productionTask?.id];
   state.productionTaskModalKey = null;
   return emit('unmount', state.filterObject);
 };

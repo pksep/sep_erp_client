@@ -40,8 +40,8 @@
           data-testid="Metalloworking-FilterResp-LinkImg"
         />
         <SmalProductionTable
-          v-if="state.childrenByProductionTaskIds?.length"
-          :items="state.childrenByProductionTaskIds"
+          v-if="state.selectProductionTasks?.length"
+          :items="state.selectProductionTasks"
         />
       </div>
     </div>
@@ -657,6 +657,7 @@ import {
   dateToFormat,
   IzdType,
   ModelDetal,
+  ModelProductionTask,
   moreMinusNum,
   statusWorkings,
   StockOrderType
@@ -701,6 +702,7 @@ const state = reactive({
   currentPage: 0,
   detalIds: [],
   productionTaskModalKey: null,
+  selectProductionTasks: [],
   childrenByProductionTaskIds: [],
   isScrolling: false,
   isArchive: false,
@@ -799,7 +801,7 @@ const selectUser = type_open => {
 };
 
 const selectProductionTask = async (
-  productionTaskId: number
+  productionTask: ModelProductionTask
 ): Promise<void> => {
   state.responsibleUserId = null;
   metalWorkingStore.clearAllMetallworkingData();
@@ -816,7 +818,8 @@ const selectProductionTask = async (
   };
   state.detalIds = [];
   state.selectShipmentId = null;
-  state.childrenByProductionTaskIds = [productionTaskId];
+  state.selectProductionTasks = [productionTask];
+  state.childrenByProductionTaskIds = [productionTask?.id];
   state.productionTaskModalKey = null;
   clearPaginationData();
   await updateData();
@@ -1045,6 +1048,7 @@ const clearAllMetallworking = async (data?: {
     parentType: null,
     parentId: null
   };
+  state.selectProductionTasks = [];
   state.childrenByProductionTaskIds = [];
   state.selectShipmentId = data?.shipmentId ? data?.shipmentId : null;
   state.responsibleUserId = null;

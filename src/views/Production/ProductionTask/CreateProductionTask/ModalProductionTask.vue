@@ -88,7 +88,7 @@ const selectRows = (item): void => {
 
 const selectProductionTask = (): void => {
   if (!state.selectProductionTask) return;
-  emits('select', state.selectProductionTask.id);
+  emits('select', state.selectProductionTask);
   destroyModalF();
 };
 
