@@ -126,7 +126,10 @@
                   size="big"
               /></label>
             </div>
-            <table class="table-yui-kit">
+            <YTableSimple
+              class="table-yui-kit"
+              data-testid="CreatorMaterial-Table-Options"
+            >
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="42%">
@@ -152,7 +155,7 @@
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </YTableSimple>
           </div>
 
           <div class="editor__providers">
@@ -828,15 +831,18 @@ onMounted(async () => {
 }
 
 .editor__information-attention {
-  display: inline-grid;
+  display: grid;
   grid-auto-flow: column;
   align-items: center;
-  gap: 5px;
+  padding-top: 20px;
+  align-self: center;
+  gap: 10px;
   height: 40px;
   margin-left: 5px;
 }
 
 .editor__information-attention__label {
+  --text-black: #181818;
   font-size: 16px;
   color: var(--text-black);
   margin: 0;
@@ -889,5 +895,11 @@ onMounted(async () => {
   margin-right: auto;
   min-height: auto;
   border-radius: 10px;
+}
+
+@media (width <= 1898px) {
+  .editor__information-attention {
+    padding-top: 0;
+  }
 }
 </style>

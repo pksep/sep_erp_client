@@ -437,6 +437,11 @@ const save = async (): Promise<void> => {
   const files = state.entity.documents.map(file => file.id);
   state.formData.append('documentsBase', JSON.stringify(files));
 
+  showMessage(
+    '',
+    `Инструмент успешно ${props.action === ActionsEnum.update ? 'Обновлен' : 'Создан'}.`,
+    's'
+  );
   emits('save', state.formData);
 
   state.formData = null;
@@ -682,10 +687,12 @@ onMounted(async () => {
 }
 
 .editor__information-attention {
-  display: inline-grid;
+  display: grid;
   grid-auto-flow: column;
   align-items: center;
-  gap: 5px;
+  padding-top: 20px;
+  align-self: center;
+  gap: 10px;
   height: 40px;
   margin-left: 5px;
 }
@@ -761,5 +768,11 @@ onMounted(async () => {
   margin-right: auto;
   min-height: auto;
   border-radius: 10px;
+}
+
+@media (width <= 1898px) {
+  .editor__information-attention {
+    padding-top: 0;
+  }
 }
 </style>
