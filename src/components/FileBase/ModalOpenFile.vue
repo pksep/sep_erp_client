@@ -335,6 +335,7 @@
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :name="state.historyActionName"
     />
+    <ModalLoader v-if="state.loader" />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -360,30 +361,25 @@ import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import { watch } from 'vue';
+import ModalLoader from '@/UI/ModalLoader.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
+  open: true,
   dataTestid: 'ModalOpenFile'
 });
 
-const printableFormats = [
-  'jpg',
-  'png',
-  'jpeg',
-  'webp',
-  'svg',
-  'doc',
-  'docx',
-  'pdf'
-];
+const printableFormats = ['jpg', 'png', 'jpeg', 'webp', 'svg', 'pdf'];
 const emit = defineEmits(['unmount', 'change']);
 
 const defaultOptionResponsible = ref(null);
 
 const state = reactive({
+  loader: false,
   fileTypeMap: {
     ['']: 'Без типа',
     [FileType.MD]: 'Медиа (тип МД)',
@@ -534,11 +530,13 @@ const update = async (): Promise<void> => {
 };
 
 const printDocument = image => {
+  state.loader = true;
   print({
     printable: image,
     type: state.typeFile.get !== 'img' ? 'pdf' : 'image',
     imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
   });
+  state.loader = false;
 };
 
 const setState = async () => {
@@ -579,8 +577,13 @@ const setState = async () => {
     showDocs(file[0]);
   }
 
-  state.openModal = true;
+  state.openModal = props.open;
 };
+
+watch(
+  () => props.open,
+  () => setState()
+);
 
 onMounted(() => {
   setState();

@@ -29,6 +29,7 @@
       <YButton
         @click="clearAllFilters"
         pill
+        size="small"
         :disabled="state.isClearDisabled"
         :data-testid="`${props.dataTestid}-Clear`"
         >Сбросить</YButton

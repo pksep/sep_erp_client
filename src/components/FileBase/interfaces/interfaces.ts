@@ -31,6 +31,7 @@ export interface IModalBaseFilesProps extends IDataTestidProp {
 
 export interface IModalOpenFileProps extends IDataTestidProp {
   parametrs: any;
+  open?: boolean;
   editable?: boolean;
 }
 
