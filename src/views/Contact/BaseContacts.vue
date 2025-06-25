@@ -103,7 +103,7 @@ const state = reactive({
     isSortedByAttention: false,
     isSortedByDate: false,
     isSortedByOwn: false,
-    byType: [],
+    filterByTypes: [],
     companyIds: []
   }
 });
@@ -113,7 +113,7 @@ const contactStore = useContactsStore();
 const unmountFilterTypes = async (types: string[]): Promise<void> => {
   state.params = {
     ...state.params,
-    byType: types
+    filterByTypes: types
   };
 };
 

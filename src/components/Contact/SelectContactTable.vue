@@ -16,98 +16,97 @@
     </div>
 
     <div class="select_contact_table">
-      <div class="table-yui-kit__border table-yui-kit-with-scroll">
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead table-file-head">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored center" width="52">
-                <YCheckbox
-                  size="small"
-                  @update:model-value="checked => checkFileAll(checked)"
-                  :model-value="isCheckedAll()"
-                />
-              </th>
-              <th class="table-yui-kit__th colored" width="677">
-                Наименование
-              </th>
-              <th class="table-yui-kit__th colored" width="302">
-                Тип компании
-              </th>
-            </tr>
-            <tr class="table-yui-kit__tr">
-              <td
-                colspan="3"
-                class="table-yui-kit__td table-yui-kit__td-search"
-              >
-                <YSearch
-                  placeholder="Поиск по наименованию"
-                  v-model="state.searchString"
-                  @enter="keySearch"
-                  show-history
-                />
-              </td>
-            </tr>
-          </thead>
-
-          <tbody
-            class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-            @scroll="e => nextTick(() => callPagination(e))"
-            ref="tbodyRef"
-          >
-            <tr
-              v-for="contact in filteredContacts"
-              :key="contact.id"
-              class="table-yui-kit__tr"
-              @click="checkContact(contact)"
+      <YTable
+        class="select_contact_table__table"
+        ref="tableRef"
+        @unmount-scroll="
+          (event: Event) => nextTick(() => callPagination(event))
+        "
+      >
+        <template #head>
+          <YHeadTableRow>
+            <YTableTh
+              class="select_contact_table__th select_contact_table__th-checkbox center"
             >
-              <td class="table-yui-kit__td center" width="52" @click.stop>
-                <YCheckbox
-                  size="small"
-                  @update:model-value="checkContact(contact)"
-                  :model-value="isChecked(contact.id)"
+              <YCheckbox
+                size="small"
+                @update:model-value="checked => checkFileAll(checked)"
+                :model-value="isCheckedAll()"
+              />
+            </YTableTh>
+            <YTableTh
+              class="select_contact_table__th select_contact_table__th-name"
+            >
+              Наименование
+            </YTableTh>
+            <YTableTh
+              class="select_contact_table__th-type select_contact_table__th"
+            >
+              Тип компании
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
+        <template #search>
+          <YSearch
+            placeholder="Поиск по наименованию"
+            v-model="state.searchString"
+            @enter="keySearch"
+            show-history
+          />
+        </template>
+        <template #body>
+          <YTableRow
+            v-for="contact in filteredContacts"
+            :key="contact.id"
+            @click="checkContact(contact)"
+          >
+            <YTableTd class="center" @click.stop>
+              <YCheckbox
+                size="small"
+                @update:model-value="checkContact(contact)"
+                :model-value="isChecked(contact.id)"
+              />
+            </YTableTd>
+            <YTableTd>
+              {{ contact.initial
+              }}<span class="warning-block small" v-if="contact.attention">
+                <YIcon name="alert-triangle" width="16" height="16" />
+              </span>
+            </YTableTd>
+            <YTableTd>
+              <div class="badges">
+                <YBadges
+                  v-if="contact.type?.includes(EnumCompanyType.buyer)"
+                  text="Покупатель"
+                  type="green"
+                  readonly
+                  disabled
                 />
-              </td>
-              <td class="table-yui-kit__td" width="677">
-                {{ contact.initial
-                }}<span class="warning-block small" v-if="contact.attention">
-                  <YIcon name="alert-triangle" width="16" height="16" />
-                </span>
-              </td>
-              <td class="table-yui-kit__td" width="302">
-                <div class="badges">
-                  <YBadges
-                    v-if="contact.type?.includes(EnumCompanyType.buyer)"
-                    text="Покупатель"
-                    type="green"
-                    readonly
-                    disabled
-                  />
-                  <YBadges
-                    v-if="contact.type?.includes(EnumCompanyType.provider)"
-                    text="Поставщик"
-                    type="blue"
-                    readonly
-                    disabled
-                  />
-                  <YBadges
-                    v-if="contact.type?.includes(EnumCompanyType.dealer)"
-                    text="Дилер"
-                    type="violet"
-                    readonly
-                    disabled
-                  />
-                  <YBadges
-                    v-if="!contact.type || contact.type?.length === 0"
-                    text="Не выбрано"
-                    type="orange"
-                    readonly
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                <YBadges
+                  v-if="contact.type?.includes(EnumCompanyType.provider)"
+                  text="Поставщик"
+                  type="blue"
+                  readonly
+                  disabled
+                />
+                <YBadges
+                  v-if="contact.type?.includes(EnumCompanyType.dealer)"
+                  text="Дилер"
+                  type="violet"
+                  readonly
+                  disabled
+                />
+                <YBadges
+                  v-if="!contact.type || contact.type?.length === 0"
+                  text="Не выбрано"
+                  type="orange"
+                  readonly
+                />
+              </div>
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
     </div>
 
     <YButton
@@ -127,11 +126,13 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { useContactsStore } from '@/stores/contacts';
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ISelectContactTableProps } from '@/components/Contact/interfaces/interface';
 import { EnumCompanyType, ModelContact } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
+import { Table } from 'sep-yui';
+import { useTemplateRef } from 'vue';
 
 const contactStore = useContactsStore();
 
@@ -151,7 +152,7 @@ const state = reactive({
   params: null
 });
 
-const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+const tableRef = useTemplateRef<InstanceType<typeof Table>>('tableRef');
 
 const filteredContacts = computed(() =>
   state.allContacts.filter(
@@ -159,11 +160,25 @@ const filteredContacts = computed(() =>
   )
 );
 
+const scrollToTop = (): void => {
+  if (tableRef.value) {
+    (tableRef.value as unknown as { scrollToTop: () => void })?.scrollToTop();
+  }
+};
+
+const clearData = (): void => {
+  state.currentPage = 0;
+  state.checkedContacts = [];
+  scrollToTop();
+};
+
 const unmountFilterParams = async (params): Promise<void> => {
   state.params = {
     ...state.params,
     ...params
   };
+
+  clearData();
   await updateData();
 };
 
@@ -172,6 +187,7 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
     ...state.params,
     filterByTypes: types
   };
+  clearData();
   await updateData();
 };
 
@@ -223,10 +239,7 @@ const updateData = async () => {
     searchString: state.searchString,
     ...state.params
   });
-
-  if (state.currentPage === 0) {
-    tbodyRef.value.scrollTop = 1;
-  }
+  scrollToTop();
 };
 
 const paginationFetch = async () => {
@@ -236,19 +249,20 @@ const paginationFetch = async () => {
   state.loader = false;
   return res;
 };
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.allContactsCount,
     itemsLength: state.allContacts.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
 onMounted(async () => {
   state.loader = true;
+  clearData();
   state.selectedContacts = props.selectedContacts;
   await updateData();
   state.loader = false;
@@ -262,8 +276,6 @@ watch(
 );
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .select_contact_filters {
   display: grid;
   gap: 15px;
@@ -276,43 +288,23 @@ watch(
   padding: 12px;
 }
 
-.table-yui-kit__border {
-  overflow: visible;
-}
-
-table.table-yui-kit {
-  border-radius: 15px;
-  background-color: var(--white);
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  cursor: pointer;
-}
-
-table.table-yui-kit thead.table-yui-kit__thead {
-  border-radius: 15px;
-  overflow: hidden;
-  display: contents;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  height: 40px;
-}
-
-table.table-yui-kit td.table-yui-kit__td {
-  padding: 10px 8px;
-  height: 100%;
-}
-
-.center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 1030px;
+.select_contact_table__table {
+  --th-vertical-padding: 11.25px;
+  --td-vertical-padding: 10px;
+  --td-horizontal-padding: 8px;
+  & th.table-th,
+  td.table-td {
+    line-height: 100%;
+  }
+  & th.select_contact_table__th-checkbox {
+    width: 52px;
+  }
+  & .select_contact_table__th-name {
+    width: 677px;
+  }
+  & .select_contact_table__th-type {
+    width: 302px;
+  }
 }
 
 :deep(.checkbox-yui-kit_small) {
@@ -320,10 +312,7 @@ table.table-yui-kit td.table-yui-kit__td {
   padding: 0;
 }
 
-:deep(
-    table.table-yui-kit tr.table-yui-kit__tr:hover,
-    table.table-yui-kit tr.table-yui-kit__tr.active
-  ) {
+:deep(table tr.table-row:hover, table tr.active) {
   background-color: transparent;
 }
 

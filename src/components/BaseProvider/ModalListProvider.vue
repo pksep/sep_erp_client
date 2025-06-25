@@ -8,7 +8,10 @@
         :selected-providers="state.selectedProviders"
       />
 
-      <table class="table-yui-kit" v-if="state.selectedProviders.length > 0">
+      <YTableSimple
+        class="table-yui-kit"
+        v-if="state.selectedProviders.length > 0"
+      >
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="65">№</th>
@@ -37,7 +40,7 @@
             </td>
           </tr>
         </tbody>
-      </table>
+      </YTableSimple>
     </div>
     <div class="base-modal__footer">
       <div class="base-modal__section-button-return">
