@@ -58,7 +58,13 @@
         <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_min-remaining"
         >
-          Мин. остаток
+          <YTooltip
+            class="stock-order-supply-table__tooltip"
+            hint="Минимальный остаток"
+            position="top-left"
+          >
+            Мин. остаток
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -83,7 +89,7 @@
         v-for="(item, idx) in state.items"
         :key="item.id"
         class="stock-order-supply-table__row"
-        @mousedown="handleSelect(!item.isSelected, item)"
+        @mousedown.left="handleSelect(!item.isSelected, item)"
       >
         <!-- Состояние выбора -->
         <YTableTd class="stock-order-supply-table__td">
@@ -109,6 +115,7 @@
               :is-show="statePopover.popoverOpen[item.id]"
               class="stock-order-supply-table__popover"
               :options="item.popover"
+              tooltip="Заказы"
               @close="closePopover(item.id)"
               @click.stop
             />
@@ -126,7 +133,22 @@
         </YTableTd>
 
         <!-- Изображение -->
-        <YTableTd class="stock-order-supply-table__td"> </YTableTd>
+        <YTableTd class="stock-order-supply-table__td">
+          <div class="stock-order-supply-table__wrapper">
+            <img
+              v-if="item.image"
+              :src="PATH_TO_FILE_CDN + item.image"
+              :alt="item.name"
+              class="stock-order-supply-table__image"
+            />
+            <img
+              v-else
+              class="stock-order-supply-table__image"
+              src="@/assets/img/not_fount_img.jpg"
+              :alt="item.name"
+            />
+          </div>
+        </YTableTd>
 
         <!-- Наименование -->
         <YTableTd
@@ -199,6 +221,7 @@ import {
   IStockOrderSupplyEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -386,8 +409,13 @@ onMounted(() => {
 
 <style scoped>
 th.stock-order-supply-table__th {
-  --th-vertical-padding: 19px;
+  height: 66px;
+  --th-horizontal-padding: 3px;
   line-height: 100%;
+}
+
+.stock-order-supply-table .stock-order-supply-table__tooltip {
+  width: auto;
 }
 
 .stock-order-supply-table__th_checkbox {
@@ -436,6 +464,7 @@ th.stock-order-supply-table__th {
 }
 
 .stock-order-supply-table__td {
+  --td-vertical-padding: 11px;
   hyphens: auto;
 }
 
@@ -446,5 +475,10 @@ th.stock-order-supply-table__th {
 
 .stock-order-supply-table__input {
   width: 100%;
+}
+.stock-order-supply-table__image {
+  width: 85px;
+  height: 76px;
+  border-radius: 5px;
 }
 </style>

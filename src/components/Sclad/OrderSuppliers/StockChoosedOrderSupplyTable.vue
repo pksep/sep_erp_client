@@ -69,6 +69,7 @@
             is-integer
             size="small"
             v-model="item.myQuantity"
+            @update:modelValue="handleChangeItem(item.id)"
           />
         </YTableTd>
 
@@ -162,6 +163,16 @@ watch(
  */
 const handleClickDelete = (id: number): void => {
   emit('unmount-delete-item', id);
+};
+
+const handleChangeItem = (id: number): void => {
+  const item = state.items.find(item => item.id === id);
+
+  if (item)
+    emit('unmount-change-item', {
+      id: item.id,
+      myQuantity: Number(item.myQuantity)
+    });
 };
 
 /**

@@ -6,7 +6,7 @@ import {
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, ModelStockOrder } from '@sep-erp-server/zod-shared';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 export interface IModalAddOrderProps extends IDataTestidProp {
   orderParametr: any;
@@ -42,7 +42,9 @@ export interface IOrderSuppliersItem {
   tooltips: IOrderSuppliersTootilip[];
 }
 
-export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {}
+export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {
+  (e: 'unmount-create-stock-order', stockOrder: ModelStockOrder): void;
+}
 
 export interface ITemplateModalOrderSuppliersProps extends IYModal {
   actionDisabled?: boolean;
@@ -54,6 +56,10 @@ export interface ITemplateModalOrderSuppliersEmit
 
 export interface IModalAddStockOrderSupplyProps extends IYModal {
   typeItem: EntityTypes;
+}
+
+export interface IModalAddStockOrderSupplyEmit extends IYModalEmit {
+  (e: 'unmount-create-stock-order', stockOrder: ModelStockOrder): void;
 }
 
 export interface IStockOrderSupplyItem {
@@ -95,4 +101,5 @@ export interface IStockChoosedOrderSupplyTableProps {
 
 export interface IStockChoosedOrderSupplyTableEmit {
   (e: 'unmount-delete-item', id: number): void;
+  (e: 'unmount-change-item', data: { id: number; myQuantity: number }): void;
 }

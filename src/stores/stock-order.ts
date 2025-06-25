@@ -130,7 +130,7 @@ export const useStockOrderStore = defineStore('stock-order', {
      */
     async fetchCreateStockOrder(
       data: CreateStockOrderDtoZodType
-    ): Promise<boolean> {
+    ): Promise<ModelStockOrder | null> {
       const res = await Req(`api/stock-order/`, {
         headers: {
           Accept: 'application/json',
@@ -140,8 +140,8 @@ export const useStockOrderStore = defineStore('stock-order', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
-      return true;
+      if (!res.ok) return null;
+      return await res.json();
     },
     async fetchOneStockOrder(
       dto: GetOneStockOrderDto

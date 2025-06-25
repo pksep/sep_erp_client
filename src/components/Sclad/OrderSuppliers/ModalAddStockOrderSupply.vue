@@ -6,47 +6,63 @@
     class="modal-add-stock-order-supply"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-close="unmountClose"
+    @unmount-save="unmountStartProduction"
   >
     <template #title>{{ titleLabel }}</template>
 
     <template #default>
       <div class="modal-add-stock-order-supply__main">
-        <div class="modal-add-stock-order-supply__table-block">
-          <ContrastBlock class="modal-add-stock-order-supply__table-wrapper">
-            <StockOrderSupplyTable
-              class="modal-add-stock-order-supply__table"
-              :type="typeItem"
-              :items="stateTable.items"
-              :hided-ids="choosedIds"
-              @unmount-scroll="callPagination"
-              @unmount-search="unmountSearch"
-              @unmount-select="unmountSelectRemain"
-            />
-          </ContrastBlock>
+        <div class="modal-add-stock-order-supply__content">
+          <div class="modal-add-stock-order-supply__table-block">
+            <ContrastBlock class="modal-add-stock-order-supply__table-wrapper">
+              <StockOrderSupplyTable
+                class="modal-add-stock-order-supply__table"
+                :type="typeItem"
+                :items="stateTable.items"
+                :hided-ids="choosedIds"
+                @unmount-scroll="callPagination"
+                @unmount-search="unmountSearch"
+                @unmount-select="unmountSelectRemain"
+              />
+            </ContrastBlock>
 
-          <YButton
-            class="modal-add-stock-order-supply__button"
-            size="small"
-            :disabled="!isSelectedItems"
-            @click="handleClickChoose"
+            <YButton
+              class="modal-add-stock-order-supply__button"
+              size="small"
+              :disabled="!isSelectedItems"
+              @click="handleClickChoose"
+            >
+              Выбрать
+            </YButton>
+          </div>
+
+          <div
+            v-if="state.choosedItems.length > 0"
+            class="modal-add-stock-order-supply__block"
           >
-            Выбрать
-          </YButton>
+            <h4 class="modal-add-stock-order-supply__block-title">
+              Выбранные позиции
+            </h4>
+
+            <StockChoosedOrderSupplyTable
+              :items="state.choosedItems"
+              :type="typeItem"
+              class="modal-add-stock-order-supply__choosed-table"
+              @unmount-delete-item="unmountDeleteChoosedItem"
+              @unmount-change-item="unmountChangeChoosedItem"
+            />
+          </div>
         </div>
 
-        <div
-          v-if="state.choosedItems.length > 0"
-          class="modal-add-stock-order-supply__block"
-        >
+        <div class="modal-add-stock-order-supply__block">
           <h4 class="modal-add-stock-order-supply__block-title">
-            Выбранные позиции
+            Описание/Примечание
           </h4>
 
-          <StockChoosedOrderSupplyTable
-            :items="state.choosedItems"
-            :type="typeItem"
-            class="modal-add-stock-order-supply__choosed-table"
-            @unmount-delete-item="unmountDeleteChoosedItem"
+          <YTextarea
+            v-model="state.description"
+            class="modal-add-stock-order-supply__textarea minor"
+            placeholder="Введите примечание"
           />
         </div>
       </div>
@@ -55,8 +71,10 @@
 </template>
 
 <script setup lang="ts">
+import useStartProduction from '@/components/Sclad/Complect/extensions/use-start-production';
 import useStockOrderSupplyTable from '@/components/Sclad/OrderSuppliers/extensions/use-stock-order-supply-table';
 import {
+  IModalAddStockOrderSupplyEmit,
   IModalAddStockOrderSupplyProps,
   IStockOrderSupplyChoosedItem
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
@@ -65,17 +83,18 @@ import StockOrderSupplyTable from '@/components/Sclad/OrderSuppliers/StockOrderS
 import TemplateModalOrderSuppliers from '@/components/Sclad/OrderSuppliers/TemplateModalOrderSuppliers.vue';
 import { useAuthStore } from '@/stores/auth';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
-import { IYModalEmit } from '@/UI/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalAddStockOrderSupply'
 });
 const authStore = useAuthStore();
+const { getWorkersData, getWorkersComplect, startProduction } =
+  useStartProduction();
 
 const props = defineProps<IModalAddStockOrderSupplyProps>();
-const emit = defineEmits<IYModalEmit>();
+const emit = defineEmits<IModalAddStockOrderSupplyEmit>();
 
 const {
   callPagination,
@@ -129,19 +148,43 @@ const isSelectedItems = computed<boolean>(
   () => state.selectedItemsId.length > 0
 );
 
+const izdTypeValue = computed(() => {
+  switch (props.typeItem) {
+    case EntityTypes.cbed:
+      return IzdType.cbed;
+
+    case EntityTypes.product:
+      return IzdType.product;
+
+    case EntityTypes.detal:
+    case EntityTypes.material:
+      return IzdType.detal;
+
+    default:
+      return IzdType.detal;
+  }
+});
+
 // статус возможности запустить производство
-const saveDisabled = computed(() => !hasAccess.value);
+const saveDisabled = computed(
+  () =>
+    !hasAccess.value ||
+    state.choosedItems.length === 0 ||
+    state.choosedItems.every(item => item.myQuantity === 0)
+);
 
 const choosedIds = computed(() => state.choosedItems.map(item => item.id));
 
 const state = reactive<{
   selectedItemsId: number[];
   choosedItems: IStockOrderSupplyChoosedItem[];
+  description: string;
   loader: boolean;
   isShowStartModal: boolean;
 }>({
   selectedItemsId: [],
   loader: false,
+  description: '',
   isShowStartModal: false,
   choosedItems: []
 });
@@ -179,6 +222,41 @@ const unmountDeleteChoosedItem = (id: number): void => {
 };
 
 /**
+ * Обрабатывает изменеие СВОЕ кол-ва
+ * @param data
+ */
+const unmountChangeChoosedItem = (data: {
+  id: number;
+  myQuantity: number;
+}): void => {
+  const item = state.choosedItems.find(item => item.id === data.id);
+  if (item) item.myQuantity = data.myQuantity;
+};
+
+/**
+ * Создает новый заказ
+ */
+const unmountStartProduction = async (): Promise<void> => {
+  // подготавливаем данные
+  const workersData = await getWorkersData({
+    description: state.description,
+    type: izdTypeValue.value
+  });
+  const workersComplect = getWorkersComplect(state.choosedItems);
+
+  // создаем заказ
+  const res = await startProduction({
+    workersData,
+    workersComplect
+  });
+
+  if (res) {
+    emit('unmount-create-stock-order', res);
+    emit('unmount-close');
+  }
+};
+
+/**
  * Инициализирует данные в модальном окне
  */
 
@@ -201,6 +279,8 @@ const init = async (): Promise<void> => {
 const reset = (): void => {
   resetFilter();
   state.selectedItemsId = [];
+  state.choosedItems = [];
+  state.description = '';
 };
 
 watch(
@@ -219,18 +299,20 @@ watch(
 </script>
 
 <style scoped>
-.modal-add-stock-order-supply {
-}
 .modal-add-stock-order-supply__main,
-.modal-add-stock-order-supply__table-block {
+.modal-add-stock-order-supply__table-block,
+.modal-add-stock-order-supply__block,
+.modal-add-stock-order-supply__content {
   display: flex;
   flex-direction: column;
 }
-
-.modal-add-stock-order-supply__main {
+.modal-add-stock-order-supply__block {
   gap: 15px;
 }
-
+.modal-add-stock-order-supply__main {
+  gap: 20px;
+}
+.modal-add-stock-order-supply__block,
 .modal-add-stock-order-supply__table-block {
   gap: 10px;
 }
@@ -242,5 +324,28 @@ watch(
 .modal-add-stock-order-supply__table-block
   .modal-add-stock-order-supply__button {
   align-self: flex-end;
+}
+
+.modal-add-stock-order-supply__table-wrapper:has(
+    .scroll-wrapper__track_vertical
+  ) {
+  padding: 15px 6px 15px 15px;
+}
+
+.modal-add-stock-order-supply__block-title {
+  font-size: 18px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.modal-add-stock-order-supply__textarea {
+  max-width: 698px;
+}
+
+:deep(
+    fieldset.input-yui-kit.modal-add-stock-order-supply__textarea
+      .input-yui-kit__input
+  ) {
+  height: 140px;
 }
 </style>

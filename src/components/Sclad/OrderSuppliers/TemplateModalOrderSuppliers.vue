@@ -38,6 +38,7 @@
           <YButton
             class="template-modal-order-suppliers__button"
             type="outline"
+            disabled
             @click="unmountPrint"
           >
             <template #left-icon>

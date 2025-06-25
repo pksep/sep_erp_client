@@ -77,6 +77,7 @@
       :open="state.isShowStockOrder"
       @unmount-close="unmountCloseModal"
       @unmount-end-animation="unmountEndAnimation"
+      @unmount-create-stock-order="unmountCreateStockOrder"
     />
   </BaseModal>
 </template>
@@ -88,7 +89,7 @@ import ModalAddStockOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAdd
 import { IYModal } from '@/UI/interfaces/interfaces';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, ModelStockOrder } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({
@@ -103,11 +104,13 @@ const state = reactive<{
   isShowCard: boolean;
   isShowStockOrder: boolean;
   isShowProviderModal: boolean;
+  isCreate: boolean;
 }>({
   typeModal: EntityTypes.product,
   isShowCard: true,
   isShowStockOrder: false,
-  isShowProviderModal: false
+  isShowProviderModal: false,
+  isCreate: false
 });
 
 /**
@@ -127,7 +130,20 @@ const unmountCloseModal = (): void => {
  * Обрабатывает событие конца анимации закрытия модальных окон создания заказов
  */
 const unmountEndAnimation = (): void => {
-  state.isShowCard = true;
+  if (state.isCreate) {
+    unmountClose();
+  } else {
+    state.isShowCard = true;
+  }
+};
+
+/**
+ * Обрабатывает событие создания заказа
+ * @param stockOrder
+ */
+const unmountCreateStockOrder = (stockOrder: ModelStockOrder): void => {
+  emit('unmount-create-stock-order', stockOrder);
+  state.isCreate = true;
 };
 
 /**
@@ -164,6 +180,7 @@ const init = (): void => {
     state.isShowCard = true;
     state.isShowStockOrder = false;
     state.isShowProviderModal = false;
+    state.isCreate = false;
   }
 };
 

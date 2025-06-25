@@ -208,6 +208,8 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     });
   };
 
+  const addStockOrder = (stockOrder: ModelStockOrder): void => {};
+
   /**
    * Очищает данные
    * @returns
@@ -269,6 +271,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     range,
     handleRange,
     state,
+    addStockOrder,
     fetchOrderSuppliers,
     callPagination,
     paginationFetch,

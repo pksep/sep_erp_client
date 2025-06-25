@@ -107,7 +107,7 @@ const useStockOrderSupplyTable = (
     remainings.map(remaining => ({
       designation: remaining.designation,
       id: remaining.id,
-      image: '',
+      image: remaining.ava_path || '',
       minRemeining: remaining.min_remaining,
       name: remaining.name,
       onStorage: remaining.in_kit,
