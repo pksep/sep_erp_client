@@ -737,29 +737,29 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
 
     const quantity = Number(currentElement.countParish);
 
-    const material_id =
+    const materialId =
       currentElement.type === PositionItemType.material ? id : null;
-    const tools_id = currentElement.type === PositionItemType.tools ? id : null;
-    const product_id =
+    const toolsId = currentElement.type === PositionItemType.tools ? id : null;
+    const productId =
       currentElement.type === PositionItemType.product ? id : null;
-    const inventary_id =
+    const inventaryId =
       currentElement.type === PositionItemType.inventary ? id : null;
-    const instrument_id =
+    const instrumentId =
       currentElement.type === PositionItemType.instrument ? id : null;
-    const cbed_id = currentElement.type === PositionItemType.cbed ? id : null;
-    const detal_id = currentElement.type === PositionItemType.detal ? id : null;
-    const equipment_id =
+    const cbedId = currentElement.type === PositionItemType.cbed ? id : null;
+    const detalId = currentElement.type === PositionItemType.detal ? id : null;
+    const equipmentId =
       currentElement.type === PositionItemType.equipment ? id : null;
 
-    const assemble_id =
+    const assembleId =
       props.type === WaybilTypeComingEnums.cbed
         ? currentElement.worker_id
         : null;
-    const metalloworking_id =
+    const metalloworkingId =
       props.type === WaybilTypeComingEnums.metal
         ? currentElement.worker_id
         : null;
-    const provider_id =
+    const providerId =
       props.type === WaybilTypeComingEnums.provider
         ? currentElement.worker_id
         : null;
@@ -768,24 +768,24 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
       art: currentElement.designation || currentElement.articl,
       name: currentElement.name,
       quantity,
-      ez_id: 1,
-      entity_type: currentElement.type,
-      worker_type: props.type,
+      ezId: 1,
+      entityType: currentElement.type,
+      workerType: props.type,
       description: currentElement.description,
       sum: currentElement.sum,
-      kits_selected: currentElement.kitsSelected,
-      unit_type: currentElement?.units_type || null,
-      material_id,
-      tools_id,
-      product_id,
-      inventary_id,
-      instrument_id,
-      cbed_id,
-      detal_id,
-      equipment_id,
-      assemble_id,
-      metalloworking_id,
-      provider_id
+      kitsSelected: currentElement.kitsSelected,
+      unitType: currentElement?.units_type || null,
+      materialId,
+      toolsId,
+      productId,
+      inventaryId,
+      instrumentId,
+      cbedId,
+      detalId,
+      equipmentId,
+      assembleId,
+      metalloworkingId,
+      providerId
     };
   });
 };
