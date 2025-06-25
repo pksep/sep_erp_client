@@ -432,9 +432,9 @@
         </div>
       </div>
 
-      <ModalAddWaybillNew
+      <ModalAddWaybill
         :open="state.showAddWaybill"
-        :type_open="state.type_open"
+        :type-open="state.typeOpen"
         :assemblyId="state.selectedAss?.id"
         @close="clearFetchAssemble"
         :data-testid="`TableComplect-TableComplect-ModalAddWaybill${state.selectedAss?.id}`"
@@ -540,7 +540,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import ModalAddWaybillNew from '@/components/Sclad/Complect/ModalAddWaybillNew.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -577,7 +577,7 @@ const state = reactive({
   selectedAssemblyToShowHistory: null,
   selectedAss: null,
   span: null,
-  type_open: 'see',
+  typeOpen: null,
   assemblyWorkings: [],
 
   keyOperationPathModal: 0,
@@ -621,7 +621,7 @@ const unmount_operation_path = async assemble => {
 const addWaybill = (to = 'add') => {
   state.showWaybillModal = true;
   state.showAddWaybill = true;
-  state.type_open = to;
+  state.typeOpen = to;
 };
 
 const selectAssemblyKit = (kit): void => {

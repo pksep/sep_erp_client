@@ -13,7 +13,7 @@ export interface IModalUncomplectKitProps extends IDataTestidProp {
 
 export interface IModalAddWaybillProps extends IDataTestidProp, IYModal {
   assemblyId?: number;
-  type_open?: 'see' | 'add';
+  typeOpen?: 'see' | 'add';
 }
 
 export interface IModalDeepDeficitForObjectProps extends IDataTestidProp {

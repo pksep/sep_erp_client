@@ -277,10 +277,10 @@
       @unmount-close="unmountCloseShipmentsModal"
       :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
-    <ModalAddWaybillNew
+    <ModalAddWaybill
       :open="state.showWaybill"
       :assemblyId="state.selectedAss?.id"
-      :type_open="'see'"
+      :type-open="'see'"
       :data-testid="`${props.dataTestid}-ModalAddWaybill${state.selectedAss?.id}`"
       @close="state.showWaybill = false"
     />
@@ -306,7 +306,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { ITableComplectScladProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
-import ModalAddWaybillNew from '@/components/Sclad/Complect/ModalAddWaybillNew.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

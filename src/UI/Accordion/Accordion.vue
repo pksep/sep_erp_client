@@ -70,8 +70,7 @@ hr {
   margin-top: 10px;
 }
 
-.fade-enter-active,
-.fade-leave-active {
+.fade-enter-active {
   transition: all 0.3s ease;
 }
 
