@@ -146,9 +146,9 @@ import {
   StockOrderType
 } from '@sep-erp-server/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
-import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import { random } from 'lodash';
-import SmalProductionTable from '@/views/Production/ProductionTask/smalProductionTable.vue';
+import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
+import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();
