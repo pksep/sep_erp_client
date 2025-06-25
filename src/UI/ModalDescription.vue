@@ -20,11 +20,14 @@
  */
 
 import { reactive, watch } from 'vue';
-import { IModalDescriptionProps } from '@/UI/interfaces/interfaces';
+import {
+  IModalDescriptionEmit,
+  IModalDescriptionProps
+} from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { onUnmounted } from 'vue';
 
-const emits = defineEmits(['close']);
+const emits = defineEmits<IModalDescriptionEmit>();
 
 const props = withDefaults(defineProps<IModalDescriptionProps>(), {});
 const state = reactive({
@@ -32,7 +35,7 @@ const state = reactive({
 });
 
 const closeModal = () => {
-  emits('close');
+  emits('unmount-close');
 };
 
 watch(

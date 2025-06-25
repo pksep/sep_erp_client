@@ -16,6 +16,8 @@ export type IBaseTooltipStyles =
 export interface IBaseTooltipState {
   isShow: boolean;
   isMouseEnter: boolean;
+  isMouseHintEnter: boolean;
+  isMouseDownOnHint: boolean;
   timeout: {
     enter: ReturnType<typeof setTimeout> | null;
     leave: ReturnType<typeof setTimeout> | null;
