@@ -585,7 +585,7 @@ th.coming-table__th {
 .coming-table__td {
   --td-vertical-padding: 2px;
   hyphens: auto;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .coming-table__td_input {

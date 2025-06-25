@@ -329,6 +329,8 @@ th.table-document__th {
 
 .table-document__td {
   --td-vertical-padding: 10.5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .table-document__td_center {
