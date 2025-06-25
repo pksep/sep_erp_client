@@ -19,7 +19,7 @@
             @unmount="unmountNavOrder"
             :arr-data="['Сборки', 'МО']"
             :default_item="true"
-            :default-index="2"
+            :default-index="1"
             data-testid="ModalProductionTask-MiniNavigation"
           />
 
@@ -59,7 +59,7 @@
  */
 import MiniNavigation from '@/UI/MiniNavigation';
 import { useModal } from '@/extensions/use-modal';
-import { computed, nextTick, reactive } from 'vue';
+import { computed, nextTick, onMounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
@@ -79,7 +79,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   selectProductionTask: null,
-  productionOperationType: props.productionOperationType
+  productionOperationType: null
 });
 
 const selectRows = (item): void => {
@@ -99,6 +99,12 @@ const unmountNavOrder = async (inx: number): Promise<void> => {
   else if (inx === 3) state.productionOperationType = StockOrderType.metall;
   else state.productionOperationType = null;
 };
+
+onMounted(() => {
+  if (props.productionOperationType) {
+    state.productionOperationType = props.productionOperationType;
+  }
+});
 </script>
 
 <style scoped>

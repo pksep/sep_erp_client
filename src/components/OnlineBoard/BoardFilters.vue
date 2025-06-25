@@ -18,6 +18,10 @@
           :default_item="false"
           :key="randomUUID"
         />
+        <SmalProductionTable
+          v-if="state.filterObject.childrenByProductionTaskIds?.length"
+          :items="state.filterObject.childrenByProductionTaskIds"
+        />
         <h4 data-testid="BoardFilters-sortByDateShipments">
           Дата планируемой отгрузки:
         </h4>
@@ -61,6 +65,7 @@
         />
       </div>
     </div>
+
     <div>
       <h4 data-testid="BoardFilters-sortByMOOrAssembly">
         Сортировка по МО/Сборке
@@ -113,6 +118,7 @@
 
     <ModalProductionTask
       :key="state.productionTaskModalKey"
+      :production-operation-type="StockOrderType.ass"
       v-if="state.productionTaskModalKey"
       @select="selectProductionTask"
     />
@@ -138,6 +144,7 @@ import { DateMethods, StockOrderType } from '@sep-erp-server/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import { random } from 'lodash';
+import SmalProductionTable from '@/views/Production/ProductionTask/smalProductionTable.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();

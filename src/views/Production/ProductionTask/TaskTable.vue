@@ -150,7 +150,8 @@ watch(
       await nextTick();
       await fetchTaskList();
     }
-  }
+  },
+  { deep: true }
 );
 
 watch(

@@ -35,6 +35,10 @@
         atl="Показать"
         data-testid="Metalloworking-FilterResp-LinkImg"
       />
+      <SmalProductionTable
+        v-if="state.childrenByProductionTaskIds?.length"
+        :items="state.childrenByProductionTaskIds"
+      />
     </div>
     <div
       style="margin-top: 20px; display: flex; gap: 10px"
@@ -579,6 +583,7 @@
     />
 
     <ModalProductionTask
+      :production-operation-type="StockOrderType.ass"
       :key="state.productionTaskModalKey"
       v-if="state.productionTaskModalKey"
       @select="selectProductionTask"
@@ -604,7 +609,8 @@ import { showMessage } from '@/utils/';
 import {
   dateToFormat,
   moreMinusNum,
-  returnDificit
+  returnDificit,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
@@ -630,6 +636,7 @@ import {
 import AvaTable from '@/UI/AvaTable';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
+import SmalProductionTable from '@/views/Production/ProductionTask/smalProductionTable.vue';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
