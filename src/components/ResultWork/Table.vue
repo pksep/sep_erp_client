@@ -356,10 +356,8 @@ const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: Date; end: Date } => {
   return {
-    start: dateRange?.start ? getUTCDate(dateRange?.start) : null,
-    end: dateRange.end
-      ? getUTCDate(new Date(dateRange?.end?.getTime() + ONE_DAY))
-      : null
+    start: dateRange?.start ? getUTCDate(dateRange?.start) : new Date(0),
+    end: dateRange?.end ? dateRange.end : new Date(8.64e15)
   };
 };
 

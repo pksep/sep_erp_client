@@ -181,7 +181,7 @@ const closeModal = (): void => {
 };
 
 const getMaterialData = async (): Promise<void> => {
-    console.log(props.id);
+  console.log(props.id);
   if (!props.id) {
     closeModal();
     return;
