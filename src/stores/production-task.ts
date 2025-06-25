@@ -264,6 +264,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     cleanProductionTask() {
       this._productionTask = [];
+      this._countProductionTask = 0;
     },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);

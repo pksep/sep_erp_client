@@ -1,108 +1,103 @@
 <template>
   <div class="attach-contact-component" :data-testid="props.dataTestid">
     <YTableSimple
-      class="table-yui-kit"
+      class="attach-contact-component__table"
       :data-testid="`${props.dataTestid}-Table`"
     >
-      <thead
-        class="table-yui-kit__thead"
-        :data-testid="`${props.dataTestid}-Thead`"
-      >
-        <tr
-          class="table-yui-kit__tr"
-          :data-testid="`${props.dataTestid}-Thead-TableRow`"
-        >
-          <th
-            class="table-yui-kit__th colored"
-            width="68"
+      <template #head>
+        <YHeadTableRow class="attach-contact-component__head-row">
+          <YTableTh
+            class="attach-contact-component__th attach-contact-component__th_number"
             :data-testid="`${props.dataTestid}-Thead-Number`"
           >
             №
-          </th>
-          <th
-            class="table-yui-kit__th colored"
-            width="284"
+          </YTableTh>
+
+          <YTableTh
+            class="attach-contact-component__th attach-contact-component__th_name"
             :data-testid="`${props.dataTestid}-Thead-Initial`"
           >
             ФИО
-          </th>
-          <th
-            class="table-yui-kit__th colored"
-            width="175"
+          </YTableTh>
+
+          <YTableTh
+            class="attach-contact-component__th attach-contact-component__th_job"
             :data-testid="`${props.dataTestid}-Thead-JobTitle`"
           >
             Должность
-          </th>
-          <th
-            class="table-yui-kit__th colored"
-            width="50"
+          </YTableTh>
+
+          <YTableTh
             v-if="state.isEdit"
+            class="attach-contact-component__th attach-contact-component__th_edit"
             :data-testid="`${props.dataTestid}-Thead-Edit`"
-          ></th>
-        </tr>
-      </thead>
-      <tbody
-        class="table-yui-kit__tbody"
-        :data-testid="`${props.dataTestid}-Tbody`"
-      >
-        <tr
-          class="table-yui-kit__tr"
+          />
+        </YHeadTableRow>
+      </template>
+
+      <template #body>
+        <YTableRow
+          class="attach-contact-component__row"
           v-for="(contact, i) in state.entity.contacts"
           :key="i"
-          @dblclick="openContactInfo(contact.id)"
           :data-testid="`${props.dataTestid}-Tbody-TableRow${i}`"
+          @dblclick="openContactInfo(contact.id)"
         >
-          <td
-            class="table-yui-kit__td center"
+          <YTableTd
+            class="attach-contact-component__td center"
             :data-testid="`${props.dataTestid}-Tbody-Number${i}`"
           >
             {{ i + 1 }}
-          </td>
-          <td
-            class="table-yui-kit__td"
+          </YTableTd>
+
+          <YTableTd
+            class="attach-contact-component__td"
             :data-testid="`${props.dataTestid}-Tbody-Intial${i}`"
           >
             {{ contact.initial }}
-          </td>
-          <td
-            class="table-yui-kit__td"
+          </YTableTd>
+
+          <YTableTd
+            class="attach-contact-component__td"
             :data-testid="`${props.dataTestid}-Tbody-PhoneNumber${i}`"
           >
             {{ getPhoneNumbers(contact.requisites) }}
-          </td>
-          <td
-            class="table-yui-kit__td"
+          </YTableTd>
+
+          <YTableTd
             v-if="state.isEdit"
-            width="50"
+            class="attach-contact-component__td attach-contact-component__td_delete"
             :data-testid="`${props.dataTestid}-Tbody-Remove${i}`"
           >
-            <YButton
-              class="table-yui-kit__td__delete-button"
-              type="ghost"
-              size="small"
-              @click="deleteContact(i)"
-              :data-testid="`${props.dataTestid}-Remove${i}`"
-            >
-              <YIcon name="delete-small" />
-            </YButton>
-          </td>
-        </tr>
-        <tr
-          class="table-yui-kit__tr"
+            <div class="attach-contact-component__wrapper">
+              <YIcon
+                class="attach-contact-component__icon"
+                name="trash-small"
+                width="24"
+                heigth="24"
+                @click="deleteContact(i)"
+              />
+            </div>
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
           v-if="state.isEdit"
+          class="attach-contact-component__row attach-contact-component__row_add"
           :data-testid="`${props.dataTestid}-TableRow-Edit`"
         >
-          <td
-            class="table-yui-kit__td__add-button"
+          <YTableTd
+            class="attach-contact-component__td attach-contact-component__td_add"
             colspan="4"
             :data-testid="`${props.dataTestid}-TableCell-Edit`"
           >
-            <div>
+            <div class="attach-contact-component__wrapper">
               <YButton
                 type="ghost"
-                @click="addContact"
                 size="small"
+                class="attach-contact-component__button_add"
                 :data-testid="`${props.dataTestid}-YButton-AddContact`"
+                @click="addContact"
               >
                 <template v-slot:left-icon>
                   <YIcon width="16" height="16" name="plus" />
@@ -110,9 +105,9 @@
                 Добавить
               </YButton>
             </div>
-          </td>
-        </tr>
-      </tbody>
+          </YTableTd>
+        </YTableRow>
+      </template>
     </YTableSimple>
 
     <YButton
@@ -228,76 +223,6 @@ onMounted(async () => {
 .attach-contact-component {
   width: 100%;
   margin-top: 15px;
-
-  & table {
-    overflow: hidden;
-
-    & tr {
-      --cursor: default;
-
-      & .table-yui-kit__td {
-        height: 40px;
-        padding: 3px 8px;
-      }
-
-      & .table-yui-kit__td__delete-button {
-        padding: 0 4px;
-        min-height: 24px;
-        background-color: transparent;
-
-        & .icon-yui-kit {
-          color: var(--grey4);
-        }
-
-        &:hover .icon-yui-kit {
-          color: var(--red6);
-        }
-
-        &.disabled-yui-kit {
-          &:hover .icon-yui-kit,
-          & .icon-yui-kit {
-            color: var(--grey2);
-          }
-        }
-      }
-
-      & .table-yui-kit__td__add-button {
-        border: none;
-        text-align: center;
-        vertical-align: middle;
-
-        & > div {
-          display: grid;
-          justify-items: center;
-
-          & > button {
-            width: 241px;
-            justify-content: center;
-          }
-        }
-      }
-
-      & th {
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 16.94px;
-        color: #1d2433;
-        text-align: center;
-      }
-
-      & td {
-        font-size: 16px;
-        font-weight: 400;
-        line-height: 19.36px;
-        text-align: left;
-        color: #181818;
-
-        &.center {
-          text-align: center;
-        }
-      }
-    }
-  }
 }
 
 .attach-contact-component__btn {
@@ -332,5 +257,63 @@ onMounted(async () => {
 
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
+}
+
+th.attach-contact-component__th {
+  --th-vertical-padding: 5.5px;
+}
+
+.attach-contact-component__th_number {
+  width: 68px;
+}
+
+.attach-contact-component__th_name {
+  width: 284px;
+}
+
+.attach-contact-component__th_job {
+  width: 166px;
+}
+
+.attach-contact-component__th_edit {
+  width: 50px;
+}
+
+.attach-contact-component__table:has(.attach-contact-component__th_edit)
+  .attach-contact-component__th_name {
+  width: 234px;
+}
+
+.attach-contact-component__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.attach-contact-component__td {
+  --td-vertical-padding: 10.5px;
+}
+
+.attach-contact-component__td_add {
+  --td-vertical-padding: 5px;
+}
+.attach-contact-component__td_delete {
+  --td-vertical-padding: 7px;
+}
+
+tr.attach-contact-component__row_add {
+  cursor: auto;
+}
+
+tr.attach-contact-component__row_add:hover {
+  background-color: var(--white);
+}
+
+.attach-contact-component__button_add {
+  justify-content: center;
+  width: clamp(100px, 45%, 300px);
+}
+
+.attach-contact-component__icon {
+  color: var(--red5);
 }
 </style>

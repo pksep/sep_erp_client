@@ -11,7 +11,7 @@
           :arrData="
             ['По плану', 'По заказу покупателя'].concat(
               props.type !== OnlineBoardEnum.onlineBoardProduction
-                ? ['По задачам склада']
+                ? ['По задачам склада', 'По производственному заданию']
                 : []
             )
           "
@@ -110,6 +110,12 @@
       @unmount_set_work="data => unmountShipments(OrderTypeEnum.sclad, data)"
       :data-testid="`BoardFilters-ModalShipmentsList${state.shipmentsModalKey}`"
     />
+
+    <ModalProductionTask
+      :key="state.productionTaskModalKey"
+      v-if="state.productionTaskModalKey"
+      @select="selectProductionTask"
+    />
   </div>
 </template>
 
@@ -130,6 +136,8 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import { DateMethods, StockOrderType } from '@sep-erp-server/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
+import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
+import { random } from 'lodash';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -142,6 +150,7 @@ const props = withDefaults(defineProps<IBoardFilterProps>(), {
 
 const state = reactive<IStateBoardFilter>({
   operationModalKey: null,
+  productionTaskModalKey: null,
   keyModalUser: null,
   showModalUser: false,
   filterObject: {
@@ -163,7 +172,8 @@ const state = reactive<IStateBoardFilter>({
       filterIt: route.params.userIdByProductionTask ? true : false,
       userId: Number(route.params.userIdByProductionTask),
       productionTaskIds: []
-    }
+    },
+    childrenByProductionTaskIds: []
   },
 
   shipmentsModalKey: null,
@@ -177,6 +187,12 @@ const randomUUID = () => uuidv4();
 const unmountWorkingOperation = oper => {
   state.filterObject.typeOperationId = oper?.id || null;
   emit('unmount', state.filterObject);
+};
+
+const selectProductionTask = (productionTaskId: number): void => {
+  state.filterObject.childrenByProductionTaskIds = [productionTaskId];
+  state.productionTaskModalKey = null;
+  return emit('unmount', state.filterObject);
 };
 
 const unmountDatepickerRange = range => {
@@ -208,13 +224,21 @@ const unmountNavOrder = result => {
     orderId: null
   };
 
-  if (result === 2) state.shipmentsCustomer = [OrderTypeEnum.buyer];
-  else if (result === 3) state.shipmentsCustomer = [OrderTypeEnum.sclad];
-  else {
-    return emit('unmount', state.filterObject);
+  switch (result) {
+    case 2:
+      state.shipmentsCustomer = [OrderTypeEnum.buyer];
+      state.shipmentsModalKey = randomUUID();
+      break;
+    case 3:
+      state.shipmentsCustomer = [OrderTypeEnum.sclad];
+      state.shipmentsModalKey = randomUUID();
+      break;
+    case 4:
+      state.productionTaskModalKey = random(1, 999);
+      break;
+    default:
+      return emit('unmount', state.filterObject);
   }
-
-  state.shipmentsModalKey = randomUUID();
 };
 
 const unmounEmployeOrOperation = result => {

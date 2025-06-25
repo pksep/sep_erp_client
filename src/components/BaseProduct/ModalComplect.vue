@@ -1316,7 +1316,7 @@ onMounted(async () => {
         }
 
         &:hover {
-          background: var(--blue11);
+          background: var(--blue21);
 
           & :deep(.table-yui-kit__tr),
           & :deep(.table-yui-kit__tr),

@@ -699,7 +699,7 @@ onMounted(async () => {
 
 .operation-teh-page__row:hover,
 .operation-teh-page__row_active {
-  background-color: var(--blue11);
+  background-color: var(--blue21);
 }
 
 .operation-teh-page__td {
