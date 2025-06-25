@@ -228,6 +228,8 @@ th.coming-selected-table__th {
 }
 
 .coming-selected-table__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
   --td-vertical-padding: 7px;
 }
 

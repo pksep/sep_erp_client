@@ -261,7 +261,7 @@ th.kits-list-table__th {
 .kits-list-table__th,
 .kits-list-table__td {
   hyphens: auto;
-  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .kits-list-table__th_checkbox {

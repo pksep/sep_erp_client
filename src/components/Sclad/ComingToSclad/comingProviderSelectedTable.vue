@@ -215,6 +215,8 @@ th.coming-provider-selected-table__th {
 }
 
 .coming-provider-selected-table__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
   --td-vertical-padding: 4.5px;
 }
 

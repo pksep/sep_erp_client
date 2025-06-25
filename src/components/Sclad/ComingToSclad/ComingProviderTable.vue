@@ -275,7 +275,7 @@ th.coming-provier-table__th {
 .coming-provier-table__th,
 .coming-provier-table__td {
   hyphens: auto;
-  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .coming-provier-table__td {
