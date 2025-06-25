@@ -29,8 +29,8 @@
               Информация по
               {{
                 state.ass?.type_izd === ActionEntityTypes.cbed
-                  ? 'Сборочной единице'
-                  : 'Изделию'
+                  ? 'сборочной единице'
+                  : 'изделию'
               }}
             </h3>
 
@@ -67,8 +67,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
                   >
-                    Необходимое кол-во <br />
-                    по заказу склада
+                    Необходимое кол-во по<br />заказу склада
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
@@ -98,7 +97,6 @@
                   </YTableTd>
                   <!-- Наименование сборки -->
                   <YTableTd
-                    class="center"
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateCell"
                   >
                     {{ returnFirstDate(state.ass) }}
@@ -168,6 +166,7 @@
                       class="minor"
                       data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"
                       size="small"
+                      is-integer
                     />
                   </YTableTd>
                   <YTableTd class="center" style="height: 45px">
@@ -211,7 +210,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-OrderNumberColumn"
                   >
-                    № Заказа
+                    № заказа
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-UrgencyDateColumn"
@@ -241,10 +240,12 @@
                   :key="item.id"
                   class="td-row"
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-TableRow"
+                  @click="addShipments(item.id)"
                 >
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-SelectCell`"
+                    @click.stop
                   >
                     <div
                       class="center_block checkbox_parent"
@@ -291,10 +292,12 @@
                 </YTableRow>
                 <YTableRow
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetRow"
+                  @click="addShipments(0)"
                 >
                   <YTableTd
                     class="center"
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetCheckboxCell"
+                    @click.stop
                   >
                     <div
                       class="center_block checkbox_parent"
@@ -350,13 +353,12 @@
                   </YTableTd>
                   <YTableTd
                     colspan="1"
-                    class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-OrderNumberCell`"
                   >
                     №{{ item?.stock_order?.number_order }}
                   </YTableTd>
-                  <YTableTd>-</YTableTd>
-                  <YTableTd>-</YTableTd>
+                  <YTableTd class="center">-</YTableTd>
+                  <YTableTd class="center">-</YTableTd>
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-TypeCell`"
@@ -407,18 +409,7 @@
             }}
           </h3>
 
-          <YAccordion
-            open
-            :class="{
-              'waybill-accordion': true,
-              disabled: false
-            }"
-            :data-testid="`${props.dataTestid}-Accordion`"
-          >
-            <template v-slot:summary>
-              <h3 data-testid="ModalAddWaybill-Complectation-Build">Сборки</h3>
-            </template>
-
+          <Accordion class="accordion" title="Сборки" open>
             <div
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
@@ -505,7 +496,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-ScladNeedColumn"
                     >
-                      Общая потребность на склад
+                      Общая потребность<br />на склад
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -537,31 +528,37 @@
                   >
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-FreeQuantityColumn"
+                      class="th-color-blue border-left"
                     >
                       Свободное кол-во
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-QuantityColumn"
+                      class="th-color-blue"
                     >
                       Кол-во
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-InKitsColumn"
+                      class="th-color-blue"
                     >
                       В наборах
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-LocationColumn"
+                      class="th-color-blue"
                     >
                       Место
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-OrderedColumn"
+                      class="th-color-blue"
                     >
                       Заказано
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-CbedTable-CompletionPercentageColumn"
+                      class="th-color-blue"
                     >
                       Готовность в %
                     </YTableTh>
@@ -575,7 +572,7 @@
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
                   >
                     <YTableTd
-                      class="p-5"
+                      class="p-5 border-top"
                       @click.stop="togglePopover(`cbed${cbed.id}`)"
                     >
                       <YPopover
@@ -787,20 +784,9 @@
                 </template>
               </YTable>
             </div>
-          </YAccordion>
+          </Accordion>
 
-          <YAccordion
-            open
-            :class="{
-              'waybill-accordion': true,
-              disabled: false
-            }"
-            :data-testid="`${props.dataTestid}-Accordion`"
-          >
-            <template v-slot:summary>
-              <h3 data-testid="ModalAddWaybill-DetailsTable-Heading">Детали</h3>
-            </template>
-
+          <Accordion class="accordion" title="Детали" open>
             <div
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
@@ -894,7 +880,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-ScladNeedColumn"
                     >
-                      Общая потребность на склад
+                      Общая потребность<br />на склад
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -926,31 +912,37 @@
                   >
                     <YTableTh
                       data-testid="ModalAddWaybill-DetailsTable-FreeQuantityColumn"
+                      class="th-color-blue border-left"
                     >
                       Свободное кол-во
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-DetailsTable-QuantityColumn"
+                      class="th-color-blue"
                     >
                       Кол-во
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-DetailsTable-InKitsColumn"
+                      class="th-color-blue"
                     >
                       В наборах
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-DetailsTable-LocationColumn"
+                      class="th-color-blue"
                     >
                       Место
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-DetailsTable-OrderedColumn"
+                      class="th-color-blue"
                     >
                       Заказано
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-DetailsTable-CompletionPercentageColumn"
+                      class="th-color-blue"
                     >
                       Готовность в %
                     </YTableTh>
@@ -1170,22 +1162,9 @@
                 </template>
               </YTable>
             </div>
-          </YAccordion>
+          </Accordion>
 
-          <YAccordion
-            open
-            :class="{
-              'waybill-accordion': true,
-              disabled: false
-            }"
-            :data-testid="`${props.dataTestid}-Accordion`"
-          >
-            <template v-slot:summary>
-              <h3 data-testid="ModalAddWaybill-PurchasedDetailsTable-Heading">
-                Покупные детали
-              </h3>
-            </template>
-
+          <Accordion class="accordion" title="Покупные детали" open>
             <div
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
@@ -1246,7 +1225,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-ScladNeedColumn"
                     >
-                      Общая потребность на склад
+                      Общая потребность<br />на склад
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1278,26 +1257,31 @@
                   >
                     <YTableTh
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-QuantityColumn"
+                      class="th-color-blue"
                     >
                       Кол-во
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-LocationColumn"
+                      class="th-color-blue"
                     >
                       Место
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-OrderedQuantityColumn"
+                      class="th-color-blue"
                     >
                       Заказано кол-во
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-PlannedArrivalDateColumn"
+                      class="th-color-blue"
                     >
                       Дата планируемого прихода
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-SupplierOrdersColumn"
+                      class="th-color-blue"
                     >
                       Заказы поставщика
                     </YTableTh>
@@ -1444,22 +1428,9 @@
                 </template>
               </YTable>
             </div>
-          </YAccordion>
+          </Accordion>
 
-          <YAccordion
-            open
-            :class="{
-              'waybill-accordion': true,
-              disabled: false
-            }"
-            :data-testid="`${props.dataTestid}-Accordion`"
-          >
-            <template v-slot:summary>
-              <h3 data-testid="ModalAddWaybill-MaterialsTable-Heading">
-                Материалы
-              </h3>
-            </template>
-
+          <Accordion class="accordion" title="Материалы" open>
             <div
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
@@ -1520,7 +1491,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-ScladNeedColumn"
                     >
-                      Общая потребность на склад
+                      Общая потребность<br />на склад
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1552,26 +1523,31 @@
                   >
                     <YTableTh
                       data-testid="ModalAddWaybill-MaterialsTable-QuantityColumn"
+                      class="th-color-blue"
                     >
                       Кол-во
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-MaterialsTable-LocationColumn"
+                      class="th-color-blue"
                     >
                       Место
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-MaterialsTable-OrderedQuantityColumn"
+                      class="th-color-blue"
                     >
                       Заказано кол-во
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-MaterialsTable-PlannedArrivalDateColumn"
+                      class="th-color-blue"
                     >
                       Дата планируемого прихода
                     </YTableTh>
                     <YTableTh
                       data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
+                      class="th-color-blue"
                     >
                       Заказы поставщика
                     </YTableTh>
@@ -1641,7 +1617,7 @@
                     >
                       {{ mat.shipments_kolvo }}
                     </YTableTd>
-                    <!-- Общая потребность на склад -->
+                    <!-- <>Общая потребность на склад</> -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-TotalDeficitCell`"
@@ -1702,7 +1678,7 @@
                 </template>
               </YTable>
             </div>
-          </YAccordion>
+          </Accordion>
         </div>
 
         <MiniLoader
@@ -1918,6 +1894,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
@@ -2355,7 +2332,7 @@ const closeModal = () => {
 th {
   font-weight: 700;
   font-size: 14px;
-  line-height: 100% !important;
+  line-height: 17px !important;
   height: 66px;
 }
 
@@ -2379,25 +2356,8 @@ h3 {
   }
 }
 
-.waybill-accordion {
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 100%;
-  letter-spacing: 0;
-  text-align: center;
+.accordion {
   margin-bottom: 20px;
-
-  & :deep(.accordion-yui-kit__summary) {
-    height: 49px;
-  }
-
-  & :deep(.table-scroll) {
-    padding-inline: 15px;
-  }
-
-  & h3 {
-    margin: 0;
-  }
 }
 
 .action-buttons {
@@ -2440,7 +2400,14 @@ h3 {
   background-color: var(--white) !important;
 }
 
+.th-color-blue {
+  color: var(--blue1);
+}
+
 .complectation {
+  & > h3 {
+    margin-top: 20px;
+  }
   th {
     height: 50px !important;
   }
@@ -2450,5 +2417,11 @@ h3 {
   .left {
     text-align: left;
   }
+}
+.border-left {
+  border-left: 0.5px solid var(--border-grey) !important;
+}
+.border-top {
+  border-top: 0.5px solid var(--border-grey) !important;
 }
 </style>

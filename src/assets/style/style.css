@@ -192,6 +192,7 @@ input[type='range'] {
   cursor: pointer;
   color: var(--blue20);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .link_img {
