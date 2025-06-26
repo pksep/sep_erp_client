@@ -125,7 +125,7 @@ import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
-import { EnumCompanyType, ModelDocuments } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({
