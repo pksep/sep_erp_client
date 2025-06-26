@@ -1,8 +1,8 @@
 <template>
-  <div data-testid="OnlineBoard-main" class="main" id="online-tablo">
-    <h3 data-testid="OnlineBoard-title">Онлайн табло</h3>
+  <BasePage data-testid="OnlineBoard-main" class="main" id="online-tablo">
+    <template #title>Онлайн табло</template>
     <div class="header-block">
-      <BoardFilters
+      <BoardFiltersNew
         data-testid="OnlineBoard-boardFilters"
         :type="OnlineBoardEnum.onlineBoard"
         @unmount="unmountRefreshFilter"
@@ -15,32 +15,37 @@
         :shipment-ids="state.historySearch.byOrder.orderId"
       />
     </div>
-    <OperationTable
-      data-testid="OnlineBoard-operationTable"
-      :items="state.getOnlineBoardItems"
-      :key="state.keyOperationTable"
-      :working-type="state.workingType"
-    />
-
-    <div
-      data-testid="OnlineBoard-btnControlContainer"
-      class="container__out-btn-control"
-      id="btn-container"
-    >
-      <div
-        data-testid="OnlineBoard-btnControl"
-        class="btn-control out-btn-control wh_70p"
-      >
-        <button
-          data-testid="OnlineBoard-PrintButton"
-          class="btn-small btn-add"
-          @click="printPage"
-        >
-          Печать
-        </button>
-      </div>
+    <div class="content-block">
+      <YSwitch
+        class="switch"
+        :items="['Металлообработка', 'Сборка']"
+        @change="filterTypeWorkers"
+      />
+      <OperationTable
+        data-testid="OnlineBoard-operationTable"
+        :items="state.getOnlineBoardItems"
+        :key="state.keyOperationTable"
+        :working-type="state.workingType"
+        :page="state.page"
+        :search-string="state.searchString"
+        @unmount-search="handleSearch"
+        @unmount-pagination="handlePaginate"
+      />
     </div>
-  </div>
+
+    <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+      <YButton
+        data-testid="OnlineBoard-PrintButton"
+        @click="printPage"
+        size="small"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+    </div>
+  </BasePage>
   <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
 </template>
 
@@ -49,16 +54,20 @@ import print from 'print-js';
 import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
-import BoardFilters from '@/components/OnlineBoard/BoardFilters';
 import OperationTable from '@/components/OnlineBoard/OperationTable';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import BoardFiltersNew from '@/components/OnlineBoard/BoardFiltersNew.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
+  page: 0,
+  searchString: '',
+  filters: null,
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
   workingType: StockOrderType.metall,
@@ -66,23 +75,32 @@ const state = reactive({
   loader: false
 });
 
-const unmountRefreshFilter = async (filters: IFilterObject) => {
+const handleSearch = (q: string) => {
+  state.searchString = q.trim();
+  state.page = 0;
+  unmountRefreshFilter();
+};
+
+const handlePaginate = (page: number) => {
+  state.page = page;
+  unmountRefreshFilter();
+};
+
+const filterTypeWorkers = async ({ index }) => {
+  state.workingType = [StockOrderType.metall, StockOrderType.ass][index];
+  state.keyOperationTable = uuidv4();
+  state.page = 0;
+  await unmountRefreshFilter();
+};
+
+const unmountRefreshFilter = async (filters?: IFilterObject) => {
+  if (filters) {
+    state.filters = filters;
+    state.keyOperationTable = uuidv4();
+    state.page = 0;
+  }
   state.loader = true;
   state.historySearch = null;
-
-  state.workingType = filters?.productionWorkType || StockOrderType.metall;
-
-  const parametrs = {
-    workingType: state.workingType,
-    typeOperationId: filters?.typeOperationId,
-    employeId: filters?.employeId,
-    range: filters.range,
-    searchStr: filters?.searchStr,
-    byParents: filters?.byParents,
-    byOrder: filters?.byOrder,
-    childrenByProductionTaskIds: filters?.childrenByProductionTaskIds || [],
-    userByProductioinTask: filters?.userByProductioinTask
-  };
 
   if (filters?.byOrder?.orderId) {
     state.historySearch = {
@@ -95,10 +113,23 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
     };
   }
 
+  const parametrs = {
+    page: state.page,
+    workingType: state.workingType,
+    typeOperationId: state.filters.typeOperationId,
+    employeId: state.filters.employeId,
+    range: state.filters.range,
+    searchStr: state.searchString,
+    byParents: state.filters.byParents,
+    byOrder: state.filters.byOrder,
+    childrenByProductionTaskIds:
+      state.filters.childrenByProductionTaskIds || [],
+    userByProductioinTask: state.filters.userByProductioinTask
+  };
+
   await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
   state.loader = false;
-  state.keyOperationTable = uuidv4();
 };
 
 const printPage = () => {
@@ -120,16 +151,32 @@ const printPage = () => {
 </script>
 
 <style scoped>
-.main {
-  width: 1400px;
-}
 .header-block {
   display: flex;
   justify-content: space-between;
+  margin-bottom: 15px;
 }
 
 .header-block > div:first-child {
   flex: 1;
   margin-right: 10px;
+}
+
+.content-block {
+  background-color: var(--white);
+  padding: 15px;
+  border-radius: 5px;
+}
+
+.switch {
+  width: fit-content;
+  background-color: var(--blue15);
+  margin-bottom: 10px;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: end;
+  margin-top: 15px;
 }
 </style>

@@ -70,7 +70,9 @@ import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   keyOperationTable: uuidv4(),
-  getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
+  getOnlineBoardItems: computed(
+    () => productionTaskStore.getOnlineBoardProductionItems
+  ),
   workingType: StockOrderType.metall,
   historySearch: null,
   loader: false,

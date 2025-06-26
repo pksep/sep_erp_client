@@ -2,10 +2,19 @@ import { OnlineBoardEnum } from '@/utils/enums';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   IFiltersByUserProductionTask,
+  ModelAssemble,
+  ModelMetaloworking,
   ModelProductionTask,
   ModuleInclude,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
+
+export interface IOperationTabelProps {
+  page: number;
+  searchString: string;
+  workingType: StockOrderType;
+  items: ModelMetaloworking[] | ModelAssemble[];
+}
 
 export interface IFilterObject {
   productionWorkType: StockOrderType;
