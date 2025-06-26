@@ -356,7 +356,7 @@ export default {
       quantity: 'Кол-во',
       preTime: 'Подг. вр., Н.Ч.',
       preTimeFull: 'Подготовительное время Н.Ч.',
-      auxTime: 'Всп. вр., Н.Ч.',
+      auxTime: 'Всп.\u00A0 вр., Н.Ч.',
       auxTimeFull: 'Вспомогательное время Н.Ч.',
       machTime: 'Маш. вр., Н.Ч.',
       machTimeFull: 'Машинное время Н.Ч.'
