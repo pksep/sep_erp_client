@@ -1,186 +1,196 @@
 <template>
   <div v-if="state.operation_list.length" :data-testid="props.dataTestid">
-    <h3 data-testid="OperationPathInfo-Title">Детали операций</h3>
-
     <MiniLoader
       v-if="state.loader"
       data-testid="OperationPathInfo-MiniLoader"
     />
-    <table class="table-end" v-else data-testid="OperationPathInfo-Table">
-      <thead data-testid="OperationPathInfo-Thead">
-        <tr class="fixed_table" data-testid="OperationPathInfo-TheadTableRow">
-          <th data-testid="OperationPathInfo-TheadTableRow-Number">№</th>
-          <th data-testid="OperationPathInfo-Thead-Operation">Операции</th>
-          <th data-testid="OperationPathInfo-Thead-TimeForm1">
-            Норма времени на 1 шт.,час
-          </th>
-          <th data-testid="OperationPathInfo-Thead-TimeNorm">
-            Норма времени, итого
-          </th>
-          <th data-testid="OperationPathInfo-Thead-Complete">
-            Выполнено в н/ч
-          </th>
-          <th data-testid="OperationPathInfo-Thead-Status">Статус</th>
-          <th data-testid="OperationPathInfo-Thead-Maked">Сделано, шт.</th>
-          <th data-testid="OperationPathInfo-Thead-RemainsToDo">
-            Осталось сделать, шт.
-          </th>
-          <th data-testid="OperationPathInfo-Thead-DateExucator">
-            Дата исполнения
-          </th>
-          <th data-testid="OperationPathInfo-Thead-Make">
-            Кол-во сделано, шт.
-          </th>
-          <th data-testid="OperationPathInfo-Thead-Exucator">Исполнитель</th>
-          <th data-testid="OperationPathInfo-Thead-Description">Примечание</th>
-          <th data-testid="OperationPathInfo-Thead-Update">Обновить отметку</th>
-        </tr>
-      </thead>
-
-      <tbody
-        v-for="(operation, inx) of state.operation_list"
-        :key="operation.id"
-        @click="
-          e => setOperation(operation, (e.target as HTMLElement).parentElement)
-        "
-        :data-testid="`OperationPathInfo-Tbody-Operation${operation.id}`"
-      >
-        <tr
-          :class="operation?.ban ? 'del_background' : '' + 'td-row'"
-          data-testid="OperationPathInfo-Tbody-TableRowOperation"
+    <YTable
+      table-id="spec_table"
+      style="width: auto"
+      v-else
+      data-testid="OperationPathInfo-Table"
+    >
+      <template #colspan>
+        <col style="width: 66px" />
+        <col style="width: 415px" />
+        <col style="width: 95px" />
+        <col style="width: 95px" />
+        <col style="width: 100px" />
+        <col style="width: 105px" />
+        <col style="width: 95px" />
+        <col style="width: 95px" />
+        <col style="width: 28px" />
+        <col style="width: 100px" />
+        <col style="width: 100px" />
+        <col />
+      </template>
+      <template #head>
+        <YHeadTableRow style="height: 50px">
+          <YTableTh colspan="8">Операции</YTableTh>
+          <YTableTh colspan="4">Отметки</YTableTh>
+        </YHeadTableRow>
+        <YHeadTableRow
+          style="height: 56px; color: var(--blue1)"
+          data-testid="OperationPathInfo-TheadTableRow"
         >
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            data-testid="OperationPathInfo-Tbody-Number"
+          <YTableTh data-testid="OperationPathInfo-TheadTableRow-Number"
+            >№</YTableTh
           >
-            {{ inx + 1 }}
-          </td>
-          <!-- № -->
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            data-testid="OperationPathInfo-Tbody-FullName"
+          <YTableTh data-testid="OperationPathInfo-Thead-Operation"
+            >Операции</YTableTh
           >
-            {{ operation.full_name }}
-          </td>
-          <!-- Операции -->
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            class="center"
-            data-testid="OperationPathInfo-Tbody-worksHorsHandle"
+          <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">
+            Норма вр., на 1 шт, час
+          </YTableTh>
+          <YTableTh data-testid="OperationPathInfo-Thead-TimeNorm">
+            Норма вр., Итого
+          </YTableTh>
+          <YTableTh data-testid="OperationPathInfo-Thead-Complete">
+            Выполнено в н/ч
+          </YTableTh>
+          <YTableTh data-testid="OperationPathInfo-Thead-Status"
+            >Готовность в %</YTableTh
           >
-            {{ worksHorsHandle(operation) }}
-          </td>
-          <!-- Норма времени на 1 шт.,час -->
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            class="center"
-            data-testid="OperationPathInfo-Tbody-Izdeles"
+          <YTableTh data-testid="OperationPathInfo-Thead-Maked"
+            >Сделано, шт.</YTableTh
           >
-            {{ worksHorsHandle(operation, props.izdeles.shipments_kolvo) }}
-          </td>
-          <!-- Норма времени, итого -->
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            class="center"
-            data-testid="OperationPathInfo-Tbody-Marks"
+          <YTableTh data-testid="OperationPathInfo-Thead-RemainsToDo">
+            Осталось сделать, шт.
+          </YTableTh>
+          <YTableTh />
+          <YTableTh data-testid="OperationPathInfo-Thead-DateExucator">
+            Дата исполнения
+          </YTableTh>
+          <YTableTh data-testid="OperationPathInfo-Thead-Make">
+            Кол-во сделано, шт.
+          </YTableTh>
+          <YTableTh data-testid="OperationPathInfo-Thead-Exucator"
+            >Исполнитель</YTableTh
           >
-            {{ workingForMarksHandle(operation, operation.marks) }}
-          </td>
-          <!-- Выполнено в н/ч -->
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            v-if="returnStatus(operation)"
-            class="success_operation"
-            data-testid="OperationPathInfo-Tbody-Complete"
-          >
-            Готово
-          </td>
-          <!-- Статус -->
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            v-else
-            class="work_operation"
-            data-testid="OperationPathInfo-Tbody-Status"
-          >
-            В процессе
-          </td>
-          <!-- Статус -->
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            class="center"
-            data-testid="OperationPathInfo-tbodysdelano-sh"
-          >
-            {{ returnKolvoCreateMark(operation, false) }}
-          </td>
-          <!-- Сделано, шт. -->
-          <td
-            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
-            class="center"
-            data-testid="OperationPathInfo-Tbody-MakeSh"
-          >
-            {{ leftToDoByMarks(operation, props.izdeles) }}
-          </td>
-          <!-- Осталось сделать, шт. -->
-        </tr>
+        </YHeadTableRow>
+      </template>
 
-        <tr
-          v-for="mark of operation.marks"
-          :key="mark.id"
-          @click.stop="
+      <template #body>
+        <!--        if have rowSpan its operation, else its mark-->
+        <YTableRow
+          v-for="obj of state.tableData"
+          :key="obj.id"
+          @click="
             e => {
-              if (!props.isAssembly || operation?.idx !== 1)
-                setMark(mark, (e.target as HTMLElement).parentElement);
+              if (obj.rowSpan) {
+                setOperation(obj, (e.target as HTMLElement).parentElement);
+              } else {
+                if (!props.isAssembly || obj?.idx !== 1)
+                  setMark(obj, (e.target as HTMLElement).parentElement);
+              }
             }
           "
-          :class="returnStatusMarks(mark) + ' td-row'"
-          :data-testid="`OperationPathInfo-tbody-tr-mark${mark.id}`"
+          :data-testid="`OperationPathInfo-Tbody-Operation${obj.id}`"
         >
-          <td class="center" data-testid="OperationPathInfo-TbodyData-Build">
-            {{ dateToFormat(mark.date_build) }}
-          </td>
-          <!-- Дата исполнения -->
-          <td
-            class="center"
-            data-testid="OperationPathInfo-TbodyKol-MakeShipped"
-          >
-            {{ moreMinusNum(mark.kol - mark.quantity_shipped) }}
-          </td>
-          <!-- Кол-во сделано, шт. -->
-          <td
-            class="center"
-            data-testid="OperationPathInfo-Tbody-TheNumberOfMade"
-          >
-            {{ mark?.user?.login || '-' }}
-          </td>
-          <!-- Исполнитель -->
-          <td class="center" data-testid="OperationPathInfo-Tbody-Execution">
-            <img
-              src="@/assets/img/link.jpg"
-              @click.stop="openDescription(mark.description)"
-              class="link_img"
-              atl="Показать"
-              data-testid="OperationPathInfo-TbodyPrimeChanie-Image"
-            />
-          </td>
-          <!-- Примечание -->
-          <td class="center" data-testid="OperationPathInfo-TbodyData-Mark">
-            <img
-              src="@/assets/img/link.jpg"
-              @click="
-                () => {
-                  if (!props.isAssembly || operation?.idx !== 1)
-                    openMark(mark.id);
-                }
-              "
-              class="link_img"
-              atl="Обновить"
-              data-testid="OperationPathInfo-Tbody-MarkImage"
-            />
-          </td>
-          <!-- Обновить отметку -->
-        </tr>
-      </tbody>
-    </table>
+          <template v-if="obj.rowSpan">
+            <YTableTd
+              class="center"
+              :rowspan="obj.rowSpan"
+              data-testid="OperationPathInfo-Tbody-Number"
+            >
+              {{ obj.number }}
+            </YTableTd>
+            <!-- № -->
+            <YTableTd
+              :rowspan="obj.rowSpan"
+              data-testid="OperationPathInfo-Tbody-FullName"
+            >
+              {{ obj.full_name }}
+            </YTableTd>
+            <!-- Операции -->
+            <YTableTd
+              :rowspan="obj.rowSpan"
+              class="center"
+              data-testid="OperationPathInfo-Tbody-worksHorsHandle"
+            >
+              {{ worksHorsHandle(obj) }}
+            </YTableTd>
+            <!-- Норма времени на 1 шт.,час -->
+            <YTableTd
+              :rowspan="obj.rowSpan"
+              class="center"
+              data-testid="OperationPathInfo-Tbody-Izdeles"
+            >
+              {{ worksHorsHandle(obj, props.izdeles.shipments_kolvo) }}
+            </YTableTd>
+            <!-- Норма времени, итого -->
+            <YTableTd
+              :rowspan="obj.rowSpan"
+              class="center"
+              data-testid="OperationPathInfo-Tbody-Marks"
+            >
+              {{ workingForMarksHandle(obj, obj.marks) }}
+            </YTableTd>
+            <!-- Статус -->
+            <YTableTd
+              :rowspan="obj.rowSpan"
+              data-testid="OperationPathInfo-Tbody-Status"
+            >
+              <div
+                class="td-flex"
+                :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
+              >
+                <YCircularProgress
+                  :percent="returnStatus(obj)"
+                  :data-testid="`${props.dataTestid}-CircleProgress`"
+                />
+                {{ returnStatus(obj) + '%' }}
+              </div>
+            </YTableTd>
+            <!-- Статус -->
+            <YTableTd
+              :rowspan="obj.rowSpan"
+              class="center"
+              data-testid="OperationPathInfo-tbodysdelano-sh"
+            >
+              {{ returnKolvoCreateMark(obj, false) }}
+            </YTableTd>
+            <!-- Сделано, шт. -->
+            <YTableTd
+              :rowspan="obj.rowSpan"
+              class="center border-right"
+              data-testid="OperationPathInfo-Tbody-MakeSh"
+            >
+              {{ leftToDoByMarks(obj, props.izdeles) }}
+            </YTableTd>
+          </template>
+          <template v-else>
+            <YTableTd @click.stop="openPopover(obj.id)">
+              <YPopover
+                tooltip="Примечание"
+                :is-show="state.openPopover[obj.id]"
+                @close="() => (state.openPopover[obj.id] = false)"
+                :options="[
+                  {
+                    value: 'Примечание',
+                    function: () => openDescription(obj.description)
+                  }
+                ]"
+              />
+            </YTableTd>
+            <YTableTd data-testid="OperationPathInfo-TbodyData-Build">
+              {{ dateToFormat(obj.date_build) }}
+            </YTableTd>
+            <!-- Дата исполнения -->
+            <YTableTd
+              class="center"
+              data-testid="OperationPathInfo-TbodyKol-MakeShipped"
+            >
+              {{ moreMinusNum(obj.kol - obj.quantity_shipped) }}
+            </YTableTd>
+            <!-- Кол-во сделано, шт. -->
+            <YTableTd data-testid="OperationPathInfo-Tbody-TheNumberOfMade">
+              {{ obj?.user?.login || '-' }}
+            </YTableTd>
+          </template>
+        </YTableRow>
+      </template>
+    </YTable>
     <ModalDescription
       :open="state.isShowDescription"
       :parametrs="state.description"
@@ -244,6 +254,7 @@ const state = reactive({
   description: '',
   isShowDescription: false,
   operation_list: [],
+  tableData: [],
   complectOperation: null,
 
   mark_key: null,
@@ -261,6 +272,7 @@ const state = reactive({
   tr_mark: null,
 
   loader: false,
+  openPopover: {},
   maxByComplect: computed(() =>
     state.complectOperation?.marks?.reduce((prev, current) => {
       prev += moreMinusNum(current.kol - current.quantity_shipped);
@@ -330,21 +342,20 @@ const returnKolvoCreateMark = (oper, brak = true) => {
 
 const returnStatus = oper => {
   const { kolvo_shipments, kolvo_create } = props.izdeles;
-
   const created = returnKolvoCreateMark(oper, false);
-  if (created >= kolvo_shipments - kolvo_create) return true;
-  else return false;
+  const left = kolvo_shipments - kolvo_create;
+  return Math.round((created / left) * 100) || 0;
 };
 
-const returnStatusMarks = mark => {
-  return mark.brak ? 'delete_operation' : '';
-};
-
-const openMark = markId => {
-  state.isUpdate = true;
-  state.markId = markId;
-  state.mark_key = random(1, 999);
-};
+// const returnStatusMarks = mark => {
+//   return mark.brak ? 'delete_operation' : '';
+// };
+//
+// const openMark = markId => {
+//   state.isUpdate = true;
+//   state.markId = markId;
+//   state.mark_key = random(1, 999);
+// };
 
 const openDescription = (des: string) => {
   state.isShowDescription = true;
@@ -369,6 +380,13 @@ const setMark = (mark, e) => {
   state.tr_mark = eSelectSpan(state.tr_mark, e);
 };
 
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
 const setTechProcess = async () => {
   if (!props.tp?.id) return 0;
   state.loader = true;
@@ -378,6 +396,18 @@ const setTechProcess = async () => {
   state.complectOperation = props.isAssembly
     ? state.operation_list.sort((a, b) => a?.idx - b?.idx)?.[0] || null
     : null;
+
+  state.operation_list.forEach((operation, index) => {
+    const object = operation;
+    object.number = index + 1;
+    object.rowSpan = operation.marks.length + 1;
+    state.tableData.push(object);
+    operation.marks.forEach(mark => {
+      const object = mark;
+      state.tableData.push(object);
+    });
+  });
+  console.log(state.tableData);
 };
 
 onMounted(async () => {
@@ -398,12 +428,11 @@ defineExpose({
 </script>
 
 <style scoped>
-.marks_done > span:hover {
-  color: #797979;
+.table-th {
+  line-height: 18px !important;
 }
-
-.active-mark {
-  background-color: #b3b3b3;
+.head-table-row .marks_done > span:hover {
+  color: #797979;
 }
 
 .marks_done > span {
@@ -412,12 +441,26 @@ defineExpose({
   cursor: pointer;
 }
 
-.operation,
-.mark {
-  cursor: pointer;
+.td-flex {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+
+  & > div {
+    margin: 0;
+  }
 }
 
-.mark:hover {
-  background-color: #e7e7e7;
+.table-td :deep(.td-row-all),
+.table-td.td-row-all {
+  background: transparent;
+}
+
+.border-right {
+  border-right: 0.5px solid var(--border-grey) !important;
+}
+
+.border-top-none {
+  border-top: none !important;
 }
 </style>
