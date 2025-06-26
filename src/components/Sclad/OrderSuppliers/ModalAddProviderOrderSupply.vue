@@ -1,7 +1,7 @@
 <template>
   <TemplateItemModal
     :description="stateForm.description"
-    :documents="state.documents"
+    :documents="stateForm.documents"
     v-bind="props"
     width="1255px"
     is-edit
@@ -22,7 +22,11 @@
           <div class="modal-add-provider-order-supply__label-title">
             № счёта:
           </div>
-          <YInput class="modal-add-provider-order-supply__input" />
+
+          <YInput
+            v-model="stateForm.numberAccount"
+            class="modal-add-provider-order-supply__input initial"
+          />
         </div>
 
         <div
@@ -31,14 +35,22 @@
           <div class="modal-add-provider-order-supply__label-title">
             Сумма счёта, руб:
           </div>
-          <YInputNumber class="modal-add-provider-order-supply__input-number" />
+
+          <YInputNumber
+            v-model="stateForm.sum"
+            class="modal-add-provider-order-supply__input-number"
+          />
         </div>
 
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_vertical"
         >
           <div class="modal-add-provider-order-supply__label-title">НДС %:</div>
-          <YInputNumber class="modal-add-provider-order-supply__input-number" />
+
+          <YInputNumber
+            v-model="stateForm.nds"
+            class="modal-add-provider-order-supply__input-number"
+          />
         </div>
       </div>
 
@@ -56,7 +68,15 @@
           />
         </div>
 
-        <div class="modal-add-provider-order-supply__filter"></div>
+        <FilterSelect
+          class="modal-add-provider-order-supply__provider-filter"
+          title="Поставщик:"
+          default-value="Не выбрано"
+          :selected-label="stateForm.provider?.name"
+          :is-open-modal="state.isShowProvidersModal"
+          @click="handleClickProviders"
+          @clear="unmountClearProvider"
+        />
       </div>
     </ContrastBlock>
 
@@ -87,29 +107,46 @@
         </div>
       </ContrastBlock>
     </div>
+
+    <ModalListBuyer
+      v-if="state.isShowProvidersModal"
+      :default-buyer="stateForm.provider"
+      :type-company="EnumCompanyType.provider"
+      @unmount="unmountCloseModal"
+      @change="unmountChangeProvider"
+    />
   </TemplateItemModal>
 </template>
 
 <script setup lang="ts">
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import useProviderSupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-provider-supply-form';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
+import FilterSelect from '@/UI/FilterSelect.vue';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, ModelDocuments } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({
   name: 'ModalAddProviderOrderSupply'
 });
 
-const { state: stateForm, date, handleCalendar } = useProviderSupplyForm();
+const {
+  state: stateForm,
+  date,
+  handleCalendar,
+  unmountDescription,
+  unmountDocuments,
+  unmountClearProvider,
+  unmountChangeProvider
+} = useProviderSupplyForm();
 
 const props = defineProps<IYModal>();
 const emit = defineEmits<IYModalEmit>();
 
-const state = reactive<{ description: string; documents: ModelDocuments[] }>({
-  description: '',
-  documents: []
+const state = reactive<{ isShowProvidersModal: boolean }>({
+  isShowProvidersModal: false
 });
 
 const unmountClose = (): void => {
@@ -122,12 +159,12 @@ const unmountEndAnimation = (): void => {
   emit('unmount-end-animation');
 };
 
-const unmountDescription = (description: string): void => {
-  state.description = description;
+const unmountCloseModal = (): void => {
+  state.isShowProvidersModal = false;
 };
 
-const unmountDocuments = (documents: ModelDocuments[]): void => {
-  state.documents = documents;
+const handleClickProviders = (): void => {
+  state.isShowProvidersModal = true;
 };
 </script>
 
