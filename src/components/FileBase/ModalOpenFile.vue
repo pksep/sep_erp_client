@@ -530,13 +530,17 @@ const update = async (): Promise<void> => {
 };
 
 const printDocument = image => {
-  state.loader = true;
-  print({
-    printable: image,
-    type: state.typeFile.get !== 'img' ? 'pdf' : 'image',
-    imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-  });
-  state.loader = false;
+  try {
+    state.loader = true;
+    print({
+      printable: image,
+      type: state.typeFile.get !== 'img' ? 'pdf' : 'image',
+      imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+    });
+    state.loader = false;
+  } catch (error) {
+    showMessage('', 'Не удалось распечатать файл.', 'e');
+  }
 };
 
 const setState = async () => {
