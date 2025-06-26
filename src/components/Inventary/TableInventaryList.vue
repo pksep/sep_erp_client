@@ -45,7 +45,7 @@
       @dbchange="dblClickItem"
     />
     <ModalInformation
-      v-if="state.showModal"
+      :open="state.showModal"
       :id="state.getOneInventary?.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
@@ -129,7 +129,6 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
 
 const dblClickItem = async (): Promise<void> => {
   state.showModal = true;
-  state.keyWhenModalGenerateFileOpen = random(1, 999);
 };
 
 const clearInventaryType = () => {

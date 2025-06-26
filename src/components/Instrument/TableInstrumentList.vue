@@ -59,10 +59,10 @@
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearInstrument"
       @change="clickItem"
-      @dbchange="state.showInstrument = true"
+      @dbchange="dbClickItem"
     />
     <ModalInstrumentInformation
-      v-if="state.showInstrument"
+      :open="state.showInstrument"
       :id="state.getOneNameInstrument?.id"
       @unmount="state.showInstrument = false"
     />
@@ -217,6 +217,10 @@ const paginationFunction = {
     state.unmountPagination.instrument = data;
     updateFunction.instrument(state.unmountPagination.instrument);
   }
+};
+
+const dbClickItem = async (): Promise<void> => {
+  state.showInstrument = true;
 };
 </script>
 

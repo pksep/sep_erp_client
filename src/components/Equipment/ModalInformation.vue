@@ -118,7 +118,7 @@
 import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
-import { computed, onMounted, reactive, ref, watchEffect } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
@@ -150,15 +150,20 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) return (state.openModal = false);
+    state.openModal = props.open;
+    await equipmentStore.fetchOneEquipment(props.id);
+  }
+);
+
 onMounted(async () => {
   if (!props.id) return (state.openModal = false);
-  state.openModal = true;
-  await equipmentStore.fetchOneEquipment(props.id);
-});
-
-watchEffect(async () => {
-  if (!props.id) return (state.openModal = false);
-  state.openModal = props.open;
+  if (props.open === undefined) {
+    state.openModal = true;
+  }
   await equipmentStore.fetchOneEquipment(props.id);
 });
 </script>
