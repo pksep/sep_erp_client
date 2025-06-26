@@ -1179,8 +1179,8 @@ const pushingComplect = async (): Promise<void> => {
         await scladStore.fetchNeedsByParent({
           type: IzdType.cbed,
           id: cbed.id,
-          parent_id: state.izdel.id,
-          parent_type: state.assembly.type_izd
+          parentId: state.izdel.id,
+          parentType: state.assembly.type_izd
         });
 
       state.izdel.cbs.push({
@@ -1239,6 +1239,7 @@ const pushingComplect = async (): Promise<void> => {
       });
     }
   }
+
   if (state.izdel.listPokDet) {
     const pd = state.izdel.listPokDet;
     for (const iz of pd) {
