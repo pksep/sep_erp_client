@@ -31,7 +31,6 @@
         pill
         :disabled="state.isClearDisabled"
         :data-testid="`${props.dataTestid}-Clear`"
-        size="small"
         >Сбросить</YButton
       >
     </div>
@@ -39,19 +38,22 @@
       class="shipments_block"
       :data-testid="`${props.dataTestid}-ShipmentsBlock`"
     >
-      <ShipmentsTable
-        :is-show-plus="props.isShowPlus"
-        :is-show-kit-remnants="props.isShowKitRemnants"
-        ref="shipmentsTableRef"
-        :data-testid="`${props.dataTestid}-ShipmentsTable`"
-        :range="state.rangeToTable"
-        :is-print="props.isPrint"
-        :shipment-status="state.status"
-        :shipment-sclad="true"
-        :buyer-id="state.selectedBuyer?.id"
-        :is-sclad="props.isSclad"
-        @unmount="unmountTableShipments"
-      />
+      <div class="shipments-table-block__table-wrapper">
+        <ShipmentsTable
+          class="shipments-table-block__table"
+          :is-show-plus="props.isShowPlus"
+          :is-show-kit-remnants="props.isShowKitRemnants"
+          ref="shipmentsTableRef"
+          :buyer-id="state.selectedBuyer?.id || 0"
+          :data-testid="`${props.dataTestid}-ShipmentsTable`"
+          :range="state.rangeToTable"
+          :is-print="props.isPrint"
+          :shipment-status="state.status"
+          :shipment-sclad="true"
+          :is-sclad="props.isSclad"
+          @unmount="unmountTableShipments"
+        />
+      </div>
     </div>
 
     <ModalListBuyer
@@ -170,5 +172,14 @@ defineExpose({
 :deep(.date-picker-yui-kit__header .small) {
   padding: 0;
   min-height: 24px;
+}
+
+.shipments-table-block__table-wrapper {
+  padding: 15px;
+  background-color: var(--white);
+  border-radius: 10px;
+}
+.shipments-table-block__table {
+  height: calc(100vh - 304px);
 }
 </style>

@@ -140,11 +140,12 @@ export const useShipmentStore = defineStore('shipments', {
      * @param {*} data {
      * 	paginate: number,
      * 	status: string,
-     * 	date_range: {
+     * 	dateRange: {
      * 		start: new Date(),
      * 		end: new Date(),
      * 	},
-     * buyer_id: number
+     * companyId: number,
+     * statusStr?: string
      * }
      * @returns
      */

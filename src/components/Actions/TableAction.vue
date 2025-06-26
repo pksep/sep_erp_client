@@ -2,362 +2,362 @@
   <div class="scroll-table" ref="scrollRef" :data-testid="props.dataTestid">
     <table data-testid="TableAction-table">
       <thead class="fixed_table_10" data-testid="TableAction-thead">
-        <tr data-testid="TableAction-Thead-TableRow">
-          <th data-testid="TableAction-Thead-dateTime">Дата и Время</th>
-          <th data-testid="TableAction-Thead-Initiator">Инициатор</th>
-          <th data-testid="TableAction-Thead-ObjectType">Тип объекта</th>
-          <th data-testid="TableAction-Thead-Action">Действие</th>
-          <th data-testid="TableAction-Thead-Details">Подробно</th>
-        </tr>
+      <tr data-testid="TableAction-Thead-TableRow">
+        <th data-testid="TableAction-Thead-dateTime">Дата и Время</th>
+        <th data-testid="TableAction-Thead-Initiator">Инициатор</th>
+        <th data-testid="TableAction-Thead-ObjectType">Тип объекта</th>
+        <th data-testid="TableAction-Thead-Action">Действие</th>
+        <th data-testid="TableAction-Thead-Details">Подробно</th>
+      </tr>
       </thead>
       <tbody data-testid="TableAction-Tbody">
-        <tr
-          data-testid="TableAction-Tbody-SearchRow"
-          v-if="props.type === ActionEntityTypes.mark"
+      <tr
+        data-testid="TableAction-Tbody-SearchRow"
+        v-if="props.type === ActionEntityTypes.mark"
+      >
+        <td colspan="3" data-testid="TableAction-Tbody-TableCellSearch">
+          <Search
+            :placeholder="'Поиск по наименованию и обозначению'"
+            @unmount="keySearch"
+            data-testid="TableAction-TableCellSearch-SearchInput"
+          />
+        </td>
+        <td
+          colspan="2"
+          data-testid="TableAction-Tbody-TableCellSelectOperation"
         >
-          <td colspan="3" data-testid="TableAction-Tbody-TableCellSearch">
-            <Search
-              :placeholder="'Поиск по наименованию и обозначению'"
-              @unmount="keySearch"
-              data-testid="TableAction-TableCellSearch-SearchInput"
-            />
-          </td>
-          <td
-            colspan="2"
-            data-testid="TableAction-Tbody-TableCellSelectOperation"
+          <select
+            v-model="state.selectedOperation"
+            data-testid="TableAction-TableCellSelect"
           >
-            <select
-              v-model="state.selectedOperation"
-              data-testid="TableAction-TableCellSelect"
+            <option
+              v-for="operation of state.getTypeOperations"
+              :value="operation"
+              :key="operation.id"
+              :data-testid="`TableAction-TableCellSelectOperation-SelectOption${operation.id}`"
             >
-              <option
-                v-for="operation of state.getTypeOperations"
-                :value="operation"
-                :key="operation.id"
-                :data-testid="`TableAction-TableCellSelectOperation-SelectOption${operation.id}`"
-              >
-                {{ operation.name }}
-              </option>
-            </select>
-          </td>
-        </tr>
-        <tr
-          class="td-row"
-          v-for="(item, index) of state.getActions"
-          :key="item.id"
-          data-testid="TableAction-Tbody-TableRowAction"
+              {{ operation.name }}
+            </option>
+          </select>
+        </td>
+      </tr>
+      <tr
+        class="td-row"
+        v-for="(item, index) of state.getActions"
+        :key="item.id"
+        data-testid="TableAction-Tbody-TableRowAction"
+      >
+        <td
+          class="center"
+          :data-testid="`TableAction-TableRowAction-TableCellDateTime${item.id}`"
         >
-          <td
-            class="center"
-            :data-testid="`TableAction-TableRowAction-TableCellDateTime${item.id}`"
-          >
-            {{ new Date(item.createdAt).toLocaleString('ru-RU') }}
-          </td>
-          <td
-            class="center"
-            :data-testid="`TableAction-TableRowAction-TableCellInitiator${item.id}`"
-          >
-            {{ item?.user?.login }}
-          </td>
-          <td
-            class="center"
-            :data-testid="`TableAction-TableRowAction-TableCellObjectType${item.id}`"
-          >
-            {{ $tt(`entityNames.${typeObjectsHandle(item)}`) }}
-          </td>
-          <td
-            class="center action-description"
-            v-html="formatForTables(item.action)"
-            :data-testid="`TableAction-TableRowAction-TableCellActionDescription${item.id}`"
-          ></td>
-          <td
-            class="center tooltip"
-            @mouseenter="getTooltipInfo(item, index)"
-            @mouseleave="clearEntity"
-            :data-testid="`TableAction-TableRowAction-TableCellTooltip${item.id}`"
-          >
-            <img
-              src="@/assets/img/link.jpg"
-              @click="
+          {{ new Date(item.createdAt).toLocaleString('ru-RU') }}
+        </td>
+        <td
+          class="center"
+          :data-testid="`TableAction-TableRowAction-TableCellInitiator${item.id}`"
+        >
+          {{ item?.user?.login }}
+        </td>
+        <td
+          class="center"
+          :data-testid="`TableAction-TableRowAction-TableCellObjectType${item.id}`"
+        >
+          {{ $tt(`entityNames.${typeObjectsHandle(item)}`) }}
+        </td>
+        <td
+          class="center action-description"
+          v-html="formatForTables(item.action)"
+          :data-testid="`TableAction-TableRowAction-TableCellActionDescription${item.id}`"
+        ></td>
+        <td
+          class="center tooltip"
+          @mouseenter="getTooltipInfo(item, index)"
+          @mouseleave="clearEntity"
+          :data-testid="`TableAction-TableRowAction-TableCellTooltip${item.id}`"
+        >
+          <img
+            src="@/assets/img/link.jpg"
+            @click="
                 () => {
                   checkModalType(item);
                 }
               "
-              class="link_img"
-              atl="Показать"
-              :data-testid="`TableAction-TableRowAction-TableCellTooltipImage${item.id}`"
-            />
-            <MarkTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+            class="link_img"
+            atl="Показать"
+            :data-testid="`TableAction-TableRowAction-TableCellTooltipImage${item.id}`"
+          />
+          <MarkTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.mark &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellMarkTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellMarkTooltip${item.id}`"
+          />
 
-            <ProductTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <ProductTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.product &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellProductTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellProductTooltip${item.id}`"
+          />
 
-            <CbedTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <CbedTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.cbed &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellCbedTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellCbedTooltip${item.id}`"
+          />
 
-            <ShComplitTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <ShComplitTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.shcomplit &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellShComplitTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellShComplitTooltip${item.id}`"
+          />
 
-            <DetalTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <DetalTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.detal &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellDetalTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellDetalTooltip${item.id}`"
+          />
 
-            <MaterialTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <MaterialTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.material &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellMaterialTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellMaterialTooltip${item.id}`"
+          />
 
-            <InstrumentTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <InstrumentTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.instrument &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellInstrumentTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellInstrumentTooltip${item.id}`"
+          />
 
-            <InventaryTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <InventaryTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.inventary &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellInventaryTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellInventaryTooltip${item.id}`"
+          />
 
-            <EquipmentTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <EquipmentTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.equipment &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellEquipmentTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellEquipmentTooltip${item.id}`"
+          />
 
-            <DocumentTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <DocumentTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.document &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellDocumentTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellDocumentTooltip${item.id}`"
+          />
 
-            <TechProcessTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <TechProcessTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.tech_process &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellTechProcessTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellTechProcessTooltip${item.id}`"
+          />
 
-            <OperationsTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <OperationsTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.operation &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellOperationTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellOperationTooltip${item.id}`"
+          />
 
-            <ShipmentsTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <ShipmentsTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.shipment &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellShipmentsTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellShipmentsTooltip${item.id}`"
+          />
 
-            <RackTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <RackTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.rack &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellRackTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellRackTooltip${item.id}`"
+          />
 
-            <MetaloworkingTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <MetaloworkingTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.metaloworking &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellMetalloworkingTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellMetalloworkingTooltip${item.id}`"
+          />
 
-            <AssembleTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <AssembleTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.ass &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellAssembleTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellAssembleTooltip${item.id}`"
+          />
 
-            <ProviderTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <ProviderTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.provider &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellProviderTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellProviderTooltip${item.id}`"
+          />
 
-            <BuyerTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <BuyerTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.buyer &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellBuyerTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellBuyerTooltip${item.id}`"
+          />
 
-            <StockOrderItemTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <StockOrderItemTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.stock_order_item &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellStockOrderItemTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellStockOrderItemTooltip${item.id}`"
+          />
 
-            <StockOrderTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <StockOrderTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.stock_order &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellStockOrderTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellStockOrderTooltip${item.id}`"
+          />
 
-            <AssembleKitTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <AssembleKitTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.assembly_kit &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellAssembleKitTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellAssembleKitTooltip${item.id}`"
+          />
 
-            <WaylbillTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <WaylbillTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.waybill &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellWaybillTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellWaybillTooltip${item.id}`"
+          />
 
-            <RoleTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <RoleTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.role &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellRoleTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellRoleTooltip${item.id}`"
+          />
 
-            <UserTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <UserTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.user &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellUserTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellUserTooltip${item.id}`"
+          />
 
-            <IssueTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <IssueTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.issue &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellIssueTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellIssueTooltip${item.id}`"
+          />
 
-            <MovementObjectTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <MovementObjectTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.movement_object &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellMovementToObjectTooltip${item.id}`"
-            />
+            :data-testid="`TableAction-TableRowAction-TableCellMovementToObjectTooltip${item.id}`"
+          />
 
-            <DeliveryTooltip
-              :key="state.entityIdTooltip"
-              :entity-id="state.entityIdTooltip"
-              v-if="
+          <DeliveryTooltip
+            :key="state.entityIdTooltip"
+            :entity-id="state.entityIdTooltip"
+            v-if="
                 item.type_object === ActionEntityTypes.deliveries &&
                 index === state.entityTooltipIndex
               "
-              :data-testid="`TableAction-TableRowAction-TableCellDeliveryTooltip${item.id}`"
-            />
-          </td>
-        </tr>
+            :data-testid="`TableAction-TableRowAction-TableCellDeliveryTooltip${item.id}`"
+          />
+        </td>
+      </tr>
       </tbody>
     </table>
 

@@ -105,7 +105,11 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask';
 import random from 'lodash';
 import { useOperationStore } from '@/stores/operation';
-import { SortReadinesEnum, StockOrderType } from '@sep-erp-server/zod-shared';
+import {
+  ModelProductionTask,
+  SortReadinesEnum,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
@@ -166,8 +170,8 @@ const unmountSearch = str => {
   return emit('unmount', state.filterObject);
 };
 
-const selectProductionTask = (productionTaskId: number): void => {
-  state.filterObject.childrenByProductionTaskIds = [productionTaskId];
+const selectProductionTask = (productionTask: ModelProductionTask): void => {
+  state.filterObject.childrenByProductionTaskIds = [productionTask?.id];
   return emit('unmount', state.filterObject);
 };
 

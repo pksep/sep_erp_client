@@ -25,7 +25,7 @@
         <YBadges
           :type="props.selectedLabel ? 'blue' : 'default'"
           disabled
-          :text="props.selectedLabel || 'Все'"
+          :text="props.selectedLabel || defaultValue"
           class="filter_select_component__wrapper__badge"
           :data-testid="`${props.dataTestid}-Tooltip-Badge`"
         />
@@ -53,7 +53,8 @@ import { IFilterSelectProps } from '@/UI/interfaces/interfaces';
 const props = withDefaults(defineProps<IFilterSelectProps>(), {
   title: 'title:',
   selectedLabel: null,
-  dataTestid: 'FilterSelect'
+  dataTestid: 'FilterSelect',
+  defaultValue: 'Все'
 });
 
 const emits = defineEmits<{

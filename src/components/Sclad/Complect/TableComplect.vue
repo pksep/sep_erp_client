@@ -212,7 +212,7 @@
                 "
                 data-testid="TableComplect-TableComplect-RowOrderedCell"
               >
-                {{ ass.cbed.production_ordered }}
+                {{ ass?.cbed?.production_ordered }}
               </td>
               <!-- Заказано -->
               <td
@@ -252,7 +252,7 @@
                   src="@/assets/img/link.jpg"
                   @click="returnShipmentsDateModal(ass)"
                   class="link_img"
-                  atl="Показать"
+                  alt="Показать"
                   data-testid="TableComplect-TableComplect-RowShipmentsLink"
                 />
               </td>
@@ -433,11 +433,10 @@
       </div>
 
       <ModalAddWaybill
-        v-if="state.keyAddWaybill && state.selectedAss?.id"
-        :key="state.keyAddWaybill"
-        :type_open="state.type_open"
+        :open="state.showAddWaybill"
+        :type-open="state.typeOpen"
         :assemblyId="state.selectedAss?.id"
-        @unmount="clearFetchAssemble"
+        @close="clearFetchAssemble"
         :data-testid="`TableComplect-TableComplect-ModalAddWaybill${state.selectedAss?.id}`"
       />
       <ModalOpenFile
@@ -454,17 +453,17 @@
         :data-testid="`TableComplect-TableComplect-ModalShipmentsToIzed${state.shipmentKey}`"
       />
       <ModalOperationPath
-        @unmount="unmount_operation_path"
-        :assembleId="state.ass_props.id"
-        v-if="state.ass_props"
-        :key="state.keyOperationPathModal"
-        :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props.id}`"
+        :open="state.isShowAssembleOperation"
+        :assembleId="state?.ass_props?.id"
+        :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props?.id}`"
+        @unmount-close="unmountCloseModal"
+        @unmount-save="unmountOperationPath"
       />
       <ModalDescription
         :open="state.modalDescription"
         :parametrs="state.description"
         :data-testid="`TableComplect-TableComplect-ModalDescription`"
-        @close="state.modalDescription = false"
+        @unmount-close="state.modalDescription = false"
       />
       <ModalCbed
         :id="state.parametrs_cbed"
@@ -515,7 +514,6 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable.vue';
@@ -542,6 +540,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -554,7 +553,7 @@ const props = withDefaults(defineProps<ITableComplectProps>(), {
 });
 
 const state = reactive({
-  keyAddWaybill: null,
+  showAddWaybill: false,
   isShowDeactivate: false,
   selectedAssemblyKit: null,
   parentTypeFromProp: null,
@@ -578,11 +577,12 @@ const state = reactive({
   selectedAssemblyToShowHistory: null,
   selectedAss: null,
   span: null,
-  type_open: 'open',
+  typeOpen: null,
   assemblyWorkings: [],
 
   keyOperationPathModal: 0,
   ass_props: null,
+  isShowAssembleOperation: false,
   description: '',
   modalDescription: false,
 
@@ -613,7 +613,11 @@ watch(
   }
 );
 
-const unmount_operation_path = async assemble => {
+const unmountCloseModal = (): void => {
+  state.isShowAssembleOperation = false;
+};
+
+const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -621,8 +625,8 @@ const unmount_operation_path = async assemble => {
 
 const addWaybill = (to = 'add') => {
   state.showWaybillModal = true;
-  state.keyAddWaybill = random(1, 999);
-  state.type_open = to;
+  state.showAddWaybill = true;
+  state.typeOpen = to;
 };
 
 const selectAssemblyKit = (kit): void => {
@@ -714,7 +718,7 @@ const openOperationPath = ass => {
   if (!ass.tech_process || !ass.tech_process.operations)
     return showMessage('', 'Нет Технологической операции!', 'w');
   state.ass_props = ass;
-  state.keyOperationPathModal = random(1, 999);
+  state.isShowAssembleOperation = true;
 };
 
 const returnStatusHandle = (status, precent = 0) => {
@@ -798,6 +802,7 @@ const getUserById = userId => {
 const clearFetchAssemble = async () => {
   clearSets();
   await updateAssemble();
+  state.showAddWaybill = false;
 };
 
 const updateAssemble = async () => {

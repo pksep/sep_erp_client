@@ -518,14 +518,14 @@
     <ModalDescription
       :open="state.showDescriptionModal"
       :parametrs="state.description"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <ModalOperationPath
-      @unmount="unmount_operation_path"
-      :assembleId="state.assemble_props.id"
-      v-if="state.keyOperationPathModal"
-      :key="state.keyOperationPathModal"
-      :data-testid="`Assembly-Modal-OpenPath${state.assemble_props.id}`"
+      :open="state.isShowAsembleOperationModal"
+      :assembleId="state.assemble_props?.id"
+      :data-testid="`Assembly-Modal-OpenPath${state.assemble_props?.id}`"
+      @unmount-save="unmountOperationPath"
+      @unmount-close="unmountCloseModal"
     />
     <ModalWorkingsOperations
       :key="state.key_operation_m"
@@ -631,7 +631,7 @@ const state = reactive({
   showModalFiles: false,
   showDescriptionModal: false,
 
-  keyOperationPathModal: null,
+  isShowAsembleOperationModal: false,
   key_operation_m: 0,
 
   idForSchipment: null,
@@ -718,12 +718,16 @@ const unmountUser = async (user: any): Promise<void> => {
   state.loader = false;
 };
 
+const unmountCloseModal = (): void => {
+  state.isShowAsembleOperationModal = false;
+};
+
 const selectUser = () => {
   state.keyModalUser = random(1, 999);
   state.showModalUserList = true;
 };
 
-const unmount_operation_path = async assemble => {
+const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -829,7 +833,7 @@ const openOperationPath = assemble => {
     return showMessage('', 'Нет Технологической операции! ', 'w');
 
   state.assemble_props = assemble;
-  state.keyOperationPathModal = random(1, 999);
+  state.isShowAsembleOperationModal = true;
 };
 
 const openOperation = () => {

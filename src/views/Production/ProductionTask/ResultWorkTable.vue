@@ -12,12 +12,15 @@
       />
 
       <YDropdown
+        class="drop-down__relative"
         :options="
-          Object.values(EnumSubdivision).map(subdivision =>
+          state.allSubdivisionTypes.map(subdivision =>
             $tt(`userBlock.subdivision.${subdivision}`)
           )
         "
-        :default-option="EnumSubdivisionRu.Assemble"
+        :default-option="
+          $tt(`userBlock.subdivision.${EnumSubdivision.Assemble}`)
+        "
         @change="item => unmountChangeStatus(item)"
         :data-testid="`ResultWork-TypeDropdown`"
       />
@@ -110,13 +113,10 @@ import print from 'print-js';
 import { nextTick, onBeforeMount, reactive } from 'vue';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProductionTaskStore } from '@/stores/production-task';
-import {
-  EnumSubdivision,
-  ModelUser,
-  EnumSubdivisionRu
-} from '@sep-erp-server/zod-shared';
+import { EnumSubdivision, ModelUser } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { useRouter } from 'vue-router';
+import { $tt } from '@/utils/translate';
 
 const productionTaskStore = useProductionTaskStore();
 const router = useRouter();
@@ -154,15 +154,15 @@ const changeDatePicterRange = async (val: {
   }
 };
 
-const unmountChangeStatus = async (val: EnumSubdivisionRu): Promise<void> => {
+const unmountChangeStatus = async (val: string): Promise<void> => {
   switch (val) {
-    case EnumSubdivisionRu.Metaloworking:
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Metaloworking}`):
       state.subdivisonType = EnumSubdivision.Metaloworking;
       break;
-    case EnumSubdivisionRu.Assemble:
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Assemble}`):
       state.subdivisonType = EnumSubdivision.Assemble;
       break;
-    case EnumSubdivisionRu.Sclad:
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Sclad}`):
       state.subdivisonType = EnumSubdivision.Sclad;
       break;
   }
@@ -223,6 +223,16 @@ onBeforeMount(async () => {
 .scroll-table-rw {
   width: fit-content;
   direction: ltr;
+}
+
+.drop-down__relative {
+  width: 300px;
+  position: relative;
+}
+
+:deep(.drop-down__relative .select-list-yui-kit__list) {
+  width: 250px;
+  max-height: max-content;
 }
 
 .rw-min {

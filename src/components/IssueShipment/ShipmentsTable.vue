@@ -909,12 +909,11 @@ defineExpose({
 <style scoped>
 div.shipments-content {
   &:not(:has(.in-modal)) {
-    height: calc(100vh - 288px);
+    height: calc(100vh - 318px);
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
-    height: calc(100vh - 270px);
-    padding: 15px;
+    height: calc(100vh - 298px);
     background-color: var(--white);
     border-radius: 10px;
 
@@ -927,7 +926,6 @@ div.shipments-content {
     & .table-section {
       background-color: var(--white);
       border-radius: 10px;
-      padding: 15px;
     }
   }
 }

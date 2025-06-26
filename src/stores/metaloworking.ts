@@ -41,6 +41,12 @@ export const useMetalworkingStore = defineStore('metalworking', {
 
       return result;
     },
+
+    async fetchMetalloworkingByDetalIdLight(
+      detalId: number
+    ): Promise<ModelMetaloworking> {
+      return await Reqi(`api/metaloworking/bydetal/light/${detalId}`);
+    },
     /**
      * Получаем полную Задачу склада МО по ID
      * @param {*} _

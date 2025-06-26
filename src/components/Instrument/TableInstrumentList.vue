@@ -21,6 +21,7 @@
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
       :instans="state.instanceType"
+      :show-search="true"
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.type"
       title="Тип (Инструмента или оснастки)"
@@ -36,6 +37,7 @@
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
       :instans="state.instanceType"
+      :show-search="true"
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.subType"
       title="Подтип"
@@ -46,6 +48,7 @@
     <PaginationTable
       :type="PaginationTableTypes.item"
       :items="state.allInstruments"
+      :show-search="true"
       :count="state.allInstrumentCount"
       :sub-type-id="state.selectEntities.subTypeId"
       :type-id="state.selectEntities.typeId"
