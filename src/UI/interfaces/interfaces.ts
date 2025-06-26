@@ -24,11 +24,6 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
-export interface IModalAction {
-  (e: 'unmount-print'): void;
-  (e: 'unmount-save'): void;
-}
-
 export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;

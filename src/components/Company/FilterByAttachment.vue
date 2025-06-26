@@ -19,7 +19,7 @@
       <YAccordion
         :key="attachment.is"
         class="filters_by_company__accordion"
-        v-if="state.entity[attachment.is].length"
+        v-if="state.obj[attachment.is].length"
         open
         data-testid="FiltersByCompany-Accordion"
       >
@@ -33,7 +33,7 @@
           data-testid="FiltersByCompany-Accordion-Content"
         >
           <div
-            v-for="(item, i) in state.entity[attachment.is]"
+            v-for="(item, i) in state.obj[attachment.is]"
             :key="item.id"
             :data-testid="`FiltersByCompany-Accordion-Attachments${item.id}`"
           >
@@ -48,111 +48,66 @@
         </div>
       </YAccordion>
     </template>
-    <YDialog
-      :open="state.showDialog"
-      class="attachment-dialog"
-      width="540px"
-      height="420px"
-      @close="state.showDialog = false"
-      data-testid="FilterByAttachment-Dialog"
-    >
-      <div
-        class="attachment-dialog__wrapper"
-        data-testid="AttachmentDialog-Wrapper"
-      >
-        <template
-          v-for="element in state.attachmentDialogElements"
-          :key="element.title"
-        >
-          <YCard
-            class="attachment-dialog__card"
-            @click="() => handleClickCard(element)"
-            data-testid="AttachmentDialog-Card"
-          >
-            <YIcon
-              class="attachment-dialog__icon"
-              :name="element.icon"
-              color="#77A6FF"
-              data-testid="AttachmentDialog-Icon"
-            />
-            <span
-              class="attachment-dialog__span"
-              data-testid="AttachmentDialog-Span"
-            >
-              {{ element.title }}
-            </span>
-          </YCard>
-        </template>
-      </div>
-    </YDialog>
   </div>
 
-  <SelectAttachmentModal
-    :open="state.showAttachmentModal"
-    :list="state.entity[state.is]"
-    @response="setAttachment"
-    @unmount="state.showAttachmentModal = false"
-    :is="state.is"
-    data-testid="FilterByAttachment-SelectAttachmentModal"
+  <ModalAttachmentCompanyEntity
+    :list="state.obj"
+    :open="state.showDialog"
+    @unmount-close="state.showDialog = false"
+    @unmount-select="setAttachment"
   />
 </template>
 
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { IFilterProps } from '@/UI/interfaces/interfaces';
-import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { RecourcesEntityEnum } from '@/utils/enums';
+import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
 
 const emits = defineEmits(['unmount']);
 
 const state = reactive({
   showDialog: false,
   showAttachmentModal: false,
-  is: ActionEntityTypes.material,
-  entity: {
-    [ActionEntityTypes.material]: [],
-    [ActionEntityTypes.equipment]: [],
-    [ActionEntityTypes.instrument]: [],
-    [ActionEntityTypes.inventary]: []
+  typeRecource: null as RecourcesEntityEnum | null,
+  obj: {
+    [RecourcesEntityEnum.material]: [],
+    [RecourcesEntityEnum.equipment]: [],
+    [RecourcesEntityEnum.instrument]: [],
+    [RecourcesEntityEnum.inventary]: []
   },
   attachmentDialogElements: [
     {
       title: 'Материалы',
       icon: 'theDatabaseOfMaterials',
-      is: ActionEntityTypes.material
+      is: RecourcesEntityEnum.material
     },
     {
       title: 'Оборудование',
       icon: 'equipmentBase',
-      is: ActionEntityTypes.equipment
+      is: RecourcesEntityEnum.equipment
     },
     {
       title: 'Инструменты и оснастка',
       icon: 'theBaseOfTheTool',
-      is: ActionEntityTypes.instrument
+      is: RecourcesEntityEnum.instrument
     },
     {
       title: 'Техника и инвентарь',
       icon: 'baseOfEquipmentAndInventory',
-      is: ActionEntityTypes.inventary
+      is: RecourcesEntityEnum.inventary
     }
   ]
 });
 
-const deleteAttachment = (index: number, is: ActionEntityTypes) => {
-  state.entity[is] = state.entity[is].filter((_, i) => i !== index);
-  emits('unmount', state.entity);
-};
-
-const handleClickCard = (element: any) => {
-  state.showAttachmentModal = true;
-  state.is = element.is;
+const deleteAttachment = (index: number, is: RecourcesEntityEnum) => {
+  state.obj[is] = state.obj[is].filter((_, i) => i !== index);
+  emits('unmount', state.obj);
 };
 
 const setAttachment = (res: any): void => {
-  state.entity[state.is] = res;
-
-  emits('unmount', state.entity);
+  state.obj = res;
+  emits('unmount', state.obj);
   state.showDialog = false;
 };
 

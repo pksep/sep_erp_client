@@ -450,6 +450,7 @@ button.modal-worker__button {
 
 .modal-worker__table {
   max-height: calc(100vh - 520px);
+  min-height: 250px;
 }
 
 .modal-worker__block button.modal-worker__button {

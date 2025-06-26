@@ -10,6 +10,7 @@
 body {
   margin: 0px;
   background-color: var(--background, #f8f9fd);
+  overflow-x: auto;
 }
 
 label {

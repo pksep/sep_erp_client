@@ -230,6 +230,8 @@ import type {
 } from '@/components/Materials/interfaces/interfaces';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { useMaterialStore } from '@/stores/material';
+import { onUnmounted } from 'vue';
+import { defaultCharacteristic } from './default-values/default-values';
 
 const authStore = useAuthStore();
 const materialStore = useMaterialStore();
@@ -245,68 +247,21 @@ const state = reactive<{
   nameType: string;
   density: any;
   hashObjet: any;
-  characters: Record<TCharacter, IMaterialCharacter>;
+  characters: Record<TCharacter, IMaterialCharacter> | null;
 }>({
   hashObjet: {},
   nameType: '',
   density: null,
-  characters: {
-    length: {
-      id: 6,
-      isActive: false,
-      name: 'Длина (Д)',
-      measure: 'мм',
-      type: MaterialCharacterTypeEnum.permanent
-    },
-    width: {
-      id: 6,
-      isActive: false,
-      name: 'Ширина (Ш)',
-      measure: 'мм',
-      type: MaterialCharacterTypeEnum.permanent
-    },
-    height: {
-      id: 6,
-      isActive: false,
-      name: 'Высота (В)',
-      measure: 'мм',
-      type: MaterialCharacterTypeEnum.permanent
-    },
-    wallThickness: {
-      id: 6,
-      isActive: false,
-      name: 'Толщина стенки (ТС)',
-      measure: 'мм',
-      type: MaterialCharacterTypeEnum.permanent
-    },
-    outsideDiameter: {
-      id: 6,
-      isActive: false,
-      name: 'Наружный диаметр (НД)',
-      measure: 'мм',
-      type: MaterialCharacterTypeEnum.permanent
-    },
-    thickness: {
-      id: 6,
-      isActive: false,
-      name: 'Толщина (Т)',
-      measure: 'мм',
-      type: MaterialCharacterTypeEnum.permanent
-    },
-    areaCrossSectional: {
-      id: 8,
-      isActive: true,
-      name: 'Площадь сечения (ПС)',
-      measure: 'м.кв',
-      type: MaterialCharacterTypeEnum.variable
-    }
-  }
+  characters: JSON.parse(JSON.stringify(defaultCharacteristic))
 });
 
 watch(
   () => props.open,
   () => {
     setCharacters();
+
+    if (!props.open)
+      state.characters = JSON.parse(JSON.stringify(defaultCharacteristic));
   }
 );
 
@@ -384,6 +339,10 @@ const create = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
+
+onUnmounted(() => {
+  state.characters = null;
+});
 </script>
 
 <style scoped>

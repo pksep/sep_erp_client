@@ -442,9 +442,6 @@ const updateDetalForModal = async (): Promise<void> => {
 watch(
   () => props.open,
   async () => {
-    if (!props.id) {
-      return (state.openModal = false);
-    }
     state.openModal = props.open;
     await updateDetalForModal();
   }

@@ -330,7 +330,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   &:hover,
   &.active {
     cursor: pointer;
-    background-color: #eaf2ff !important;
+    background-color: var(--blue21) !important;
   }
 }
 

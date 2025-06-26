@@ -1,13 +1,14 @@
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import {
-  ActionEntityTypes,
   ModelEquipment,
   ModelInstrument,
   ModelInventary,
   ModelMaterial
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
-import type { IYModal } from '@/UI/interfaces/interfaces';
+import type { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import { RecourcesEntityEnum } from '@/utils/enums';
+import { TResource } from '@/utils/interface';
 
 export interface IModalCompany extends IDataTestidProp {
   id?: number;
@@ -34,18 +35,33 @@ export interface IAttachmentList extends IDataTestidProp {
 }
 
 export interface IFilterAttachmentList {
-  [ActionEntityTypes.material]: ModelMaterial[];
-  [ActionEntityTypes.equipment]: ModelEquipment[];
-  [ActionEntityTypes.instrument]: ModelInstrument[];
-  [ActionEntityTypes.inventary]: ModelInventary[];
+  [RecourcesEntityEnum.material]: ModelMaterial[];
+  [RecourcesEntityEnum.equipment]: ModelEquipment[];
+  [RecourcesEntityEnum.instrument]: ModelInstrument[];
+  [RecourcesEntityEnum.inventary]: ModelInventary[];
 }
 
 export interface ISelectAttachmentModal extends IDataTestidProp, IYModal {
-  is: ActionEntityTypes;
-  list: any[];
+  // специально так реализована типизация из-за варнингов в консоли
+  typeRecource:
+    | RecourcesEntityEnum.equipment
+    | RecourcesEntityEnum.instrument
+    | RecourcesEntityEnum.inventary
+    | RecourcesEntityEnum.material;
+  list: TResource[];
   filterInstanceTypeIndex?: number;
 }
 
 export interface IModalListCompanyProps extends IDataTestidProp {
   defaultCompanies: ModelCompany[];
+}
+
+export interface IModalAttachmentCompanyEntityProps
+  extends IDataTestidProp,
+    IYModal {
+  list: IFilterAttachmentList;
+}
+
+export interface IModalAttachmentCompanyEntityEmit extends IYModalEmit {
+  (e: 'unmount-select', list: IFilterAttachmentList);
 }

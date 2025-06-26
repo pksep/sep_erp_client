@@ -279,7 +279,7 @@ export const useAssembleStore = defineStore('assemble', {
     ): Promise<boolean> {
       const res = await Req(`api/assemble/complectkit/update`, {
         method: 'put',
-        body: data
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
       const result: ModelAssembleKit = await res.json();
@@ -289,6 +289,9 @@ export const useAssembleStore = defineStore('assemble', {
     },
     async fetchAsseblyByIzdId({ id, typeIzd }): Promise<ModelAssemble> {
       return await Reqi(`api/assemble/byizd/${id}/${typeIzd}`);
+    },
+    async fetchAsseblyByIzdIdLight({ id, typeIzd }): Promise<ModelAssemble> {
+      return await Reqi(`api/assemble/byizd/light/${id}/${typeIzd}`);
     },
     async fetchAssemblyKitUncomplect({
       kitId,
