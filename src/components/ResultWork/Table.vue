@@ -586,7 +586,9 @@ col.result-work__table-tr2__col-count {
     }
   }
 
-  th.search {
+  th.table-th.search {
+    --th-vertical-padding: 4px;
+    --th-horizontal-padding: 5px;
     background-color: var(--white);
   }
   .table-yui-kit__td-search__input {
