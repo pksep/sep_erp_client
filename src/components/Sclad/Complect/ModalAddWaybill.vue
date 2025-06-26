@@ -175,10 +175,10 @@
                       :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
                     >
                       <YCircularProgress
-                        :percent="0"
+                        :percent="getPrecentComplect(state.ass)"
                         :data-testid="`${props.dataTestid}-CircleProgress`"
                       />
-                      {{ 0 + '%' }}
+                      {{ getPrecentComplect(state.ass) + '%' }}
                     </div>
                   </YTableTd>
                 </YTableRow>
@@ -1177,7 +1177,7 @@
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
-                  <col style="width: 150px" />
+                  <col style="width: 62px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
                   <col style="width: 160px" />
@@ -1280,7 +1280,7 @@
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-SupplierOrdersColumn"
                       class="th-color-blue"
                     >
-                      Заказы поставщика
+                      Заказы поставщиков
                     </YTableTh>
                   </YHeadTableRow>
                 </template>
@@ -1444,7 +1444,7 @@
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
-                  <col style="width: 150px" />
+                  <col style="width: 62px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
                   <col style="width: 160px" />
@@ -1547,7 +1547,7 @@
                       data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
                       class="th-color-blue"
                     >
-                      Заказы поставщика
+                      Заказы поставщиков
                     </YTableTh>
                   </YHeadTableRow>
                 </template>
@@ -1816,16 +1816,8 @@
       @unmount-close="unmountCloseWorkerModal"
     />
     <ModalComing
-      :parent-data="{
-        parentId: state.ass.cbed_id,
-        parentType: state.ass?.type_izd
-      }"
-      :kol-need="state.detalKolIzd"
-      :key="state.keyComing"
-      v-if="state.keyComing"
-      :parametrs="state.parametrs"
-      @unmount="unmountWaybill"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalComing${state.detalKolIzd}`"
+      :open="state.comingModal"
+      @unmount-close="state.comingModal = false"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
@@ -1863,7 +1855,6 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { computed, nextTick, reactive, watch } from 'vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
-import { useCompanyStore } from '@/stores/company';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -1873,18 +1864,15 @@ import {
   compareShipmentWorkingDate,
   lessPlusNum,
   ActionEntityTypes,
-  IzdType,
   openInNewTab,
   EntityTypes,
   dataFormat,
   dateToFormat,
-  EnumCompanyType,
   compressJson,
   Neo4jEntityTypes,
   ModelDetal,
   ModelCbed
 } from '@sep-erp-server/zod-shared';
-import { useScladStore } from '@/stores/sclad';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
@@ -1896,14 +1884,12 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import { useMaterialStore } from '@/stores/material';
 
 const stockOrderStore = useStockOrderStore();
-const companyStore = useCompanyStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const productStore = useProductStore();
-const scladStore = useScladStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
@@ -1956,7 +1942,7 @@ const state = reactive({
   selectedAssemblyId: null,
   isCanCompletations: true,
   activeShipmentId: null,
-  keyComing: null,
+  comingModal: false,
   modalNeedShipKey: 0,
   selectIzd: null,
   typeSelectIzd: null,
@@ -1964,7 +1950,6 @@ const state = reactive({
   shipmentsList: [],
   avaPath: '',
   isWatchCount: true,
-  allBuyer: computed(() => companyStore.allCompanies),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
@@ -1988,7 +1973,7 @@ watch(
       initFetch();
       state.modalNeedShipKey = null;
     } else {
-      state.keyComing = null;
+      state.comingModal = false;
       state.activeShipmentId = null;
     }
   }
@@ -2011,46 +1996,11 @@ const unmountOperationPathMo = async metall => {
   }
 };
 
-// const unmountOperationPath = async assemble => {
-//   if (assemble?.id) {
-//     assembleStore.updateProcessAssemble(assemble);
-//   }
-// };
+const getPrecentComplect = (ass: any): number => {
+  if (!ass?.collected) return 0;
 
-const getComplectEntity = async () => {
-  const typeIzd =
-    state.ass?.type_izd === ActionEntityTypes.cbed
-      ? IzdType.cbed
-      : IzdType.product;
-
-  const data = await scladStore.fetchComplitAssembly({
-    id: state.ass.cbed_id,
-    type_izd: typeIzd
-  });
-
-  state.cbed = data.cbed;
-  state.detal = data.detal;
-  state.materialPok = data.materialPok;
-  state.material = data.material;
-
-  state.ass.cbeds = data.cbed;
-  state.ass.detal = data.detal;
-  state.ass.materialPok = data.materialPok;
-  state.ass.material = data.material;
-};
-
-const unmountWaybill = async data => {
-  if (!data) return;
-  const { selected_works, selected_products, type_coming } = data;
-  if (!selected_works || !selected_products || !type_coming) return;
-
-  // Необходима пауза, так как на сервере не успевают обновиться дефициты
-  state.loader = true;
-  await nextTick();
-  showMessage('', 'Обновление данных', 's');
-  await getComplectEntity();
-
-  state.loader = false;
+  const result = (ass.collected / ass.kolvo_shipments) * 100;
+  return Math.ceil(result);
 };
 
 const openNeedsShipmentsToSclad = (izd, type) => {
@@ -2251,7 +2201,7 @@ const watchCountsForComplit = () => {
 };
 
 const createWaybill = () => {
-  state.keyComing = random(1, 999);
+  state.comingModal = true;
 };
 
 const addShipments = (id: number) => {
@@ -2311,10 +2261,6 @@ const initFetch = async () => {
   const izd = { izd: state.ass.cbed, type: state.ass.type_izd };
   counAllKolvoIzd(izd);
   sortedShipmentsAndWorkings(izd, wokring);
-
-  await companyStore.fetchAllCompaniesPagination({
-    filterByTypes: [EnumCompanyType.buyer]
-  });
 
   state.actualScladShips = moreMinusNum(
     state.ass.kolvo_shipments - state.ass.kolvo_create
