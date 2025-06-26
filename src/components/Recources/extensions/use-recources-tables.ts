@@ -1,0 +1,175 @@
+import useRecourcesEntityTable from '@/components/Recources/extensions/use-recources-entity-table';
+import useRecourcesSubtypeTable from '@/components/Recources/extensions/use-recources-subtype-table';
+import useRecourcesTypeTable from '@/components/Recources/extensions/use-recources-type-table';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import useSwitch from '@/extensions/use-switch';
+import { RecourcesEntityEnum } from '@/utils/enums';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
+import {
+  InstansMaterial,
+  InstansTypeInstrument
+} from '@sep-erp-server/zod-shared';
+import { reactive } from 'vue';
+
+const useRecourcesTables = (options?: IExtenstionOptions) => {
+  const { types: switchTypesEntity, handleSwitch: handleSwitchEntity } =
+    useSwitch([
+      {
+        label: 'Материалы',
+        value: RecourcesEntityEnum.material
+      },
+      {
+        label: 'Инструмент',
+        value: RecourcesEntityEnum.instrument
+      },
+      {
+        label: 'Оборудование',
+        value: RecourcesEntityEnum.equipment
+      },
+      {
+        label: 'Техника и инвентарь',
+        value: RecourcesEntityEnum.inventary
+      }
+    ]);
+
+  const state = reactive<{
+    type: RecourcesEntityEnum;
+    materialType: InstansMaterial;
+    instumentType: InstansTypeInstrument;
+  }>({
+    type: RecourcesEntityEnum.material,
+    materialType: InstansMaterial.all,
+    instumentType: InstansTypeInstrument.all
+  });
+
+  const {
+    state: stateType,
+    switchMaterialTypes,
+    switchInstrumentTypes,
+    handleSwitchMaterial,
+    handleSwitchInstrument,
+    fetchRecourceType,
+    callPagination: callPaginationType,
+    unmountSearch: unmountSearchType
+  } = useRecourcesTypeTable(
+    {
+      type: () => state.type,
+      instance: () => {
+        if (state.type === RecourcesEntityEnum.material) {
+          return state.materialType;
+        } else {
+          return state.instumentType;
+        }
+      }
+    },
+    options
+  );
+
+  const {
+    state: stateSubtype,
+    fetchRecourceSubtype,
+    callPagination: callPaginationSubtype,
+    unmountSearch: unmountSearchSubtype
+  } = useRecourcesSubtypeTable(
+    {
+      type: () => state.type,
+      instance: () => {
+        if (state.type === RecourcesEntityEnum.material) {
+          return state.materialType;
+        } else {
+          return state.instumentType;
+        }
+      }
+    },
+    options
+  );
+
+  const {
+    state: stateEntity,
+    callPagination: callPaginationEntity,
+    unmountSearch: unmountSearchEntity,
+    fetchRecourceEntity
+  } = useRecourcesEntityTable(
+    {
+      type: () => state.type,
+      instance: () => {
+        if (state.type === RecourcesEntityEnum.material) {
+          return state.materialType;
+        } else {
+          return state.instumentType;
+        }
+      }
+    },
+    options
+  );
+
+  const fetchTypeItems = async (): Promise<void> => {
+    await fetchRecourceType();
+  };
+
+  const fetchSubtypeItems = async (): Promise<void> => {
+    await fetchRecourceSubtype();
+  };
+
+  /**
+   * Обрабатывает изменения типа сущности в switch
+   * @param item
+   */
+  const unmountSwitchEntity = (
+    item: ISwitchEmitItem<RecourcesEntityEnum>
+  ): void => {
+    const newType = handleSwitchEntity(item);
+
+    // сбрасываем подтипы, если переходим на другой тип сущности
+    if (state.type !== newType) {
+      state.instumentType = InstansTypeInstrument.all;
+      state.materialType = InstansMaterial.all;
+    }
+
+    state.type = newType;
+  };
+
+  /**
+   * Обрабатывает изменения типа материала в switch
+   * @param item
+   */
+  const unmountSwitchMaterial = (
+    item: ISwitchEmitItem<InstansMaterial>
+  ): void => {
+    state.materialType = handleSwitchMaterial(item);
+  };
+
+  /**
+   * Обрабатывает изменения типа инструмента в switch
+   * @param item
+   */
+  const unmountSwitchInstrument = (
+    item: ISwitchEmitItem<InstansTypeInstrument>
+  ): void => {
+    state.instumentType = handleSwitchInstrument(item);
+  };
+
+  return {
+    state,
+    stateType,
+    stateSubtype,
+    stateEntity,
+    switchInstrumentTypes,
+    switchMaterialTypes,
+    switchTypesEntity,
+    unmountSwitchEntity,
+    unmountSwitchMaterial,
+    unmountSwitchInstrument,
+    unmountSearchType,
+    unmountSearchSubtype,
+    unmountSearchEntity,
+    fetchTypeItems,
+    fetchSubtypeItems,
+    fetchRecourceEntity,
+    callPaginationSubtype,
+    callPaginationType,
+    callPaginationEntity
+  };
+};
+
+export default useRecourcesTables;

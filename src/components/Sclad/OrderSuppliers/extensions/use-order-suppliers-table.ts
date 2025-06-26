@@ -31,7 +31,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
   const { $tt } = useTransate();
   const { range, handleChange: handleRange } = useCalendar();
-  const { type: switchType, handleSwitch } = useSwitch([
+  const { types: switchType, handleSwitch } = useSwitch([
     {
       label: 'Все',
       value: 1

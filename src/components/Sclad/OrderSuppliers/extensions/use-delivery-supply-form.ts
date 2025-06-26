@@ -2,7 +2,7 @@ import useCalendar from '@/extensions/use-calendar';
 import { ModelCompany, ModelDocuments } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
-const useProviderSupplyForm = () => {
+const useDeliverySupplyForm = () => {
   const { date, handleChange: handleCalendar } = useCalendar({
     defaultDate: new Date()
   });
@@ -53,4 +53,4 @@ const useProviderSupplyForm = () => {
   };
 };
 
-export default useProviderSupplyForm;
+export default useDeliverySupplyForm;

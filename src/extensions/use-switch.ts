@@ -1,3 +1,4 @@
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { ref } from 'vue';
 
 /**
@@ -10,19 +11,16 @@ const useSwitch = <T>(arrSwitchEntity: { label: string; value: T }[]) => {
    * @returns
    */
 
-  const type = ref(arrSwitchEntity.map(item => item.label));
+  const types = ref(arrSwitchEntity.map(item => item.label));
 
-  const handleSwitch = (choosed: {
-    index: number;
-    value: T;
-  }): T | undefined => {
+  const handleSwitch = (choosed: ISwitchEmitItem<T>): T | undefined => {
     const type = arrSwitchEntity.find(type => type.label === choosed.value);
 
     return type?.value;
   };
 
   return {
-    type,
+    types,
     handleSwitch
   };
 };

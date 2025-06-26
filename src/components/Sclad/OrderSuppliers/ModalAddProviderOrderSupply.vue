@@ -87,14 +87,18 @@
 
       <ContrastBlock class="modal-add-provider-order-supply__base-entity">
         <div class="modal-add-provider-order-supply__block">
-          <YSwitch class="modal-add-provider-order-supply__switch" />
+          <RecourcesRepresintation
+            class="modal-add-provider-order-supply__recources"
+            @unmount-select="unmountSelectItem"
+          />
 
-          <YSwitch class="modal-add-provider-order-supply__switch" />
-
-          <div class="modal-add-provider-order-supply__table"></div>
-
-          <YButton class="modal-add-provider-order-supply__button" size="small">
-            Добавить
+          <YButton
+            class="modal-add-provider-order-supply__button"
+            :disabled="!isCanChoose"
+            size="small"
+            @click="handleChoose"
+          >
+            Выбрать
           </YButton>
         </div>
 
@@ -120,13 +124,15 @@
 
 <script setup lang="ts">
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import useProviderSupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-provider-supply-form';
+import { IRecourceType } from '@/components/Recources/interface/interface';
+import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
+import useDeliverySupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-delivery-supply-form';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalAddProviderOrderSupply'
@@ -140,13 +146,21 @@ const {
   unmountDocuments,
   unmountClearProvider,
   unmountChangeProvider
-} = useProviderSupplyForm();
+} = useDeliverySupplyForm();
 
 const props = defineProps<IYModal>();
 const emit = defineEmits<IYModalEmit>();
 
-const state = reactive<{ isShowProvidersModal: boolean }>({
-  isShowProvidersModal: false
+const isCanChoose = computed(() => Boolean(state.selectedItem));
+
+const state = reactive<{
+  isShowProvidersModal: boolean;
+  selectedItem: IRecourceType | null;
+  choosedItems: IRecourceType[];
+}>({
+  isShowProvidersModal: false,
+  selectedItem: null,
+  choosedItems: []
 });
 
 const unmountClose = (): void => {
@@ -163,9 +177,34 @@ const unmountCloseModal = (): void => {
   state.isShowProvidersModal = false;
 };
 
+/**
+ * Обрабатывает выбор элемента
+ * @param item
+ */
+const unmountSelectItem = (item: IRecourceType): void => {
+  state.selectedItem = item;
+};
+
+const handleChoose = (): void => {
+  //TODO Сделать проверку на то что там уже есть похожий объект (id , type)
+  if (state.selectedItem) state.choosedItems.push(state.selectedItem);
+};
+
 const handleClickProviders = (): void => {
   state.isShowProvidersModal = true;
 };
+
+watch(
+  () => props.open,
+  () => {
+    state.isShowProvidersModal = false;
+    state.selectedItem = null;
+    state.choosedItems = [];
+  },
+  {
+    immediate: true
+  }
+);
 </script>
 
 <style scoped>
@@ -226,21 +265,37 @@ const handleClickProviders = (): void => {
   color: var(--black3);
   font-size: 18px;
 }
+.modal-add-provider-order-supply__base-entity {
+  --max-width-subtype: 300px;
+  --max-width-type: 300px;
+  --height-table: 480px;
+}
 
 .modal-add-provider-order-supply__base-entity,
 .modal-add-provider-order-supply__header {
   gap: 15px;
 }
 
-.modal-add-provider-order-supply__switch {
+.modal-add-provider-order-supply__base-entity:has(
+    .table:last-child .scroll-wrapper__track_vertical
+  ) {
+  padding: 15px 6px 15px 15px;
 }
 
-.modal-add-provider-order-supply__table {
+.modal-add-provider-order-supply
+  .modal-add-provider-order-supply__base-entity:has(
+    .table:last-child .scroll-wrapper__track_vertical
+  )
+  .modal-add-provider-order-supply__button {
+  margin-right: 9px;
 }
 
 .modal-add-provider-order-supply__base-entity
   .modal-add-provider-order-supply__button {
   align-self: flex-end;
+  transition:
+    margin-right 0s linear,
+    background-color 0.3s ease-in-out;
 }
 
 .modal-add-provider-order-supply__choosed-table {

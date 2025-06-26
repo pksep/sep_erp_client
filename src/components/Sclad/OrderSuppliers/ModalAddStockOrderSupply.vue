@@ -112,6 +112,7 @@ const {
       return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
         try {
           state.loader = true;
+
           return calle(...args);
         } finally {
           state.loader = false;

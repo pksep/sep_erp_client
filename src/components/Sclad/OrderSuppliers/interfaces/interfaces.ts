@@ -1,6 +1,6 @@
 import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
-  IModalAction,
+  IModalActionEmit,
   ITableEmit,
   IYModal,
   IYModalEmit
@@ -52,7 +52,7 @@ export interface ITemplateModalOrderSuppliersProps extends IYModal {
 
 export interface ITemplateModalOrderSuppliersEmit
   extends IYModalEmit,
-    IModalAction {}
+    IModalActionEmit {}
 
 export interface IModalAddStockOrderSupplyProps extends IYModal {
   typeItem: EntityTypes;
