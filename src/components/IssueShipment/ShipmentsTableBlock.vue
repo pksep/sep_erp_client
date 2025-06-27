@@ -213,7 +213,8 @@ defineExpose({
   background-color: var(--white);
   border-radius: 10px;
 }
+
 .shipments-table-block__table {
-  height: calc(100vh - 374px);
+  height: calc(100vh - 299px);
 }
 </style>
