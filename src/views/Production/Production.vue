@@ -73,6 +73,22 @@
           <span class="bold" data-testid="Production-EmploymentTable-Title"
             >Действующие производственные задания</span
           >
+          <div>
+            <YDropdown
+              class="drop-down__relative"
+              :options="
+                state.allSubdivisionTypes.map(subdivision =>
+                  $tt(`userBlock.subdivision.${subdivision}`)
+                )
+              "
+              :default-option="
+                $tt(`userBlock.subdivision.${EnumSubdivision.Assemble}`)
+              "
+              @change="item => unmountChangeStatus(item)"
+              :data-testid="`ResultWork-TypeDropdown`"
+            />
+          </div>
+
           <div class="scroll-table">
             <EmploymentTable
               v-if="state.getAllTaskForAllUser.length"
@@ -128,6 +144,8 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import Loader from '@/UI/Loader';
 import print from 'print-js';
+import { EnumSubdivision } from '@sep-erp-server/zod-shared';
+import { $tt } from '@/utils/translate';
 
 const router = useRouter();
 
@@ -139,6 +157,13 @@ const state = reactive({
   getAllTaskForAllUser: computed(
     () => productionTaskStore.getAllTaskForAllUser
   ),
+  allSubdivisionTypes: [
+    EnumSubdivision.Assemble,
+    EnumSubdivision.Sclad,
+    EnumSubdivision.Metaloworking
+  ],
+
+  subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
   loader: true
 });
@@ -157,6 +182,22 @@ const openOperationTablo = (userId: number): void => {
   window.open(href, '_blank');
 };
 
+const unmountChangeStatus = async (val: string): Promise<void> => {
+  switch (val) {
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Metaloworking}`):
+      state.subdivisonType = EnumSubdivision.Metaloworking;
+      break;
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Assemble}`):
+      state.subdivisonType = EnumSubdivision.Assemble;
+      break;
+    case $tt(`userBlock.subdivision.${EnumSubdivision.Sclad}`):
+      state.subdivisonType = EnumSubdivision.Sclad;
+      break;
+  }
+
+  await productionTaskStore.fetchGetTaskForAllUser(state.subdivisonType);
+};
+
 const printPage = () => {
   print({
     printable: 'tablebody',
@@ -170,7 +211,7 @@ const printPage = () => {
 
 onMounted(async () => {
   // Получаем таски для всех пользоватлей
-  await productionTaskStore.fetchGetTaskForAllUser();
+  await productionTaskStore.fetchGetTaskForAllUser(state.subdivisonType);
   state.loader = false;
 });
 </script>
@@ -179,6 +220,16 @@ onMounted(async () => {
 .production__menu,
 .employment__table {
   width: 58%;
+}
+
+.drop-down__relative {
+  width: 300px;
+  position: relative;
+}
+
+:deep(.drop-down__relative .select-list-yui-kit__list) {
+  width: 250px;
+  max-height: max-content;
 }
 
 .production__menu > div {

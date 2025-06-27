@@ -10,7 +10,7 @@ export interface IModalUncomplectKitProps extends IDataTestidProp {
   selectKit?: any;
 }
 
-export interface IModalAddWaybillProps extends IDataTestidProp {
+export interface IModalAddNewWaybillProps extends IDataTestidProp {
   assemblyId: number;
   type_open?: 'see' | 'add';
 }

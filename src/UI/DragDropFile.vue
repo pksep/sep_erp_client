@@ -6,17 +6,18 @@
     :data-testid="props.dataTestid"
   />
   <ModalAddFile
-    v-if="state.openModal"
+    v-if="state.keyWhenModalGenerate"
     :parametrs="state.docFiles"
     @unmount="unmount"
-    @close="closeModal"
+    :key="state.keyWhenModalGenerate"
     :data-testid="`${props.dataTestid}-ModalAddFile`"
   />
 </template>
 
 <script setup lang="ts">
+import { random } from 'lodash';
 import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<IDragDropFileProps>(), {});
@@ -24,27 +25,35 @@ const emits = defineEmits(['unmount']);
 
 const state = reactive({
   docFiles: [],
-  openModal: false
+  keyWhenModalGenerate: 0
 });
 
-const unmount = res => {
-  emits('unmount', res);
-  closeModal();
-};
+const unmount = res => emits('unmount', res);
 
-const closeModal = (): void => {
-  state.openModal = false;
-};
+const fileDropped = data => (state.docFiles = [...data]);
 
-const fileDropped = data => {
-  state.openModal = true;
-  state.docFiles = [...data];
-};
+watch(
+  () => state.docFiles,
+  () => {
+    state.keyWhenModalGenerate = random(10, 999);
+  }
+);
 </script>
 
 <style scoped>
 [v-cloak] {
   display: none;
+}
+
+.main {
+  width: 700px;
+  height: 300px;
+  margin: 200px;
+}
+
+.hover_files {
+  background: rgb(110, 110, 110);
+  color: black;
 }
 
 :global(.dnd-yui-kit__label) {

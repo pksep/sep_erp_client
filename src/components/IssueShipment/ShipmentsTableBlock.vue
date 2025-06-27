@@ -44,9 +44,10 @@
           :isShowPlus="props.isShowPlus"
           :isShowKitRemnants="props.isShowKitRemnants"
           ref="shipmentsTableRef"
+          :buyer-id="state.selectedBuyer?.id || 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
           :range="state.rangeToTable"
-          :is_print="props.is_print"
+          :is-print="props.isPrint"
           :shipmentStatus="state.status"
           :shipment_sclad="true"
           :buyer_id="state.selectedBuyer?.id"
@@ -122,6 +123,7 @@ const unmountSortStatus = async val => {
 
 const selectBuyer = (buyer: ModelCompany) => {
   state.selectedBuyer = buyer;
+
   state.isClearDisabled = false;
 };
 

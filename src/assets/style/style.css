@@ -10,6 +10,7 @@
 body {
   margin: 0px;
   background-color: var(--background, #f8f9fd);
+  overflow-x: auto;
 }
 
 label {
@@ -1455,7 +1456,7 @@ table.table-yui-kit td {
   border: initial;
 }
 
-.old-modals>.modal-yui-kit__modal-content {
+.old-modals > .modal-yui-kit__modal-content {
   padding: 15px;
 }
 

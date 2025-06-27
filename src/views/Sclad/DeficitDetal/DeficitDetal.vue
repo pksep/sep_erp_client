@@ -335,9 +335,6 @@ th {
   background: #b6b6b6;
 }
 
-:global(body) {
-  overflow-x: hidden;
-}
 .deficit-detal {
   width: 100%;
 }

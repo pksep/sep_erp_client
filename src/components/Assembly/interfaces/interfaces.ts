@@ -1,14 +1,24 @@
-import { ActionEntityTypes, AssembleStatus } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  AssembleStatus,
+  ModelAssemble
+} from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IComplectationTableProps extends IDataTestidProp {
   izdel: any;
 }
 
-export interface IModalOperationPathProps extends IDataTestidProp {
-  assembleId: number;
+export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
+  assembleId?: number | null;
 }
+
+export interface IModalOperationPathEmit extends IYModalEmit {
+  (e: 'unmount-save', assemble: ModelAssemble): void;
+}
+
 export interface ITableOperationProps extends IDataTestidProp {
   parentData?: {
     parentType: string | null;
