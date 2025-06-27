@@ -1819,7 +1819,7 @@
       :open="state.comingModal"
       @unmount-close="state.comingModal = false"
       :parent-data="{
-        parentId: state.ass.cbed_id,
+        parentId: state.ass?.cbed_id,
         parentType: state.ass?.type_izd
       }"
     />
