@@ -8,6 +8,7 @@
     <template #title>Отметка о выполнении</template>
 
     <div class="modal-content">
+      <span class="subtitle">Информация о детали</span>
       <div class="head-block" data-testid="ModalMark-HeadBlock">
         <div>
           <span class="title">Тип:</span>
@@ -93,20 +94,8 @@
         </div>
       </div>
 
-      <div class="fields" data-testid="ModalMark-Fields">
-        <div data-testid="ModalMark-FlawParagraph">
-          <span data-testid="ModalMark-FlawTitle">Брак: </span>
-          <span data-testid="ModalMark-FlawTitleInput">
-            <YCheckbox
-              v-model="state.brak"
-              data-testid="ModalMark-FlawInput"
-              :disabled="
-                state.actualKol > state.objMaxDet && state?.currentMark?.brak
-              "
-            />
-          </span>
-        </div>
-        <div data-testid="ModalMark-Fields-Flex">
+      <div data-testid="ModalMark-Fields">
+        <div class="field" data-testid="ModalMark-Fields-Flex">
           <span data-testid="ModalMark-Fields-Title">Дата исполнения:</span>
           <YCalendar
             is-small
@@ -115,7 +104,7 @@
             data-testid="ModalMark-DatePicterCustom"
           />
         </div>
-        <div data-testid="ModalMark-Executive-Paragraph">
+        <div class="field" data-testid="ModalMark-Executive-Paragraph">
           <span data-testid="ModalMark-Executive-Title">Исполнитель:</span>
           <YSelectFilter
             class="editor__information-responsible"
@@ -126,103 +115,258 @@
             data-testid="ModalMark-Executive-Select"
           />
         </div>
-        <div data-testid="ModalMark-Executive-CountParagraph">
-          <span data-testid="ModalMark-Executive-CountText"
-            >Кол-во выполненных
-            {{
-              state.typeIzdFromProps === ProductionOperationType.metalworking
-                ? 'деталей'
-                : 'сборочных единиц'
-            }}:</span
+        <div class="block">
+          <div
+            class="field"
+            style="margin-top: 0"
+            data-testid="ModalMark-Executive-CountParagraph"
           >
-          <YInputNumber
-            style="width: 97px"
-            class="minor"
-            :min="state.minDet"
-            :max="state.objMaxDet"
-            v-model="state.actualKol"
-            data-testid="ModalMark-Executive-CountInput"
-          />
-        </div>
+            <span data-testid="ModalMark-Executive-CountText"
+              >Кол-во выполненных
+              {{
+                state.typeIzdFromProps === ProductionOperationType.metalworking
+                  ? 'деталей'
+                  : 'сборочных единиц'
+              }}:</span
+            >
+            <YInputNumber
+              style="width: 97px"
+              :min="state.minDet"
+              :max="state.objMaxDet"
+              v-model="state.actualKol"
+              data-testid="ModalMark-Executive-CountInput"
+            />
+          </div>
 
+          <div class="field" data-testid="ModalMark-FlawParagraph">
+            <span data-testid="ModalMark-FlawTitle">Брак: </span>
+            <span data-testid="ModalMark-FlawTitleInput">
+              <YCheckbox
+                style="vertical-align: middle"
+                v-model="state.brak"
+                data-testid="ModalMark-FlawInput"
+                :disabled="
+                  (state.actualKol > state.objMaxDet &&
+                    state?.currentMark?.brak) ||
+                  +state.actualKol === 0
+                "
+              />
+            </span>
+            <h5>
+              <span>*</span
+              >{{
+                +state.actualKol
+                  ? 'Относится ко всем деталям'
+                  : 'Кол-во деталей не выбрано'
+              }}
+            </h5>
+          </div>
+        </div>
+      </div>
+      <Accordion
+        class="accordion"
+        style="margin-top: 20px"
+        open
+        title="Распределение времени"
+      >
         <div data-testid="ModalMark-FactParagraph">
-          <span data-testid="ModalMark-FactTitle"
-            >Фактическое время выполнения (мин.)</span
-          >
+          <div class="fields-2" data-testid="ModalMark-Time1Operation">
+            <span data-testid="ModalMark-Time1Operation-Title"
+              >Расчетное время (мин)</span
+            >
+            <YTable
+              data-testid="ModalMark-Time1Operation-Table"
+              style="width: 668px"
+            >
+              <template #colspan>
+                <col style="width: 100px" />
+                <col style="width: 150px" />
+                <col style="width: 150px" />
+                <col style="width: 120px" />
+                <col />
+              </template>
+              <template #head>
+                <YHeadTableRow data-testid="ModalMark-Time1Operation-TableRow">
+                  <YTableTh style="height: 40px" />
+                  <YTableTh data-testid="ModalMark-Time1TableHeader-preTime">
+                    Подготовительное
+                  </YTableTh>
+                  <YTableTh data-testid="ModalMark-Time1TableHeader-helperTime">
+                    Вспомогательное
+                  </YTableTh>
+                  <YTableTh data-testid="ModalMark-Time1TableHeader-mainTime">
+                    Основное
+                  </YTableTh>
+                  <YTableTh data-testid="ModalMark-Time1TableHeader-allTime">
+                    Общее время
+                  </YTableTh>
+                </YHeadTableRow>
+              </template>
+              <template #body>
+                <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
+                  <YTableTh>На 1 шт</YTableTh>
+                  <YTableTd>
+                    {{ state.operationExecutionTime.preTime }}
+                  </YTableTd>
+                  <YTableTd
+                    style="padding: 4px 10px"
+                    data-testid="ModalMark-Time1TableData-preTime"
+                  >
+                    {{ state.operationExecutionTime.preTime }}
+                  </YTableTd>
+                  <YTableTd
+                    style="padding: 4px 10px"
+                    data-testid="ModalMark-Time1TableData-helperTime"
+                  >
+                    {{ state.operationExecutionTime.helperTime }}
+                  </YTableTd>
+                  <YTableTd
+                    style="padding: 4px 10px"
+                    data-testid="ModalMark-Time1TableData-mainTime"
+                  >
+                    {{ state.operationExecutionTime.mainTime }}
+                  </YTableTd>
+                </YTableRow>
+                <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
+                  <YTableTh>На партию</YTableTh>
+                  <YTableTd>
+                    {{ state.operationExecutionTime.preTime }}
+                  </YTableTd>
+                  <YTableTd
+                    style="padding: 4px 10px"
+                    data-testid="ModalMark-Time1TableData-preTime"
+                  >
+                    {{ state.operationExecutionTime.preTime }}
+                  </YTableTd>
+                  <YTableTd
+                    style="padding: 4px 10px"
+                    data-testid="ModalMark-Time1TableData-helperTime"
+                  >
+                    {{ state.operationExecutionTime.helperTime }}
+                  </YTableTd>
+                  <YTableTd
+                    style="padding: 4px 10px"
+                    data-testid="ModalMark-Time1TableData-mainTime"
+                  >
+                    {{ state.operationExecutionTime.mainTime }}
+                  </YTableTd>
+                </YTableRow>
+              </template>
+            </YTable>
+          </div>
+          <div class="field" style="margin-top: 15px">
+            <span data-testid="ModalMark-FactTitle"
+              >Фактическое время выполнения (мин)</span
+            >
 
-          <YInputNumber
-            style="width: 97px"
-            class="minor"
-            data-testid="ModalMark-FactInput"
-            v-model="state.executionTime"
-          />
+            <YInputNumber
+              style="width: 97px"
+              data-testid="ModalMark-FactInput"
+              v-model="state.executionTime"
+            />
+          </div>
         </div>
-      </div>
 
-      <div class="fields-2" data-testid="ModalMark-Time1Operation">
-        <span data-testid="ModalMark-Time1Operation-Title"
-          >Время выполнения 1 операции:
-          {{ state.timeExecutionOneOperation }} м.</span
+        <div
+          class="fields-2"
+          style="margin-top: 15px"
+          data-testid="ModalMark-Time1Operation"
         >
-        <YTable
-          data-testid="ModalMark-Time1Operation-Table"
-          style="width: 528px"
-        >
-          <template #head>
-            <YHeadTableRow data-testid="ModalMark-Time1Operation-TableRow">
-              <YTableTh
-                style="height: 40px"
-                data-testid="ModalMark-Time1TableHeader-preTime"
-              >
-                Подготовительное
-              </YTableTh>
-              <YTableTh data-testid="ModalMark-Time1TableHeader-helperTime">
-                Вспомогательное
-              </YTableTh>
-              <YTableTh data-testid="ModalMark-Time1TableHeader-mainTime">
-                Основное
-              </YTableTh>
-            </YHeadTableRow>
-          </template>
-          <template #body>
-            <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
-              <YTableTd
-                style="padding: 4px 10px"
-                data-testid="ModalMark-Time1TableData-preTime"
-              >
-                <YInputNumber
-                  class="minor"
-                  size="small"
-                  style="width: 128px"
-                  v-model="state.operationExecutionTime.preTime"
-                />
-              </YTableTd>
-              <YTableTd
-                style="padding: 4px 10px"
-                data-testid="ModalMark-Time1TableData-helperTime"
-              >
-                <YInputNumber
-                  class="minor"
-                  size="small"
-                  style="width: 128px"
-                  v-model="state.operationExecutionTime.helperTime"
-                />
-              </YTableTd>
-              <YTableTd
-                style="padding: 4px 10px"
-                data-testid="ModalMark-Time1TableData-mainTime"
-              >
-                <YInputNumber
-                  class="minor"
-                  size="small"
-                  style="width: 128px"
-                  v-model="state.operationExecutionTime.mainTime"
-                />
-              </YTableTd>
-            </YTableRow>
-          </template>
-        </YTable>
-      </div>
+          <YTable
+            data-testid="ModalMark-Time1Operation-Table"
+            style="width: 668px"
+          >
+            <template #colspan>
+              <col style="width: 100px" />
+              <col style="width: 150px" />
+              <col style="width: 150px" />
+              <col style="width: 120px" />
+              <col />
+            </template>
+            <template #head>
+              <YHeadTableRow data-testid="ModalMark-Time1Operation-TableRow">
+                <YTableTh style="height: 40px" />
+                <YTableTh data-testid="ModalMark-Time1TableHeader-preTime">
+                  Подготовительное
+                </YTableTh>
+                <YTableTh data-testid="ModalMark-Time1TableHeader-helperTime">
+                  Вспомогательное
+                </YTableTh>
+                <YTableTh data-testid="ModalMark-Time1TableHeader-mainTime">
+                  Основное
+                </YTableTh>
+                <YTableTh data-testid="ModalMark-Time1TableHeader-allTime">
+                  Общее время
+                </YTableTh>
+              </YHeadTableRow>
+            </template>
+            <template #body>
+              <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
+                <YTableTh style="height: 40px"> На 1 шт </YTableTh>
+                <YTableTd
+                  style="padding: 4px 10px"
+                  data-testid="ModalMark-Time1TableData-preTime"
+                >
+                  {{ state.operationExecutionTime.preTime }}
+                </YTableTd>
+                <YTableTd
+                  style="padding: 4px 10px"
+                  data-testid="ModalMark-Time1TableData-helperTime"
+                >
+                  {{ state.operationExecutionTime.helperTime }}
+                </YTableTd>
+                <YTableTd
+                  style="padding: 4px 10px"
+                  data-testid="ModalMark-Time1TableData-mainTime"
+                >
+                  {{ state.operationExecutionTime.mainTime }}
+                </YTableTd>
+                <YTableTd
+                  style="padding: 4px 10px"
+                  data-testid="ModalMark-Time1TableData-mainTime"
+                >
+                  {{
+                    state.operationExecutionTime.preTime +
+                    state.operationExecutionTime.helperTime +
+                    state.operationExecutionTime.mainTime
+                  }}
+                </YTableTd>
+              </YTableRow>
+              <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
+                <YTableTh style="height: 40px"> На партию </YTableTh>
+                <YTableTd
+                  style="padding: 4px 10px"
+                  data-testid="ModalMark-Time1TableData-preTime"
+                >
+                  {{ state.operationExecutionTime.preTime }}
+                </YTableTd>
+                <YTableTd
+                  style="padding: 4px 10px"
+                  data-testid="ModalMark-Time1TableData-helperTime"
+                >
+                  {{ state.operationExecutionTime.helperTime }}
+                </YTableTd>
+                <YTableTd
+                  style="padding: 4px 10px"
+                  data-testid="ModalMark-Time1TableData-mainTime"
+                >
+                  {{ state.operationExecutionTime.mainTime }}
+                </YTableTd>
+                <YTableTd
+                  style="padding: 4px 10px"
+                  data-testid="ModalMark-Time1TableData-mainTime"
+                >
+                  {{
+                    state.operationExecutionTime.preTime +
+                    state.operationExecutionTime.helperTime +
+                    state.operationExecutionTime.mainTime
+                  }}
+                </YTableTd>
+              </YTableRow>
+            </template>
+          </YTable>
+        </div>
+      </Accordion>
 
       <div class="fields-2">
         <span data-testid="ModalMark-Note-Title">Описание/Примечание</span>
@@ -292,7 +436,7 @@
  */
 import * as _ from 'lodash';
 import { random } from 'lodash';
-import { showMessage, unwrapTitle } from '@/utils';
+import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
 import { useOperationStore } from '@/stores/operation';
@@ -311,6 +455,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import Loader from '@/UI/Loader.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -334,7 +479,7 @@ const state = reactive({
   objMaKolInThisMark: 0,
   objKolvoCreateInOperation: 0,
   objKolvoAll: 0,
-  minDet: 1,
+  minDet: 0,
   openModal: false,
   assembleId: null,
   metaloworkingId: null,
@@ -421,7 +566,7 @@ const save = async (): Promise<void> => {
     assemble_id: state.assembleId,
     description: state.description,
     metaloworking_id: state.metaloworkingId,
-    operation_execution_time: JSON.stringify(state.operationExecutionTime),
+    operation_execution_time: state.operationExecutionTime,
     execution_time: state.executionTime,
     production_task_id: props.productionTaksId || null
   };
@@ -445,7 +590,7 @@ const fethUpdate = async (): Promise<void> => {
     brak: state.brak,
     oper_id: state.operationId,
     operation_execution_time: JSON.stringify(state.operationExecutionTime),
-    execution_time: state.executionTime
+    execution_time: +state.executionTime
   });
   state.loader = false;
   if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
@@ -617,8 +762,13 @@ span {
 .modal-content {
   padding-bottom: 100px;
 }
-.head-block,
-.fields {
+.block {
+  border-radius: 10px;
+  padding: 20px;
+  background-color: var(--blue15);
+  margin-top: 20px;
+}
+.head-block {
   border-radius: 10px;
   padding: 20px;
   background-color: var(--blue15);
@@ -658,17 +808,17 @@ span {
   }
 }
 
-.fields {
-  margin-top: 15px;
-  padding: 0;
-  background-color: transparent;
-  & > div {
-    align-items: center;
-    gap: 10px;
-  }
-  & span {
-    min-height: min-content;
-  }
+.subtitle {
+  display: block;
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 .fields-2 {
@@ -695,6 +845,26 @@ span {
   & button {
     margin: 0;
   }
+}
+
+h5 {
+  font-weight: 400;
+  font-size: 12px;
+  margin: 0;
+
+  & span {
+    color: var(--red6);
+    font-size: 12px;
+  }
+}
+
+.table-td {
+  text-align: center;
+}
+
+:deep(.accordion h3) {
+  color: black !important;
+  font-weight: 400 !important;
 }
 
 :deep(.description-textarea .input-yui-kit__input) {
