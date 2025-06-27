@@ -212,7 +212,7 @@
                 "
                 data-testid="TableComplect-TableComplect-RowOrderedCell"
               >
-                {{ ass.cbed.production_ordered }}
+                {{ ass?.cbed?.production_ordered }}
               </td>
               <!-- Заказано -->
               <td
@@ -454,17 +454,17 @@
         :data-testid="`TableComplect-TableComplect-ModalShipmentsToIzed${state.shipmentKey}`"
       />
       <ModalOperationPath
-        @unmount="unmount_operation_path"
-        :assembleId="state.ass_props.id"
-        v-if="state.ass_props"
-        :key="state.keyOperationPathModal"
-        :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props.id}`"
+        :open="state.isShowAssembleOperation"
+        :assembleId="state?.ass_props?.id"
+        :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props?.id}`"
+        @unmount-close="unmountCloseModal"
+        @unmount-save="unmountOperationPath"
       />
       <ModalDescription
         :open="state.modalDescription"
         :parametrs="state.description"
         :data-testid="`TableComplect-TableComplect-ModalDescription`"
-        @close="state.modalDescription = false"
+        @unmount-close="state.modalDescription = false"
       />
       <ModalCbed
         :id="state.parametrs_cbed"
@@ -583,6 +583,7 @@ const state = reactive({
 
   keyOperationPathModal: 0,
   ass_props: null,
+  isShowAssembleOperation: false,
   description: '',
   modalDescription: false,
 
@@ -613,7 +614,11 @@ watch(
   }
 );
 
-const unmount_operation_path = async assemble => {
+const unmountCloseModal = (): void => {
+  state.isShowAssembleOperation = false;
+};
+
+const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -714,7 +719,7 @@ const openOperationPath = ass => {
   if (!ass.tech_process || !ass.tech_process.operations)
     return showMessage('', 'Нет Технологической операции!', 'w');
   state.ass_props = ass;
-  state.keyOperationPathModal = random(1, 999);
+  state.isShowAssembleOperation = true;
 };
 
 const returnStatusHandle = (status, precent = 0) => {

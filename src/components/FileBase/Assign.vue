@@ -37,10 +37,10 @@
       :data-testid="`Assign-ModalBaseCbed${state.key['addingFileToCbed']}`"
     />
     <ModalAllProduct
-      v-if="state.show['addingFileToProduct']"
-      @close="state.show['addingFileToProduct'] = false"
-      @unmount="responsProduct"
+      :open="state.show['addingFileToProduct']"
       :data-testid="`Assign-ModalAllProduct${state.key['addingFileToProduct']}`"
+      @unmount="responsProduct"
+      @close="state.show['addingFileToProduct'] = false"
     />
     <ModalBaseEquipment
       :key="state.key['addingFileToEquipment']"

@@ -221,10 +221,10 @@
     :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
   />
   <ModalOperationPath
+    :open="state.isShowAssembleOpearationModal"
     :assemble-id="state.assemblyId"
-    v-if="state.operationAssemblyKey"
-    :key="state.operationAssemblyKey"
     :data-testid="`CommonTable-ModalOperationPath${state.assemblyId}`"
+    @unmount-close="unmountCloseModal"
   />
 
   <ModalCbed
@@ -292,7 +292,7 @@ const state = reactive({
   metalloworkingId: null,
   operationMetalloworkingKey: null,
   assemblyId: null,
-  operationAssemblyKey: null,
+  isShowAssembleOpearationModal: null,
 
   watchUsersPosition: computed(() =>
     usersStore.getUsers.map(user => {
@@ -317,6 +317,10 @@ const state = reactive({
 
 const rootElement = ref(null);
 
+const unmountCloseModal = (): void => {
+  state.isShowAssembleOpearationModal = false;
+};
+
 const showOperationLength = (entity): void =>
   entity?.techProcesses?.operations?.length || 0;
 
@@ -329,7 +333,7 @@ const openOperationPath = (item): void => {
     state.operationMetalloworkingKey = uuidv4();
   } else {
     state.assemblyId = item.id;
-    state.operationAssemblyKey = uuidv4();
+    state.isShowAssembleOpearationModal = uuidv4();
   }
 };
 

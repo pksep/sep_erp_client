@@ -1,9 +1,9 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="closeModal"
     class="right-menu-modal"
     :data-testid="props.dataTestid"
+    @close="closeModal"
   >
     <div
       class="company-modal"
@@ -568,7 +568,7 @@ h4 {
 }
 
 .right-menu-modal {
-  width: 1115px;
+  width: 1121px;
   height: 100%;
   display: grid;
 

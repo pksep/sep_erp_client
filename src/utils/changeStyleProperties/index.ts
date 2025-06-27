@@ -1,3 +1,5 @@
+import { TChangeStyleProperties } from '@/utils/changeStyleProperties/interface';
+
 /**
  * Принимает и изменяет стили у элемента или корневого элемента
  * @param {Record<string, string>} styles объект стилей
@@ -17,7 +19,7 @@
  * ```
  */
 export default function changeStyleProperties<T extends string>(
-  styles: Partial<Record<T, string | number>>,
+  styles: TChangeStyleProperties<T>,
   element: HTMLElement = document.documentElement
 ): void {
   for (const [style, property] of Object.entries(styles)) {

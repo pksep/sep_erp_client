@@ -153,9 +153,12 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/comingsclad',
-    name: 'Приход на склад',
+    name: 'comingsclad',
     component: ComingSclad,
-    meta: { parent: '/sclad' }
+    meta: {
+      parent: '/sclad',
+      title: 'Приход на склад от поставщиков и производства'
+    }
   },
   {
     path: '/consumptionsclad',

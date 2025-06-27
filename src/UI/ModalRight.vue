@@ -2,7 +2,9 @@
   <YModal
     class="modal-right right-menu-modal"
     v-bind="props"
-    @close="closeModal"
+    @close="$emit('unmount-close')"
+    @unmounted="$emit('unmount-unmounted')"
+    @end-animation="$emit('unmount-end-animation')"
   >
     <div class="modal-right__content" :class="classContent">
       <div class="modal-right__main" :class="classMain">
@@ -17,6 +19,10 @@
         <slot name="bottom"></slot>
       </div>
     </div>
+
+    <div v-if="loader" class="modal-right__loader-wrapper">
+      <YLoader class="modal-right__loader" />
+    </div>
   </YModal>
 </template>
 
@@ -29,12 +35,15 @@ defineOptions({
 });
 
 const slots = useSlots();
-const props = withDefaults(defineProps<IYModal>(), {
+const props = withDefaults(defineProps<IYModal & { loader?: boolean }>(), {
   width: 'clamp(587px, 30vw, 900px)',
-  height: '100vh'
+  height: '100%',
+  loader: false
 });
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
+  (e: 'unmount-unmounted'): void;
+  (e: 'unmount-end-animation'): void;
 }>();
 
 const state = reactive<{
@@ -128,5 +137,34 @@ onMounted(() => {
 
   border-radius: 10px;
   box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.07);
+}
+
+.modal-right__loader-wrapper {
+  z-index: 10;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal-right .modal-right__loader {
+  --width: 185px;
+  width: var(--width);
+  height: var(--width);
+  justify-content: center;
+  border-radius: 16px;
+
+  background-color: var(--white);
+}
+
+.modal-right:has(.modal-right__loader) {
+  overflow: hidden;
 }
 </style>
