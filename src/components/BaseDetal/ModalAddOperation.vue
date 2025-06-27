@@ -31,15 +31,11 @@
           <div>
             <div>
               <span>Подготовительное время, н.м.:</span>
-              <YInputNumber class="initial" min="0" v-model="state.preTime" />
+              <span>{{ state.preTime }}</span>
             </div>
             <div>
               <span>Вспомогательное время, н.м.:</span>
-              <YInputNumber
-                class="initial"
-                min="0"
-                v-model="state.helperTime"
-              />
+              <span>{{ state.helperTime }}</span>
             </div>
             <div>
               <span>Основное время, н.м.:</span>
@@ -345,7 +341,12 @@ const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
 
 const handleSelect = selectedName => {
-  state.name = state.getTypeOperations.find(t => t.name === selectedName).id;
+  const typeOperation = state.getTypeOperations.find(
+    t => t.name === selectedName
+  );
+  state.name = typeOperation.id;
+  state.preTime = typeOperation.preTimeMinute;
+  state.helperTime = typeOperation.helperTimeMinute;
 };
 
 const instrumentTypeIndex = computed(() => {
