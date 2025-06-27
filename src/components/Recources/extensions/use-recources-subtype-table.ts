@@ -1,15 +1,15 @@
 import {
   IRecourceSubtypeItem,
-  IRecourceType
+  TRecourceSubype
 } from '@/components/Recources/interface/interface';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useMaterialStore } from '@/stores/material';
-import { RecourcesEntityEnum } from '@/utils/enums';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  EnumEntityDeliveryItem,
   InstansMaterial,
   InstansTypeInstrument
 } from '@sep-erp-server/zod-shared';
@@ -18,7 +18,7 @@ import { reactive, toValue, watch } from 'vue';
 
 const useRecourcesSubtypeTable = (
   filters: {
-    type: () => RecourcesEntityEnum;
+    type: () => EnumEntityDeliveryItem;
     instance?: () => InstansMaterial | InstansTypeInstrument;
   },
   options?: IExtenstionOptions
@@ -88,7 +88,7 @@ const useRecourcesSubtypeTable = (
       let res = [];
 
       switch (toValue(filters.type)) {
-        case RecourcesEntityEnum.material:
+        case EnumEntityDeliveryItem.material:
           await materialStore.fetchAllSubtypeMaterialPagination({
             page: state.page,
             instans: toValue(filters.instance),
@@ -99,7 +99,7 @@ const useRecourcesSubtypeTable = (
           res = allSubTypeMaterial.value;
           break;
 
-        case RecourcesEntityEnum.equipment:
+        case EnumEntityDeliveryItem.equipment:
           await equipmentStore.fetchEquipmentSubtypePagination({
             page: state.page,
             searchString: state.searchString,
@@ -112,7 +112,7 @@ const useRecourcesSubtypeTable = (
           res = allEquipmentSubtype.value;
           break;
 
-        case RecourcesEntityEnum.instrument: {
+        case EnumEntityDeliveryItem.instrument: {
           const instans: InstansTypeInstrument = toValue(
             filters.instance
           ) as InstansTypeInstrument;
@@ -128,7 +128,7 @@ const useRecourcesSubtypeTable = (
           break;
         }
 
-        case RecourcesEntityEnum.inventary:
+        case EnumEntityDeliveryItem.inventary:
           await inventaryStore.fetchInventarySubypePagination({
             page: state.page,
             searchString: state.searchString,
@@ -186,22 +186,22 @@ const useRecourcesSubtypeTable = (
     let [itemsCount, itemsLength] = [0, 0];
 
     switch (toValue(filters.type)) {
-      case RecourcesEntityEnum.material:
+      case EnumEntityDeliveryItem.material:
         itemsCount = getSubtypeMaterialsCount.value;
         itemsLength = allSubTypeMaterial.value.length;
         break;
 
-      case RecourcesEntityEnum.instrument:
+      case EnumEntityDeliveryItem.instrument:
         itemsCount = allSubtypeInstrumentCount.value;
         itemsLength = allSubtypeInstrument.value.length;
         break;
 
-      case RecourcesEntityEnum.equipment:
+      case EnumEntityDeliveryItem.equipment:
         itemsCount = allEquipmentSubtypeCount.value;
         itemsLength = allEquipmentSubtype.value.length;
         break;
 
-      case RecourcesEntityEnum.inventary:
+      case EnumEntityDeliveryItem.inventary:
         itemsCount = getSubtypeInventaryCount.value;
         itemsLength = getSubtypeInventary.value.length;
         break;
@@ -229,7 +229,7 @@ const useRecourcesSubtypeTable = (
    * @param types
    * @returns
    */
-  const getTypeItems = (types: IRecourceType[]): IRecourceSubtypeItem[] =>
+  const getTypeItems = (types: TRecourceSubype[]): IRecourceSubtypeItem[] =>
     types.map(type => getTypeItem(type));
 
   /**
@@ -237,7 +237,7 @@ const useRecourcesSubtypeTable = (
    * @param type
    * @returns
    */
-  const getTypeItem = (type: IRecourceType): IRecourceSubtypeItem => ({
+  const getTypeItem = (type: TRecourceSubype): IRecourceSubtypeItem => ({
     id: type.id,
     name: type.name
   });

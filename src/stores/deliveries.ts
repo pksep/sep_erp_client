@@ -1,4 +1,8 @@
 import Req from '@/utils/req';
+import {
+  CreateDeliveriesDtoZodType,
+  ModelDeliveries
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useDeliveriesStore = defineStore('deliveries', {
@@ -11,13 +15,15 @@ export const useDeliveriesStore = defineStore('deliveries', {
     getAllDeliveriesCount: state => state._deliveriesCount
   },
   actions: {
-    async fetchNewDeliveries(data) {
+    async fetchNewDeliveries(
+      data: CreateDeliveriesDtoZodType
+    ): Promise<ModelDeliveries | null> {
       const res = await Req(`api/deliveries`, {
         method: 'POST',
-        body: data
+        body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
-      return true;
+      if (!res.ok) return null;
+      return await res.json();
     },
 
     async fetchGetDeliveriesPagination(data) {

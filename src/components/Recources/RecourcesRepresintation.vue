@@ -7,14 +7,14 @@
     />
 
     <YSwitch
-      v-if="stateRecourcesTable.type === RecourcesEntityEnum.material"
+      v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
       class="recources-represintation__switch"
       :items="switchMaterialTypes"
       @change="unmountSwitchMaterialWithReset"
     />
 
     <YSwitch
-      v-if="stateRecourcesTable.type === RecourcesEntityEnum.instrument"
+      v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
       class="recources-represintation__switch"
       :items="switchInstrumentTypes"
       @change="unmountSwitchInstrumentWithReset"
@@ -40,8 +40,8 @@ import useRecourcesTables from '@/components/Recources/extensions/use-recources-
 import { IRecourcesRepresintationEmit } from '@/components/Recources/interface/interface';
 import RecourcesTables from '@/components/Recources/RecourcesTables.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
-import { RecourcesEntityEnum } from '@/utils/enums';
 import {
+  EnumEntityDeliveryItem,
   InstansMaterial,
   InstansTypeInstrument
 } from '@sep-erp-server/zod-shared';
@@ -55,10 +55,10 @@ const emit = defineEmits<IRecourcesRepresintationEmit>();
 
 const instance = computed(() => {
   switch (stateRecourcesTable.type) {
-    case RecourcesEntityEnum.material:
+    case EnumEntityDeliveryItem.material:
       return stateRecourcesTable.materialType;
 
-    case RecourcesEntityEnum.instrument:
+    case EnumEntityDeliveryItem.instrument:
       return stateRecourcesTable.instumentType;
 
     default:

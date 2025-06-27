@@ -3,9 +3,9 @@ import useRecourcesSubtypeTable from '@/components/Recources/extensions/use-reco
 import useRecourcesTypeTable from '@/components/Recources/extensions/use-recources-type-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
-import { RecourcesEntityEnum } from '@/utils/enums';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
+  EnumEntityDeliveryItem,
   InstansMaterial,
   InstansTypeInstrument
 } from '@sep-erp-server/zod-shared';
@@ -16,28 +16,28 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
     useSwitch([
       {
         label: 'Материалы',
-        value: RecourcesEntityEnum.material
+        value: EnumEntityDeliveryItem.material
       },
       {
         label: 'Инструмент',
-        value: RecourcesEntityEnum.instrument
+        value: EnumEntityDeliveryItem.instrument
       },
       {
         label: 'Оборудование',
-        value: RecourcesEntityEnum.equipment
+        value: EnumEntityDeliveryItem.equipment
       },
       {
         label: 'Техника и инвентарь',
-        value: RecourcesEntityEnum.inventary
+        value: EnumEntityDeliveryItem.inventary
       }
     ]);
 
   const state = reactive<{
-    type: RecourcesEntityEnum;
+    type: EnumEntityDeliveryItem;
     materialType: InstansMaterial;
     instumentType: InstansTypeInstrument;
   }>({
-    type: RecourcesEntityEnum.material,
+    type: EnumEntityDeliveryItem.material,
     materialType: InstansMaterial.all,
     instumentType: InstansTypeInstrument.all
   });
@@ -55,7 +55,7 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
     {
       type: () => state.type,
       instance: () => {
-        if (state.type === RecourcesEntityEnum.material) {
+        if (state.type === EnumEntityDeliveryItem.material) {
           return state.materialType;
         } else {
           return state.instumentType;
@@ -74,7 +74,7 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
     {
       type: () => state.type,
       instance: () => {
-        if (state.type === RecourcesEntityEnum.material) {
+        if (state.type === EnumEntityDeliveryItem.material) {
           return state.materialType;
         } else {
           return state.instumentType;
@@ -93,7 +93,7 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
     {
       type: () => state.type,
       instance: () => {
-        if (state.type === RecourcesEntityEnum.material) {
+        if (state.type === EnumEntityDeliveryItem.material) {
           return state.materialType;
         } else {
           return state.instumentType;
@@ -116,7 +116,7 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
    * @param item
    */
   const unmountSwitchEntity = (
-    item: ISwitchEmitItem<RecourcesEntityEnum>
+    item: ISwitchEmitItem<EnumEntityDeliveryItem>
   ): void => {
     const newType = handleSwitchEntity(item);
 

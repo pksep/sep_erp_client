@@ -1,20 +1,40 @@
 import { EnumRecourceTable } from '@/components/Recources/enum/enum';
 import { ITableEmit } from '@/UI/interfaces/interfaces';
-import { RecourcesEntityEnum } from '@/utils/enums';
 import {
+  EnumEntityDeliveryItem,
   InstansMaterial,
   InstansTypeInstrument,
+  ModelEquipment,
+  ModelEquipmentPType,
   ModelEquipmentType,
+  ModelInstrument,
+  ModelInventary,
+  ModelMaterial,
+  ModelNameInstrument,
   ModelPInstrument,
   ModelPInventary,
+  ModelPTInventary,
+  ModelSubtypeMaterial,
   ModelTypeMaterial
 } from '@sep-erp-server/zod-shared';
 
-export type IRecourceType =
+export type TRecourceType =
   | ModelEquipmentType
-  | ModelPInstrument
+  | ModelNameInstrument
   | ModelTypeMaterial
   | ModelPInventary;
+
+export type TRecourceSubype =
+  | ModelEquipmentPType
+  | ModelPInstrument
+  | ModelSubtypeMaterial
+  | ModelPTInventary;
+
+export type TRecourceEntity =
+  | ModelMaterial
+  | ModelEquipment
+  | ModelInventary
+  | ModelInstrument;
 
 export interface IRecourceTypeItem {
   id: number;
@@ -32,11 +52,11 @@ export interface IRecourceItem {
 }
 
 export interface IRecourcesRepresintationEmit {
-  (e: 'unmount-select', item: IRecourceType | null): void;
+  (e: 'unmount-select', item: TRecourceType | null): void;
 }
 
 export interface IRecourcesTablesProps {
-  type: RecourcesEntityEnum;
+  type: EnumEntityDeliveryItem;
   instance?: InstansMaterial | InstansTypeInstrument;
   typeItems: IRecourceTypeItem[];
   subtypeItems: IRecourceSubtypeItem[];
@@ -52,7 +72,7 @@ export interface IRecourcesTablesEmit {
 export interface IRecourcesTableProps<T extends { id: number; name: string }> {
   headerTitle: string;
   items: T[];
-  type?: RecourcesEntityEnum;
+  type?: EnumEntityDeliveryItem;
   instance?: InstansMaterial | InstansTypeInstrument;
   searchString?: string;
 }

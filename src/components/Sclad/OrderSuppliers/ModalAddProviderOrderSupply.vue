@@ -11,6 +11,7 @@
     @unmount-unmounted="unmountUnmounted"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
+    @unmount-save="createDelivery"
   >
     <template #title> Создание заказа поставщика </template>
 
@@ -107,6 +108,11 @@
             Выбранные позиции
           </div>
 
+          <DeliveryChoosedTable
+            :items="stateDilveryTable.items"
+            @unmount-delete-item="unmountDeleteDeliver"
+            @unmount-change-item="unmountReplacementDeliveryItem"
+          />
           <div class="modal-add-provider-order-supply__choosed-table"></div>
         </div>
       </ContrastBlock>
@@ -124,7 +130,8 @@
 
 <script setup lang="ts">
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import { IRecourceType } from '@/components/Recources/interface/interface';
+import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue';
+import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import useDeliverySupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-delivery-supply-form';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
@@ -140,12 +147,18 @@ defineOptions({
 
 const {
   state: stateForm,
+  stateDilveryTable,
   date,
   handleCalendar,
   unmountDescription,
   unmountDocuments,
   unmountClearProvider,
-  unmountChangeProvider
+  unmountChangeProvider,
+  addDeliveryItem,
+  deleteDeliveryItem: unmountDeleteDeliver,
+  resetForm,
+  replacementDeliveryItem: unmountReplacementDeliveryItem,
+  createDelivery
 } = useDeliverySupplyForm();
 
 const props = defineProps<IYModal>();
@@ -155,12 +168,10 @@ const isCanChoose = computed(() => Boolean(state.selectedItem));
 
 const state = reactive<{
   isShowProvidersModal: boolean;
-  selectedItem: IRecourceType | null;
-  choosedItems: IRecourceType[];
+  selectedItem: TRecourceEntity | null;
 }>({
   isShowProvidersModal: false,
-  selectedItem: null,
-  choosedItems: []
+  selectedItem: null
 });
 
 const unmountClose = (): void => {
@@ -181,13 +192,12 @@ const unmountCloseModal = (): void => {
  * Обрабатывает выбор элемента
  * @param item
  */
-const unmountSelectItem = (item: IRecourceType): void => {
+const unmountSelectItem = (item: TRecourceEntity): void => {
   state.selectedItem = item;
 };
 
 const handleChoose = (): void => {
-  //TODO Сделать проверку на то что там уже есть похожий объект (id , type)
-  if (state.selectedItem) state.choosedItems.push(state.selectedItem);
+  if (state.selectedItem) addDeliveryItem(state.selectedItem);
 };
 
 const handleClickProviders = (): void => {
@@ -199,7 +209,7 @@ watch(
   () => {
     state.isShowProvidersModal = false;
     state.selectedItem = null;
-    state.choosedItems = [];
+    resetForm();
   },
   {
     immediate: true

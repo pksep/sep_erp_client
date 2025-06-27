@@ -1,13 +1,13 @@
-import { IRecourceType } from '@/components/Recources/interface/interface';
+import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useMaterialStore } from '@/stores/material';
-import { RecourcesEntityEnum } from '@/utils/enums';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  EnumEntityDeliveryItem,
   InstansMaterial,
   InstansTypeInstrument
 } from '@sep-erp-server/zod-shared';
@@ -16,7 +16,7 @@ import { reactive, toValue, watch } from 'vue';
 
 const useRecourcesEntityTable = (
   filters: {
-    type: () => RecourcesEntityEnum;
+    type: () => EnumEntityDeliveryItem;
     instance?: () => InstansMaterial | InstansTypeInstrument;
   },
   options?: IExtenstionOptions
@@ -75,7 +75,7 @@ const useRecourcesEntityTable = (
     isScrolling: boolean;
     page: number;
     searchString: string;
-    items: IRecourceType[];
+    items: TRecourceEntity[];
     selectedTypeId: number | null;
     selectedSubtypeId: number | null;
   }>({
@@ -122,7 +122,7 @@ const useRecourcesEntityTable = (
       let res = [];
 
       switch (toValue(filters.type)) {
-        case RecourcesEntityEnum.material:
+        case EnumEntityDeliveryItem.material:
           await materialStore.fetchGetAllMaterialsPagination({
             instans: toValue(filters.instance),
             page: state.page,
@@ -134,7 +134,7 @@ const useRecourcesEntityTable = (
           res = getAllMaterials.value;
           break;
 
-        case RecourcesEntityEnum.equipment:
+        case EnumEntityDeliveryItem.equipment:
           await equipmentStore.fetchEquipmentPagination({
             page: state.page,
             searchString: state.searchString,
@@ -145,7 +145,7 @@ const useRecourcesEntityTable = (
           res = allEquipment.value;
           break;
 
-        case RecourcesEntityEnum.instrument: {
+        case EnumEntityDeliveryItem.instrument: {
           const instans: InstansTypeInstrument = toValue(
             filters.instance
           ) as InstansTypeInstrument;
@@ -162,7 +162,7 @@ const useRecourcesEntityTable = (
           break;
         }
 
-        case RecourcesEntityEnum.inventary:
+        case EnumEntityDeliveryItem.inventary:
           await inventaryStore.fetchInventaryPagination({
             page: state.page,
             searchString: state.searchString,
@@ -221,22 +221,22 @@ const useRecourcesEntityTable = (
     let [itemsCount, itemsLength] = [0, 0];
 
     switch (toValue(filters.type)) {
-      case RecourcesEntityEnum.material:
+      case EnumEntityDeliveryItem.material:
         itemsCount = getMaterialCount.value;
         itemsLength = getAllMaterials.value.length;
         break;
 
-      case RecourcesEntityEnum.instrument:
+      case EnumEntityDeliveryItem.instrument:
         itemsCount = allInstrumentCount.value;
         itemsLength = allInstruments.value.length;
         break;
 
-      case RecourcesEntityEnum.equipment:
+      case EnumEntityDeliveryItem.equipment:
         itemsCount = allEquipmentCount.value;
         itemsLength = allEquipment.value.length;
         break;
 
-      case RecourcesEntityEnum.inventary:
+      case EnumEntityDeliveryItem.inventary:
         itemsCount = getInventaryCount.value;
         itemsLength = getInventary.value.length;
         break;

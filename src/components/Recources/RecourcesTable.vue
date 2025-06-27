@@ -45,7 +45,7 @@ import {
   IRecourcesTableEmit,
   IRecourcesTableProps
 } from '@/components/Recources/interface/interface';
-import { RecourcesEntityEnum } from '@/utils/enums';
+import { EnumEntityDeliveryItem } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({
@@ -54,7 +54,7 @@ defineOptions({
 
 const props = withDefaults(defineProps<IRecourcesTableProps<T>>(), {
   searchString: '',
-  type: RecourcesEntityEnum.material
+  type: EnumEntityDeliveryItem.material
 });
 
 const emit = defineEmits<IRecourcesTableEmit>();
