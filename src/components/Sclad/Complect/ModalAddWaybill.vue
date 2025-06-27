@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     v-bind="props"
-    @close="closeModal"
+    @unmount-close="closeModal"
     :data-testid="props.dataTestid"
     width="1723px"
   >
@@ -245,11 +245,11 @@
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-SelectCell`"
-                    @click.stop
                   >
                     <div
                       class="center_block checkbox_parent"
                       :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxParent`"
+                      @click.stop
                     >
                       <YCheckbox
                         @update:model-value="addShipments(item.id)"
@@ -293,11 +293,11 @@
                   <YTableTd
                     class="center"
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetCheckboxCell"
-                    @click.stop
                   >
                     <div
                       class="center_block checkbox_parent"
                       data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetSelectedCheckbox"
+                      @click.stop
                     >
                       <YCheckbox
                         @update:model-value="addShipments(-1)"
@@ -415,13 +415,13 @@
               >
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 66px" />
+                  <col style="width: 28px" />
                   <col style="width: 170px" />
                   <col style="width: 140px" />
                   <col style="width: 205px" />
+                  <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 110px" />
-                  <col style="width: 155px" />
+                  <col style="width: 100px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
@@ -479,7 +479,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-CollectedSetsColumn"
                     >
-                      Скомплектованные наборы
+                      Собранные наборы
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -663,7 +663,7 @@
                     >
                       {{ cbed?.assemble?.collected || 0 }}
                     </YTableTd>
-                    <!-- Скомплектованные наборы -->
+                    <!-- Собранные наборы -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DeficitCell`"
@@ -790,15 +790,15 @@
               <YTable data-testid="ModalAddWaybill-DetailsTable-Table">
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 66px" />
+                  <col style="width: 28px" />
                   <col style="width: 170px" />
                   <col style="width: 140px" />
                   <col style="width: 205px" />
-                  <col style="width: 110px" />
+                  <col style="width: 70px" />
                   <col style="width: 222px" />
                   <col style="width: 125px" />
                   <col style="width: 110px" />
-                  <col style="width: 155px" />
+                  <col style="width: 100px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
@@ -865,7 +865,7 @@
                     >
                       Потребность
                     </YTableTh>
-                    <YTableTh rowspan="2"> Скомплектованные наборы </YTableTh>
+                    <YTableTh rowspan="2"> Собранные наборы </YTableTh>
                     <YTableTh
                       rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-DeficitColumn"
@@ -1169,11 +1169,11 @@
               <YTable data-testid="ModalAddWaybill-PurchasedDetailsTable-Table">
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 66px" />
+                  <col style="width: 28px" />
                   <col style="width: 227px" />
+                  <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 110px" />
-                  <col style="width: 155px" />
+                  <col style="width: 100px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
@@ -1436,9 +1436,9 @@
               <YTable data-testid="ModalAddWaybill-MaterialsTable-Table">
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 66px" />
+                  <col style="width: 28px" />
                   <col style="width: 227px" />
-                  <col style="width: 110px" />
+                  <col style="width: 70px" />
                   <col style="width: 110px" />
                   <col style="width: 155px" />
                   <col style="width: 115px" />
@@ -1818,6 +1818,10 @@
     <ModalComing
       :open="state.comingModal"
       @unmount-close="state.comingModal = false"
+      :parent-data="{
+        parentId: state.ass.cbed_id,
+        parentType: state.ass?.type_izd
+      }"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
@@ -1975,6 +1979,10 @@ watch(
     } else {
       state.comingModal = false;
       state.activeShipmentId = null;
+      state.modalDescription = false;
+      state.shipmentKey = null;
+      state.assemblyProps = null;
+      state.metalProps = null;
     }
   }
 );
@@ -1994,6 +2002,7 @@ const unmountOperationPathMo = async metall => {
   if (metall?.id) {
     metalWorkingStore.updateProcessMetallworking(metall);
   }
+  state.metalProps = null;
 };
 
 const getPrecentComplect = (ass: any): number => {
@@ -2393,5 +2402,10 @@ h3 {
 
 .th-color-blue {
   border-bottom: none !important;
+}
+
+.center_block {
+  width: fit-content;
+  margin: auto;
 }
 </style>
