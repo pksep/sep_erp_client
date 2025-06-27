@@ -212,43 +212,56 @@
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-preTime"
                   >
-                    {{ state.operationExecutionTime.preTime }}
+                    {{ state.operationExecutionTime.helperTime }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-helperTime"
                   >
-                    {{ state.operationExecutionTime.helperTime }}
+                    {{ state.operationExecutionTime.mainTime }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-mainTime"
                   >
-                    {{ state.operationExecutionTime.mainTime }}
+                    {{
+                      state.operationExecutionTime.preTime +
+                      state.operationExecutionTime.helperTime +
+                      state.operationExecutionTime.mainTime
+                    }}
                   </YTableTd>
                 </YTableRow>
-                <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
+                <YTableRow data-testid="ModalMark-Time2TableBody-TableRow">
                   <YTableTh>На партию</YTableTh>
                   <YTableTd>
                     {{ state.operationExecutionTime.preTime }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
-                    data-testid="ModalMark-Time1TableData-preTime"
+                    data-testid="ModalMark-Time2TableData-preTime"
                   >
-                    {{ state.operationExecutionTime.preTime }}
+                    {{
+                      state.operationExecutionTime.helperTime * state.actualKol
+                    }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
-                    data-testid="ModalMark-Time1TableData-helperTime"
+                    data-testid="ModalMark-Time2TableData-helperTime"
                   >
-                    {{ state.operationExecutionTime.helperTime }}
+                    {{
+                      state.operationExecutionTime.mainTime * state.actualKol
+                    }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
-                    data-testid="ModalMark-Time1TableData-mainTime"
+                    data-testid="ModalMark-Time2TableData-mainTime"
                   >
-                    {{ state.operationExecutionTime.mainTime }}
+                    {{
+                      state.operationExecutionTime.preTime +
+                      state.operationExecutionTime.helperTime *
+                        state.actualKol +
+                      state.operationExecutionTime.mainTime * state.actualKol
+                    }}
                   </YTableTd>
                 </YTableRow>
               </template>
@@ -270,10 +283,10 @@
         <div
           class="fields-2"
           style="margin-top: 15px"
-          data-testid="ModalMark-Time1Operation"
+          data-testid="ModalMark-Time3Operation"
         >
           <YTable
-            data-testid="ModalMark-Time1Operation-Table"
+            data-testid="ModalMark-Time3Operation-Table"
             style="width: 668px"
           >
             <template #colspan>
@@ -284,82 +297,97 @@
               <col />
             </template>
             <template #head>
-              <YHeadTableRow data-testid="ModalMark-Time1Operation-TableRow">
+              <YHeadTableRow data-testid="ModalMark-Time3Operation-TableRow">
                 <YTableTh style="height: 40px" />
-                <YTableTh data-testid="ModalMark-Time1TableHeader-preTime">
+                <YTableTh data-testid="ModalMark-Time3TableHeader-preTime">
                   Подготовительное
                 </YTableTh>
-                <YTableTh data-testid="ModalMark-Time1TableHeader-helperTime">
+                <YTableTh data-testid="ModalMark-Time3TableHeader-helperTime">
                   Вспомогательное
                 </YTableTh>
-                <YTableTh data-testid="ModalMark-Time1TableHeader-mainTime">
+                <YTableTh data-testid="ModalMark-Time3TableHeader-mainTime">
                   Основное
                 </YTableTh>
-                <YTableTh data-testid="ModalMark-Time1TableHeader-allTime">
+                <YTableTh data-testid="ModalMark-Time3TableHeader-allTime">
                   Общее время
                 </YTableTh>
               </YHeadTableRow>
             </template>
             <template #body>
-              <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
+              <YTableRow data-testid="ModalMark-Time3TableBody-TableRow">
                 <YTableTh style="height: 40px"> На 1 шт </YTableTh>
                 <YTableTd
                   style="padding: 4px 10px"
-                  data-testid="ModalMark-Time1TableData-preTime"
+                  data-testid="ModalMark-Time3TableData-preTime"
                 >
                   {{ state.operationExecutionTime.preTime }}
                 </YTableTd>
                 <YTableTd
                   style="padding: 4px 10px"
-                  data-testid="ModalMark-Time1TableData-helperTime"
+                  data-testid="ModalMark-Time3TableData-helperTime"
                 >
                   {{ state.operationExecutionTime.helperTime }}
                 </YTableTd>
                 <YTableTd
                   style="padding: 4px 10px"
-                  data-testid="ModalMark-Time1TableData-mainTime"
+                  data-testid="ModalMark-Time3TableData-mainTime"
                 >
-                  {{ state.operationExecutionTime.mainTime }}
+                  {{
+                    Number(
+                      (
+                        (state.executionTime -
+                          state.operationExecutionTime.preTime -
+                          state.operationExecutionTime.helperTime *
+                            state.actualKol) /
+                        state.actualKol
+                      ).toFixed(2)
+                    )
+                  }}
                 </YTableTd>
                 <YTableTd
                   style="padding: 4px 10px"
-                  data-testid="ModalMark-Time1TableData-mainTime"
+                  data-testid="ModalMark-Time3TableData-mainTime"
                 >
                   {{
-                    state.operationExecutionTime.preTime +
-                    state.operationExecutionTime.helperTime +
-                    state.operationExecutionTime.mainTime
+                    state.executionTime -
+                    state.operationExecutionTime.preTime -
+                    state.operationExecutionTime.helperTime * state.actualKol
                   }}
                 </YTableTd>
               </YTableRow>
-              <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
+              <YTableRow data-testid="ModalMark-Time4TableBody-TableRow">
                 <YTableTh style="height: 40px"> На партию </YTableTh>
                 <YTableTd
                   style="padding: 4px 10px"
-                  data-testid="ModalMark-Time1TableData-preTime"
+                  data-testid="ModalMark-Time4TableData-preTime"
                 >
                   {{ state.operationExecutionTime.preTime }}
                 </YTableTd>
                 <YTableTd
                   style="padding: 4px 10px"
-                  data-testid="ModalMark-Time1TableData-helperTime"
+                  data-testid="ModalMark-Time4TableData-helperTime"
                 >
-                  {{ state.operationExecutionTime.helperTime }}
+                  {{
+                    state.operationExecutionTime.helperTime * state.actualKol
+                  }}
                 </YTableTd>
                 <YTableTd
                   style="padding: 4px 10px"
-                  data-testid="ModalMark-Time1TableData-mainTime"
+                  data-testid="ModalMark-Time4TableData-mainTime"
                 >
-                  {{ state.operationExecutionTime.mainTime }}
+                  {{
+                    state.executionTime -
+                    state.operationExecutionTime.preTime -
+                    state.operationExecutionTime.helperTime * state.actualKol
+                  }}
                 </YTableTd>
                 <YTableTd
                   style="padding: 4px 10px"
-                  data-testid="ModalMark-Time1TableData-mainTime"
+                  data-testid="ModalMark-Time4TableData-mainTime"
                 >
                   {{
                     state.operationExecutionTime.preTime +
-                    state.operationExecutionTime.helperTime +
-                    state.operationExecutionTime.mainTime
+                    state.operationExecutionTime.helperTime * state.actualKol
                   }}
                 </YTableTd>
               </YTableRow>
@@ -558,7 +586,7 @@ const save = async (): Promise<void> => {
     );
 
   const data = {
-    kol: state.actualKol,
+    kol: +state.actualKol,
     brak: state.brak,
     date_build: state.date,
     user_id: state.userId,
