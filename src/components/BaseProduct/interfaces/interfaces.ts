@@ -31,12 +31,14 @@ export interface ITableProductProps extends IDataTestidProp {
   width?: string;
   light?: boolean;
   filterParams?: IStateFilterProduct;
+  enableDiscontinuedView?: boolean;
 }
 
 export interface ITableProductNewProps extends IDataTestidProp {
   light?: boolean;
   filterParams?: IStateFilterProduct;
   status?: 'active' | 'passive' | null;
+  enableDiscontinuedView?: boolean;
 }
 
 export interface IStateFilterProduct extends IFilterBaseDetal {}

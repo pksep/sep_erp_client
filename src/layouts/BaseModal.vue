@@ -225,10 +225,6 @@ watchEffect(() => {
 });
 
 watchEffect(() => {
-  state.isDisabledAdd = props.isDisabledAdd;
-});
-
-watchEffect(() => {
   state.openModal = props.openModal;
 });
 

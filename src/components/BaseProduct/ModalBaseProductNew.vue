@@ -4,7 +4,6 @@
     title="База продукции"
     :list="state.list"
     :is-disabled="state.isDisabled"
-    :is-disabled-add="state.isDisabledAdd"
     :data-testid="props.dataTestid"
     v-model="state.selected"
     @response="response"
@@ -15,12 +14,14 @@
       @unmount-set="setProduct"
       @unmount-db-set="infoModalProduct"
       :status="state.status.product"
+      enable-discontinued-view
     />
     <TableCbed
       @unmount-set="setCbed"
       @unmount-db-set="infoModalCbed"
       :status="state.status.cbed"
       :list-cbed="state.oneProductListCbed"
+      enable-discontinued-view
     />
     <TableDetal
       v-if="props.isShowDetal"
@@ -28,6 +29,7 @@
       @unmount-db-set="infoDetal"
       :status="state.status.detal"
       :list-detal="state.oneProductListDetal"
+      enable-discontinued-view
     />
     <template v-slot:add-table>
       <ParentFilterTable
@@ -280,6 +282,7 @@ const closeModal = (): void => {
   resetStatus(state.status);
   state.oneProductListCbed = [];
   state.oneProductListDetal = [];
+  state.isDisabledAdd = true;
   emits('close');
 };
 
@@ -290,7 +293,6 @@ watch(
 
 const deleteList = (list: unknown[]): void => {
   state.list = list;
-  state.isDisabledAdd = false;
 };
 
 const responseAdd = (): void => {
@@ -350,6 +352,12 @@ table.simple-table-yui-kit.base-product__filter-table {
   &:deep(svg.icon-yui-kit) {
     width: 24px;
     height: 24px;
+  }
+  &:deep(.parent-filter__table-td__name-discontuned) {
+    & svg.icon-yui-kit {
+      width: 20px;
+      height: 20px;
+    }
   }
 }
 </style>
