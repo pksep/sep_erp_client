@@ -2,17 +2,22 @@
   <BasePage data-testid="Assembly">
     <template #title> {{ $tt('views.assembly.title') }}</template>
     <div
-      class="deficit-cbed__with-filters"
+      class="order-filter__with-filters"
       data-testid="DeficitCbed-Filters-Wrapper"
     >
-      <YButton size="small" type="outline"> Сборка по операциям </YButton>
+      <YButton class="order-filter__build" size="small" type="outline">
+        Сборка по операциям
+      </YButton>
       <OrderFilter
-        class="deficit-cbed__order-filter"
+        class="order-filter"
         data-testid="Assembly-Filters-OrderFilter"
         @unmount-select="orderFiltering"
         @unmount-type="typeOrderFiltering"
       />
-      <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
+      <div
+        class="order-filter-wrapper__filters"
+        data-testid="DeficitCbed-Filters"
+      >
         <YFilterTag
           data-testid="Assembly-Filters-Status"
           title="Тип: "
@@ -33,8 +38,9 @@
         <!-- @click="selectUser" -->
       </div>
 
-      <section data-testid="Assembly-Section">
+      <section class="order-filter__section" data-testid="Assembly-Section">
         <YTable
+          class="assembly-table"
           @unmount-scroll="callPagination"
           data-testid="Assembly-ScrollTable"
         >
@@ -120,12 +126,16 @@
                 id="th2"
                 data-testid="Assembly-TableBody-Image"
               >
-                <!--
-                 <AvaTable
-                  :document-path="assemble?.cbed?.ava_path"
-                  data-testid="Assembly-TableBodyTrTd2AvaTable"
+                <TableImage
+                  :ava-path="assemble?.cbed?.ava_path"
+                  :ava-alt="assemble?.cbed?.name"
                 />
-                    -->
+              </YTableTd>
+              <YTableTd id="th5" data-testid="Assembly-TableBody-TdName">
+                <span data-testid="Assembly-TableBody-Name">{{
+                  assemble?.cbed?.name || 'Нет наименования'
+                }}</span>
+                <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
               </YTableTd>
               <YTableTd
                 class="center"
@@ -146,17 +156,7 @@
                   assemble?.cbed?.designation || 'Нет Обозначения'
                 }}</span>
               </YTableTd>
-              <YTableTd
-                npo-copy
-                npo-copy-content
-                id="th5"
-                data-testid="Assembly-TableBody-TdName"
-              >
-                <span data-testid="Assembly-TableBody-Name">{{
-                  assemble?.cbed?.name || 'Нет наименования'
-                }}</span>
-                <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
-              </YTableTd>
+
               <YTableTd
                 class="center tooltip"
                 id="th6"
@@ -203,38 +203,38 @@
                 id="th9"
                 data-testid="Assembly-TableBody-TdOperation"
               >
+                <!--
                 <p data-testid="Assembly-TableBodyTrTd9Paragraph">
                   {{ showOperationLength(assemble) }}
                 </p>
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="openOperationPath(assemble)"
-                  class="link_img"
-                  atl="Показать"
-                  data-testid="Assembly-TableBodyTrTd9Image"
-                />
+                -->
+                <div class="result-work-table__image-div">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    @click="openOperationPath(assemble)"
+                    atl="Показать"
+                    data-testid="Assembly-TableBodyTrTd9Image"
+                  />
+                </div>
               </YTableTd>
               <YTableTd />
               <YTableTd />
               <YTableTd
                 id="th10"
-                class="success_operation tooltip center"
+                class="center"
                 data-testid="Assembly-TableBody-PrecentCreatedTd"
               >
-                <span data-testid="Assembly-TableBody-PrecentCreated"
-                  >{{ assemble.precentCreated }}%</span
+                <span
+                  class="assembly__circular-progress"
+                  data-testid="Assembly-TableBody-PrecentCreated"
                 >
+                  <YCircularProgress
+                    :percent="assemble.precentCreated || 0"
+                    :data-testid="`Assembly-CircleProgress`"
+                  />
+                  {{ assemble.precentCreated || 0 }}%
+                </span>
               </YTableTd>
-              <!--
-              <YTableTd
-                v-else
-                id="th13"
-                :class="'work_operation tooltip center'"
-                data-testid="Assembly-TableBody-PrecentCreatedTdAnother"
-              >
-                <span>{{ assemble.precentCreated }}%</span>
-              </YTableTd>
--->
               <!-- Готовность -->
               <!--
               <YTableTd class="center" id="th11">
@@ -380,6 +380,7 @@ import { showMessage, toPascalCase } from '@/utils/';
 import {
   AssembleIzdEnum,
   dateToFormat,
+  isImage,
   moreMinusNum,
   SortReadinesEnum,
   statusWorkings
@@ -419,6 +420,8 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import TableImage from '@/UI/TableImage.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -813,13 +816,15 @@ onBeforeUnmount(async () => {
   gap: 10px;
   margin-top: -10px;
   grid-template-areas:
+    'build  build'
     'filter filters'
     'table table'
     'footer footer';
 }
 
-.order-filter-wrapper__with-filters:has(.order-filter_open) {
+.order-filter__with-filters:has(.order-filter_open) {
   grid-template-areas:
+    'build build'
     'filter filters'
     'filter table'
     'filter footer';
@@ -831,5 +836,35 @@ onBeforeUnmount(async () => {
   grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
+}
+
+.order-filter__section {
+  grid-column: table;
+  overflow-x: hidden;
+  padding: 15px;
+  background: var(--white);
+  border-radius: 10px;
+  max-width: calc(100vw - 265px);
+}
+
+.assembly-table {
+  height: calc(100vh - 305px);
+}
+
+.assembly__circular-progress {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.order-filter {
+  overflow: hidden;
+  padding-block: 9px;
+  grid-area: filter;
+  --order-filter-table-height: calc(100vh - 330px);
+}
+
+.order-filter__build {
+  justify-self: start;
+  grid-column: build;
 }
 </style>
