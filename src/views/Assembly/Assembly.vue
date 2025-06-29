@@ -1,281 +1,88 @@
 <template>
-  <div data-testid="Assembly-Container">
-    <h3 data-testid="Assembly-Title">Сборка</h3>
-
-    <div class="block" data-testid="Assembly-Block">
-      <button
-        class="btn"
-        @click="openOperation"
-        data-testid="Assembly-Button-AssemblyByOperations"
-      >
-        Сборка по операциям
-      </button>
-      <strong style="margin-left: 20px" data-testid="Assembly-Label-SortByType"
-        >Сортировка по типу:</strong
-      >
-      <select
-        class="btn-small select-small"
-        v-model="state.sort_type"
-        data-testid="Assembly-Select-SortByType"
-      >
-        <option :value="AssembleIzdEnum.all">Все</option>
-        <option :value="AssembleIzdEnum.cbed">Сборки</option>
-        <option :value="AssembleIzdEnum.product">Изделия</option>
-      </select>
-      <strong
-        style="margin-left: 20px"
-        data-testid="Assembly-Label-ReadinessForAssembly"
-        >Готовность к сборке:</strong
-      >
-      <select
-        class="btn-small select-small"
-        v-model="state.sort_readiness"
-        data-testid="Assembly-Select-ReadinessForAssembly"
-      >
-        <option value="any">Любой</option>
-        <option value="yes">Да</option>
-        <option value="no">Нет</option>
-      </select>
-      <div class="filter-resp" data-testid="Assembly-Filter-Response">
-        <strong
-          style="margin-left: 20px"
-          data-testid="Assembly-Label-FilterByAssemblers"
-          >Фильтрация по сборщикам:</strong
-        >
-        <img
-          src="@/assets/img/link.jpg"
-          @click="selectUser()"
-          class="link_img"
-          alt="Show"
-          data-testid="Assembly-Image-FilterByAssemblers"
-        />
-      </div>
-    </div>
+  <BasePage data-testid="Assembly">
+    <template #title> {{ $tt('views.assembly.title') }}</template>
     <div
-      style="margin-top: 20px; display: flex; gap: 10px"
-      data-testid="Assembly-TableBlock-Div"
+      class="deficit-cbed__with-filters"
+      data-testid="DeficitCbed-Filters-Wrapper"
     >
-      <button
-        style="width: 162px; font-size: 11px"
-        @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="Assembly-TableBlock-ButtonHide"
-      >
-        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-      </button>
-      <button
-        style="width: 162px; font-size: 11px"
-        @click="cleanSelectedShipments"
-        data-testid="Assembly-TableBlock-ButtonClear"
-      >
-        Сбросить все фильтры
-      </button>
-    </div>
-    <div class="table_block" data-testid="Assembly-TableBlock">
-      <ShipmentList
-        v-if="state.isShowShipments"
-        ref="shipmentListRef"
-        :models-include="[IzdType.product, IzdType.cbed]"
-        @unmount_set="toSetOrders"
-        @update_data="clearAllAssemble"
-        @unmount_set_work="toSetOrdersAss"
-        data-testid="Assembly-ShipmentList"
+      <YButton size="small" type="outline"> Сборка по операциям </YButton>
+      <OrderFilter
+        class="deficit-cbed__order-filter"
+        data-testid="Assembly-Filters-OrderFilter"
+        @unmount-select="orderFiltering"
+        @unmount-type="typeOrderFiltering"
       />
-      <div
-        class="scroll-table"
-        @scroll="callPagination"
-        data-testid="Assembly-ScrollTable"
-      >
-        <table id="tablebody" data-testid="Assembly-Table">
-          <thead data-testid="Assembly-Table-Head">
-            <tr class="fixed_table" data-testid="Assembly-TableHead-TableRow">
-              <th id="th1" data-testid="Assembly-TableHead-Index">
+      <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
+        <YFilterTag
+          data-testid="Assembly-Filters-Status"
+          title="Тип: "
+          :multiply="false"
+          :options="state.statusWorkings"
+          :selected-values="[state.selectEnumStatus]"
+          @change="value => selectFilter('selectEnumStatus', value)"
+        />
+        <YBaseFilter
+          title="Исполнители:"
+          is-show-mini-options
+          :options="[]"
+          is-posible-to-clear
+          default-option="Все"
+        />
+        <!-- :options="state.userInitials" -->
+        <!-- v-model="state.choosenUsers" -->
+        <!-- @click="selectUser" -->
+      </div>
+
+      <section data-testid="Assembly-Section">
+        <YTable
+          @unmount-scroll="callPagination"
+          data-testid="Assembly-ScrollTable"
+        >
+          <template #head>
+            <YHeadTableRow data-testid="Assembly-TableHead-TableRow">
+              <YTableTh class="assemble__table-th assemble__table-th__checkbox">
+                <YCheckbox
+                  size="small"
+                  data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
+                />
+                <!--
+                    @change="checkAll"
+                    :modelValue="
+                      state.checkDeficits.size === state.allCbed.length &&
+                      state.checkDeficits.size !== 0
+                    "
+-->
+              </YTableTh>
+              <YTableTh
+                class="assemble__table-th assemble__table-th__popover"
+              />
+              <YTableTh
+                class="assemble__table-th assemble__table-th__index"
+                id="table-head-index"
+                data-testid="Assembly-TableHead-Index"
+              >
                 №
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th1')"
-                  @change="thToggleShow('th1')"
-                  data-testid="Assembly-TableHeadFixed-Checkbox"
-                />
-              </th>
-              <th id="th2" data-testid="Assembly-TableHead-Image">
-                Изображение
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th2')"
-                  @change="thToggleShow('th2')"
-                  data-testid="Assembly-TableHead-ImageCheckbox"
-                />
-              </th>
-              <th id="th3" data-testid="Assembly-TableHead-Type">
-                Тип
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th3')"
-                  @change="thToggleShow('th3')"
-                  data-testid="Assembly-TableHead-TypeCheckbox"
-                />
-              </th>
-              <th id="th4" data-testid="Assembly-TableHead-Designation">
-                Обозначение
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th4')"
-                  @change="thToggleShow('th4')"
-                  data-testid="Assembly-TableHead-DesignationCheckbox"
-                />
-              </th>
-              <th id="th5" data-testid="Assembly-TableHead-Name">
-                Наименование
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th5')"
-                  @change="thToggleShow('th5')"
-                  data-testid="Assembly-TableHead-NameCheckbox"
-                />
-              </th>
-              <th id="th6" data-testid="Assembly-TableHead-Order">
-                Заказано
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th6')"
-                  @change="thToggleShow('th6')"
-                  data-testid="Assembly-TableHead-OrderCheckbox"
-                />
-              </th>
-              <th id="th16" data-testid="Assembly-TableHead-DateByUrgency">
-                Дата по срочности
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th16')"
-                  @change="thToggleShow('th16')"
-                  data-testid="Assembly-TableHead-DateByUrgencyCheckbox"
-                />
-              </th>
-              <th id="th7" data-testid="Assembly-TableHead-DatePlanShipment">
-                Дата план. отгрузки
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th7')"
-                  @change="thToggleShow('th7')"
-                  data-testid="Assembly-TableHead-DatePlanShipmentCheckbox"
-                />
-              </th>
-              <th id="th8" data-testid="Assembly-TableHead-Order">
-                Заказы
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th8')"
-                  @change="thToggleShow('th8')"
-                  data-testid="Assembly-TableHead-OrderCheckbox"
-                />
-              </th>
-              <th id="th9" data-testid="Assembly-TableHead-OrderOperation">
-                Операции
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th9')"
-                  @change="thToggleShow('th9')"
-                  data-testid="Assembly-TableHead-OrderOperationCheckbox"
-                />
-              </th>
-              <th id="th10" data-testid="Assembly-TableHead-Complete">
-                Готовность
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th10')"
-                  @change="thToggleShow('th10')"
-                  data-testid="Assembly-TableHead-CompleteCheckbox"
-                />
-              </th>
-              <th id="th11" data-testid="Assembly-TableHead-CompleteBuilder">
-                Готовность к сборке
-                <span
-                  style="font-size: 10px; font-weight: normal"
-                  data-testid="Assembly-TableHead-CompleteBuilderText"
-                >
-                  Кол-во на складе | Кол-во на сборке
-                </span>
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th11')"
-                  @change="thToggleShow('th11')"
-                  data-testid="Assembly-TableHead-CompleteBuilderCheckbox"
-                />
-              </th>
-              <th id="th12" data-testid="Assembly-TableHead-Documents">
-                Документы
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th12')"
-                  @change="thToggleShow('th12')"
-                  data-testid="Assembly-TableHead-DocumentsCheckbox"
-                />
-              </th>
-              <th id="th13" data-testid="Assembly-TableHead-TimeForBuilder">
-                Время на сборку, ч
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th13')"
-                  @change="thToggleShow('th13')"
-                  data-testid="Assembly-TableHead-TimeForBuilderCheckbox"
-                />
-              </th>
-              <th id="th14" data-testid="Assembly-TableHead-Description">
-                Примечание
-                <input
-                  type="checkbox"
-                  id="checbox_th"
-                  v-if="state.starting_print"
-                  :checked="showOrHiddenTh('th14')"
-                  @change="thToggleShow('th14')"
-                  data-testid="Assembly-TableHead-DescriptionCheckbox"
-                />
-              </th>
-            </tr>
-            <tr id="search_th" data-testid="AssemblyTableHead-SearchRow">
-              <th colspan="5" data-testid="Assembly-TableHead-SearchTh">
-                <Search
-                  :placeholder="'Поиск по артиклу и наименованию'"
-                  @unmount="keySearch"
-                  data-testid="Assembly-TableHead-Search"
-                />
-              </th>
-              <th
-                colspan="13"
-                data-testid="Assembly-TableHead-EmptyColspan"
-              ></th>
-            </tr>
-          </thead>
-          <tbody data-testid="Assembly-Table-Body">
-            <tr
+              </YTableTh>
+              <YTableTh
+                v-for="(item, inx) in state.assembleTableItems.header"
+                :key="inx"
+                :id="`assembly-table-${item.label}`"
+                :class="[`assemble__table-th`, `assembly__table-${item.label}`]"
+                :data-testid="`Assembly-TableHead-${toPascalCase(item.label)}`"
+              >
+                {{ $tt(`assembleTable.${item.label}`) }}
+              </YTableTh>
+            </YHeadTableRow>
+          </template>
+          <template #search>
+            <YSearch
+              :placeholder="'Поиск по артиклу и наименованию'"
+              @unmount="keySearch"
+              data-testid="Assembly-TableHead-Search"
+            />
+          </template>
+          <template #body>
+            <YTableRow
               v-for="(assemble, inx) of state.getAssembles"
               :key="assemble"
               @click="
@@ -283,36 +90,53 @@
                   setObject(assemble, (e.target as HTMLElement).parentElement)
               "
               @dblclick="openIzd(assemble)"
-              class="td-row"
               :data-testid="`Assembly-TableBody-Tr${assemble.id}`"
             >
-              <td
+              <YTableTd>
+                <YCheckbox size="small" />
+                <!--
+         :model-value="state.checkDeficits.has(cbed.id)"
+                    @update:modelValue="() => getCheck(cbed)"
+                    @mousedown.stop
+-->
+              </YTableTd>
+              <YTableTd>
+                <YPopover tooltip="Заказы, Примечание" />
+                <!--
+                    :is-show="state.openPopover[cbed.id]"
+                    @close="closePopover(cbed.id)"
+                    :options="getOptionsPopover(cbed)"
+-->
+              </YTableTd>
+              <YTableTd
                 class="center"
                 id="th1"
                 data-testid="Assembly-TableBody-Index"
               >
                 {{ inx + 1 }}
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center"
                 id="th2"
-                data-testid="Assembly-TableBody-AvaTable"
+                data-testid="Assembly-TableBody-Image"
               >
-                <AvaTable
+                <!--
+                 <AvaTable
                   :document-path="assemble?.cbed?.ava_path"
                   data-testid="Assembly-TableBodyTrTd2AvaTable"
                 />
-              </td>
-              <td
+                    -->
+              </YTableTd>
+              <YTableTd
                 class="center"
                 id="th3"
-                data-testid="Assembly-TableBody-TdType"
+                data-testid="Assembly-TableBody-Type"
               >
                 <strong data-testid="Assembly-TableBody-TypeStrong">{{
                   assemble.type_izd == IzdType.product ? 'Изд.' : 'СБ'
                 }}</strong>
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 npo-copy
                 npo-copy-content
                 id="th4"
@@ -321,8 +145,8 @@
                 <span data-testid="Assembly-TableBody-Designation">{{
                   assemble?.cbed?.designation || 'Нет Обозначения'
                 }}</span>
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 npo-copy
                 npo-copy-content
                 id="th5"
@@ -332,15 +156,16 @@
                   assemble?.cbed?.name || 'Нет наименования'
                 }}</span>
                 <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center tooltip"
                 id="th6"
                 data-testid="Assembly-TableBody-TdKolvo"
               >
                 {{ assemble.cbed.production_ordered }}
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd />
+              <YTableTd
                 id="th16"
                 class="center"
                 data-testid="Assembly-TableBody-TdUrgencyDate"
@@ -348,8 +173,8 @@
                 <span data-testid="Assembly-TableBodyTrTd16Span">{{
                   returnUrgencyDate(assemble)
                 }}</span>
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center"
                 id="th7"
                 data-testid="Assembly-TableBody-TdFirstDate"
@@ -357,8 +182,8 @@
                 <span data-testid="Assembly-TableBodyTrTd7Span">{{
                   returnFirstDate(assemble)
                 }}</span>
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center"
                 id="th8"
                 data-testid="Assembly-TableBody-TdDateModal"
@@ -372,8 +197,8 @@
                   atl="Показать"
                   data-testid="Assembly-TableBodyTrTd8Image"
                 />
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center"
                 id="th9"
                 data-testid="Assembly-TableBody-TdOperation"
@@ -388,35 +213,41 @@
                   atl="Показать"
                   data-testid="Assembly-TableBodyTrTd9Image"
                 />
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd />
+              <YTableTd />
+              <YTableTd
                 id="th10"
-                v-if="assemble.precentCreated >= 100"
-                :class="'success_operation tooltip center'"
+                class="success_operation tooltip center"
                 data-testid="Assembly-TableBody-PrecentCreatedTd"
               >
                 <span data-testid="Assembly-TableBody-PrecentCreated"
                   >{{ assemble.precentCreated }}%</span
                 >
-              </td>
-              <td
+              </YTableTd>
+              <!--
+              <YTableTd
                 v-else
                 id="th13"
                 :class="'work_operation tooltip center'"
                 data-testid="Assembly-TableBody-PrecentCreatedTdAnother"
               >
                 <span>{{ assemble.precentCreated }}%</span>
-              </td>
+              </YTableTd>
+-->
               <!-- Готовность -->
-              <td class="center" id="th11">
+              <!--
+              <YTableTd class="center" id="th11">
                 {{ assemble?.collected > 0 ? 'Да' : 'Нет' }} <br />
                 <span style="font-size: 12px; font-weight: normal"
                   >{{ assemble.collected }} |
                   {{ transmittedMinusAccepted(assemble) }}</span
                 >
-              </td>
+              </YTableTd>
+-->
               <!-- Готовность к сборке -->
-              <td
+              <!--
+              <YTableTd
                 class="center"
                 id="th12"
                 data-testid="Assembly-TableBody-PrecentCreatedTdAnother"
@@ -428,16 +259,18 @@
                   class="link_img"
                   atl="Показать"
                 />
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="hover center"
                 id="th13"
                 data-testid="Assembly-TableBody-TimeComplite"
               >
                 {{ assemble?.timeComplite || 0 }}
-              </td>
+              </YTableTd>
+-->
               <!-- Время на изготовление -->
-              <td
+              <!--
+              <YTableTd
                 class="center"
                 id="th14"
                 data-testid="Assembly-TableBody-Description"
@@ -448,66 +281,38 @@
                   class="link_img"
                   atl="Показать"
                 />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="btn-control" data-testid="Assembly-ButtonControl">
-      <div
-        v-if="state.hasAcess"
-        data-testid="Assembly-ButtonControl-WithAccess"
-      >
-        <button
-          class="btn-small btn-del"
-          v-if="!state.isArchive"
-          @click="removeObject"
-          data-testid="Assembly-ButtonControl-MoveToArchive"
+              </YTableTd>
+                            -->
+            </YTableRow>
+          </template>
+        </YTable>
+        <div
+          v-if="state.hasAcess"
+          class="btn-control"
+          data-testid="Assembly-ButtonControl"
         >
-          Переместить в архив
-        </button>
-
-        <button
-          class="btn-small btn-add"
-          v-if="state.isArchive"
-          @click="combackArchive"
-          data-testid="Assembly-ButtonControl-MoveFromArchive"
-        >
-          Вернуть из Архива
-        </button>
-        <button
-          class="btn-small btn-del"
-          v-if="state.isArchive"
-          @click="removeObject"
-          data-testid="Assembly-ButtonControl-RemoveImportant"
-        >
-          Удалить безвозвратно
-        </button>
-      </div>
-      <button
-        class="btn-small"
-        @click="exportToExcel"
-        data-testid="Assembly-Button-ExportToExcel"
-      >
-        Экспорт в EXCEL
-      </button>
-      <button
-        class="btn-small"
-        v-if="!state.starting_print"
-        @click="state.starting_print = true"
-        data-testid="Assembly-Button-PrintColumns"
-      >
-        Выбрать столбцы для печати
-      </button>
-      <button
-        class="btn-small"
-        v-else
-        @click="printPage"
-        data-testid="Assembly-Button-Print"
-      >
-        Печать
-      </button>
+          <YButton
+            disabled
+            @click="removeObject"
+            data-testid="BaseDetals-Button-Archive"
+          >
+            Архив
+          </YButton>
+          <YButton
+            @click="exportToExcel"
+            data-testid="Assembly-Button-ExportToExcel"
+          >
+            Экспорт в EXCEL
+          </YButton>
+          <YButton
+            @click="state.starting_print = true"
+            disabled
+            data-testid="Assembly-Button-PrintColumns"
+          >
+            Столбцы для печати
+          </YButton>
+        </div>
+      </section>
     </div>
     <ModalAttachFileComponent
       v-model="state.itemFiles"
@@ -564,14 +369,14 @@
       :data-testid="`Assembly-Modal-UsersList${state.keyModalUser}`"
     />
     <Loader v-if="state.loader" />
-  </div>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
 import * as XLSX from 'xlsx';
 import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { showMessage, toPascalCase } from '@/utils/';
 import {
   AssembleIzdEnum,
   dateToFormat,
@@ -592,7 +397,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { usePrintTable } from '@/extensions/use-print-table';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+// import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -607,10 +412,13 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import { assembleTableItems } from './assembly-items';
 import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -675,7 +483,8 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   ),
-  isShowShipments: false
+  isShowShipments: false,
+  assembleTableItems
 });
 const shipmentListRef = ref(null);
 
@@ -997,53 +806,30 @@ onBeforeUnmount(async () => {
 });
 </script>
 <style scoped>
-.table_block {
-  gap: 5px;
-}
-.table_block > div:first-child {
-  margin-top: 10px;
-}
-#operation > p {
-  font-size: small;
-  font-weight: bold;
-  margin: 0;
-}
-
-.table-scroll {
-  max-height: 800px;
-}
-.block {
-  padding: 5px;
+.order-filter__with-filters {
+  --order-filter-size: 450px;
+  display: grid;
+  grid-template-columns: var(--order-filter-size) auto;
+  gap: 10px;
+  margin-top: -10px;
+  grid-template-areas:
+    'filter filters'
+    'table table'
+    'footer footer';
 }
 
-.block .btn {
-  margin: 0px;
+.order-filter-wrapper__with-filters:has(.order-filter_open) {
+  grid-template-areas:
+    'filter filters'
+    'filter table'
+    'filter footer';
 }
 
-td {
-  width: 100px;
-  word-break: break-all;
-}
-
-.panel2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.btn-control {
-  margin-top: 10px;
-}
-
-.table-scroll {
-  max-height: 800px;
-  overflow-y: auto;
-}
-
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 67vh !important;
-  overflow-y: scroll;
+.order-filter-wrapper__filters {
+  display: grid;
+  grid-column: filters;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 10px;
 }
 </style>

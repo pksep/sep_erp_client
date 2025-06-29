@@ -55,6 +55,9 @@ export default {
     ostatkiPCBD: {
       title: 'Остатки продукции, сборок и деталей',
       additionToTitle: 'на складе'
+    },
+    assembly: {
+      title: 'Сборка'
     }
   },
   tables: {
@@ -190,6 +193,21 @@ export default {
     tasksFromMe: 'Задачи от меня',
     followUp: 'Контроль выполнения',
     companyWideTasks: 'Общецеховые задачи'
+  },
+  assembleTable: {
+    image: 'Изображение',
+    type: 'Тип',
+    designation: 'Обозначение',
+    name: 'Наименование',
+    orderedByPz: 'Заказано по ПЗ',
+    ordered: 'Заказано',
+    dateByUrgency: 'Дата по срочности',
+    datePlanOrered: 'Дата плановой отгрузки',
+    orderDemand: 'Потребность...',
+    deficit: 'Дефицит с учетом...',
+    countOfSclad: 'Кол-во на складе',
+    operation: 'Операции',
+    completionPercent: 'Готовность в %'
   },
   workStatus: {
     data: 'Дата задачи',
