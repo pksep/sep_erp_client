@@ -156,7 +156,7 @@
           :disabled="!hasAccess || !isExitsChoosedItems"
           @click="handleCreateWaybill"
         >
-          Добавить
+          Создать
         </YButton>
       </div>
 
