@@ -43,21 +43,20 @@
           class="assembly-table"
           @unmount-scroll="callPagination"
           data-testid="Assembly-ScrollTable"
+          body-id="assembly-body"
         >
           <template #head>
             <YHeadTableRow data-testid="Assembly-TableHead-TableRow">
               <YTableTh class="assemble__table-th assemble__table-th__checkbox">
                 <YCheckbox
                   size="small"
+                  @change="checkAll"
                   data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
+                  :modelValue="
+                    state.checkAss.size === state.getAssembles.length &&
+                    state.checkAss.size !== 0
+                  "
                 />
-                <!--
-                    @change="checkAll"
-                    :modelValue="
-                      state.checkDeficits.size === state.allCbed.length &&
-                      state.checkDeficits.size !== 0
-                    "
--->
               </YTableTh>
               <YTableTh
                 class="assemble__table-th assemble__table-th__popover"
@@ -90,23 +89,21 @@
           <template #body>
             <YTableRow
               v-for="(assemble, inx) of state.getAssembles"
-              :key="assemble"
-              @click="
-                e =>
-                  setObject(assemble, (e.target as HTMLElement).parentElement)
-              "
+              :key="inx"
+              @mousedown="getCheck(assemble)"
               @dblclick="openIzd(assemble)"
               :data-testid="`Assembly-TableBody-Tr${assemble.id}`"
             >
               <YTableTd>
-                <YCheckbox size="small" />
-                <!--
-         :model-value="state.checkDeficits.has(cbed.id)"
-                    @update:modelValue="() => getCheck(cbed)"
-                    @mousedown.stop
--->
+                <YCheckbox
+                  size="small"
+                  :model-value="state.checkAss.has(assemble.id)"
+                  data-testid="DeficitCbed-TableData-Checkbox"
+                  @update:modelValue="() => getCheck(assemble)"
+                  @mousedown.stop
+                />
               </YTableTd>
-              <YTableTd>
+              <YTableTd class="td-popover" @mousedown.stop>
                 <YPopover tooltip="Заказы, Примечание" />
                 <!--
                     :is-show="state.openPopover[cbed.id]"
@@ -292,7 +289,7 @@
           data-testid="Assembly-ButtonControl"
         >
           <YButton
-            disabled
+            :disabled="state.isDisabled"
             @click="removeObject"
             data-testid="BaseDetals-Button-Archive"
           >
@@ -305,8 +302,8 @@
             Экспорт в EXCEL
           </YButton>
           <YButton
-            @click="state.starting_print = true"
-            disabled
+            @click="openModalPrint"
+            :disabled="state.isDisabled"
             data-testid="Assembly-Button-PrintColumns"
           >
             Столбцы для печати
@@ -380,7 +377,6 @@ import { showMessage, toPascalCase } from '@/utils/';
 import {
   AssembleIzdEnum,
   dateToFormat,
-  isImage,
   moreMinusNum,
   SortReadinesEnum,
   statusWorkings
@@ -395,10 +391,8 @@ import {
   watch
 } from 'vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { usePrintTable } from '@/extensions/use-print-table';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-// import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
@@ -409,18 +403,15 @@ import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import {
   compareShipmentWorkingDate,
-  EntityTypes,
-  eSelectSpan
+  EntityTypes
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { assembleTableItems } from './assembly-items';
-import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableImage from '@/UI/TableImage.vue';
 
 const productStore = useProductStore();
@@ -429,12 +420,14 @@ const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 
+/*
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
   'th14'
 ]);
+*/
 
 const state = reactive({
   description: '',
@@ -451,6 +444,7 @@ const state = reactive({
 
   assemble_props: null,
   showModalUserList: false,
+  isDisabled: true,
 
   loader: false,
 
@@ -480,6 +474,7 @@ const state = reactive({
   starting_print: false,
   keyModalUser: 0,
   responsibleUserId: null,
+  checkAss: new Set(),
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -534,17 +529,13 @@ const unmountCloseModal = (): void => {
   state.isShowAsembleOperationModal = false;
 };
 
-const selectUser = () => {
-  state.keyModalUser = random(1, 999);
-  state.showModalUserList = true;
-};
-
 const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
 };
 
+/*
 const combackArchive = async () => {
   if (!state.selectAssembly)
     return showMessage('', 'Выберите объект для изменения', 'w');
@@ -552,6 +543,7 @@ const combackArchive = async () => {
   if (res) return showMessage('', 'Сборка возвращена из архива', 's');
   else return showMessage('', 'Сборку не удалось вернуть из архива', 's');
 };
+*/
 
 const keySearch = async str => {
   state.loader = true;
@@ -570,14 +562,11 @@ const keySearch = async str => {
   state.loader = false;
 };
 
+/*
 const showOperationLength = entity => {
   return entity?.tech_process?.operations?.length || 0;
 };
-
-const setObject = (entity, e) => {
-  state.span = eSelectSpan(state.span, e);
-  state.selectAssembly = entity;
-};
+*/
 
 const removeObject = async () => {
   if (!state.selectAssembly)
@@ -587,6 +576,7 @@ const removeObject = async () => {
   return showMessage('', 'Статус Сборки изменен', 's');
 };
 
+/*
 const printPage = () => {
   print({
     printable: 'tablebody',
@@ -599,6 +589,7 @@ const printPage = () => {
 
   state.starting_print = false;
 };
+*/
 
 const openIzd = ass => {
   const id = ass.cbed.id;
@@ -648,9 +639,11 @@ const openOperationPath = assemble => {
   state.isShowAsembleOperationModal = true;
 };
 
+/*
 const openOperation = () => {
   state.key_operation_m = random(1, 999);
 };
+*/
 
 const returnFirstDate = ass => {
   return compareShipmentWorkingDate(ass);
@@ -667,7 +660,7 @@ const exportToExcel = async () => {
   let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
-  const tablebody = document.getElementById('tablebody');
+  const tablebody = document.getElementById('assembly-body');
   const formatName = `Сборка от ${dt}`;
 
   const workbook = XLSX.utils.table_to_book(tablebody, {
@@ -787,6 +780,23 @@ const callPagination = event => {
     state: state,
     scrollElement: '.scroll-table'
   });
+};
+
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  if (val) state.getAssembles.forEach(user => state.checkAss.add(user.id));
+  else state.checkAss.clear();
+};
+
+const getCheck = (entity: any): void => {
+  state.selectAssembly = entity;
+  if (state.checkAss.has(entity.id)) {
+    state.isDisabled = true;
+    state.checkAss.delete(entity.id);
+  } else {
+    state.checkAss.add(entity.id);
+    state.isDisabled = false;
+  }
 };
 
 const cleanSelectedShipments = async (): Promise<void> => {
