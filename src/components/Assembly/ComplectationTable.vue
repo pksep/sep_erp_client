@@ -156,6 +156,13 @@
       v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
       :data-testid="`${props.dataTestid}-ModalDetal`"
     />
+
+    <ModalMaterialInformation
+      v-if="state.entityType === ActionEntityTypes.material && state.entityId"
+      @close="unmountModalInfo"
+      :id="Number(state.entityId)"
+      :data-testid="`${props.dataTestid}-ModalMaterial`"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -174,6 +181,7 @@ import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPat
 import ModalCbed from '../CbEd/ModalCbed.vue';
 import ModalDetal from '../BaseDetal/ModalDetal.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -325,6 +333,7 @@ onMounted(async () => {
         });
         if (!mat) continue;
         state.komplect.push({
+          id: iz.id,
           type: 'ПД',
           avaPath: '',
           designation: iz.designation,
@@ -351,6 +360,7 @@ onMounted(async () => {
         if (!mat) continue;
 
         state.komplect.push({
+          id: iz.id,
           type: 'РМ',
           designation: iz.designation,
           name: iz.name,

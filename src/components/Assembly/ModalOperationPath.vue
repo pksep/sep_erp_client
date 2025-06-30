@@ -5,7 +5,7 @@
     :data-testid="props.dataTestid"
     width="1536px"
   >
-    <template #title>Производственный путь сборки</template>
+    <template #title>Производственный путь</template>
     <div v-if="!state.loader">
       <ComplectationCbed
         v-if="state.fetchedAssemble?.cbed"
@@ -85,7 +85,7 @@
 
 import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
-import { onMounted, reactive, ref } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 // import { showMessage } from '@/utils';
 import print from 'print-js';
@@ -193,11 +193,18 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
-onMounted(async () => {
-  if (!props.assembleId) return closeModal();
-  state.openModal = true;
-  await initialize();
-});
+watch(
+  () => props.open,
+  async () => {
+    if (!props.open) {
+      state.openModal = false;
+      return;
+    }
+    if (!props.assembleId) return closeModal();
+    state.openModal = true;
+    await initialize();
+  }
+);
 </script>
 
 <style scoped>
@@ -268,7 +275,7 @@ h4 {
 }
 
 .action-buttons {
-  position: fixed;
+  position: absolute;
   width: 1476px;
   height: 80px;
   border-radius: 10px;

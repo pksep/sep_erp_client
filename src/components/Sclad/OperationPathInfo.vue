@@ -153,7 +153,7 @@
             <!-- Сделано, шт. -->
             <YTableTd
               :rowspan="obj.rowSpan"
-              class="center border-right"
+              class="center"
               data-testid="OperationPathInfo-Tbody-MakeSh"
             >
               {{ leftToDoByMarks(obj, props.izdeles) }}
@@ -184,7 +184,10 @@
               {{ moreMinusNum(obj.kol - obj.quantity_shipped) }}
             </YTableTd>
             <!-- Кол-во сделано, шт. -->
-            <YTableTd data-testid="OperationPathInfo-Tbody-TheNumberOfMade">
+            <YTableTd
+              class="border-right-none"
+              data-testid="OperationPathInfo-Tbody-TheNumberOfMade"
+            >
               {{ obj?.user?.login || '-' }}
             </YTableTd>
           </template>
@@ -407,7 +410,6 @@ const setTechProcess = async () => {
       state.tableData.push(object);
     });
   });
-  console.log(state.tableData);
 };
 
 onMounted(async () => {
@@ -456,11 +458,21 @@ defineExpose({
   background: transparent;
 }
 
-.border-right {
-  border-right: 0.5px solid var(--border-grey) !important;
+:deep(.table__table) {
+  border-collapse: collapse !important;
 }
 
-.border-top-none {
-  border-top: none !important;
+.table-td {
+  border: 0.5px solid var(--border-grey);
+}
+
+.border-right-none {
+  border-right: none !important;
+}
+
+.table-row:last-child {
+  .table-td {
+    border-bottom: none !important;
+  }
 }
 </style>
