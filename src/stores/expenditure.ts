@@ -9,7 +9,7 @@ export const useExpenditureStore = defineStore('expenditure', {
     getExpenditures: state => state._expenditures
   },
   actions: {
-    async fetchGetExpenditures(data): Promise<void> {
+    async fetchGetExpenditures(data: { page: number }): Promise<void> {
       const result = await Reqi(`api/expenditure`, {
         method: 'post',
         headers: {

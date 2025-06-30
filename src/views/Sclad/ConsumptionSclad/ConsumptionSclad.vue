@@ -1,4 +1,39 @@
 <template>
+  <BasePage class="consumption-sclad">
+    <template #title>Расход со склада</template>
+
+    <template #default>
+      <div class="consumption-sclad__content">
+        <div class="consumption-sclad__filters">
+          <YCalendar
+            is-range
+            :range
+            class="consumption-sclad__calendar"
+            @change="handleRange"
+          />
+
+          <div class="consumption-sclad__customer"></div>
+        </div>
+
+        <div class="consumption-sclad__table-wrapper">
+          <ConsumptionScladTable class="consumption-sclad__table" />
+        </div>
+
+        <YButton class="consumption-sclad__button" size="small">
+          <template #left-icon>
+            <YIcon
+              class="consumption-sclad__icon"
+              name="printer"
+              width="16"
+              height="16"
+            />
+          </template>
+
+          <template #default> Печать </template>
+        </YButton>
+      </div>
+    </template>
+  </BasePage>
   <div class="main" data-testid="ConsumptionSclad-Main">
     <div class="left" data-testid="ConsumptionSclad-Left">
       <h3 data-testid="ConsumptionSclad-Title-WarehouseExpenditure">
@@ -165,9 +200,8 @@
   />
   <ModalUpComing
     :open="state.isShowWaybill"
-    v-if="state.selectedWaybill"
-    :waybill_id="state.selectedWaybill.id"
-    :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill.id}`"
+    :waybill_id="state.selectedWaybill"
+    :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill}`"
     @unmount="unmountBasesModal"
     @unmount-close="unmountCloseWaybillModal"
   />
@@ -185,8 +219,12 @@ import HeadFilter from '@/components/Sclad/ConsumptionSclad/HeadFilter';
 import { useExpenditureStore } from '@/stores/expenditure';
 import { IHeadFilter } from './interfaces/filter';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import ConsumptionScladTable from '@/views/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
+import useConsumptionScladTable from '@/views/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 
 const expenditureStore = useExpenditureStore();
+const { range, handleRange } = useConsumptionScladTable();
 
 const state = reactive({
   span: null,
@@ -236,7 +274,7 @@ const selectBases = (item: any, e: HTMLElement): void => {
   }
 
   if (item.waybill) {
-    state.selectedWaybill = item.waybill;
+    state.selectedWaybill = item.waybill_id;
     state.isShowWaybill = true;
   }
 
@@ -297,5 +335,39 @@ table {
 .span_td {
   display: flex;
   flex-direction: column;
+}
+
+/* ////////////////// */
+
+.consumption-sclad {
+}
+.consumption-sclad__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.consumption-sclad__filters {
+}
+
+:deep(.consumption-sclad__calendar button button) {
+  padding: 0;
+  min-height: auto;
+}
+
+.consumption-sclad__customer {
+}
+
+.consumption-sclad__table-wrapper {
+}
+
+.consumption-sclad__table {
+}
+
+.consumption-sclad__button {
+  align-self: flex-end;
+}
+
+.consumption-sclad__icon {
 }
 </style>

@@ -158,8 +158,7 @@
       </template>
 
       <ModalDescription
-        v-if="state.isShowDescriptionModal"
-        :open-modal="state.isShowDescriptionModal"
+        :open="state.isShowDescriptionModal"
         :parametrs="state.description"
         :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
         @unmount-close="unmountCloseDescriptionModal"
