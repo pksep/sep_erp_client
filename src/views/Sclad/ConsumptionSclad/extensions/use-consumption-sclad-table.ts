@@ -1,13 +1,10 @@
 import useCalendar from '@/extensions/use-calendar';
-import { useExpenditureStore } from '@/stores/expenditure';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { ModelCompany } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 const useConsumptionScladTable = (options?: IExtenstionOptions) => {
-  const useExpenditure = useExpenditureStore();
-
   const { range, handleChange: handleRange } = useCalendar({
     defaultRange: {
       start: new Date(),
