@@ -22,14 +22,18 @@
         </div>
         <div>
           <span class="title">Наименование:</span>
-          <span data-testid="ModalMark-ObjName" @click="openChangeEntityPage">{{
-            state.objName
-          }}</span>
+          <span
+            data-testid="ModalMark-ObjName"
+            class="link"
+            @click="openChangeEntityPage"
+            >{{ state.objName }}</span
+          >
         </div>
         <div>
           <span class="title">Обозначение:</span>
           <span
             data-testid="ModalMark-ObjName-Designation"
+            class="link"
             @click="openChangeEntityPage"
             >{{ state.objDesignation }}</span
           >
@@ -139,20 +143,22 @@
             />
           </div>
 
-          <label class="field" data-testid="ModalMark-FlawParagraph">
-            <span data-testid="ModalMark-FlawTitle">Брак: </span>
-            <span data-testid="ModalMark-FlawTitleInput">
-              <YCheckbox
-                style="vertical-align: middle"
-                v-model="state.brak"
-                data-testid="ModalMark-FlawInput"
-                :disabled="
-                  (state.actualKol > state.objMaxDet &&
-                    state?.currentMark?.brak) ||
-                  +state.actualKol === 0
-                "
-              />
-            </span>
+          <div class="field" data-testid="ModalMark-FlawParagraph">
+            <label>
+              <span data-testid="ModalMark-FlawTitle">Брак:</span>
+              <span data-testid="ModalMark-FlawTitleInput">
+                <YCheckbox
+                  style="vertical-align: middle; margin-left: 10px"
+                  v-model="state.brak"
+                  data-testid="ModalMark-FlawInput"
+                  :disabled="
+                    (state.actualKol > state.objMaxDet &&
+                      state?.currentMark?.brak) ||
+                    +state.actualKol === 0
+                  "
+                />
+              </span>
+            </label>
             <h5>
               <span>*</span
               >{{
@@ -161,7 +167,7 @@
                   : 'Кол-во деталей не выбрано'
               }}
             </h5>
-          </label>
+          </div>
         </div>
       </div>
       <Accordion
@@ -256,8 +262,7 @@
                   <YTableTd
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-mainTime"
-                  >
-                    {{
+                    >{{
                       state.operationExecutionTime.preTime +
                       state.operationExecutionTime.helperTime *
                         state.actualKol +
@@ -274,8 +279,11 @@
             >
 
             <YInputNumber
+              :min="
+                state.operationExecutionTime.preTime +
+                state.operationExecutionTime.helperTime * state.actualKol
+              "
               style="width: 97px"
-              is-integer
               data-testid="ModalMark-FactInput"
               v-model="state.executionTime"
             />
@@ -333,8 +341,7 @@
                 <YTableTd
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-mainTime"
-                >
-                  {{
+                  >{{
                     Number(
                       (
                         (state.executionTime -
@@ -344,19 +351,20 @@
                         state.actualKol
                       ).toFixed(2)
                     )
-                  }}
-                </YTableTd>
+                  }}</YTableTd
+                >
                 <YTableTd
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-mainTime"
+                  >{{
+                    Number((state.executionTime / state.actualKol).toFixed(2))
+                  }}</YTableTd
                 >
-                  <!--                  {{-->
-                  <!--                    state.executionTime - -->
-                  <!--                    state.operationExecutionTime.preTime - -->
-                  <!--                    state.operationExecutionTime.helperTime * state.actualKol-->
-                  <!--                  }}-->
-                  {{ Number(state.executionTime / state.actualKol).toFixed(2) }}
-                </YTableTd>
+                <!--                  {{-->
+                <!--                    state.executionTime - -->
+                <!--                    state.operationExecutionTime.preTime - -->
+                <!--                    state.operationExecutionTime.helperTime * state.actualKol-->
+                <!--                  }}-->
               </YTableRow>
               <YTableRow data-testid="ModalMark-Time4TableBody-TableRow">
                 <YTableTh style="height: 40px"> На партию </YTableTh>
@@ -595,7 +603,7 @@ const save = async (): Promise<void> => {
     description: state.description,
     metaloworking_id: state.metaloworkingId,
     operation_execution_time: state.operationExecutionTime,
-    execution_time: state.executionTime,
+    execution_time: +state.executionTime,
     production_task_id: props.productionTaksId || null
   };
 
@@ -678,6 +686,9 @@ onBeforeMount(async () => {
   state.operationExecutionTime.preTime = state.izd.current.preTime;
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
+  state.executionTime =
+    +state.operationExecutionTime.preTime +
+    +state.operationExecutionTime.helperTime * state.actualKol;
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId
