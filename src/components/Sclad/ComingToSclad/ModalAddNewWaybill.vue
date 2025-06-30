@@ -5,6 +5,7 @@
     v-bind="props"
     :loader="state.loader"
     width="1255px"
+    height="auto"
     is-edit
     @unmount-close="unmountClose"
     @unmount-unmounted="unmountUnmounted"
