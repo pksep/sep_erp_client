@@ -442,7 +442,9 @@ const setAllSelected = (): void => {
     state.isAllSelected = false;
     return;
   }
-  state.isAllSelected = state.comings.every(coming => coming.isSelected);
+  state.isAllSelected = state.comings.every(
+    coming => coming.isSelected || !coming.maxCreateKol
+  );
 };
 
 const getComings = (): IComingWithPopover[] => {
