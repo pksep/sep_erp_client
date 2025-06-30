@@ -205,6 +205,8 @@ watch(
   () => props.open,
   () => {
     setData();
+
+    if (!props.open) state.density = 0;
   }
 );
 

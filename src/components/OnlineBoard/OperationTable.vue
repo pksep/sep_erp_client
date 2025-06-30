@@ -200,7 +200,7 @@ const state = reactive({
 const getMaxLengthOperation = computed(() => {
   let maxSize = 1;
   for (const item of props.items) {
-    const size = item.operations.length;
+    const size = item.operations?.length;
     if (maxSize < size) maxSize = size;
   }
 

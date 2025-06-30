@@ -1,0 +1,631 @@
+<template>
+  <YTableNew class="coming-table" @unmount-scroll="unmountScroll">
+    <template #head>
+      <YHeadTableRowNew class="coming-table__head-row">
+        <YTableTh class="coming-table__th coming-table__th_checkbox">
+          <div class="coming-table__wrapper">
+            <YCheckbox
+              class="coming-table__checkbox"
+              v-model="state.isAllSelected"
+              size="small"
+              :disabled="!isTotalAvailable"
+              @change="handleChangeAllSelected"
+            />
+          </div>
+        </YTableTh>
+
+        <YTableTh class="coming-table__th coming-table__th_popover" />
+
+        <YTableTh class="coming-table__th coming-table__th_designation">
+          Обозначение
+        </YTableTh>
+
+        <YTableTh class="coming-table__th coming-table__th_image">
+          Изображение
+        </YTableTh>
+
+        <YTableTh class="coming-table__th coming-table__th_name">
+          Наименование
+        </YTableTh>
+
+        <YTableTh v-if="isCbed" class="coming-table__th coming-table__th_type">
+          Тип
+        </YTableTh>
+
+        <YTableTh class="coming-table__th coming-table__th_counts">
+          <div class="coming-table__wrapper">
+            <YTooltip
+              class="coming-table__tooltip"
+              hint="Заказано/Сделано (Для приёмки на склад)"
+              position="top-left"
+            >
+              Заказано/ Сделано...
+            </YTooltip>
+          </div>
+        </YTableTh>
+
+        <YTableTh class="coming-table__th coming-table__th_count-parish">
+          Кол-во на приход
+        </YTableTh>
+
+        <YTableTh class="coming-table__th coming-table__th_max">
+          Макс. доступное по отметкам
+        </YTableTh>
+
+        <YTableTh class="coming-table__th coming-table__th_procent">
+          Процент готовности
+        </YTableTh>
+
+        <YTableTh class="coming-table__th coming-table__th_plane">
+          План. дата прихода
+        </YTableTh>
+      </YHeadTableRowNew>
+    </template>
+
+    <template #search>
+      <YSearch
+        class="coming-table__search"
+        show-history
+        placeholder="Поиск по обозначению и наименованию"
+        @enter="unmountSearch"
+        @choosed="unmountSearch"
+      />
+    </template>
+
+    <template #body>
+      <YTableRowNew
+        v-for="coming in state.comings"
+        :key="coming.id"
+        class="coming-table__row"
+        :class="{ 'coming-table__row_disabled': !coming.maxCreateKol }"
+        @mousedown="handleChangeSelected(coming, !coming.isSelected)"
+      >
+        <YTableTd class="coming-table__td">
+          <div class="coming-table__wrapper">
+            <YCheckbox
+              v-model="coming.isSelected"
+              class="coming-table__checkbox"
+              size="small"
+              :disabled="!coming.maxCreateKol"
+              @change="isSelected => handleChangeSelected(coming, isSelected)"
+              @mousedown.stop
+            />
+          </div>
+        </YTableTd>
+
+        <YTableTd
+          class="coming-table__td"
+          @click.stop="togglePopover(coming.id, $event)"
+          @mousedown.stop
+        >
+          <div class="coming-table__wrapper">
+            <YPopover
+              :is-show="statePopover.popoverOpen[coming.id]"
+              :options="coming.popover"
+              tooltip="Заказы, операции"
+              class="coming-table__popver"
+              @close="closePopover(coming.id)"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd class="coming-table__td">
+          {{ coming.designation }}
+        </YTableTd>
+
+        <!-- Изображение -->
+        <YTableTd class="coming-table__td coming-table__td_center">
+          <img
+            v-if="coming?.ava_path"
+            :src="PATH_TO_FILE_CDN + coming?.ava_path"
+            alt=""
+            class="coming-table__image"
+            data-testid="TableComplect-TableComplect-RowImage"
+          />
+          <img
+            v-else
+            src="@/assets/img/not_fount_img.jpg"
+            class="coming-table__image"
+            alt=""
+            data-testid="TableComplect-TableComplect-RowDefaultImage"
+          />
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd
+          class="coming-table__td coming-table__td_link"
+          @click="handleClickName(coming)"
+          @mousedown.stop
+        >
+          <div class="coming-table__label">
+            {{ coming.name }}
+
+            <div
+              class="coming-table__icons"
+              v-if="coming.discontinued || coming.attention"
+            >
+              <DiscontinuedIcon v-if="coming.discontinued" />
+
+              <YIcon
+                class="coming-table__alert"
+                name="alert-triangle"
+                width="20"
+                height="20"
+                v-if="coming.attention"
+              />
+            </div>
+          </div>
+        </YTableTd>
+
+        <!-- Тип -->
+        <YTableTd v-if="isCbed" class="coming-table__td">
+          <YBadges
+            :text="$t(`entityType.${coming.type}`)"
+            type="contrast-blue"
+            disabled
+          />
+        </YTableTd>
+
+        <!-- Заказано/ Сделано/ Осталось -->
+        <YTableTd class="coming-table__td coming-table__td_center">
+          {{ coming.kolvo_shipments }} / {{ coming.kolvo_create }}
+        </YTableTd>
+
+        <!-- Кол-во на приход -->
+        <YTableTd
+          v-if="isMetalloworking"
+          class="coming-table__td coming-table__td_input"
+        >
+          <YInputNumber
+            class="coming-table__input minor"
+            size="small"
+            :disabled="isCbed"
+            is-integer
+            :max="coming.maxCreateKol"
+            :min="coming.maxCreateKol ? 1 : 0"
+            v-model="coming.countParish"
+            @mousedown.stop
+          />
+        </YTableTd>
+
+        <YTableTd
+          v-if="isCbed"
+          class="coming-table__td coming-table__td_center coming-table__td_link"
+          @click="handleClickOnParish(coming)"
+          @mousedown.stop
+        >
+          {{ coming.countParish }}
+        </YTableTd>
+
+        <!-- Макс. доступное по отметкам -->
+        <YTableTd class="coming-table__td coming-table__td_center">
+          {{ coming.maxCreateKol }}
+        </YTableTd>
+
+        <!-- Процент готовности -->
+        <YTableTd class="coming-table__td">
+          <div class="coming-table__wrapper coming-table__wrapper_percent">
+            <YCircularProgress :percent="precentWorksAsOperation(coming)" />
+
+            <div class="coming-table__percent">
+              {{ precentWorksAsOperation(coming) }}%
+            </div>
+          </div>
+        </YTableTd>
+
+        <!-- План. дата прихода -->
+        <YTableTd class="coming-table__td">
+          {{ compareShipmentWorkingDate(coming) }}
+        </YTableTd>
+      </YTableRowNew>
+
+      <Teleport to="body">
+        <ModalShipmentsToIzed
+          v-if="state.keyOrders"
+          :id="state.selectedId"
+          :key="state.keyOrders"
+          :type="state.selectedType"
+        />
+
+        <ModalOperationPath
+          :open="state.isShowAssembleOperation"
+          :assemble-id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          v-if="state.isShowMetalloworkingOperation"
+          :key="state.keyMetalloworkingOperation"
+          :metaloworking-id="state.selectedId"
+        />
+
+        <ModalDetal
+          v-if="state.isShowDetal"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalProduct
+          v-if="state.isShowProduct"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalCbed
+          v-if="state.isShowCbed"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+      </Teleport>
+    </template>
+  </YTableNew>
+</template>
+
+<script setup lang="ts">
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import {
+  IComingTableProps,
+  IComingTableEmit,
+  IComingWithPopover,
+  IComing
+} from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import usePopover from '@/extensions/popover/use-popover';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { showMessage } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import {
+  compareShipmentWorkingDate,
+  PositionItemType,
+  precentWorksAsOperation,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
+import { random } from 'lodash';
+import { computed, onMounted, reactive, watch } from 'vue';
+
+defineOptions({
+  name: 'ComingTable'
+});
+
+const { togglePopover, state: statePopover, closePopover } = usePopover();
+
+const isTotalAvailable = computed(() =>
+  state.comings.some(coming => Boolean(coming.maxCreateKol))
+);
+
+const props = defineProps<IComingTableProps>();
+const emit = defineEmits<IComingTableEmit>();
+
+const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
+const isMetalloworking = computed(
+  () => props.type === WaybilTypeComingEnums.metal
+);
+
+const state = reactive<{
+  comings: IComingWithPopover[];
+  isAllSelected: boolean;
+  isShowOrders: boolean;
+  isShowDetal: boolean;
+  isShowProduct: boolean;
+  isShowCbed: boolean;
+  isShowAssembleOperation: boolean;
+  isShowMetalloworkingOperation: boolean;
+  selectedId: number | null;
+  selectedEntityId: number | null;
+  selectedType: PositionItemType;
+  selectedIds: number[];
+  keyOrders: number;
+  keyMetalloworkingOperation: number | null;
+}>({
+  comings: [],
+  isAllSelected: false,
+  isShowOrders: false,
+  isShowDetal: false,
+  isShowCbed: false,
+  isShowProduct: false,
+  isShowAssembleOperation: false,
+  isShowMetalloworkingOperation: false,
+  selectedId: null,
+  selectedEntityId: null,
+  keyOrders: null,
+  keyMetalloworkingOperation: null,
+  selectedType: PositionItemType.detal,
+  selectedIds: []
+});
+
+const unmountSearch = (value: string): void => {
+  emit('unmount-search', value);
+};
+
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowDetal = false;
+  state.selectedEntityId = null;
+  state.isShowCbed = false;
+  state.isShowProduct = false;
+  state.isShowAssembleOperation = false;
+  state.isShowMetalloworkingOperation = false;
+  state.keyMetalloworkingOperation = null;
+};
+
+watch(
+  [() => props.comings, () => props.hideIds],
+  () => {
+    init();
+  },
+  {
+    deep: true
+  }
+);
+
+const handleClickOrders = (coming: IComing): void => {
+  state.selectedId = coming.entityId;
+  state.selectedType = coming.type;
+  state.isShowOrders = true;
+  state.keyOrders = random(1, 999);
+};
+
+const handleClickOperations = (coming: IComing): void => {
+  state.selectedId = coming.id;
+
+  if (coming.type === PositionItemType.detal) {
+    state.isShowMetalloworkingOperation = true;
+    state.keyMetalloworkingOperation = random(1, 999);
+  } else {
+    state.isShowAssembleOperation = true;
+  }
+};
+
+const handleClickName = (coming: IComingWithPopover): void => {
+  state.selectedEntityId = coming.entityId;
+  switch (coming.type) {
+    case PositionItemType.detal:
+      state.isShowDetal = true;
+      break;
+
+    case PositionItemType.cbed:
+      state.isShowCbed = true;
+      break;
+
+    case PositionItemType.product:
+      state.isShowProduct = true;
+      break;
+
+    default:
+      break;
+  }
+};
+
+/**
+ * Обрабатывает клик на количество при сборках
+ * @param id
+ */
+const handleClickOnParish = (coming: IComing): void => {
+  if (coming.maxCreateKol > 0) {
+    emit('unmount-select-kits', coming.id);
+  } else {
+    showMessage('', 'У сборки нет кол-ва на приход', 'i');
+  }
+};
+
+const handleChangeAllSelected = (isSelected: boolean): void => {
+  state.isAllSelected = isSelected;
+
+  state.comings = state.comings.map(coming => ({
+    ...coming,
+    isSelected: coming.maxCreateKol ? isSelected : false
+  }));
+
+  if (isSelected) {
+    const permittedComings = state.comings.filter(coming => coming.isSelected);
+    emit('unmount-select', permittedComings);
+  } else {
+    emit('unmount-select', []);
+  }
+};
+
+const handleChangeSelected = (
+  coming: IComingWithPopover,
+  isSelected: boolean
+): void => {
+  if (coming.maxCreateKol) {
+    coming.isSelected = isSelected;
+    setAllSelected();
+
+    const selectedComings = state.comings.filter(coming => coming.isSelected);
+    emit('unmount-select', selectedComings);
+  }
+};
+
+const setAllSelected = (): void => {
+  if (state.comings.length === 0) {
+    state.isAllSelected = false;
+    return;
+  }
+  state.isAllSelected = state.comings.every(coming => coming.isSelected);
+};
+
+const getComings = (): IComingWithPopover[] => {
+  const showingComings = props.comings.filter(
+    coming => !props.hideIds.includes(coming.id)
+  );
+
+  const result: IComingWithPopover[] = showingComings.map(coming => ({
+    ...coming,
+    popover: [
+      {
+        value: 'Заказы',
+        function: () => {
+          handleClickOrders(coming);
+        }
+      },
+      {
+        value: 'Операции',
+        function: () => {
+          handleClickOperations(coming);
+        }
+      }
+    ]
+  }));
+
+  return result;
+};
+
+const init = (): void => {
+  // Получаем уже отмеченные элементы
+  const selectedIds = state.comings
+    .filter(coming => coming.isSelected)
+    .map(coming => coming.id);
+
+  // получаем новые элементы
+  state.comings = getComings();
+
+  // если среди новых есть старые отмеченные элементы, то выставляем им значения выбора
+  state.comings = state.comings.map(coming => {
+    const isSelected = selectedIds.includes(coming.id);
+    return {
+      ...coming,
+      isSelected
+    };
+  });
+
+  setAllSelected();
+  const permittedComings = state.comings.filter(coming => coming.isSelected);
+  emit('unmount-select', permittedComings);
+};
+
+onMounted(() => {
+  init();
+});
+</script>
+
+<style scoped>
+:deep(.scroll-wrapper__slot) {
+  background-color: var(--white);
+}
+
+.coming-table {
+  color: var(--black3);
+}
+
+th.coming-table__th {
+  line-height: 100%;
+  height: 66px;
+
+  --th-horizontal-padding: 4px;
+}
+.coming-table__th_checkbox {
+  width: 52px;
+}
+
+.coming-table__th_popover {
+  width: 28px;
+}
+
+.coming-table__th_designation,
+.coming-table__th_counts,
+.coming-table__th_plane {
+  width: 120px;
+}
+
+.coming-table__th_image {
+  width: 140px;
+}
+
+.coming-table__th_name {
+  width: 265px;
+}
+
+.coming-table__th_type {
+  width: 70px;
+}
+
+.coming-table:has(.coming-table__th_type) .coming-table__th_name {
+  width: 190px;
+}
+
+.coming-table__th_count-parish {
+  width: 115px;
+}
+
+.coming-table__th_max,
+.coming-table__th_procent {
+  width: 100px;
+}
+
+.coming-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.coming-table__wrapper_percent {
+  gap: 10px;
+}
+
+.coming-table__percent {
+  min-width: 4.7ch;
+}
+
+.coming-table__search {
+  max-width: 580px;
+}
+
+.coming-table .coming-table__row_disabled {
+  cursor: inherit;
+}
+
+.coming-table__td {
+  --td-vertical-padding: 2px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.coming-table__td_input {
+  --td-vertical-padding: 4px;
+}
+
+.coming-table__td_center {
+  text-align: center;
+}
+
+.coming-table__td_link {
+  color: var(--blue20);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.coming-table__input {
+  width: 100%;
+}
+
+.coming-table__image {
+  width: 85px;
+  height: 76px;
+  border-radius: 5px;
+}
+
+.coming-table__label {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.coming-table__icons {
+  display: flex;
+  align-items: center;
+}
+
+.coming-table__alert {
+  color: var(--orange4);
+}
+</style>

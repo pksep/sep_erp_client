@@ -137,6 +137,10 @@ const handleScroll = (e: Event): void => {
   background-color: var(--blue15);
 }
 
+.users-work-table__row:hover {
+  background-color: var(--blue21);
+}
+
 .users-work-table__th,
 .users-work-table__td {
   word-break: break-all;

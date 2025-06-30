@@ -162,7 +162,7 @@
         :open-modal="state.isShowDescriptionModal"
         :parametrs="state.description"
         :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
-        @close="unmountCloseDescriptionModal"
+        @unmount-close="unmountCloseDescriptionModal"
       />
 
       <ModalShComlitUpdate

@@ -10,12 +10,14 @@ import {
   GetOneCbedDtoZodType,
   GetRemainsCbedDtoZodType,
   IPaginationReturnData,
+  IzdType,
   ModelCbed,
   ModelDocuments,
   RecursiveGraphParentType,
   UpCreateCbedDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
+import { myQuantityForDeficit } from '@/utils/deficits';
 
 const defaultState = {
   _cbed: [],
@@ -312,7 +314,7 @@ export const useCbedStore = defineStore('cbed', {
 
         const res = await result.json();
 
-        this.addDeficit(res);
+        this.addAllCbed(res);
 
         return res;
       } catch (error) {
@@ -328,11 +330,9 @@ export const useCbedStore = defineStore('cbed', {
         },
         body: JSON.stringify(data)
       });
-      if (data.page === 0) {
-        this.setDeficitPagination(result);
-      } else {
-        this.addDeficitPagination(result);
-      }
+
+      this.addDeficit(result);
+
       return result;
     },
     reverseMidlevareCbed() {
@@ -350,6 +350,16 @@ export const useCbedStore = defineStore('cbed', {
     clearAllDeficits() {
       this._deficitsCount = 0;
       this._deficits = [];
+    },
+    addDeficit(result: IPaginationReturnData<ModelCbed>) {
+      const updatedRows = result.rows.map(cbed => {
+        return {
+          ...cbed,
+          myQuantity: myQuantityForDeficit(cbed, IzdType.cbed)
+        };
+      });
+
+      this.addDeficitPagination({ rows: updatedRows, count: result.count });
     },
     addDeficitPagination(cbed: IPaginationReturnData<ModelCbed>) {
       this._deficits = this._deficits.concat(cbed.rows);
@@ -390,11 +400,6 @@ export const useCbedStore = defineStore('cbed', {
       if (item) {
         Object.assign(item, entity);
       }
-    },
-
-    addDeficit(result) {
-      this.addAllCbed(result);
-      return result;
     }
   }
 });

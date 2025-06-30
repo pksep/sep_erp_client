@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import {
   CreateProductionTaskDtoZodType,
+  EnumSubdivision,
   GetProductionTaskByUserDtoZodType,
   GetProductionTaskDtoZodType,
   GetResultWorksDtoZodType,
@@ -175,8 +176,12 @@ export const useProductionTaskStore = defineStore('production_task', {
       );
       return result;
     },
-    async fetchGetTaskForAllUser(): Promise<IUnicalUsers[]> {
-      const result = await Reqi(`api/production-task/for-all-users`);
+    async fetchGetTaskForAllUser(
+      subdivisonType: EnumSubdivision
+    ): Promise<IUnicalUsers[]> {
+      const result = await Reqi(
+        `api/production-task/for-all-users/${subdivisonType}`
+      );
       if (result) this.refreshAllTaskForAllUser(result);
 
       return result;
@@ -259,6 +264,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     cleanProductionTask() {
       this._productionTask = [];
+      this._countProductionTask = 0;
     },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);

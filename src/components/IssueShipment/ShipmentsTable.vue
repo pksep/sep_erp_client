@@ -1,5 +1,9 @@
 <template>
-  <YTable class="shipments-table" @unmount-scroll="callPagination">
+  <YTable
+    class="shipments-table"
+    table-id="tableshipments"
+    @unmount-scroll="callPagination"
+  >
     <template #head>
       <YHeadTableRow
         class="shipments-table__head-row"
