@@ -438,10 +438,14 @@ const handleChangeSelected = (
 };
 
 const setAllSelected = (): void => {
-  if (state.comings.length === 0) {
+  const isEveryUnavailable = state.comings.every(
+    coming => !coming.maxCreateKol
+  );
+  if (state.comings.length === 0 || isEveryUnavailable) {
     state.isAllSelected = false;
     return;
   }
+
   state.isAllSelected = state.comings.every(
     coming => coming.isSelected || !coming.maxCreateKol
   );
