@@ -11,6 +11,7 @@ export interface ITemplateItemModalProps extends IDataTestidProp, IYModal {
   isActionDisabled?: boolean;
   isPrint?: boolean;
   actionLabel?: string;
+  loader?: boolean;
 }
 
 export interface ITemplateItemModalEmit extends IYModalEmit {

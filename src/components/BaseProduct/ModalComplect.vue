@@ -914,10 +914,10 @@
       :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
     />
     <ModalMaterialInformation
-      :key="state.materialKey"
-      v-if="state.materialId"
+      :open="Boolean(state.materialId)"
       :id="state.materialId"
       :data-testid="`${props.dataTestid}-ModalMaterialInformation${state.materialId}`"
+      @unmount-close="unmountCloseModal"
     />
     <Loader v-if="state.loader" />
   </YModal>
@@ -934,7 +934,7 @@ import { showMessage } from '@/utils';
 import _, { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -977,6 +977,10 @@ const state = reactive({
 
   entity: null
 });
+
+const unmountCloseModal = (): void => {
+  state.materialId = null;
+};
 
 const handlePrint = (): void => {
   printPage('#modal_complect');

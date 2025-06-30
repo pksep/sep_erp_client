@@ -16,7 +16,9 @@
               Наименование
             </th>
 
-            <th class="order-suppliers-tooltip__th tooltip-table__th">
+            <th
+              class="order-suppliers-tooltip__th order-suppliers-tooltip__th_count tooltip-table__th"
+            >
               Кол-во
             </th>
 
@@ -71,3 +73,9 @@ const isHideTooltip = computed(() =>
   Boolean(props.items && props.items.length)
 );
 </script>
+
+<style scoped>
+.order-suppliers-tooltip__th_count {
+  width: 80px;
+}
+</style>

@@ -31,24 +31,70 @@
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.entity, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.entity, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.entity, id)"
+      @unmount-doublt-click="unmountDoubleClick"
+    />
+
+    <ModalInstrumentInformation
+      :open="state.isShowInstrument"
+      :id="state.selectedDoubleClickId"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalEquipment
+      :open="state.isShowEquipment"
+      :id="state.selectedDoubleClickId"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalInventary
+      :open="state.isShowInventary"
+      :id="state.selectedDoubleClickId"
+      @unmount-close="unmountCloseModal"
+    />
+
+    <ModalMaterialInformation
+      :open="state.isShowMaterial"
+      :id="state.selectedDoubleClickId"
+      @unmount-close="unmountCloseModal"
     />
   </div>
 </template>
 
 <script setup lang="ts">
+import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+import ModalInventary from '@/components/Inventary/ModalInformation.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { EnumRecourceTable } from '@/components/Recources/enum/enum';
 import {
+  IRecourceItem,
   IRecourcesTablesEmit,
   IRecourcesTablesProps
 } from '@/components/Recources/interface/interface';
 import RecourcesTable from '@/components/Recources/RecourcesTable.vue';
+import { EnumEntityDeliveryItem } from '@sep-erp-server/zod-shared';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'RecourcesTables'
 });
 
-defineProps<IRecourcesTablesProps>();
+const props = defineProps<IRecourcesTablesProps>();
 const emit = defineEmits<IRecourcesTablesEmit>();
+
+const state = reactive<{
+  selectedDoubleClickId: number | null;
+  isShowInstrument: boolean;
+  isShowInventary: boolean;
+  isShowEquipment: boolean;
+  isShowMaterial: boolean;
+}>({
+  selectedDoubleClickId: null,
+  isShowEquipment: false,
+  isShowInstrument: false,
+  isShowInventary: false,
+  isShowMaterial: false
+});
 
 const unmountScroll = (type: EnumRecourceTable, event: Event): void =>
   emit('unmount-scroll', type, event);
@@ -58,6 +104,38 @@ const unmountSearch = (type: EnumRecourceTable, value: string): void =>
 
 const unmountSelect = (type: EnumRecourceTable, id: number | null): void =>
   emit('unmount-select', type, id);
+
+const unmountDoubleClick = (item: IRecourceItem): void => {
+  state.selectedDoubleClickId = item.id;
+
+  switch (props.type) {
+    case EnumEntityDeliveryItem.material:
+      state.isShowMaterial = true;
+      break;
+
+    case EnumEntityDeliveryItem.equipment:
+      state.isShowEquipment = true;
+      break;
+
+    case EnumEntityDeliveryItem.instrument:
+      state.isShowInstrument = true;
+      break;
+
+    case EnumEntityDeliveryItem.inventary:
+      state.isShowInventary = true;
+      break;
+
+    default:
+      break;
+  }
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowEquipment = false;
+  state.isShowInstrument = false;
+  state.isShowInventary = false;
+  state.isShowMaterial = false;
+};
 </script>
 
 <style scoped>

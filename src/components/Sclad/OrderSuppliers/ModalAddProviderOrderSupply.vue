@@ -3,6 +3,7 @@
     :description="stateForm.description"
     :documents="stateForm.documents"
     v-bind="props"
+    :loader="state.loader"
     width="1255px"
     is-edit
     class="modal-add-provider-order-supply"
@@ -11,7 +12,7 @@
     @unmount-unmounted="unmountUnmounted"
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
-    @unmount-save="createDelivery"
+    @unmount-save="handleCreateSupply"
   >
     <template #title> Создание заказа поставщика </template>
 
@@ -73,7 +74,7 @@
           class="modal-add-provider-order-supply__provider-filter"
           title="Поставщик:"
           default-value="Не выбрано"
-          :selected-label="stateForm.provider?.name"
+          :selected-label="stateForm.company?.name"
           :is-open-modal="state.isShowProvidersModal"
           @click="handleClickProviders"
           @clear="unmountClearProvider"
@@ -103,7 +104,10 @@
           </YButton>
         </div>
 
-        <div class="modal-add-provider-order-supply__block">
+        <div
+          v-if="stateDilveryTable.items.length"
+          class="modal-add-provider-order-supply__block"
+        >
           <div class="modal-add-provider-order-supply__block-title">
             Выбранные позиции
           </div>
@@ -120,7 +124,7 @@
 
     <ModalListBuyer
       v-if="state.isShowProvidersModal"
-      :default-buyer="stateForm.provider"
+      :default-buyer="stateForm.company"
       :type-company="EnumCompanyType.provider"
       @unmount="unmountCloseModal"
       @change="unmountChangeProvider"
@@ -134,9 +138,10 @@ import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import useDeliverySupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-delivery-supply-form';
+import { IModelAddProviderOrderSupplyEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
-import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import { IYModal } from '@/UI/interfaces/interfaces';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
@@ -162,16 +167,18 @@ const {
 } = useDeliverySupplyForm();
 
 const props = defineProps<IYModal>();
-const emit = defineEmits<IYModalEmit>();
+const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
 
 const isCanChoose = computed(() => Boolean(state.selectedItem));
 
 const state = reactive<{
   isShowProvidersModal: boolean;
   selectedItem: TRecourceEntity | null;
+  loader: boolean;
 }>({
   isShowProvidersModal: false,
-  selectedItem: null
+  selectedItem: null,
+  loader: false
 });
 
 const unmountClose = (): void => {
@@ -202,6 +209,20 @@ const handleChoose = (): void => {
 
 const handleClickProviders = (): void => {
   state.isShowProvidersModal = true;
+};
+
+const handleCreateSupply = async (): Promise<void> => {
+  state.loader = true;
+  try {
+    const res = await createDelivery();
+
+    if (!res) return;
+
+    emit('unmount-create', res);
+    emit('unmount-close');
+  } finally {
+    state.loader = false;
+  }
 };
 
 watch(

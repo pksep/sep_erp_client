@@ -70,11 +70,10 @@
       :data-testid="`${props.dataTestid}-Table-Item`"
     />
     <ModalMaterialInformation
-      v-if="state.showModal"
-      :open-modal="state.showModal"
-      @close="closeMaterialInformation"
+      :open="state.showModal"
       :id="Number(state.selectEntities.materialId)"
       :data-testid="`${props.dataTestid}-Table-Modal${state.selectEntities.materialId}`"
+      @close="closeMaterialInformation"
     />
   </div>
 </template>

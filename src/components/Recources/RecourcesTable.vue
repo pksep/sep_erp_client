@@ -31,6 +31,7 @@
           'table-row_active': item.id === state.selectedId
         }"
         @click="handleClick(item.id)"
+        @dblclick="handleDoubleClick(item)"
       >
         <YTableTd class="resources-table__td">
           {{ item.name }}
@@ -57,7 +58,7 @@ const props = withDefaults(defineProps<IRecourcesTableProps<T>>(), {
   type: EnumEntityDeliveryItem.material
 });
 
-const emit = defineEmits<IRecourcesTableEmit>();
+const emit = defineEmits<IRecourcesTableEmit<T>>();
 
 const state = reactive<{
   selectedId: number | null;
@@ -93,6 +94,10 @@ const handleClick = (id: number): void => {
   }
 
   emit('unmount-select', state.selectedId);
+};
+
+const handleDoubleClick = (item: T): void => {
+  emit('unmount-doublt-click', item);
 };
 </script>
 

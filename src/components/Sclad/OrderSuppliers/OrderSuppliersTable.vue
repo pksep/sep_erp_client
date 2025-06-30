@@ -64,7 +64,7 @@
             class="order-suppliers-table__row"
             @mouseenter="handleMouseEnter"
             @mouseleave="handleMouseLeave"
-            @dblclick="handleDoubleClick(item.id)"
+            @dblclick="handleDoubleClick(item)"
           >
             <YTableTd class="order-suppliers-table__td">
               {{ item.numberOrder }}
@@ -74,7 +74,11 @@
               {{ item.dateCreation }}
             </YTableTd>
 
-            <YTableTd class="order-suppliers-table__td">
+            <YTableTd
+              class="order-suppliers-table__td"
+              :class="{ link: item.type === EnumOrderSuppliers.provider }"
+              @click="handleClickName(item)"
+            >
               {{ item.name }}
             </YTableTd>
 
@@ -111,18 +115,28 @@
           @unmount-close="unmountCloseModal"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
         />
+
+        <ModalCompany
+          v-if="state.isShowCompanyModal"
+          :id="state.selectedId"
+          :key="state.ketCompany"
+          view-only
+        />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IOrderSuppliersItem,
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import OrderSuppliersTooltip from '@/components/Sclad/OrderSuppliers/OrderSuppliersTooltip.vue';
+import { random } from 'lodash';
 import { reactive } from 'vue';
 
 defineOptions({
@@ -138,9 +152,13 @@ const emit = defineEmits<IOrderSuppliersTableEmit>();
 const state = reactive<{
   selectedId: number | null;
   isShowOrdersModal: boolean;
+  isShowCompanyModal: boolean;
+  ketCompany: number | null;
 }>({
   selectedId: null,
-  isShowOrdersModal: false
+  isShowOrdersModal: false,
+  isShowCompanyModal: false,
+  ketCompany: null
 });
 
 /**
@@ -148,6 +166,8 @@ const state = reactive<{
  */
 const unmountCloseModal = (): void => {
   state.isShowOrdersModal = false;
+  state.isShowCompanyModal = false;
+  state.ketCompany = null;
 };
 
 /**
@@ -165,12 +185,22 @@ const unmountDeleteStockOrder = (id: number): void =>
 
 /**
  * Обрабатывает двойной клик.
- * Открывает модальное окно заказа по id
+ * Открывает модальное окно заказа склада по id
  * @param id
  */
-const handleDoubleClick = (id: number): void => {
-  state.selectedId = id;
-  if (state.selectedId) state.isShowOrdersModal = true;
+const handleDoubleClick = (item: IOrderSuppliersItem): void => {
+  state.selectedId = item.id;
+  if (item.type === EnumOrderSuppliers.stock) {
+    state.isShowOrdersModal = true;
+  }
+};
+
+const handleClickName = (item: IOrderSuppliersItem): void => {
+  if (item.type === EnumOrderSuppliers.provider) {
+    state.selectedId = item.companyId;
+    state.isShowCompanyModal = true;
+    state.ketCompany = random(1, 999);
+  }
 };
 </script>
 
@@ -192,8 +222,12 @@ th.order-suppliers-table__th {
   width: 100px;
 }
 
+.order-suppliers-table__th_status {
+  width: 104px;
+}
+
 .order-suppliers-table__th_name {
-  width: 574px;
+  width: 570px;
 }
 
 .order-suppliers-table__th,

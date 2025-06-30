@@ -51,6 +51,7 @@
         :open="stateNew.isShowModalCreate"
         @unmount-close="unmountCloseModal"
         @unmount-create-stock-order="unmountCreateStockOrder"
+        @unmount-create-delivery="unmountCreateDelivery"
       />
 
       <div data-testid="OrderSuppliers-Title-OrderedBySupplier">
@@ -527,6 +528,7 @@ import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import {
   ActionEntityTypes,
   eSelectSpan,
+  ModelDeliveries,
   ModelStockOrder
 } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
@@ -556,7 +558,8 @@ const {
   unmountSwitch,
   fetchOrderSuppliers,
   callPagination: callPaginationOrderSuppliers,
-  addOrderSupply
+  addOrderSupplyByStockOrder,
+  addOrderSupplyByDelivery
 } = useOrderSuppliersTable();
 
 const stateNew = reactive<{
@@ -621,7 +624,13 @@ const unmountCloseModal = (): void => {
 const unmountCreateStockOrder = async (
   stockOrder: ModelStockOrder
 ): Promise<void> => {
-  addOrderSupply(stockOrder);
+  addOrderSupplyByStockOrder(stockOrder);
+};
+
+const unmountCreateDelivery = async (
+  deliver: ModelDeliveries
+): Promise<void> => {
+  addOrderSupplyByDelivery(deliver);
 };
 
 const handleOpenModalCreate = (): void => {

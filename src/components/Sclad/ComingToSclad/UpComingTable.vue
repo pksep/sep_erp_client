@@ -150,9 +150,9 @@
         />
 
         <ModalMaterialInformation
-          v-if="state.isShowMatertialModal"
+          :open="state.isShowMatertialModal"
           :id="state.selectedId"
-          @close="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>

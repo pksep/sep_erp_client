@@ -1,6 +1,9 @@
+import { showMessage } from '@/utils';
 import Req from '@/utils/req';
 import {
+  AllDeliveryPaginationDtoZodType,
   CreateDeliveriesDtoZodType,
+  IPaginationReturnData,
   ModelDeliveries
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -20,13 +23,26 @@ export const useDeliveriesStore = defineStore('deliveries', {
     ): Promise<ModelDeliveries | null> {
       const res = await Req(`api/deliveries`, {
         method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
-      return await res.json();
+
+      const result = await res.json();
+      if (!res.ok) {
+        if (res.status === 400) {
+          showMessage('', result.message, 'w');
+        }
+        return null;
+      }
+      return result;
     },
 
-    async fetchGetDeliveriesPagination(data) {
+    async fetchGetDeliveriesPagination(
+      data: AllDeliveryPaginationDtoZodType
+    ): Promise<IPaginationReturnData<ModelDeliveries> | null> {
       data.page++;
       const res = await Req(`api/deliveries/pagination`, {
         method: 'post',
@@ -36,7 +52,7 @@ export const useDeliveriesStore = defineStore('deliveries', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.setAllDeliveriesPagination(result);

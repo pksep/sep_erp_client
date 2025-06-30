@@ -4,20 +4,26 @@ import {
 } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IOrderSuppliersItem,
-  IOrderSuppliersTootilip
+  IOrderSuppliersTootilip,
+  TOrderSuppliersBadges
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
 import useTransate from '@/extensions/use-translate';
 import { useDeliveriesStore } from '@/stores/deliveries';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { showMessage } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  AllDeliveryPaginationDtoZodType,
   AllStockOrderPaginationDtoZodType,
   DateRangeType,
   dateToFormat,
+  EnumEntityDeliveryItem,
+  EnumStatusDelivery,
+  ModelDeliveries,
   ModelStockOrder,
   ModelStockOrderItem,
   StockOrderType
@@ -69,7 +75,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     isScrolling: false,
     page: 0,
     searchString: '',
-    type: 0,
+    type: 1,
     items: []
   });
 
@@ -93,19 +99,32 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
           ? getUTCDate(range.value.end)
           : getUTCDate(new Date(2100, 0, 1))
       };
+      let stocks = [];
 
-      const stocks = await fetchStockOrder({
-        isArchive,
-        page: state.page,
-        typeFilter: state.type,
-        dateRange: date,
-        modelsInclude: '[]',
-        searchString: state.searchString
-      });
+      if (state.type !== 2)
+        stocks = await fetchStockOrder({
+          isArchive,
+          page: state.page,
+          typeFilter: state.type,
+          dateRange: date,
+          modelsInclude: '[]',
+          searchString: state.searchString
+        });
+
+      let deliveries = [];
+
+      if (![3, 4].includes(state.type))
+        deliveries = await fetchDeliveries({
+          page: state.page,
+          dateRange: date,
+          searchString: state.searchString
+        });
 
       let newOrders = [];
 
       if (stocks) newOrders.push(...getOrderSuppliersItemByStock(stocks));
+      if (stocks)
+        newOrders.push(...getOrderSuppliersItemsByDeliveries(deliveries));
 
       newOrders = newOrders.sort((a, b) => {
         const aDate = a?.dateCreation || a?.date_shipments;
@@ -137,6 +156,16 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   ): Promise<ModelStockOrder[] | null> => {
     const result =
       await stockOrderStore.fetchAllStockOrdersWithPagination(data);
+
+    if (result) return result.rows;
+
+    return null;
+  };
+
+  const fetchDeliveries = async (
+    data: AllDeliveryPaginationDtoZodType
+  ): Promise<ModelDeliveries[] | null> => {
+    const result = await deliveriesStore.fetchGetDeliveriesPagination(data);
 
     if (result) return result.rows;
 
@@ -193,6 +222,73 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     };
   };
 
+  const getOrderSuppliersItemsByDeliveries = (
+    deliveries: ModelDeliveries[]
+  ): IOrderSuppliersItem[] =>
+    deliveries.map(delivery => getOneOrderSuppliersItemByDelivery(delivery));
+
+  const getOneOrderSuppliersItemByDelivery = (
+    delivery: ModelDeliveries
+  ): IOrderSuppliersItem => {
+    const currentDate = new Date();
+
+    const isOverdue = currentDate > new Date(delivery.date_shipments);
+    let badgesStatus: TOrderSuppliersBadges = 'yellow';
+    let status = '';
+
+    if (isOverdue) {
+      badgesStatus = 'red';
+      status = $tt(
+        `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.overdue}`
+      );
+    } else {
+      switch (delivery.status) {
+        case EnumStatusDelivery.order:
+          badgesStatus = 'yellow';
+          break;
+
+        case EnumStatusDelivery.done:
+          badgesStatus = 'green';
+          break;
+      }
+
+      switch (delivery.status) {
+        case EnumStatusDelivery.order:
+          status = $tt(
+            `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.onTheWay}`
+          );
+          break;
+
+        case EnumStatusDelivery.done:
+          status = $tt(
+            `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.shipped}`
+          );
+          break;
+      }
+    }
+
+    const name = delivery?.company?.name;
+
+    const tooltips = getTooltipItemsByDelivery(delivery);
+
+    const createdAt = dateToFormat(delivery.createdAt);
+
+    return {
+      badgesStatus,
+      dateArrival: dateToFormat(delivery.date_shipments),
+      dateCreation: createdAt,
+      id: delivery.id,
+      companyId: delivery?.company_id,
+      name: name,
+      numberBill: delivery.number_check,
+      numberOrder: String(delivery.id),
+      status: status,
+      sum: delivery.count,
+      tooltips,
+      type: EnumOrderSuppliers.provider
+    };
+  };
+
   /**
    * Получаем список элементов для таблицы из подсказки
    * @param items
@@ -220,12 +316,70 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   };
 
   /**
+   * Получаем список для всплывающей подсказки по заказам от поставщиков
+   * @param delivery
+   * @returns
+   */
+  const getTooltipItemsByDelivery = (
+    delivery: ModelDeliveries
+  ): IOrderSuppliersTootilip[] => {
+    const results: IOrderSuppliersTootilip[] = [];
+    const items = delivery.delivery_position_list;
+    if (!items) return;
+
+    for (const item of items) {
+      let entity;
+
+      switch (item.type) {
+        case EnumEntityDeliveryItem.material:
+          entity = delivery.materials.find(
+            material => item.entityId === material.id
+          );
+          break;
+
+        case EnumEntityDeliveryItem.equipment:
+          entity = delivery.equipments.find(
+            equipment => item.entityId === equipment.id
+          );
+          break;
+
+        case EnumEntityDeliveryItem.instrument:
+          entity = delivery.materials.find(
+            instrument => item.entityId === instrument.id
+          );
+          break;
+
+        case EnumEntityDeliveryItem.inventary:
+          entity = delivery.materials.find(
+            invetary => item.entityId === invetary.id
+          );
+          break;
+      }
+
+      if (!entity) continue;
+
+      const name = entity.name;
+
+      results.push({
+        name,
+        designation: '-',
+        note: item.description,
+        quantity: item.quantity
+      });
+    }
+
+    return results;
+  };
+
+  /**
    * Добавляет в массив 1 заказ.
    *
    * Если нет комплектаций в переданном заказе, то она подгрузится
    * @param stockOrder
    */
-  const addOrderSupply = async (stockOrder: ModelStockOrder): Promise<void> => {
+  const addOrderSupplyByStockOrder = async (
+    stockOrder: ModelStockOrder
+  ): Promise<void> => {
     const order: ModelStockOrder = JSON.parse(JSON.stringify(stockOrder));
     if (!order.items)
       order.items = await stockOrderStore.fetchGetStockOrderItemByStockOrerdId(
@@ -243,6 +397,41 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     if (state.type === 1 || isStockType) isCanToAddByType = true;
 
     if (isCanToAddByType) state.items.unshift(formated);
+  };
+
+  const addOrderSupplyByDelivery = async (
+    deliver: ModelDeliveries
+  ): Promise<void> => {
+    let order: ModelDeliveries = JSON.parse(JSON.stringify(deliver));
+
+    if (
+      !order.materials ||
+      !order.company ||
+      !order.equipments ||
+      !order.inventary ||
+      !order.tools ||
+      !order.documents
+    ) {
+      order = await deliveriesStore.getOneDelivery(order.id);
+    }
+
+    if (!order) {
+      showMessage('', 'Ошибка создания заказа', 'e');
+      return;
+    }
+
+    const formated = getOneOrderSuppliersItemByDelivery(order);
+
+    // Проеверка текущего выбранного типа
+    // и возможности добавления переданного элемента
+    let isCanToAddByType = false;
+    if (state.type === 1 || state.type === 2) isCanToAddByType = true;
+
+    console.log(isCanToAddByType, state.items.length, state.type);
+
+    if (isCanToAddByType) state.items.push(formated);
+
+    console.log(state.items.length);
   };
 
   /**
@@ -306,7 +495,8 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     range,
     handleRange,
     state,
-    addOrderSupply,
+    addOrderSupplyByStockOrder,
+    addOrderSupplyByDelivery,
     fetchOrderSuppliers,
     callPagination,
     paginationFetch,

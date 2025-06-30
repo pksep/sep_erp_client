@@ -110,10 +110,10 @@
     :data-testid="`${props.dataTestid}-ModalDetal`"
   />
   <ModalEquipment
-    v-if="state.parametrs.eq"
-    @unmount="state.parametrs.eq = null"
+    :open="Boolean(state.parametrs.eq)"
     :id="state.parametrs.eq"
     :data-testid="`${props.dataTestid}-ModalEquipment`"
+    @unmount="state.parametrs.eq = null"
   />
   <ModalCompany
     :id="state.parametrs.provider.id"

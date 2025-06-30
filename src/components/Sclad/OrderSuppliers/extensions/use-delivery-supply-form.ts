@@ -33,22 +33,22 @@ const useDeliverySupplyForm = () => {
     numberAccount: string;
     sum: number;
     nds: number;
-    provider: ModelCompany | null;
+    company: ModelCompany | null;
   }>({
     description: '',
     documents: [],
     numberAccount: '',
     sum: 0,
     nds: 20,
-    provider: null
+    company: null
   });
 
   const stateErrors = reactive<{
     deliveryItems: string;
-    provider: string;
+    company: string;
     numberAccount: string;
   }>({
-    provider: '',
+    company: '',
     deliveryItems: '',
     numberAccount: ''
   });
@@ -61,15 +61,15 @@ const useDeliverySupplyForm = () => {
     state.documents = documents;
   };
 
-  const unmountChangeProvider = (provider: ModelCompany): void => {
-    state.provider = provider;
+  const unmountChangeProvider = (company: ModelCompany): void => {
+    state.company = company;
   };
 
   /**
    * Обрабатывает очистку поставщика
    */
   const unmountClearProvider = (): void => {
-    state.provider = null;
+    state.company = null;
   };
 
   /**
@@ -95,7 +95,7 @@ const useDeliverySupplyForm = () => {
       description: state.description,
       nds: state.nds,
       numberCheck: state.numberAccount,
-      providerId: state.provider.id,
+      companyId: state.company.id,
       documentsIds
     });
 
@@ -170,8 +170,8 @@ const useDeliverySupplyForm = () => {
   };
 
   const checkProvider = (): boolean => {
-    if (!state.provider) {
-      stateErrors.provider = 'Необходимо выбрать поставщика';
+    if (!state.company) {
+      stateErrors.company = 'Необходимо выбрать поставщика';
     }
     return true;
   };
@@ -205,7 +205,7 @@ const useDeliverySupplyForm = () => {
     state.numberAccount = '';
     state.sum = 0;
     state.nds = 20;
-    state.provider = null;
+    state.company = null;
     stateDilveryTable.items = [];
     clearErrors();
   };
@@ -220,7 +220,7 @@ const useDeliverySupplyForm = () => {
 
   const clearErrors = (): void => {
     stateErrors.deliveryItems = '';
-    stateErrors.provider = '';
+    stateErrors.company = '';
     stateErrors.numberAccount = '';
   };
 

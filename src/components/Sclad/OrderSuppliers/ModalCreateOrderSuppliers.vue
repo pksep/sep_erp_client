@@ -84,6 +84,7 @@
       :open="state.isShowProviderModal"
       @unmount-close="unmountCloseModal"
       @unmount-end-animation="unmountEndAnimation"
+      @unmount-create="unmountCreateDelivery"
     />
   </BaseModal>
 </template>
@@ -96,7 +97,11 @@ import ModalAddStockOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAdd
 import { IYModal } from '@/UI/interfaces/interfaces';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
-import { EntityTypes, ModelStockOrder } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  ModelDeliveries,
+  ModelStockOrder
+} from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({
@@ -150,6 +155,15 @@ const unmountEndAnimation = (): void => {
  */
 const unmountCreateStockOrder = (stockOrder: ModelStockOrder): void => {
   emit('unmount-create-stock-order', stockOrder);
+  state.isCreate = true;
+};
+
+/**
+ * Обрабатывает событие создания заказа от поставщика
+ * @param stockOrder
+ */
+const unmountCreateDelivery = (delivery: ModelDeliveries): void => {
+  emit('unmount-create-delivery', delivery);
   state.isCreate = true;
 };
 

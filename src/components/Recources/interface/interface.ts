@@ -77,6 +77,8 @@ export interface IRecourcesTableProps<T extends { id: number; name: string }> {
   searchString?: string;
 }
 
-export interface IRecourcesTableEmit extends ITableEmit {
+export interface IRecourcesTableEmit<T extends { id: number }>
+  extends ITableEmit {
   (e: 'unmount-select', id: number | null): void;
+  (e: 'unmount-doublt-click', item: T): void;
 }

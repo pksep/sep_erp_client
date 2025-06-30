@@ -51,20 +51,30 @@
         class="delivery-choosed-table__row"
       >
         <!-- Наименование -->
-        <YTableTd class="delivery-choosed-table__td link">
+        <YTableTd
+          class="delivery-choosed-table__td link"
+          @click="handleClickName(item)"
+        >
           {{ item.name }}
         </YTableTd>
 
         <!-- Тип -->
-        <YTableTd class="delivery-choosed-table__td">
-          {{ item.type }}
+        <YTableTd
+          class="delivery-choosed-table__td delivery-choosed-table__td_type"
+        >
+          <YBadges
+            class="delivery-choosed-table__badges"
+            disabled
+            :text="$t(`recources.${item.type}`)"
+            type="contrast-blue"
+          />
         </YTableTd>
 
         <!-- ЕИ -->
-        <YTableTd class="delivery-choosed-table__td">
+        <YTableTd class="delivery-choosed-table__td center">
           <YDropdown
             v-if="item.type === EnumEntityDeliveryItem.material"
-            class="coming-provider-selected-table__dropdown minor"
+            class="delivery-choosed-table__dropdown minor"
             :default-option="item.ezType"
             :options="state.unitsOptions"
             @change="type => handleChangeUnitType(type, item)"
@@ -109,7 +119,7 @@
         <!-- Удаление -->
         <YTableTd
           class="delivery-choosed-table__td"
-          @click="handleClickDelete(item.entityId, item.type)"
+          @click="handleClickDelete(item)"
         >
           <div class="delivery-choosed-table__wrapper">
             <YIcon
@@ -121,6 +131,32 @@
           </div>
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalInstrumentInformation
+          :open="state.isShowInstrumen"
+          :id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalEquipment
+          :open="state.isShowEquipment"
+          :id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalInventary
+          :open="state.isShowInventary"
+          :id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalMaterialInformation
+          :open="state.isShowMaterial"
+          :id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTableSimple>
 </template>
@@ -131,7 +167,11 @@ import {
   IDeliveryChoosedTableProps,
   IDeliveryItem
 } from '@/components/Delivery/interface';
+import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { IOption } from '@/components/interface';
+import ModalInventary from '@/components/Inventary/ModalInformation.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { EnumEntityDeliveryItem, UnitsEnum } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
@@ -145,6 +185,11 @@ const emit = defineEmits<IDeliveryChoosedTableEmit>();
 const state = reactive<{
   items: IDeliveryItem[];
   unitsOptions: IOption<UnitsEnum>[];
+  isShowInstrumen: boolean;
+  isShowInventary: boolean;
+  isShowMaterial: boolean;
+  isShowEquipment: boolean;
+  selectedId: number | null;
 }>({
   items: [],
   unitsOptions: [
@@ -168,11 +213,23 @@ const state = reactive<{
       key: UnitsEnum.mCub,
       value: 'м.Куб'
     }
-  ]
+  ],
+  isShowEquipment: false,
+  isShowInstrumen: false,
+  isShowInventary: false,
+  isShowMaterial: false,
+  selectedId: null
 });
 
-const handleClickDelete = (id: number, type: EnumEntityDeliveryItem): void =>
-  emit('unmount-delete-item', [id, type]);
+const unmountCloseModal = (): void => {
+  state.isShowEquipment = false;
+  state.isShowInstrumen = false;
+  state.isShowInventary = false;
+  state.isShowMaterial = false;
+};
+
+const handleClickDelete = (item: IDeliveryItem): void =>
+  emit('unmount-delete-item', [item.entityId, item.type]);
 
 const handleChangeItem = (item: IDeliveryItem): void =>
   emit('unmount-change-item', item);
@@ -181,6 +238,31 @@ const handleChangeUnitType = (type: UnitsEnum, item: IDeliveryItem): void => {
   item.ezType = type;
 
   emit('unmount-change-item', item);
+};
+
+const handleClickName = (item: IDeliveryItem): void => {
+  state.selectedId = item.entityId;
+
+  switch (item.type) {
+    case EnumEntityDeliveryItem.material:
+      state.isShowMaterial = true;
+      break;
+
+    case EnumEntityDeliveryItem.equipment:
+      state.isShowEquipment = true;
+      break;
+
+    case EnumEntityDeliveryItem.instrument:
+      state.isShowInstrumen = true;
+      break;
+
+    case EnumEntityDeliveryItem.inventary:
+      state.isShowInventary = true;
+      break;
+
+    default:
+      break;
+  }
 };
 
 /**
@@ -260,8 +342,13 @@ th.delivery-choosed-table__th {
 }
 
 .delivery-choosed-table__td {
+  --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.delivery-choosed-table__td_type {
+  --td-horizontal-padding: 6px;
 }
 
 .delivery-choosed-table__input-number,
@@ -287,5 +374,16 @@ fieldset.input-yui-kit.delivery-choosed-table__input {
 
 .delivery-choosed-table__icon {
   color: var(--red5);
+}
+
+.delivery-choosed-table__dropdown {
+  position: relative;
+  --width: 71px;
+  width: 100%;
+  text-align: left;
+}
+
+:deep(.delivery-choosed-table__dropdown .dropdown-yui-kit__text) {
+  padding: 5.5px 0;
 }
 </style>

@@ -45,9 +45,9 @@
       @dbchange="dblClickItem"
     />
     <ModalInformation
-      v-if="state.showModal"
+      :open="state.showModal"
       :id="state.getOneInventary?.id"
-      :key="state.keyWhenModalGenerateFileOpen"
+      @unmount-close="unmountCloseModal"
     />
   </div>
 </template>
@@ -68,6 +68,7 @@ const inventaryStore = useInventaryStore();
 const props = withDefaults(defineProps<IInventaryTableListProps>(), {
   hiddenIds: () => []
 });
+const emits = defineEmits(['set']);
 
 const state = reactive({
   showModal: false,
@@ -102,7 +103,9 @@ const state = reactive({
   }
 });
 
-const emits = defineEmits(['set']);
+const unmountCloseModal = (): void => {
+  state.showModal = false;
+};
 
 const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {

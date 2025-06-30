@@ -62,9 +62,9 @@
       @dbchange="state.showInstrument = true"
     />
     <ModalInstrumentInformation
-      v-if="state.showInstrument"
+      :open="state.showInstrument"
       :id="state.getOneNameInstrument?.id"
-      @unmount="state.showInstrument = false"
+      @unmount-close="state.showInstrument = false"
     />
   </div>
 </template>
