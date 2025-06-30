@@ -4,6 +4,7 @@ import {
   IFiltersByUserProductionTask,
   ModelAssemble,
   ModelMetaloworking,
+  ModelOperation,
   ModelProductionTask,
   ModuleInclude,
   StockOrderType
@@ -63,4 +64,5 @@ export interface IStateBoardFilter {
   shipmentsInclude: string[];
   shipmentsCustomer: OrderTypeEnum[];
   userInformation: any;
+  operations: ModelOperation[];
 }

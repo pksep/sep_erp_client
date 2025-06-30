@@ -15,9 +15,10 @@
         />
         <YSelectFilter
           style="width: 161px"
-          :options="[]"
+          :options="state.operations"
           title="Вид операции:"
           no-option-text="Все"
+          @change="unmountWorkingOperation"
         />
       </div>
       <div>
@@ -47,14 +48,6 @@
       </div>
     </div>
 
-    <ModalWorkingsOperations
-      @unmount="unmountWorkingOperation"
-      :only-selected="true"
-      :key="state.operationModalKey"
-      v-if="state.operationModalKey"
-      :is_type="state.filterObject.productionWorkType"
-      :data-testid="`BoardFilters-modalWorkingsOperations${state.operationModalKey}`"
-    />
     <ModalUsersList
       v-if="state.showModalUser"
       @close="state.showModalUser = false"
@@ -96,13 +89,13 @@ import {
 } from '@/components/OnlineBoard/interfaces/interface';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
   DateMethods,
+  ModelOperation,
   ModelProductionTask,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
@@ -110,9 +103,11 @@ import { OnlineBoardEnum } from '@/utils/enums';
 import { random } from 'lodash';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
+import { useOperationStore } from '@/stores/operation';
 
 const route = useRoute();
 const userStore = useUsersStore();
+const operationStore = useOperationStore();
 const dateMethods = new DateMethods();
 
 const emit = defineEmits(['unmount']);
@@ -151,13 +146,15 @@ const state = reactive<IStateBoardFilter>({
   shipmentsModalKey: null,
   shipmentsInclude: [],
   shipmentsCustomer: [OrderTypeEnum.sclad, OrderTypeEnum.buyer],
-  userInformation: null
+  userInformation: null,
+  operations: []
 });
 
 const randomUUID = () => uuidv4();
 
-const unmountWorkingOperation = oper => {
-  state.filterObject.typeOperationId = oper?.id || null;
+const unmountWorkingOperation = (oper: ModelOperation) => {
+  state.filterObject.typeOperationId =
+    state.operations.find(operation => operation.key === oper)?.id || null;
   emit('unmount', state.filterObject);
 };
 
@@ -262,6 +259,14 @@ onMounted(async () => {
     ? await userStore.getUserById(Number(route.params.userIdByProductionTask))
     : null;
 
+  const operationResult = await operationStore.getAllTypeOperationsStatic({
+    forWorking: state.filterObject.productionWorkType
+  });
+  state.operations = operationResult.map(operation => ({
+    key: operation.name,
+    value: operation.name,
+    id: operation.id
+  }));
   emit('unmount', state.filterObject);
 });
 </script>
