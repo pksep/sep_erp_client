@@ -80,14 +80,12 @@
             width="55%"
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
-            {{ product.name
-            }}<span
-              class="warning-block"
-              v-if="product.attention"
-              :data-testid="`TableProduct-TableBody-Attention${product.id}`"
-            >
-              <YIcon name="alert-triangle" width="20" height="20" />
-            </span>
+            {{ product.name }}
+            <AlertTriangle
+              v-if="product?.attention"
+              :text="product?.description"
+            />
+
             <DiscontinuedIcon v-if="product.discontinued" />
           </td>
         </tr>
@@ -102,6 +100,7 @@ import { useProductStore } from '@/stores/product';
 import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 

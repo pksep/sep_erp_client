@@ -1,15 +1,7 @@
 <template>
   <YModal :open @close="handleCloseModal" class="right-menu-modal">
     <div class="modal-shipments-component" v-if="state.getOneShipments">
-      <h3>
-        Заказ {{ state.pretterNumberOrder }}
-        <span
-          class="warning-block"
-          :data-testid="`${props.dataTestid}-Warning-Block`"
-        >
-          <YIcon name="alert-triangle" width="24" height="24" />
-        </span>
-      </h3>
+      <h3>Заказ {{ state.pretterNumberOrder }}</h3>
       <div
         class="modal-shipments-component__info"
         :data-testid="`${props.dataTestid}-Shipments-Info`"

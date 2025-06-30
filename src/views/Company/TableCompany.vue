@@ -76,9 +76,11 @@
           <span class="link">
             {{ company.name }}
           </span>
-          <span class="warning-block small" v-if="company.attention">
-            <YIcon name="alert-triangle" width="16" height="16" />
-          </span>
+
+          <AlertTriangle
+            v-if="company?.attention"
+            :text="company?.description"
+          />
         </YTableTd>
 
         <YTableTd class="table-company__td">
@@ -137,6 +139,7 @@ import { useCompanyStore } from '@/stores/company';
 import { dateToFormat, EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 import { TableNew } from 'sep-yui';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companyStore = useCompanyStore();
 

@@ -66,15 +66,9 @@
             width="66%"
             :data-testid="`TableCbed-TableBody-Name${cb.id}`"
           >
-            {{ cb.name
-            }}<span
-              class="warning-block"
-              v-if="cb.attention"
-              :data-testid="`TableCbed-TableBody-Attention${cb.id}`"
-            >
-              <YIcon name="alert-triangle" width="20" height="20" />
-            </span>
-            <DiscontinuedIcon v-if="cb.discontinued" />
+            {{ cb.name }}
+            <AlertTriangle v-if="cb?.attention" :text="cb.description" />
+            <DiscontinuedIcon v-if="cb?.discontinued" />
           </td>
         </tr>
       </template>
@@ -88,6 +82,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const cbedStore = useCbedStore();
 

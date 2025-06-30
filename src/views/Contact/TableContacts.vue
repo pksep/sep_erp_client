@@ -74,14 +74,10 @@
             {{ contact.initial }}
           </span>
 
-          <span class="warning-block">
-            <YIcon
-              v-if="contact.attention"
-              name="alert-triangle"
-              width="16"
-              height="16"
-            />
-          </span>
+          <AlertTriangle
+            v-if="contact?.attention"
+            :text="contact?.description"
+          />
         </YTableTd>
 
         <YTableTd
@@ -97,21 +93,22 @@
             >
               <div class="company">
                 {{ company.name }}
-                <span class="warning-block small" v-if="company.attention">
-                  <YIcon name="alert-triangle" width="16" height="16" />
-                </span>
+
+                <AlertTriangle
+                  v-if="company?.attention"
+                  :text="company?.description"
+                />
               </div>
             </li>
           </ol>
 
           <p v-else-if="contact.companies.length" class="company link">
             {{ contact.companies[0].name }}
-            <span
-              class="warning-block small"
-              v-if="contact.companies[0].attention"
-            >
-              <YIcon name="alert-triangle" width="16" height="16" />
-            </span>
+
+            <AlertTriangle
+              v-if="contact.companies[0]?.attention"
+              :text="contact.companies[0]?.description"
+            />
           </p>
         </YTableTd>
 
@@ -186,6 +183,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { dateToFormat, EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { TableNew } from 'sep-yui';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const contactStore = useContactsStore();
 
