@@ -801,14 +801,16 @@ const getUserById = userId => {
 
 const clearFetchAssemble = async () => {
   clearSets();
-  await updateAssemble();
   state.showAddWaybill = false;
+  state.selectedAss = null;
+  await updateAssemble();
 };
 
 const updateAssemble = async () => {
   const isFilterByShipment = state.cbed_ids.length || state.product_id;
   const isFilterByWorkers =
     state.cbed_ids_workers.length || state.product_ids.length;
+  state.loader = true;
 
   await assembleStore.fetchAssemblePlan({
     type: props.type,
@@ -830,6 +832,8 @@ const updateAssemble = async () => {
       : null,
     isShowDeactivate: state.isShowDeactivate
   });
+
+  state.loader = false;
 };
 
 const paginationFetch = async () => {
@@ -913,5 +917,9 @@ table {
   display: flex;
   gap: 4px;
   position: relative;
+}
+
+:deep(.table-td) {
+  hyphens: auto;
 }
 </style>

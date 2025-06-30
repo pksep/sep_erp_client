@@ -3,7 +3,7 @@
     v-bind="props"
     @unmount-close="closeModal"
     :data-testid="props.dataTestid"
-    width="1723px"
+    width="1880px"
   >
     <template #title>
       Накладная на комплектацию
@@ -52,12 +52,12 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
                   >
-                    Обозначение сборки
+                    Обозначение
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-NameColumn"
                   >
-                    Наименование сборки
+                    Наименование
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateColumn"
@@ -84,9 +84,7 @@
                   <YTableTd
                     data-testid="ModalAddWaybill-WaybillDetails-DesignationCell"
                   >
-                    {{
-                      state.ass?.cbed?.designation || state.ass?.cbed?.articl
-                    }}
+                    {{ state.ass?.cbed?.designation || '-' }}
                   </YTableTd>
                   <!-- Обозначение сборки -->
                   <YTableTd
@@ -409,10 +407,7 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable
-                data-testid="ModalAddWaybill-CbedTable-Table"
-                style="width: 1633px"
-              >
+              <YTable data-testid="ModalAddWaybill-CbedTable-Table">
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -425,9 +420,9 @@
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
-                  <col style="width: 150px" />
+                  <col style="width: 100px" />
+                  <col style="width: 40px" />
                   <col style="width: 80px" />
-                  <col style="width: 90px" />
                   <col style="width: 62px" />
                   <col style="width: 115px" />
                   <col style="width: 100px" />
@@ -795,16 +790,15 @@
                   <col style="width: 140px" />
                   <col style="width: 205px" />
                   <col style="width: 70px" />
-                  <col style="width: 222px" />
+                  <col style="width: 200px" />
                   <col style="width: 125px" />
                   <col style="width: 110px" />
+                  <col style="width: 115px" />
+                  <col style="width: 115px" />
+                  <col style="width: 90px" />
                   <col style="width: 100px" />
-                  <col style="width: 115px" />
-                  <col style="width: 115px" />
-                  <col style="width: 90px" />
-                  <col style="width: 150px" />
+                  <col style="width: 40px" />
                   <col style="width: 80px" />
-                  <col style="width: 90px" />
                   <col style="width: 62px" />
                   <col style="width: 115px" />
                   <col style="width: 100px" />
@@ -851,7 +845,7 @@
                       class="th_showZagParam"
                       data-testid="ModalAddWaybill-DetailsTable-ZagParamColumn"
                     >
-                      Показать параметры Заготовки
+                      Параметры заготовки
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -865,7 +859,6 @@
                     >
                       Потребность
                     </YTableTh>
-                    <YTableTh rowspan="2"> Собранные наборы </YTableTh>
                     <YTableTh
                       rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-DeficitColumn"
@@ -1050,7 +1043,6 @@
                       {{ det.kolForIzd * state.myCount }}
                     </YTableTd>
                     <!-- Потребность -->
-                    <YTableTd class="center">0</YTableTd>
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DeficitCell`"
@@ -1173,7 +1165,7 @@
                   <col style="width: 227px" />
                   <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 100px" />
+                  <col style="width: 120px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
@@ -1181,7 +1173,7 @@
                   <col style="width: 115px" />
                   <col style="width: 90px" />
                   <col style="width: 160px" />
-                  <col />
+                  <col style="width: 115px" />
                 </template>
                 <template #head>
                   <YHeadTableRow
@@ -1321,7 +1313,8 @@
                       {{ inx + 1 }}
                     </YTableTd>
                     <YTableTd
-                      class="center"
+                      class="link left"
+                      @click.stop="state.modalMaterialId = mat.id"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NameCell`"
                     >
                       {{ mat.name }}
@@ -1440,7 +1433,7 @@
                   <col style="width: 227px" />
                   <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 155px" />
+                  <col style="width: 120px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
@@ -1448,7 +1441,7 @@
                   <col style="width: 115px" />
                   <col style="width: 90px" />
                   <col style="width: 160px" />
-                  <col />
+                  <col style="width: 115px" />
                 </template>
                 <template #head>
                   <YHeadTableRow
@@ -1584,7 +1577,8 @@
                       {{ inx + 1 }}
                     </YTableTd>
                     <YTableTd
-                      class="center"
+                      class="link left"
+                      @click.stop="state.modalMaterialId = mat.id"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NameCell`"
                     >
                       {{ mat.name }}
@@ -1803,6 +1797,13 @@
       @unmount="state.modalCbedId = null"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.modalCbedId}`"
     />
+    <ModalMaterialInformation
+      v-if="!!state.modalMaterialId"
+      :open-modal="!!state.modalMaterialId"
+      @close="state.modalMaterialId = null"
+      :id="state.modalMaterialId"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalMaterial${state.modalMaterialId}`"
+    />
     <ModalShipments
       :open="state.isShowShipmentModal"
       :id-shipments="state.shipmentsId"
@@ -1886,6 +1887,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { useDetalStore } from '@/stores/detal';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import { useMaterialStore } from '@/stores/material';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -1937,7 +1939,7 @@ const state = reactive({
   miniLoader: false,
   modalCbedId: null,
   modalDetalId: null,
-
+  modalMaterialId: null,
   isShowShipmentModal: false,
   shipmentsId: null,
 
@@ -2179,6 +2181,9 @@ const unmountCloseWorkerModal = (): void => {
 
 const openCbedWaybill = (cbed): void => {
   state.selectedAssemblyId = cbed.assemble?.id;
+  if (!state.selectedAssemblyId) {
+    showMessage('', 'Комплектация не найдена.', 'e');
+  }
 };
 
 const watchCountsForComplit = () => {
