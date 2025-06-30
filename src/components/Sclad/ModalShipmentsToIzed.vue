@@ -65,7 +65,7 @@
 
           <div
             class="modal-shipments-to-ized__info"
-            v-if="props.type !== EntityTypes.product"
+            v-if="props.type !== PositionItemType.product"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.demandByStorageOrder') }}:
@@ -490,7 +490,7 @@ import { useProductStore } from '@/stores/product';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
+import { PositionItemType, dateToFormat } from '@sep-erp-server/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -575,7 +575,7 @@ const computedShipments = async (): Promise<void> => {
   state.loader = true;
   let WI = [];
   switch (props.type) {
-    case EntityTypes.detal:
+    case PositionItemType.detal:
       {
         state.izdels = await detalStore.getOneDetal({ id: props.id });
         const { shipments, stock_orders_items } =
@@ -584,7 +584,7 @@ const computedShipments = async (): Promise<void> => {
         state.shipmentsList = shipments || [];
       }
       break;
-    case EntityTypes.cbed:
+    case PositionItemType.cbed:
       {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
         const { shipments, stock_orders_items } =
@@ -593,7 +593,7 @@ const computedShipments = async (): Promise<void> => {
         state.shipmentsList = shipments || [];
       }
       break;
-    case EntityTypes.product:
+    case PositionItemType.product:
       {
         state.izdels = await productStore.getAllProductById({
           id: props.id

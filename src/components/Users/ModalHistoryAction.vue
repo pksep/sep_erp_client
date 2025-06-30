@@ -91,8 +91,8 @@ const fetchActions = async () => {
   try {
     state.loader = true;
     await actionsStore.fetchActionsByObject({
-      type_object: props.type,
-      id_object: props.objectId,
+      typeObject: props.type,
+      idObject: props.objectId,
       offset: state.offset
     });
     state.loader = false;
@@ -164,12 +164,17 @@ table.table-yui-kit {
 }
 
 tr.table-yui-kit__tr {
+  transition: all 0.2s ease;
   & th.table-yui-kit__th {
     padding-block: 10px;
   }
   & td.table-yui-kit__td {
     text-align: left;
   }
+}
+
+tr.table-yui-kit__tr:hover {
+  background-color: var(--blue21);
 }
 
 tbody tr.table-yui-kit__tr:first-child {

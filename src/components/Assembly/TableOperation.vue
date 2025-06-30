@@ -577,7 +577,7 @@
     />
     <ModalDescription
       :open="state.showDescription"
-      @close="state.showDescription = false"
+      @unmount-close="state.showDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-ModalDescription-${state.description}`"
     />
@@ -624,11 +624,11 @@
       :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
     />
     <ModalOperationPath
-      @unmount="unmount_operation_path"
-      :assemble-id="state.assembleProps.id"
-      v-if="state.keyOperationPathModal"
-      :key="state.keyOperationPathModal"
-      :data-testid="`TableOperation-ModalOperationPath${state.assembleProps.id}`"
+      :open="state.isShowAssembleOperation"
+      :assemble-id="state.assembleProps?.id"
+      :data-testid="`TableOperation-ModalOperationPath${state.assembleProps?.id}`"
+      @unmount-save="unmount_operation_path"
+      @unmount-close="unmountCloseModal"
     />
 
     <Loader v-if="state.loader" data-testid="TableOperation-Loader" />
@@ -734,7 +734,7 @@ const state = reactive({
   parametrsObj: null,
 
   assembleProps: null,
-  keyOperationPathModal: null,
+  isShowAssembleOperation: false,
 
   css: {
     tbody_header: 'fixed_table_85'
@@ -787,6 +787,10 @@ const unmountMarksUpdate = (res): void => {
   if (res?.id) {
     assembleStore.updateOneAssembleMark(res);
   }
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowAssembleOperation = false;
 };
 
 const unmountMarks = (res): void | boolean => {
@@ -892,8 +896,8 @@ const updateMark = (ass, mark: ModelMarks): void => {
   state.markUpdateKey = random(1, 999);
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const openOperationPath = assemble => {
@@ -901,7 +905,7 @@ const openOperationPath = assemble => {
     return showMessage('', 'Нет Технологической операции! ', 'w');
 
   state.assembleProps = assemble;
-  state.keyOperationPathModal = random(1, 999);
+  state.isShowAssembleOperation = true;
 };
 
 const getUserById = user_Id => {

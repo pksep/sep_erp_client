@@ -365,7 +365,7 @@
       :open="state.showDescriptionModal"
       :data-testid="`TableMaterial-ModalDescription`"
       :parametrs="state.description"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <Loader
       v-if="state.loader"
@@ -385,7 +385,7 @@ import { reactive, onMounted, computed } from 'vue';
 import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';
 import { ITableMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, getStatus } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount-material']);
 const deficitStore = useDeficitStore();

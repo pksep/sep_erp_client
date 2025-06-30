@@ -102,10 +102,10 @@
       Истории движений не найдены
     </h3>
     <ModalUpComing
-      :key="state.key_up_coming"
-      v-if="state.key_up_coming"
+      :open="state.isShowWaybillModal"
       :waybill_id="state.waybill_id"
       :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybill_id}`"
+      @unmount-close="unmountCloseWaybillModal"
     />
     <Loader
       data-testid="MovementObject-MovementObject-Loader-Loading"
@@ -114,11 +114,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import SelectObject from '@/UI/SelectObject';
 import DatePicterRange from '@/UI/DatePicterRange';
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import { reactive, computed } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { getDateForRequest } from '@/utils/date/get-date-for-request';
@@ -128,32 +127,36 @@ const state = reactive({
   loader: false,
 
   waybill_id: null,
-  key_up_coming: null,
+  isShowWaybillModal: false,
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
   ),
   type: null,
-  obj: null,
+  entity: null,
   range: null
 });
 
-const unmountDate = async range => {
+const unmountDate = async (range): Promise<void> => {
   state.range = range;
-  if (state.obj) {
+  if (state.entity) {
     await fetchHistory();
   }
 };
 
-const unmount_select_object = async data => {
-  if (!data) return false;
-  const { select_type, obj } = data;
+const unmountCloseWaybillModal = (): void => {
+  state.isShowWaybillModal = false;
+};
+
+const unmount_select_object = async (data): Promise<void> => {
+  if (!data) return;
+  const { select_type, entity } = data;
   state.type = select_type;
-  state.obj = obj;
+  state.entity = entity;
   await fetchHistory();
 };
 
-const fetchHistory = async () => {
-  if (!state.obj) return;
+const fetchHistory = async (): Promise<void> => {
+  if (!state.entity) return;
   state.loader = true;
 
   const startDate = getDateForRequest(state.range?.start || '1970-01-01');
@@ -161,19 +164,19 @@ const fetchHistory = async () => {
 
   state.range = await movementObjectStore.fetchOneObjectHistory({
     type: state.type,
-    id: state.obj.id,
+    id: state.entity.id,
     startDate,
     endDate
   });
   state.loader = false;
 };
 
-const openComing = hist => {
+const openComing = (hist): void => {
   const { waybill_id } = hist;
   if (!waybill_id) return showMessage('', 'Приход не найден', 'w');
 
   state.waybill_id = waybill_id;
-  state.key_up_coming = random(1, 999);
+  state.isShowWaybillModal = true;
 };
 </script>
 

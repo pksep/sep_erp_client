@@ -164,11 +164,12 @@
     @unmount-close="unmountCloseShipmentModal"
   />
   <ModalUpComing
-    :key="state.waybillKey"
+    :open="state.isShowWaybill"
     v-if="state.selectedWaybill"
-    :waybill_id="state?.selectedWaybill?.id"
+    :waybill_id="state.selectedWaybill.id"
+    :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill.id}`"
     @unmount="unmountBasesModal"
-    :data-testid="`ConsumptionSclad-Modal-Upcoming${state?.selectedWaybill?.id}`"
+    @unmount-close="unmountCloseWaybillModal"
   />
   <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader-Main" />
 </template>
@@ -178,8 +179,8 @@ import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/Modal
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { onMounted, reactive } from 'vue';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import HeadFilter from '@/components/Sclad/ConsumptionSclad/HeadFilter';
 import { useExpenditureStore } from '@/stores/expenditure';
 import { IHeadFilter } from './interfaces/filter';
@@ -201,7 +202,7 @@ const state = reactive({
   shComplitKey: null,
 
   selectedWaybill: null,
-  waybillKey: null,
+  isShowWaybill: false,
 
   selectPosition: null,
   complectPositionKey: null,
@@ -224,6 +225,9 @@ const renderEntityType = (val: string): any =>
 const unmountBasesModal = async (): Promise<void> => {
   await refreshRequst();
 };
+const unmountCloseWaybillModal = (): void => {
+  state.isShowWaybill = false;
+};
 
 const selectBases = (item: any, e: HTMLElement): void => {
   if (item.sh_complit) {
@@ -233,7 +237,7 @@ const selectBases = (item: any, e: HTMLElement): void => {
 
   if (item.waybill) {
     state.selectedWaybill = item.waybill;
-    state.waybillKey = random(1, 999);
+    state.isShowWaybill = true;
   }
 
   state.tr = eSelectSpan(state.tr, e);

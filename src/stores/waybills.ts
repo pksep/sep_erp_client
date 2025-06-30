@@ -1,4 +1,11 @@
+import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
+import {
+  CreateWaybillDtoZodType,
+  IPaginationReturnData,
+  ModelWaybill,
+  UpdateWaybillDto
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useWaybillsStore = defineStore('waybills', {
@@ -13,13 +20,27 @@ export const useWaybillsStore = defineStore('waybills', {
     getAllWaybillsCount: state => state._waybillsCount
   },
   actions: {
-    async fetchPushWaybillCreate(data) {
+    async fetchPushWaybillCreate(
+      data: CreateWaybillDtoZodType
+    ): Promise<ModelWaybill> {
       try {
-        const result = await Reqi(`api/waybill/create`, {
+        const res = await Req(`api/waybill/create`, {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
           method: 'POST',
-          body: data
+          body: JSON.stringify(data)
         });
-        if (!result) return false;
+
+        const result = await res.json();
+
+        if (!res.ok) {
+          if (res.status === 400) {
+            showMessage('', result.message, 'e');
+          }
+          return null;
+        }
 
         const waybill = await this.fetchWaybillById(result.id);
         this._waybills.unshift(waybill);
@@ -29,34 +50,63 @@ export const useWaybillsStore = defineStore('waybills', {
       }
     },
 
-    async fetchWaybill(data) {
+    async fetchWaybill(data): Promise<IPaginationReturnData<ModelWaybill>> {
       const res = await Req(`api/waybill/pagination`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         method: 'POST',
-        body: JSON.stringify({
-          page: data.currentPage + 1,
-          start: data.start,
-          end: data.end,
-          searchString: data.searchString
-        })
+        body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.setAllWaybill(result);
       return result;
     },
-    async fetchWaybillById(waybill_id: number) {
+    async fetchWaybillById(waybill_id: number): Promise<ModelWaybill | null> {
       const result = await Reqi(`api/waybill/${waybill_id}`);
       return result;
     },
-    async getWaybillByStockOrder({ stock_order_id, stock_type }) {
+
+    async fetchUpdateWaybill(
+      dto: UpdateWaybillDto
+    ): Promise<ModelWaybill | null> {
+      {
+        const res = await Req('api/waybill/update', {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          method: 'PUT',
+          body: JSON.stringify(dto)
+        });
+
+        if (!res.ok) return null;
+
+        const result = await res.json();
+
+        this.updateWaybill(result);
+
+        return result;
+      }
+    },
+
+    async getWaybillByStockOrder({ stockOrderId, stockType }) {
       const res = await Reqi(
-        `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
+        `api/waybill/getByStockOrder/${stockOrderId}/${stockType}`
       );
+      return res;
+    },
+
+    /**
+     * Получаем последнюю созданную накладную
+     * @returns {ModelWaybill | null}
+     */
+    async fetchGetLastWaybill(): Promise<ModelWaybill | null> {
+      const res = await Reqi(`api/waybill/last`);
+
       return res;
     },
     setAllWaybill(result) {
@@ -65,8 +115,19 @@ export const useWaybillsStore = defineStore('waybills', {
         ? result.count
         : this._waybills.length;
     },
-    clearWaybill() {
+    clearWaybill(): void {
       this._waybills = [];
+    },
+
+    /**
+     * Заменяет накладную в списке уже загруженный накладных, если она там есть
+     * @param {ModelWaybill} waybill
+     */
+    updateWaybill(waybill: ModelWaybill): void {
+      const oldWaybill = this._waybills.find(old => old.id === waybill.id);
+      if (oldWaybill) {
+        Object.assign(oldWaybill, waybill);
+      }
     },
 
     removeWaybillById(id) {

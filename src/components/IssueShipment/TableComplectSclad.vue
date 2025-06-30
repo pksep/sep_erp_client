@@ -115,7 +115,7 @@
               atl="Показать"
               v-if="
                 organiseListToFormat({
-                  kol: shipments.kol,
+                  quantity: shipments.kol,
                   listCbed: shipments?.product?.listCbed,
                   listDetal: shipments?.product?.listDetal
                 }).length
@@ -255,7 +255,7 @@
       :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`TableComplectSclad-Modal-Description`"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
@@ -379,7 +379,7 @@ const openWaybillModal = async shipments => {
   const { productId } = shipments;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
-    type_izd: IzdType.product
+    typeIzd: IzdType.product
   });
   state.selectedAss = assembly;
   state.loader = false;

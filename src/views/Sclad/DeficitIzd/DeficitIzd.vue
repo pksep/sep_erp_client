@@ -60,7 +60,7 @@
       </main>
 
       <ModalDescription
-        @close="state.showDescriptionModal = false"
+        @unmount-close="state.showDescriptionModal = false"
         :open="state.showDescriptionModal"
         :parametrs="state.description"
         :data-testid="`DeficitIzd-ModalDescription`"
@@ -345,9 +345,6 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
-:global(body) {
-  overflow-x: hidden;
-}
 .deficit-izd {
   width: 100%;
 }

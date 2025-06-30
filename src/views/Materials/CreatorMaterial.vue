@@ -1,5 +1,5 @@
 <template>
-  <main class="editor" v-if="Boolean(state.obj)">
+  <main class="editor" v-if="Boolean(state.entity)">
     <h3 class="editor__headings">{{ props.title }}</h3>
     <div class="editor__layout">
       <div class="editor__left">
@@ -9,7 +9,7 @@
               <span>Наименование: </span>
               <YInput
                 class="initial editor__information-input"
-                v-model="state.obj.name"
+                v-model="state.entity.name"
                 placeholder="Введите наименование"
               />
             </div>
@@ -35,7 +35,7 @@
               </label>
               <YCheckbox
                 size="big"
-                v-model="state.obj.attention"
+                v-model="state.entity.attention"
                 id="attention"
               />
             </div>
@@ -59,8 +59,8 @@
             <SelectMaterialTypeTable
               title="Тип (Тип профиля заготовки)"
               :type="PaginationTableTypes.type"
-              :parent-id="state.obj.parentId"
-              :root-parent-id="state.obj.rootParentId"
+              :parent-id="state.entity.parentId"
+              :root-parent-id="state.entity.rootParentId"
               @change="clickMaterialType"
               :default-selected="
                 state.subtypeMaterial
@@ -73,8 +73,8 @@
             <SelectMaterialTypeTable
               title="Подтип (Материал заготовки)"
               :type="PaginationTableTypes.subtype"
-              :parent-id="state.obj.parentId"
-              :root-parent-id="state.obj.rootParentId"
+              :parent-id="state.entity.parentId"
+              :root-parent-id="state.entity.rootParentId"
               @change="clickMaterialSubtype"
               :default-selected="
                 state.subtypeMaterial ||
@@ -95,38 +95,41 @@
             <h3 class="editor__headings">Параметры</h3>
             <div>
               <span>Единицы измерения:</span>
-              <label v-if="Boolean(state.obj.unitsMeasurement[0])"
+              <label v-if="Boolean(state.entity.unitsMeasurement[0])"
                 ><span>Шт</span>
                 <YCheckbox
-                  v-model="state.obj.unitsMeasurement[0].used"
+                  v-model="state.entity.unitsMeasurement[0].used"
                   size="big"
               /></label>
-              <label v-if="Boolean(state.obj.unitsMeasurement[1])"
+              <label v-if="Boolean(state.entity.unitsMeasurement[1])"
                 ><span>л</span>
                 <YCheckbox
-                  v-model="state.obj.unitsMeasurement[1].used"
+                  v-model="state.entity.unitsMeasurement[1].used"
                   size="big"
               /></label>
-              <label v-if="Boolean(state.obj.unitsMeasurement[2])"
+              <label v-if="Boolean(state.entity.unitsMeasurement[2])"
                 ><span>кг</span>
                 <YCheckbox
-                  v-model="state.obj.unitsMeasurement[2].used"
+                  v-model="state.entity.unitsMeasurement[2].used"
                   size="big"
               /></label>
-              <label v-if="Boolean(state.obj.unitsMeasurement[3])"
+              <label v-if="Boolean(state.entity.unitsMeasurement[3])"
                 ><span>м</span>
                 <YCheckbox
-                  v-model="state.obj.unitsMeasurement[3].used"
+                  v-model="state.entity.unitsMeasurement[3].used"
                   size="big"
               /></label>
-              <label v-if="Boolean(state.obj.unitsMeasurement[4])"
+              <label v-if="Boolean(state.entity.unitsMeasurement[4])"
                 ><span>мКуб</span>
                 <YCheckbox
-                  v-model="state.obj.unitsMeasurement[4].used"
+                  v-model="state.entity.unitsMeasurement[4].used"
                   size="big"
               /></label>
             </div>
-            <table class="table-yui-kit">
+            <YTableSimple
+              class="table-yui-kit"
+              data-testid="CreatorMaterial-Table-Options"
+            >
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="42%">
@@ -146,18 +149,21 @@
                     <YInputNumber
                       class="editor__parameters__input initial"
                       size="small"
-                      v-model="state.obj.deliveryTime"
+                      v-model="state.entity.deliveryTime"
                       min="0"
                     />
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </YTableSimple>
           </div>
 
           <div class="editor__providers">
             <h3 class="editor__headings">Поставщики</h3>
-            <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
+            <table
+              class="table-yui-kit"
+              v-if="state.entity.providers.length > 0"
+            >
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="193">ИНН</th>
@@ -170,7 +176,7 @@
               <tbody class="table-yui-kit__tbody">
                 <tr
                   class="table-yui-kit__tr"
-                  v-for="provider of state.obj.providers"
+                  v-for="provider of state.entity.providers"
                   :key="provider.id"
                 >
                   <td class="table-yui-kit__td">{{ provider.inn }}</td>
@@ -189,7 +195,7 @@
             </table>
             <div
               v-if="state.hasAccess"
-              :class="{ 'justify-end': state.obj.providers.length > 0 }"
+              :class="{ 'justify-end': state.entity.providers.length > 0 }"
             >
               <YButton @click="addProvider" size="small">
                 <template v-slot:left-icon>
@@ -209,13 +215,13 @@
             class="initial editor__description-textarea"
             placeholder="Введите описание / примечание"
             maxlength="250"
-            v-model.trim="state.obj.description"
+            v-model.trim="state.entity.description"
           />
         </section>
 
         <section class="editor__media">
           <h3 class="editor__description-headings">Медиа файлы</h3>
-          <AttachFileComponent v-model="state.obj.documents" editable />
+          <AttachFileComponent v-model="state.entity.documents" editable />
         </section>
       </div>
     </div>
@@ -224,20 +230,20 @@
       exit-path="/basematerial"
       :type="props.is"
       :action="props.action"
-      :name="state.obj.name"
+      :name="state.entity.name"
     />
     <ModalBaseFiles
       v-if="state.modals.fileModal"
-      :fileArrModal="state.obj.documents"
+      :fileArrModal="state.entity.documents"
       @unmount="unmountFileModal"
       @close="closeFileModal"
-      :search="state.obj.designation"
+      :search="state.entity.designation"
     />
 
     <ModalListProvider
       v-if="state.modals.showProvider"
       @unmount="state.modals.showProvider = false"
-      :default-providers="state.obj.providers"
+      :default-providers="state.entity.providers"
       @change="unmountProviderModal"
     />
 
@@ -246,7 +252,7 @@
       :open="state.modals.historyModal"
       @close="state.modals.historyModal = false"
       :type="props.is"
-      :entity-id="state.obj.id"
+      :entity-id="state.entity.id"
       :name="state.historyActionName"
     />
 
@@ -258,7 +264,7 @@
       :open="state.modals.accessoryModal"
       @close="state.modals.accessoryModal = false"
     >
-      <NodeTable :file="state.obj.accessory" />
+      <NodeTable :file="state.entity.accessory" />
     </YModal>
   </main>
 </template>
@@ -297,7 +303,7 @@ const materialStore = useMaterialStore();
 
 const state = reactive({
   formData: null,
-  obj: null,
+  entity: null,
   characteristics: {
     density: {
       used: true,
@@ -376,11 +382,11 @@ const state = reactive({
 
 const emits = defineEmits(['save']);
 
-const obj = defineModel<any>();
+const entity = defineModel<any>();
 
 const unmountFileModal = (res): void => {
   if (res)
-    state.obj.documents = res.map(file => ({
+    state.entity.documents = res.map(file => ({
       ...file,
       path: file.path.includes(PATH_TO_FILE_CDN)
         ? file.path
@@ -393,17 +399,17 @@ const unmountFileModal = (res): void => {
 const closeFileModal = () => (state.modals.fileModal = false);
 
 const unmountProviderModal = (res): void => {
-  state.obj.providers = res;
+  state.entity.providers = res;
 };
 
 const removeProvider = (providerId: number): void => {
-  state.obj.providers = state.obj.providers.filter(
+  state.entity.providers = state.entity.providers.filter(
     provider => provider.id !== providerId
   );
 };
 
 const clickMaterialType = (type: ModelTypeMaterial): void => {
-  if (state.obj.rootParentId === type.id) {
+  if (state.entity.rootParentId === type.id) {
     state.typeMaterial = null;
     state.subtypeMaterial = null;
   } else {
@@ -411,8 +417,9 @@ const clickMaterialType = (type: ModelTypeMaterial): void => {
   }
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
 
-  state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
-  state.obj.parentId = 0;
+  state.entity.rootParentId =
+    state.entity.rootParentId === type.id ? 0 : type.id;
+  state.entity.parentId = 0;
 
   Object.entries(state.characteristics).forEach(([key]) => {
     if (key !== 'density') state.characteristics[key].used = false;
@@ -431,22 +438,22 @@ const clickMaterialSubtype = (
   state.showCharacteristics = subtype.instance_type === 1;
   state.subtypeMaterial = subtype;
   state.typeMaterial = subtype.type;
-  state.obj.parentId = subtype.id;
-  state.obj.rootParentId = subtype.type.id;
+  state.entity.parentId = subtype.id;
+  state.entity.rootParentId = subtype.type.id;
   state.characteristics.density.znach = Number(subtype.density) || 0;
 };
 
 const handleChangeParent = () => {
-  state.obj.parentId = !state.editedParent
+  state.entity.parentId = !state.editedParent
     ? 0
     : state.getOneMaterial.subtypeMaterial.id;
 
-  state.obj.rootParentId = !state.editedParent
+  state.entity.rootParentId = !state.editedParent
     ? 0
     : state.getOneMaterial.typeMaterial.id;
 
   if (state.editedParent) {
-    state.obj.name = state.getOneMaterial.name;
+    state.entity.name = state.getOneMaterial.name;
     setDefaultCharacteristics();
   }
 
@@ -457,15 +464,15 @@ const handleChangeParent = () => {
   }
 
   state.editedParent = !state.editedParent;
-  state.showCharacteristics = state.obj.typeMaterial?.instance_type === 1;
+  state.showCharacteristics = state.entity.typeMaterial?.instance_type === 1;
 };
 
 const checkNameUniq = async () => {
-  const hash = sha256(state.obj.name);
+  const hash = sha256(state.entity.name);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
-    const result = await materialStore.checkNameUniq(state.obj.name);
+    const result = await materialStore.checkNameUniq(state.entity.name);
     state.idWithThisName = result;
     state.hashObjet[hash] = result;
   }
@@ -490,14 +497,14 @@ const isCharactersticsFilled = (): boolean => {
 };
 
 const save = async (): Promise<void> => {
-  if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
+  if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
-  if (state.obj.name.length < 3)
+  if (state.entity.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
   await checkNameUniq();
   if (
     state.idWithThisName &&
-    (state.obj.id !== state.idWithThisName ||
+    (state.entity.id !== state.idWithThisName ||
       props.action !== ActionsEnum.update)
   )
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
@@ -507,31 +514,31 @@ const save = async (): Promise<void> => {
   if (!state.formData) state.formData = new FormData();
 
   if (props.action === ActionsEnum.update) {
-    state.formData.append('id', state.obj.id);
+    state.formData.append('id', state.entity.id);
   }
 
-  state.formData.append('name', state.obj.name);
-  state.formData.append('deliveryTime', state.obj.deliveryTime);
-  state.formData.append('mountUsed', state.obj.mountUsed);
-  state.formData.append('min_remaining', state.obj.min_remaining);
-  state.formData.append('description', state.obj.description);
-  state.formData.append('attention', state.obj.attention);
-  state.formData.append('subtypeMaterialId', state.obj.parentId);
-  state.formData.append('rootParentId', state.obj.rootParentId);
+  state.formData.append('name', state.entity.name);
+  state.formData.append('deliveryTime', state.entity.deliveryTime);
+  state.formData.append('mountUsed', state.entity.mountUsed);
+  state.formData.append('min_remaining', state.entity.min_remaining);
+  state.formData.append('description', state.entity.description);
+  state.formData.append('attention', state.entity.attention);
+  state.formData.append('subtypeMaterialId', state.entity.parentId);
+  state.formData.append('rootParentId', state.entity.rootParentId);
   state.formData.append(
     'characteristics',
     JSON.stringify(state.characteristics)
   );
   state.formData.append(
     'units_measurement',
-    JSON.stringify(state.obj.unitsMeasurement)
+    JSON.stringify(state.entity.unitsMeasurement)
   );
   state.formData.append(
     'companyIds',
-    JSON.stringify(state.obj.providers.map(p => p.id))
+    JSON.stringify(state.entity.providers.map(p => p.id))
   );
 
-  const files = state.obj.documents.map(file => file.id);
+  const files = state.entity.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
   emits('save', state.formData);
@@ -544,28 +551,32 @@ const addProvider = () => {
 };
 
 const setDefaultCharacteristics = () => {
-  state.obj = Object.assign(obj.value, {});
-  if (obj.value['characteristics']) {
-    state.characteristics = obj.value['characteristics'];
+  state.entity = Object.assign(entity.value, {});
+  if (entity.value['characteristics']) {
+    state.characteristics = entity.value['characteristics'];
   }
-  if (state.obj.typeMaterial?.characteristics) {
-    Object.entries(state.obj.typeMaterial.characteristics).forEach(([key]) => {
-      if (state.obj.typeMaterial.characteristics[key]?.znach === 'permanent')
-        state.characteristics[key].used = true;
-    });
+  if (state.entity.typeMaterial?.characteristics) {
+    Object.entries(state.entity.typeMaterial.characteristics).forEach(
+      ([key]) => {
+        if (
+          state.entity.typeMaterial.characteristics[key]?.znach === 'permanent'
+        )
+          state.characteristics[key].used = true;
+      }
+    );
 
-    if (state.obj.typeMaterial?.instance_type === 1) {
+    if (state.entity.typeMaterial?.instance_type === 1) {
       state.showCharacteristics = true;
     }
   }
 };
 
 watch(
-  () => state.obj?.unitsMeasurement,
+  () => state.entity?.unitsMeasurement,
   () => {
-    if (state.obj?.unitsMeasurement.every(u => !u.used)) {
+    if (state.entity?.unitsMeasurement.every(u => !u.used)) {
       setTimeout(() => {
-        state.obj.unitsMeasurement[0].used = true;
+        state.entity.unitsMeasurement[0].used = true;
       }, 100);
     }
   },
@@ -820,15 +831,18 @@ onMounted(async () => {
 }
 
 .editor__information-attention {
-  display: inline-grid;
+  display: grid;
   grid-auto-flow: column;
   align-items: center;
-  gap: 5px;
+  padding-top: 20px;
+  align-self: center;
+  gap: 10px;
   height: 40px;
   margin-left: 5px;
 }
 
 .editor__information-attention__label {
+  --text-black: #181818;
   font-size: 16px;
   color: var(--text-black);
   margin: 0;
@@ -881,5 +895,11 @@ onMounted(async () => {
   margin-right: auto;
   min-height: auto;
   border-radius: 10px;
+}
+
+@media (width <= 1898px) {
+  .editor__information-attention {
+    padding-top: 0;
+  }
 }
 </style>

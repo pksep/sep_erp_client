@@ -13,9 +13,7 @@
         <h3 data-testid="ModalAddWaybill-WaybillDetails-Heading">
           Накладная на комплектацию
           {{
-            state.ass?.type_izd === AssembleFilterTypeIzd.cbed
-              ? 'Сборки'
-              : 'Изделия'
+            state.ass?.type_izd === AssembleIzdEnum.cbed ? 'Сборки' : 'Изделия'
           }}
           № от
           {{ dataReturn() }}
@@ -29,7 +27,7 @@
             <h3 data-testid="ModalAddWaybill-WaybillDetails-InfoHeading">
               Информация по
               {{
-                state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+                state.ass?.type_izd === AssembleIzdEnum.cbed
                   ? 'Сборочной единице'
                   : 'Изделию'
               }}
@@ -430,7 +428,7 @@
           <h3 data-testid="ModalAddWaybill-Complectation-Header">
             Комплектация
             {{
-              state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+              state.ass?.type_izd === AssembleIzdEnum.cbed
                 ? 'Сборочной единицы'
                 : 'Изделия'
             }}
@@ -672,10 +670,7 @@
                   <td
                     class="center"
                     @click="
-                      openNeedsShipmentsToSclad(
-                        cbed,
-                        AssembleFilterTypeIzd.cbed
-                      )
+                      openNeedsShipmentsToSclad(cbed, AssembleIzdEnum.cbed)
                     "
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ScladNeedCell`"
                   >
@@ -1859,11 +1854,11 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
     />
     <ModalOperationPath
-      @unmount="unmountOperationPath"
-      :assembleId="state.assemblyProps.id"
-      v-if="state.assemblyProps"
-      :key="state.keyOperationPathAssembly"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPath${state.assemblyProps.id}`"
+      :open="state.isShowAssembleModal"
+      :assembleId="state.assemblyProps?.id"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPath${state.assemblyProps?.id}`"
+      @unmount-save="unmountOperationPath"
+      @unmount-close="unmountCloseModal"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
@@ -1882,7 +1877,7 @@
       :open="state.modalDescription"
       :parametrs="state.description"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
-      @close="state.modalDescription = false"
+      @unmount-close="state.modalDescription = false"
     />
     <ModalDetal
       v-if="state.parametrsDetal"
@@ -1924,14 +1919,14 @@
     />
     <ModalComing
       :parent-data="{
-        parentId: state.ass.cbed_id,
+        parentId: state.ass?.cbed_id,
         parentType: state.ass?.type_izd
       }"
       :kol-need="state.detalKolIzd"
-      :key="state.keyComing"
-      v-if="state.keyComing"
+      :open="state.isShowModalComing"
       :parametrs="state.parametrs"
       @unmount="unmountWaybill"
+      @unmount-close="unmountCloseModal"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalComing${state.detalKolIzd}`"
     />
     <ModalNeedShipmentsToSclad
@@ -1962,6 +1957,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "картинку с изделием СБ"
  */
+
 import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
@@ -1974,7 +1970,6 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -1987,8 +1982,7 @@ import { useCompanyStore } from '@/stores/company';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
+import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
   moreMinusNum,
   compareShipmentWorkingDate,
@@ -1999,13 +1993,15 @@ import {
   EntityTypes,
   dataFormat,
   dateToFormat,
-  EnumCompanyType,
   compressJson,
-  Neo4jEntityTypes
+  AssembleIzdEnum,
+  Neo4jEntityTypes,
+  DtoEnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
@@ -2014,7 +2010,7 @@ const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 const metalWorkingStore = useMetalworkingStore();
 
-const props = withDefaults(defineProps<IModalAddWaybillProps>(), {
+const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   type_open: 'see'
 });
 const emit = defineEmits([]);
@@ -2044,7 +2040,7 @@ const state = reactive({
   metalProps: null,
   assemblyProps: null,
   keyOperationPathMetall: random(1, 999),
-  keyOperationPathAssembly: random(1, 999),
+  isShowAssembleModal: false,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -2088,6 +2084,7 @@ const state = reactive({
   setToScladKits: false,
   isWatchCount: true,
   showZagParam: false,
+  isShowModalComing: false,
   allBuyer: computed(() => companyStore.allCompanies),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
@@ -2131,6 +2128,11 @@ watch(
   }
 );
 
+const unmountCloseModal = (): void => {
+  state.isShowModalComing = false;
+  state.isShowAssembleModal = false;
+};
+
 const unmountOperationPathMo = async metall => {
   if (metall?.id) {
     metalWorkingStore.updateProcessMetallworking(metall);
@@ -2145,7 +2147,7 @@ const unmountOperationPath = async assemble => {
 
 const getComplectEntity = async () => {
   const typeIzd =
-    state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+    state.ass?.type_izd === AssembleIzdEnum.cbed
       ? IzdType.cbed
       : IzdType.product;
 
@@ -2224,7 +2226,7 @@ const openOperationPathAssembly = cbed => {
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
 
   state.assemblyProps = ass;
-  state.keyOperationPathAssembly = random(1, 999);
+  state.isShowAssembleModal = true;
 };
 
 const trueStatus = () => {
@@ -2290,10 +2292,10 @@ const createComplectKit = async () => {
 
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
-    kolvo_collected: state.myCount,
-    assemble_id: state.ass.id,
-    action_sendler_id: 0,
-    shipments_ids: state.hasShipmentsIds,
+    kolvoCollected: state.myCount,
+    assembleId: state.ass.id,
+    actionSendlerId: 0,
+    shipmentsIds: state.hasShipmentsIds,
     listCbed: compressJson(JSON.stringify(state.initListCbed)),
     listDetal: compressJson(JSON.stringify(state.initListDetal))
   });
@@ -2324,7 +2326,7 @@ const openCbed = (cbed, typeOpen = 'information') => {
   } else if (cbed?.assemble) {
     state.selected_assembly = cbed.assemble;
     state.selected_assembly.cbed = cbed;
-    state.selected_assembly.type_izd = AssembleFilterTypeIzd.cbed;
+    state.selected_assembly.type_izd = AssembleIzdEnum.cbed;
 
     state.keyAddWaybill = random(1, 999);
   } else return showMessage('', 'Сборка не отправлена в производство', 'w');
@@ -2378,7 +2380,7 @@ const watchCountsForComplit = () => {
 };
 
 const createWaybill = () => {
-  state.keyComing = random(1, 999);
+  state.isShowModalComing = true;
 };
 
 const addShipments = item => {
@@ -2431,8 +2433,8 @@ const initFetch = async () => {
   // Нужно получить все сборки которые только есть у объекта.
   state.loader = true;
   const wokring = await stockOrderStore.fetchStockOrderByObject({
-    id_object: state.ass.cbed_id,
-    type_object: state.ass.type_izd
+    entityId: state.ass.cbed_id,
+    typeObject: state.ass.type_izd
   });
   state.loader = false;
 
@@ -2441,7 +2443,12 @@ const initFetch = async () => {
   sortedShipmentsAndWorkings(izd, wokring);
 
   await companyStore.fetchAllCompaniesPagination({
-    filterByTypes: [EnumCompanyType.buyer]
+    isBan: false,
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    page: 0,
+    searchString: '',
+    filterByTypes: [DtoEnumCompanyType.buyer]
   });
 
   state.actualScladShips = moreMinusNum(

@@ -477,6 +477,7 @@ const handleDownload = async (url: string): Promise<void> => {
     URL.revokeObjectURL(blobUrl); // Освобождаем память
   } catch (error) {
     console.error('Error downloading file:', error);
+    showMessage('', 'Не удалось скачать файл.', 'e');
   }
 };
 
@@ -504,7 +505,7 @@ const update = async (): Promise<void> => {
   const data = {
     name: state.name + '.' + state.typeFile.name,
     version: state.version,
-    responsible_user_id: state.responsibleUserId,
+    responsibleUserId: state.responsibleUserId,
     id: state.id,
     description: state.description,
     ava: state.ava,

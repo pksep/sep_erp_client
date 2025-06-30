@@ -1,7 +1,8 @@
 import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
-import { MonthEnum } from '@/utils/enums';
+import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
+  EntityTypes,
   EnumRequisitesUserType,
   IzdType,
   StatusStockOrderEnum,
@@ -304,6 +305,57 @@ export default {
       }
     }
   },
+  comingToSclad: {
+    filters: {
+      provider: 'Provider'
+    },
+    table: {
+      headers: {
+        numberWaybill: '№ Waybill',
+        dateArrival: 'Arrival date',
+        numberOrder: '№ Order',
+        provider: 'Provider',
+        cause: 'Cause',
+        sum: 'Sum,rub'
+      },
+      search: {
+        placeholder: 'Search by designation or name'
+      },
+
+      tooltips: {
+        popover: 'Note',
+        count: 'Count',
+        note: 'Note',
+        table: {
+          headers: {
+            designation: 'Designation',
+            name: 'Name',
+            um: 'UM',
+            count: 'Count',
+            note: 'Note',
+            type: 'Type',
+            sum: 'Sum',
+            totalSum: 'Total sum'
+          }
+        }
+      },
+
+      providers: {
+        metalloworking: 'Metalloworking',
+        assembly: 'Assembly',
+        warehouse: 'Warehouse',
+        company: 'Company'
+      },
+
+      popover: {
+        note: 'Note'
+      }
+    },
+    buttons: {
+      print: 'Print',
+      parish: 'Create a parish'
+    }
+  },
   orderToWay: {
     table: {
       headers: {
@@ -333,12 +385,21 @@ export default {
           headers: {
             designation: 'Designation',
             name: 'Name',
+            um: 'UM',
             count: 'Count',
-            note: 'Note'
+            note: 'Note',
+            sum: 'Sum',
+            totalSum: 'Total sum'
           }
         }
       }
     }
+  },
+  entityType: {
+    [EntityTypes.cbed]: 'Assembly',
+    [EntityTypes.detal]: 'Detal',
+    [EntityTypes.material]: 'Material',
+    [EntityTypes.product]: 'Product'
   },
   stockOrder: {
     complectTable: {
@@ -565,6 +626,13 @@ export default {
         complectation: 'Complecation'
       }
     }
+  },
+  recources: {
+    [RecourcesEntityEnum.mat]: 'Material',
+    [RecourcesEntityEnum.material]: 'Material',
+    [RecourcesEntityEnum.instrument]: 'Tool',
+    [RecourcesEntityEnum.inventary]: 'Inventary',
+    [RecourcesEntityEnum.equipment]: 'Equipment'
   },
   userBlock: {
     subdivision: {

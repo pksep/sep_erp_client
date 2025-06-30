@@ -10,7 +10,7 @@ export interface IModalUncomplectKitProps extends IDataTestidProp {
   selectKit?: any;
 }
 
-export interface IModalAddWaybillProps extends IDataTestidProp {
+export interface IModalAddNewWaybillProps extends IDataTestidProp {
   assemblyId: number;
   type_open?: 'see' | 'add';
 }
@@ -50,7 +50,7 @@ export interface IModalListWaybillForStockProps extends IDataTestidProp {
 }
 
 export interface ITableComplectProps extends IDataTestidProp {
-  type?: IzdType | 'all';
+  type?: IzdType.product | IzdType.cbed;
   parentType?: any;
   modelsInclude?: modelsInclude[];
 }

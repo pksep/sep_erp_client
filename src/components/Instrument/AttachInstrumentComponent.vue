@@ -1,6 +1,6 @@
 <template>
   <div class="attach-company-component">
-    <div class="table-yui-kit__border" v-if="state.obj.companies?.length">
+    <div class="table-yui-kit__border" v-if="state.entity.companies?.length">
       <table class="table-yui-kit">
         <colgroup>
           <col />
@@ -15,7 +15,7 @@
         <tbody class="table-yui-kit__tbody">
           <tr
             class="table-yui-kit__tr"
-            v-for="(company, i) in state.obj.companies"
+            v-for="(company, i) in state.entity.companies"
             :key="i"
           >
             <td class="table-yui-kit__td">
@@ -46,7 +46,7 @@
       @click="state.showSelectCompanyModal = true"
       :class="{
         'attach-company-component__btn': true,
-        'no-empty': state.obj.companies?.length
+        'no-empty': state.entity.companies?.length
       }"
       size="small"
     >
@@ -59,10 +59,10 @@
     <SelectAttachmentModal
       v-if="state.showSelectCompanyModal"
       :open="state.showSelectCompanyModal"
-      :list="state.obj.companies"
+      :list="state.entity.companies"
       @response="unmountCompaniesModal"
       @unmount="state.showSelectCompanyModal = false"
-      :is="ActionEntityTypes.instrument"
+      :type-recource="RecourcesEntityEnum.instrument"
     />
   </div>
 </template>
@@ -70,8 +70,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
 import { IAttachCompanyComponent } from '@/components/Company/interfaces/interface';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
 const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
   editable: false
@@ -80,15 +80,15 @@ const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
 const state = reactive({
   isEdit: props.editable,
   showSelectCompanyModal: false,
-  obj: {
+  entity: {
     companies: []
   }
 });
 
-const obj = defineModel();
+const entity = defineModel();
 
 onMounted(async () => {
-  state.obj = { companies: obj };
+  state.entity = { companies: entity };
 });
 
 watch(
@@ -99,11 +99,11 @@ watch(
 );
 
 const unmountCompaniesModal = (res): void => {
-  state.obj.companies = res;
+  state.entity.companies = res;
 };
 
 const deleteCompany = (index: number): void => {
-  state.obj.companies = state.obj.companies.filter((_, i) => i !== index);
+  state.entity.companies = state.entity.companies.filter((_, i) => i !== index);
 };
 </script>
 

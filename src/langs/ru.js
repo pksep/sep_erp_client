@@ -1,7 +1,8 @@
 import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
-import { MonthEnum } from '@/utils/enums';
+import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
+  EntityTypes,
   EnumRequisitesUserType,
   IzdType,
   StatusStockOrderEnum,
@@ -338,6 +339,29 @@ export default {
       inKits: 'В наборах'
     }
   },
+  resultWork: {
+    table: {
+      tabelNumber: 'Табельный номер',
+      employee: 'Сотрудник',
+      date: 'Дата',
+      operation: 'Операция',
+      essence: 'Сущность',
+      oneItem: 'За 1 шт.',
+      party: 'За партию',
+      allTime: 'Всего н.ч.',
+      image: 'Изображение',
+      type: 'Тип',
+      name: 'Наименование',
+      designation: 'Обозначение',
+      quantity: 'Кол-во',
+      preTime: 'Подг. вр., Н.Ч.',
+      preTimeFull: 'Подготовительное время Н.Ч.',
+      auxTime: 'Всп. вр., Н.Ч.',
+      auxTimeFull: 'Вспомогательное время Н.Ч.',
+      machTime: 'Маш. вр., Н.Ч.',
+      machTimeFull: 'Машинное время Н.Ч.'
+    }
+  },
   orderFilter: {
     title: 'Фильтр по заказу',
     chips: {
@@ -363,6 +387,54 @@ export default {
           buyer: 'Покупатель'
         }
       }
+    }
+  },
+  comingToSclad: {
+    filters: {
+      provider: 'Поставщик'
+    },
+    table: {
+      headers: {
+        numberWaybill: '№ Накладной',
+        dateArrival: 'Дата прихода',
+        numberOrder: '№ Заказа',
+        provider: 'Поставщик',
+        cause: 'Основание',
+        sum: 'Сумма,руб'
+      },
+      search: {
+        placeholder: 'Поиск по обозначение и наименованию'
+      },
+      tooltips: {
+        popover: 'Примечание',
+        count: 'Кол-во',
+        note: 'Примечание',
+        table: {
+          headers: {
+            designation: 'Обозначение',
+            name: 'Наименование',
+            um: 'ЕИ',
+            count: 'Кол-во',
+            note: 'Примечание',
+            type: 'Тип',
+            sum: 'Сумма',
+            totalSum: 'Общая сумма'
+          }
+        }
+      },
+      providers: {
+        metalloworking: 'Металлообработка',
+        assembly: 'Сборка',
+        warehouse: 'Склад',
+        company: 'Компания'
+      },
+      popover: {
+        note: 'Примечание'
+      }
+    },
+    buttons: {
+      print: 'Печать',
+      parish: 'Создать приход'
     }
   },
   orderToWay: {
@@ -395,12 +467,21 @@ export default {
           headers: {
             designation: 'Обозначение',
             name: 'Наименование',
+            um: 'ЕИ',
             count: 'Кол-во',
-            note: 'Примечание'
+            note: 'Примечание',
+            sum: 'Сумма',
+            totalSum: 'Общаая сумма'
           }
         }
       }
     }
+  },
+  entityType: {
+    [EntityTypes.cbed]: 'СБ',
+    [EntityTypes.detal]: 'Деталь',
+    [EntityTypes.material]: 'Материал',
+    [EntityTypes.product]: 'ИЗД'
   },
   stockOrder: {
     complectTable: {
@@ -630,6 +711,13 @@ export default {
         complectation: 'Комплектация'
       }
     }
+  },
+  recources: {
+    [RecourcesEntityEnum.mat]: 'Материал',
+    [RecourcesEntityEnum.material]: 'Материал',
+    [RecourcesEntityEnum.instrument]: 'Инструмент',
+    [RecourcesEntityEnum.inventary]: 'Техника',
+    [RecourcesEntityEnum.equipment]: 'Обородование'
   },
   userBlock: {
     subdivision: {

@@ -31,6 +31,18 @@
           atl="Показать"
           data-testid="Metalloworking-FilterResp-LinkImg"
         />
+        <strong>Фильтрация по ПЗ:</strong>
+        <img
+          src="@/assets/img/link.jpg"
+          @click="openProductionTaslModal"
+          class="link_img"
+          atl="Показать"
+          data-testid="Metalloworking-FilterResp-LinkImg"
+        />
+        <SmalProductionTable
+          v-if="state.selectProductionTasks?.length"
+          :items="state.selectProductionTasks"
+        />
       </div>
     </div>
     <div>
@@ -582,7 +594,7 @@
     <ModalDescription
       :open="state.showDescriptionModal"
       :parametrs="state.description"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <ModalAttachFileComponent
       v-model="state.itemFiles"
@@ -626,6 +638,13 @@
       @unmount="unmount_user"
       :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.keyModalUser}`"
     />
+
+    <ModalProductionTask
+      :key="state.productionTaskModalKey"
+      :production-operation-type="StockOrderType.ass"
+      v-if="state.productionTaskModalKey"
+      @select="selectProductionTask"
+    />
     <Loader v-if="state.loader" data-testid="Metalloworking-Loader" />
   </div>
 </template>
@@ -638,8 +657,10 @@ import {
   dateToFormat,
   IzdType,
   ModelDetal,
+  ModelProductionTask,
   moreMinusNum,
-  statusWorkings
+  statusWorkings,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 import SelectObject from '@/UI/SelectObject';
 import ModalDescription from '@/UI/ModalDescription.vue';
@@ -671,6 +692,8 @@ import {
 import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
+import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -678,6 +701,9 @@ const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
   currentPage: 0,
   detalIds: [],
+  productionTaskModalKey: null,
+  selectProductionTasks: [],
+  childrenByProductionTaskIds: [],
   isScrolling: false,
   isArchive: false,
   searchString: '',
@@ -749,13 +775,13 @@ const unmount_operation_path_metal = async metall => {
 };
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id) {
+  if (!data?.entity?.id) {
     state.loader = true;
     await clearAllMetallworking();
     state.loader = false;
     return null;
   }
-  const { select_type, obj } = data;
+  const { select_type, entity } = data;
 
   state.loader = true;
   shipmentListRef.value?.clearFilter();
@@ -763,7 +789,7 @@ const unmountSelectObject = async data => {
   metalWorkingStore.clearAllMetallworkingData();
 
   state.parentData.parentType = select_type;
-  state.parentData.parentId = obj.id;
+  state.parentData.parentId = entity.id;
   await updateData();
   state.loader = false;
 };
@@ -772,6 +798,31 @@ const selectUser = type_open => {
   state.type_open_user = type_open;
   state.showModalUser = true;
   state.keyModalUser = random(1, 999);
+};
+
+const selectProductionTask = async (
+  productionTask: ModelProductionTask
+): Promise<void> => {
+  state.responsibleUserId = null;
+  metalWorkingStore.clearAllMetallworkingData();
+  if (state.detalIds.length) {
+    shipmentListRef.value?.clearFilter();
+  }
+
+  if (state.parentData.parentType) {
+    selectObjectRef.value.clear();
+  }
+  state.parentData = {
+    parentType: null,
+    parentId: null
+  };
+  state.detalIds = [];
+  state.selectShipmentId = null;
+  state.selectProductionTasks = [productionTask];
+  state.childrenByProductionTaskIds = [productionTask?.id];
+  state.productionTaskModalKey = null;
+  clearPaginationData();
+  await updateData();
 };
 
 const keySearch = async str => {
@@ -797,14 +848,18 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const showInformIzdel = id => {
   if (!id) return false;
   state.parametrs_detal = id;
   state.detalModalKey = random(1, 999);
+};
+
+const openProductionTaslModal = (): void => {
+  state.productionTaskModalKey = random(1, 999);
 };
 
 const returnFirstDate = metall => {
@@ -832,9 +887,9 @@ const combackArchive = async () => {
   return showMessage('', 'Металлообработка возвращена из архива', 's');
 };
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.span = eSelectSpan(state.span, e);
-  state.selectMetalloworking = obj;
+  state.selectMetalloworking = entity;
 };
 
 const removeObject = async () => {
@@ -876,6 +931,7 @@ const toSetOrders = async shipment => {
 const toSetOrdersMetal = async work => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
+
   await clearAllMetallworking({ detalIds: work.detal_ids });
   state.loader = false;
 };
@@ -970,6 +1026,7 @@ const updateData = async () => {
     detalIds: state.detalIds,
     shipmentId: state.selectShipmentId,
     searchString: state.searchString,
+    childrenByProductionTaskIds: state.childrenByProductionTaskIds,
     responsibleUserId: state.responsibleUserId
   });
   state.loader = false;
@@ -991,6 +1048,8 @@ const clearAllMetallworking = async (data?: {
     parentType: null,
     parentId: null
   };
+  state.selectProductionTasks = [];
+  state.childrenByProductionTaskIds = [];
   state.selectShipmentId = data?.shipmentId ? data?.shipmentId : null;
   state.responsibleUserId = null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];

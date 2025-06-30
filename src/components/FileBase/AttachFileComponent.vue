@@ -1,8 +1,8 @@
 <template>
   <section class="attach-file-component" :data-testid="props.dataTestid">
-    <template v-if="state.obj.documents?.length">
+    <template v-if="state.entity.documents?.length">
       <MediaSlider
-        :data="state.obj.documents.filter(d => !d.ban)"
+        :data="state.entity.documents.filter(d => !d.ban)"
         ref="mediaSliderRef"
         :data-testid="`${props.dataTestid}-MediaSlider`"
       />
@@ -11,7 +11,7 @@
         :data-testid="`${props.dataTestid}-Document`"
       >
         <TableDocument
-          :documents="state.obj.documents.filter(d => !d.ban)"
+          :documents="state.entity.documents.filter(d => !d.ban)"
           :change-slide="changeSlide"
           show-all
           :data-testid="`${props.dataTestid}-DocumentTable`"
@@ -45,7 +45,7 @@
 
     <ModalBaseFiles
       v-if="state.fileModal"
-      :fileArrModal="state.obj.documents"
+      :fileArrModal="state.entity.documents"
       @unmount="unmountFileModal"
       @close="state.fileModal = false"
       :data-testid="`${props.dataTestid}-ModalBaseFiles`"
@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import DragAndDrop from '@/UI/DragDropFile.vue';
@@ -70,11 +70,11 @@ const props = withDefaults(defineProps<IAttachFileComponent>(), {
   dataTestid: 'AttachFileComponent'
 });
 
-const obj = defineModel();
+const entity = defineModel();
 const state = reactive({
   isEdit: props.editable,
   fileModal: false,
-  obj: {
+  entity: {
     documents: []
   }
 });
@@ -86,11 +86,11 @@ const changeSlide = (id: number): void => {
 };
 
 const fileUnmount = (res: ModelDocuments): Promise<void> =>
-  res?.files.map(file => state.obj.documents.push(file));
+  res?.files.map(file => state.entity.documents.push(file));
 
 const unmountFileModal = (res): void => {
   if (res)
-    state.obj.documents = res.map(file => ({
+    state.entity.documents = res.map(file => ({
       ...file,
       path: file.path.includes(PATH_TO_FILE_CDN)
         ? file.path
@@ -110,7 +110,11 @@ watch(
 );
 
 onMounted(async () => {
-  state.obj = { documents: obj };
+  state.entity = { documents: entity };
+});
+
+onUnmounted(() => {
+  state.entity.documents = [];
 });
 </script>
 
@@ -121,7 +125,7 @@ onMounted(async () => {
 
 .attach-file-component__dnd {
   height: 64px;
-  background: #f8f9fd !important;
+  background: var(--background-attachment, #f8f9fd) !important;
   border-radius: 5px;
 }
 
@@ -130,6 +134,6 @@ onMounted(async () => {
   display: grid;
   align-content: start;
   gap: 10px;
-  background: var(--white);
+  background: var(--background-attachment, var(--white));
 }
 </style>

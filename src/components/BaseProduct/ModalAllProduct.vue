@@ -1,24 +1,24 @@
 <template>
-  <YModal
+  <ModalRight
     class="modal-all-product"
-    :open="state.openModal"
-    @close="closeModal"
+    v-bind="props"
+    :loader="state.loader"
     :data-testid="props.dataTestid"
+    @close="closeModal"
   >
-    <h3 data-testid="ModalAllProducts-heading-SelectProduct">
-      Выбрать изделие
-    </h3>
-    <TableProduct
-      @unmount_set_product="setProduct"
-      @unmount_db_set_product="infoModalProduct"
-      data-testid="ModalAllProducts-TableProduct"
-      light
-    />
-    <div
-      class="base-modal__footer"
-      v-if="state.hasAcess"
-      data-testid="ModalAllProducts-ButtonControl"
-    >
+    <template #title>Выбрать изделие</template>
+
+    <template #default>
+      <TableProduct
+        class="modal-add-product__table"
+        data-testid="ModalAllProducts-TableProduct"
+        light
+        @unmount_set_product="setProduct"
+        @unmount_db_set_product="infoModalProduct"
+      />
+    </template>
+
+    <template #bottom>
       <div
         class="base-modal__section-button-return"
         data-testid="ModalAllProducts-btnControl"
@@ -37,14 +37,15 @@
           Выбрать
         </YButton>
       </div>
-    </div>
-    <ModalProduct
-      v-if="state.showProduct"
-      :id="state.productId"
-      @unmount="state.showProduct = false"
-      :data-testid="`ModalAllProducts-ModalProduct${state.productId}`"
-    />
-  </YModal>
+
+      <ModalProduct
+        v-if="state.showProduct"
+        :id="state.productId"
+        @unmount="state.showProduct = false"
+        :data-testid="`ModalAllProducts-ModalProduct${state.productId}`"
+      />
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -56,25 +57,27 @@
 
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct';
-import type { IDataTestidProp } from '@/utils/types/types';
+import TableProduct from '@/components/BaseProduct/TableProduct.vue';
+import ModalRight from '@/UI/ModalRight.vue';
+import { IYModal } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount', 'close']);
 
-const props = withDefaults(defineProps<IDataTestidProp>(), {
+const props = withDefaults(defineProps<IYModal & IDataTestidProp>(), {
   dataTestid: 'ModalAllProduct'
 });
 
 const state = reactive({
   showProduct: false,
   productId: null,
-  openModal: false,
+  loader: false,
 
   selecteProduct: null,
   tr: null,
@@ -103,8 +106,7 @@ const setProduct = ({ product, e }) => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
-  setTimeout(() => emits('close'), 1);
+  emits('close');
 };
 
 const infoModalProduct = product => {
@@ -118,47 +120,19 @@ const responseProduct = () => {
   closeModal();
   emits('unmount', state.selecteProduct);
 };
-
-onMounted(() => {
-  state.openModal = true;
-});
 </script>
 
 <style scoped>
-.modal-all-product {
-  padding: 30px;
-  & h3 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text-black);
-  }
-}
-
-:deep(.modal-yui-kit__modal-content) {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-}
-
-.base-modal__footer {
-  position: fixed;
-  bottom: 0;
-  background-color: var(--white);
-  padding-bottom: 30px;
-  min-width: 450px;
-}
-
 .base-modal__section-button-return {
   display: grid;
   place-content: center;
   grid-auto-flow: column;
   background: var(--white);
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
   gap: 20px;
 }
-
+.modal-all-product {
+  --width: 27.5vw;
+}
 :deep(div.table-yui-kit__border) {
   margin: 0;
 }
