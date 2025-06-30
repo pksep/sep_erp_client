@@ -41,6 +41,51 @@
               Потенциальные от {{ props.type }}
             </div>
 
+            <div
+              v-if="props.type === WaybilTypeComingEnums.metal"
+              class="modal-add-new-waybill__available"
+            >
+              <Chip
+                v-model="stateMetalloworking.filters"
+                name="available"
+                value="all"
+                type="radio"
+                >Все</Chip
+              >
+
+              <Chip
+                v-model="stateMetalloworking.filters"
+                name="available"
+                value="available"
+                type="radio"
+              >
+                Доступные на приход
+              </Chip>
+            </div>
+
+            <div
+              v-if="props.type === WaybilTypeComingEnums.cbed"
+              class="modal-add-new-waybill__available"
+            >
+              <Chip
+                v-model="stateAssemble.filters"
+                name="available"
+                value="all"
+                type="radio"
+              >
+                Все
+              </Chip>
+
+              <Chip
+                v-model="stateAssemble.filters"
+                name="available"
+                value="available"
+                type="radio"
+              >
+                Доступные на приход
+              </Chip>
+            </div>
+
             <ComingTable
               v-if="props.type !== WaybilTypeComingEnums.provider"
               :comings="state.allComing"
@@ -210,6 +255,7 @@ import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTempla
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
+import Chip from '@/UI/Chips/Chip.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { showMessage } from '@/utils';
 import {
@@ -967,5 +1013,10 @@ button.modal-add-new-waybill__button {
 
 .modal-add-new-waybill__switch {
   align-self: flex-start;
+}
+
+.modal-add-new-waybill__available {
+  display: flex;
+  gap: 10px;
 }
 </style>
