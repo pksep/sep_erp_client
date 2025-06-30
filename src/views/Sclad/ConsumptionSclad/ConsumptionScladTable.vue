@@ -42,57 +42,23 @@
       </YHeadTableRow>
 
       <YHeadTableRow class="consumption-sclad-table__head-row">
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_number"
-        >
-          №
-        </YTableTh>
+        <YTableTh class="consumption-sclad-table__th"> № </YTableTh>
 
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_date"
-        >
-          Дата
-        </YTableTh>
+        <YTableTh class="consumption-sclad-table__th"> Дата </YTableTh>
 
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_base"
-        >
-          Основание
-        </YTableTh>
+        <YTableTh class="consumption-sclad-table__th"> Основание </YTableTh>
 
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_popover"
-        />
+        <YTableTh class="consumption-sclad-table__th" />
 
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_number-order"
-        >
-          № заказа
-        </YTableTh>
+        <YTableTh class="consumption-sclad-table__th"> № заказа </YTableTh>
 
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_type"
-        >
-          Тип сущности
-        </YTableTh>
+        <YTableTh class="consumption-sclad-table__th"> Тип сущности </YTableTh>
 
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_name"
-        >
-          Наименование
-        </YTableTh>
+        <YTableTh class="consumption-sclad-table__th"> Наименование </YTableTh>
 
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_count"
-        >
-          Кол-во
-        </YTableTh>
+        <YTableTh class="consumption-sclad-table__th"> Кол-во </YTableTh>
 
-        <YTableTh
-          class="consumption-sclad-table__th consumption-sclad-table__th_customer"
-        >
-          Заказчик
-        </YTableTh>
+        <YTableTh class="consumption-sclad-table__th"> Заказчик </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -104,13 +70,26 @@
       <YTableRow
         class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
       >
-        <YTableTd class="consumption-sclad-table__td"> 1 </YTableTd>
+        <YTableTd
+          :rowspan="[1].length + 1 || 1"
+          class="consumption-sclad-table__td center"
+        >
+          1
+        </YTableTd>
 
-        <YTableTd class="consumption-sclad-table__td center">
+        <YTableTd
+          :rowspan="[1].length + 1 || 1"
+          class="consumption-sclad-table__td center"
+        >
           05.03.25
         </YTableTd>
 
-        <YTableTd class="consumption-sclad-table__td link"> Текст </YTableTd>
+        <YTableTd
+          :rowspan="[1].length + 1 || 1"
+          class="consumption-sclad-table__td link"
+        >
+          Текст
+        </YTableTd>
       </YTableRow>
 
       <YTableRow
@@ -139,9 +118,13 @@
 </template>
 
 <script setup lang="ts">
+import { ITableEmit } from '@/UI/interfaces/interfaces';
+
 defineOptions({
   name: 'ConsumptionScladTable'
 });
+
+defineEmits<ITableEmit>();
 </script>
 
 <style scoped>
@@ -183,11 +166,27 @@ defineOptions({
 }
 
 .consumption-sclad-table__search {
+  max-width: 655px;
 }
 
 .consumption-sclad-table__row {
-  height: 100%;
 }
+
+.consumption-sclad-table__row:nth-child(2) .consumption-sclad-table__td {
+  border-top: 0.5px solid transparent;
+}
+
+.consumption-sclad-table__row:nth-last-child(2) .consumption-sclad-table__td {
+  border-bottom: 0.5px solid var(--border-grey);
+}
+
+.consumption-sclad-table__row .consumption-sclad-table__td:first-child {
+  border-left: 0.5px solid var(--border-grey);
+}
+.consumption-sclad-table__row_complit .consumption-sclad-table__td:first-child {
+  border-left: none;
+}
+
 .consumption-sclad-table__row_waybill {
 }
 
@@ -195,10 +194,11 @@ defineOptions({
 }
 
 .consumption-sclad-table__td {
-  height: 100%;
 }
 
 .consumption-sclad-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 .consumption-sclad-table__popover {

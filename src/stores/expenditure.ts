@@ -23,7 +23,14 @@ export const useExpenditureStore = defineStore('expenditure', {
       this.pushExpenditures(result);
     },
     pushExpenditures(result) {
-      this._expenditures = result;
+      if (this._expenditures.length) {
+        this._expenditures = result;
+      } else {
+        this._expenditures.push(...result);
+      }
+    },
+    clearExpenditures() {
+      this._expenditures = [];
     }
   }
 });

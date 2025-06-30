@@ -16,10 +16,13 @@
         </div>
 
         <div class="consumption-sclad__table-wrapper">
-          <ConsumptionScladTable class="consumption-sclad__table" />
+          <ConsumptionScladTable
+            class="consumption-sclad__table"
+            @unmount-scroll="callPagination"
+          />
         </div>
 
-        <YButton class="consumption-sclad__button" size="small">
+        <YButton disabled class="consumption-sclad__button" size="small">
           <template #left-icon>
             <YIcon
               class="consumption-sclad__icon"
@@ -34,6 +37,7 @@
       </div>
     </template>
   </BasePage>
+
   <div class="main" data-testid="ConsumptionSclad-Main">
     <div class="left" data-testid="ConsumptionSclad-Left">
       <h3 data-testid="ConsumptionSclad-Title-WarehouseExpenditure">
@@ -102,7 +106,7 @@
                 data-testid="ConsumptionSclad-Tr-MainRow"
               >
                 <td
-                  :rowspan="item.positions.length + 1 || 1"
+                  :rowspan="item?.positions.length + 1 || 1"
                   class="center"
                   data-testid="ConsumptionSclad-Td-Number"
                 >
@@ -224,7 +228,8 @@ import ConsumptionScladTable from '@/views/Sclad/ConsumptionSclad/ConsumptionScl
 import useConsumptionScladTable from '@/views/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 
 const expenditureStore = useExpenditureStore();
-const { range, handleRange } = useConsumptionScladTable();
+const { range, handleRange, callPagination, fetchConsumptions } =
+  useConsumptionScladTable();
 
 const state = reactive({
   span: null,
@@ -305,6 +310,7 @@ const refreshRequst = async (): Promise<void> => {
 
 onMounted(async () => {
   await refreshRequst();
+  await fetchConsumptions();
 });
 </script>
 
