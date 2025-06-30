@@ -1,10 +1,23 @@
 import useCalendar from '@/extensions/use-calendar';
+import { useExpenditureStore } from '@/stores/expenditure';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { ModelCompany } from '@sep-erp-server/zod-shared';
+import { EnumConsumptionOrder } from '@/views/Sclad/ConsumptionSclad/enum/enum';
+import { IConsumptionOrder } from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
+import {
+  dateToFormat,
+  ModelCompany,
+  ModelDocuments,
+  ModelExpenditureConsumption
+} from '@sep-erp-server/zod-shared';
+import { storeToRefs } from 'pinia';
 import { reactive } from 'vue';
 
 const useConsumptionScladTable = (options?: IExtenstionOptions) => {
+  const useExpentiture = useExpenditureStore();
+
+  const { getExpenditures, getExpendituresCount } = storeToRefs(useExpentiture);
+
   const { range, handleChange: handleRange } = useCalendar({
     defaultRange: {
       start: new Date(),
@@ -24,8 +37,18 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     consumer: null
   });
 
-  const fetchConsumptions = async (): Promise<any | null> => {
-    const func = async (): Promise<any | null> => {};
+  const fetchConsumptions = async (): Promise<
+    ModelExpenditureConsumption[] | null
+  > => {
+    const func = async (): Promise<ModelExpenditureConsumption[] | null> => {
+      const res = await useExpentiture.fetchGetExpenditures({
+        page: state.page
+      });
+
+      if (!res) return null;
+
+      return res.rows;
+    };
 
     if (options?.decorators?.fetch) {
       return await options.decorators.fetch(func)();
@@ -44,8 +67,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: 0,
-      itemsLength: 0,
+      itemsCount: getExpendituresCount.value,
+      itemsLength: getExpenditures.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -68,6 +91,35 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   const resetFilters = (): void => {
     clearPagination();
     state.searchString = '';
+  };
+
+  const getOneConsumptionOrder = (
+    order: ModelExpenditureConsumption
+  ): IConsumptionOrder => {
+    const type = order.sh_comlit_id
+      ? EnumConsumptionOrder.shippment
+      : EnumConsumptionOrder.waybill;
+
+    let document: ModelDocuments | null = null;
+
+    switch (type) {
+      case EnumConsumptionOrder.shippment:
+        document = order.sh_complit?.documents[0] || null;
+        break;
+
+      case EnumConsumptionOrder.waybill:
+        document = order.waybill?.documents[0] || null;
+        break;
+    }
+
+    return {
+      type,
+      base: document?.name || '',
+      baseId: document?.id || null,
+      date: dateToFormat(order.createdAt),
+      id: order.id,
+      items: []
+    };
   };
 
   return {

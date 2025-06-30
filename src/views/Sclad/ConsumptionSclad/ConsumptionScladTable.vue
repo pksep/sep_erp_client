@@ -41,7 +41,9 @@
         </YTableTh>
       </YHeadTableRow>
 
-      <YHeadTableRow class="consumption-sclad-table__head-row">
+      <YHeadTableRow
+        class="consumption-sclad-table__head-row consumption-sclad-table__head-row_second"
+      >
         <YTableTh class="consumption-sclad-table__th"> № </YTableTh>
 
         <YTableTh class="consumption-sclad-table__th"> Дата </YTableTh>
@@ -67,70 +69,136 @@
     </template>
 
     <template #body>
-      <YTableRow
-        class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
-      >
-        <YTableTd
-          :rowspan="[1].length + 1 || 1"
-          class="consumption-sclad-table__td center"
+      <template v-for="(order, idx) in state.orders" :key="order.id">
+        <YTableRow
+          class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
         >
-          1
-        </YTableTd>
+          <YTableTd
+            :rowspan="order.items.length + 1 || 1"
+            class="consumption-sclad-table__td center"
+          >
+            {{ idx + 1 }}
+          </YTableTd>
 
-        <YTableTd
-          :rowspan="[1].length + 1 || 1"
-          class="consumption-sclad-table__td center"
+          <YTableTd
+            :rowspan="order.items.length + 1 || 1"
+            class="consumption-sclad-table__td center"
+          >
+            05.03.25
+          </YTableTd>
+
+          <YTableTd
+            :rowspan="order.items.length + 1 || 1"
+            class="consumption-sclad-table__td link"
+          >
+            {{ order.base }}
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
+          v-for="item in order.items"
+          :key="item.entityId"
+          class="consumption-sclad-table__row consumption-sclad-table__row_order"
         >
-          05.03.25
-        </YTableTd>
+          <YTableTd class="consumption-sclad-table__td">
+            <div class="consumption-sclad-table__wrapper">
+              <YPopover
+                :options="item.popover"
+                tooltip="Комплектация"
+                class="consumption-sclad-table__popover"
+              />
+            </div>
+          </YTableTd>
 
-        <YTableTd
-          :rowspan="[1].length + 1 || 1"
-          class="consumption-sclad-table__td link"
-        >
-          Текст
-        </YTableTd>
-      </YTableRow>
+          <YTableTd class="consumption-sclad-table__td"> № 24-2707/1 </YTableTd>
 
-      <YTableRow
-        class="consumption-sclad-table__row consumption-sclad-table__row_order"
-      >
-        <YTableTd class="consumption-sclad-table__td">
-          <div class="consumption-sclad-table__wrapper">
-            <YPopover class="consumption-sclad-table__popover" />
-          </div>
-        </YTableTd>
+          <YTableTd class="consumption-sclad-table__td center"> Д </YTableTd>
 
-        <YTableTd class="consumption-sclad-table__td"> № 24-2707/1 </YTableTd>
+          <YTableTd class="consumption-sclad-table__td link"> Текст </YTableTd>
 
-        <YTableTd class="consumption-sclad-table__td center"> Д </YTableTd>
+          <YTableTd class="consumption-sclad-table__td center"> 1 </YTableTd>
 
-        <YTableTd class="consumption-sclad-table__td link"> Текст </YTableTd>
-
-        <YTableTd class="consumption-sclad-table__td center"> 1 </YTableTd>
-
-        <YTableTd class="consumption-sclad-table__td center">
-          Lorem ipsum
-        </YTableTd>
-      </YTableRow>
+          <YTableTd class="consumption-sclad-table__td center">
+            Lorem ipsum
+          </YTableTd>
+        </YTableRow>
+      </template>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
 import { ITableEmit } from '@/UI/interfaces/interfaces';
+import {
+  IConsumptionItem,
+  IConsumptionOrder,
+  IConsumptionScladTableProps,
+  IConsumptionTableOrder
+} from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
+import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
+import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ConsumptionScladTable'
 });
-
+const props = defineProps<IConsumptionScladTableProps>();
 defineEmits<ITableEmit>();
+
+const state = reactive<{
+  orders: IConsumptionTableOrder[];
+}>({
+  orders: []
+});
+
+watch(
+  () => props.orders,
+  () => {
+    init();
+  }
+);
+
+const init = (): void => {
+  state.orders = getTableOrders(props.orders);
+};
+
+const getTableOrders = (
+  orders: IConsumptionOrder[]
+): IConsumptionTableOrder[] =>
+  orders.map(order => {
+    const items = order.items.map<
+      IConsumptionItem & { popover: IPopoverOption[] }
+    >(item => ({
+      ...item,
+      popover: [
+        {
+          value: 'Комплектация',
+          function: () => {
+            console.log('Открываю комплектацию', item.entityId);
+          }
+        }
+      ]
+    }));
+
+    return {
+      ...order,
+      items
+    };
+  });
+onMounted(() => {
+  init();
+});
 </script>
 
 <style scoped>
 .consumption-sclad-table {
 }
 .consumption-sclad-table__head-row {
+  --th-vertical-padding: 1px;
+}
+
+.consumption-sclad-table__head-row_second {
+  color: var(--blue1);
+  --th-vertical-padding: 10.5px;
 }
 
 .consumption-sclad-table__th {

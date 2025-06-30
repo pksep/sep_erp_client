@@ -17,6 +17,7 @@
 
         <div class="consumption-sclad__table-wrapper">
           <ConsumptionScladTable
+            :orders="[]"
             class="consumption-sclad__table"
             @unmount-scroll="callPagination"
           />
@@ -113,7 +114,7 @@
                   {{ idx + 1 }}
                 </td>
                 <td
-                  :rowspan="item.positions.length + 1 || 1"
+                  :rowspan="item?.positions.length + 1 || 1"
                   class="center"
                   data-testid="ConsumptionSclad-Td-Date"
                 >
@@ -124,7 +125,7 @@
                   }}
                 </td>
                 <td
-                  :rowspan="item.positions.length + 1 || 1"
+                  :rowspan="item?.positions.length + 1 || 1"
                   class="center"
                   data-testid="ConsumptionSclad-Td-Basis"
                 >
