@@ -134,11 +134,12 @@
               :min="state.minDet"
               :max="state.objMaxDet"
               v-model="state.actualKol"
+              is-integer
               data-testid="ModalMark-Executive-CountInput"
             />
           </div>
 
-          <div class="field" data-testid="ModalMark-FlawParagraph">
+          <label class="field" data-testid="ModalMark-FlawParagraph">
             <span data-testid="ModalMark-FlawTitle">Брак: </span>
             <span data-testid="ModalMark-FlawTitleInput">
               <YCheckbox
@@ -160,7 +161,7 @@
                   : 'Кол-во деталей не выбрано'
               }}
             </h5>
-          </div>
+          </label>
         </div>
       </div>
       <Accordion
@@ -274,6 +275,7 @@
 
             <YInputNumber
               style="width: 97px"
+              is-integer
               data-testid="ModalMark-FactInput"
               v-model="state.executionTime"
             />
@@ -348,11 +350,12 @@
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-mainTime"
                 >
-                  {{
-                    state.executionTime -
-                    state.operationExecutionTime.preTime -
-                    state.operationExecutionTime.helperTime * state.actualKol
-                  }}
+                  <!--                  {{-->
+                  <!--                    state.executionTime - -->
+                  <!--                    state.operationExecutionTime.preTime - -->
+                  <!--                    state.operationExecutionTime.helperTime * state.actualKol-->
+                  <!--                  }}-->
+                  {{ Number(state.executionTime / state.actualKol).toFixed(2) }}
                 </YTableTd>
               </YTableRow>
               <YTableRow data-testid="ModalMark-Time4TableBody-TableRow">
@@ -385,10 +388,7 @@
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time4TableData-mainTime"
                 >
-                  {{
-                    state.operationExecutionTime.preTime +
-                    state.operationExecutionTime.helperTime * state.actualKol
-                  }}
+                  {{ state.executionTime }}
                 </YTableTd>
               </YTableRow>
             </template>
@@ -396,7 +396,7 @@
         </div>
       </Accordion>
 
-      <div class="fields-2">
+      <div class="fields-2" style="margin-top: 20px">
         <span data-testid="ModalMark-Note-Title">Описание/Примечание</span>
         <YTextarea
           class="description-textarea"
@@ -407,7 +407,7 @@
           v-model="state.description"
         />
       </div>
-      <div class="fields-2">
+      <div class="fields-2" v-if="props.update">
         <YButton
           type="outline"
           @click="historyActions"
@@ -507,7 +507,7 @@ const state = reactive({
   objMaKolInThisMark: 0,
   objKolvoCreateInOperation: 0,
   objKolvoAll: 0,
-  minDet: 0,
+  minDet: 1,
   openModal: false,
   assembleId: null,
   metaloworkingId: null,
@@ -805,6 +805,11 @@ span {
 
   & > div {
     display: flex;
+  }
+
+  & span:not(.title) {
+    hyphens: auto;
+    word-break: break-word;
   }
 
   & .title {
