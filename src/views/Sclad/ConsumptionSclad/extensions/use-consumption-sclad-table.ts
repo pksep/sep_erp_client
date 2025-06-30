@@ -129,7 +129,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     fetchConsumptions,
     callPagination,
     resetFilters,
-    clearPagination
+    clearPagination,
+    getOneConsumptionOrder
   };
 };
 
