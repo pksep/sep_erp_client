@@ -140,6 +140,7 @@
               v-model="state.actualKol"
               is-integer
               data-testid="ModalMark-Executive-CountInput"
+              @update:model-value="handleChangeExecutionTime"
             />
           </div>
 
@@ -225,7 +226,7 @@
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-helperTime"
                   >
-                    {{ state.operationExecutionTime.mainTime }}
+                    {{ state.oldMainTime }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
@@ -234,7 +235,7 @@
                     {{
                       state.operationExecutionTime.preTime +
                       state.operationExecutionTime.helperTime +
-                      state.operationExecutionTime.mainTime
+                      state.oldMainTime
                     }}
                   </YTableTd>
                 </YTableRow>
@@ -248,7 +249,12 @@
                     data-testid="ModalMark-Time2TableData-preTime"
                   >
                     {{
-                      state.operationExecutionTime.helperTime * state.actualKol
+                      Number(
+                        (
+                          state.operationExecutionTime.helperTime *
+                          state.actualKol
+                        ).toFixed(2)
+                      )
                     }}
                   </YTableTd>
                   <YTableTd
@@ -256,17 +262,21 @@
                     data-testid="ModalMark-Time2TableData-helperTime"
                   >
                     {{
-                      state.operationExecutionTime.mainTime * state.actualKol
+                      Number((state.oldMainTime * state.actualKol).toFixed(2))
                     }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-mainTime"
                     >{{
-                      state.operationExecutionTime.preTime +
-                      state.operationExecutionTime.helperTime *
-                        state.actualKol +
-                      state.operationExecutionTime.mainTime * state.actualKol
+                      Number(
+                        (
+                          state.operationExecutionTime.preTime +
+                          state.operationExecutionTime.helperTime *
+                            state.actualKol +
+                          state.oldMainTime * state.actualKol
+                        ).toFixed(2)
+                      )
                     }}
                   </YTableTd>
                 </YTableRow>
@@ -286,6 +296,7 @@
               style="width: 97px"
               data-testid="ModalMark-FactInput"
               v-model="state.executionTime"
+              @update:model-value="handleChangeExecutionTime"
             />
           </div>
         </div>
@@ -341,30 +352,17 @@
                 <YTableTd
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-mainTime"
-                  >{{
-                    Number(
-                      (
-                        (state.executionTime -
-                          state.operationExecutionTime.preTime -
-                          state.operationExecutionTime.helperTime *
-                            state.actualKol) /
-                        state.actualKol
-                      ).toFixed(2)
-                    )
-                  }}</YTableTd
+                  >{{ state.operationExecutionTime.mainTime }}</YTableTd
                 >
                 <YTableTd
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-mainTime"
                   >{{
-                    Number((state.executionTime / state.actualKol).toFixed(2))
+                    state.operationExecutionTime.preTime +
+                    state.operationExecutionTime.helperTime +
+                    state.operationExecutionTime.mainTime
                   }}</YTableTd
                 >
-                <!--                  {{-->
-                <!--                    state.executionTime - -->
-                <!--                    state.operationExecutionTime.preTime - -->
-                <!--                    state.operationExecutionTime.helperTime * state.actualKol-->
-                <!--                  }}-->
               </YTableRow>
               <YTableRow data-testid="ModalMark-Time4TableBody-TableRow">
                 <YTableTh style="height: 40px"> На партию </YTableTh>
@@ -379,7 +377,12 @@
                   data-testid="ModalMark-Time4TableData-helperTime"
                 >
                   {{
-                    state.operationExecutionTime.helperTime * state.actualKol
+                    Number(
+                      (
+                        state.operationExecutionTime.helperTime *
+                        state.actualKol
+                      ).toFixed(2)
+                    )
                   }}
                 </YTableTd>
                 <YTableTd
@@ -387,9 +390,11 @@
                   data-testid="ModalMark-Time4TableData-mainTime"
                 >
                   {{
-                    state.executionTime -
-                    state.operationExecutionTime.preTime -
-                    state.operationExecutionTime.helperTime * state.actualKol
+                    Number(
+                      (
+                        state.operationExecutionTime.mainTime * state.actualKol
+                      ).toFixed(2)
+                    )
                   }}
                 </YTableTd>
                 <YTableTd
@@ -542,7 +547,7 @@ const state = reactive({
     helperTime: 0,
     mainTime: 0
   },
-
+  oldMainTime: 0,
   timeExecutionOneOperation: computed(
     (): number => _.round(state.executionTime / state.kol, 2) || 0
   ),
@@ -552,8 +557,25 @@ const state = reactive({
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
+const handleChangeExecutionTime = () => {
+  state.operationExecutionTime.mainTime = Number(
+    (
+      (state.executionTime -
+        state.operationExecutionTime.helperTime * state.actualKol -
+        state.operationExecutionTime.preTime) /
+      state.actualKol
+    ).toFixed(2)
+  );
+  if (state.operationExecutionTime.mainTime < 0) {
+    state.operationExecutionTime.mainTime = 0;
+    state.executionTime =
+      state.operationExecutionTime.helperTime * state.actualKol +
+      state.operationExecutionTime.preTime;
+  }
+};
+
 const filterUsers = (val: string): void => {
-  state.userId = state.userOptaions.find(item => item.initial === val)?.id || 0;
+  state.userId = state.userOptaions.find(item => item.value === val)?.id || 0;
 };
 
 const closeModal = (): void => {
@@ -619,7 +641,7 @@ const fethUpdate = async (): Promise<void> => {
   state.loader = true;
   const res = await marksStore.fetchUpdateMarks({
     id: props.markId,
-    kol: state.actualKol,
+    kol: +state.actualKol,
     date_build: state.date,
     description: state.description,
     user_id: state.userId,
@@ -685,10 +707,12 @@ onBeforeMount(async () => {
   state.typeIzdFromProps = state.izd.typeIzd;
   state.operationExecutionTime.preTime = state.izd.current.preTime;
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
+  state.oldMainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
   state.executionTime =
     +state.operationExecutionTime.preTime +
-    +state.operationExecutionTime.helperTime * state.actualKol;
+    +state.operationExecutionTime.helperTime * state.actualKol +
+    state.operationExecutionTime.mainTime * state.actualKol;
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId
