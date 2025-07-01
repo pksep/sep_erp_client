@@ -15,6 +15,7 @@ export interface IOperationTabelProps {
   searchString: string;
   workingType: StockOrderType;
   items: ModelMetaloworking[] | ModelAssemble[];
+  typeOperationId?: number | null;
 }
 
 export interface IFilterObject {
@@ -30,7 +31,7 @@ export interface IFilterObject {
   childrenByProductionTaskIds: number[];
   byOrder: {
     customer: OrderTypeEnum | null;
-    orderId: number | null;
+    orderId: number | number[] | null;
   };
   onlyDeficit?: boolean;
   range: IRange;
@@ -60,9 +61,9 @@ export interface IStateBoardFilter {
   rangeToTable?: any;
   filterObject: IFilterObject;
   selectProductionTasks: ModelProductionTask[];
-  shipmentsModalKey: null;
-  shipmentsInclude: string[];
-  shipmentsCustomer: OrderTypeEnum[];
-  userInformation: any;
+  shipmentsModalKey?: null;
+  shipmentsInclude?: string[];
+  shipmentsCustomer?: OrderTypeEnum[];
+  userInformation?: any;
   operations: ModelOperation[];
 }

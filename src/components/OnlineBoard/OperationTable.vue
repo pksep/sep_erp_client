@@ -3,6 +3,10 @@
     data-testid="OperationTable-table"
     class="operation-table"
     @unmount-scroll="handlePaginate"
+    :column-count="
+      (props.workingType === StockOrderType.ass ? 11 : 10) +
+      getMaxLengthOperation
+    "
   >
     <template #colspan>
       <col style="width: 28px" />
@@ -40,7 +44,7 @@
           >Дата по срочности</YTableTh
         >
         <YTableTh data-testid="OperationTable-thPlanDate"
-          >Дата план. отгрузки</YTableTh
+          >Дата плановой отгрузки</YTableTh
         >
         <YTableTh data-testid="OperationTable-thOrdered"
           >Заказано по ПЗ</YTableTh
@@ -75,8 +79,6 @@
         :key="item.id"
         data-testid="OperationTable-tbodyRow"
         class="td-row"
-        @click.once="e => selectItem(item, e.target)"
-        @dblclick="openModal(item)"
       >
         <YTableTd
           data-testid="OperationTable-Popover"
@@ -121,24 +123,27 @@
             alt=""
           />
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdDesignation" class="center">
+        <YTableTd data-testid="OperationTable-tdDesignation">
           {{ item.entity?.designation }}
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdName" class="center">
+        <YTableTd
+          class="link"
+          data-testid="OperationTable-tdName"
+          @click="openModal(item)"
+        >
           {{ item.entity?.name }}
           <DiscontinuedIcon v-if="item.entity?.discontinued" />
         </YTableTd>
         <YTableTd
           data-testid="OperationTable-tdType"
-          class="center"
           v-if="props.workingType === StockOrderType.ass"
         >
           <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdUrgencyDate" class="center">
+        <YTableTd data-testid="OperationTable-tdUrgencyDate">
           {{ returnUrgencyDate(item) }}
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdPlanDate" class="center">
+        <YTableTd data-testid="OperationTable-tdPlanDate">
           {{ returnFirstDate(item) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdOrdered" class="center">
@@ -151,24 +156,26 @@
           data-testid="OperationTable-tdOperations"
           v-for="(operation, operInx) of drawOperations(item)"
           :key="`oper_${operInx}`"
-          class="center"
+          :class="{
+            center: true,
+            operation: true,
+            'founded-operation': operation.name === props.typeOperationId,
+            [calculateOperationStyle(operation.markCreated, item.actualCount)]:
+              true
+          }"
           :style="{
             hyphens: 'auto',
             background: !operation && 'var(--grey1)',
             borderColor: operation ? 'var(--grey13)' : 'var(--grey3)'
           }"
-          :class="
-            'center ' +
-            calculateOperationStyle(operation.markCreated, item.actualCount)
-          "
         >
-          <p v-if="!operation"></p>
+          <p v-if="!operation">-</p>
           <div v-else>
             <p>
               {{ operation.full_name }}
             </p>
             <span
-              >{{ operation.markCreated }} из {{ operation.actualCount }}</span
+              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
             >
           </div>
         </YTableTd>
@@ -210,7 +217,6 @@
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import {
-  eSelectSpan,
   dateToFormat,
   StockOrderType,
   ActionEntityTypes
@@ -285,10 +291,6 @@ const calculateOperationStyle = (
       : 'process_operation';
 };
 
-const selectItem = (item, e) => {
-  state.tdSelect = eSelectSpan(state.tdSelect, e);
-};
-
 const returnFirstDate = productionEntity => {
   return productionEntity?.shipment
     ? dateToFormat(productionEntity?.shipment.date_shipments)
@@ -360,5 +362,26 @@ const handlePaginate = () => {
 <style scoped>
 .operation-table {
   max-height: calc(100vh - 403px);
+}
+
+.founded-operation {
+  border: 1.5px solid var(--black) !important;
+}
+
+.table-th {
+  line-height: 18px;
+  height: 66px;
+}
+
+.operation {
+  padding: 17px 8px;
+
+  & p {
+    margin: 0;
+  }
+
+  & span {
+    font-weight: 700;
+  }
 }
 </style>

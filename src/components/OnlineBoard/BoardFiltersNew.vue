@@ -22,13 +22,19 @@
         />
       </div>
       <div>
+        <OrderFilter
+          class="board-filters__order-filter"
+          data-testid="BoardFilters-OrderFilter"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="typeOrderFiltering"
+        />
         <MiniNavigation
           data-testid="BoardFilters-productionNavigation"
           @unmount="unmountNavOrder"
           :arrData="
-            ['По плану', 'По заказу покупателя'].concat(
+            ['По плану'].concat(
               props.type !== OnlineBoardEnum.onlineBoardProduction
-                ? ['По задачам склада', 'По производственному заданию']
+                ? ['По производственному заданию']
                 : []
             )
           "
@@ -57,18 +63,6 @@
       @unmount="unmountUserModal"
       :data-testid="`BoardFilters-ModalUsersList${state.keyModalUser}`"
     />
-    <ModalShipmentsList
-      :key="state.shipmentsModalKey"
-      v-if="state.shipmentsModalKey"
-      :modelsInclude="props.modelsInclude"
-      :showProductName="true"
-      :musilti-select="true"
-      :showBuyerName="true"
-      :byCustomer="state.shipmentsCustomer"
-      @unmount-multiselect="data => unmountShipments(OrderTypeEnum.buyer, data)"
-      @unmount_set_work="data => unmountShipments(OrderTypeEnum.sclad, data)"
-      :data-testid="`BoardFilters-ModalShipmentsList${state.shipmentsModalKey}`"
-    />
 
     <ModalProductionTask
       :key="state.productionTaskModalKey"
@@ -89,7 +83,6 @@ import {
 } from '@/components/OnlineBoard/interfaces/interface';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
@@ -104,6 +97,7 @@ import { random } from 'lodash';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 import { useOperationStore } from '@/stores/operation';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -136,16 +130,13 @@ const state = reactive<IStateBoardFilter>({
       orderId: null
     },
     userByProductioinTask: {
-      filterIt: route.params.userIdByProductionTask ? true : false,
+      filterIt: !!route.params.userIdByProductionTask,
       userId: Number(route.params.userIdByProductionTask),
       productionTaskIds: []
     },
     childrenByProductionTaskIds: []
   },
   selectProductionTasks: [],
-  shipmentsModalKey: null,
-  shipmentsInclude: [],
-  shipmentsCustomer: [OrderTypeEnum.sclad, OrderTypeEnum.buyer],
   userInformation: null,
   operations: []
 });
@@ -197,19 +188,22 @@ const unmountNavOrder = result => {
 
   switch (result) {
     case 2:
-      state.shipmentsCustomer = [OrderTypeEnum.buyer];
-      state.shipmentsModalKey = randomUUID();
-      break;
-    case 3:
-      state.shipmentsCustomer = [OrderTypeEnum.sclad];
-      state.shipmentsModalKey = randomUUID();
-      break;
-    case 4:
       state.productionTaskModalKey = random(1, 999);
       break;
     default:
       return emit('unmount', state.filterObject);
   }
+};
+
+const unmountSelectOrderFilter = (ids: number[]): void => {
+  state.filterObject.byOrder.orderId = ids.length ? ids : null;
+  emit('unmount', state.filterObject);
+};
+
+const typeOrderFiltering = (filter: OrderTypeEnum): void => {
+  state.filterObject.byOrder.customer = filter;
+  state.filterObject.byOrder.orderId = null;
+  emit('unmount', state.filterObject);
 };
 
 // const unmounEmployeOrOperation = result => {
@@ -240,20 +234,6 @@ const unmountSelectObjects = result => {
   emit('unmount', state.filterObject);
 };
 
-// const unmountSearch = str => {
-//   state.filterObject.searchStr = str.trim();
-//   emit('unmount', state.filterObject);
-// };
-
-const unmountShipments = (type: OrderTypeEnum, data) => {
-  state.filterObject.byOrder.orderId = data?.length
-    ? data.map(shipment => shipment.id)
-    : [];
-  state.filterObject.byOrder.customer = state.shipmentsCustomer[0] || null;
-
-  emit('unmount', state.filterObject);
-};
-
 onMounted(async () => {
   state.userInformation = Number(route.params.userIdByProductionTask)
     ? await userStore.getUserById(Number(route.params.userIdByProductionTask))
@@ -280,5 +260,25 @@ onMounted(async () => {
     gap: 10px;
     height: 44px;
   }
+}
+
+.board-filters__order-filter {
+  min-width: 380px;
+  width: 380px;
+  z-index: 9;
+  --order-filter-table-height: calc(100vh - 326px);
+}
+
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
+}
+
+.order-filter {
+  padding-block: 9px;
+}
+
+:deep(.filter__header) {
+  height: 44px;
 }
 </style>

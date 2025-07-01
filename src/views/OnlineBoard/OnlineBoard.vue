@@ -28,6 +28,7 @@
         :working-type="state.workingType"
         :page="state.page"
         :search-string="state.searchString"
+        :type-operation-id="state.filters?.typeOperationId"
         @unmount-search="handleSearch"
         @unmount-pagination="handlePaginate"
       />
