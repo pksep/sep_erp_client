@@ -210,11 +210,12 @@ defineExpose({
 
 .shipments-table-block__table-wrapper {
   padding: 15px;
+  padding-bottom: 4px;
   background-color: var(--white);
   border-radius: 10px;
 }
 
 .shipments-table-block__table {
-  height: calc(100vh - 299px);
+  height: calc(100vh - 290px);
 }
 </style>
