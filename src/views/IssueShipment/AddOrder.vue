@@ -292,6 +292,7 @@
       </div>
 
       <ButtonSaveAndCancel
+        v-if="!state.loader"
         @save="saveOrder"
         exit-path="/issueshipment"
         :type="ActionEntityTypes.shipment"
@@ -746,16 +747,17 @@ const saveOrder = async () => {
     state.loader = false;
 
     if (res) {
-      showMessage('', 'Заказ успешно создан!', 's');
       state.loader = true;
-
+      showMessage('', 'Заказ успешно создан!', 's');
       setTimeout(() => {
         router
           .push({
             path: `/addorder/true/false/${res.id}`
           })
-          .then(() => window.location.reload());
-      }, 300);
+          .then(() => {
+            window.location.reload();
+          });
+      }, 1500);
       state.loader = false;
     } else {
       showMessage('', 'Произошла ошибка при создании заказа', 'e');
