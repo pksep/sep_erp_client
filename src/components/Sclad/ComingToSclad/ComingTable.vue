@@ -33,15 +33,7 @@
         </YTableTh>
 
         <YTableTh class="coming-table__th coming-table__th_counts">
-          <div class="coming-table__wrapper">
-            <YTooltip
-              class="coming-table__tooltip"
-              hint="Заказано/Сделано (Для приёмки на склад)"
-              position="top-left"
-            >
-              Заказано/ Сделано...
-            </YTooltip>
-          </div>
+          Заказано
         </YTableTh>
 
         <YTableTh class="coming-table__th coming-table__th_count-parish">
@@ -167,9 +159,9 @@
           />
         </YTableTd>
 
-        <!-- Заказано/ Сделано/ Осталось -->
+        <!-- Заказано(все заказаны - сделанные) -->
         <YTableTd class="coming-table__td coming-table__td_center">
-          {{ coming.kolvo_shipments }} / {{ coming.kolvo_create }}
+          {{ coming.kolvo_shipments - coming.kolvo_create }}
         </YTableTd>
 
         <!-- Кол-во на приход -->

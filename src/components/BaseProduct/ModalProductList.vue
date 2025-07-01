@@ -28,7 +28,7 @@
         </thead>
         <tbody data-testid="ModalProductList-ProductTableBody">
           <tr
-            v-for="product of props.products"
+            v-for="product of state.products"
             :key="product.id"
             :data-testid="`ModalProductList-ProductTableRow${product.id}`"
           >
@@ -78,7 +78,7 @@
           </thead>
           <tbody data-testid="ModalProductList-AssemblyUnitTableBody">
             <tr
-              v-for="cbed of props.cbeds"
+              v-for="cbed of state.cbeds"
               :key="cbed.id"
               :data-testid="`ModalProductList-AssemblyUnitTableRow${cbed.id}`"
             >
@@ -118,7 +118,7 @@
  * [DiscoveryConditions]:
  * Кликнул на ячейку в колонке Принадлежность "Иконка крестика"
  */
-import { reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 
 import { IModalProductListProps } from '@/components/BaseProduct/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -132,7 +132,9 @@ const props = withDefaults(defineProps<IModalProductListProps>(), {
 });
 
 const state = reactive({
-  openModal: true
+  openModal: true,
+  cbeds: [],
+  products: []
 });
 
 const closeModal = (): void => {
@@ -150,9 +152,14 @@ const parseIzd = cb => {
   else return 0;
 
   for (const izd of parsList) {
-    if (izd?.id == props.childId) return izd.kol;
+    if (izd?.id == props.childId) return izd.quantity;
   }
 };
+
+onMounted(() => {
+  state.products = props.products.filter(cbed => parseIzd(cbed) > 0);
+  state.cbeds = props.cbeds.filter(cbed => parseIzd(cbed) > 0);
+});
 </script>
 
 <style scoped>
