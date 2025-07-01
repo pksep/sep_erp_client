@@ -26,6 +26,7 @@
           <YInput
             class="minor modal-operation-teh__input"
             data-testId="ModalOperationTeh-Content-Block-1-Input"
+            placeholder="Введите наименование"
             @change="checkNameExistingHandle"
             v-model="state.form.name"
             hide-clear-button
@@ -97,77 +98,6 @@
               <YCheckbox
                 v-model="state.form.main"
                 data-testId="ModalOperationTeh-Content-Block-2-box-Label-3-checkbox"
-                class="modal-operation-teh__checkbox"
-              />
-            </label>
-          </div>
-        </div>
-
-        <div
-          class="modal-operation-teh__block"
-          data-testId="ModalOperationTeh-Content-Block-UseSection"
-        >
-          <div
-            class="modal-operation-teh__block-title"
-            data-testId="ModalOperationTeh-Content-Block-UseSection-Title"
-          >
-            Используется в секциях
-          </div>
-
-          <div
-            class="modal-operation-teh__box"
-            data-testId="ModalOperationTeh-Content-Block-UseSection-box"
-          >
-            <label
-              class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-1"
-            >
-              <div
-                class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Lable-1-text"
-              >
-                Металлообработка
-              </div>
-
-              <YCheckbox
-                v-model="state.form.metaloworking"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-1-checkbox"
-                class="modal-operation-teh__checkbox"
-              />
-            </label>
-
-            <label
-              class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2"
-            >
-              <div
-                class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2-text"
-              >
-                Сборка
-              </div>
-
-              <YCheckbox
-                v-model="state.form.assembly"
-                class="modal-operation-teh__checkbox"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2-checkbox"
-              />
-            </label>
-
-            <label
-              class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3"
-            >
-              <div
-                class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3-text"
-              >
-                Склад
-              </div>
-
-              <YCheckbox
-                v-model="state.form.sclad"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3-checkbox"
                 class="modal-operation-teh__checkbox"
               />
             </label>
@@ -266,6 +196,60 @@
             />
           </div>
         </div>
+
+        <div
+          class="modal-operation-teh__block"
+          data-testId="ModalOperationTeh-Content-Block-UseSection"
+        >
+          <div
+            class="modal-operation-teh__block-title"
+            data-testId="ModalOperationTeh-Content-Block-UseSection-Title"
+          >
+            Распределение времени
+          </div>
+
+          <div
+            class="modal-operation-teh__box"
+            data-testId="ModalOperationTeh-Content-Block-UseSection-box"
+          >
+            <label
+              class="modal-operation-teh__label"
+              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2"
+            >
+              <div
+                class="modal-operation-teh__label-text"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2-text"
+              >
+                Подготовительное время (мин)
+              </div>
+
+              <YInputNumber
+                v-model="state.form.preTimeMinute"
+                class="modal-operation-teh__checkbox"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2-input"
+                style="width: 100px"
+              />
+            </label>
+
+            <label
+              class="modal-operation-teh__label"
+              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3"
+            >
+              <div
+                class="modal-operation-teh__label-text"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3-text"
+              >
+                Вспомогательное время (мин)
+              </div>
+
+              <YInputNumber
+                v-model="state.form.helperTimeMinute"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3-input"
+                style="width: 100px"
+              />
+            </label>
+          </div>
+        </div>
       </div>
     </template>
 
@@ -341,7 +325,9 @@ const state = reactive<{
     usersId: [],
     metaloworking: false,
     assembly: false,
-    sclad: false
+    sclad: false,
+    preTimeMinute: 0,
+    helperTimeMinute: 0
   }
 });
 
@@ -404,7 +390,9 @@ const setForm = (): void => {
     usersId: props.typeOperation?.users.map(user => String(user.id)) || [],
     metaloworking: Boolean(props.typeOperation?.metaloworking),
     assembly: Boolean(props.typeOperation?.assembly),
-    sclad: Boolean(props.typeOperation?.sclad)
+    sclad: Boolean(props.typeOperation?.sclad),
+    preTimeMinute: Number(props.typeOperation?.preTimeMinute),
+    helperTimeMinute: Number(props.typeOperation?.helperTimeMinute)
   };
 };
 </script>
