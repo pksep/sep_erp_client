@@ -14,6 +14,7 @@ import {
   ModelCbed,
   ModelDocuments,
   RecursiveGraphParentType,
+  sortProductionItems,
   UpCreateCbedDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
@@ -321,7 +322,7 @@ export const useCbedStore = defineStore('cbed', {
         // Intentionally ignoring the error
       }
     },
-    async fetchPaginateDeficit(data) {
+    async fetchPaginateDeficit(data: GetDeficitDtoZodType) {
       const result = await Reqi(`api/cbed/deficits/pagination`, {
         method: 'POST',
         headers: {
@@ -332,6 +333,11 @@ export const useCbedStore = defineStore('cbed', {
       });
 
       this.addDeficit(result);
+      this._deficits = sortProductionItems<ModelCbed>({
+        itemToSort: this._deficits,
+        shipmentPath: [['actual_shipment']],
+        entityPath: []
+      });
 
       return result;
     },
