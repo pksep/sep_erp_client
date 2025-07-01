@@ -140,7 +140,7 @@
               v-model="state.actualKol"
               is-integer
               data-testid="ModalMark-Executive-CountInput"
-              @update:model-value="handleChangeExecutionTime"
+              @update:model-value="handleChangeActualKol"
             />
           </div>
 
@@ -392,7 +392,10 @@
                   {{
                     Number(
                       (
-                        state.operationExecutionTime.mainTime * state.actualKol
+                        state.executionTime -
+                        state.operationExecutionTime.helperTime *
+                          state.actualKol -
+                        state.operationExecutionTime.preTime
                       ).toFixed(2)
                     )
                   }}
@@ -441,6 +444,7 @@
         </YButton>
         <YButton
           @click="save"
+          :disabled="!state.userId"
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
         >
@@ -448,6 +452,7 @@
         </YButton>
         <YButton
           v-else
+          :disabled="!state.userId"
           @click="fethUpdate"
           data-testid="ModalMark-Button-Update"
         >
@@ -526,7 +531,7 @@ const state = reactive({
   metaloworkingId: null,
   typeIzdFromProps: null,
   description: '',
-  userId: 1,
+  userId: 0,
   kol: 1,
   actualKol: 1,
   quantityShipped: 0,
@@ -572,6 +577,20 @@ const handleChangeExecutionTime = () => {
       state.operationExecutionTime.helperTime * state.actualKol +
       state.operationExecutionTime.preTime;
   }
+};
+
+const handleChangeActualKol = () => {
+  if (state.operationExecutionTime.mainTime < 0) {
+    state.operationExecutionTime.mainTime = 0;
+    state.executionTime =
+      state.operationExecutionTime.helperTime * state.actualKol +
+      state.operationExecutionTime.preTime;
+  }
+  state.executionTime = Math.round(
+    state.operationExecutionTime.mainTime * state.actualKol +
+      state.operationExecutionTime.helperTime * state.actualKol +
+      state.operationExecutionTime.preTime
+  );
 };
 
 const filterUsers = (val: string): void => {
@@ -625,7 +644,7 @@ const save = async (): Promise<void> => {
     description: state.description,
     metaloworking_id: state.metaloworkingId,
     operation_execution_time: state.operationExecutionTime,
-    execution_time: +state.executionTime,
+    execution_time: Math.round(+state.executionTime),
     production_task_id: props.productionTaksId || null
   };
 
@@ -648,7 +667,7 @@ const fethUpdate = async (): Promise<void> => {
     brak: state.brak,
     oper_id: state.operationId,
     operation_execution_time: JSON.stringify(state.operationExecutionTime),
-    execution_time: +state.executionTime
+    execution_time: Math.round(+state.executionTime)
   });
   state.loader = false;
   if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
@@ -709,10 +728,7 @@ onBeforeMount(async () => {
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
   state.oldMainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
-  state.executionTime =
-    +state.operationExecutionTime.preTime +
-    +state.operationExecutionTime.helperTime * state.actualKol +
-    state.operationExecutionTime.mainTime * state.actualKol;
+  state.executionTime = state.izd.current.marks?.[0]?.execution_time || 0;
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId
