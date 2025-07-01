@@ -1,5 +1,5 @@
 <template>
-  <YTable class="consumption-sclad-table">
+  <YTable class="consumption-sclad-table" @unmount-scroll="unmountScroll">
     <template #colspan>
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_number"
@@ -72,6 +72,7 @@
       <template v-for="(order, idx) in state.orders" :key="order.id">
         <YTableRow
           class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
+          @dblclick="handleDblClickWaybill(order)"
         >
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
@@ -84,12 +85,13 @@
             :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td center"
           >
-            05.03.25
+            {{ order.date }}
           </YTableTd>
 
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td link"
+            @click="handleClickBase(order?.baseId)"
           >
             {{ order.base }}
           </YTableTd>
@@ -98,7 +100,8 @@
         <YTableRow
           v-for="item in order.items"
           :key="item.entityId"
-          class="consumption-sclad-table__row consumption-sclad-table__row_order"
+          class="consumption-sclad-table__row consumption-sclad-table__row_item"
+          @dblclick="handleDblClickItem(order.type, item)"
         >
           <YTableTd class="consumption-sclad-table__td">
             <div class="consumption-sclad-table__wrapper">
@@ -110,31 +113,131 @@
             </div>
           </YTableTd>
 
-          <YTableTd class="consumption-sclad-table__td"> № 24-2707/1 </YTableTd>
-
-          <YTableTd class="consumption-sclad-table__td center"> Д </YTableTd>
-
-          <YTableTd class="consumption-sclad-table__td link"> Текст </YTableTd>
-
-          <YTableTd class="consumption-sclad-table__td center"> 1 </YTableTd>
+          <YTableTd class="consumption-sclad-table__td">
+            {{ item.numberOrder }}
+          </YTableTd>
 
           <YTableTd class="consumption-sclad-table__td center">
-            Lorem ipsum
+            {{ item.typeLabel }}
+          </YTableTd>
+
+          <YTableTd
+            class="consumption-sclad-table__td link"
+            @click="handleClickName(item.entityId, item.entityType)"
+          >
+            {{ item.name }}
+          </YTableTd>
+
+          <YTableTd class="consumption-sclad-table__td center">
+            {{ item.count }}
+          </YTableTd>
+
+          <YTableTd class="consumption-sclad-table__td center">
+            {{ item.consumator }}
           </YTableTd>
         </YTableRow>
       </template>
+
+      <Teleport to="body">
+        <ModalDetal
+          v-if="state.isShowDetal"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalCbed
+          v-if="state.isShowCbed"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalEquipment
+          :open="state.isShowEquipment"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalInventary
+          :open="state.isShowInventary"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalMaterialInformation
+          :open-modal="state.isShowMaterial"
+          :id="state.selectedId"
+          @close="unmountCloseModal"
+        />
+
+        <ModalProduct
+          v-if="state.isShowProduct"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalInstrumentInformation
+          :open="state.isShowInstrument"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalOpenFile
+          v-if="state.isShowDocument"
+          :parametrs="state.documentParametrs"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalUpComing
+          :open="state.isShowWaybill"
+          :waybill_id="state.selectedWaybill"
+          :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill}`"
+          @unmount-save="unmountSaveWaybill"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalShipments
+          :open="state.isShowShipmentModal"
+          :id-shipments="state?.selectedShipmentId"
+          :data-testid="`ConsumptionSclad-Modal-Shipments${state?.selectedShipmentId}`"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalShComlitUpdateNew
+          :open="state.isShowShComplit"
+          :complit="{ id: state.selectedShComplitId }"
+          @close="unmountCloseModal"
+          :data-testid="`ConsumptionSclad-Modal-ShComlitUpdate${state.selectedShComplitId}`"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
-import { ITableEmit } from '@/UI/interfaces/interfaces';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+import ModalInventary from '@/components/Inventary/ModalInformation.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
+import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
 import {
   IConsumptionItem,
   IConsumptionOrder,
+  IConsumptionScladTableEmit,
   IConsumptionScladTableProps,
   IConsumptionTableOrder
 } from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
+import {
+  ExpenditureTypeEnum,
+  ModelWaybill,
+  PositionItemType
+} from '@sep-erp-server/zod-shared';
+import { random } from 'lodash';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 import { onMounted, reactive, watch } from 'vue';
 
@@ -142,20 +245,168 @@ defineOptions({
   name: 'ConsumptionScladTable'
 });
 const props = defineProps<IConsumptionScladTableProps>();
-defineEmits<ITableEmit>();
+const emit = defineEmits<IConsumptionScladTableEmit>();
 
 const state = reactive<{
   orders: IConsumptionTableOrder[];
+  isShowDetal: boolean;
+  isShowProduct: boolean;
+  isShowCbed: boolean;
+  isShowEquipment: boolean;
+  isShowInventary: boolean;
+  isShowInstrument: boolean;
+  isShowMaterial: boolean;
+  isShowDocument: boolean;
+  isShowWaybill: boolean;
+  isShowShComplit: boolean;
+  isShowShipmentModal: boolean;
+  keyModal: number | null;
+  selectedId: number | null;
+  selectedWaybill: number | null;
+  selectedExpenditureId: number | null;
+  selectedShComplitId: number | null;
+  selectedShipmentId: number | null;
+  documentParametrs: { id: number } | null;
 }>({
-  orders: []
+  orders: [],
+  isShowMaterial: false,
+  isShowCbed: false,
+  isShowDetal: false,
+  isShowEquipment: false,
+  isShowInstrument: false,
+  isShowInventary: false,
+  isShowDocument: false,
+  isShowProduct: false,
+  isShowWaybill: false,
+  isShowShComplit: false,
+  isShowShipmentModal: false,
+  selectedId: null,
+  selectedWaybill: null,
+  selectedExpenditureId: null,
+  selectedShComplitId: null,
+  selectedShipmentId: null,
+  documentParametrs: null,
+  keyModal: null
 });
+
+/**
+ * Закрывает модальные окна
+ */
+const unmountCloseModal = (): void => {
+  state.isShowMaterial = false;
+  state.isShowCbed = false;
+  state.isShowDocument = false;
+  state.isShowDetal = false;
+  state.isShowEquipment = false;
+  state.isShowInventary = false;
+  state.isShowInstrument = false;
+  state.isShowProduct = false;
+  state.isShowWaybill = false;
+  state.isShowShComplit = false;
+  state.isShowShipmentModal = false;
+  state.documentParametrs = null;
+  state.selectedId = null;
+  state.selectedWaybill = null;
+  state.selectedShComplitId = null;
+  state.selectedExpenditureId = null;
+  state.selectedShipmentId = null;
+  state.keyModal = null;
+};
+
+const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
+
+const unmountSaveWaybill = (waybill: ModelWaybill): void => {
+  if (state.selectedExpenditureId && state.selectedWaybill)
+    emit('unmount-save-waybill', {
+      expenditure: state.selectedExpenditureId,
+      waybill
+    });
+};
 
 watch(
   () => props.orders,
   () => {
     init();
+  },
+  {
+    deep: true
   }
 );
+
+/**
+ * Обрабатывает открытие модального окна с основанием
+ * @param id
+ */
+const handleClickBase = (id?: number): void => {
+  if (id) {
+    state.documentParametrs = {
+      id
+    };
+    state.isShowDocument = true;
+  }
+};
+
+const handleClickName = (id: number, type: PositionItemType): void => {
+  state.selectedId = id;
+  switch (type) {
+    case PositionItemType.cbed:
+      state.isShowCbed = true;
+      break;
+
+    case PositionItemType.detal:
+      state.isShowDetal = true;
+      break;
+
+    case PositionItemType.equipment:
+      state.isShowEquipment = true;
+      break;
+
+    case PositionItemType.inventary:
+      state.isShowInventary = true;
+      break;
+
+    case PositionItemType.material:
+      state.isShowMaterial = true;
+      break;
+
+    case PositionItemType.product:
+      state.isShowProduct = true;
+      break;
+
+    case PositionItemType.instrument:
+      state.isShowInstrument = true;
+      break;
+
+    default:
+      break;
+  }
+};
+
+const handleDblClickWaybill = (order: IConsumptionOrder): void => {
+  state.selectedExpenditureId = order.id;
+  switch (order.type) {
+    case ExpenditureTypeEnum.waybill:
+      state.selectedWaybill = order.orderId;
+      state.isShowWaybill = true;
+      break;
+
+    case ExpenditureTypeEnum.shipment:
+      state.selectedShComplitId = order.orderId;
+      state.keyModal = random(1, 999);
+      state.isShowShComplit = true;
+      break;
+  }
+};
+
+const handleDblClickItem = (
+  type: ExpenditureTypeEnum,
+  item: IConsumptionItem
+): void => {
+  if (type === ExpenditureTypeEnum.shipment) {
+    state.selectedShipmentId = item.entityId;
+    if (state.selectedShipmentId) state.isShowShipmentModal = true;
+  }
+};
 
 const init = (): void => {
   state.orders = getTableOrders(props.orders);
@@ -248,11 +499,8 @@ onMounted(() => {
   border-bottom: 0.5px solid var(--border-grey);
 }
 
-.consumption-sclad-table__row .consumption-sclad-table__td:first-child {
-  border-left: 0.5px solid var(--border-grey);
-}
-.consumption-sclad-table__row_complit .consumption-sclad-table__td:first-child {
-  border-left: none;
+.consumption-sclad-table__row_waybill .consumption-sclad-table__td:last-child {
+  border-right: 0.5px solid var(--border-grey);
 }
 
 .consumption-sclad-table__row_waybill {
@@ -262,6 +510,8 @@ onMounted(() => {
 }
 
 .consumption-sclad-table__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .consumption-sclad-table__wrapper {

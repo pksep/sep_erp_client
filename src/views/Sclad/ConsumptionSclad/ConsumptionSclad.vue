@@ -12,14 +12,20 @@
             @change="handleRange"
           />
 
+          <FilterType
+            label="Заказчик"
+            :options="stateTable.optionsType"
+            :selected-values="stateTable.type"
+          />
           <div class="consumption-sclad__customer"></div>
         </div>
 
         <div class="consumption-sclad__table-wrapper">
           <ConsumptionScladTable
-            :orders="[]"
+            :orders="stateTable.items"
             class="consumption-sclad__table"
             @unmount-scroll="callPagination"
+            @unmount-save-waybill="unmountChangeWaybill"
           />
         </div>
 
@@ -107,14 +113,14 @@
                 data-testid="ConsumptionSclad-Tr-MainRow"
               >
                 <td
-                  :rowspan="item?.positions.length + 1 || 1"
+                  :rowspan="item?.positions?.length + 1 || 1"
                   class="center"
                   data-testid="ConsumptionSclad-Td-Number"
                 >
                   {{ idx + 1 }}
                 </td>
                 <td
-                  :rowspan="item?.positions.length + 1 || 1"
+                  :rowspan="item?.positions?.length + 1 || 1"
                   class="center"
                   data-testid="ConsumptionSclad-Td-Date"
                 >
@@ -125,7 +131,7 @@
                   }}
                 </td>
                 <td
-                  :rowspan="item?.positions.length + 1 || 1"
+                  :rowspan="item?.positions?.length + 1 || 1"
                   class="center"
                   data-testid="ConsumptionSclad-Td-Basis"
                 >
@@ -194,7 +200,6 @@
     v-if="state.selectedShComplit"
     :key="state.shComplitKey"
     :complit="state.selectedShComplit"
-    @unmount="unmountBasesModal"
     :data-testid="`ConsumptionSclad-Modal-ShComlitUpdate${state.shComplitKey}`"
   />
   <ModalShipments
@@ -207,7 +212,6 @@
     :open="state.isShowWaybill"
     :waybill_id="state.selectedWaybill"
     :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill}`"
-    @unmount="unmountBasesModal"
     @unmount-close="unmountCloseWaybillModal"
   />
   <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader-Main" />
@@ -217,7 +221,7 @@ import { random } from 'lodash';
 import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
-import { onMounted, reactive } from 'vue';
+import { onMounted, onUnmounted, reactive } from 'vue';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import HeadFilter from '@/components/Sclad/ConsumptionSclad/HeadFilter';
@@ -227,10 +231,18 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ConsumptionScladTable from '@/views/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 import useConsumptionScladTable from '@/views/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
+import FilterType from '@/UI/Filters/FilterType.vue';
 
 const expenditureStore = useExpenditureStore();
-const { range, handleRange, callPagination, fetchConsumptions } =
-  useConsumptionScladTable();
+const {
+  state: stateTable,
+  range,
+  handleRange,
+  callPagination,
+  fetchConsumptions,
+  unmountChangeWaybill,
+  resetFilters
+} = useConsumptionScladTable();
 
 const state = reactive({
   span: null,
@@ -259,16 +271,11 @@ const state = reactive({
 
 const unountFilter = async (filter: IHeadFilter): Promise<void> => {
   state.expenditureResponseFilter.customer = filter.customer;
-
-  await refreshRequst();
 };
 
 const renderEntityType = (val: string): any =>
   ({ cbed: 'Сб.', product: 'Изд.', detal: 'Деталь' })[val];
 
-const unmountBasesModal = async (): Promise<void> => {
-  await refreshRequst();
-};
 const unmountCloseWaybillModal = (): void => {
   state.isShowWaybill = false;
 };
@@ -303,15 +310,13 @@ const openComplect = (position: any): void => {
   state.complectPositionKey = random(1, 999);
 };
 
-const refreshRequst = async (): Promise<void> => {
-  state.loader = true;
-  await expenditureStore.fetchGetExpenditures(state.expenditureResponseFilter);
-  state.loader = false;
-};
-
 onMounted(async () => {
-  await refreshRequst();
+  // await refreshRequst();
   await fetchConsumptions();
+});
+
+onUnmounted(() => {
+  resetFilters();
 });
 </script>
 
@@ -366,9 +371,17 @@ table {
 }
 
 .consumption-sclad__table-wrapper {
+  padding: 12px;
+  background-color: var(--white);
+  border-radius: 10px;
+}
+
+.consumption-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 12px 3px 12px 12px;
 }
 
 .consumption-sclad__table {
+  max-height: calc(100vh - 300px);
 }
 
 .consumption-sclad__button {

@@ -1,17 +1,27 @@
 import useCalendar from '@/extensions/use-calendar';
 import { useExpenditureStore } from '@/stores/expenditure';
+import { IFilterTypeOption } from '@/UI/Filters/interface';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { EnumConsumptionOrder } from '@/views/Sclad/ConsumptionSclad/enum/enum';
-import { IConsumptionOrder } from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
 import {
+  IConsumptionItem,
+  IConsumptionOrder,
+  IUnmountSaveExpenditureWaybill
+} from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
+import {
+  DateRangeType,
   dateToFormat,
+  ExpenditureTypeEnum,
   ModelCompany,
   ModelDocuments,
-  ModelExpenditureConsumption
+  ModelExpenditureConsumption,
+  ModelShComplit,
+  ModelWaybill,
+  PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 
 const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   const useExpentiture = useExpenditureStore();
@@ -30,23 +40,78 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     page: number;
     searchString: string;
     consumer: ModelCompany | null;
+    items: IConsumptionOrder[];
+    type: ExpenditureTypeEnum[];
+    optionsType: IFilterTypeOption<ExpenditureTypeEnum>[];
   }>({
     isScrolling: false,
     page: 0,
     searchString: '',
-    consumer: null
+    consumer: null,
+    items: [],
+    type: [ExpenditureTypeEnum.all],
+    optionsType: [
+      {
+        label: 'Все',
+        type: 'default',
+        value: ExpenditureTypeEnum.all
+      },
+      {
+        label: 'Склад',
+        type: 'light-blue',
+        value: ExpenditureTypeEnum.waybill
+      },
+      {
+        label: 'Покупатель',
+        type: 'blue',
+        value: ExpenditureTypeEnum.shipment
+      }
+    ]
   });
+
+  watch(
+    () => state.searchString,
+    async () => {
+      state.page = 0;
+      clearPagination();
+      await fetchConsumptions();
+    }
+  );
+
+  watch(
+    range,
+    async () => {
+      state.page = 0;
+      clearPagination();
+      await fetchConsumptions();
+    },
+    {
+      deep: true
+    }
+  );
 
   const fetchConsumptions = async (): Promise<
     ModelExpenditureConsumption[] | null
   > => {
     const func = async (): Promise<ModelExpenditureConsumption[] | null> => {
+      const date: DateRangeType = {
+        start: range.value.start
+          ? getUTCDate(range.value.start)
+          : getUTCDate(new Date(2000, 0, 1)),
+        end: range.value.end
+          ? getUTCDate(range.value.end)
+          : getUTCDate(new Date(2100, 0, 1))
+      };
+
       const res = await useExpentiture.fetchGetExpenditures({
-        page: state.page
+        page: state.page,
+        customer: state.type,
+        dateRange: date
       });
 
       if (!res) return null;
 
+      state.items = getConsumptionOrder(getExpenditures.value);
       return res.rows;
     };
 
@@ -77,6 +142,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
+      useExpentiture.clearExpenditures();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -93,22 +159,40 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     state.searchString = '';
   };
 
+  const getConsumptionOrder = (
+    orders: ModelExpenditureConsumption[]
+  ): IConsumptionOrder[] => orders.map(order => getOneConsumptionOrder(order));
+
+  /**
+   * Возвращает форматированный элемент для таблицы из ModelExpenditureConsumption
+   * @param order
+   * @returns
+   */
   const getOneConsumptionOrder = (
     order: ModelExpenditureConsumption
   ): IConsumptionOrder => {
-    const type = order.sh_comlit_id
-      ? EnumConsumptionOrder.shippment
-      : EnumConsumptionOrder.waybill;
+    const type = order.sh_complit_id
+      ? ExpenditureTypeEnum.shipment
+      : ExpenditureTypeEnum.waybill;
 
     let document: ModelDocuments | null = null;
 
+    let items: IConsumptionItem[] = [];
+
+    let orderId = null;
+
     switch (type) {
-      case EnumConsumptionOrder.shippment:
+      case ExpenditureTypeEnum.shipment:
         document = order.sh_complit?.documents[0] || null;
+        orderId = order.sh_complit_id;
+        if (order.sh_complit)
+          items = getConsumptionItemsByShComplit(order.sh_complit);
         break;
 
-      case EnumConsumptionOrder.waybill:
+      case ExpenditureTypeEnum.waybill:
         document = order.waybill?.documents[0] || null;
+        orderId = order.waybill_id;
+        if (order.waybill) items = getConsumptionItemsByWaybill(order.waybill);
         break;
     }
 
@@ -118,8 +202,143 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
       baseId: document?.id || null,
       date: dateToFormat(order.createdAt),
       id: order.id,
-      items: []
+      orderId,
+      items
     };
+  };
+
+  /**
+   * Получение элементов заказа из заказа на отгрузку
+   * @param shComplit
+   * @returns
+   */
+  const getConsumptionItemsByShComplit = (
+    shComplit: ModelShComplit
+  ): IConsumptionItem[] => {
+    const items: IConsumptionItem[] = [];
+
+    for (const shipment of shComplit.shipments) {
+      let consumator = 'Склад';
+      let consumatorId = null;
+      const typeLabel = 'П';
+
+      if (shipment.company_id) {
+        consumator = shipment.company.name;
+        consumatorId = shipment.company_id;
+      }
+
+      const item: IConsumptionItem = {
+        consumator,
+        consumatorId,
+        count: shipment.kol,
+        entityId: shipment.product.id,
+        entityType: PositionItemType.product,
+        name: shipment.product.name,
+        numberOrder: shipment.number_order,
+        typeLabel
+      };
+
+      items.push(item);
+    }
+
+    return items;
+  };
+
+  /**
+   * Получение элементов заказа из накладной
+   * @param waybill
+   * @returns
+   */
+  const getConsumptionItemsByWaybill = (
+    waybill: ModelWaybill
+  ): IConsumptionItem[] => {
+    const items: IConsumptionItem[] = [];
+
+    for (const product of waybill.waybill_product) {
+      let consumator = 'Склад';
+      let consumatorId = null;
+      let typeLabel = 'Д';
+
+      if (waybill.company) {
+        consumator = waybill.company.name;
+        consumatorId = waybill.company_id;
+      }
+
+      switch (product.entity_type) {
+        case PositionItemType.cbed:
+          typeLabel = 'СБ';
+          break;
+
+        case PositionItemType.equipment:
+          typeLabel = 'ОБ';
+          break;
+
+        case PositionItemType.instrument:
+          typeLabel = 'ИНС';
+          break;
+
+        case PositionItemType.inventary:
+          typeLabel = 'ИНВ';
+          break;
+
+        case PositionItemType.material:
+          typeLabel = 'Д';
+          break;
+
+        case PositionItemType.product:
+          typeLabel = 'ИЗД';
+          break;
+
+        default:
+          break;
+      }
+
+      const entity =
+        product.cbed ||
+        product.product ||
+        product.detal ||
+        product.equipment ||
+        product.tools ||
+        product.instrument ||
+        product.inventary ||
+        product.material;
+
+      const item: IConsumptionItem = {
+        consumator,
+        consumatorId,
+        count: product.quantity,
+        entityId: entity.id,
+        entityType: product.entity_type,
+        name: entity.name,
+        numberOrder: waybill.name,
+        typeLabel
+      };
+
+      items.push(item);
+    }
+
+    return items;
+  };
+
+  const unmountChangeWaybill = (data: IUnmountSaveExpenditureWaybill): void => {
+    const originItem = getExpenditures.value.find(
+      item => item.id === data.expenditure
+    );
+
+    if (originItem) {
+      const cloned: ModelExpenditureConsumption = JSON.parse(
+        JSON.stringify(originItem)
+      );
+
+      cloned.waybill.description = data.waybill.description;
+      cloned.waybill.documents = data.waybill.documents;
+
+      const newOrder = getOneConsumptionOrder(cloned);
+
+      const oldOrder = state.items.find(item => item.id === newOrder.id);
+
+      if (oldOrder) Object.assign(oldOrder, newOrder);
+    }
   };
 
   return {
@@ -130,7 +349,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     callPagination,
     resetFilters,
     clearPagination,
-    getOneConsumptionOrder
+    getOneConsumptionOrder,
+    unmountChangeWaybill
   };
 };
 

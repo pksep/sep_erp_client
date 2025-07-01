@@ -445,15 +445,17 @@ const closeModal = () => {
 watch(
   () => props.open,
   async () => {
-    state.loader = true;
-    if (!props.complit) return closeModal();
-    await companyStore.fetchAllCompaniesPagination({
-      filterByTypes: [EnumCompanyType.buyer]
-    });
+    if (props.open) {
+      state.loader = true;
+      if (!props.complit) return closeModal();
+      await companyStore.fetchAllCompaniesPagination({
+        filterByTypes: [EnumCompanyType.buyer]
+      });
 
-    await update();
+      await update();
 
-    state.loader = false;
+      state.loader = false;
+    }
   }
 );
 </script>

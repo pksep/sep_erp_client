@@ -1,5 +1,6 @@
 import { Reqi } from '@/utils/req';
 import {
+  GetExpenditureRequestDto,
   IResponseRowsPagination,
   ModelExpenditure,
   ModelExpenditureConsumption
@@ -16,9 +17,9 @@ export const useExpenditureStore = defineStore('expenditure', {
     getExpendituresCount: state => state._expendituresCount
   },
   actions: {
-    async fetchGetExpenditures(data: {
-      page: number;
-    }): Promise<IResponseRowsPagination<ModelExpenditureConsumption | null>> {
+    async fetchGetExpenditures(
+      data: GetExpenditureRequestDto
+    ): Promise<IResponseRowsPagination<ModelExpenditureConsumption | null>> {
       const res: IResponseRowsPagination<ModelExpenditureConsumption | null> =
         await Reqi(`api/expenditure`, {
           method: 'post',
@@ -35,16 +36,13 @@ export const useExpenditureStore = defineStore('expenditure', {
       return res;
     },
     pushExpenditures(result: IResponseRowsPagination<ModelExpenditure>) {
-      if (this._expenditures.length) {
-        this._expenditures = result;
-      } else {
-        this._expenditures.push(...result.rows);
-      }
+      this._expenditures.push(...result.rows);
 
       this._expendituresCount = result.count;
     },
     clearExpenditures() {
       this._expenditures = [];
+      this.__expendituresCount = [];
     }
   }
 });

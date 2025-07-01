@@ -11,7 +11,7 @@
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
   >
-    <template #title> Накладная {{ state.waybill?.name }}</template>
+    <template #title> Накладная {{ state.waybill?.name }} </template>
 
     <template #default>
       <div id="modal-up-coming__content" class="modal-up-coming__main">
@@ -257,6 +257,8 @@ const updateWaybill = async (): Promise<void | null> => {
     description: state.description,
     documentsIds
   });
+
+  emit('unmount-save', res);
 
   if (res === null) return null;
 };

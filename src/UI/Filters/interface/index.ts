@@ -1,0 +1,25 @@
+export interface IFilterTypeOption<T> {
+  value: T;
+  label: string;
+  type:
+    | 'green'
+    | 'red'
+    | 'pink'
+    | 'orange'
+    | 'yellow'
+    | 'violet'
+    | 'blue'
+    | 'light-blue'
+    | 'contrast-blue'
+    | 'default';
+}
+
+export interface IFilterTypeProps<T> {
+  label?: string;
+  title?: string;
+  placeholder?: string;
+  selectedValues?: T[];
+  maxShowCount?: number;
+  showClearButton?: boolean;
+  options: T;
+}
