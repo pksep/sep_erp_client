@@ -441,6 +441,7 @@
         </YButton>
         <YButton
           @click="save"
+          :disabled="!state.usedUser"
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
         >
@@ -554,7 +555,8 @@ const state = reactive({
 
   actionModalKey: null,
   getUsers: computed(() => usersStore.getUsers),
-  getTypeOperations: computed(() => operationStore.getTypeOperations)
+  getTypeOperations: computed(() => operationStore.getTypeOperations),
+  usedUser: true
 });
 
 const handleChangeExecutionTime = () => {
@@ -575,7 +577,9 @@ const handleChangeExecutionTime = () => {
 };
 
 const filterUsers = (val: string): void => {
-  state.userId = state.userOptaions.find(item => item.value === val)?.id || 0;
+  const user = state.userOptaions.find(item => item.value === val);
+  state.userId = user?.id || 0;
+  state.usedUser = user?.used || false;
 };
 
 const closeModal = (): void => {
