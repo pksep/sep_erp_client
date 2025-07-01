@@ -1109,7 +1109,7 @@ const updateData = async () => {
   if (state.entityType)
     await scladStore.fetchRemainsPagination({
       page: state.page,
-      typeObject: state.entityType,
+      entityType: state.entityType,
       searchString: state.searchString
     });
   state.loader = false;
