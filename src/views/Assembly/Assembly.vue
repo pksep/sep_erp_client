@@ -103,13 +103,17 @@
                   @mousedown.stop
                 />
               </YTableTd>
-              <YTableTd class="td-popover" @mousedown.stop>
-                <YPopover tooltip="Заказы, Примечание" />
-                <!--
-                    :is-show="state.openPopover[cbed.id]"
-                    @close="closePopover(cbed.id)"
-                    :options="getOptionsPopover(cbed)"
--->
+              <YTableTd
+                class="td-popover"
+                @mousedown.stop
+                @click.stop="openPopover(assemble.id)"
+              >
+                <YPopover
+                  tooltip="Заказы, операции и др."
+                  :is-show="state.openPopover[assemble.id]"
+                  @close="closePopover(assemble.id)"
+                  :options="getOptionsPopover(assemble)"
+                />
               </YTableTd>
               <YTableTd
                 class="center"
@@ -128,7 +132,11 @@
                   :ava-alt="assemble?.cbed?.name"
                 />
               </YTableTd>
-              <YTableTd id="th5" data-testid="Assembly-TableBody-TdName">
+              <YTableTd
+                class="assembly__td-name"
+                id="th5"
+                data-testid="Assembly-TableBody-TdName"
+              >
                 <span data-testid="Assembly-TableBody-Name">{{
                   assemble?.cbed?.name || 'Нет наименования'
                 }}</span>
@@ -143,12 +151,7 @@
                   assemble.type_izd == IzdType.product ? 'Изд.' : 'СБ'
                 }}</strong>
               </YTableTd>
-              <YTableTd
-                npo-copy
-                npo-copy-content
-                id="th4"
-                data-testid="Assembly-TableBody-TdDesignation"
-              >
+              <YTableTd id="th4" data-testid="Assembly-TableBody-TdDesignation">
                 <span data-testid="Assembly-TableBody-Designation">{{
                   assemble?.cbed?.designation || 'Нет Обозначения'
                 }}</span>
@@ -289,11 +292,14 @@
           data-testid="Assembly-ButtonControl"
         >
           <YButton
+            @click="openModalPrint"
             :disabled="state.isDisabled"
-            @click="removeObject"
-            data-testid="BaseDetals-Button-Archive"
+            data-testid="Assembly-Button-PrintColumns"
           >
-            Архив
+            <template #left-icon>
+              <YIcon width="16" height="16" name="printer" />
+            </template>
+            Столбцы для печати
           </YButton>
           <YButton
             @click="exportToExcel"
@@ -302,15 +308,25 @@
             Экспорт в EXCEL
           </YButton>
           <YButton
-            @click="openModalPrint"
             :disabled="state.isDisabled"
-            data-testid="Assembly-Button-PrintColumns"
+            @click="openBanDialog"
+            data-testid="BaseDetals-Button-Archive"
           >
-            Столбцы для печати
+            <template #left-icon>
+              <YIcon width="16" height="16" name="archive" />
+            </template>
+            Архив
           </YButton>
         </div>
       </section>
     </div>
+    <BanDialog
+      :dialog-open="state.banDialog"
+      @ban="banned"
+      :name="state.selectAssembly?.cbed?.name"
+      @cancel="state.banDialog = false"
+      data-testid="Assembly-BanDialog"
+    />
     <ModalAttachFileComponent
       v-model="state.itemFiles"
       v-if="state.showModalFiles"
@@ -371,13 +387,13 @@
 
 <script setup lang="ts">
 import * as XLSX from 'xlsx';
-import print from 'print-js';
+// import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
 import {
   AssembleIzdEnum,
   dateToFormat,
-  moreMinusNum,
+  ModelAssemble,
   SortReadinesEnum,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
@@ -396,8 +412,6 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared';
@@ -413,21 +427,13 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
+import BanDialog from '@/UI/BanDialog.vue';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
+// const productStore = useProductStore();
+// const cbedStore = useCbedStore();
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
-
-/*
-const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
-  'th8',
-  'th9',
-  'th12',
-  'th14'
-]);
-*/
 
 const state = reactive({
   description: '',
@@ -474,6 +480,9 @@ const state = reactive({
   starting_print: false,
   keyModalUser: 0,
   responsibleUserId: null,
+  banDialog: false,
+  modalPrint: false,
+  openPopover: {},
   checkAss: new Set(),
 
   getAssembles: computed(() => assembleStore.getAssembles),
@@ -529,7 +538,7 @@ const unmountCloseModal = (): void => {
   state.isShowAsembleOperationModal = false;
 };
 
-const unmountOperationPath = async assemble => {
+const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -545,7 +554,7 @@ const combackArchive = async () => {
 };
 */
 
-const keySearch = async str => {
+const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
   state.responsibleUserId = null;
   assembleStore.clearAssemble();
@@ -568,7 +577,19 @@ const showOperationLength = entity => {
 };
 */
 
-const removeObject = async () => {
+const openBanDialog = (): void => {
+  state.banDialog = true;
+};
+
+const openModalPrint = (): void => {
+  state.modalPrint = true;
+};
+
+const closePopover = (id: number): void => {
+  state.openPopover[id] = false;
+};
+
+const banned = async () => {
   if (!state.selectAssembly)
     return showMessage('', 'Выберите объект для удаления', 'w');
   await assembleStore.fetchAssemblyDelete(state.selectAssembly.id);
@@ -591,7 +612,7 @@ const printPage = () => {
 };
 */
 
-const openIzd = ass => {
+const openIzd = (ass: ModelAssemble): void => {
   const id = ass.cbed.id;
   if (!id) return false;
   if (ass.type_izd === AssemblyTypeIzdEnum.cbed) {
@@ -603,11 +624,51 @@ const openIzd = ass => {
   }
 };
 
+const returnShipmentsDateModal = (izd, type) => {
+  state.typeForShipment =
+    type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
+  state.idForSchipment = izd.id;
+  state.shipmentKey = random(1, 999);
+};
+
+const openOperationPath = (assemble: ModelAssemble): void => {
+  if (!assemble?.tech_process?.operations)
+    return showMessage('', 'Нет Технологической операции! ', 'w');
+
+  state.assemble_props = assemble;
+  state.isShowAsembleOperationModal = true;
+};
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
+const getOptionsPopover = computed(() => {
+  return (assembly: ModelAssemble) => [
+    {
+      value: 'Заказы',
+      function: () => returnShipmentsDateModal(assembly)
+    },
+    {
+      value: 'Примечание',
+      function: () => openDescription(assembly.description)
+    },
+    {
+      value: 'Операции',
+      function: () => openOperationPath(assembly)
+    }
+  ];
+});
+
 const openDescription = (description: string): void => {
   state.description = description;
   state.showDescriptionModal = true;
 };
 
+/*
 const openDocuments = async (
   id: number,
   typeIzd: AssemblyTypeIzdEnum
@@ -631,29 +692,13 @@ const openDocuments = async (
   state.itemFiles = entity.documents;
 };
 
-const openOperationPath = assemble => {
-  if (!assemble?.tech_process?.operations)
-    return showMessage('', 'Нет Технологической операции! ', 'w');
-
-  state.assemble_props = assemble;
-  state.isShowAsembleOperationModal = true;
-};
-
-/*
 const openOperation = () => {
   state.key_operation_m = random(1, 999);
 };
 */
 
-const returnFirstDate = ass => {
+const returnFirstDate = (ass: ModelAssemble) => {
   return compareShipmentWorkingDate(ass);
-};
-
-const returnShipmentsDateModal = (izd, type) => {
-  state.typeForShipment =
-    type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
-  state.idForSchipment = izd.id;
-  state.shipmentKey = random(1, 999);
 };
 
 const exportToExcel = async () => {
@@ -698,13 +743,16 @@ const exportToExcel = async () => {
   window.location.href = mediaType;
 };
 
+/*
 const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
   return moreMinusNum(submitted - kolvo_create);
 };
+*/
 
 const returnUrgencyDate = (assembly): string =>
   dateToFormat(assembly?.shipment?.date_by_urgency);
 
+/*
 const toSetOrders = async shipments => {
   state.loader = true;
 
@@ -724,6 +772,7 @@ const toSetOrdersAss = async work => {
   });
   state.loader = false;
 };
+*/
 
 const updateData = async () => {
   state.loader = true;
@@ -771,14 +820,14 @@ const paginationFetch = async () => {
   }
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.getAssemblesCount,
     itemsLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.scroll-table'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
@@ -790,6 +839,7 @@ const checkAll = (val: boolean | null): void => {
 
 const getCheck = (entity: any): void => {
   state.selectAssembly = entity;
+  console.log('entity:', entity);
   if (state.checkAss.has(entity.id)) {
     state.isDisabled = true;
     state.checkAss.delete(entity.id);
@@ -876,5 +926,46 @@ onBeforeUnmount(async () => {
 .order-filter__build {
   justify-self: start;
   grid-column: build;
+}
+
+.assembly-table {
+  th.assemble__table-th__checkbox {
+    width: 50px;
+  }
+  th.assemble__table-th__popover {
+    width: 28px;
+  }
+  th.assemble__table-th__index {
+    width: 68px;
+  }
+  th.assemble__table-image {
+    width: 140px;
+  }
+  th.assemble__table-th__name {
+    width: 356px;
+  }
+  th.assembly__table-type {
+    width: 50px;
+  }
+  th.assembly__table-designation {
+    width: 140px;
+  }
+
+  th.assembly__table-datePlanOrered,
+  th.assembly__table-order,
+  th.assembly__table-dateByUrgency {
+    width: 100px;
+  }
+
+  th.assembly__table-deficit {
+    width: 100px;
+  }
+  th.assembly__table-completionPercent {
+    width: 125px;
+  }
+  td.assembly__td-name {
+    overflow: hidden;
+    word-wrap: break-word;
+  }
 }
 </style>
