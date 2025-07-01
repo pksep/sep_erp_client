@@ -9,6 +9,7 @@
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "serve:prod": "vite preview",
+    "cy": "cypress open",
     "prepare": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js && lefthook install"
   },
   "dependencies": {
@@ -49,6 +50,7 @@
     "@typescript-eslint/parser": "^7.18.0",
     "@vitejs/plugin-vue": "^5.2.4",
     "babel-eslint": "^10.1.0",
+    "cypress": "^13.17.0",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.5.1",
