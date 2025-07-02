@@ -292,7 +292,6 @@
       </div>
 
       <ButtonSaveAndCancel
-        v-if="!state.loader"
         @save="saveOrder"
         exit-path="/issueshipment"
         :type="ActionEntityTypes.shipment"
@@ -747,17 +746,9 @@ const saveOrder = async () => {
     state.loader = false;
 
     if (res) {
-      state.loader = true;
       showMessage('', 'Заказ успешно создан!', 's');
-      setTimeout(() => {
-        router
-          .push({
-            path: `/addorder/true/false/${res.id}`
-          })
-          .then(() => {
-            window.location.reload();
-          });
-      }, 1500);
+      state.loader = true;
+      setTimeout(() => router.replace(`/addorder/true/false/${res.id}`), 500);
       state.loader = false;
     } else {
       showMessage('', 'Произошла ошибка при создании заказа', 'e');
@@ -767,6 +758,16 @@ const saveOrder = async () => {
     console.error(err);
   }
 };
+
+watch(
+  () => route.params,
+  () => {
+    if (route.params?.edit === 'true') {
+      updateData();
+    }
+  },
+  { deep: true }
+);
 
 onMounted(async () => {
   const { parent: parent_id, edit, id: params_id } = route.params;
@@ -1030,6 +1031,7 @@ onMounted(async () => {
   height: 137px;
 }
 .add-order__table-wrapper {
+  margin-bottom: 100px;
   padding: 15px;
   border-radius: 10px;
   background-color: var(--white);
