@@ -292,7 +292,6 @@
       </div>
 
       <ButtonSaveAndCancel
-        v-if="!state.loader"
         @save="saveOrder"
         exit-path="/issueshipment"
         :type="ActionEntityTypes.shipment"
@@ -768,6 +767,16 @@ const saveOrder = async () => {
   }
 };
 
+watch(
+  () => route.params,
+  () => {
+    if (route.params?.edit === 'true') {
+      updateData();
+    }
+  },
+  { deep: true }
+);
+
 onMounted(async () => {
   const { parent: parent_id, edit, id: params_id } = route.params;
 
@@ -1030,6 +1039,7 @@ onMounted(async () => {
   height: 137px;
 }
 .add-order__table-wrapper {
+  margin-bottom: 100px;
   padding: 15px;
   border-radius: 10px;
   background-color: var(--white);
