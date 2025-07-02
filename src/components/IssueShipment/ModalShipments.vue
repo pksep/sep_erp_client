@@ -261,6 +261,7 @@
 
       <div class="print-buttons" v-if="props.shipmentSclad">
         <YButton
+          :disabled="!state.addedShipments.length"
           size="small"
           @click="printSelectedShipments"
           type="outline"

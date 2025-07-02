@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     v-bind="props"
-    @close="closeModal"
+    @unmount-close="closeModal"
     :data-testid="props.dataTestid"
-    width="1723px"
+    width="1880px"
   >
     <template #title>
       Накладная на комплектацию
@@ -52,12 +52,12 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
                   >
-                    Обозначение сборки
+                    Обозначение
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-NameColumn"
                   >
-                    Наименование сборки
+                    Наименование
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateColumn"
@@ -84,9 +84,7 @@
                   <YTableTd
                     data-testid="ModalAddWaybill-WaybillDetails-DesignationCell"
                   >
-                    {{
-                      state.ass?.cbed?.designation || state.ass?.cbed?.articl
-                    }}
+                    {{ state.ass?.cbed?.designation || '-' }}
                   </YTableTd>
                   <!-- Обозначение сборки -->
                   <YTableTd
@@ -245,11 +243,11 @@
                   <YTableTd
                     class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-SelectCell`"
-                    @click.stop
                   >
                     <div
                       class="center_block checkbox_parent"
                       :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxParent`"
+                      @click.stop
                     >
                       <YCheckbox
                         @update:model-value="addShipments(item.id)"
@@ -293,11 +291,11 @@
                   <YTableTd
                     class="center"
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetCheckboxCell"
-                    @click.stop
                   >
                     <div
                       class="center_block checkbox_parent"
                       data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetSelectedCheckbox"
+                      @click.stop
                     >
                       <YCheckbox
                         @update:model-value="addShipments(-1)"
@@ -409,25 +407,22 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable
-                data-testid="ModalAddWaybill-CbedTable-Table"
-                style="width: 1633px"
-              >
+              <YTable data-testid="ModalAddWaybill-CbedTable-Table">
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 66px" />
+                  <col style="width: 28px" />
                   <col style="width: 170px" />
                   <col style="width: 140px" />
                   <col style="width: 205px" />
+                  <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 110px" />
-                  <col style="width: 155px" />
+                  <col style="width: 100px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
-                  <col style="width: 150px" />
+                  <col style="width: 100px" />
+                  <col style="width: 40px" />
                   <col style="width: 80px" />
-                  <col style="width: 90px" />
                   <col style="width: 62px" />
                   <col style="width: 115px" />
                   <col style="width: 100px" />
@@ -479,7 +474,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-CollectedSetsColumn"
                     >
-                      Скомплектованные наборы
+                      Собранные наборы
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -663,7 +658,7 @@
                     >
                       {{ cbed?.assemble?.collected || 0 }}
                     </YTableTd>
-                    <!-- Скомплектованные наборы -->
+                    <!-- Собранные наборы -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DeficitCell`"
@@ -790,21 +785,20 @@
               <YTable data-testid="ModalAddWaybill-DetailsTable-Table">
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 66px" />
+                  <col style="width: 28px" />
                   <col style="width: 170px" />
                   <col style="width: 140px" />
                   <col style="width: 205px" />
-                  <col style="width: 110px" />
-                  <col style="width: 222px" />
+                  <col style="width: 70px" />
+                  <col style="width: 200px" />
                   <col style="width: 125px" />
                   <col style="width: 110px" />
-                  <col style="width: 155px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
-                  <col style="width: 150px" />
+                  <col style="width: 100px" />
+                  <col style="width: 40px" />
                   <col style="width: 80px" />
-                  <col style="width: 90px" />
                   <col style="width: 62px" />
                   <col style="width: 115px" />
                   <col style="width: 100px" />
@@ -851,7 +845,7 @@
                       class="th_showZagParam"
                       data-testid="ModalAddWaybill-DetailsTable-ZagParamColumn"
                     >
-                      Показать параметры Заготовки
+                      Параметры заготовки
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -865,7 +859,6 @@
                     >
                       Потребность
                     </YTableTh>
-                    <YTableTh rowspan="2"> Скомплектованные наборы </YTableTh>
                     <YTableTh
                       rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-DeficitColumn"
@@ -1050,7 +1043,6 @@
                       {{ det.kolForIzd * state.myCount }}
                     </YTableTd>
                     <!-- Потребность -->
-                    <YTableTd class="center">0</YTableTd>
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DeficitCell`"
@@ -1169,11 +1161,11 @@
               <YTable data-testid="ModalAddWaybill-PurchasedDetailsTable-Table">
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 66px" />
+                  <col style="width: 28px" />
                   <col style="width: 227px" />
+                  <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 110px" />
-                  <col style="width: 155px" />
+                  <col style="width: 120px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
@@ -1181,7 +1173,7 @@
                   <col style="width: 115px" />
                   <col style="width: 90px" />
                   <col style="width: 160px" />
-                  <col />
+                  <col style="width: 115px" />
                 </template>
                 <template #head>
                   <YHeadTableRow
@@ -1321,7 +1313,8 @@
                       {{ inx + 1 }}
                     </YTableTd>
                     <YTableTd
-                      class="center"
+                      class="link left"
+                      @click.stop="state.modalMaterialId = mat.id"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NameCell`"
                     >
                       {{ mat.name }}
@@ -1436,11 +1429,11 @@
               <YTable data-testid="ModalAddWaybill-MaterialsTable-Table">
                 <template #colspan>
                   <col style="width: 28px" />
-                  <col style="width: 66px" />
+                  <col style="width: 28px" />
                   <col style="width: 227px" />
+                  <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 110px" />
-                  <col style="width: 155px" />
+                  <col style="width: 120px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 80px" />
@@ -1448,7 +1441,7 @@
                   <col style="width: 115px" />
                   <col style="width: 90px" />
                   <col style="width: 160px" />
-                  <col />
+                  <col style="width: 115px" />
                 </template>
                 <template #head>
                   <YHeadTableRow
@@ -1584,7 +1577,8 @@
                       {{ inx + 1 }}
                     </YTableTd>
                     <YTableTd
-                      class="center"
+                      class="link left"
+                      @click.stop="state.modalMaterialId = mat.id"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NameCell`"
                     >
                       {{ mat.name }}
@@ -1803,6 +1797,13 @@
       @unmount="state.modalCbedId = null"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.modalCbedId}`"
     />
+    <ModalMaterialInformation
+      v-if="!!state.modalMaterialId"
+      :open-modal="!!state.modalMaterialId"
+      @close="state.modalMaterialId = null"
+      :id="state.modalMaterialId"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalMaterial${state.modalMaterialId}`"
+    />
     <ModalShipments
       :open="state.isShowShipmentModal"
       :id-shipments="state.shipmentsId"
@@ -1818,6 +1819,10 @@
     <ModalComing
       :open="state.comingModal"
       @unmount-close="state.comingModal = false"
+      :parent-data="{
+        parentId: state.ass?.cbed_id,
+        parentType: state.ass?.type_izd
+      }"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
@@ -1882,6 +1887,7 @@ import Accordion from '@/UI/Accordion/Accordion.vue';
 import { useDetalStore } from '@/stores/detal';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import { useMaterialStore } from '@/stores/material';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -1933,7 +1939,7 @@ const state = reactive({
   miniLoader: false,
   modalCbedId: null,
   modalDetalId: null,
-
+  modalMaterialId: null,
   isShowShipmentModal: false,
   shipmentsId: null,
 
@@ -1975,6 +1981,10 @@ watch(
     } else {
       state.comingModal = false;
       state.activeShipmentId = null;
+      state.modalDescription = false;
+      state.shipmentKey = null;
+      state.assemblyProps = null;
+      state.metalProps = null;
     }
   }
 );
@@ -1994,6 +2004,7 @@ const unmountOperationPathMo = async metall => {
   if (metall?.id) {
     metalWorkingStore.updateProcessMetallworking(metall);
   }
+  state.metalProps = null;
 };
 
 const getPrecentComplect = (ass: any): number => {
@@ -2170,6 +2181,9 @@ const unmountCloseWorkerModal = (): void => {
 
 const openCbedWaybill = (cbed): void => {
   state.selectedAssemblyId = cbed.assemble?.id;
+  if (!state.selectedAssemblyId) {
+    showMessage('', 'Комплектация не найдена.', 'e');
+  }
 };
 
 const watchCountsForComplit = () => {
@@ -2393,5 +2407,10 @@ h3 {
 
 .th-color-blue {
   border-bottom: none !important;
+}
+
+.center_block {
+  width: fit-content;
+  margin: auto;
 }
 </style>
