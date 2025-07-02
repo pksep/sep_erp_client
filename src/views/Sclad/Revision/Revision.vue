@@ -80,14 +80,14 @@
           ref="tableRevisionRef"
           :selected-item-name="state.selectedItemName"
           :type-object="state.typeObject"
-          data-testid="Revision-TableRevision"
+          data-testid="Revision-HistoryTable"
         />
         <TableHistoryRevision
           v-else
           ref="tableRevisionRef"
           :selected-item-name="state.selectedItemName"
           :type-object="state.typeObject"
-          data-testid="Revision-TableRevision"
+          data-testid="Revision-HistoryTable"
         />
       </div>
     </section>
