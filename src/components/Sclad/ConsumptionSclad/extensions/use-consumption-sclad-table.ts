@@ -41,7 +41,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     searchString: string;
     consumer: ModelCompany | null;
     items: IConsumptionOrder[];
-    type: ExpenditureTypeEnum[];
+    type: ExpenditureTypeEnum[] | null;
     optionsType: IFilterTypeOption<ExpenditureTypeEnum>[];
   }>({
     isScrolling: false,
@@ -49,13 +49,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     searchString: '',
     consumer: null,
     items: [],
-    type: [ExpenditureTypeEnum.all],
+    type: [],
     optionsType: [
-      {
-        label: 'Все',
-        type: 'default',
-        value: ExpenditureTypeEnum.all
-      },
       {
         label: 'Склад',
         type: 'light-blue',
@@ -79,7 +74,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   );
 
   watch(
-    range,
+    [range, () => state.type],
     async () => {
       state.page = 0;
       clearPagination();
@@ -103,9 +98,11 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
           : getUTCDate(new Date(2100, 0, 1))
       };
 
+      const customer: ExpenditureTypeEnum | null = state.type[0] || null;
+
       const res = await useExpentiture.fetchGetExpenditures({
         page: state.page,
-        customer: state.type,
+        customer,
         dateRange: date
       });
 

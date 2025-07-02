@@ -13,11 +13,13 @@
           />
 
           <FilterType
-            label="Заказчик"
+            title="Заказчик"
             :options="stateTable.optionsType"
-            :selected-values="stateTable.type"
+            v-model="stateTable.type"
+            show-clear-button
+            :multipy="false"
+            class="consumption-sclad__customer"
           />
-          <div class="consumption-sclad__customer"></div>
         </div>
 
         <div class="consumption-sclad__table-wrapper">
@@ -42,6 +44,11 @@
           <template #default> Печать </template>
         </YButton>
       </div>
+
+      <Loader
+        v-if="stateNew.loader"
+        data-testid="ConsumptionSclad-Loader-Main"
+      />
     </template>
   </BasePage>
 
@@ -188,14 +195,15 @@
       </div>
     </div>
   </div>
-  <ModalExpendituresComplect
+  <!-- <ModalExpendituresComplect
+    :open="false"
     v-if="state.selectPosition"
     :key="state.complectPositionKey"
     :parent-id="state.selectPosition?.id"
     :parent-type="state.selectPosition?.type"
     :parent-quantity="state.selectPosition?.kol"
     :data-testid="`ConsumptionSclad-Modal-ExpendituresComplect${state.selectPosition?.id}`"
-  />
+  /> -->
   <ModalShComlitUpdate
     v-if="state.selectedShComplit"
     :key="state.shComplitKey"
@@ -214,11 +222,9 @@
     :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill}`"
     @unmount-close="unmountCloseWaybillModal"
   />
-  <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader-Main" />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { onMounted, onUnmounted, reactive } from 'vue';
@@ -229,9 +235,9 @@ import { useExpenditureStore } from '@/stores/expenditure';
 import { IHeadFilter } from './interfaces/filter';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ConsumptionScladTable from '@/views/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
-import useConsumptionScladTable from '@/views/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import FilterType from '@/UI/Filters/FilterType.vue';
+import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
+import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
 
 const expenditureStore = useExpenditureStore();
 const {
@@ -242,7 +248,27 @@ const {
   fetchConsumptions,
   unmountChangeWaybill,
   resetFilters
-} = useConsumptionScladTable();
+} = useConsumptionScladTable({
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          stateNew.loader = true;
+
+          return await calle();
+        } finally {
+          stateNew.loader = false;
+        }
+      };
+    }
+  }
+});
+
+const stateNew = reactive<{
+  loader: boolean;
+}>({
+  loader: false
+});
 
 const state = reactive({
   span: null,
@@ -360,6 +386,8 @@ table {
 }
 
 .consumption-sclad__filters {
+  display: flex;
+  gap: 10px;
 }
 
 :deep(.consumption-sclad__calendar button button) {

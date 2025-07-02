@@ -1,5 +1,9 @@
 <template>
-  <YTable class="consumption-sclad-table" @unmount-scroll="unmountScroll">
+  <YTable
+    ref="table"
+    class="consumption-sclad-table"
+    @unmount-scroll="unmountScroll"
+  >
     <template #colspan>
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_number"
@@ -103,12 +107,19 @@
           class="consumption-sclad-table__row consumption-sclad-table__row_item"
           @dblclick="handleDblClickItem(order.type, item)"
         >
-          <YTableTd class="consumption-sclad-table__td">
+          <YTableTd
+            class="consumption-sclad-table__td"
+            @click.stop="openPopover(`${item.entityId}-${order.id}`)"
+          >
             <div class="consumption-sclad-table__wrapper">
               <YPopover
-                :options="item.popover"
                 tooltip="Комплектация"
+                :options="item.popover"
+                :is-show="
+                  statePopover.popoverOpen[`${item.entityId}-${order.id}`]
+                "
                 class="consumption-sclad-table__popover"
+                @close="closePopover(`${item.entityId}-${order.id}`)"
               />
             </div>
           </YTableTd>
@@ -208,6 +219,11 @@
           @close="unmountCloseModal"
           :data-testid="`ConsumptionSclad-Modal-ShComlitUpdate${state.selectedShComplitId}`"
         />
+        <ModalExpendituresComplect
+          :open="state.isShowComplectation"
+          :complectations="[]"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -224,7 +240,9 @@ import ModalInventary from '@/components/Inventary/ModalInformation.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
+import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect.vue';
 import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
+import usePopover from '@/extensions/popover/use-popover';
 import {
   IConsumptionItem,
   IConsumptionOrder,
@@ -238,12 +256,16 @@ import {
   PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
+import { Table } from 'sep-yui';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
-import { onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 
 defineOptions({
   name: 'ConsumptionScladTable'
 });
+
+const { closePopover, openPopover, state: statePopover } = usePopover();
+
 const props = defineProps<IConsumptionScladTableProps>();
 const emit = defineEmits<IConsumptionScladTableEmit>();
 
@@ -260,12 +282,14 @@ const state = reactive<{
   isShowWaybill: boolean;
   isShowShComplit: boolean;
   isShowShipmentModal: boolean;
+  isShowComplectation: boolean;
   keyModal: number | null;
   selectedId: number | null;
   selectedWaybill: number | null;
   selectedExpenditureId: number | null;
   selectedShComplitId: number | null;
   selectedShipmentId: number | null;
+  selectedType: PositionItemType | null;
   documentParametrs: { id: number } | null;
 }>({
   orders: [],
@@ -280,14 +304,18 @@ const state = reactive<{
   isShowWaybill: false,
   isShowShComplit: false,
   isShowShipmentModal: false,
+  isShowComplectation: false,
   selectedId: null,
   selectedWaybill: null,
   selectedExpenditureId: null,
   selectedShComplitId: null,
   selectedShipmentId: null,
+  selectedType: null,
   documentParametrs: null,
   keyModal: null
 });
+
+const table = useTemplateRef<InstanceType<typeof Table>>('table');
 
 /**
  * Закрывает модальные окна
@@ -304,12 +332,14 @@ const unmountCloseModal = (): void => {
   state.isShowWaybill = false;
   state.isShowShComplit = false;
   state.isShowShipmentModal = false;
+  state.isShowComplectation = false;
   state.documentParametrs = null;
   state.selectedId = null;
   state.selectedWaybill = null;
   state.selectedShComplitId = null;
   state.selectedExpenditureId = null;
   state.selectedShipmentId = null;
+  state.selectedType = null;
   state.keyModal = null;
 };
 
@@ -326,6 +356,7 @@ const unmountSaveWaybill = (waybill: ModelWaybill): void => {
 watch(
   () => props.orders,
   () => {
+    table.value.scrollToTop();
     init();
   },
   {
@@ -424,7 +455,9 @@ const getTableOrders = (
         {
           value: 'Комплектация',
           function: () => {
-            console.log('Открываю комплектацию', item.entityId);
+            state.selectedId = item.entityId;
+            state.selectedType = item.entityType;
+            state.isShowComplectation = true;
           }
         }
       ]

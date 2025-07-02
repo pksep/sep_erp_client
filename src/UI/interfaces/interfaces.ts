@@ -192,4 +192,5 @@ export interface IFilterSelectProps extends IDataTestidProp {
 
 export interface IAccordionButton {
   isOpen: boolean;
+  type?: 'default' | 'white';
 }

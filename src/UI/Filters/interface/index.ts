@@ -20,6 +20,11 @@ export interface IFilterTypeProps<T> {
   placeholder?: string;
   selectedValues?: T[];
   maxShowCount?: number;
+  multipy?: boolean;
   showClearButton?: boolean;
-  options: T;
+  options: IFilterTypeOption<T>[];
+}
+
+export interface IFilterTypeEmit<T> {
+  (e: 'unmount-change', values: T[]): void;
 }

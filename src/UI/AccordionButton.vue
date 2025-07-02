@@ -17,10 +17,16 @@ defineOptions({
   name: 'AccordionButton'
 });
 
-const props = defineProps<IAccordionButton>();
+const props = withDefaults(defineProps<IAccordionButton>(), {
+  isOpen: false,
+  type: 'default'
+});
+
 const buttonClass = computed(() => [
   {
-    'accordion-button_open': props.isOpen
+    'accordion-button_open': props.isOpen,
+    'accordion-button_default': props.type === 'default',
+    'accordion-button_white': props.type === 'white'
   }
 ]);
 </script>
@@ -50,6 +56,10 @@ const buttonClass = computed(() => [
   cursor: pointer;
 
   transition: all 0.2s ease;
+}
+
+.accordion-button_white {
+  --accordion-button-background-color: var(--white);
 }
 
 .accordion-button:hover {

@@ -2,33 +2,33 @@
   <div class="filter_type_component">
     <p v-if="props.label">{{ props.label }}</p>
     <YFilterTag
-      :options="props.options"
-      :title="props.title"
-      @change="handleChange"
-      :selected-values="props.selectedValues"
-      :max-show-count="props.maxShowCount"
+      :options
+      :title
+      :selected-values="model"
+      :multipy
+      :max-show-count
       :show-clear-button
+      @change="handleChange"
     />
   </div>
 </template>
 
 <script setup lang="ts" generic="T">
-import { IFilterTypeProps } from '@/UI/Filters/interface';
+import { IFilterTypeEmit, IFilterTypeProps } from '@/UI/Filters/interface';
 
 const props = withDefaults(defineProps<IFilterTypeProps<T>>(), {
   title: 'Тип:',
-  is: '',
-  selectedValues: () => [],
   maxShowCount: 9,
   showClearButton: false
 });
 
-const emits = defineEmits<{
-  (e: 'change', value: T[]): void;
-}>();
+const emit = defineEmits<IFilterTypeEmit<T>>();
+
+const model = defineModel<T[]>();
 
 const handleChange = (newValue: T[]) => {
-  emits('change', newValue);
+  model.value = newValue;
+  emit('unmount-change', newValue);
 };
 </script>
 

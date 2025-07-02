@@ -1,5 +1,60 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
+  <ModalRight
+    v-bind="props"
+    :loader="state.loader"
+    class="modal-expenditures-complect"
+    @close="unmountClose"
+  >
+    <template #title>Расход со склада, заказ</template>
+
+    <template #default>
+      <BaseAccordion class="modal-expenditures-complect__accordion">
+        <template #title>Сборки</template>
+
+        <template #default>
+          <ExpendituresComplectationTable
+            :items="state.cbeds"
+            class="modal-expenditures-complect__table"
+          />
+
+          <div class="modal-expenditures-complect__empty">
+            *Здесь пока что ничего нет
+          </div>
+        </template>
+      </BaseAccordion>
+
+      <BaseAccordion class="modal-expenditures-complect__accordion">
+        <template #title>Детали</template>
+
+        <template #default>
+          <ExpendituresComplectationTable
+            :items="state.datals"
+            class="modal-expenditures-complect__table"
+          />
+
+          <div class="modal-expenditures-complect__empty">
+            *Здесь пока что ничего нет
+          </div>
+        </template>
+      </BaseAccordion>
+
+      <BaseAccordion class="modal-expenditures-complect__accordion">
+        <template #title>Материалы</template>
+
+        <template #default>
+          <ExpendituresComplectationTable
+            :items="state.materials"
+            class="modal-expenditures-complect__table"
+          />
+
+          <div class="modal-expenditures-complect__empty">
+            *Здесь пока что ничего нет
+          </div>
+        </template>
+      </BaseAccordion>
+    </template>
+  </ModalRight>
+  <!-- <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -168,7 +223,7 @@
       v-if="state.loader"
       data-testid="ModalExpendituresComplect-Loader"
     />
-  </div>
+  </div> -->
 </template>
 <script setup lang="ts">
 /**
@@ -178,59 +233,53 @@
  * Кликнул на иконку плюса  "Комплектация"
  */
 
-import { useModal } from '@/extensions/use-modal';
-import { reactive, onMounted } from 'vue';
-import { IModalExpendituresComplect } from '@/components/Sclad/ConsumptionSclad/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
-import { useCbedStore } from '@/stores/cbed';
-import { useDetalStore } from '@/stores/detal';
-import { useProductStore } from '@/stores/product';
+import { reactive, onMounted, watch } from 'vue';
+import ModalRight from '@/UI/ModalRight.vue';
+import {
+  IExpendituresComplectationItem,
+  IModalExpendituresComplect
+} from '@/components/Sclad/ConsumptionSclad/interfaces/interfaces';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import BaseAccordion from '@/UI/Accordion/BaseAccordion.vue';
+import ExpendituresComplectationTable from '@/components/Sclad/ConsumptionSclad/ExpendituresComplectationTable.vue';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
+// const productStore = useProductStore();
+// const cbedStore = useCbedStore();
+// const detalStore = useDetalStore();
 
-const emit = defineEmits(['unmount']);
+const props = defineProps<IModalExpendituresComplect>();
+const emit = defineEmits<IYModalEmit>();
 
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
-
-const props = withDefaults(defineProps<IModalExpendituresComplect>(), {});
-
-const state = reactive({
-  entity: null,
-  loader: true
+const state = reactive<{
+  loader: boolean;
+  materials: IExpendituresComplectationItem[];
+  datals: IExpendituresComplectationItem[];
+  cbeds: IExpendituresComplectationItem[];
+}>({
+  loader: false,
+  materials: [],
+  cbeds: [],
+  datals: []
 });
 
-onMounted(async () => {
+const unmountClose = (): void => emit('unmount-close');
+
+const init = (): void => {
   state.loader = true;
-  try {
-    switch (props.parentType) {
-      case EntityTypes.detal:
-        {
-          state.entity = await detalStore.getOneDetal({ id: props.parentId });
-        }
-        break;
-      case EntityTypes.cbed:
-        {
-          state.entity = await cbedStore.getOneCbEdById({ id: props.parentId });
-        }
-        break;
-      case EntityTypes.product:
-        {
-          state.entity = await productStore.getAllProductById({
-            id: props.parentId
-          });
-        }
-        break;
-    }
-  } catch (err) {
-    state.loader = false;
-    console.error(err);
-  }
-
   state.loader = false;
-});
+};
+
+watch(
+  () => props.complectations,
+  () => {
+    init();
+  },
+  {
+    immediate: true
+  }
+);
+
+onMounted(async () => {});
 </script>
 
 <style scoped>
