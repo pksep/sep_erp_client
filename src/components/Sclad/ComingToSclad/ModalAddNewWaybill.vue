@@ -506,6 +506,7 @@ const unmountEndAnimation = (): void => {
  * Обрабатывает поиск
  */
 const unmountSearch = (value: string): void => {
+  value = value.trim();
   switch (props.type) {
     case WaybilTypeComingEnums.metal:
       stateMetalloworking.searchString = value;
