@@ -1,16 +1,22 @@
 <template>
   <div data-testid="TaskTable-Container">
-    <table data-testid="TaskTable-Table">
-      <thead class="fixed_table" data-testid="TaskTable-Header">
-        <tr data-testid="TaskTable-Tr">
-          <th data-testid="TaskTable-Th-Number">№</th>
-          <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
-          <th data-testid="TaskTable-Th-NumberPZ">Дата</th>
-          <th data-testid="TaskTable-Th-NumberPZ">Описание</th>
-        </tr>
-      </thead>
-      <tbody data-testid="TaskTable-Body">
-        <tr
+    <YTable data-testid="TaskTable-Table">
+      <template #colspan>
+        <col style="width: 90px" />
+        <col style="width: 100px" />
+        <col />
+        <col style="width: 30px" />
+      </template>
+      <template #head>
+        <YHeadTableRow data-testid="TaskTable-Tr">
+          <YTableTh data-testid="TaskTable-Th-Number">Номер ПЗ</YTableTh>
+          <YTableTh data-testid="TaskTable-Th-NumberPZ">Дата создания</YTableTh>
+          <YTableTh data-testid="TaskTable-Th-NumberPZ">Описание</YTableTh>
+          <YTableTh data-testid="TaskTable-Th-NumberPZ" />
+        </YHeadTableRow>
+      </template>
+      <template #body>
+        <YTableRow
           v-for="(item, inx) of props.items"
           :key="inx"
           :class="{
@@ -22,21 +28,27 @@
           @click="click(item)"
           data-testid="TaskTable-Tbody-Tr"
         >
-          <td class="center" data-testid="TaskTable-Td-Number">
-            {{ inx + 1 }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-NumberPZ">
+          <YTableTd data-testid="TaskTable-Td-Number">
             {{ item?.id }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-due_data">
+          </YTableTd>
+          <YTableTd data-testid="TaskTable-Td-NumberPZ">
             {{ item?.due_data ? dateToFormat(item?.due_data) : '-' }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-description">
+          </YTableTd>
+          <YTableTd data-testid="TaskTable-Td-due_data">
             {{ item?.description }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          </YTableTd>
+          <YTableTd
+            class="center"
+            style="padding: 0"
+            data-testid="TaskTable-Td-description"
+          >
+            <YButton class="delete-button" type="ghost" size="small">
+              <YIcon :width="20" :height="20" name="delete-small" />
+            </YButton>
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
   </div>
 </template>
 
@@ -72,30 +84,19 @@ const click = (item: any): void => {
 };
 </script>
 
-<style soped>
-.select {
-  width: auto;
-  height: auto;
-  margin: 0px;
-  padding: 2px;
-  font-size: 16px;
+<style scoped>
+.delete-button {
+  padding: 4px !important;
+  min-height: 30px !important;
+  background-color: transparent;
+
+  & .icon-yui-kit {
+    color: var(--red6);
+  }
 }
 
-thead.fixed_table {
-  z-index: 2;
-  background-color: #b6b6b6;
-}
-
-.fixed_table:after {
-  content: '';
-  display: block;
-  position: absolute;
-  width: 100%;
-  height: 32px;
-  background-color: #b6b6b6;
-  border-bottom: 1px solid rgb(211, 211, 211);
-  top: -1px;
-  left: 0;
-  z-index: -1;
+:deep(.table-th) {
+  padding-inline: 0;
+  --th-font-size: 12px;
 }
 </style>

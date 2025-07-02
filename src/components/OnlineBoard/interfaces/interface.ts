@@ -6,9 +6,11 @@ import {
   ModelMetaloworking,
   ModelOperation,
   ModelProductionTask,
+  ModelUser,
   ModuleInclude,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
+import { ComputedRef } from 'vue';
 
 export interface IOperationTabelProps {
   page: number;
@@ -54,10 +56,10 @@ export interface IOperationTableProduction {
 }
 
 export interface IStateBoardFilter {
-  operationModalKey: string | null;
-  productionTaskModalKey: null | number;
+  operationModalKey?: string | null;
+  productionTaskModalKey?: null | number;
   keyModalUser: string | null;
-  showModalUser: boolean;
+  showModalUser?: boolean;
   rangeToTable?: any;
   filterObject: IFilterObject;
   selectProductionTasks: ModelProductionTask[];
@@ -66,4 +68,5 @@ export interface IStateBoardFilter {
   shipmentsCustomer?: OrderTypeEnum[];
   userInformation?: any;
   operations: ModelOperation[];
+  getUsers?: ComputedRef<ModelUser[]>;
 }
