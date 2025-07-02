@@ -5,6 +5,7 @@
     v-bind="props"
     :loader="state.loader"
     width="1255px"
+    height="auto"
     is-edit
     @unmount-close="unmountClose"
     @unmount-unmounted="unmountUnmounted"
@@ -39,6 +40,51 @@
           <ContrastBlock class="modal-add-new-waybill__block">
             <div class="modal-add-new-waybill__block-title">
               Потенциальные от {{ props.type }}
+            </div>
+
+            <div
+              v-if="props.type === WaybilTypeComingEnums.metal"
+              class="modal-add-new-waybill__available"
+            >
+              <Chip
+                v-model="stateMetalloworking.filters"
+                name="available"
+                value="all"
+                type="radio"
+                >Все</Chip
+              >
+
+              <Chip
+                v-model="stateMetalloworking.filters"
+                name="available"
+                value="available"
+                type="radio"
+              >
+                Доступные на приход
+              </Chip>
+            </div>
+
+            <div
+              v-if="props.type === WaybilTypeComingEnums.cbed"
+              class="modal-add-new-waybill__available"
+            >
+              <Chip
+                v-model="stateAssemble.filters"
+                name="available"
+                value="all"
+                type="radio"
+              >
+                Все
+              </Chip>
+
+              <Chip
+                v-model="stateAssemble.filters"
+                name="available"
+                value="available"
+                type="radio"
+              >
+                Доступные на приход
+              </Chip>
             </div>
 
             <ComingTable
@@ -210,6 +256,7 @@ import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTempla
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
+import Chip from '@/UI/Chips/Chip.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { showMessage } from '@/utils';
 import {
@@ -459,6 +506,7 @@ const unmountEndAnimation = (): void => {
  * Обрабатывает поиск
  */
 const unmountSearch = (value: string): void => {
+  value = value.trim();
   switch (props.type) {
     case WaybilTypeComingEnums.metal:
       stateMetalloworking.searchString = value;
@@ -967,5 +1015,10 @@ button.modal-add-new-waybill__button {
 
 .modal-add-new-waybill__switch {
   align-self: flex-start;
+}
+
+.modal-add-new-waybill__available {
+  display: flex;
+  gap: 10px;
 }
 </style>
