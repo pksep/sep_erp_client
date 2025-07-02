@@ -679,7 +679,6 @@ const handleCreateWaybill = async (): Promise<void> => {
   const productList = getProductList(state.choosedComing);
 
   if (productList.length === 0) {
-    state.choosedComing = [];
     return showMessage('', 'Выберите позиции для прихода', 'w');
   }
 
