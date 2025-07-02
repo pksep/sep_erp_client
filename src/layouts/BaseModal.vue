@@ -63,7 +63,7 @@
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="65px"
+                width="91px"
                 :data-testid="`${props.dataTestid}-Thead-Ez`"
               >
                 ЕИ
@@ -135,11 +135,12 @@
               >
                 <YInputNumber
                   size="small"
-                  :model-value="item.quantity"
-                  @update:model-value="changeKolvo($event, item)"
+                  v-model="item.quantity"
                   class="table-input active"
+                  :is-integer="item.units === 1"
                   :min="item.units === 1 ? 1 : 0.01"
                   :data-testid="`${props.dataTestid}-Quantity-Input`"
+                  @update:model-value="value => changeKolvo(value, item)"
                 />
               </td>
               <td
@@ -313,9 +314,8 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
-const changeKolvo = (event: InputEvent, item: IListType): void => {
-  const newValue = Number(event);
-  const target = event.target as HTMLInputElement;
+const changeKolvo = (value: string, item: IListType): void => {
+  const newValue = Number(value);
 
   if (item.units === 1) {
     if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
@@ -324,16 +324,12 @@ const changeKolvo = (event: InputEvent, item: IListType): void => {
         'Запрещено вводить числа меньше единицы или не целые.',
         'w'
       );
-      target.value = item.quantity.toString();
     } else {
       item.quantity = newValue;
     }
   } else {
     if (!newValue || newValue < 0.01) {
       showMessage('', 'Запрещено вводить числа меньше 0.01.', 'w');
-
-      const quantity = item.quantity || 0.01;
-      target.value = quantity.toString() || '';
     } else {
       item.quantity = newValue;
     }
