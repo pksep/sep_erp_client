@@ -1,8 +1,17 @@
 <template>
   <Loader v-if="state.loader" data-testid="TableRevisionPagination-Loader" />
-  <div :data-testid="props.dataTestid" class="revision__table">
-    <h4>{{ $tt('revision.table.quantity') }}: {{ props.totalCount }}</h4>
-    <YTable @unmount-scroll="callPagination" class="revision__table-pagination">
+  <div
+    class="revision__table"
+    :data-testid="`${props.dataTestid}-Table-Wrapper`"
+  >
+    <h4 :data-testid="`${props.dataTestid}-Table-Title`">
+      {{ $tt('revision.table.quantity') }}: {{ props.totalCount }}
+    </h4>
+    <YTable
+      @unmount-scroll="callPagination"
+      :data-testid="`${props.dataTestid}-Table`"
+      class="revision__table-pagination"
+    >
       <template #colspan>
         <colgroup>
           <col
