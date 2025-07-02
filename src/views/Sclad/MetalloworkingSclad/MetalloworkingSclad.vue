@@ -1,4 +1,11 @@
 <template>
+  <BasePage>
+    <template #title>Заказ склада на металлообработку</template>
+
+    <template #default>
+      <SelectTablePrint />
+    </template>
+  </BasePage>
   <div data-testid="MetalloworkingSclad-MetallProcessingSclad">
     <h3 data-testid="MetalloworkingSclad-MetallProcessingSclad-Title">
       Металлообработка склад
@@ -638,6 +645,8 @@ import AvaTable from '@/UI/AvaTable';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
