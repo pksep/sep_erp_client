@@ -62,7 +62,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateColumn"
                   >
-                    Дата план. отгрузки
+                    Дата плановой отгрузки
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
@@ -218,7 +218,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-PlannedShipmentDateColumn"
                   >
-                    Дата план. отгрузки
+                    Дата плановой отгрузки
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-CustomerColumn"
@@ -2412,5 +2412,10 @@ h3 {
 .center_block {
   width: fit-content;
   margin: auto;
+}
+
+.table-td {
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 </style>
