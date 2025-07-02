@@ -587,7 +587,9 @@ const createTypeOperation = async (
     users: form.usersId.map(id => Number(id)),
     metaloworking: form.metaloworking,
     assembly: form.assembly,
-    sclad: form.sclad
+    sclad: form.sclad,
+    preTimeMinute: +form.preTimeMinute,
+    helperTimeMinute: +form.helperTimeMinute
   });
 };
 
@@ -606,7 +608,9 @@ const editTypeOperation = async (
     users: form.usersId.map(id => Number(id)),
     metaloworking: form.metaloworking,
     assembly: form.assembly,
-    sclad: form.sclad
+    sclad: form.sclad,
+    preTimeMinute: +form.preTimeMinute,
+    helperTimeMinute: +form.helperTimeMinute
   });
 };
 
