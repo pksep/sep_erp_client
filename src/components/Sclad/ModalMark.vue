@@ -728,7 +728,10 @@ onBeforeMount(async () => {
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
   state.oldMainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
-  state.executionTime = state.izd.current.marks?.[0]?.execution_time || 0;
+  state.executionTime =
+    state.izd.current.marks?.[0]?.execution_time ||
+    state.operationExecutionTime.preTime +
+      state.operationExecutionTime.helperTime * state.actualKol;
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId
@@ -807,7 +810,10 @@ onBeforeMount(async () => {
 
   state.operationId = state.izd.operation_id || state.izd.current.id;
 
-  if (state.objMaxDet <= 0) state.minDet = 0;
+  if (state.objMaxDet <= 0) {
+    state.minDet = 0;
+    state.actualKol = 0;
+  }
 
   if (props.markId) {
     state.izd.currentMarkUser = state.izd.current?.marks?.find(
