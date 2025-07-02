@@ -42,7 +42,7 @@ export const useWaybillsStore = defineStore('waybills', {
           return null;
         }
 
-        const waybill = await this.fetchWaybillById(result.id);
+        const waybill = await this.fetchWaybillById(result.data.id);
         this._waybills.unshift(waybill);
         return waybill;
       } catch (error) {
