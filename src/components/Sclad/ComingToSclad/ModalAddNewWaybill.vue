@@ -678,8 +678,10 @@ const handleCreateWaybill = async (): Promise<void> => {
 
   const productList = getProductList(state.choosedComing);
 
-  if (productList.length === 0)
+  if (productList.length === 0) {
+    state.choosedComing = [];
     return showMessage('', 'Выберите позиции для прихода', 'w');
+  }
 
   const res = await waybillStore.fetchPushWaybillCreate({
     sclad: state.isSclad,
@@ -775,67 +777,71 @@ const setKitsToAssemble = async (
  * Получаем продукт для отправки на сервер
  */
 const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
-  const cloned = JSON.parse(JSON.stringify(data));
+  const cloned: any[] = JSON.parse(JSON.stringify(data));
 
-  return cloned.map(currentElement => {
-    const isCbed = currentElement.type === PositionItemType.cbed;
-    const id =
-      currentElement.entityId ||
-      (isCbed ? currentElement.cbed_id : currentElement.product_id);
+  return cloned
+    .map(currentElement => {
+      const isCbed = currentElement.type === PositionItemType.cbed;
+      const id =
+        currentElement.entityId ||
+        (isCbed ? currentElement.cbed_id : currentElement.product_id);
 
-    const quantity = Number(currentElement.countParish);
+      const quantity = Number(currentElement.countParish);
 
-    const materialId =
-      currentElement.type === PositionItemType.material ? id : null;
-    const toolsId = currentElement.type === PositionItemType.tools ? id : null;
-    const productId =
-      currentElement.type === PositionItemType.product ? id : null;
-    const inventaryId =
-      currentElement.type === PositionItemType.inventary ? id : null;
-    const instrumentId =
-      currentElement.type === PositionItemType.instrument ? id : null;
-    const cbedId = currentElement.type === PositionItemType.cbed ? id : null;
-    const detalId = currentElement.type === PositionItemType.detal ? id : null;
-    const equipmentId =
-      currentElement.type === PositionItemType.equipment ? id : null;
+      const materialId =
+        currentElement.type === PositionItemType.material ? id : null;
+      const toolsId =
+        currentElement.type === PositionItemType.tools ? id : null;
+      const productId =
+        currentElement.type === PositionItemType.product ? id : null;
+      const inventaryId =
+        currentElement.type === PositionItemType.inventary ? id : null;
+      const instrumentId =
+        currentElement.type === PositionItemType.instrument ? id : null;
+      const cbedId = currentElement.type === PositionItemType.cbed ? id : null;
+      const detalId =
+        currentElement.type === PositionItemType.detal ? id : null;
+      const equipmentId =
+        currentElement.type === PositionItemType.equipment ? id : null;
 
-    const assembleId =
-      props.type === WaybilTypeComingEnums.cbed
-        ? currentElement.worker_id
-        : null;
-    const metalloworkingId =
-      props.type === WaybilTypeComingEnums.metal
-        ? currentElement.worker_id
-        : null;
-    const providerId =
-      props.type === WaybilTypeComingEnums.provider
-        ? currentElement.worker_id
-        : null;
+      const assembleId =
+        props.type === WaybilTypeComingEnums.cbed
+          ? currentElement.worker_id
+          : null;
+      const metalloworkingId =
+        props.type === WaybilTypeComingEnums.metal
+          ? currentElement.worker_id
+          : null;
+      const providerId =
+        props.type === WaybilTypeComingEnums.provider
+          ? currentElement.worker_id
+          : null;
 
-    return {
-      art: currentElement.designation || currentElement.articl,
-      name: currentElement.name,
-      quantity,
-      ezId: 1,
-      entityType: currentElement.type,
-      workerType: props.type,
-      description: currentElement.description,
-      sum: currentElement.sum,
-      kitsSelected: currentElement.kitsSelected,
-      unitType: currentElement?.units_type || null,
-      materialId,
-      toolsId,
-      productId,
-      inventaryId,
-      instrumentId,
-      cbedId,
-      detalId,
-      equipmentId,
-      assembleId,
-      metalloworkingId,
-      providerId
-    };
-  });
+      return {
+        art: currentElement.designation || currentElement.articl,
+        name: currentElement.name,
+        quantity,
+        ezId: 1,
+        entityType: currentElement.type,
+        workerType: props.type,
+        description: currentElement.description,
+        sum: currentElement.sum,
+        kitsSelected: currentElement.kitsSelected,
+        unitType: currentElement?.units_type || null,
+        materialId,
+        toolsId,
+        productId,
+        inventaryId,
+        instrumentId,
+        cbedId,
+        detalId,
+        equipmentId,
+        assembleId,
+        metalloworkingId,
+        providerId
+      };
+    })
+    .filter(productListItem => productListItem.quantity > 0);
 };
 
 /**
