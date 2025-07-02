@@ -169,8 +169,11 @@ const createCopy = async () => {
 };
 
 const addOrderInProduct = async () => {
+  const id = +route.params.id;
   await router.push({ path: `/` });
-  await router.push({ path: `/addorder/false/${props.parentId}/0` });
+  await router.push({
+    path: `/addorder/false/${props.parentId || id}/0`
+  });
 };
 
 const save = () => emits('save');
