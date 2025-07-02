@@ -74,10 +74,12 @@
 
     <template #body>
       <template v-for="(order, idx) in state.orders" :key="order.id">
+        <!-- Накладные -->
         <YTableRow
           class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
           @dblclick="handleDblClickWaybill(order)"
         >
+          <!-- № -->
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td center"
@@ -85,6 +87,7 @@
             {{ idx + 1 }}
           </YTableTd>
 
+          <!-- Дата -->
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td center"
@@ -92,6 +95,7 @@
             {{ order.date }}
           </YTableTd>
 
+          <!-- Основание -->
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td link"
@@ -101,12 +105,14 @@
           </YTableTd>
         </YTableRow>
 
+        <!-- Информация о заказе -->
         <YTableRow
           v-for="item in order.items"
           :key="item.entityId"
           class="consumption-sclad-table__row consumption-sclad-table__row_item"
           @dblclick="handleDblClickItem(order.type, item)"
         >
+          <!-- Действие: комплектация -->
           <YTableTd
             class="consumption-sclad-table__td"
             @click.stop="openPopover(`${item.entityId}-${order.id}`)"
@@ -124,14 +130,17 @@
             </div>
           </YTableTd>
 
+          <!-- № заказа -->
           <YTableTd class="consumption-sclad-table__td">
             {{ item.numberOrder }}
           </YTableTd>
 
+          <!-- Тип сущности -->
           <YTableTd class="consumption-sclad-table__td center">
             {{ item.typeLabel }}
           </YTableTd>
 
+          <!-- Наименование -->
           <YTableTd
             class="consumption-sclad-table__td link"
             @click="handleClickName(item.entityId, item.entityType)"
@@ -139,10 +148,12 @@
             {{ item.name }}
           </YTableTd>
 
+          <!-- Кол-во -->
           <YTableTd class="consumption-sclad-table__td center">
             {{ item.count }}
           </YTableTd>
 
+          <!-- Заказчик -->
           <YTableTd class="consumption-sclad-table__td center">
             {{ item.consumator }}
           </YTableTd>
@@ -221,7 +232,8 @@
         />
         <ModalExpendituresComplect
           :open="state.isShowComplectation"
-          :complectations="[]"
+          :entity-id="state.selectedId"
+          :entity-type="state.selectedType"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>
