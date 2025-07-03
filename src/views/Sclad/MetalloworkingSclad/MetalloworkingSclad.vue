@@ -3,7 +3,7 @@
     <template #title>Заказ склада на металлообработку</template>
 
     <template #default>
-      <SelectTablePrint />
+      <SelectTablePrint :items="[]" />
     </template>
   </BasePage>
   <div data-testid="MetalloworkingSclad-MetallProcessingSclad">

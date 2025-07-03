@@ -14,7 +14,11 @@
         <YHeadTableRow class="select-table-print__head-row">
           <YTableTh class="select-table-print__th select-table-print__th_total">
             <div class="select-table-print__wrapper">
-              <YCheckbox class="select-table-print__checkbox" size="small" />
+              <YCheckbox
+                v-model="state.isTotalSelect"
+                class="select-table-print__checkbox"
+                size="small"
+              />
             </div>
           </YTableTh>
 
@@ -29,14 +33,25 @@
       </template>
 
       <template #body>
-        <YTableRow class="select-table-print__row">
+        <YTableRow
+          v-for="(item, idx) in items"
+          :key="idx"
+          class="select-table-print__row"
+          @click="handleSelect(item, !item.isSelect)"
+        >
           <YTableTd class="select-table-print__td">
             <div class="select-table-print__wrapper">
-              <YCheckbox class="select-table-print__checkbox" size="small" />
+              <YCheckbox
+                v-model="item.value"
+                class="select-table-print__checkbox"
+                size="small"
+              />
             </div>
           </YTableTd>
 
-          <YTableTd class="select-table-print__td"></YTableTd>
+          <YTableTd class="select-table-print__td">
+            {{ item.label }}
+          </YTableTd>
         </YTableRow>
       </template>
     </YTable>
@@ -62,9 +77,63 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
+import {
+  ISelectColumnTable,
+  ISelectColumnTableWithSelect,
+  ISelectTablePrintProps
+} from '@/UI/Table/interface';
+import { onMounted, reactive, ref } from 'vue';
+
 defineOptions({
   name: 'SelectTablePrint'
+});
+
+const props = defineProps<ISelectTablePrintProps<T>>();
+
+const state = reactive<{
+  isTotalSelect: boolean;
+}>({
+  isTotalSelect: false
+});
+/**
+ * Используем ref из-за конфликта generic с reactive
+ */
+const items = ref<ISelectColumnTableWithSelect<T>[]>([]);
+
+const handleSelect = <T,>(
+  item: ISelectColumnTableWithSelect<T>,
+  isSelected: boolean
+): void => {
+  item.isSelect = isSelected;
+
+  checkAndSetTotalSelect();
+};
+
+/**
+ * Проверяет и выставляет глобальный селект
+ */
+const checkAndSetTotalSelect = (): void => {
+  let isTotalSelect = items.value.length > 0;
+
+  if (isTotalSelect) isTotalSelect = items.value.every(item => item.isSelect);
+
+  state.isTotalSelect = isTotalSelect;
+};
+
+const init = (): void => {
+  const cloned: ISelectColumnTable<T>[] = JSON.parse(
+    JSON.stringify(props.items)
+  );
+
+  items.value = cloned.map<ISelectColumnTableWithSelect<T>>(item => ({
+    isSelect: false,
+    ...item
+  }));
+};
+
+onMounted(() => {
+  init();
 });
 </script>
 
