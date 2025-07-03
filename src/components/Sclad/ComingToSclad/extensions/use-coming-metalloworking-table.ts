@@ -15,6 +15,10 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalWorkingStore);
 
+  /**
+   * * Для выбора filters другого типа кроме all необходимо вынести filter в ref в компонент,
+   * * где будет передаваться в chip
+   */
   const state = reactive<{
     isScrolling: boolean;
     page: number;
