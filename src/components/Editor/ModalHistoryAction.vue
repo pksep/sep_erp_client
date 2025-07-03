@@ -92,7 +92,7 @@
           </YTableTd>
 
           <YTableTd class="modal-history-action__td">
-            {{ action?.user?.login }}
+            {{ action?.action.join(', \n') }}
           </YTableTd>
         </YTableRow>
       </template>

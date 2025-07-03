@@ -1,3 +1,5 @@
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
 export enum MonthEnum {
   january = 'january',
   february = 'february',
@@ -11,6 +13,15 @@ export enum MonthEnum {
   october = 'october',
   november = 'november',
   december = 'december'
+}
+
+export enum RecourcesEntityEnum {
+  // легаси обозначение в бд
+  mat = 'mat',
+  material = ActionEntityTypes.material,
+  instrument = ActionEntityTypes.instrument,
+  equipment = ActionEntityTypes.equipment,
+  inventary = ActionEntityTypes.inventary
 }
 
 export enum OnlineBoardEnum {

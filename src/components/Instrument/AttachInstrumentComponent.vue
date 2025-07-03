@@ -62,7 +62,7 @@
       :list="state.entity.companies"
       @response="unmountCompaniesModal"
       @unmount="state.showSelectCompanyModal = false"
-      :is="ActionEntityTypes.instrument"
+      :type-recource="RecourcesEntityEnum.instrument"
     />
   </div>
 </template>
@@ -70,8 +70,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
 import { IAttachCompanyComponent } from '@/components/Company/interfaces/interface';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
 const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
   editable: false

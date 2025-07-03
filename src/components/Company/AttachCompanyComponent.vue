@@ -1,6 +1,9 @@
 <template>
   <div class="attach-company-component">
-    <YTable class="attach-company-component">
+    <YTableSimple
+      class="attach-company-component"
+      v-if="state.entity.companies?.length"
+    >
       <template #head>
         <YHeadTableRow class="attach-company-component__head-row">
           <YTableTh class="attach-company-component__th" width="68">№</YTableTh>
@@ -45,7 +48,7 @@
           </YTableTd>
         </YTableRow>
       </template>
-    </YTable>
+    </YTableSimple>
 
     <YButton
       v-if="state.isEdit"

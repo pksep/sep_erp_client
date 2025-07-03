@@ -68,7 +68,10 @@
         data-testid="ProductionTask-TaskByUsersTableContainer"
       >
         <div
-          v-if="state.tOperationMetallList.length"
+          v-if="
+            state.tOperationMetallList.length &&
+            state.productionType !== StockOrderType.ass
+          "
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
         >
           <h3 data-testid="ProductionTask-MetalloworkingTOperation-H3">
@@ -83,7 +86,10 @@
         </div>
 
         <div
-          v-if="state.tOpeartionAssemblyList.length"
+          v-if="
+            state.tOpeartionAssemblyList.length &&
+            state.productionType !== StockOrderType.metall
+          "
           data-testid="ProductionTask-AssemblyTOperation-Container"
         >
           <h3 data-testid="ProductionTask-AssemblyTOperation-H3">

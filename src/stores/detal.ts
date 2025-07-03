@@ -12,7 +12,8 @@ import {
   IResponseRowsPagination,
   ModelDetalDeficit,
   ModelDetal,
-  UpCreateDetalDtoType
+  UpCreateDetalDtoType,
+  sortProductionItems
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
@@ -261,6 +262,12 @@ export const useDetalStore = defineStore('detal', {
         const res = await result.json();
 
         this.addDeficit(res);
+
+        this._detal = sortProductionItems<ModelDetal>({
+          itemToSort: this._detal,
+          shipmentPath: [['shipment']],
+          entityPath: []
+        });
 
         return res;
       } catch (error) {

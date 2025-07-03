@@ -18,6 +18,10 @@
           :default_item="false"
           :key="randomUUID"
         />
+        <SmalProductionTable
+          v-if="state.selectProductionTasks?.length"
+          :items="state.selectProductionTasks"
+        />
         <h4 data-testid="BoardFilters-sortByDateShipments">
           Дата планируемой отгрузки:
         </h4>
@@ -61,6 +65,7 @@
         />
       </div>
     </div>
+
     <div>
       <h4 data-testid="BoardFilters-sortByMOOrAssembly">
         Сортировка по МО/Сборке
@@ -113,6 +118,7 @@
 
     <ModalProductionTask
       :key="state.productionTaskModalKey"
+      :production-operation-type="StockOrderType.ass"
       v-if="state.productionTaskModalKey"
       @select="selectProductionTask"
     />
@@ -134,10 +140,15 @@ import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import { DateMethods, StockOrderType } from '@sep-erp-server/zod-shared';
+import {
+  DateMethods,
+  ModelProductionTask,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
-import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import { random } from 'lodash';
+import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
+import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -175,7 +186,7 @@ const state = reactive<IStateBoardFilter>({
     },
     childrenByProductionTaskIds: []
   },
-
+  selectProductionTasks: [],
   shipmentsModalKey: null,
   shipmentsInclude: [],
   shipmentsCustomer: [OrderTypeEnum.sclad, OrderTypeEnum.buyer],
@@ -189,8 +200,10 @@ const unmountWorkingOperation = oper => {
   emit('unmount', state.filterObject);
 };
 
-const selectProductionTask = (productionTaskId: number): void => {
-  state.filterObject.childrenByProductionTaskIds = [productionTaskId];
+const selectProductionTask = (productionTask: ModelProductionTask): void => {
+  if (!productionTask) return;
+  state.selectProductionTasks = [productionTask];
+  state.filterObject.childrenByProductionTaskIds = [productionTask?.id];
   state.productionTaskModalKey = null;
   return emit('unmount', state.filterObject);
 };
@@ -287,6 +300,8 @@ onMounted(async () => {
   state.userInformation = Number(route.params.userIdByProductionTask)
     ? await userStore.getUserById(Number(route.params.userIdByProductionTask))
     : null;
+
+  emit('unmount', state.filterObject);
 });
 </script>
 

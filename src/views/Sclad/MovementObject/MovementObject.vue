@@ -142,10 +142,10 @@
       </div>
     </ButtonSaveAndCancel>
     <ModalUpComing
-      :key="state.keyUpComing"
-      v-if="state.keyUpComing"
-      :waybill-id="state.waybillId"
+      :open="state.isShowWaybillModal"
+      :waybill_id="state.waybillId"
       :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybillId}`"
+      @unmount-close="unmountCloseWaybillModal"
     />
     <YLoader
       data-testid="MovementObject-MovementObject-Loader-Loading"
@@ -154,7 +154,6 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { reactive, computed, onUnmounted } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
@@ -188,7 +187,7 @@ const state = reactive({
     end: null
   },
   waybillId: null,
-  keyUpComing: null,
+  isShowWaybillModal: false,
   movementObjectsHistoryCount: computed(
     () => movementObjectStore.movementObjectsHistoryCount
   ),
@@ -278,11 +277,15 @@ const printPage = (): void => {
   });
 };
 
+const unmountCloseWaybillModal = (): void => {
+  state.isShowWaybillModal = false;
+};
+
 const openComing = (waybillId: number): void => {
   if (!waybillId) return showMessage('', 'Приход не найден', 'w');
 
   state.waybillId = waybillId;
-  state.keyUpComing = random(1, 999);
+  state.isShowWaybillModal = true;
 };
 
 onUnmounted(() => {
