@@ -105,14 +105,14 @@
             :src="PATH_TO_FILE_CDN + item?.ava_path"
             alt=""
             class="coming-provier-table__image"
-            data-testid="TableComplect-TableComplect-RowImage"
+            data-testid="ComingProviderTable-RowImage"
           />
           <img
             v-else
             src="@/assets/img/not_fount_img.jpg"
             class="coming-provier-table__image"
             alt=""
-            data-testid="TableComplect-TableComplect-RowDefaultImage"
+            data-testid="ComingProviderTable-RowDefaultImage"
           />
         </YTableTd>
 

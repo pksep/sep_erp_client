@@ -14,13 +14,26 @@
     @unmount-documents="unmountDocuments"
   >
     <template #default>
-      <div class="modal-add-new-waybill__main">
-        <p v-if="!isProvider" class="modal-add-new-waybill__provider-label">
-          <span class="modal-add-new-waybill__provider-title">
+      <div
+        class="modal-add-new-waybill__main"
+        data-testId="ModalAddNewWaybill-Main"
+      >
+        <p
+          v-if="!isProvider"
+          class="modal-add-new-waybill__provider-label"
+          data-testId="ModalAddNewWaybill-ProviderLabel"
+        >
+          <span
+            class="modal-add-new-waybill__provider-title"
+            data-testId="ModalAddNewWaybill-ProviderTitle"
+          >
             Поставщик:
           </span>
 
-          <span class="modal-add-new-waybill__provider">
+          <span
+            class="modal-add-new-waybill__provider"
+            data-testId="ModalAddNewWaybill-Provider"
+          >
             {{ props.type }}
           </span>
         </p>
@@ -36,15 +49,25 @@
           @clear="unmountClearProvider"
         />
 
-        <div class="modal-add-new-waybill__table-wrapper">
-          <ContrastBlock class="modal-add-new-waybill__block">
-            <div class="modal-add-new-waybill__block-title">
+        <div
+          class="modal-add-new-waybill__table-wrapper"
+          data-testId="ModalAddNewWaybill-TableWrapper"
+        >
+          <ContrastBlock
+            class="modal-add-new-waybill__block"
+            data-testId="ModalAddNewWaybill-Block"
+          >
+            <div
+              class="modal-add-new-waybill__block-title"
+              data-testId="ModalAddNewWaybill-BlockTitle"
+            >
               Потенциальные от {{ props.type }}
             </div>
 
             <div
               v-if="props.type === WaybilTypeComingEnums.metal"
               class="modal-add-new-waybill__available"
+              data-testId="ModalAddNewWaybill-Available"
             >
               <Chip
                 v-model="stateMetalloworking.filters"
@@ -67,6 +90,7 @@
             <div
               v-if="props.type === WaybilTypeComingEnums.cbed"
               class="modal-add-new-waybill__available"
+              data-testId="ModalAddNewWaybill-Available"
             >
               <Chip
                 v-model="stateAssemble.filters"
@@ -124,7 +148,10 @@
             </template>
           </ContrastBlock>
 
-          <div class="modal-add-new-waybill__actions-buttons">
+          <div
+            class="modal-add-new-waybill__actions-buttons"
+            data-testId="ModalAddNewWaybill-Buttons"
+          >
             <YButton
               v-if="isProvider"
               size="small"
@@ -163,7 +190,11 @@
           </div>
         </div>
 
-        <div v-if="isExitsChoosedItems" class="modal-add-new-waybill__block">
+        <div
+          v-if="isExitsChoosedItems"
+          class="modal-add-new-waybill__block"
+          data-testId="ModalAddNewWaybill-Block"
+        >
           <div class="modal-add-new-waybill__block-title">
             Выбранные позиции
           </div>
@@ -187,7 +218,10 @@
     </template>
 
     <template #bottom>
-      <div class="modal-add-new-waybill__buttons">
+      <div
+        class="modal-add-new-waybill__buttons"
+        data-testId="ModalAddNewWaybill-Buttons"
+      >
         <YButton
           class="modal-add-new-waybill__button"
           type="outline"

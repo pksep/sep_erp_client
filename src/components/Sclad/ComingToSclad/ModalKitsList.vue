@@ -8,7 +8,7 @@
     <template #title> Скомплектованные наборы </template>
 
     <template #default>
-      <div class="modal-kits-list__main">
+      <div class="modal-kits-list__main" data-testId="ModalKitsList-Main">
         <KitsListTable
           :kits="state.kits"
           :max-create-quantity
@@ -16,14 +16,18 @@
           @unmount-change="umountChangeKits"
         />
 
-        <div class="modal-kits-list__text">Итоги: {{ maxSelectReceived }}</div>
+        <div class="modal-kits-list__text" data-testId="ModalKitsList-Text">
+          Итоги: {{ maxSelectReceived }}
+        </div>
 
-        <div class="modal-kits-list__text">Осталось: {{ leftByMax }}</div>
+        <div class="modal-kits-list__text" data-testId="ModalKitsList-Text">
+          Осталось: {{ leftByMax }}
+        </div>
       </div>
     </template>
 
     <template #bottom>
-      <div class="modal-kits-list__buttons">
+      <div class="modal-kits-list__buttons" data-testId="ModalKitsList-Buttons">
         <YButton
           class="modal-kits-list__button"
           type="outline"

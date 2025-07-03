@@ -1,16 +1,32 @@
 <template>
   <BaseModal class="modal-coming" v-bind="props" @unmount-close="unmountClose">
     <Transition name="modal-coming-main">
-      <div v-if="state.isShowSelection" class="modal-coming__main">
-        <YCard class="modal-coming__card" @click="handleChooseMetalloworking">
+      <div
+        v-if="state.isShowSelection"
+        class="modal-coming__main"
+        data-testId="ModalComing-Main"
+      >
+        <YCard
+          class="modal-coming__card"
+          @click="handleChooseMetalloworking"
+          data-testId="ModalComing-Main-Card"
+        >
           Металлообработка
         </YCard>
 
-        <YCard class="modal-coming__card" @click="handleChooseAssembly">
+        <YCard
+          class="modal-coming__card"
+          @click="handleChooseAssembly"
+          data-testId="ModalComing-Main-Card"
+        >
           Сборка
         </YCard>
 
-        <YCard class="modal-coming__card" @click="handleChooseProvider">
+        <YCard
+          class="modal-coming__card"
+          @click="handleChooseProvider"
+          data-testId="ModalComing-Main-Card"
+        >
           Поставщик
         </YCard>
       </div>

@@ -14,13 +14,28 @@
       <div
         id="waybill-template-modal__content"
         class="waybill-template-modal__content"
+        data-testId="WaybillTemplateModal-Content"
       >
         <slot />
 
-        <div class="waybill-template-modal__row">
-          <ContrastBlock class="waybill-template-modal__content-wrapper">
-            <div class="waybill-template-modal__block">
-              <div class="waybill-template-modal__block-title">Медиа файлы</div>
+        <div
+          class="waybill-template-modal__row"
+          data-testId="WaybillTemplateModal-Row"
+        >
+          <ContrastBlock
+            class="waybill-template-modal__content-wrapper"
+            data-testId="WaybillTemplateModal-ContentWrapper"
+          >
+            <div
+              class="waybill-template-modal__block"
+              data-testId="WaybillTemplateModal-Block"
+            >
+              <div
+                class="waybill-template-modal__block-title"
+                data-testId="WaybillTemplateModal-BlockTitle"
+              >
+                Медиа файлы
+              </div>
 
               <AttachFileComponent
                 v-if="isEdit || state.documents.length"
@@ -28,14 +43,24 @@
                 :editable="isEdit"
               />
 
-              <div v-else class="waybill-template-modal__block-info">
+              <div
+                v-else
+                class="waybill-template-modal__block-info"
+                data-testId="WaybillTemplateModal-BlockInfo"
+              >
                 Файлы отсутствуют
               </div>
             </div>
           </ContrastBlock>
 
-          <div class="waybill-template-modal__block">
-            <div class="waybill-template-modal__block-title">
+          <div
+            class="waybill-template-modal__block"
+            data-testId="WaybillTemplateModal-Block"
+          >
+            <div
+              class="waybill-template-modal__block-title"
+              data-testId="WaybillTemplateModal-BlockTitle"
+            >
               Описание/Примечание
             </div>
 

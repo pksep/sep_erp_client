@@ -1,6 +1,13 @@
 <template>
-  <label class="chip">
-    <input :type class="chip__input" v-model="model" :value :name />
+  <label class="chip" data-testId="Chip">
+    <input
+      :type
+      class="chip__input"
+      v-model="model"
+      :value
+      :name
+      data-testId="Chip-Input"
+    />
     <slot></slot>
   </label>
 </template>

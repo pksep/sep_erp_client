@@ -5,8 +5,11 @@
     </template>
 
     <template #default>
-      <div class="coming-to-sclad__main">
-        <div class="coming-to-sclad__filters">
+      <div class="coming-to-sclad__main" data-testid="ComingToSclad-Main">
+        <div
+          class="coming-to-sclad__filters"
+          data-testid="ComingToSclad-filters"
+        >
           <YCalendar
             class="coming-to-sclad__calendar"
             is-range
@@ -22,8 +25,14 @@
           />
         </div>
 
-        <div class="coming-to-sclad__content">
-          <div class="coming-to-sclad__table-wrapper">
+        <div
+          class="coming-to-sclad__content"
+          data-testid="ComingToSclad-Content"
+        >
+          <div
+            class="coming-to-sclad__table-wrapper"
+            data-testid="ComingToSclad-TableWrapper"
+          >
             <ComingToScladTable
               class="coming-to-sclad__table"
               :waybills="state.getAllWaybills"
@@ -32,11 +41,15 @@
             />
           </div>
 
-          <div class="coming-to-sclad__buttons">
+          <div
+            class="coming-to-sclad__buttons"
+            data-testid="ComingToSclad-Buttons"
+          >
             <YButton
               class="coming-to-sclad__button"
               size="small"
               disabled
+              data-testid="ComingToSclad-Button"
               @click="handlePrint"
             >
               <template #left-icon>
@@ -45,6 +58,7 @@
                   width="16"
                   height="16"
                   name="printer"
+                  data-testid="ComingToSclad-Button-Icon"
                 />
               </template>
 
@@ -56,6 +70,7 @@
             <YButton
               class="coming-to-sclad__button"
               size="small"
+              data-testid="ComingToSclad-Button"
               @click="handleComing"
             >
               {{ $t('comingToSclad.buttons.parish') }}

@@ -6,21 +6,45 @@
     @unmounted="$emit('unmount-unmounted')"
     @end-animation="$emit('unmount-end-animation')"
   >
-    <div v-if="loader" class="modal-right__loader-wrapper">
-      <div class="modal-right__loader-background">
-        <YLoader class="modal-right__loader" />
+    <div
+      v-if="loader"
+      class="modal-right__loader-wrapper"
+      data-testId="ModalRight-LoaderWrapper"
+    >
+      <div
+        class="modal-right__loader-background"
+        data-testId="ModalRight-LoaderBackground"
+      >
+        <YLoader class="modal-right__loader" data-testId="ModalRight-Loader" />
       </div>
     </div>
-    <div class="modal-right__content" :class="classContent">
-      <div class="modal-right__main" :class="classMain">
-        <h4 v-if="$slots['title']" class="modal-right__title">
+
+    <div
+      class="modal-right__content"
+      :class="classContent"
+      data-testId="ModalRight-Content"
+    >
+      <div
+        class="modal-right__main"
+        :class="classMain"
+        data-testId="ModalRight-Main"
+      >
+        <h4
+          v-if="$slots['title']"
+          class="modal-right__title"
+          data-testId="ModalRight-Title"
+        >
           <slot name="title"></slot>
         </h4>
 
         <slot></slot>
       </div>
 
-      <div v-if="$slots['bottom']" class="modal-right__bottom">
+      <div
+        v-if="$slots['bottom']"
+        class="modal-right__bottom"
+        data-testId="ModalRight-Bottom"
+      >
         <slot name="bottom"></slot>
       </div>
     </div>
