@@ -3,7 +3,7 @@
     v-bind="props"
     @unmount-close="closeModal"
     :data-testid="props.dataTestid"
-    width="1880px"
+    width="1870px"
   >
     <template #title>
       Накладная на комплектацию

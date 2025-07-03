@@ -24,8 +24,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@sep-erp-server/zod-shared':
-        specifier: ^0.0.336
-        version: 0.0.336
+        specifier: ^0.0.363
+        version: 0.0.363
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.3))(eslint-plugin-vue@9.33.0(eslint@8.57.1))(eslint@8.57.1)
@@ -54,8 +54,8 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.17(typescript@5.6.3))
       sep-yui:
-        specifier: ^0.1.48
-        version: 0.1.48(typescript@5.6.3)(vue@3.5.17(typescript@5.6.3))
+        specifier: ^0.1.52
+        version: 0.1.52(typescript@5.6.3)(vue@3.5.17(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -621,8 +621,8 @@ packages:
   '@rushstack/eslint-patch@1.11.0':
     resolution: {integrity: sha512-zxnHvoMQVqewTJr/W4pKjF0bMGiKJv1WX7bSrkl46Hg0QjESbzBROWK0Wg4RphzSOS5Jiy7eFimmM3UgMrMZbQ==}
 
-  '@sep-erp-server/zod-shared@0.0.336':
-    resolution: {integrity: sha512-+LObMu7ajHQMNd60icqu7ABTaf69cd32Z5uI51CnjjPC+lqpkEq2q7R1Xd0hpCUtOYGHKfknPfJcaxEF/N3hdg==}
+  '@sep-erp-server/zod-shared@0.0.363':
+    resolution: {integrity: sha512-bAP20fmBp5UIGo136SelFj7LPRKU31SiZMM0dwK36TGEvMerojyzKp31Y1ifP+92Aw3HUPSWwSihttIk4D+rvA==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -2519,8 +2519,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@0.1.48:
-    resolution: {integrity: sha512-fcrjSZPEW/5ZLxkJPdb0rHxHafYrBsh2V9YcLU81M/AodMF435zxhrtGvHoFh+7bMy9JH5nkwRopo3A31MV2Tg==}
+  sep-yui@0.1.52:
+    resolution: {integrity: sha512-jBdF8Cr6YE/fm1kaE+0emtvtOF6z0/i0RFjtLV+WGmDuwqoDRBdwIcKo/z4aiIxr9/MiMP3UjtGwTgPzcv+6Tw==}
     peerDependencies:
       vue: '>=3'
 
@@ -3475,7 +3475,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.11.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.336':
+  '@sep-erp-server/zod-shared@0.0.363':
     dependencies:
       '@types/lodash': 4.17.18
       lodash: 4.17.21
@@ -5749,7 +5749,7 @@ snapshots:
 
   semver@7.7.2: {}
 
-  sep-yui@0.1.48(typescript@5.6.3)(vue@3.5.17(typescript@5.6.3)):
+  sep-yui@0.1.52(typescript@5.6.3)(vue@3.5.17(typescript@5.6.3)):
     dependencies:
       '@angelblanco/v-calendar': 3.1.3(@popperjs/core@2.11.8)(vue@3.5.17(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.6
