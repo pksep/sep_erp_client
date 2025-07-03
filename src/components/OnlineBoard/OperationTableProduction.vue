@@ -177,7 +177,10 @@
           >
             {{ productionItem.actualCount }}
           </td>
-          <td class="center" :data-testid="`OperationTable-OperationsCell`">
+          <td
+            class="center"
+            :data-testid="`OperationTableProduction-OperationsCell`"
+          >
             <p>{{ showOperationLength(productionItem) }}</p>
             <img
               src="@/assets/img/link.jpg"
@@ -280,12 +283,10 @@
     />
 
     <ModalOperationPath
-      @unmount="closeOperationModal"
-      :open="state.assembleId"
-      :assemble-id="state.assembleId"
-      v-if="state.showOperationPathModal && state.assembleId"
-      :key="state.keyOperationPathModal"
-      :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.keyOperationPathModal}`"
+      :open="Boolean(state.showOperationPathModal && state.assembleId)"
+      :assembleId="state.assembleId"
+      :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+      @unmount-close="closeOperationModal"
     />
   </div>
 </template>
@@ -307,7 +308,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { IOperationTableProduction } from './interfaces/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
-import ModalOperationPath from '../Assembly/ModalOperationPath.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
 
 const emit = defineEmits(['unmount-dbclick']);

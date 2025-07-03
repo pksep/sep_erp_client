@@ -217,7 +217,7 @@
           class="modal-start-production__button"
           @click="start"
           :disabled="state.loader"
-          data-testid="ModalStartProduction-ComplectationTable-CancelButton"
+          data-testid="ModalStartProduction-ComplectationTable-InProduction"
         >
           {{ $t('startProduction.buttons.intoProduction') }}
         </YButton>
