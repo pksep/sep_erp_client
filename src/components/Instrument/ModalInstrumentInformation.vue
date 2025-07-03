@@ -152,7 +152,10 @@ const closeModal = (): void => {
 watch(
   () => props.open,
   async () => {
-    if (!props.id) return (state.openModal = false);
+    if (!props.id) {
+      closeModal();
+      return;
+    }
     state.openModal = props.open;
     await instrumentStore.fetchOneNameInstrument(props.id);
     state.getOneNameInstrument.documents = state.getOneNameInstrument.documents
@@ -163,7 +166,10 @@ watch(
 );
 
 onMounted(async () => {
-  if (!props.id) return (state.openModal = false);
+  if (!props.id) {
+    closeModal();
+    return;
+  }
   if (props.open === undefined) {
     state.openModal = true;
   } else {
