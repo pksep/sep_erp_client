@@ -29,6 +29,7 @@
       <YButton
         @click="clearAllFilters"
         pill
+        size="small"
         :disabled="state.isClearDisabled"
         :data-testid="`${props.dataTestid}-Clear`"
         >Сбросить</YButton
@@ -181,5 +182,10 @@ defineExpose({
 }
 .shipments-table-block__table {
   height: calc(100vh - 304px);
+
+  &:has(.is-sclad) {
+    height: fit-content;
+    max-height: calc(100vh - 319px);
+  }
 }
 </style>

@@ -330,4 +330,8 @@ td.draggable-table__td {
   padding: 0;
   border: 0;
 }
+
+td {
+  overflow-wrap: anywhere;
+}
 </style>

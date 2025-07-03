@@ -928,7 +928,8 @@ table {
   padding: 15px;
   box-shadow: 0 0 22px 0 #00000012;
   border-radius: 10px;
-  position: absolute;
+  position: sticky;
+  z-index: 9;
   width: 1476px;
   bottom: 30px;
   background-color: var(--white);
@@ -941,8 +942,8 @@ table {
   }
 }
 
-.modal-content {
-  padding-bottom: 100px;
+* {
+  overflow-wrap: anywhere;
 }
 
 :deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {

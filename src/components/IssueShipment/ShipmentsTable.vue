@@ -84,7 +84,7 @@
                 width="69"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
-                Кол-во, дней
+                Кол-во дней
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
@@ -130,6 +130,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                style="padding-inline: 10px"
                 width="119"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
@@ -318,6 +319,7 @@
               </YTableTd>
               <YTableTd
                 class="table-yui-kit__td center"
+                :class="{ color_red: daysToGo(shipments.date_shipments) < 0 }"
                 width="84"
                 :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
               >
@@ -485,11 +487,11 @@
         :data-testid="`${props.dataTestid}-ModalShipment`"
       />
       <ModalAddWaybill
-        v-if="state.keyAddWaybill && state.selectedAss?.id"
-        :key="state.keyAddWaybill"
-        :type_open="'open'"
+        :open="state.showWaybill"
+        :type-open="'see'"
         :assemblyId="state.selectedAss?.id"
         :data-testid="`${props.dataTestid}-ModalAddWaybill`"
+        @close="state.showWaybill = false"
       />
       <ModalProduct
         v-if="!!state.selectedProductId"
@@ -574,7 +576,7 @@ const state = reactive({
   buyerIdFromProps: 0,
   searchString: '',
   searchEnteredString: '',
-  keyAddWaybill: null,
+  showWaybill: false,
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getShipments: computed(
@@ -833,7 +835,7 @@ const openWaybillModal = async shipments => {
   state.loader = false;
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
-  state.keyAddWaybill = random(1, 999);
+  state.showWaybill = true;
   state.selectedAss = assembly;
 };
 
@@ -908,8 +910,9 @@ defineExpose({
 
 <style scoped>
 div.shipments-content {
-  &:not(:has(.in-modal)) {
-    height: calc(100vh - 318px);
+  &:not(:has(.in-modal)).is-sclad {
+    height: fit-content;
+    max-height: calc(100vh - 318px);
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
