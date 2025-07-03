@@ -46,7 +46,7 @@ const useStockOrderSupplyTable = (
         entityId: null,
         page: state.page,
         searchString: state.searchString,
-        typeObject: toValue(type)
+        entityType: toValue(type)
       });
 
       if (res) state.items = getStockOrderSupply(getRemains.value);
