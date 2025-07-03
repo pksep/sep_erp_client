@@ -444,7 +444,7 @@
         </YButton>
         <YButton
           @click="save"
-          :disabled="!state.userId"
+          :disabled="!state.userId || !state.date"
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
         >
@@ -452,7 +452,7 @@
         </YButton>
         <YButton
           v-else
-          :disabled="!state.userId"
+          :disabled="!state.userId || !state.date"
           @click="fethUpdate"
           data-testid="ModalMark-Button-Update"
         >
@@ -586,11 +586,13 @@ const handleChangeActualKol = () => {
       state.operationExecutionTime.helperTime * state.actualKol +
       state.operationExecutionTime.preTime;
   }
-  state.executionTime = Math.round(
-    state.operationExecutionTime.mainTime * state.actualKol +
-      state.operationExecutionTime.helperTime * state.actualKol +
-      state.operationExecutionTime.preTime
-  );
+  if (state.actualKol > 0) {
+    state.executionTime = Math.round(
+      state.operationExecutionTime.mainTime * state.actualKol +
+        state.operationExecutionTime.helperTime * state.actualKol +
+        state.operationExecutionTime.preTime
+    );
+  }
 };
 
 const filterUsers = (val: string): void => {
