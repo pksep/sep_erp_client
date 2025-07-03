@@ -313,7 +313,7 @@ const returnList = (): void => {
           break;
 
         default:
-          if (item.quantity <= 0.01) {
+          if (item.quantity < 0.01) {
             error[1] = item.name + ' не может быть меньше 0.01';
           }
           break;
