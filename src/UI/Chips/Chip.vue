@@ -16,7 +16,7 @@ withDefaults(defineProps<IChipProps<T>>(), {
   type: 'checkbox'
 });
 
-const model = defineModel();
+const model = defineModel<T>({ default: null });
 </script>
 
 <style scoped>

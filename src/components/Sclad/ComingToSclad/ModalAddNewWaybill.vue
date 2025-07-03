@@ -479,6 +479,30 @@ const state = reactive<{
   assembleKits: {}
 });
 
+/**
+ * Обрабатываем здесь, потому что внутри composable функции не нашел корректный способ
+ * обрабатывать resetFilter из-за которого дублируются данные при повторном открытие
+ */
+watch(
+  () => stateAssemble.filters,
+  async () => {
+    if (props.open) {
+      clearPaginationAssemble();
+      await fetchAssembleComing();
+    }
+  }
+);
+
+watch(
+  () => stateMetalloworking.filters,
+  async () => {
+    if (props.open) {
+      clearPaginationMetalloworking();
+      await fetchMetaloworkingComing();
+    }
+  }
+);
+
 const unmountClose = (): void => {
   emit('unmount-close');
 };

@@ -36,10 +36,13 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     filters: EnumAssembleCominFilter.all
   });
 
-  watch([() => state.searchString, () => state.filters], async () => {
-    clearPagination();
-    await fetchAssembleComing();
-  });
+  watch(
+    () => state.searchString,
+    async () => {
+      clearPagination();
+      await fetchAssembleComing();
+    }
+  );
 
   const fetchAssembleComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {

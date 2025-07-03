@@ -31,10 +31,13 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
     filters: EnumMetalloworkinCominFilter.all
   });
 
-  watch([() => state.searchString, () => state.filters], async () => {
-    clearPagination();
-    await fetchMetaloworkingComing();
-  });
+  watch(
+    () => state.searchString,
+    async () => {
+      clearPagination();
+      await fetchMetaloworkingComing();
+    }
+  );
 
   const fetchMetaloworkingComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {

@@ -132,6 +132,7 @@
         >
           <div class="coming-table__label">
             {{ coming.name }}
+            {{ coming.type }}
 
             <div
               class="coming-table__icons"
@@ -278,7 +279,7 @@ import {
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ComingTable'
@@ -452,7 +453,8 @@ const setAllSelected = (): void => {
 };
 
 const getComings = (): IComingWithPopover[] => {
-  const showingComings = props.comings.filter(
+  const cloned: IComing[] = JSON.parse(JSON.stringify(props.comings));
+  const showingComings = cloned.filter(
     coming => !props.hideIds.includes(coming.id)
   );
 
@@ -500,8 +502,16 @@ const init = (): void => {
   emit('unmount-select', permittedComings);
 };
 
+const reset = (): void => {
+  state.comings = [];
+};
+
 onMounted(() => {
   init();
+});
+
+onUnmounted(() => {
+  reset();
 });
 </script>
 
