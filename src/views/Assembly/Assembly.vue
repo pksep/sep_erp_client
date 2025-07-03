@@ -5,7 +5,12 @@
       class="order-filter__with-filters"
       data-testid="DeficitCbed-Filters-Wrapper"
     >
-      <YButton class="order-filter__build" size="small" type="outline">
+      <YButton
+        class="order-filter__build"
+        size="small"
+        type="outline"
+        @click="openBuildOperation"
+      >
         Сборка по операциям
       </YButton>
       <OrderFilter
@@ -188,6 +193,7 @@
                 id="th8"
                 data-testid="Assembly-TableBody-TdDateModal"
               >
+                                <!--
                 <img
                   src="@/assets/img/link.jpg"
                   @click="
@@ -197,6 +203,7 @@
                   atl="Показать"
                   data-testid="Assembly-TableBodyTrTd8Image"
                 />
+-->
               </YTableTd>
               <YTableTd
                 class="center"
@@ -207,7 +214,6 @@
                 <p data-testid="Assembly-TableBodyTrTd9Paragraph">
                   {{ showOperationLength(assemble) }}
                 </p>
-                -->
                 <div class="result-work-table__image-div">
                   <img
                     src="@/assets/img/link.jpg"
@@ -216,6 +222,7 @@
                     data-testid="Assembly-TableBodyTrTd9Image"
                   />
                 </div>
+                -->
               </YTableTd>
               <YTableTd />
               <YTableTd />
@@ -286,39 +293,39 @@
             </YTableRow>
           </template>
         </YTable>
-        <div
-          v-if="state.hasAcess"
-          class="btn-control"
-          data-testid="Assembly-ButtonControl"
-        >
-          <YButton
-            @click="openModalPrint"
-            :disabled="state.isDisabled"
-            data-testid="Assembly-Button-PrintColumns"
-          >
-            <template #left-icon>
-              <YIcon width="16" height="16" name="printer" />
-            </template>
-            Столбцы для печати
-          </YButton>
-          <YButton
-            @click="exportToExcel"
-            data-testid="Assembly-Button-ExportToExcel"
-          >
-            Экспорт в EXCEL
-          </YButton>
-          <YButton
-            :disabled="state.isDisabled"
-            @click="openBanDialog"
-            data-testid="BaseDetals-Button-Archive"
-          >
-            <template #left-icon>
-              <YIcon width="16" height="16" name="archive" />
-            </template>
-            Архив
-          </YButton>
-        </div>
       </section>
+      <div
+        v-if="state.hasAcess"
+        class="assembly__buttons"
+        data-testid="Assembly-ButtonControl"
+      >
+        <YButton
+          @click="openModalPrint"
+          :disabled="state.isDisabled"
+          data-testid="Assembly-Button-PrintColumns"
+        >
+          <template #left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Столбцы для печати
+        </YButton>
+        <YButton
+          @click="exportToExcel"
+          data-testid="Assembly-Button-ExportToExcel"
+        >
+          Экспорт в EXCEL
+        </YButton>
+        <YButton
+          :disabled="state.isDisabled"
+          @click="openBanDialog"
+          data-testid="BaseDetals-Button-Archive"
+        >
+          <template #left-icon>
+            <YIcon width="16" height="16" name="archive" />
+          </template>
+          Архив
+        </YButton>
+      </div>
     </div>
     <BanDialog
       :dialog-open="state.banDialog"
@@ -346,10 +353,10 @@
       @unmount-close="unmountCloseModal"
     />
     <ModalWorkingsOperations
-      :key="state.key_operation_m"
-      v-if="state.key_operation_m"
-      :is_type="'ass'"
-      :data-testid="`Assembly-Modal-WorkingsOperations${state.key_operation_m}`"
+      v-if="state.openBuildOperation"
+      :key="state.buildOperationKey"
+      is_type="ass"
+      data-testid="Assembly-Modal-WorkingsOperations"
     />
 
     <ModalShipmentsToIzed
@@ -442,7 +449,6 @@ const state = reactive({
   showDescriptionModal: false,
 
   isShowAsembleOperationModal: false,
-  key_operation_m: 0,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -450,6 +456,8 @@ const state = reactive({
 
   assemble_props: null,
   showModalUserList: false,
+  openBuildOperation: false,
+  buildOperationKey: random(1, 999),
   isDisabled: true,
 
   loader: false,
@@ -554,6 +562,11 @@ const combackArchive = async () => {
 };
 */
 
+const openBuildOperation = () => {
+  state.openBuildOperation = true;
+  state.buildOperationKey = random(1, 999);
+};
+
 const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
   state.responsibleUserId = null;
@@ -624,10 +637,10 @@ const openIzd = (ass: ModelAssemble): void => {
   }
 };
 
-const returnShipmentsDateModal = (izd, type) => {
+const returnShipmentsDateModal = (assemble) => {
   state.typeForShipment =
-    type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
-  state.idForSchipment = izd.id;
+    assemble.type_izd === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
+  state.idForSchipment = assemble.cbed?.id;
   state.shipmentKey = random(1, 999);
 };
 
@@ -908,7 +921,7 @@ onBeforeUnmount(async () => {
 }
 
 .assembly-table {
-  height: calc(100vh - 305px);
+  height: calc(100vh - 358px);
 }
 
 .assembly__circular-progress {
@@ -926,6 +939,14 @@ onBeforeUnmount(async () => {
 .order-filter__build {
   justify-self: start;
   grid-column: build;
+}
+
+.assembly__buttons {
+  grid-column: footer;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 10px;
+  justify-self: end;
 }
 
 .assembly-table {
