@@ -94,7 +94,7 @@
             class="table-action__td table-action__cell"
             :data-testId="`TableAction-${state.id}-row-${idx}-cell-5`"
           >
-            {{ action?.action?.join(', \n') }}
+            {{ action?.parsedActionsText?.join(', \n') }}
           </YTableTd>
         </YTableRowNew>
       </template>
