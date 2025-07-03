@@ -69,7 +69,10 @@
     </template>
 
     <template #search>
-      <YSearch class="consumption-sclad-table__search" />
+      <YSearch
+        placeholder="Поиск по обозначению и наименованию"
+        class="consumption-sclad-table__search"
+      />
     </template>
 
     <template #body>

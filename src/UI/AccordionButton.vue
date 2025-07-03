@@ -1,10 +1,15 @@
 <template>
-  <div class="accordion-button" :class="buttonClass">
+  <div
+    class="accordion-button"
+    :class="buttonClass"
+    data-testId="AccordionButton"
+  >
     <YIcon
       name="chevron-right"
       width="24px"
       height="24px"
       class="accordion-button__arrow"
+      data-testId="AccordionButton-Icon"
     />
   </div>
 </template>

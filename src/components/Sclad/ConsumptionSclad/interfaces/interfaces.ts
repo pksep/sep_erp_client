@@ -52,8 +52,8 @@ export interface IModalExpendituresComplectPropsItem {
 }
 
 export interface IModalExpendituresComplect extends IDataTestidProp, IYModal {
-  entityType: PositionItemType;
-  entityId: number;
+  entityType?: PositionItemType;
+  entityId?: number;
 }
 
 export interface IExpendituresComplectationItem {

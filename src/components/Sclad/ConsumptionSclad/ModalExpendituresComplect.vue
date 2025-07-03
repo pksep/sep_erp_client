@@ -18,9 +18,16 @@
             class="modal-expenditures-complect__table"
           />
 
-          <div v-else class="modal-expenditures-complect__empty">
-            <span class="modal-expenditures-complect__attention">*</span>Здесь
-            пока что ничего нет
+          <div
+            v-else
+            class="modal-expenditures-complect__empty"
+            data-testId="ModalExpendtituresComplect-Empty"
+          >
+            <span
+              class="modal-expenditures-complect__attention"
+              data-testId="ModalExpendtituresComplect-Span"
+              >*</span
+            >Здесь пока что ничего нет
           </div>
         </template>
       </BaseAccordion>
@@ -35,9 +42,16 @@
             class="modal-expenditures-complect__table"
           />
 
-          <div v-else class="modal-expenditures-complect__empty">
-            <span class="modal-expenditures-complect__attention">*</span>Здесь
-            пока что ничего нет
+          <div
+            v-else
+            class="modal-expenditures-complect__empty"
+            data-testId="ModalExpendtituresComplect-Empty"
+          >
+            <span
+              class="modal-expenditures-complect__attention"
+              data-testId="ModalExpendtituresComplect-Span"
+              >*</span
+            >Здесь пока что ничего нет
           </div>
         </template>
       </BaseAccordion>
@@ -52,9 +66,16 @@
             class="modal-expenditures-complect__table"
           />
 
-          <div v-else class="modal-expenditures-complect__empty">
-            <span class="modal-expenditures-complect__attention">*</span>Здесь
-            пока что ничего нет
+          <div
+            v-else
+            class="modal-expenditures-complect__empty"
+            data-testId="ModalExpendtituresComplect-Empty"
+          >
+            <span
+              class="modal-expenditures-complect__attention"
+              data-testId="ModalExpendtituresComplect-Span"
+              >*</span
+            >Здесь пока что ничего нет
           </div>
         </template>
       </BaseAccordion>
@@ -111,6 +132,7 @@ const state = reactive<{
 const unmountClose = (): void => emit('unmount-close');
 
 const init = async (): Promise<void> => {
+  if (!props.entityId || !props.entityType) return;
   state.loader = true;
 
   let detal: ModelDetal | null = null;

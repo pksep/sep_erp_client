@@ -1,6 +1,6 @@
 <template>
-  <div class="base-accordion">
-    <div class="base-accordion__header">
+  <div class="base-accordion" data-testId="BaseAccordion">
+    <div class="base-accordion__header" data-testId="BaseAccordion-Header">
       <AccordionButton
         :is-open="state.isOpen"
         type="white"
@@ -8,13 +8,16 @@
         @click="handleToggle"
       />
 
-      <div class="base-accordion__label">
+      <div class="base-accordion__label" data-testId="BaseAccordion_Label">
         <slot name="title" />
       </div>
     </div>
 
     <template v-if="state.isOpen">
-      <div class="base-accordion__delimetr" />
+      <div
+        class="base-accordion__delimetr"
+        data-testId="BaseAccordion-Delimetr"
+      />
 
       <slot name="default" />
     </template>
