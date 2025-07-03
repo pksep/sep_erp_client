@@ -143,7 +143,7 @@
     </ButtonSaveAndCancel>
     <ModalUpComing
       :open="state.isShowWaybillModal"
-      :waybill_id="state.waybillId"
+      :waybill-id="state.waybillId"
       :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybillId}`"
       @unmount-close="unmountCloseWaybillModal"
     />
@@ -164,7 +164,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
 import print from 'print-js';
 
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IRangeForDatePicker } from 'sep-yui';
@@ -283,7 +283,6 @@ const unmountCloseWaybillModal = (): void => {
 
 const openComing = (waybillId: number): void => {
   if (!waybillId) return showMessage('', 'Приход не найден', 'w');
-
   state.waybillId = waybillId;
   state.isShowWaybillModal = true;
 };

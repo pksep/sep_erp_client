@@ -294,7 +294,7 @@ watch(
   async () => {
     if (props.open) {
       state.loader = true;
-      if (!props.order && !props.waybillId) {
+      if (!props.order || !props.waybillId) {
         state.loader = false;
       }
 
