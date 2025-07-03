@@ -603,6 +603,16 @@ export default {
       tasks: 'Производственных заданий нет'
     }
   },
+  printChoose: {
+    title: 'Выбор столбцов',
+    description: 'Укажите какие столбцы будут видны при печати',
+    headerName: 'Наименование столбцов',
+    searchPlaceholder: 'Поиск по наименованию',
+    buttons: {
+      cancel: 'Отменить',
+      print: 'Печать'
+    }
+  },
   deficit: {
     detal: {
       filters: {

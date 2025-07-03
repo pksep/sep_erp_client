@@ -193,7 +193,7 @@
                 id="th8"
                 data-testid="Assembly-TableBody-TdDateModal"
               >
-                                <!--
+                <!--
                 <img
                   src="@/assets/img/link.jpg"
                   @click="
@@ -300,8 +300,7 @@
         data-testid="Assembly-ButtonControl"
       >
         <YButton
-          @click="openModalPrint"
-          :disabled="state.isDisabled"
+          @click="openChoosePrint"
           data-testid="Assembly-Button-PrintColumns"
         >
           <template #left-icon>
@@ -327,6 +326,12 @@
         </YButton>
       </div>
     </div>
+    <PrintChoose
+      v-show="state.choosePrint"
+      class="assembly__print-choose"
+      data-testid="Assembly"
+      :columns="state.assembleTableItems.header"
+    />
     <BanDialog
       :dialog-open="state.banDialog"
       @ban="banned"
@@ -435,6 +440,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
 import BanDialog from '@/UI/BanDialog.vue';
+import PrintChoose from '@/components/Print/PrintChoose.vue';
 
 // const productStore = useProductStore();
 // const cbedStore = useCbedStore();
@@ -488,8 +494,9 @@ const state = reactive({
   starting_print: false,
   keyModalUser: 0,
   responsibleUserId: null,
+
   banDialog: false,
-  modalPrint: false,
+  choosePrint: false,
   openPopover: {},
   checkAss: new Set(),
 
@@ -594,8 +601,8 @@ const openBanDialog = (): void => {
   state.banDialog = true;
 };
 
-const openModalPrint = (): void => {
-  state.modalPrint = true;
+const openChoosePrint = (): void => {
+  state.choosePrint = true;
 };
 
 const closePopover = (id: number): void => {
@@ -637,9 +644,11 @@ const openIzd = (ass: ModelAssemble): void => {
   }
 };
 
-const returnShipmentsDateModal = (assemble) => {
+const returnShipmentsDateModal = assemble => {
   state.typeForShipment =
-    assemble.type_izd === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
+    assemble.type_izd === AssembleIzdEnum.cbed
+      ? EntityTypes.cbed
+      : EntityTypes.product;
   state.idForSchipment = assemble.cbed?.id;
   state.shipmentKey = random(1, 999);
 };
