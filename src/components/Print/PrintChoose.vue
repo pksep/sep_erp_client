@@ -108,7 +108,7 @@ h4.print-choose__title {
 }
 
 p.print-choose__description {
-    font-size: 14px;
+  font-size: 14px;
   & span {
     --red1: #f42c2b;
     color: var(--red1);
