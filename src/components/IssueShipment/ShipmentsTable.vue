@@ -485,11 +485,11 @@
         :data-testid="`${props.dataTestid}-ModalShipment`"
       />
       <ModalAddWaybill
-        v-if="state.keyAddWaybill && state.selectedAss?.id"
-        :key="state.keyAddWaybill"
-        :type_open="'open'"
+        :open="state.showWaybill"
+        :type-open="'see'"
         :assemblyId="state.selectedAss?.id"
         :data-testid="`${props.dataTestid}-ModalAddWaybill`"
+        @close="state.showWaybill = false"
       />
       <ModalProduct
         v-if="!!state.selectedProductId"
@@ -574,7 +574,7 @@ const state = reactive({
   buyerIdFromProps: 0,
   searchString: '',
   searchEnteredString: '',
-  keyAddWaybill: null,
+  showWaybill: false,
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getShipments: computed(
@@ -833,7 +833,7 @@ const openWaybillModal = async shipments => {
   state.loader = false;
   if (!assembly)
     return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
-  state.keyAddWaybill = random(1, 999);
+  state.showWaybill = true;
   state.selectedAss = assembly;
 };
 

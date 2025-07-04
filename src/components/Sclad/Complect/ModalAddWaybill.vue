@@ -1692,7 +1692,7 @@
             Отменить
           </YButton>
           <YButton
-            @click="initFetch"
+            @click="initFetch(true)"
             data-testid="ModalAddWaybill-ControlButtons-ActualizeButton"
           >
             Обновить
@@ -2222,7 +2222,7 @@ const addShipments = (id: number) => {
   state.activeShipmentId = state.activeShipmentId === id ? null : id;
 };
 
-const initFetch = async () => {
+const initFetch = async (isUpdate = false) => {
   if (!props.typeOpen || !props.assemblyId) {
     showMessage('', 'Произошла проблема при передачи данных', 'i');
     return closeModal();
@@ -2282,7 +2282,7 @@ const initFetch = async () => {
 
   state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
 
-  if (state.myCount <= 0) return closeModal();
+  if (state.myCount <= 0 && isUpdate) return closeModal();
 
   watchCountsForComplit();
 };
