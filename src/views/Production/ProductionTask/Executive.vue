@@ -390,11 +390,12 @@
       :key="state.keyMoOperationPathModal"
       :data-testid="`Executive-Modal-OperationPathMetal${state.metaloworkingId}`"
     />
-    <ModalOperationPathAssembly
+
+    <ModalOperationPath
+      :open="Boolean(state.keyAssemblyOperationPathModal && state.assemblyId)"
       :assemble-id="state.assemblyId"
-      v-if="state.keyAssemblyOperationPathModal"
-      :key="state.keyAssemblyOperationPathModal"
-      :data-testid="`Executive-Modal-OperationPathAssembly${state.assemblyId}`"
+      :data-testid="`Executive-PrintControls-ModalOperationPath${state.assemblyId}`"
+      @unmount-close="unmountOperationPath"
     />
   </div>
 </template>
@@ -416,8 +417,8 @@ import {
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
-import ModalOperationPathAssembly from '@/components/Assembly/ModalOperationPath.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 
 interface IExecutiveProps {
   task;
@@ -448,6 +449,13 @@ const state = reactive({
 const unmountMarksCreate = (newMark: any): void => {
   if (!newMark || !state.selectProductionOperation) return;
   state.selectProductionOperation?.userOperations?.current?.marks.push(newMark);
+};
+
+const unmountOperationPath = () => {
+  state.assemblyId = null;
+  state.metaloworkingId = null;
+  state.keyMoOperationPathModal = null;
+  state.keyAssemblyOperationPathModal = null;
 };
 
 const returnFirstDate = (entity: any): string => {
