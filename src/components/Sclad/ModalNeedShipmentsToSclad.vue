@@ -249,6 +249,7 @@ onMounted(async () => {
 
   state.izd = data.izd;
   for (const item of data.products) {
+    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
     item.needs_for_izd = getCountForIzd(item);
     item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
@@ -259,6 +260,7 @@ onMounted(async () => {
   }
 
   for (const item of data.cbeds) {
+    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
     item.needs_for_izd = getCountForIzd(item);
     item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
