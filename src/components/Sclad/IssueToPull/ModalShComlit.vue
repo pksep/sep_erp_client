@@ -15,7 +15,7 @@
               data-testid="ModalShComlit-Label-OrderNumber"
               >№ заказа:
             </span>
-            <span>{{ state.numberOrder || '-' }}</span>
+            <span>{{ toShortText(state.numberOrder || '-', 40) }}</span>
           </div>
           <div>
             <span
@@ -23,7 +23,7 @@
               data-testid="ModalShComlit-Label-FabricNumber"
               >Артикул:
             </span>
-            <span>{{ state.fabricNumber || '-' }}</span>
+            <span>{{ toShortText(state.fabricNumber || '-', 40) }}</span>
           </div>
           <div>
             <span class="info-title" data-testid="ModalShComlit-Label-OrderDate"
@@ -299,17 +299,17 @@
                   {{ dateToFormat(shipmentShildren.date_shipments) }}
                 </YTableTd>
                 <YTableTd data-testid="ModalShComlit-TableBodyChild-Executor">
-                  <div class="flex">
+                  <div class="center_block">
                     <span
                       class="link left"
-                      v-if="!!shipmentShildren?.builder?.initial"
+                      v-if="!!shipmentShildren?.builder?.login"
                       @click="
                         openInNewTab(
                           `/profile/${shipmentShildren?.builder?.id}`
                         )
                       "
                     >
-                      {{ shipmentShildren?.builder?.initial }}
+                      {{ shipmentShildren?.builder?.login }}
                     </span>
                     <YButton
                       v-else
@@ -325,7 +325,7 @@
                       size="small"
                       class="reset-button"
                       type="secondary"
-                      v-if="!!shipmentShildren?.builder?.initial"
+                      v-if="!!shipmentShildren?.builder?.login"
                       @click.stop="shipmentShildren['builder'] = null"
                     >
                       <YIcon name="reset" width="18" height="18" />
@@ -333,17 +333,17 @@
                   </div>
                 </YTableTd>
                 <YTableTd data-testid="ModalShComlit-TableBodyChild-Executor">
-                  <div class="flex">
+                  <div class="center_block">
                     <span
                       class="link left"
-                      v-if="!!shipmentShildren?.controller?.initial"
+                      v-if="!!shipmentShildren?.controller?.login"
                       @click="
                         openInNewTab(
                           `/profile/${shipmentShildren?.controller?.id}`
                         )
                       "
                     >
-                      {{ shipmentShildren?.controller?.initial }}
+                      {{ shipmentShildren?.controller?.login }}
                     </span>
                     <YButton
                       v-else
@@ -361,7 +361,7 @@
                       size="small"
                       class="reset-button"
                       type="secondary"
-                      v-if="!!shipmentShildren?.controller?.initial"
+                      v-if="!!shipmentShildren?.controller?.login"
                       @click.stop="shipmentShildren['controller'] = null"
                     >
                       <YIcon name="reset" width="18" height="18" />
@@ -609,7 +609,7 @@ const filterUsers = (
   val: string,
   type: 'createrUser' | 'responsibleUser'
 ): void => {
-  state[type] = state.getUsers.find(item => item.initial === val);
+  state[type] = state.getUsers.find(item => item.login === val);
 };
 
 const update = () => {
@@ -909,7 +909,7 @@ table {
   & .reset-button {
     width: 75px;
     justify-content: center;
-    margin: 0 auto;
+    margin: 0 10px;
     min-height: 30px;
     padding: 0;
   }
