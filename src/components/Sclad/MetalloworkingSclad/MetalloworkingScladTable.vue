@@ -132,31 +132,31 @@
           </div>
         </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
 
-        <YTableTd class="metalloworking-sclad-table__td"> </YTableTd>
+        <YTableTd class="metalloworking-sclad-table__td" />
       </YTableRow>
     </template>
   </YTable>

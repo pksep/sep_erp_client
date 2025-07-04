@@ -825,9 +825,9 @@ const unmountUser = async (user: ModelUser | null): Promise<void> => {
   state.showUserModal = true;
 };
 
-const unmountClickExecuterFilter = (): void => {
-  stateNew.isShowExecuter = true;
-};
+// const unmountClickExecuterFilter = (): void => {
+//   stateNew.isShowExecuter = true;
+// };
 
 // ////////////////////////////////////
 
