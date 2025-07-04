@@ -823,7 +823,6 @@ onBeforeMount(async () => {
 
   if (state.objMaxDet <= 0) {
     state.minDet = 0;
-    state.actualKol = 0;
   }
 
   if (props.markId) {
