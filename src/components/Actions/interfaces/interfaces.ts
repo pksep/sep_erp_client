@@ -10,6 +10,11 @@ export interface ITooltipProps extends IDataTestidProp {
   dataTestid?: string;
 }
 
+export interface IModalChainProps extends IDataTestidProp {
+  actionId?: number | null;
+  open?: boolean;
+}
+
 export type TChooseActionEntityTypes = ActionEntityTypes | 'all';
 
 export interface ICategoriesFiltersEmit {

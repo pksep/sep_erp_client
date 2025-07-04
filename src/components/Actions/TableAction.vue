@@ -61,7 +61,7 @@
           >
             <YPopover
               :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
-              :options="getPopoverOptions(action.document_id)"
+              :options="getPopoverOptions(action)"
               :is-show="state.openPopover[action.id]"
               @close="() => (state.openPopover[action.id] = false)"
               class="table-action__popover"
@@ -105,6 +105,12 @@
       :parametrs="state.parametrs"
       @unmount="state.parametrs = null"
     />
+
+    <!-- <ModalChain
+      @unmount="closeChainModal"
+      :open="state.openActionChain"
+      :action-id="state.selectedActionId"
+    /> -->
   </div>
 </template>
 
@@ -117,6 +123,8 @@ import { reactive, useId } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { ModelActions } from '@sep-erp-server/zod-shared';
+import ModalChain from './ModalChain.vue';
 
 defineOptions({
   name: 'TableAction'
@@ -127,14 +135,23 @@ const emit = defineEmits<ITableActionEmits>();
 const state = reactive<{
   id: string;
   parametrs: any;
+  selectedActionId: number | null;
+  openActionChain: boolean;
   openPopover: {
     [key: number]: boolean;
   };
 }>({
+  selectedActionId: null,
+  openActionChain: false,
   id: useId(),
   parametrs: null,
   openPopover: {}
 });
+
+const closeChainModal = () => {
+  state.selectedActionId = null;
+  state.openActionChain = false;
+};
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
@@ -147,20 +164,29 @@ const openPopover = (id: number): void => {
   state.openPopover[id] = !state.openPopover[id];
 };
 
-const getPopoverOptions = (documentId: number) => {
+const getPopoverOptions = (action: ModelActions) => {
   const options = [];
-  if (documentId) {
+  if (action?.document_id) {
     options.push({
       value: 'Документы',
       function: () => {
-        if (documentId) {
-          state.parametrs = { id: documentId };
+        if (action.document_id) {
+          state.parametrs = { id: action.document_id };
         } else {
           showMessage('', 'Документ не существует', 'w');
         }
       }
     });
   }
+
+  if (action?.id)
+    options.push({
+      value: 'Цепочка событий',
+      function: () => {
+        state.selectedActionId = action?.id;
+        state.openActionChain = true;
+      }
+    });
   return options;
 };
 </script>
