@@ -176,27 +176,29 @@ const closeModal = (): void => {
 watch(
   () => props.open,
   async () => {
-    if (!props.id) return closeModal();
+    if (props.open) {
+      if (!props.id) return closeModal();
 
-    state.loader = true;
+      state.loader = true;
 
-    const material = await materialStore.fetchGetOneMaterial({
-      id: props.id,
-      light: false
-    });
-
-    if (material) {
-      const { documents } = await materialStore.getIncludeForMaterial({
+      const material = await materialStore.fetchGetOneMaterial({
         id: props.id,
-        includes: ['documents']
+        light: false
       });
 
-      state.getOneMaterial = material;
-      state.getOneMaterial.documents = documents ? documents : [];
-    } else {
-      closeModal();
+      if (material) {
+        const { documents } = await materialStore.getIncludeForMaterial({
+          id: props.id,
+          includes: ['documents']
+        });
+
+        state.getOneMaterial = material;
+        state.getOneMaterial.documents = documents ? documents : [];
+      } else {
+        closeModal();
+      }
+      state.loader = false;
     }
-    state.loader = false;
   },
   {
     immediate: true
