@@ -10,7 +10,7 @@
       <span>*</span>{{ $tt('printChoose.description') }}
     </p>
     <div class="print-choose__table-wrapper">
-      <YTableSimple
+      <YTable
         :data-testid="`${props.dataTestid}-Table`"
         class="print-choose__table"
       >
@@ -20,7 +20,12 @@
               class="print-choose__table-th__checkbox"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
-              <YCheckbox size="small" data-testid="Checkbox-AllItems" />
+              <YCheckbox
+                @change="checkAll"
+                :model-value="state.checkColumns.size === props.columns.length"
+                size="small"
+                data-testid="Checkbox-AllItems"
+              />
             </YTableTh>
             <YTableTh
               class="print-choose__table-th__name"
@@ -41,16 +46,28 @@
             v-for="(col, idx) of props.columns"
             :key="idx"
             :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
+            @click="getCheckColumn(idx)"
           >
-            <YTableTd :data-testid="`${props.dataTestid}-Tbody-Checkbox${idx}`">
-              <YCheckbox size="small" data-testid="Checkbox-Element" />
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
+            >
+              <YCheckbox
+                :model-value="state.checkColumns.has(idx)"
+                @update:model-value="() => getCheckColumn(idx)"
+                @click.stop
+                size="small"
+                data-testid="Checkbox-Element"
+              />
             </YTableTd>
-            <YTableTd :data-testid="`${props.dataTestid}-Tbody-Column${idx}`">
-              {{ col.label }}
+            <YTableTd
+              :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
+            >
+              {{ $tt(`${props.translationPrefix}.${col.label}`) }}
             </YTableTd>
           </YTableRow>
         </template>
-      </YTableSimple>
+      </YTable>
     </div>
     <div
       class="print-choose__table-buttons"
@@ -61,6 +78,7 @@
         :data-testid="`${props.dataTestid}-Buttons-Cancel`"
         type="primary"
         size="medium"
+        @click="cancel"
       >
         {{ $tt('printChoose.buttons.cancel') }}
       </YButton>
@@ -69,6 +87,7 @@
         :data-testid="`${props.dataTestid}-Buttons-Print`"
         type="outline"
         size="medium"
+        @click="printColumns"
       >
         <template #left-icon>
           <YIcon name="printer" width="16" height="16" />
@@ -80,12 +99,55 @@
 </template>
 
 <script setup lang="ts">
-import type { IPrintChooseProps } from './interfaces/interfaces';
+import { reactive } from 'vue';
+import print from 'print-js';
+
 import { $tt } from '@/utils/translate';
+import { toPascalCase } from '@/utils';
+
+import type {
+  IPrintChooseProps,
+  IPrintChooseEmits
+} from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<IPrintChooseProps>(), {
   dataTestid: 'PrintChoose'
 });
+
+const emits = defineEmits<IPrintChooseEmits>();
+
+const state = reactive<{ checkColumns: Set<number> }>({
+  checkColumns: new Set()
+});
+
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  if (val) props.columns.forEach((_, inx) => state.checkColumns.add(inx));
+  else state.checkColumns.clear();
+};
+
+const getCheckColumn = (id: number): void => {
+  if (state.checkColumns.has(id)) {
+    state.checkColumns.delete(id);
+  } else {
+    state.checkColumns.add(id);
+  }
+  emits('choose-columns', state.checkColumns);
+};
+
+const cancel = (): void => {
+  emits('close');
+};
+
+const printColumns = (): void => {
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+    ignoreElements: ['checbox_th', 'search_th']
+  });
+};
 </script>
 
 <style scoped>
@@ -119,7 +181,7 @@ p.print-choose__description {
   display: flex;
   gap: 10px;
   padding: 15px;
-  justify-items: center;
+  justify-content: center;
   background-color: var(--white);
   border-radius: 10px;
   box-shadow: 0px 0px 22px 0px #00000012;
@@ -127,7 +189,10 @@ p.print-choose__description {
 
 .print-choose__table-wrapper {
   background: transparent;
-  min-height: calc(100vh);
+  height: calc(100vh - 310px);
+  & .print-choose__table {
+    max-height: calc(100vh - 330px);
+  }
 }
 
 .print-choose__table {
@@ -142,6 +207,14 @@ p.print-choose__description {
   }
   & th.print-choose__table-th__name {
     width: 232px;
+  }
+}
+
+:deep(tr.table-new-yui-kit__search) {
+  --th-vertical-padding: 5px;
+  --th-horizontal-padding: 5px;
+  & th {
+    background: var(--white);
   }
 }
 </style>
