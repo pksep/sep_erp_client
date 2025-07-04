@@ -124,9 +124,10 @@
                   <YInputNumber
                     size="small"
                     :model-value="item.quantity"
-                    @update:model-value="changeKolvo($event, item)"
+                    @update:model-value="value => changeKolvo(value, item)"
+                    :is-integer="item.units === 1"
                     class="table-input active"
-                    :min="item.units === 1 ? 1 : 0.01"
+                    :min="item.units === 1 ? 1 : 0"
                     :data-testid="`${props.dataTestid}-Quantity-Input`"
                   />
                 </td>
