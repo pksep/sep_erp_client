@@ -84,7 +84,7 @@
               v-if="state.selectedCompany"
               @click="state.openModalCompany = true"
               class="link"
-              >{{ state.selectedCompany?.name }}</span
+              >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
             <YButton
               size="small"
@@ -228,7 +228,7 @@
                     v-model="shipmentShildren.countToShipp"
                     :max="
                       Math.min(
-                        shipmentShildren.product.quantity,
+                        shipmentShildren.product?.quantity || 0,
                         shipmentShildren.kol
                       )
                     "
