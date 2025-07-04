@@ -567,11 +567,13 @@ const state = reactive({
 });
 
 const recalculateExecutionTime = () => {
-  state.executionTime = Math.round(
-    (state.operationExecutionTime.mainTime +
-      state.operationExecutionTime.helperTime) *
-      state.actualKol +
+  state.executionTime = Number(
+    (
+      (state.operationExecutionTime.mainTime +
+        state.operationExecutionTime.helperTime) *
+        state.actualKol +
       state.operationExecutionTime.preTime
+    ).toFixed(2)
   );
 };
 
@@ -737,12 +739,10 @@ onBeforeMount(async () => {
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
   state.oldMainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
-  state.executionTime = Math.round(
-    state.izd.current.marks?.[0]?.execution_time ||
-      state.operationExecutionTime.preTime +
-        state.operationExecutionTime.helperTime * state.actualKol +
-        state.operationExecutionTime.mainTime * state.actualKol
-  );
+  state.executionTime =
+    state.operationExecutionTime.preTime +
+    state.operationExecutionTime.helperTime * state.actualKol +
+    state.operationExecutionTime.mainTime * state.actualKol;
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId
