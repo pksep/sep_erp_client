@@ -3,7 +3,7 @@ export interface IMetalloworkingScladTableItem {
   image: string;
   designation: string;
   name: string;
-  orderByWarehouse: number;
+  orderedByProduction: number;
   ordered: number;
   dateByUrgency: string;
   dateShipment: string;

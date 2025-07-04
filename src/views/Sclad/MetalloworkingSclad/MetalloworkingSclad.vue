@@ -3,20 +3,82 @@
     <template #title>Заказ склада на металлообработку</template>
 
     <template #default>
-      <div class="metalloworking-sclad__main">
-        <div class="metalloworking-sclad__div"></div>
-
-        <div class="metalloworking-sclad__buttons">
+      <div class="metalloworking-sclad__content">
+        <div class="metalloworking-sclad__row">
           <YButton
             class="metalloworking-sclad__button"
+            type="outline"
             size="small"
-            :disabled="isOpenSelectTablePrint"
-            @click="handleOpenSelectTablePrint"
+            >Детали по операциями</YButton
           >
-            Столбцы для печати
-          </YButton>
+        </div>
+
+        <div class="metalloworking-sclad__with-filters">
+          <OrderFilter class="metalloworking-sclad__order" />
+
+          <div class="metalloworking-sclad__filters">
+            <div class="metalloworking-sclad__objects">2</div>
+
+            <YFilterTag
+              :options="[]"
+              title="Тип:"
+              class="metalloworking-sclad__type"
+            />
+
+            <!-- <YBaseFilter
+              title="Исполнтиель:"
+              default-option="Все"
+              :options="[]"
+              is-show-mini-options
+              is-posible-to-clear
+              class="metalloworking-sclad__executor"
+              @click="unmountClickExecuterFilter"
+            /> -->
+
+            <div class="metalloworking-sclad__executor"></div>
+          </div>
+
+          <div class="metalloworking-sclad__table-wrapper">
+            <MetalloworkingScladTable class="metalloworking-sclad__table" />
+          </div>
+
+          <div class="metalloworking-sclad__buttons">
+            <YTooltip
+              class="metalloworking-sclad__tooltip"
+              hint="Сначала закончите настройку столбцов"
+              position="top-center"
+              :is-can-show="isOpenSelectTablePrint"
+            >
+              <YButton
+                class="metalloworking-sclad__button"
+                size="small"
+                :disabled="isOpenSelectTablePrint"
+                @click="handleOpenSelectTablePrint"
+              >
+                Столбцы для печати
+              </YButton>
+            </YTooltip>
+
+            <YButton class="metalloworking-sclad__button" size="small">
+              Экспорт в EXCEL
+            </YButton>
+
+            <YButton class="metalloworking-sclad__button" size="small">
+              Архив
+            </YButton>
+          </div>
         </div>
       </div>
+
+      <ModalUsersList
+        v-if="stateNew.isShowExecuter"
+        :get-one="true"
+        :users-list="[state.responsibleUserId]"
+        :open-modal="stateNew.isShowExecuter"
+        :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList${state.keyModalUser}`"
+        @close="stateNew.isShowExecuter = false"
+        @unmount="unmountUser"
+      />
     </template>
 
     <template v-if="isOpenSelectTablePrint" #right-sidebar>
@@ -514,6 +576,7 @@
     </div>
     <div
       class="container__out-btn-control"
+      style="display: none"
       data-testid="MetalloworkingSclad-PrintControls-Container"
     >
       <div
@@ -593,16 +656,6 @@
       :data-testid="`MetalloworkingSclad-PrintControls-ModalPromptMini${state.promtKeys}`"
     />
 
-    <ModalUsersList
-      v-if="state.showUserModal"
-      :get-one="true"
-      @close="state.showUserModal = false"
-      :users-list="[state.responsibleUserId]"
-      :open-modal="state.showUserModal"
-      @unmount="unmount_user"
-      :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList${state.keyModalUser}`"
-    />
-
     <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
@@ -639,6 +692,7 @@ import { showMessage } from '@/utils/';
 import {
   dateToFormat,
   ModelProductionTask,
+  ModelUser,
   moreMinusNum,
   returnDificit,
   StockOrderType
@@ -654,7 +708,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { useAuthStore } from '@/stores/auth';
 import { reactive, onMounted, computed, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import ModalUsersList from '@/components/Users/ModalListUser';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
@@ -671,7 +725,9 @@ import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductio
 import BasePage from '@/components/BasePage/BasePage.vue';
 import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
 import useTable from '@/UI/Table/extensions/use-table';
-import { IMetalloworkingScladTableItem } from '@/components/MetalloworkingSclad/interface';
+import { IMetalloworkingScladTableItem } from '@/components/Sclad/MetalloworkingSclad/interface';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';
 
 const {
   state: stateMetalloworkinTable,
@@ -704,7 +760,7 @@ const {
 
     {
       label: 'Заказано по ПЗ',
-      value: 'orderByWarehouse'
+      value: 'orderedByProduction'
     },
 
     {
@@ -748,6 +804,30 @@ const {
     }
   ]
 });
+
+const stateNew = reactive<{
+  isShowExecuter: boolean;
+  selectExecuter: ModelUser | null;
+}>({
+  isShowExecuter: false,
+  selectExecuter: null
+});
+
+const unmountUser = async (user: ModelUser | null): Promise<void> => {
+  stateNew.selectExecuter = user;
+
+  if (user?.id) {
+    state.loader = true;
+    // clearPaginationData();
+    // await updateData();
+    state.loader = false;
+  }
+  state.showUserModal = true;
+};
+
+const unmountClickExecuterFilter = (): void => {
+  stateNew.isShowExecuter = true;
+};
 
 // ////////////////////////////////////
 
@@ -830,18 +910,6 @@ const selectUser = () => {
 
 const returnUrgencyDate = metall =>
   dateToFormat(metall?.shipment?.date_by_urgency);
-
-const unmount_user = async user => {
-  if (user?.id) {
-    state.loader = true;
-    state.responsibleUserId = user.id;
-    clearPaginationData();
-    await updateData();
-    state.loader = false;
-  }
-  state.showUserModal = true;
-  state.keyModalUser = null;
-};
 
 const unmountSelectObject = async data => {
   if (!data?.entity?.id || data?.select_type === IzdType.detal) {
@@ -1194,18 +1262,99 @@ td {
 
 .metalloworking-sclad {
 }
+
+.metalloworking-sclad__select-print {
+  height: calc(100vh - 120px);
+  width: 312px;
+}
+
+.metalloworking-sclad {
+}
+.metalloworking-sclad__main,
+.metalloworking-sclad__content {
+  display: flex;
+  flex-direction: column;
+}
+
 .metalloworking-sclad__main {
   gap: 15px;
 }
 
-.metalloworking-sclad__div {
-  width: 100%;
-  height: 200px;
-  background-color: blueviolet;
+.metalloworking-sclad__content {
+  gap: 10px;
 }
 
-.metalloworking-sclad__select-print {
-  height: calc(100vh - 110px);
-  width: 312px;
+.metalloworking-sclad__row {
+}
+
+.metalloworking-sclad__button {
+}
+
+.metalloworking-sclad__with-filters {
+  --order-filter-width: 383px;
+  width: 100%;
+  display: grid;
+  gap: 10px 10px;
+  grid-template-columns: var(--order-filter-width) auto;
+  grid-template-rows: 44px auto auto;
+  grid-template-areas:
+    'order filter'
+    'table table'
+    'footer footer';
+}
+
+.metalloworking-sclad__with-filters:has(.order-filter_open) {
+  grid-template-areas:
+    'order filter'
+    'order table'
+    'order footer';
+}
+
+.metalloworking-sclad__filters {
+  width: 100%;
+  grid-area: filter;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.metalloworking-sclad__order {
+  --order-filter-table-height: calc(100vh - 378px);
+  grid-area: order;
+  width: var(--order-filter-width, 380px);
+}
+
+.metalloworking-sclad__objects {
+}
+
+.metalloworking-sclad__type {
+}
+
+.metalloworking-sclad__executor {
+}
+
+.metalloworking-sclad__table-wrapper {
+  width: 100%;
+  grid-area: table;
+  overflow-x: auto;
+  height: calc(100vh - 320px);
+  padding: 10px;
+  background-color: var(--white);
+  border-radius: 10px;
+}
+
+.metalloworking-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 10px 1px 10px 10px;
+}
+
+.metalloworking-sclad__table {
+}
+
+.metalloworking-sclad__buttons {
+  grid-area: footer;
+  margin-top: 5px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 </style>
