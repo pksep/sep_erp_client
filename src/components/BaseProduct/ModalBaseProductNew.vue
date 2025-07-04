@@ -4,6 +4,7 @@
     title="База продукции"
     :list="state.list"
     :is-disabled="state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
     :data-testid="props.dataTestid"
     v-model="state.selected"
     @response="response"
@@ -75,7 +76,7 @@ import {
   ModelDetal,
   ModelCbed
 } from '@sep-erp-server/zod-shared';
-import { reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -108,7 +109,7 @@ const state = reactive({
   selected: null,
   isDisabled: true,
   isDisabledAdd: true,
-  list: props.list,
+  list: [],
   status: {
     cbed: null,
     product: null,
@@ -130,12 +131,6 @@ const state = reactive({
   oneProductListDetal: [],
   idsToIgnore: []
 });
-
-/*
-const setIgnoreIds = (newIdsToIgnore: number[]): void => {
-  state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
-};
-*/
 
 const infoDetal = (detal: ModelDetal): void | false => {
   if (!detal) return false;
@@ -288,24 +283,30 @@ const resetStatus = (status: {
   detal: ITableProductNewProps['status'];
 }): void => Object.keys(status).forEach(k => (status[k] = null));
 
-const closeModal = (): void => {
-  resetStatus(state.status);
-  state.oneProductListCbed = [];
-  state.oneProductListDetal = [];
-  state.isDisabledAdd = true;
-  emits('close');
-};
-
-watch(
-  () => props.list,
-  () => deleteList(props.list)
-);
-
 const clearData = (): void => {
   state.oneProductListCbed = [];
   state.oneProductListDetal = [];
   resetStatus(state.status);
 };
+
+const closeModal = (): void => {
+  clearData();
+  emits('close');
+};
+
+watch(
+  () => props.open,
+  () => {
+    clearData();
+    state.isDisabledAdd = true;
+    watchList(props.list);
+  }
+);
+
+watch(
+  () => props.list,
+  () => watchList(props.list)
+);
 
 const setIgnoreList = (): void => {
   const selectedIds = state.list.map(item => item.id);
@@ -313,14 +314,26 @@ const setIgnoreList = (): void => {
   clearData();
 };
 
-const deleteList = (list: unknown[]): void => {
+const watchList = (list: unknown[]): void => {
   state.list = list;
   setIgnoreList();
+};
+
+const deleteList = (list: unknown[]): void => {
+  if (props.list.length > 0) {
+    state.isDisabledAdd = false;
+    console.log('enabled', state.isDisabledAdd);
+  } else {
+    state.isDisabledAdd = true;
+    console.log('disabled', state.isDisabledAdd);
+  }
+  watchList(list);
 };
 
 const responseAdd = (): void => {
   state.list = [state.selected];
   setIgnoreList();
+  state.isDisabledAdd = false;
 };
 
 const response = (list: unknown[]): void => {
@@ -328,6 +341,10 @@ const response = (list: unknown[]): void => {
   emits('unmount', list);
   closeModal();
 };
+
+onMounted(() => {
+  watchList(props.list);
+});
 </script>
 
 <style scoped>

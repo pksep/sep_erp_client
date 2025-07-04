@@ -231,7 +231,7 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
 const fetchHistory = async (): Promise<void> => {
   if (!state.data) return;
   state.loader = true;
-  if (state.range.start === null && state.range.end === null) {
+  if (state.range?.start === null && state.range?.end === null) {
     wrapDate(state.date);
   }
   await movementObjectStore.fetchOneObjectHistory({

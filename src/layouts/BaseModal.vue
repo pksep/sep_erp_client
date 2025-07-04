@@ -165,7 +165,11 @@
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
-        :disabled="(state.isDisabled && props.getOne) || state.isDisabledAdd"
+        :disabled="
+          state.isDisabledAdd !== undefined
+            ? state.isDisabledAdd
+            : state.isDisabled && props.getOne
+        "
       >
         {{ $tt('baseModal.add') }}
       </YButton>
@@ -227,6 +231,10 @@ watchEffect(() => {
   state.isDisabled = props.isDisabled;
 });
 
+watch([() => props.isDisabledAdd, () => props.openModal], () => {
+  state.isDisabledAdd = props.isDisabledAdd;
+});
+
 watchEffect(() => {
   state.openModal = props.openModal;
 });
@@ -235,9 +243,6 @@ watch(
   () => props.list,
   () => {
     state.list = JSON.parse(JSON.stringify(props.list));
-    if (props.list.length === 0) {
-      // state.isDisabled = true;
-    }
   }
 );
 
@@ -270,6 +275,7 @@ const respons = (): void => {
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
+    state.isDisabledAdd = false;
     emits('response-add', state.list);
 
     setIgnoreIdsList();
