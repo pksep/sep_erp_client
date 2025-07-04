@@ -1,9 +1,29 @@
 <template>
-  <BasePage>
+  <BasePage class="metalloworking-sclad">
     <template #title>Заказ склада на металлообработку</template>
 
     <template #default>
-      <SelectTablePrint :items="stateMetalloworkingTable.selectColumns" />
+      <div class="metalloworking-sclad__main">
+        <div class="metalloworking-sclad__div"></div>
+
+        <div class="metalloworking-sclad__buttons">
+          <YButton
+            class="metalloworking-sclad__button"
+            @click="handleOpenSelectTablePrint"
+          >
+            Столбцы для печати
+          </YButton>
+        </div>
+      </div>
+    </template>
+
+    <template v-if="isOpenSelectTablePrint" #right-sidebar>
+      <SelectTablePrint
+        class="metalloworking-sclad__select-print"
+        :items="stateMetalloworkingTable.selectColumns"
+        @unmount-cancel="unmountCloseSelectTablePrint"
+        @unmount-print="unmountPrint"
+      />
     </template>
   </BasePage>
   <div data-testid="MetalloworkingSclad-MetallProcessingSclad">
@@ -650,9 +670,13 @@ import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
 import useTable from '@/UI/Table/extensions/use-table';
 import { IMetalloworkingScladTableItem } from '@/components/MetalloworkingSclad/interface';
 
-const { state: stateMetalloworkingTable } = useTable<
-  keyof IMetalloworkingScladTableItem
->({
+const {
+  state: stateMetalloworkingTable,
+  isOpenSelectTablePrint,
+  unmountCloseSelectTablePrint,
+  handleOpenSelectTablePrint,
+  handlePrint: unmountPrint
+} = useTable<keyof IMetalloworkingScladTableItem>({
   selectColumntTable: [
     {
       label: '№',
@@ -1140,5 +1164,24 @@ td {
 
 .fixed_table_85 {
   top: 0;
+}
+
+/* /////////////////////// */
+
+.metalloworking-sclad {
+}
+.metalloworking-sclad__main {
+  gap: 15px;
+}
+
+.metalloworking-sclad__div {
+  width: 100%;
+  height: 200px;
+  background-color: blueviolet;
+}
+
+.metalloworking-sclad__select-print {
+  height: calc(100vh - 110px);
+  width: 312px;
 }
 </style>
