@@ -9,6 +9,8 @@
         <div class="metalloworking-sclad__buttons">
           <YButton
             class="metalloworking-sclad__button"
+            size="small"
+            :disabled="isOpenSelectTablePrint"
             @click="handleOpenSelectTablePrint"
           >
             Столбцы для печати
@@ -20,9 +22,10 @@
     <template v-if="isOpenSelectTablePrint" #right-sidebar>
       <SelectTablePrint
         class="metalloworking-sclad__select-print"
-        :items="stateMetalloworkingTable.selectColumns"
+        :items="stateMetalloworkinTable.optionsSelectColumn"
         @unmount-cancel="unmountCloseSelectTablePrint"
         @unmount-print="unmountPrint"
+        @unmount-select="unmountSelectColumn"
       />
     </template>
   </BasePage>
@@ -671,11 +674,12 @@ import useTable from '@/UI/Table/extensions/use-table';
 import { IMetalloworkingScladTableItem } from '@/components/MetalloworkingSclad/interface';
 
 const {
-  state: stateMetalloworkingTable,
+  state: stateMetalloworkinTable,
   isOpenSelectTablePrint,
   unmountCloseSelectTablePrint,
   handleOpenSelectTablePrint,
-  handlePrint: unmountPrint
+  handlePrint: unmountPrint,
+  unmountSelectColumn
 } = useTable<keyof IMetalloworkingScladTableItem>({
   selectColumntTable: [
     {
@@ -719,8 +723,28 @@ const {
     },
 
     {
-      label: 'Потребность...',
+      label: 'Потребность по заказам склада',
       value: 'demand'
+    },
+
+    {
+      label: 'Дефицит с учтом минимального остатка',
+      value: 'minRemainingDeficit'
+    },
+
+    {
+      label: 'Кол-во на складе',
+      value: 'countOnWarehouse'
+    },
+
+    {
+      label: 'Операции',
+      value: 'operations'
+    },
+
+    {
+      label: 'Готовность в %',
+      value: 'readness'
     }
   ]
 });

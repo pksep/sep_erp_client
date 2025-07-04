@@ -11,16 +11,16 @@
       <slot />
     </div>
 
-    <DefaultTransition>
+    <ShiftTransition>
       <div v-if="$slots['right-sidebar']" class="base-page__right-sidebar">
         <slot name="right-sidebar" />
       </div>
-    </DefaultTransition>
+    </ShiftTransition>
   </main>
 </template>
 
 <script setup lang="ts">
-import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import type { IBasePageProps } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<IBasePageProps>(), {

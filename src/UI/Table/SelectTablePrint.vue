@@ -74,7 +74,11 @@
         Отменить
       </YButton>
 
-      <YButton class="select-table-print__button" @click="handlePrint">
+      <YButton
+        class="select-table-print__button"
+        :disabled="!isCanPrint"
+        @click="handlePrint"
+      >
         <template #left-icon>
           <YIcon
             class="select-table-print__icon"
@@ -115,6 +119,8 @@ const selectedItems = computed<ISelectColumnTable<T>[]>(() =>
     }))
 );
 
+const isCanPrint = computed<boolean>(() => selectedItems.value.length > 0);
+
 const state = reactive<{
   isTotalSelect: boolean;
 }>({
@@ -147,6 +153,8 @@ const handleTotalSelect = (isSelected: boolean): void => {
     ...item,
     isSelect: isSelected
   }));
+
+  unmountSelect();
 };
 
 const handleCancel = (): void => emit('unmount-cancel');

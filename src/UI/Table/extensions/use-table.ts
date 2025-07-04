@@ -1,6 +1,7 @@
 import useSelectTablePrint from '@/UI/Table/extensions/use-select-table-print';
 import { ISelectColumnTable, IUseTableOptions } from '@/UI/Table/interface';
-import { reactive } from 'vue';
+import printJS from 'print-js';
+import { reactive, ref, unref } from 'vue';
 
 const useTable = <T extends string | number>(options?: IUseTableOptions<T>) => {
   const {
@@ -10,21 +11,40 @@ const useTable = <T extends string | number>(options?: IUseTableOptions<T>) => {
   } = useSelectTablePrint();
 
   const state = reactive<{
-    selectColumns: ISelectColumnTable<T>[];
+    optionsSelectColumn: ISelectColumnTable<T>[];
   }>({
-    selectColumns: options.selectColumntTable || []
+    optionsSelectColumn: options.selectColumntTable || []
   });
 
+  /**
+   * Используем ref из-за конфликта reactive с generic (автоматическая обертка value в unwrapRef)
+   */
+  const selectColumns = ref<ISelectColumnTable<T>[]>(
+    options.selectColumntTable || []
+  );
+
+  const unmountSelectColumn = (items: ISelectColumnTable<T>[]): void => {
+    selectColumns.value = items;
+  };
+
   const handlePrint = (): void => {
-    console.log('print', state.selectColumns.join(', '));
+    // TODO переписать, когда будет задача на print
+    printJS({
+      printable: selectColumns.value,
+      properties: ['label'],
+      type: 'json',
+      onPrintDialogClose: unmountCloseSelectTablePrint
+    });
   };
 
   return {
     state,
+    selectColumns,
     isOpenSelectTablePrint,
     unmountCloseSelectTablePrint,
     handleOpenSelectTablePrint,
-    handlePrint
+    handlePrint,
+    unmountSelectColumn
   };
 };
 

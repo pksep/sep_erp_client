@@ -8,4 +8,8 @@ export interface IMetalloworkingScladTableItem {
   dateByUrgency: string;
   dateShipment: string;
   demand: number;
+  minRemainingDeficit: number;
+  countOnWarehouse: number;
+  operations: number;
+  readness: number;
 }
