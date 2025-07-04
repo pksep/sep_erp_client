@@ -184,6 +184,16 @@ const state = reactive({
   selectedOperation: null
 });
 
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      if (!props.assembleId) return unmountClose();
+      await initialize();
+    }
+  }
+);
+
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
 
@@ -263,16 +273,6 @@ const initialize = async () => {
   }
   state.loader = false;
 };
-
-watch(
-  () => props.open,
-  async () => {
-    if (props.open) {
-      if (!props.assembleId) return unmountClose();
-      await initialize();
-    }
-  }
-);
 </script>
 
 <style scoped>

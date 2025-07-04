@@ -300,6 +300,8 @@ onMounted(async () => {
   state.userInformation = Number(route.params.userIdByProductionTask)
     ? await userStore.getUserById(Number(route.params.userIdByProductionTask))
     : null;
+
+  emit('unmount', state.filterObject);
 });
 </script>
 
