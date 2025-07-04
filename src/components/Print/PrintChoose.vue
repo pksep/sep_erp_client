@@ -7,7 +7,7 @@
       class="print-choose__description"
       :data-testid="`${props.dataTestid}-Description`"
     >
-      *{{ $tt('printChoose.description') }}
+      <span>*</span>{{ $tt('printChoose.description') }}
     </p>
     <div class="print-choose__table-wrapper">
       <YTableSimple
@@ -20,7 +20,7 @@
               class="print-choose__table-th__checkbox"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
-              <YCheckbox />
+              <YCheckbox size="small" data-testid="Checkbox-AllItems" />
             </YTableTh>
             <YTableTh
               class="print-choose__table-th__name"
@@ -43,7 +43,7 @@
             :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
           >
             <YTableTd :data-testid="`${props.dataTestid}-Tbody-Checkbox${idx}`">
-              <YCheckbox data-testid="Checkbox-Element" />
+              <YCheckbox size="small" data-testid="Checkbox-Element" />
             </YTableTd>
             <YTableTd :data-testid="`${props.dataTestid}-Tbody-Column${idx}`">
               {{ col.label }}
@@ -98,6 +98,23 @@ aside.print-choose {
   border-radius: 10px;
 }
 
+h4.print-choose__title,
+p.print-choose__description {
+  margin: 0;
+}
+
+h4.print-choose__title {
+  font-size: 20px;
+}
+
+p.print-choose__description {
+    font-size: 14px;
+  & span {
+    --red1: #f42c2b;
+    color: var(--red1);
+  }
+}
+
 .print-choose__table-buttons {
   display: flex;
   gap: 10px;
@@ -111,5 +128,20 @@ aside.print-choose {
 .print-choose__table-wrapper {
   background: transparent;
   min-height: calc(100vh);
+}
+
+.print-choose__table {
+  --th-vertical-padding: 24px;
+  --th-horizontal-padding: 8px;
+  & td,
+  th {
+    line-height: 100%;
+  }
+  & th.print-choose__table-th__checkbox {
+    width: 50px;
+  }
+  & th.print-choose__table-th__name {
+    width: 232px;
+  }
 }
 </style>
