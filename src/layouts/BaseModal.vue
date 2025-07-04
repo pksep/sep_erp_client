@@ -317,8 +317,36 @@ const returnList = (): void => {
 
     if (add && props.getOne) state.list = [selected.value];
   }
-  emits('response', state.list);
-  closeModal();
+
+  const error = {};
+
+  if (!props.getOne) {
+    // проверяем на корректность данных
+    state.list.forEach(item => {
+      switch (item.units) {
+        case 1:
+          if (item.quantity < 1) {
+            error[0] = item.name + ' не может быть меньше 1';
+          }
+          break;
+
+        default:
+          if (item.quantity < 0.01) {
+            error[1] = item.name + ' не может быть меньше 0.01';
+          }
+          break;
+      }
+    });
+  }
+
+  const errorStrings = Object.values(error);
+
+  if (errorStrings.length === 0) {
+    emits('response', state.list);
+    closeModal();
+  } else {
+    showMessage('', errorStrings.join(', \n'), 'w');
+  }
 };
 
 const deleteItem = id => {
