@@ -121,26 +121,21 @@
         </template>
       </YTableNew>
     </section>
-    <ButtonSaveAndCancel
-      class="movement-object__buttons"
-      data-testid="MovementObject-ButtonsRight"
-    >
-      <div class="editor-button__right">
-        <YButton
-          type="primary"
-          class="editor-buttons__button"
-          disabled
-          @click="printPage"
-          size="small"
-          :data-testid="`MovementObject-ButtonsRight-Print`"
-        >
-          <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="printer" />
-          </template>
-          Печать
-        </YButton>
-      </div>
-    </ButtonSaveAndCancel>
+    <div class="movement-object__buttons">
+      <YButton
+        type="primary"
+        class="editor-buttons__button"
+        disabled
+        @click="printPage"
+        size="small"
+        :data-testid="`MovementObject-ButtonsRight-Print`"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+    </div>
     <ModalUpComing
       :open="state.isShowWaybillModal"
       :waybill-id="state.waybillId"
@@ -169,7 +164,6 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import { handleScroll } from '@/utils/pagination';
 
 const movementObjectStore = useMovementObjectStore();
@@ -296,7 +290,7 @@ onUnmounted(() => {
 .movement-object {
   display: grid;
   grid-template-columns: min-content;
-  gap: 10px;
+  gap: 15px;
 }
 
 .movement-object__filters {
@@ -304,22 +298,17 @@ onUnmounted(() => {
   grid-template-columns: 400px 1fr;
   justify-content: start;
   gap: 10px;
-  margin-top: -10px;
+  margin-top: -15px;
 
   & :deep(.select-list-yui-kit) {
     --width: 400px;
   }
 }
 
-:deep(.movement-object__buttons.editor-buttons) {
+.movement-object__buttons {
+  justify-self: end;
   height: initial;
-  padding: 10px;
-  margin-bottom: 10px;
-  position: static;
   width: inherit;
-  & > div {
-    height: initial;
-  }
 }
 
 .movement-object__section {

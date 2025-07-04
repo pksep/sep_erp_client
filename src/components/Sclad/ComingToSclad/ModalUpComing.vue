@@ -28,8 +28,8 @@
             <div class="modal-up-coming__block-title">Выбранные позиции</div>
 
             <UpComingTable
-              :type="state.waybill.type_сoming"
-              :items="props.order.waybill_product"
+              :type="state.waybill?.type_сoming"
+              :items="state.waybill?.waybill_product || []"
               class="modal-up-coming__table"
             />
           </div>
@@ -110,8 +110,8 @@ const props = withDefaults(defineProps<IModalUpComingProps>(), {});
 const emit = defineEmits<IModalUpComingEmit>();
 
 const providerLabel = computed(() => {
-  if (state.waybill.type_сoming !== WaybilTypeComingEnums.provider) {
-    return state.waybill.type_сoming;
+  if (state.waybill?.type_сoming !== WaybilTypeComingEnums.provider) {
+    return state.waybill?.type_сoming;
   } else {
     return state.waybill?.company?.name || '';
   }

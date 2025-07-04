@@ -92,7 +92,8 @@ const emits = defineEmits<IBasePaginationTableNewEmits<ModelDetal>>();
 const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
-  allDetal: computed(() => detalStore.allDetal),
+  allDetal: computed(() =>
+    detalStore.allDetal.filter(item => !props.idsToIgnore.includes(item.id))),
   unmountPaginationData: null
 });
 

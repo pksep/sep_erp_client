@@ -97,7 +97,9 @@ const emits = defineEmits<IBasePaginationTableNewEmits<ModelProduct>>();
 const state = reactive({
   loader: false,
   withOperationsProductsCount: [],
-  allProduct: computed(() => productStore.allProduct),
+  allProduct: computed(() =>
+    productStore.allProduct.filter(item => !props.idsToIgnore.includes(item.id))
+  ),
   unmountPaginationData: null
 });
 

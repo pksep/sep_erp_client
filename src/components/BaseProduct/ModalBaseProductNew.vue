@@ -14,6 +14,7 @@
       @unmount-set="setProduct"
       @unmount-db-set="infoModalProduct"
       :status="state.status.product"
+      :ids-to-ignore="state.idsToIgnore"
       enable-discontinued-view
     />
     <TableCbed
@@ -21,6 +22,7 @@
       @unmount-db-set="infoModalCbed"
       :status="state.status.cbed"
       :list-cbed="state.oneProductListCbed"
+      :ids-to-ignore="state.idsToIgnore"
       enable-discontinued-view
     />
     <TableDetal
@@ -29,6 +31,7 @@
       @unmount-db-set="infoDetal"
       :status="state.status.detal"
       :list-detal="state.oneProductListDetal"
+      :ids-to-ignore="state.idsToIgnore"
       enable-discontinued-view
     />
     <template v-slot:add-table>
@@ -124,8 +127,15 @@ const state = reactive({
 
   tableItems: new Map(),
   oneProductListCbed: [],
-  oneProductListDetal: []
+  oneProductListDetal: [],
+  idsToIgnore: []
 });
+
+/*
+const setIgnoreIds = (newIdsToIgnore: number[]): void => {
+  state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
+};
+*/
 
 const infoDetal = (detal: ModelDetal): void | false => {
   if (!detal) return false;
@@ -291,19 +301,30 @@ watch(
   () => deleteList(props.list)
 );
 
+const clearData = (): void => {
+  state.oneProductListCbed = [];
+  state.oneProductListDetal = [];
+  resetStatus(state.status);
+};
+
+const setIgnoreList = (): void => {
+  const selectedIds = state.list.map(item => item.id);
+  state.idsToIgnore = [...selectedIds].filter(id => id);
+  clearData();
+};
+
 const deleteList = (list: unknown[]): void => {
   state.list = list;
+  setIgnoreList();
 };
 
 const responseAdd = (): void => {
   state.list = [state.selected];
+  setIgnoreList();
 };
 
 const response = (list: unknown[]): void => {
-  resetStatus(state.status);
-  state.oneProductListCbed = [];
-  state.oneProductListDetal = [];
-
+  clearData();
   emits('unmount', list);
   closeModal();
 };

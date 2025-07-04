@@ -173,7 +173,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onBeforeMount, reactive, watchEffect } from 'vue';
+import { onBeforeMount, reactive, watch, watchEffect } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import {
   IUnitsMeasurementStructure,
@@ -231,9 +231,15 @@ watchEffect(() => {
   state.openModal = props.openModal;
 });
 
-watchEffect(() => {
-  state.list = JSON.parse(JSON.stringify(props.list));
-});
+watch(
+  () => props.list,
+  () => {
+    state.list = JSON.parse(JSON.stringify(props.list));
+    if (props.list.length === 0) {
+      // state.isDisabled = true;
+    }
+  }
+);
 
 const handleChangeUnit = (item: IListType, type: UnitsEnum): void => {
   item.units = state.units.indexOf(type) + 1;
