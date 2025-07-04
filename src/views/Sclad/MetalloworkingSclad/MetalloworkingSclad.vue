@@ -3,7 +3,7 @@
     <template #title>Заказ склада на металлообработку</template>
 
     <template #default>
-      <SelectTablePrint :items="[]" />
+      <SelectTablePrint :items="stateMetalloworkingTable.selectColumns" />
     </template>
   </BasePage>
   <div data-testid="MetalloworkingSclad-MetallProcessingSclad">
@@ -647,6 +647,61 @@ import ModalProductionTask from '@/views/Production/ProductionTask/CreateProduct
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
+import useTable from '@/UI/Table/extensions/use-table';
+import { IMetalloworkingScladTableItem } from '@/components/MetalloworkingSclad/interface';
+
+const { state: stateMetalloworkingTable } = useTable<
+  keyof IMetalloworkingScladTableItem
+>({
+  selectColumntTable: [
+    {
+      label: '№',
+      value: 'number'
+    },
+
+    {
+      label: 'Изображение',
+      value: 'image'
+    },
+
+    {
+      label: 'Обозначение',
+      value: 'designation'
+    },
+
+    {
+      label: 'Наименование',
+      value: 'name'
+    },
+
+    {
+      label: 'Заказано по ПЗ',
+      value: 'orderByWarehouse'
+    },
+
+    {
+      label: 'Заказано',
+      value: 'ordered'
+    },
+
+    {
+      label: 'Дата по срочности',
+      value: 'dateByUrgency'
+    },
+
+    {
+      label: 'Дата плановой отгрузки',
+      value: 'dateShipment'
+    },
+
+    {
+      label: 'Потребность...',
+      value: 'demand'
+    }
+  ]
+});
+
+// ////////////////////////////////////
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();

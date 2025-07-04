@@ -151,6 +151,8 @@ onMounted(() => {
 
   background-color: var(--white);
   box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.03);
+
+  color: var(--black3);
 }
 .select-table-print__title {
 }
@@ -160,6 +162,7 @@ onMounted(() => {
 }
 
 .select-table-print__attention {
+  color: var(--red6);
 }
 
 .select-table-print__table {
