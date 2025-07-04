@@ -47,6 +47,11 @@ export const useActionsStore = defineStore('actions', {
       }
       return res;
     },
+    async fetchActionWithChilds(id: number): Promise<ModelActions> {
+      const res = await Reqi(`api/actions/childs/${id}`);
+
+      return res;
+    },
     addActionsPagination(result: IPaginationReturnData<ModelActions>): void {
       this._actions = this._actions.concat(result.rows);
       this._actionsCount = result.rows.length ? result.count : 0;
