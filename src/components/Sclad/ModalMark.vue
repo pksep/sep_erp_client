@@ -358,9 +358,13 @@
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-mainTime"
                   >{{
-                    state.operationExecutionTime.preTime +
-                    state.operationExecutionTime.helperTime +
-                    state.operationExecutionTime.mainTime
+                    Number(
+                      (
+                        state.operationExecutionTime.preTime +
+                        state.operationExecutionTime.helperTime +
+                        state.operationExecutionTime.mainTime
+                      ).toFixed(2)
+                    )
                   }}</YTableTd
                 >
               </YTableRow>
@@ -562,36 +566,39 @@ const state = reactive({
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
-const handleChangeExecutionTime = () => {
-  state.operationExecutionTime.mainTime = Number(
-    (
-      (state.executionTime -
-        state.operationExecutionTime.helperTime * state.actualKol -
-        state.operationExecutionTime.preTime) /
-      state.actualKol
-    ).toFixed(2)
+const recalculateExecutionTime = () => {
+  state.executionTime = Math.round(
+    (state.operationExecutionTime.mainTime +
+      state.operationExecutionTime.helperTime) *
+      state.actualKol +
+      state.operationExecutionTime.preTime
   );
-  if (state.operationExecutionTime.mainTime < 0) {
-    state.operationExecutionTime.mainTime = 0;
-    state.executionTime =
-      state.operationExecutionTime.helperTime * state.actualKol +
-      state.operationExecutionTime.preTime;
+};
+
+const handleChangeExecutionTime = () => {
+  const { helperTime, preTime } = state.operationExecutionTime;
+  const { executionTime, actualKol } = state;
+
+  const mainTime = Number(
+    ((executionTime - helperTime * actualKol - preTime) / actualKol).toFixed(2)
+  );
+
+  state.operationExecutionTime.mainTime = mainTime >= 0 ? mainTime : 0;
+
+  if (mainTime < 0) {
+    recalculateExecutionTime();
   }
 };
 
 const handleChangeActualKol = () => {
   if (state.operationExecutionTime.mainTime < 0) {
     state.operationExecutionTime.mainTime = 0;
-    state.executionTime =
-      state.operationExecutionTime.helperTime * state.actualKol +
-      state.operationExecutionTime.preTime;
+    recalculateExecutionTime();
+    return;
   }
+
   if (state.actualKol > 0) {
-    state.executionTime = Math.round(
-      state.operationExecutionTime.mainTime * state.actualKol +
-        state.operationExecutionTime.helperTime * state.actualKol +
-        state.operationExecutionTime.preTime
-    );
+    recalculateExecutionTime();
   }
 };
 
@@ -730,10 +737,12 @@ onBeforeMount(async () => {
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
   state.oldMainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
-  state.executionTime =
+  state.executionTime = Math.round(
     state.izd.current.marks?.[0]?.execution_time ||
-    state.operationExecutionTime.preTime +
-      state.operationExecutionTime.helperTime * state.actualKol;
+      state.operationExecutionTime.preTime +
+        state.operationExecutionTime.helperTime * state.actualKol +
+        state.operationExecutionTime.mainTime * state.actualKol
+  );
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId
