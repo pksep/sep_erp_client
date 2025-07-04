@@ -170,14 +170,16 @@ table.simple-table-yui-kit.parent-filter__table {
   }
 
   & td.table-td.parent-filter__table-td__name {
-    overflow: hidden;
-    overflow-wrap: break-word;
     & .parent-filter__table-td__name-attention {
       &:deep(svg.icon-yui-kit) {
         width: inherit;
         height: inherit;
       }
     }
+  }
+  & td {
+    overflow: hidden;
+    overflow-wrap: break-word;
   }
 
   & :deep(tbody.simple-table-yui-kit__body:has(tr.table-row:last-child)) {
