@@ -1,7 +1,7 @@
 import useSelectTablePrint from '@/UI/Table/extensions/use-select-table-print';
 import { ISelectColumnTable, IUseTableOptions } from '@/UI/Table/interface';
 import printJS from 'print-js';
-import { reactive, ref, unref } from 'vue';
+import { reactive, ref } from 'vue';
 
 const useTable = <T extends string | number>(options?: IUseTableOptions<T>) => {
   const {
