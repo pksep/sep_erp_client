@@ -17,11 +17,9 @@
         <OrderFilter
           class="order-filter"
           data-testid="Assembly-Filters-OrderFilter"
+          @unmount-select="orderFiltering"
+          @unmount-type="typeOrderFiltering"
         />
-        <!--
-        @unmount-select="orderFiltering"
-        @unmount-type="typeOrderFiltering"
--->
         <div
           class="order-filter-wrapper__filters"
           data-testid="DeficitCbed-Filters"
@@ -30,20 +28,20 @@
             data-testid="Assembly-Filters-Status"
             title="Тип: "
             :multiply="false"
-            :options="state.statusWorkings"
-            :selected-values="[state.statusWorkings]"
+            :options="state.sortTypes"
+            :selected-values="[state.sortTypeValue]"
+            @change="selectTypeFilter"
           />
-          <!-- @change="value => selectFilter('selectEnumStatus', value)" -->
           <YBaseFilter
             title="Исполнители:"
+            class="assembly__select"
             is-show-mini-options
-            :options="[]"
+            :options="state.userInitials"
+            v-model="state.responsibleUserId"
             is-posible-to-clear
             default-option="Все"
+            @click="selectUser"
           />
-          <!-- :options="state.userInitials" -->
-          <!-- v-model="state.choosenUsers" -->
-          <!-- @click="selectUser" -->
         </div>
 
         <section class="order-filter__section" data-testid="Assembly-Section">
@@ -156,13 +154,15 @@
                   <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
                 </YTableTd>
                 <YTableTd
-                  class="center"
+                  class="assembly__td-type center"
                   id="th3"
                   data-testid="Assembly-TableBody-Type"
                 >
-                  <strong data-testid="Assembly-TableBody-TypeStrong">{{
-                    assemble.type_izd == IzdType.product ? 'Изд.' : 'СБ'
-                  }}</strong>
+                  <YBadges
+                    type="contrast-blue"
+                    disabled
+                    :text="assemble.type_izd == IzdType.product ? 'ИЗД' : 'СБ'"
+                  />
                 </YTableTd>
                 <YTableTd
                   id="th4"
@@ -387,13 +387,11 @@
       :data-testid="`Assembly-Modal-Product${state.parametrs_product}`"
     />
     <ModalUsersList
-      v-if="state.showModalUserList"
-      @close="state.showModalUserList = false"
       :open-modal="state.showModalUserList"
-      :get-one="true"
-      :users-list="[state.responsibleUserId]"
+      :users-list="state.userIds"
       @unmount="unmountUser"
-      :data-testid="`Assembly-Modal-UsersList${state.keyModalUser}`"
+      @close="state.showModalUserList = false"
+      data-testid="Assembly-Modal-UsersList"
     />
     <Loader v-if="state.loader" />
   </BasePage>
@@ -401,13 +399,13 @@
 
 <script setup lang="ts">
 import * as XLSX from 'xlsx';
-// import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
 import {
   AssembleIzdEnum,
   dateToFormat,
   ModelAssemble,
+  OrderTypeEnum,
   SortReadinesEnum,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
@@ -443,6 +441,7 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
 import BanDialog from '@/UI/BanDialog.vue';
 import PrintChoose from '@/components/Print/PrintChoose.vue';
+import { TCroppedUser } from '@/stores/interfaces/users';
 
 // const productStore = useProductStore();
 // const cbedStore = useCbedStore();
@@ -470,9 +469,20 @@ const state = reactive({
 
   loader: false,
 
-  statusWorkings: statusWorkings,
+  sortTypes: [
+    {
+      label: 'СБ',
+      value: AssembleIzdEnum.cbed,
+      type: 'contrast-blue'
+    },
+    {
+      label: 'ИЗД',
+      value: AssembleIzdEnum.product,
+      type: 'contrast-blue'
+    }
+  ],
+  sortTypeValue: AssembleIzdEnum.all,
 
-  span: null,
   selectAssembly: null,
 
   open_cbed: null,
@@ -484,18 +494,14 @@ const state = reactive({
   currentPage: 0,
   isScrolling: false,
   isArchive: false,
+  sortReadiness: SortReadinesEnum.any,
   cbedIds: [],
   productIds: [],
-  selectShipmentId: null,
+  stocksIds: [],
+  shipmentIds: [],
   searchString: '',
-
-  sort_type: AssembleIzdEnum.all,
-  sortTypeValue: AssembleIzdEnum.all,
-  sort_readiness: 'any',
-  sortReadinessValue: SortReadinesEnum.any,
-  starting_print: false,
-  keyModalUser: 0,
-  responsibleUserId: null,
+  userInitials: [],
+  userIds: [],
 
   banDialog: false,
   choosePrint: false,
@@ -512,43 +518,14 @@ const state = reactive({
 });
 const shipmentListRef = ref(null);
 
-watch(
-  () => state.sort_type,
-  async (newVal, oldVal) => {
-    if (newVal !== oldVal) {
-      state.loader = true;
-      assembleStore.clearAssemble();
-      clearPaginationData();
-      state.sortTypeValue = newVal;
-      await updateData();
-      state.loader = false;
-    }
-  }
-);
-
-watch(
-  () => state.sort_readiness,
-  async (newVal: SortReadinesEnum, oldVal) => {
-    if (newVal !== oldVal) {
-      state.loader = true;
-      clearPaginationData();
-      assembleStore.clearAssemble();
-      state.sortReadinessValue = newVal;
-      await updateData();
-      state.loader = false;
-    }
-  }
-);
-
-const unmountUser = async (user: any): Promise<void> => {
-  if (!user?.id) return;
-  state.loader = true;
-  assembleStore.clearAssemble();
-  clearPaginationData();
-  state.responsibleUserId = user.id;
-  await updateData();
-  state.keyModalUser = null;
-  state.loader = false;
+const unmountUser = (user: TCroppedUser[]): void => {
+  state.userInitials = user.map(value => ({
+    key: String(value.id),
+    value: value.login,
+    hint: value.initial
+  }));
+  // state.choosenUsers = user.map(item => String(item.id));
+  state.userIds = user.map(item => item.id);
 };
 
 const unmountCloseModal = (): void => {
@@ -581,6 +558,10 @@ const keySearch = async (str: string): Promise<void> => {
   state.searchString = str || '';
   await updateData();
   state.loader = false;
+};
+
+const typeOrderFiltering = (filter: OrderTypeEnum): void => {
+  state.filteringType = filter;
 };
 
 const openBanDialog = (): void => {
@@ -637,6 +618,29 @@ const openPopover = (id: number): void => {
     state.openPopover = {};
   }
   state.openPopover[id] = !state.openPopover[id];
+};
+
+const orderFiltering = async (ids: number[]): Promise<void> => {
+  state.loader = true;
+  switch (state.filteringType) {
+    case OrderTypeEnum.buyer:
+      state.shipmentIds = ids;
+      for (const id of state.shipmentIds) {
+        const ids = await getShipments(id);
+        state.cbedIds = [...state.cbedIds, ...ids];
+      }
+      break;
+
+    case OrderTypeEnum.sclad:
+      state.stockIds = ids;
+      for (const id of state.stockIds) {
+        const ids = await getShipments(id);
+        state.cbedIds = [...state.cbedIds, ...ids];
+      }
+      break;
+  }
+
+  state.loader = false;
 };
 
 const getOptionsPopover = computed(() => {
@@ -767,6 +771,19 @@ const toSetOrdersAss = async work => {
 };
 */
 
+const selectTypeFilter = (value: AssembleIzdEnum[]): void => {
+  state.sortTypeValue = value[0];
+};
+
+watch(
+  () => state.sortTypeValue,
+  async () => {
+    clearPaginationData();
+    assembleStore.clearAssemble();
+    await updateData();
+  }
+);
+
 const updateData = async () => {
   state.loader = true;
   await assembleStore.fetchAssemblePagination({
@@ -774,12 +791,12 @@ const updateData = async () => {
     isBan: state.isArchive,
     productIds: state.productIds,
     cbedIds: state.cbedIds,
-    shipmentId: state.selectShipmentId,
+    shipmentId: null,
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
     parentData: null,
-    sortReadines: state.sortReadinessValue,
-    responsibleUserId: state.responsibleUserId
+    sortReadines: state.sortReadiness,
+    responsibleUserId: state.userIds[0] || null
   });
   state.loader = false;
 };
@@ -788,6 +805,10 @@ const clearPaginationData = () => {
   state.currentPage = 0;
   state.isArchive = false;
   state.searchString = '';
+};
+
+const selectUser = (): void => {
+  state.showModalUserList = true;
 };
 
 /*
@@ -834,7 +855,6 @@ const checkAll = (val: boolean | null): void => {
 
 const getCheck = (entity: any): void => {
   state.selectAssembly = entity;
-  console.log('entity:', entity);
   if (state.checkAss.has(entity.id)) {
     state.isDisabled = true;
     state.checkAss.delete(entity.id);
@@ -899,6 +919,14 @@ onBeforeUnmount(async () => {
 
 aside.print-choose.assembly__print-choose {
   margin-top: -61px;
+}
+
+.assembly__select {
+  --filter-padding: 11px 10px;
+}
+
+td.assembly__td-type {
+  padding-right: 0;
 }
 
 .order-filter-wrapper__filters {
