@@ -110,10 +110,10 @@ const useStockOrderSupplyTable = (
       image: remaining.ava_path || '',
       minRemeining: remaining.min_remaining,
       name: remaining.name,
-      onStorage: remaining.in_kit,
+      onStorage: remaining.quantity,
       orderedFromCompany: remaining.shipments_kolvo,
       orderedOnProduction: remaining.production_ordered,
-      quantity: remaining.qunatity,
+      quantity: remaining.in_kit,
       type: toValue(type)
     }));
 

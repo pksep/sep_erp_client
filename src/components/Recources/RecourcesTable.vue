@@ -16,6 +16,7 @@
       <YSearch
         class="resources-table__search"
         show-history
+        :placeholder="searchPlaceholder"
         v-model="state.searchString"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -24,14 +25,14 @@
 
     <template #body>
       <YTableRow
-        v-for="item in items"
+        v-for="item in state.items"
         :key="item.id"
         class="resources-table__row"
         :class="{
           'table-row_active': item.id === state.selectedId
         }"
         @click="handleClick(item.id)"
-        @dblclick="handleDoubleClick(item)"
+        @dblclick="handleDoubleClick(item as T)"
       >
         <YTableTd class="resources-table__td">
           {{ item.name }}
@@ -47,13 +48,14 @@ import {
   IRecourcesTableProps
 } from '@/components/Recources/interface/interface';
 import { EnumEntityDeliveryItem } from '@sep-erp-server/zod-shared';
-import { reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'RecourcesTable'
 });
 
 const props = withDefaults(defineProps<IRecourcesTableProps<T>>(), {
+  hidenIds: () => [],
   searchString: '',
   type: EnumEntityDeliveryItem.material
 });
@@ -63,23 +65,24 @@ const emit = defineEmits<IRecourcesTableEmit<T>>();
 const state = reactive<{
   selectedId: number | null;
   searchString: string;
+  items: T[];
 }>({
   selectedId: null,
-  searchString: props.searchString
+  searchString: props.searchString,
+  items: []
 });
 
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
 const unmountSearch = (value: string): void => emit('unmount-search', value);
 
-watch(
-  () => props.items,
-  () => {
-    const selectedItem = props.items.find(item => item.id === state.selectedId);
+watch([() => props.items, () => props.hidenIds], () => {
+  const selectedItem = props.items.find(item => item.id === state.selectedId);
 
-    if (!selectedItem) state.selectedId = null;
-  }
-);
+  if (!selectedItem) state.selectedId = null;
+
+  init();
+});
 
 watch([() => props.type, () => props.instance], () => {
   state.selectedId = null;
@@ -99,6 +102,16 @@ const handleClick = (id: number): void => {
 const handleDoubleClick = (item: T): void => {
   emit('unmount-doublt-click', item);
 };
+
+const init = (): void => {
+  state.items = reactive(
+    props.items.filter(item => !props.hidenIds.includes(item.id))
+  );
+};
+
+onMounted(() => {
+  init();
+});
 </script>
 
 <style scoped>

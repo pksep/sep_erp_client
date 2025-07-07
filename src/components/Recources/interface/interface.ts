@@ -1,5 +1,6 @@
 import { EnumRecourceTable } from '@/components/Recources/enum/enum';
 import { ITableEmit } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 import {
   EnumEntityDeliveryItem,
   InstansMaterial,
@@ -51,6 +52,10 @@ export interface IRecourceItem {
   name: string;
 }
 
+export interface IRecourcesRepresintationProps extends IDataTestidProp {
+  hidenIds?: number[];
+}
+
 export interface IRecourcesRepresintationEmit {
   (e: 'unmount-select', item: TRecourceType | null): void;
 }
@@ -61,6 +66,7 @@ export interface IRecourcesTablesProps {
   typeItems: IRecourceTypeItem[];
   subtypeItems: IRecourceSubtypeItem[];
   entityItems: IRecourceItem[];
+  hidenIds?: number[];
 }
 
 export interface IRecourcesTablesEmit {
@@ -74,7 +80,9 @@ export interface IRecourcesTableProps<T extends { id: number; name: string }> {
   items: T[];
   type?: EnumEntityDeliveryItem;
   instance?: InstansMaterial | InstansTypeInstrument;
+  hidenIds?: number[];
   searchString?: string;
+  searchPlaceholder?: string;
 }
 
 export interface IRecourcesTableEmit<T extends { id: number }>

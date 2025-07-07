@@ -6,6 +6,7 @@
     :loader="state.loader"
     width="1255px"
     is-edit
+    :is-action-disabled="!isCanSave"
     class="modal-add-provider-order-supply"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
@@ -90,6 +91,7 @@
       <ContrastBlock class="modal-add-provider-order-supply__base-entity">
         <div class="modal-add-provider-order-supply__block">
           <RecourcesRepresintation
+            :hiden-ids="selectedItem"
             class="modal-add-provider-order-supply__recources"
             @unmount-select="unmountSelectItem"
           />
@@ -170,6 +172,14 @@ const props = defineProps<IYModal>();
 const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
 
 const isCanChoose = computed(() => Boolean(state.selectedItem));
+
+const isCanSave = computed(
+  () => stateForm.company && stateDilveryTable.items.length
+);
+
+const selectedItem = computed(() =>
+  stateDilveryTable.items.map(item => item.entityId)
+);
 
 const state = reactive<{
   isShowProvidersModal: boolean;
@@ -330,5 +340,9 @@ watch(
 }
 
 .modal-add-provider-order-supply__choosed-table {
+}
+
+:deep(.switch-yui-kit-list) {
+  gap: 6px;
 }
 </style>

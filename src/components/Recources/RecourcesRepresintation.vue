@@ -26,6 +26,7 @@
       :type-items="stateType.items"
       :subtype-items="stateSubtype.items"
       :entity-items="stateEntity.items"
+      :hiden-ids
       class="recources-represintation__table"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
@@ -37,7 +38,10 @@
 <script setup lang="ts">
 import { EnumRecourceTable } from '@/components/Recources/enum/enum';
 import useRecourcesTables from '@/components/Recources/extensions/use-recources-tables';
-import { IRecourcesRepresintationEmit } from '@/components/Recources/interface/interface';
+import {
+  IRecourcesRepresintationEmit,
+  IRecourcesRepresintationProps
+} from '@/components/Recources/interface/interface';
 import RecourcesTables from '@/components/Recources/RecourcesTables.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import {
@@ -50,7 +54,9 @@ import { computed, onMounted } from 'vue';
 defineOptions({
   name: 'RecourcesRepresintation'
 });
-
+withDefaults(defineProps<IRecourcesRepresintationProps>(), {
+  dataTestid: 'RecourcesRepresintation'
+});
 const emit = defineEmits<IRecourcesRepresintationEmit>();
 
 const instance = computed(() => {

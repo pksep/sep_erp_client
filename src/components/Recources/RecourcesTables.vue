@@ -1,33 +1,37 @@
 <template>
   <div class="resources-tables">
     <RecourcesTable
+      header-title="Тип"
+      class="resources-tables__table resources-tables__table_type"
+      search-placeholder="Поиск по наименованию"
       :type
       :instance
       :items="typeItems"
-      header-title="Тип"
-      class="resources-tables__table resources-tables__table_type"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.type, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.type, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.type, id)"
     />
 
     <RecourcesTable
+      header-title="Подтип"
+      class="resources-tables__table resources-tables__table_subtype"
+      search-placeholder="Поиск по наименованию"
       :type
       :instance
       :items="subtypeItems"
-      header-title="Подтип"
-      class="resources-tables__table resources-tables__table_subtype"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.subtype, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.subtype, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.subtype, id)"
     />
 
     <RecourcesTable
+      header-title="Наименование"
+      class="resources-tables__table resources-tables__table_name"
+      search-placeholder="Поиск по наименованию"
+      :hiden-ids
       :type
       :instance
       :items="entityItems"
-      header-title="Наименовани"
-      class="resources-tables__table resources-tables__table_name"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.entity, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.entity, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.entity, id)"
