@@ -253,7 +253,7 @@
                         (
                           state.operationExecutionTime.helperTime *
                           state.actualKol
-                        ).toFixed(2)
+                        ).toFixed(1)
                       )
                     }}
                   </YTableTd>
@@ -262,7 +262,7 @@
                     data-testid="ModalMark-Time2TableData-helperTime"
                   >
                     {{
-                      Number((state.oldMainTime * state.actualKol).toFixed(2))
+                      Number((state.oldMainTime * state.actualKol).toFixed(1))
                     }}
                   </YTableTd>
                   <YTableTd
@@ -275,7 +275,7 @@
                           state.operationExecutionTime.helperTime *
                             state.actualKol +
                           state.oldMainTime * state.actualKol
-                        ).toFixed(2)
+                        ).toFixed(1)
                       )
                     }}
                   </YTableTd>
@@ -363,7 +363,7 @@
                         state.operationExecutionTime.preTime +
                         state.operationExecutionTime.helperTime +
                         state.operationExecutionTime.mainTime
-                      ).toFixed(2)
+                      ).toFixed(1)
                     )
                   }}</YTableTd
                 >
@@ -385,7 +385,7 @@
                       (
                         state.operationExecutionTime.helperTime *
                         state.actualKol
-                      ).toFixed(2)
+                      ).toFixed(1)
                     )
                   }}
                 </YTableTd>
@@ -400,7 +400,7 @@
                         state.operationExecutionTime.helperTime *
                           state.actualKol -
                         state.operationExecutionTime.preTime
-                      ).toFixed(2)
+                      ).toFixed(1)
                     )
                   }}
                 </YTableTd>
@@ -573,7 +573,7 @@ const recalculateExecutionTime = () => {
         state.operationExecutionTime.helperTime) *
         state.actualKol +
       state.operationExecutionTime.preTime
-    ).toFixed(2)
+    ).toFixed(1)
   );
 };
 
@@ -582,7 +582,7 @@ const handleChangeExecutionTime = () => {
   const { executionTime, actualKol } = state;
 
   const mainTime = Number(
-    ((executionTime - helperTime * actualKol - preTime) / actualKol).toFixed(2)
+    ((executionTime - helperTime * actualKol - preTime) / actualKol).toFixed(1)
   );
 
   state.operationExecutionTime.mainTime = mainTime >= 0 ? mainTime : 0;
