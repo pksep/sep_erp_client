@@ -36,10 +36,11 @@
             title="Исполнители:"
             class="assembly__select"
             is-show-mini-options
-            :options="state.userInitials"
-            v-model="state.responsibleUserId"
             is-posible-to-clear
             default-option="Все"
+            :options="state.userInitials"
+            v-model="state.choosenUsers"
+            @change="clearBaseFilter"
             @click="selectUser"
           />
         </div>
@@ -139,7 +140,7 @@
                   data-testid="Assembly-TableBody-Image"
                 >
                   <TableImage
-                    :ava-path="assemble?.cbed?.ava_path"
+                    :ava-path="assemble?.cbed?.ava_path || ''"
                     :ava-alt="assemble?.cbed?.name"
                   />
                 </YTableTd>
@@ -375,20 +376,21 @@
     />
 
     <ModalCbed
-      :id="state.open_cbed"
-      v-if="state.open_cbed"
-      @unmount="state.open_cbed = null"
-      :data-testid="`Assembly-Modal-Cbed${state.open_cbed}`"
+      :id="state.cbedId"
+      :open="state.modalCbed"
+      @unmount="closeCbed"
+      :data-testid="`Assembly-Modal-Cbed${state.cbedId}`"
     />
     <ModalProduct
-      :id="state.parametrs_product"
-      @unmount="state.parametrs_product = null"
-      v-if="state.parametrs_product"
-      :data-testid="`Assembly-Modal-Product${state.parametrs_product}`"
+      :id="state.productId"
+      :open="state.modalProduct"
+      @unmount="closeProduct"
+      :data-testid="`Assembly-Modal-Product${state.productId}`"
     />
     <ModalUsersList
       :open-modal="state.showModalUserList"
-      :users-list="state.userIds"
+      :users-list="[state.userIds]"
+      get-one
       @unmount="unmountUser"
       @close="state.showModalUserList = false"
       data-testid="Assembly-Modal-UsersList"
@@ -406,8 +408,7 @@ import {
   dateToFormat,
   ModelAssemble,
   OrderTypeEnum,
-  SortReadinesEnum,
-  statusWorkings
+  SortReadinesEnum
 } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import {
@@ -483,26 +484,31 @@ const state = reactive({
   ],
   sortTypeValue: AssembleIzdEnum.all,
 
+  filteringType: OrderTypeEnum.buyer,
+  stockIds: [],
+  shipmentIds: [],
+  cbedIds: [],
+  productIds: [],
+
+  sortReadiness: SortReadinesEnum.any,
+
+  userInitials: [],
+  choosenUsers: [],
+  userIds: null,
+
+  cbedId: null,
+  productId: null,
+  modalProduct: false,
+  modalCbed: false,
+
   selectAssembly: null,
-
-  open_cbed: null,
-  cbedModalKey: null,
-
-  parametrs_product: null,
-  productModalKey: null,
 
   currentPage: 0,
   isScrolling: false,
   isArchive: false,
-  sortReadiness: SortReadinesEnum.any,
-  cbedIds: [],
-  productIds: [],
-  stocksIds: [],
-  shipmentIds: [],
   searchString: '',
-  userInitials: [],
-  userIds: [],
 
+  isShowShipments: false,
   banDialog: false,
   choosePrint: false,
   openPopover: {},
@@ -513,19 +519,20 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   ),
-  isShowShipments: false,
   assembleTableItems
 });
 const shipmentListRef = ref(null);
 
-const unmountUser = (user: TCroppedUser[]): void => {
-  state.userInitials = user.map(value => ({
-    key: String(value.id),
-    value: value.login,
-    hint: value.initial
-  }));
-  // state.choosenUsers = user.map(item => String(item.id));
-  state.userIds = user.map(item => item.id);
+const unmountUser = (user: TCroppedUser): void => {
+  state.userInitials = [
+    {
+      key: String(user.id),
+      value: user.login,
+      hint: user.initial
+    }
+  ];
+  state.choosenUsers = [String(user.id)];
+  state.userIds = user.id;
 };
 
 const unmountCloseModal = (): void => {
@@ -545,7 +552,6 @@ const openBuildOperation = () => {
 
 const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
-  state.responsibleUserId = null;
   assembleStore.clearAssemble();
   if (state.cbedIds.length || state.productIds.length) {
     shipmentListRef.value?.clearFilter();
@@ -553,7 +559,6 @@ const keySearch = async (str: string): Promise<void> => {
 
   state.cbedIds = [];
   state.productIds = [];
-  state.selectShipmentId = null;
   clearPaginationData();
   state.searchString = str || '';
   await updateData();
@@ -588,11 +593,11 @@ const openIzd = (ass: ModelAssemble): void => {
   const id = ass.cbed.id;
   if (!id) return;
   if (ass.type_izd === AssemblyTypeIzdEnum.cbed) {
-    state.open_cbed = id;
-    state.cbedModalKey = random(1, 999);
+    state.cbedId = id;
+    state.modalCbed = true;
   } else {
-    state.parametrs_product = id;
-    state.productModalKey = random(1, 999);
+    state.productId = id;
+    state.modalProduct = true;
   }
 };
 
@@ -625,18 +630,22 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   switch (state.filteringType) {
     case OrderTypeEnum.buyer:
       state.shipmentIds = ids;
+      /*
       for (const id of state.shipmentIds) {
         const ids = await getShipments(id);
         state.cbedIds = [...state.cbedIds, ...ids];
       }
+      */
       break;
 
     case OrderTypeEnum.sclad:
       state.stockIds = ids;
+      /*
       for (const id of state.stockIds) {
         const ids = await getShipments(id);
         state.cbedIds = [...state.cbedIds, ...ids];
       }
+      */
       break;
   }
 
@@ -749,6 +758,16 @@ const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
 const returnUrgencyDate = (assembly): string =>
   dateToFormat(assembly?.shipment?.date_by_urgency);
 
+const closeProduct = (): void => {
+  state.modalProduct = false;
+  state.productId = null;
+};
+
+const closeCbed = (): void => {
+  state.modalCbed = false;
+  state.cbedId = null;
+};
+
 /*
 const toSetOrders = async shipments => {
   state.loader = true;
@@ -775,6 +794,23 @@ const selectTypeFilter = (value: AssembleIzdEnum[]): void => {
   state.sortTypeValue = value[0];
 };
 
+const clearBaseFilter = (value: []): void => {
+  if (Array.isArray(value)) {
+    state.choosenUsers = [];
+    state.userInitials = [];
+    state.userIds = null;
+  }
+};
+
+watch(
+  () => state.userIds,
+  async () => {
+    clearPaginationData();
+    assembleStore.clearAssemble();
+    await updateData();
+  }
+);
+
 watch(
   () => state.sortTypeValue,
   async () => {
@@ -796,7 +832,7 @@ const updateData = async () => {
     type_izd: state.sortTypeValue,
     parentData: null,
     sortReadines: state.sortReadiness,
-    responsibleUserId: state.userIds[0] || null
+    responsibleUserId: state.userIds
   });
   state.loader = false;
 };
