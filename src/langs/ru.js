@@ -240,7 +240,8 @@ export default {
     deficit: 'Дефицит с учетом...',
     countOfSclad: 'Кол-во на складе',
     operation: 'Операции',
-    completionPercent: 'Готовность в %'
+    completionPercent: 'Готовность в %',
+    completionToBuild: 'Готовность к сборке...'
   },
   workStatus: {
     data: 'Дата задачи',

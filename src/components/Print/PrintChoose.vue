@@ -132,7 +132,7 @@ const getCheckColumn = (id: number): void => {
   } else {
     state.checkColumns.add(id);
   }
-  emits('choose-columns', getChecked());
+  emits('choose-columns', state.checkColumns);
 };
 
 const cancel = (): void => {
@@ -141,13 +141,6 @@ const cancel = (): void => {
 
 const camelToKebab = (str: string): string => {
   return str.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-};
-
-const getChecked = (): string[] => {
-  const kebabLabels = Array.from(state.checkColumns)
-    .map((index: number) => props.columns[index].label)
-    .map(label => camelToKebab(`${props.translationPrefix}-${label}`));
-  return kebabLabels;
 };
 
 const getUnChecked = (): string[] => {

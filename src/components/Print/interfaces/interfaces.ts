@@ -1,6 +1,12 @@
 import type { IDataTestidProp } from '@/utils/types/types';
 
+export enum ExportTypesEnum {
+  excel = 'excel',
+  pdf = 'pdf'
+}
+
 export interface IPrintChooseProps extends IDataTestidProp {
+  type?: ExportTypesEnum;
   columns: {
     label: string;
   }[];
@@ -9,6 +15,6 @@ export interface IPrintChooseProps extends IDataTestidProp {
 }
 
 export interface IPrintChooseEmits {
-  (e: 'choose-columns', columns: string[]): void;
+  (e: 'choose-columns', columns: Set<number>): void;
   (e: 'close'): void;
 }
