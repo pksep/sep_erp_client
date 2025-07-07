@@ -2222,7 +2222,7 @@ const addShipments = (id: number) => {
   state.activeShipmentId = state.activeShipmentId === id ? null : id;
 };
 
-const initFetch = async (isUpdate = false): Promise<void> => {
+const initFetch = async (isUpdate = false) => {
   if (!props.typeOpen || !props.assemblyId) {
     showMessage('', 'Произошла проблема при передачи данных', 'i');
     return closeModal();
@@ -2412,5 +2412,10 @@ h3 {
 .center_block {
   width: fit-content;
   margin: auto;
+}
+
+.table-td {
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 </style>
