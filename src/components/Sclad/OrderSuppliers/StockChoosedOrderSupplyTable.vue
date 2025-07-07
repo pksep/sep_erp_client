@@ -1,39 +1,51 @@
 <template>
-  <YTable class="stock-choosed-order-supply-table">
+  <YTable
+    class="stock-choosed-order-supply-table"
+    :data-testId="`${props.dataTestid}`"
+  >
     <template #head>
-      <YHeadTableRow class="stock-choosed-order-supply-table__head-row">
+      <YHeadTableRow
+        class="stock-choosed-order-supply-table__head-row"
+        :data-testId="`${props.dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_designation"
+          :data-testId="`${props.dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_name"
+          :data-testId="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_count-by-ordere-company"
+          :data-testId="`${props.dataTestid}-HeadRow-ThCountByOrderCompany`"
         >
           Кол-во по заказам покупателя
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_recommendation"
+          :data-testId="`${props.dataTestid}-HeadRow-ThRecommendation`"
         >
           Рекомендация к заказу
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_quantity"
+          :data-testId="`${props.dataTestid}-HeadRow-ThQuantity`"
         >
           Свое кол-во
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_delete"
+          :data-testId="`${props.dataTestid}-HeadRow-ThDelete`"
         />
       </YHeadTableRow>
     </template>
@@ -43,31 +55,46 @@
         v-for="item in state.items"
         :key="item.id"
         class="stock-choosed-order-supply-table__row"
+        :data-testId="`${props.dataTestid}-Row${item.id}`"
       >
-        <YTableTd class="stock-choosed-order-supply-table__td">
+        <YTableTd
+          class="stock-choosed-order-supply-table__td"
+          :data-testId="`${props.dataTestid}-Row${item.id}-TdDesignation`"
+        >
           {{ item.designation }}
         </YTableTd>
 
         <YTableTd
           class="stock-choosed-order-supply-table__td link"
+          :data-testId="`${props.dataTestid}-Row${item.id}-TdName`"
           @click="handleClickName(item.id)"
         >
           {{ item.name }}
         </YTableTd>
 
-        <YTableTd class="stock-choosed-order-supply-table__td center">
+        <YTableTd
+          class="stock-choosed-order-supply-table__td center"
+          :data-testId="`${props.dataTestid}-Row${item.id}-TdCountByOrderCompany`"
+        >
           {{ item.orderedFromCompany }}
         </YTableTd>
 
-        <YTableTd class="stock-choosed-order-supply-table__td center">
+        <YTableTd
+          class="stock-choosed-order-supply-table__td center"
+          :data-testId="`${props.dataTestid}-Row${item.id}-TdRecommendation`"
+        >
           {{ item.minRemeining * 3 + item.orderedFromCompany }}
         </YTableTd>
 
-        <YTableTd class="stock-choosed-order-supply-table__td">
+        <YTableTd
+          class="stock-choosed-order-supply-table__td"
+          :data-testId="`${props.dataTestid}-Row${item.id}-TdQuantity`"
+        >
           <YInputNumber
             class="stock-choosed-order-supply-table__input minor"
             is-integer
             size="small"
+            :data-testId="`${props.dataTestid}-Row${item.id}-TdQuantity-InputNumber`"
             v-model="item.myQuantity"
             @update:modelValue="handleChangeItem(item.id)"
           />
@@ -75,11 +102,16 @@
 
         <YTableTd
           class="stock-choosed-order-supply-table__td"
+          :data-testId="`${props.dataTestid}-Row${item.id}-TdDelete`"
           @click="handleClickDelete(item.id)"
         >
-          <div class="stock-choosed-order-supply-table__wrapper">
+          <div
+            class="stock-choosed-order-supply-table__wrapper"
+            :data-testId="`${props.dataTestid}-Row${item.id}-TdDelete-Wrapper`"
+          >
             <YIcon
               class="stock-choosed-order-supply-table__icon"
+              :data-testId="`${props.dataTestid}-Row${item.id}-TdDelete-Wrapper-Icon`"
               name="trash-small"
               width="24"
               height="24"
@@ -92,18 +124,21 @@
         <ModalProduct
           v-if="state.isShowProduct && state.selectedId"
           :id="state.selectedId"
+          :data-testId="`${props.dataTestid}-Modal-Product`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
           v-if="state.isShowCbed && state.selectedId"
           :id="state.selectedId"
+          :data-testId="`${props.dataTestid}-Modal-Cbed`"
           @unmount="unmountCloseModal"
         />
 
         <ModalDetal
           v-if="state.isShowDetal && state.selectedId"
           :id="state.selectedId"
+          :data-testId="`${props.dataTestid}-Modal-Detal`"
           @unmount="unmountCloseModal"
         />
       </Teleport>
@@ -212,11 +247,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.stock-choosed-order-supply-table {
-}
-.stock-choosed-order-supply-table__head-row {
-}
-
 th.stock-choosed-order-supply-table__th {
   line-height: 100%;
   height: 66px;
@@ -246,11 +276,10 @@ th.stock-choosed-order-supply-table__th {
   width: 50px;
 }
 
-.stock-choosed-order-supply-table__row {
-}
-
 .stock-choosed-order-supply-table__td {
   --td-vertical-padding: 4px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .stock-choosed-order-supply-table__input {

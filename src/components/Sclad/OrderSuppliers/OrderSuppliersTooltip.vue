@@ -78,4 +78,13 @@ const isHideTooltip = computed(() =>
 .order-suppliers-tooltip__th_count {
   width: 80px;
 }
+
+.order-suppliers-tooltip__table {
+  max-width: 800px;
+}
+
+.order-suppliers-tooltip__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
 </style>

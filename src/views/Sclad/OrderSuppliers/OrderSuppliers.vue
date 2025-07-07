@@ -1,41 +1,54 @@
 <template>
-  <BasePage class="order-suppliers">
+  <BasePage class="order-suppliers" data-testId="OrderSuppliers">
     <template #title>{{ $t('sclad.suppliers') }}</template>
 
     <template #default>
-      <div class="order-suppliers__main">
+      <div class="order-suppliers__main" data-testId="OrderSuppliers-Main">
         <YCalendar
           is-range
           :range
           class="order-suppliers__calendar"
+          data-testId="OrderSuppliers-Main-Calendar"
           @change="handleRange"
         />
 
-        <div class="order-suppliers__content">
+        <div
+          class="order-suppliers__content"
+          data-testId="OrderSuppliers-Main-Content"
+        >
           <YSwitch
             class="order-suppliers__switch"
+            data-testId="OrderSuppliers-Main-Content-Switch"
             :items="switchType"
             @change="unmountSwitch"
           />
 
-          <div class="order-suppliers__table-wrapper">
+          <div
+            class="order-suppliers__table-wrapper"
+            data-testId="OrderSuppliers-Main-Content-TableWrapper"
+          >
             <OrderSuppliersTable
               class="order-suppliers__table"
+              data-testId="OrderSuppliers-Main-Content-TableWrapper-Table"
               is-show-vertical-scroll
               :items="stateOrderSuppliersTable.items"
               @unmount-scroll="callPaginationOrderSuppliers"
+              @unmount-delete-stock-order="unmountArchiveStockOrder"
+              @unmount-search="unmountSearch"
             />
           </div>
         </div>
 
         <YButton
           class="order-suppliers__button"
+          data-testId="OrderSuppliers-Main-Button"
           size="small"
           @click="handleOpenModalCreate"
         >
           <template #left-icon>
             <YIcon
               class="order-suppliers__icon"
+              data-testId="OrderSuppliers-Main-Button-Icon"
               name="plus16"
               width="16"
               height="16"
@@ -46,9 +59,9 @@
         </YButton>
       </div>
 
-      <!-- TODO При завершение разработки переименовать в ModalAddOrder или удалить старое модальное окно -->
-      <ModalCreateOrderSuppliers
+      <ModalAddOrder
         :open="stateNew.isShowModalCreate"
+        data-testId="OrderSuppliers-Modal-AddOrder"
         @unmount-close="unmountCloseModal"
         @unmount-create-stock-order="unmountCreateStockOrder"
         @unmount-create-delivery="unmountCreateDelivery"
@@ -71,8 +84,8 @@ import { dateToTimestampFormat } from '@sep-erp-server/zod-shared';
 import { useDeliveriesStore } from '@/stores/deliveries';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useOrderSuppliersTable from '@/components/Sclad/OrderSuppliers/extensions/use-order-suppliers-table';
-import ModalCreateOrderSuppliers from '@/components/Sclad/OrderSuppliers/ModalCreateOrderSuppliers.vue';
 import OrderSuppliersTable from '@/components/Sclad/OrderSuppliers/OrderSuppliersTable.vue';
+import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -87,7 +100,9 @@ const {
   fetchOrderSuppliers,
   callPagination: callPaginationOrderSuppliers,
   addOrderSupplyByStockOrder,
-  addOrderSupplyByDelivery
+  addOrderSupplyByDelivery,
+  unmountArchiveStockOrder,
+  unmountSearch
 } = useOrderSuppliersTable({
   decorators: {
     fetch: calle => {

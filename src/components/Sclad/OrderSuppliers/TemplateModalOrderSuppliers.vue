@@ -36,6 +36,7 @@
 
         <div class="template-modal-order-suppliers__buttons">
           <YButton
+            v-if="isCanPrint"
             class="template-modal-order-suppliers__button"
             type="outline"
             disabled
@@ -70,7 +71,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<ITemplateModalOrderSuppliersProps>(), {
-  actionDisabled: false
+  actionDisabled: false,
+  isCanPrint: false
 });
 const emit = defineEmits<ITemplateModalOrderSuppliersEmit>();
 

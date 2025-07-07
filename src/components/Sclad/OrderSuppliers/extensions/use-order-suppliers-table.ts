@@ -43,15 +43,15 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       value: 1
     },
     {
-      label: 'От Поставщика',
+      label: 'От поставщика',
       value: 2
     },
     {
-      label: 'Только Сборки',
+      label: 'Только сборки',
       value: 3
     },
     {
-      label: 'Только Металлообработка',
+      label: 'Металлообработка',
       value: 4
     },
     {
@@ -427,11 +427,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     let isCanToAddByType = false;
     if (state.type === 1 || state.type === 2) isCanToAddByType = true;
 
-    console.log(isCanToAddByType, state.items.length, state.type);
-
     if (isCanToAddByType) state.items.push(formated);
-
-    console.log(state.items.length);
   };
 
   /**
@@ -491,6 +487,20 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     if (type) state.type = type;
   };
 
+  /**
+   * Убирает из списка элементов заказ, если фильтр не архивный
+   * @param id
+   */
+  const unmountArchiveStockOrder = (id: number): void => {
+    if (state.type !== 5) {
+      state.items = state.items.filter(item => item.id !== id);
+    }
+  };
+
+  const unmountSearch = (value: string): void => {
+    state.searchString = value;
+  };
+
   return {
     range,
     handleRange,
@@ -502,7 +512,9 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     paginationFetch,
     clearPagination,
     switchType,
-    unmountSwitch
+    unmountSwitch,
+    unmountSearch,
+    unmountArchiveStockOrder
   };
 };
 

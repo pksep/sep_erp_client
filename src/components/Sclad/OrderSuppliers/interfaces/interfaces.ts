@@ -56,13 +56,16 @@ export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {
 
 export interface ITemplateModalOrderSuppliersProps extends IYModal {
   actionDisabled?: boolean;
+  isCanPrint?: boolean;
 }
 
 export interface ITemplateModalOrderSuppliersEmit
   extends IYModalEmit,
     IModalActionEmit {}
 
-export interface IModalAddStockOrderSupplyProps extends IYModal {
+export interface IModalAddStockOrderSupplyProps
+  extends IYModal,
+    IDataTestidProp {
   typeItem: EntityTypes;
 }
 
@@ -92,7 +95,7 @@ export interface IStockOrderSupplyChoosedItem extends IStockOrderSupplyItem {
   myQuantity: number;
 }
 
-export interface IStockOrderSupplyTableProps {
+export interface IStockOrderSupplyTableProps extends IDataTestidProp {
   type: EntityTypes;
   items: IStockOrderSupplyItem[];
   hidedIds?: number[];
@@ -102,7 +105,7 @@ export interface IStockOrderSupplyEmit extends ITableEmit {
   (e: 'unmount-select', selectedItemsId: number[]);
 }
 
-export interface IStockChoosedOrderSupplyTableProps {
+export interface IStockChoosedOrderSupplyTableProps extends IDataTestidProp {
   type: EntityTypes;
   items: IStockOrderSupplyChoosedItem[];
 }

@@ -1,15 +1,27 @@
 <template>
-  <YTable class="stock-order-supply-table" @unmount-scroll="unmountScroll">
+  <YTable
+    class="stock-order-supply-table"
+    :data-testId="`${props.dataTestid}`"
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRow class="stock-order-supply-table__head">
+      <YHeadTableRow
+        class="stock-order-supply-table__head"
+        :data-testId="`${props.dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_checkbox"
+          :data-testId="`${props.dataTestid}-HeadRow-ThCheckbox`"
         >
-          <div class="stock-order-supply-table__wrapper">
+          <div
+            class="stock-order-supply-table__wrapper"
+            :data-testId="`${props.dataTestid}-HeadRow-ThCheckbox-Wrapper`"
+          >
             <YCheckbox
               v-model="state.isTotalSelect"
               class="stock-order-supply-table__checkbox"
               size="small"
+              :data-testId="`${props.dataTestid}-HeadRow-ThCheckbox-Wrapper-Checkbox`"
               @change="handleTotalSelect"
             />
           </div>
@@ -17,51 +29,60 @@
 
         <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_popover"
+          :data-testId="`${props.dataTestid}-HeadRow-ThPopover`"
         />
 
         <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_number"
+          :data-testId="`${props.dataTestid}-HeadRow-ThNumber`"
         >
           №
         </YTableTh>
 
         <YTableTh
-          class="stock-order-supply-table__th stock-order-supply-table__th_designation"
-        >
-          Обозначение
-        </YTableTh>
-
-        <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_image"
+          :data-testId="`${props.dataTestid}-HeadRow-ThImage`"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
+          class="stock-order-supply-table__th stock-order-supply-table__th_designation"
+          :data-testId="`${props.dataTestid}-HeadRow-ThDesignation`"
+        >
+          Обозначение
+        </YTableTh>
+
+        <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_name"
+          :data-testId="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_on-storage"
+          :data-testId="`${props.dataTestid}-HeadRow-ThOnStorage`"
         >
           На складе
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_shipment-from-company"
+          :data-testId="`${props.dataTestid}-HeadRow-ShipmentFromCompany`"
         >
           Заказано у покупателя
         </YTableTh>
 
         <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_min-remaining"
+          :data-testId="`${props.dataTestid}-HeadRow-ThMinRemaining`"
         >
           <YTooltip
             class="stock-order-supply-table__tooltip"
             hint="Минимальный остаток"
             position="top-left"
+            :data-testId="`${props.dataTestid}-HeadRow-ThMinRemaining-Tooltip`"
           >
             Мин. остаток
           </YTooltip>
@@ -69,6 +90,7 @@
 
         <YTableTh
           class="stock-order-supply-table__th stock-order-supply-table__th_shipmet-from-production"
+          :data-testId="`${props.dataTestid}-HeadRow-ThShipmentFromProduction`"
         >
           Заказано на производстве
         </YTableTh>
@@ -79,6 +101,8 @@
       <YSearch
         class="stock-order-supply-table__search"
         show-history
+        placeholder="Поиск по обозначению и наименованию"
+        :data-testId="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -89,14 +113,22 @@
         v-for="(item, idx) in state.items"
         :key="item.id"
         class="stock-order-supply-table__row"
+        :data-testId="`${props.dataTestid}-Row${idx}`"
         @mousedown.left="handleSelect(!item.isSelected, item)"
       >
         <!-- Состояние выбора -->
-        <YTableTd class="stock-order-supply-table__td">
-          <div class="stock-order-supply-table__wrapper">
+        <YTableTd
+          class="stock-order-supply-table__td"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdCheckbox`"
+        >
+          <div
+            class="stock-order-supply-table__wrapper"
+            :data-testId="`${props.dataTestid}-Row${idx}-TdCheckbox-Wrapper`"
+          >
             <YCheckbox
               class="stock-order-supply-table__checkbox"
               size="small"
+              :data-testId="`${props.dataTestid}-Row${idx}-TdCheckbox-Wrapper-Checkbox`"
               v-model="item.isSelected"
               @mousedown.stop
               @change="isSelected => handleSelect(isSelected, item)"
@@ -107,15 +139,20 @@
         <!-- Действия -->
         <YTableTd
           class="stock-order-supply-table__td"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdPopover`"
           @click.stop="togglePopover(item.id, $event)"
           @mousedown.stop
         >
-          <div class="stock-order-supply-table__wrapper">
+          <div
+            class="stock-order-supply-table__wrapper"
+            :data-testId="`${props.dataTestid}-Row${idx}-TdPopover-Wrapper`"
+          >
             <YPopover
-              :is-show="statePopover.popoverOpen[item.id]"
               class="stock-order-supply-table__popover"
-              :options="item.popover"
               tooltip="Заказы"
+              :data-testId="`${props.dataTestid}-Row${idx}-TdPopover-Wrapper-Popover`"
+              :is-show="statePopover.popoverOpen[item.id]"
+              :options="item.popover"
               @close="closePopover(item.id)"
               @click.stop
             />
@@ -123,36 +160,51 @@
         </YTableTd>
 
         <!-- Порядковый номер -->
-        <YTableTd class="stock-order-supply-table__td center">
+        <YTableTd
+          class="stock-order-supply-table__td center"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdNumber`"
+        >
           {{ idx + 1 }}
         </YTableTd>
 
-        <!-- Обозначение -->
-        <YTableTd class="stock-order-supply-table__td center">
-          {{ item.designation }}
-        </YTableTd>
-
         <!-- Изображение -->
-        <YTableTd class="stock-order-supply-table__td">
-          <div class="stock-order-supply-table__wrapper">
+        <YTableTd
+          class="stock-order-supply-table__td"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdImage`"
+        >
+          <div
+            class="stock-order-supply-table__wrapper"
+            :data-testId="`${props.dataTestid}-Row${idx}-TdImage-Wrapper`"
+          >
             <img
               v-if="item.image"
               :src="PATH_TO_FILE_CDN + item.image"
               :alt="item.name"
               class="stock-order-supply-table__image"
+              :data-testId="`${props.dataTestid}-Row${idx}-TdImage-Wrapper-Image`"
             />
             <img
               v-else
               class="stock-order-supply-table__image"
+              :data-testId="`${props.dataTestid}-Row${idx}-TdImage-Wrapper-Image`"
               src="@/assets/img/not_fount_img.jpg"
               :alt="item.name"
             />
           </div>
         </YTableTd>
 
+        <!-- Обозначение -->
+        <YTableTd
+          class="stock-order-supply-table__td center"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdDesignation`"
+        >
+          {{ item.designation }}
+        </YTableTd>
+
         <!-- Наименование -->
         <YTableTd
           class="stock-order-supply-table__td link"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdName`"
           @mousedown.stop
           @click="handleClickName(item.id)"
         >
@@ -160,22 +212,34 @@
         </YTableTd>
 
         <!-- На складе -->
-        <YTableTd class="stock-order-supply-table__td center">
+        <YTableTd
+          class="stock-order-supply-table__td center"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdOnStorage`"
+        >
           {{ item.onStorage }}
         </YTableTd>
 
         <!-- Заказано у покупателя -->
-        <YTableTd class="stock-order-supply-table__td center">
+        <YTableTd
+          class="stock-order-supply-table__td center"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdOrderedFromCompany`"
+        >
           {{ item.orderedFromCompany }}
         </YTableTd>
 
         <!-- Мин. остаток -->
-        <YTableTd class="stock-order-supply-table__td center">
+        <YTableTd
+          class="stock-order-supply-table__td center"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdMinRemeining`"
+        >
           {{ item.minRemeining }}
         </YTableTd>
 
         <!-- Заказано на производстве -->
-        <YTableTd class="stock-order-supply-table__td center">
+        <YTableTd
+          class="stock-order-supply-table__td center"
+          :data-testId="`${props.dataTestid}-Row${idx}-TdOrderedOnProduction`"
+        >
           {{ item.orderedOnProduction }}
         </YTableTd>
       </YTableRow>
@@ -184,18 +248,21 @@
         <ModalProduct
           v-if="state.isShowProduct && state.selectedId"
           :id="state.selectedId"
+          :data-testId="`${props.dataTestid}-Modal-Product`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
           v-if="state.isShowCbed && state.selectedId"
           :id="state.selectedId"
+          :data-testId="`${props.dataTestid}-Modal-Cbed`"
           @unmount="unmountCloseModal"
         />
 
         <ModalDetal
           v-if="state.isShowDetal && state.selectedId"
           :id="state.selectedId"
+          :data-testId="`${props.dataTestid}-Modal-Detal`"
           @unmount="unmountCloseModal"
         />
 
@@ -203,7 +270,8 @@
           v-if="state.isShowOrders"
           :id="state.selectedId"
           :key="state.keyOrders"
-          :type
+          :data-testId="`${props.dataTestid}-Modal-ShipmentsToIzed`"
+          :type="PositionItemType[props.type]"
         />
       </Teleport>
     </template>
@@ -222,7 +290,7 @@ import {
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes, PositionItemType } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 
@@ -411,7 +479,7 @@ onMounted(() => {
 th.stock-order-supply-table__th {
   height: 66px;
   --th-horizontal-padding: 3px;
-  line-height: 100%;
+  line-height: 120%;
 }
 
 .stock-order-supply-table .stock-order-supply-table__tooltip {
@@ -466,6 +534,7 @@ th.stock-order-supply-table__th {
 .stock-order-supply-table__td {
   --td-vertical-padding: 11px;
   hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .stock-order-supply-table__wrapper {

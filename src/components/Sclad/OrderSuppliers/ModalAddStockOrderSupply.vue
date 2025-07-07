@@ -4,6 +4,7 @@
     :loader="state.loader"
     :action-disabled="saveDisabled"
     class="modal-add-stock-order-supply"
+    :data-testId="`${props.dataTestid}`"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-close="unmountClose"
     @unmount-save="unmountStartProduction"
@@ -11,12 +12,25 @@
     <template #title>{{ titleLabel }} </template>
 
     <template #default>
-      <div class="modal-add-stock-order-supply__main">
-        <div class="modal-add-stock-order-supply__content">
-          <div class="modal-add-stock-order-supply__table-block">
-            <ContrastBlock class="modal-add-stock-order-supply__table-wrapper">
+      <div
+        class="modal-add-stock-order-supply__main"
+        :data-testId="`${props.dataTestid}-Main`"
+      >
+        <div
+          class="modal-add-stock-order-supply__content"
+          :data-testId="`${props.dataTestid}-Main-Content`"
+        >
+          <div
+            class="modal-add-stock-order-supply__table-block"
+            :data-testId="`${props.dataTestid}-Main-Content-Block1`"
+          >
+            <ContrastBlock
+              class="modal-add-stock-order-supply__table-wrapper"
+              :data-testId="`${props.dataTestid}-Main-Content-Block-TableWrapper1`"
+            >
               <StockOrderSupplyTable
                 class="modal-add-stock-order-supply__table"
+                :data-testId="`${props.dataTestid}-Main-Content-Block-TableWrapper-Table1`"
                 :type="typeItem"
                 :items="stateTable.items"
                 :hided-ids="choosedIds"
@@ -28,6 +42,7 @@
 
             <YButton
               class="modal-add-stock-order-supply__button"
+              :data-testId="`${props.dataTestid}-Main-Content-Block-Button`"
               size="small"
               :disabled="!isSelectedItems"
               @click="handleClickChoose"
@@ -39,8 +54,12 @@
           <div
             v-if="state.choosedItems.length > 0"
             class="modal-add-stock-order-supply__block"
+            :data-testId="`${props.dataTestid}-Main-Content-Block2`"
           >
-            <h4 class="modal-add-stock-order-supply__block-title">
+            <h4
+              class="modal-add-stock-order-supply__block-title"
+              :data-testId="`${props.dataTestid}-Main-Content-Block-BlockTitle2`"
+            >
               Выбранные позиции
             </h4>
 
@@ -48,20 +67,28 @@
               :items="state.choosedItems"
               :type="typeItem"
               class="modal-add-stock-order-supply__choosed-table"
+              :data-testId="`${props.dataTestid}-Main-Content-Block-ChoosedTable2`"
               @unmount-delete-item="unmountDeleteChoosedItem"
               @unmount-change-item="unmountChangeChoosedItem"
             />
           </div>
         </div>
 
-        <div class="modal-add-stock-order-supply__block">
-          <h4 class="modal-add-stock-order-supply__block-title">
+        <div
+          class="modal-add-stock-order-supply__block"
+          :data-testId="`${props.dataTestid}-Main-Content-Block3`"
+        >
+          <h4
+            class="modal-add-stock-order-supply__block-title"
+            :data-testId="`${props.dataTestid}-Main-Content-Block-BlockTitle3`"
+          >
             Описание/Примечание
           </h4>
 
           <YTextarea
             v-model="state.description"
             class="modal-add-stock-order-supply__textarea minor"
+            :data-testId="`${props.dataTestid}-Main-Content-Block-Textarea3`"
             placeholder="Введите примечание"
           />
         </div>
@@ -98,7 +125,9 @@ const {
   dateOrder
 } = useStartProduction();
 
-const props = defineProps<IModalAddStockOrderSupplyProps>();
+const props = withDefaults(defineProps<IModalAddStockOrderSupplyProps>(), {
+  dataTestid: 'ModallAddStockOrderSupply'
+});
 const emit = defineEmits<IModalAddStockOrderSupplyEmit>();
 
 const {
@@ -223,7 +252,7 @@ const unmountSearch = (value: string): void => {
  * @param selectedItemsId
  */
 const unmountSelectRemain = (selectedItemsId: number[]) => {
-  state.selectedItemsId = state.selectedItemsId.concat(selectedItemsId);
+  state.selectedItemsId = selectedItemsId;
 };
 
 /**
@@ -276,12 +305,14 @@ const unmountStartProduction = async (): Promise<void> => {
  * Обрабатывает клик на кнопку "Выбрать"
  */
 const handleClickChoose = (): void => {
-  state.choosedItems = stateTable.items
-    .filter(item => state.selectedItemsId.includes(item.id))
-    .map(item => ({
-      ...item,
-      myQuantity: 0
-    }));
+  state.choosedItems = state.choosedItems.concat(
+    stateTable.items
+      .filter(item => state.selectedItemsId.includes(item.id))
+      .map(item => ({
+        ...item,
+        myQuantity: 0
+      }))
+  );
 };
 
 /**
@@ -325,7 +356,8 @@ watch(
   display: flex;
   flex-direction: column;
 }
-.modal-add-stock-order-supply__block {
+.modal-add-stock-order-supply__block,
+.modal-add-stock-order-supply__content {
   gap: 15px;
 }
 .modal-add-stock-order-supply__main {

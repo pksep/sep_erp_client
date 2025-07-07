@@ -49,7 +49,10 @@
     <template #search>
       <YSearch
         class="order-suppliers-table__search"
-        placeholder="Поиск по номеру зака и наименованию"
+        placeholder="Поиск по номеру заказа и наименованию"
+        show-history
+        @enter="unmountSearch"
+        @choosed="unmountSearch"
       />
     </template>
 
@@ -180,8 +183,18 @@ const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
  * Обрабатывает событие архивирования заказа
  * @param id
  */
-const unmountDeleteStockOrder = (id: number): void =>
+const unmountDeleteStockOrder = (id: number): void => {
   emit('unmount-delete-stock-order', id);
+  unmountCloseModal();
+};
+
+/**
+ * Обрабатывает событие поиска
+ * @param value
+ */
+const unmountSearch = (value: string): void => {
+  emit('unmount-search', value);
+};
 
 /**
  * Обрабатывает двойной клик.
@@ -207,7 +220,7 @@ const handleClickName = (item: IOrderSuppliersItem): void => {
 <style scoped>
 th.order-suppliers-table__th {
   --th-horizontal-padding: 2px;
-  line-height: 100%;
+  line-height: 120%;
   height: 66px;
 }
 .order-suppliers-table__th_number {
