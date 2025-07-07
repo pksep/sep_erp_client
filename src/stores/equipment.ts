@@ -159,6 +159,7 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
       this.addOneEquipmentType(result);
+      showMessage('', 'Тип создан успешно', 's');
       return result;
     },
     async banEquipmentType(id: number): Promise<boolean> {
@@ -184,6 +185,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllEquipmentType();
+      showMessage('', 'Тип обновлен успешно', 's');
     },
 
     async createEquipmentPT(data: CreateEquipmentTypeDtoType): Promise<void> {
@@ -202,6 +204,7 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllEquipmentType();
       this.mutationCreateEquipmentPT(result);
+      showMessage('', 'Подтип создан успешно', 's');
     },
     async banEquipmentPType(id: number): Promise<boolean> {
       const res = await Req(`api/equipment/pt/${id}`, {
@@ -228,6 +231,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
+      showMessage('', 'Подтип обновлен успешно', 's');
 
       const Ptype = this._equipmentSubtype.find(
         subtype => subtype.id === data.id

@@ -29,6 +29,7 @@
       <YButton
         @click="clearAllFilters"
         pill
+        size="small"
         :disabled="state.isClearDisabled"
         :data-testid="`${props.dataTestid}-Clear`"
         >Сбросить</YButton
@@ -76,7 +77,10 @@ import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import { getDefaultDate } from '@/utils';
+import { areDatesEqual, getDefaultDate } from '@/utils';
+import { watch } from 'vue';
+import { getUTCDate } from '@/utils/date/get-utc-date';
+import { isEqual } from 'lodash';
 
 const emit = defineEmits(['unmount-select-shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
@@ -86,6 +90,10 @@ const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   isShowPlus: false,
   enableSelecting: false
 });
+
+const defaultRange = getDefaultDate(2020, 2030);
+const defaultStatus = [statusShipment.order, statusShipment.overbue];
+
 const state = reactive({
   showShipmentModal: false,
   showBuyersModal: false,
@@ -93,11 +101,38 @@ const state = reactive({
   selectShipments: null,
   isClearDisabled: true,
   loader: false,
-  status: [statusShipment.order, statusShipment.overbue],
-  rangeToTable: getDefaultDate(2020, 2030)
+  status: defaultStatus,
+  rangeToTable: defaultRange
 });
 
 const shipmentsTableRef = ref(null);
+
+watch(
+  () => [
+    state.selectedBuyer,
+    state.status,
+    state.rangeToTable.end,
+    state.rangeToTable.start
+  ],
+  () => {
+    if (
+      isEqual(defaultStatus, state.status) &&
+      state.selectedBuyer === null &&
+      areDatesEqual(
+        getUTCDate(state.rangeToTable.end),
+        getUTCDate(defaultRange.end)
+      ) &&
+      areDatesEqual(
+        getUTCDate(state.rangeToTable.start),
+        getUTCDate(defaultRange.start)
+      )
+    ) {
+      state.isClearDisabled = true;
+    } else {
+      state.isClearDisabled = false;
+    }
+  }
+);
 
 const unmountDatepickerRange = range => {
   if (range) state.rangeToTable = range;
@@ -120,7 +155,6 @@ const unmountSortStatus = async val => {
 
 const selectBuyer = (buyer: ModelCompany) => {
   state.selectedBuyer = buyer;
-  state.isClearDisabled = false;
 };
 
 const clearSelectedBuyer = () => {
@@ -130,7 +164,6 @@ const clearSelectedBuyer = () => {
 const shipmentComplit = async (result = false) => {
   if (!result) return false;
 
-  state.isClearDisabled = false;
   shipmentsTableRef.value.updateClearPagination();
   state.status = [statusShipment.done];
   state.loader = false;
@@ -138,7 +171,7 @@ const shipmentComplit = async (result = false) => {
 
 const clearAllFilters = async () => {
   state.selectedBuyer = null;
-  state.rangeToTable = getDefaultDate(2020, 2030);
+  state.rangeToTable = defaultRange;
   state.status = [statusShipment.order, statusShipment.overbue];
   state.isClearDisabled = true;
 };
@@ -176,10 +209,12 @@ defineExpose({
 
 .shipments-table-block__table-wrapper {
   padding: 15px;
+  padding-bottom: 4px;
   background-color: var(--white);
   border-radius: 10px;
 }
+
 .shipments-table-block__table {
-  height: calc(100vh - 304px);
+  height: calc(100vh - 290px);
 }
 </style>

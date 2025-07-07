@@ -164,6 +164,7 @@ const unmountFilterParams = async (params): Promise<void> => {
     ...state.params,
     ...params
   };
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -173,6 +174,7 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
     ...state.params,
     filterByTypes: types
   };
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -215,6 +217,7 @@ const setSelected = () => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -248,6 +251,7 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   state.selectedCompanies = props.selectedCompanies;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
 });

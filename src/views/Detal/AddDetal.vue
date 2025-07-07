@@ -16,7 +16,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useRouter } from 'vue-router';
-import Creator from '@/layouts/Creator';
+import Creator from '@/layouts/Creator.vue';
 
 const detalStore = useDetalStore();
 const router = useRouter();
@@ -59,10 +59,12 @@ const saveDetal = async (
 ): Promise<void> => {
   const res = await detalStore.createNewDetal(formData);
   if (res) {
-    router.push({
-      path: `/detal/edit/false/${res.id}`
-    });
     done();
+    setTimeout(() => {
+      router.push({
+        path: `/detal/edit/false/${res.id}`
+      });
+    }, 1000);
   }
 };
 

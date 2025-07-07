@@ -198,7 +198,7 @@ const saveCbed = async (
             path: `/cbed/edit/false/${res.id}`
           })
           .then(() => window.location.reload());
-      }, 1000);
+      }, 3000);
     }
     state.loader = false;
   }
