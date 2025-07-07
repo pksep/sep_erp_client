@@ -22,7 +22,7 @@
           :get-one="props.getOne"
         />
         <div
-          v-if="state.userListArr.length"
+          v-if="state.userListArr.length && !props.getOne"
           class="table-yui-kit__border"
           data-testid="ModalListUser-Table-Wrapper"
         >
@@ -221,7 +221,7 @@ onMounted(async () => {
 
 <style scoped>
 .modal-yui-kit {
-  width: 42.5%;
+  width: 820px;
   padding: 30px;
   overflow-x: hidden;
 }

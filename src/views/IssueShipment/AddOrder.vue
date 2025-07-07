@@ -150,7 +150,7 @@
               >
                 <span
                   v-if="!!state.selectedProduct"
-                  class="link"
+                  class="link break-all"
                   @click="openChangeProductModal"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   >{{ state.selectedProduct?.name }}
@@ -197,7 +197,7 @@
               >
                 <span
                   v-if="!!state.selectedCompany"
-                  class="link"
+                  class="link break-all"
                   :data-testid="`${props.dataTestid}-Buyer-SelectedCompany`"
                   @click="state.openModalBuyer = true"
                   >{{ state.selectedCompany?.name }}</span
@@ -235,7 +235,7 @@
               >
               <span
                 v-else
-                class="link"
+                class="link break-all"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-HandleOpenModalDocument`"
                 >{{ toShortText(state.base) }}</span
@@ -731,33 +731,51 @@ const saveOrder = async () => {
       } else {
         showMessage('', 'Произошла ошибка при создании заказа', 'e');
       }
-      setTimeout(() => window.location.reload(), 100);
+      setTimeout(() => window.location.reload(), 1000);
       return;
-    }
-
-    if (Number(route.params.parent))
-      data['parent_id'] = state.shipIdForChildren;
-
-    state.formData.append('data', JSON.stringify(data));
-
-    state.loader = true;
-    const res = await shipmentsStore.fetchCreateShipments(state.formData);
-
-    state.loader = false;
-
-    if (res) {
-      showMessage('', 'Заказ успешно создан!', 's');
-      state.loader = true;
-      setTimeout(() => router.replace(`/addorder/true/false/${res.id}`), 3000);
-      state.loader = false;
     } else {
-      showMessage('', 'Произошла ошибка при создании заказа', 'e');
+      if (Number(route.params.parent))
+        data['parent_id'] = state.shipIdForChildren;
+
+      state.formData.append('data', JSON.stringify(data));
+
+      state.loader = true;
+      const res = await shipmentsStore.fetchCreateShipments(state.formData);
+
+      state.loader = false;
+
+      if (res) {
+        state.loader = true;
+        showMessage('', 'Заказ успешно создан!', 's');
+        setTimeout(() => {
+          router
+            .push({
+              path: `/addorder/true/false/${res.id}`
+            })
+            .then(() => {
+              window.location.reload();
+            });
+        }, 1500);
+        state.loader = false;
+      } else {
+        showMessage('', 'Произошла ошибка при создании заказа', 'e');
+      }
     }
   } catch (err) {
     showMessage('', 'Произошла ошибка', 'e');
     console.error(err);
   }
 };
+
+watch(
+  () => route.params,
+  () => {
+    if (route.params?.edit === 'true') {
+      updateData();
+    }
+  },
+  { deep: true }
+);
 
 onMounted(async () => {
   const { parent: parent_id, edit, id: params_id } = route.params;
@@ -1022,6 +1040,7 @@ onMounted(async () => {
   height: 137px;
 }
 .add-order__table-wrapper {
+  margin-bottom: 100px;
   padding: 15px;
   border-radius: 10px;
   background-color: var(--white);

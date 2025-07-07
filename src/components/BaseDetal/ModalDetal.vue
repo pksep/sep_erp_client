@@ -443,7 +443,9 @@ watch(
   () => props.open,
   async () => {
     state.openModal = props.open;
-    await updateDetalForModal();
+    if (props.open) {
+      await updateDetalForModal();
+    }
   }
 );
 

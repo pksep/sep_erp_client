@@ -218,7 +218,10 @@ const closeModal = () => {
 };
 
 watchEffect(async () => {
-  if (!props.shipmentId) return;
+  if (!props.shipmentId) {
+    closeModal();
+    return;
+  }
   const result: any = await shipmentStore.fetchAllShipmentsById({
     id: props.shipmentId,
     light: true

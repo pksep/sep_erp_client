@@ -16,6 +16,7 @@
         type="primary"
         @click="openShComplit"
         data-testid="IssueToPull-Button-Ship-Complit"
+        size="small"
       >
         Открыть отгрузки
       </YButton>
@@ -26,6 +27,7 @@
         type="primary"
         @click="openShipment"
         data-testid="IssueToPull-Button-Ship"
+        size="small"
       >
         Отгрузить
       </YButton>
@@ -34,6 +36,7 @@
         type="primary"
         @click="printPage"
         data-testid="IssueToPull-Button-Print"
+        size="small"
       >
         <template v-slot:left-icon>
           <YIcon :width="16" :height="16" name="printer" />
@@ -42,31 +45,29 @@
       </YButton>
     </div>
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
-    <template v-if="!!state.selectShipments?.id">
-      <ModalShComlitNew
-        :open="state.showShipmentModal"
-        @close="state.showShipmentModal = false"
-        :shipments-id="state.selectShipments.id"
-        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
-      />
-      <ModalShComplitListNew
-        :open="state.showShComplitModal"
-        :shipment-id="state.selectShipments?.id"
-        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
-        @close="state.showShComplitModal = false"
-      />
-    </template>
+    <ModalShComlit
+      :open="state.showShipmentModal"
+      @close="state.showShipmentModal = false"
+      :shipments-id="state.selectShipments?.id"
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments?.id}`"
+    />
+    <ModalShComplitList
+      :open="state.showShComplitModal"
+      :shipment-id="state.selectShipments?.id"
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
+      @close="state.showShComplitModal = false"
+    />
   </BasePage>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import ModalShComplitListNew from '@/components/Sclad/ModalShComplitListNew.vue';
+import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { ModelShipments } from '@sep-erp-server/zod-shared';
-import ModalShComlitNew from '@/components/Sclad/IssueToPull/ModalShComlitNew.vue';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 
 const authStore = useAuthStore();
 const state = reactive({
@@ -111,7 +112,11 @@ const openShipment = () => {
   display: flex;
   justify-content: end;
   gap: 10px;
-  height: 40px;
+  height: 60px;
+  background-color: var(--white);
+  padding: 10px;
+  box-shadow: 0 0 22px 0 #00000008;
+  border-radius: 10px;
 }
 
 :deep(.action-btns__btn svg) {
