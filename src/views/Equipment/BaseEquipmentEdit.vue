@@ -62,8 +62,10 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
     const res = await equipmentStore.createEquipment(formData);
     showMessage('', `Оборудование успешно создано`, 's');
 
-    router.push({
-      path: `/equipment/edit/false/${res.id}`
+    setTimeout(() => {
+      router.push({
+        path: `/equipment/edit/false/${res.id}`
+      });
     });
   }
 };

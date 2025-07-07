@@ -62,9 +62,11 @@ const saveInventary = async (formData: FormData): Promise<void> => {
     const res = await inventaryStore.createNewInventary(formData);
     showMessage('', `Техники и инвентаря успешно создан.`, 's');
 
-    router.push({
-      path: `/inventary/edit/false/${res.id}`
-    });
+    setTimeout(() => {
+      router.push({
+        path: `/inventary/edit/false/${res.id}`
+      });
+    }, 1000);
   }
 };
 

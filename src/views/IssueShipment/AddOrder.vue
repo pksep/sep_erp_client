@@ -733,6 +733,31 @@ const saveOrder = async () => {
       }
       setTimeout(() => window.location.reload(), 1000);
       return;
+    }
+
+    if (Number(route.params.parent))
+      data['parent_id'] = state.shipIdForChildren;
+
+    state.formData.append('data', JSON.stringify(data));
+
+    state.loader = true;
+    const res = await shipmentsStore.fetchCreateShipments(state.formData);
+
+    state.loader = false;
+
+    if (res) {
+      state.loader = true;
+      showMessage('', 'Заказ успешно создан!', 's');
+      setTimeout(() => {
+        router
+          .push({
+            path: `/addorder/true/false/${res.id}`
+          })
+          .then(() => {
+            window.location.reload();
+          });
+      }, 1500);
+      state.loader = false;
     } else {
       if (Number(route.params.parent))
         data['parent_id'] = state.shipIdForChildren;

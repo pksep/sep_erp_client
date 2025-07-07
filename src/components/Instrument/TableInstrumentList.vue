@@ -63,7 +63,7 @@
     />
     <ModalInstrumentInformation
       :open="state.showInstrument"
-      :id="state.getOneNameInstrument?.id"
+      :id="state.selectEntities?.itemId"
       @unmount="state.showInstrument = false"
     />
   </div>
@@ -75,7 +75,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
-import PaginationTable from '@/UI/PaginationTable';
+import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { ParametrsType } from '@/UI/types/pagination-table';
 import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfaces';
@@ -219,8 +219,9 @@ const paginationFunction = {
   }
 };
 
-const dbClickItem = async (): Promise<void> => {
-  state.showInstrument = true;
+const dbClickItem = async (id: number): Promise<void> => {
+  state.selectEntities.itemId = id;
+  setTimeout(() => (state.showInstrument = true), 300);
 };
 </script>
 
@@ -241,7 +242,10 @@ const dbClickItem = async (): Promise<void> => {
   gap: 10px;
 }
 
-:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
-  --offset: 17px;
+:deep(.base-pagination-table) {
+  width: calc(100vw / 3 - 90px);
+  --base-pagination-table-height: calc(100vh - 302px);
+  padding: 12px;
+  padding-right: 2px;
 }
 </style>
