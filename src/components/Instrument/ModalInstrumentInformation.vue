@@ -121,6 +121,7 @@ import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
+import { watch } from 'vue';
 
 const emits = defineEmits(['unmount']);
 
@@ -148,9 +149,32 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) {
+      closeModal();
+      return;
+    }
+    state.openModal = props.open;
+    await instrumentStore.fetchOneNameInstrument(props.id);
+    state.getOneNameInstrument.documents = state.getOneNameInstrument.documents
+      .length
+      ? state.getOneNameInstrument.documents
+      : [];
+  }
+);
+
 onMounted(async () => {
-  if (!props.id) return (state.openModal = false);
-  state.openModal = true;
+  if (!props.id) {
+    closeModal();
+    return;
+  }
+  if (props.open === undefined) {
+    state.openModal = true;
+  } else {
+    state.openModal = props.open;
+  }
   await instrumentStore.fetchOneNameInstrument(props.id);
   state.getOneNameInstrument.documents = state.getOneNameInstrument.documents
     .length

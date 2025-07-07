@@ -69,8 +69,8 @@
 import { computed, reactive, watch } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
-import TableInventaryList from '@/components/Inventary/TableInventaryList';
-import BanDialog from '@/UI/BanDialog';
+import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
+import BanDialog from '@/UI/BanDialog.vue';
 
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();

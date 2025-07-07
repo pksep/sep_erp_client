@@ -193,6 +193,7 @@ input[type='range'] {
   cursor: pointer;
   color: var(--blue20);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .link_img {
@@ -311,6 +312,10 @@ table th {
 
 .break-word {
   word-wrap: break-word;
+}
+
+.break-all {
+  word-break: break-all;
 }
 
 .href {

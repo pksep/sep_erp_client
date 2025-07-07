@@ -142,9 +142,9 @@
       </div>
     </div>
     <ModalOpenFile
+      :open="state.WhenModalGenerateFileOpenShow"
       :parametrs="state.itemFile"
-      v-if="state.WhenModalGenerateFileOpenShow"
-      :key="state.keyWhenModalGenerateFileOpen"
+      @unmount="closeModal"
       :data-testid="`${props.dataTestid}-ModalOpenFile`"
     />
   </YModal>
@@ -157,7 +157,6 @@
  * Кликнул на столбец "Добавить из базы"
  */
 
-import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import { computed, onMounted, reactive } from 'vue';
@@ -176,9 +175,8 @@ const emit = defineEmits(['unmount', 'close']);
 const state = reactive({
   itemFile: null,
   openModal: false,
+  openModalFile: false,
 
-  keyWhenModalGenerate: random(10, 99),
-  keyWhenModalGenerateFileOpen: random(10, 99),
   WhenModalGenerateFileOpenShow: false,
 
   modalArrFiles: [],
@@ -210,16 +208,15 @@ const deleteFile = id => {
 };
 
 const dbPushFile = file => {
-  if (state.itemFile) {
-    state.keyWhenModalGenerateFileOpen = random(5, 99);
+  filesStore.fetchFileById(file.id).then(res => {
+    state.itemFile = res;
     state.WhenModalGenerateFileOpenShow = true;
-  } else {
-    filesStore.fetchFileById(file.id).then(res => {
-      state.itemFile = res;
-      state.keyWhenModalGenerateFileOpen = random(5, 99);
-      state.WhenModalGenerateFileOpenShow = true;
-    });
-  }
+  });
+};
+
+const closeModal = (): void => {
+  state.itemFile = false;
+  state.WhenModalGenerateFileOpenShow = false;
 };
 
 const returnFileSelectList = () => {

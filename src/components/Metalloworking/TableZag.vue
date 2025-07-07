@@ -87,10 +87,15 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
+  --background: var(--white);
   &:hover {
     --background: var(--white);
     --cursor: normal;
   }
+}
+
+table.table-yui-kit th.table-yui-kit__th:first-child {
+  border-radius: 0;
 }
 
 .left {

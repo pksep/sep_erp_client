@@ -6,9 +6,15 @@
     >
       <template #head>
         <YHeadTableRow class="attach-company-component__head-row">
-          <YTableTh class="attach-company-component__th" width="68">№</YTableTh>
+          <YTableTh
+            class="attach-company-component__th attach-company-component__th__number"
+            >№</YTableTh
+          >
 
-          <YTableTh class="attach-company-component__th">Наименование</YTableTh>
+          <YTableTh
+            class="attach-company-component__th attach-company-component__th__name"
+            >Наименование</YTableTh
+          >
 
           <YTableTh
             class="attach-company-component__th"
@@ -136,10 +142,10 @@ const closeModal = () => {
 .attach-company-component {
   width: 100%;
   margin-top: 15px;
-  display: grid;
 
   & table {
     overflow: hidden;
+    table-layout: auto;
 
     & tr {
       --cursor: default;
@@ -242,5 +248,13 @@ const closeModal = () => {
 
 th.attach-company-component__th {
   --th-vertical-padding: 12px;
+}
+
+th.attach-company-component__th__number {
+  width: 68px;
+}
+
+th.attach-company-component__th__name {
+  /* width: 500px; */
 }
 </style>
