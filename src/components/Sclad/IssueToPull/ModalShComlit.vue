@@ -566,7 +566,7 @@ const state = reactive({
   selectShipment: null,
   documentsData: [],
   tableDocumentKey: random(10, 999),
-  dateShipmentsFakt: new Date().toDateString(),
+  dateShipmentsFakt: new Date().toLocaleDateString('ru-RU'),
   showCompanyModal: false,
   selectedProductId: null,
   selectedDocumentId: null,
