@@ -475,74 +475,74 @@
               </thead>
               <tbody data-testid="ModalAddOrder-ProductionTable-TableBody">
                 <tr
-                  v-for="(obj, inx) of state.getRemains"
-                  :key="obj.id"
-                  :class="`td-row ${obj.ban ? 'delete_operation' : ''}`"
-                  :data-testid="`ModalAddOrder-ProductionTable-TableRow${obj.id}`"
+                  v-for="(entity, inx) of state.getRemains"
+                  :key="entity.id"
+                  :class="`td-row ${entity.ban ? 'delete_operation' : ''}`"
+                  :data-testid="`ModalAddOrder-ProductionTable-TableRow${entity.id}`"
                 >
                   <td
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowSelectCell${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowSelectCell${entity.id}`"
                   >
                     <p
                       class="checkbox_block"
-                      @click="el => addObjectToScad(obj, el.target)"
-                      :data-testid="`ModalAddOrder-ProductionTable-TableRowCheckbox${obj.id}`"
+                      @click="el => addObjectToScad(entity, el.target)"
+                      :data-testid="`ModalAddOrder-ProductionTable-TableRowCheckbox${entity.id}`"
                     ></p>
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNumberCell${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNumberCell${entity.id}`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
                     class="min_width-100"
-                    @click="showProd(obj)"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowDesignationCell${obj.id}`"
+                    @click="showProd(entity)"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowDesignationCell${entity.id}`"
                   >
-                    {{ obj.designation }}
+                    {{ entity.designation }}
                   </td>
                   <td
                     class="td-row min_width-100"
-                    @click="showProd(obj)"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNameCell${obj.id}`"
+                    @click="showProd(entity)"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNameCell${entity.id}`"
                   >
-                    {{ obj.name }}
-                    <DiscontinuedIcon v-if="obj.discontinued" />
+                    {{ entity.name }}
+                    <DiscontinuedIcon v-if="entity.discontinued" />
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOnScladCell${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOnScladCell${entity.id}`"
                   >
-                    {{ obj.quantity }}
+                    {{ entity.quantity }}
                   </td>
                   <!-- На складе -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedByCustomerCell${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedByCustomerCell${entity.id}`"
                   >
-                    {{ obj.shipments_kolvo }}
+                    {{ entity.shipments_kolvo }}
                   </td>
                   <!-- Заказано у покупателя -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowMinimumBalanceCell${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowMinimumBalanceCell${entity.id}`"
                   >
-                    {{ obj.min_remaining }}
+                    {{ entity.min_remaining }}
                   </td>
                   <!-- Минимальный остаток -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedOnProductionCell${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedOnProductionCell${entity.id}`"
                   >
-                    {{ obj.production_ordered }}
+                    {{ entity.production_ordered }}
                   </td>
                   <!-- Заказано на производстве -->
                   <td
                     class="center min_width-50"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowYourQuantityCell${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowYourQuantityCell${entity.id}`"
                   >
                     <input
                       class="min_width-50"
@@ -551,7 +551,7 @@
                         el =>
                           changeCountForObject(
                             (el.target as HTMLInputElement).value,
-                            obj
+                            entity
                           )
                       "
                       data-testid="ModalAddOrder-ProductionTable-TableRowYourQuantityInput"
@@ -560,14 +560,14 @@
                   <!-- Свое кол-во -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersCell${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersCell${entity.id}`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
-                      @click="showShipments(obj)"
+                      @click="showShipments(entity)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersImage${obj.id}`"
+                      :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersImage${entity.id}`"
                     />
                   </td>
                   <!-- Заказы -->
@@ -795,8 +795,8 @@ const unmountCloseStartModal = (): void => {
   state.isShowStartModal = false;
 };
 
-const unmount_table = obj => {
-  state.selectedMaterial = obj.obj;
+const unmount_table = entity => {
+  state.selectedMaterial = entity.entity;
 };
 
 const unmount_position = mat_l => {
@@ -807,7 +807,7 @@ const unmount_position = mat_l => {
 
   if (mat_l && mat_l.length) {
     for (const mat of mat_l) {
-      state.selectedMaterial = mat.obj;
+      state.selectedMaterial = mat.entity;
       state.selectedMaterial.type = mat.type;
       pushMaterial();
     }
@@ -849,15 +849,15 @@ const returnEzNames = ez => {
   return returnEzName(ez);
 };
 
-const addObjectToScad = (obj, el) => {
+const addObjectToScad = (entity, el) => {
   if (el.classList.contains('checkbox_block_select')) {
     state.selectScladObject = state.selectScladObject.filter(
-      el => el.id !== obj.id
+      el => el.id !== entity.id
     );
   } else {
     state.selectScladObject.push({
-      ...obj,
-      my_kolvo: obj?.my_kolvo || 0
+      ...entity,
+      my_kolvo: entity?.my_kolvo || 0
     });
   }
 
@@ -1109,7 +1109,7 @@ const updateData = async () => {
   if (state.entityType)
     await scladStore.fetchRemainsPagination({
       page: state.page,
-      typeObject: state.entityType,
+      entityType: state.entityType,
       searchString: state.searchString
     });
   state.loader = false;

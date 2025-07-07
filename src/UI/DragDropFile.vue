@@ -6,7 +6,8 @@
     :data-testid="props.dataTestid"
   />
   <ModalAddFile
-    v-if="state.openModal"
+    ref="modalRef"
+    :open="state.openAddFile"
     :parametrs="state.docFiles"
     @unmount="unmount"
     @close="closeModal"
@@ -16,35 +17,51 @@
 
 <script setup lang="ts">
 import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
+import { useTemplateRef } from 'vue';
 
 const props = withDefaults(defineProps<IDragDropFileProps>(), {});
 const emits = defineEmits(['unmount']);
 
 const state = reactive({
   docFiles: [],
-  openModal: false
+  openAddFile: false
 });
 
-const unmount = res => {
-  emits('unmount', res);
-  closeModal();
-};
+const modalRef = useTemplateRef('modalRef');
+
+const unmount = res => emits('unmount', res);
+
+const fileDropped = data => (state.docFiles = [...data]);
+
+watch(
+  () => state.docFiles,
+  () => {
+    state.openAddFile = true;
+  }
+);
 
 const closeModal = (): void => {
-  state.openModal = false;
-};
-
-const fileDropped = data => {
-  state.openModal = true;
-  state.docFiles = [...data];
+  console.log('ref', modalRef.value);
+  state.openAddFile = false;
 };
 </script>
 
 <style scoped>
 [v-cloak] {
   display: none;
+}
+
+.main {
+  width: 700px;
+  height: 300px;
+  margin: 200px;
+}
+
+.hover_files {
+  background: rgb(110, 110, 110);
+  color: black;
 }
 
 :global(.dnd-yui-kit__label) {

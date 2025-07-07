@@ -335,6 +335,7 @@
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :name="state.historyActionName"
     />
+    <ModalLoader v-if="state.loader" />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -360,30 +361,25 @@ import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import { watch } from 'vue';
+import ModalLoader from '@/UI/ModalLoader.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
+  open: true,
   dataTestid: 'ModalOpenFile'
 });
 
-const printableFormats = [
-  'jpg',
-  'png',
-  'jpeg',
-  'webp',
-  'svg',
-  'doc',
-  'docx',
-  'pdf'
-];
+const printableFormats = ['jpg', 'png', 'jpeg', 'webp', 'svg', 'pdf'];
 const emit = defineEmits(['unmount', 'change']);
 
 const defaultOptionResponsible = ref(null);
 
 const state = reactive({
+  loader: false,
   fileTypeMap: {
     ['']: 'Без типа',
     [FileType.MD]: 'Медиа (тип МД)',
@@ -477,6 +473,7 @@ const handleDownload = async (url: string): Promise<void> => {
     URL.revokeObjectURL(blobUrl); // Освобождаем память
   } catch (error) {
     console.error('Error downloading file:', error);
+    showMessage('', 'Не удалось скачать файл.', 'e');
   }
 };
 
@@ -504,7 +501,7 @@ const update = async (): Promise<void> => {
   const data = {
     name: state.name + '.' + state.typeFile.name,
     version: state.version,
-    responsible_user_id: state.responsibleUserId,
+    responsibleUserId: state.responsibleUserId,
     id: state.id,
     description: state.description,
     ava: state.ava,
@@ -533,11 +530,17 @@ const update = async (): Promise<void> => {
 };
 
 const printDocument = image => {
-  print({
-    printable: image,
-    type: state.typeFile.get !== 'img' ? 'pdf' : 'image',
-    imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-  });
+  try {
+    state.loader = true;
+    print({
+      printable: image,
+      type: state.typeFile.get !== 'img' ? 'pdf' : 'image',
+      imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+    });
+    state.loader = false;
+  } catch (error) {
+    showMessage('', 'Не удалось распечатать файл.', 'e');
+  }
 };
 
 const setState = async () => {
@@ -578,8 +581,13 @@ const setState = async () => {
     showDocs(file[0]);
   }
 
-  state.openModal = true;
+  state.openModal = props.open;
 };
+
+watch(
+  () => props.open,
+  () => setState()
+);
 
 onMounted(() => {
   setState();

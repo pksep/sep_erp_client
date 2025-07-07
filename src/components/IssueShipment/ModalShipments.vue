@@ -1,6 +1,10 @@
 <template>
   <YModal :open @close="handleCloseModal" class="right-menu-modal">
-    <div class="modal-shipments-component" v-if="state.getOneShipments">
+    <div
+      class="modal-shipments-component"
+      v-if="state.getOneShipments"
+      id="print-content"
+    >
       <h3>
         Заказ {{ state.pretterNumberOrder }}
         <span
@@ -51,9 +55,9 @@
             </div>
           </div>
           <ModalHistoryAction
-            v-if="state.actionModal && state.getOneShipments?.number_order"
-            :open="state.actionModal && state.getOneShipments?.number_order"
-            :type="'shipment'"
+            :open="state.actionModal"
+            @close="state.actionModal = false"
+            :type="ActionEntityTypes.shipment"
             :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
@@ -94,15 +98,10 @@
                 </div>
               </YTooltip>
               <span
-                class="link"
+                class="link break-all"
                 @click="state.openModalProduct = true"
                 :data-testid="`${props.dataTestid}-Product-Name`"
-                >{{ state.getOneShipments.product?.name
-                }}<CopyIcon
-                  v-if="state.getOneShipments.product?.name"
-                  class="vertical_middle"
-                  :content="state.getOneShipments.product?.name"
-                />
+                >{{ state.getOneShipments.product?.name }}
               </span>
             </div>
             <div :data-testid="`${props.dataTestid}-Company`">
@@ -112,15 +111,11 @@
                 >Покупатель:</span
               >
               <span
-                class="link"
+                class="link break-all"
                 @click="state.openModalBuyer = true"
                 :data-testid="`${props.dataTestid}-Company-Name`"
-                >{{ state.getOneShipments.company?.name
-                }}<CopyIcon
-                  v-if="state.getOneShipments.company?.name"
-                  class="vertical_middle"
-                  :content="state.getOneShipments.company?.name"
-              /></span>
+                >{{ state.getOneShipments.company?.name }}</span
+              >
             </div>
             <div :data-testid="`${props.dataTestid}-Base`">
               <span
@@ -129,15 +124,11 @@
                 >Основание:</span
               >
               <span
-                class="link"
+                class="link break-all"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-Link`"
-                >{{ toShortText(state.getOneShipments.base)
-                }}<CopyIcon
-                  v-if="state.getOneShipments.base"
-                  class="vertical_middle"
-                  :content="state.getOneShipments.base"
-              /></span>
+                >{{ toShortText(state.getOneShipments.base) }}</span
+              >
             </div>
           </div>
           <div
@@ -211,6 +202,7 @@
       <div
         v-if="state.addedShipments.length"
         class="table-section selected"
+        id="selected-print-content"
         :data-testid="`${props.dataTestid}-SelectFromOrder`"
       >
         <div :data-testid="`${props.dataTestid}-SelectFromOrder-Wrapper`">
@@ -251,24 +243,49 @@
       />
 
       <ModalShComlit
-        v-if="state.showShipModal"
         :open="state.showShipModal"
+        @close="handleCloseShComlit"
         :shipments-id="state.getOneShipments.id"
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
-        @unmount="unmountShipModal"
-        :selected-sh="state.addedShipments"
+        :selected-shipments="state.addedShipments"
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
-      <YButton type="outline" @click="state.openModal = false">
-        Отменить
-      </YButton>
+      <YButton type="outline" @click="handleCloseModal"> Отменить </YButton>
       <YButton
         :disabled="!state.addedShipments.length"
         @click="handleShip"
         :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         >Отгрузить</YButton
       >
+
+      <div class="print-buttons" v-if="props.shipmentSclad">
+        <YButton
+          :disabled="!state.addedShipments.length"
+          size="small"
+          @click="printSelectedShipments"
+          type="outline"
+          class="no-print print-button"
+          :data-testid="`${props.dataTestid}-HandlePrint`"
+        >
+          <template #left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать с выбранными
+        </YButton>
+        <YButton
+          size="small"
+          @click="printShipments"
+          type="outline"
+          class="no-print print-button"
+          :data-testid="`${props.dataTestid}-HandlePrint`"
+        >
+          <template #left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
+      </div>
     </div>
   </YModal>
 </template>
@@ -293,10 +310,10 @@ import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
-import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import { toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
-import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
+import print from 'print-js';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -344,21 +361,21 @@ const state = reactive({
   })
 });
 
-const unmountShipModal = (changed: boolean): void => {
-  if (changed) {
-    state.childrens = [];
-  }
-  handleCloseModal();
-  state.showShipModal = false;
+const handleCloseModal = (): void => {
+  emit('unmount-close');
 };
 
 watch(
   () => props.open,
   async () => {
+    if (!props.idShipments) {
+      handleCloseModal();
+      return;
+    }
     if (props.open) await loadData();
     state.openModal = props.open;
-    if (!props.open) state.addedShipments = [];
-  }
+  },
+  { immediate: true }
 );
 
 const handleOpenModalDocument = (): void => {
@@ -373,10 +390,6 @@ const handleOpenModalDocument = (): void => {
 const handleCloseModalDocument = (): void => {
   state.baseFile = null;
   state.openModalBase = false;
-};
-
-const handleCloseModal = (): void => {
-  emit('unmount-close');
 };
 
 const historyAction = (): void => {
@@ -398,6 +411,13 @@ const handleDeleteShipment = (shipment: ModelShipments): void => {
 
 const handleShip = (): void => {
   state.showShipModal = true;
+};
+
+const handleCloseShComlit = (changed: boolean): void => {
+  state.showShipModal = false;
+  if (changed) {
+    loadData();
+  }
 };
 
 const childrenSord = async (id): Promise<void> => {
@@ -461,6 +481,7 @@ const childrenSord = async (id): Promise<void> => {
 
 const loadData = async (): Promise<void> => {
   state.loader = true;
+  state.addedShipments = [];
   try {
     if (!props.idShipments) {
       state.openModal = false;
@@ -472,6 +493,48 @@ const loadData = async (): Promise<void> => {
   }
 
   state.loader = false;
+};
+
+const printShipments = (): void => {
+  print({
+    printable: 'print-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Остальные позиции по заказу',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+};
+
+const printSelectedShipments = (): void => {
+  print({
+    printable: 'selected-print-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Выбранные на отгрузку',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
 };
 
 onBeforeMount(async () => {
@@ -662,6 +725,15 @@ onBeforeMount(async () => {
 
 .description-section__textearea {
   color: #09101d;
+}
+
+.print-buttons {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  display: flex;
+  gap: 15px;
+  height: 50px;
 }
 
 :deep(

@@ -1,7 +1,7 @@
 <template>
   <div class="select_attachment">
     <template v-for="attachment in state.attachmentDialogElements">
-      <div v-for="item in state.obj[attachment.is]" :key="item.id">
+      <div v-for="item in state.entity[attachment.is]" :key="item.id">
         <p>{{ item.name }}</p>
       </div>
     </template>
@@ -113,7 +113,7 @@
     :list="tableData"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"
-    :is="state.is"
+    :type-recource="state.is"
   />
 </template>
 
@@ -121,7 +121,6 @@
 import { computed, onMounted, reactive, watch } from 'vue';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
 import {
-  ActionEntityTypes,
   ModelEquipment,
   ModelInstrument,
   ModelInventary,
@@ -129,6 +128,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IAttachmentList } from '@/components/Company/interfaces/interface';
 import { ISelectAttachmentComponent } from '@/components/Contact/interfaces/interface';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
 const emits = defineEmits(['unmount']);
 
@@ -140,9 +140,9 @@ const state = reactive({
   openedAccordion: false,
   showDialog: false,
   showAttachmentModal: false,
-  is: ActionEntityTypes.material,
+  is: RecourcesEntityEnum.material,
   isEdit: props.editable,
-  obj: {
+  entity: {
     materials: [] as ModelMaterial[],
     equipments: [] as ModelEquipment[],
     instruments: [] as ModelInstrument[],
@@ -152,22 +152,22 @@ const state = reactive({
     {
       title: 'Материалы',
       icon: 'theDatabaseOfMaterials',
-      is: ActionEntityTypes.material
+      is: RecourcesEntityEnum.material
     },
     {
       title: 'Инструменты и оснастка',
       icon: 'theBaseOfTheTool',
-      is: ActionEntityTypes.instrument
+      is: RecourcesEntityEnum.instrument
     },
     {
       title: 'Оборудование',
       icon: 'equipmentBase',
-      is: ActionEntityTypes.equipment
+      is: RecourcesEntityEnum.equipment
     },
     {
       title: 'Техника и инвентарь',
       icon: 'baseOfEquipmentAndInventory',
-      is: ActionEntityTypes.inventary
+      is: RecourcesEntityEnum.inventary
     }
   ],
   searchData: ''
@@ -175,23 +175,23 @@ const state = reactive({
 
 const tableData = computed(() => {
   switch (state.is) {
-    case ActionEntityTypes.material:
-      return state.obj.materials;
-    case ActionEntityTypes.equipment:
-      return state.obj.equipments;
-    case ActionEntityTypes.instrument:
-      return state.obj.instruments;
-    case ActionEntityTypes.inventary:
-      return state.obj.inventary;
+    case RecourcesEntityEnum.material:
+      return state.entity.materials;
+    case RecourcesEntityEnum.equipment:
+      return state.entity.equipments;
+    case RecourcesEntityEnum.instrument:
+      return state.entity.instruments;
+    case RecourcesEntityEnum.inventary:
+      return state.entity.inventary;
     default:
       return [];
   }
 });
 
-const obj = defineModel<IAttachmentList>();
+const entity = defineModel<IAttachmentList>();
 
 onMounted(async () => {
-  state.obj = obj.value;
+  state.entity = entity.value;
 });
 
 watch(
@@ -202,9 +202,9 @@ watch(
 );
 
 watch(
-  () => obj.value,
+  () => entity.value,
   () => {
-    state.obj = obj.value;
+    state.entity = entity.value;
   }
 );
 
@@ -215,23 +215,23 @@ const handleClickCard = (element: any) => {
 
 const setAttachment = (res: any): void => {
   switch (state.is) {
-    case ActionEntityTypes.material:
-      state.obj.materials = res;
+    case RecourcesEntityEnum.material:
+      state.entity.materials = res;
       break;
-    case ActionEntityTypes.equipment:
-      state.obj.equipments = res;
+    case RecourcesEntityEnum.equipment:
+      state.entity.equipments = res;
       break;
-    case ActionEntityTypes.instrument:
-      state.obj.instruments = res;
+    case RecourcesEntityEnum.instrument:
+      state.entity.instruments = res;
       break;
-    case ActionEntityTypes.inventary:
-      state.obj.inventary = res;
+    case RecourcesEntityEnum.inventary:
+      state.entity.inventary = res;
       break;
     default:
       break;
   }
 
-  emits('unmount', state.obj);
+  emits('unmount', state.entity);
   state.showDialog = false;
 };
 

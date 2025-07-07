@@ -1,11 +1,18 @@
 import Req from '@/utils/req';
 import {
+  CheckNameUniqueInventaryDtoZodType,
+  CreateInventaryDtoType,
+  CreatePTInventaryDtoType,
   IGetArchiveEntities,
-  ModelPTInventary
+  InventaryPaginationDtoType,
+  ModelDocuments,
+  ModelInventary,
+  ModelPInventary,
+  ModelPTInventary,
+  UpdateInventaryDtoType
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
-import { IInventorySubType } from '@/stores/interfaces/inventory';
 
 export const useInventaryStore = defineStore('inventary', {
   state: () => ({
@@ -38,7 +45,7 @@ export const useInventaryStore = defineStore('inventary', {
     getOneInventary: state => state._nameInventary
   },
   actions: {
-    async fetchInventaryTypePagination(data) {
+    async fetchInventaryTypePagination(data: InventaryPaginationDtoType) {
       const res = await Req(`api/inventary/pagination/type`, {
         method: 'post',
         headers: {
@@ -56,7 +63,9 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventaryTypePagination(result);
       }
     },
-    async checkNameExisting(data): Promise<number> {
+    async checkNameExisting(
+      data: CheckNameUniqueInventaryDtoZodType
+    ): Promise<number> {
       const res = await Req(`api/inventary/name/unique`, {
         method: 'post',
         headers: {
@@ -69,7 +78,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       return result;
     },
-    async checkNameUniq(name: string) {
+    async checkNameUniq(name: string): Promise<number> {
       const res = await Req(`api/inventary/name/check`, {
         method: 'post',
         headers: {
@@ -83,7 +92,9 @@ export const useInventaryStore = defineStore('inventary', {
       const result = await res.json();
       return result;
     },
-    async fetchInventarySubypePagination(data) {
+    async fetchInventarySubypePagination(
+      data: InventaryPaginationDtoType
+    ): Promise<void> {
       const res = await Req(`api/inventary/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -93,7 +104,7 @@ export const useInventaryStore = defineStore('inventary', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data.page === 0) {
         this.setAllInventarySubtypePagination(result);
@@ -101,7 +112,9 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventarySubtypePagination(result);
       }
     },
-    async fetchInventaryPagination(data) {
+    async fetchInventaryPagination(
+      data: InventaryPaginationDtoType
+    ): Promise<void> {
       const res = await Req(`api/inventary/pagination/inventary`, {
         method: 'post',
         headers: {
@@ -111,7 +124,7 @@ export const useInventaryStore = defineStore('inventary', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data.page === 0) {
         this.setAllInventaryPagination(result);
@@ -120,15 +133,17 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventaryPagination(result);
       }
     },
-    async fetchAllInventary() {
+    async fetchAllInventary(): Promise<ModelPInventary[]> {
       const res = await Req(`api/inventary`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.pushAllTInventary(result);
       return result;
     },
-    async addNewTInventary(data) {
+    async addNewTInventary(
+      data: UpdateInventaryDtoType
+    ): Promise<ModelPInventary> {
       const res = await Req(`api/inventary`, {
         method: 'post',
         headers: {
@@ -142,6 +157,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
+      showMessage('', 'Тип создан успешно', 's');
       this.addNewTInventaryMutation(result);
       return result;
     },
@@ -155,7 +171,9 @@ export const useInventaryStore = defineStore('inventary', {
       this.removeTInventaryMutation(id);
       return res.ok;
     },
-    async updateNewTInventary(data) {
+    async updateNewTInventary(data: {
+      name: string;
+    }): Promise<ModelPInventary> {
       const res = await Req(`api/inventary`, {
         method: 'put',
         headers: {
@@ -169,18 +187,21 @@ export const useInventaryStore = defineStore('inventary', {
 
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
+      showMessage('', 'Тип обновлен успешно', 's');
       this.updateTInventary(result);
       return result;
     },
-    async fetchAllPInventary() {
+    async fetchAllPInventary(): Promise<ModelPTInventary[]> {
       const res = await Req(`api/inventary/pt/`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.pushAllPTInventary(result);
       return result;
     },
-    async addNewPTInventary(data) {
+    async addNewPTInventary(
+      data: CreatePTInventaryDtoType
+    ): Promise<ModelPTInventary> {
       const res = await Req(`api/inventary/pt/`, {
         method: 'post',
         headers: {
@@ -197,6 +218,7 @@ export const useInventaryStore = defineStore('inventary', {
       if (!res.ok) return showMessage('', result.message, 'e');
 
       this.addNewPTInventaryMutation(result);
+      showMessage('', 'Подтип создан успешно', 's');
       return result;
     },
     async removePTInventary(id: number): Promise<boolean> {
@@ -210,10 +232,9 @@ export const useInventaryStore = defineStore('inventary', {
 
       return res.ok;
     },
-    async fetchUpdatePTInventary(data: {
-      id: number;
-      name: string;
-    }): Promise<IInventorySubType | void> {
+    async fetchUpdatePTInventary(
+      data: UpdateInventaryDtoType
+    ): Promise<ModelPTInventary | void> {
       const res = await Req(`api/inventary/pt/`, {
         method: 'put',
         headers: {
@@ -228,25 +249,24 @@ export const useInventaryStore = defineStore('inventary', {
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
       this.updatePTInventary(result);
+      showMessage('', 'Подтип обновлен успешно', 's');
       return result;
     },
-    async fetchOneInventary(id: number) {
+    async fetchOneInventary(id: number): Promise<ModelInventary> {
       const res = await Req(`api/inventary/name/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addOneInventaryMytation(result);
       return result;
     },
-    async getOneInventaryType(_id) {
+    async getOneInventaryType(_id: number): Promise<ModelPInventary> {
       const res = await Req(`api/inventary/type/${_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
-    async getOneInventarySubType(
-      _id: number
-    ): Promise<ModelPTInventary | null> {
+    async getOneInventarySubType(_id: number): Promise<ModelPTInventary> {
       const res = await Req(`api/inventary/pt/${_id}`);
       if (!res.ok) return null;
       const result = await res.json();
@@ -254,14 +274,16 @@ export const useInventaryStore = defineStore('inventary', {
       return result;
     },
 
-    async fetchAllNameInventary() {
+    async fetchAllNameInventary(): Promise<ModelInventary[]> {
       const res = await Req(`api/inventary/name/`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.addAllInventary(result);
       return result;
     },
-    async fetchAllNameInventaryArchive(data: IGetArchiveEntities) {
+    async fetchAllNameInventaryArchive(
+      data: IGetArchiveEntities
+    ): Promise<ModelInventary[]> {
       const res = await Req(`api/inventary/name/archive/`, {
         method: 'post',
         headers: {
@@ -270,32 +292,36 @@ export const useInventaryStore = defineStore('inventary', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.addAllInventary(result);
       return result;
     },
-    async createNewInventary(data) {
+    async createNewInventary(
+      data: CreateInventaryDtoType
+    ): Promise<ModelInventary> {
       const res = await Req(`api/inventary/name/`, {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
     },
-    async fetchUpdateInventary(data) {
+    async fetchUpdateInventary(
+      data: CreateInventaryDtoType
+    ): Promise<ModelInventary> {
       const res = await Req(`api/inventary/name/`, {
         method: 'put',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
     },
-    async banInventary(id) {
+    async banInventary(id: number): Promise<void> {
       const res = await Req(`api/inventary/name/${id}`, {
         method: 'delete'
       });
@@ -305,16 +331,19 @@ export const useInventaryStore = defineStore('inventary', {
           'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
           'e'
         );
-        return false;
+        return;
       }
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       this.banInventaryMutation(id);
     },
-    async attachFileToInventary(data) {
+    async attachFileToInventary(data: {
+      inventaryId: number;
+      fileId: number;
+    }): Promise<ModelDocuments> {
       const res = await Req(
-        `api/inventary/files/${data.inventary_id}/${data.file_id}`
+        `api/inventary/files/${data.inventaryId}/${data.fileId}`
       );
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
@@ -435,22 +464,6 @@ export const useInventaryStore = defineStore('inventary', {
     addAllInventary(inventary) {
       this._inventary = inventary;
     },
-    filterByTypeInventary(id) {
-      this._searchTypeInv = this._inventaryType;
-      this._inventaryType = this._inventaryType.filter(inv => inv.id == id);
-    },
-    filterByPTypeInventary(id) {
-      this._searchPTypeInv = this._inventarySubtype;
-      this._inventarySubtype = this._inventarySubtype.filter(
-        inv => inv.inventary_type_id == id
-      );
-    },
-    clearFilterTypeInventary() {
-      this._inventaryType = this._searchTypeInv;
-    },
-    clearFilterPTypeInventary() {
-      this._inventarySubtype = this._searchPTypeInv;
-    },
     banInventaryMutation(id) {
       this._inventary = this._inventary.filter(inv => inv.id != id);
     },
@@ -458,14 +471,6 @@ export const useInventaryStore = defineStore('inventary', {
       if (this._instansInventary.length == 0)
         this._instansInventary = this._inventary;
       this._inventary = inventary.filter(inv => !inv.ban);
-    },
-    filterToAttentionInventary() {
-      if (this._tmpAttention.length == 0) this._tmpAttention = this._inventary;
-      else {
-        this._inventary = this._tmpAttention;
-        return (this._tmpAttention = []);
-      }
-      this._inventary = this._inventary.filter(detal => detal.attention);
     },
     clearCacheInventary() {
       this._inventary = [];

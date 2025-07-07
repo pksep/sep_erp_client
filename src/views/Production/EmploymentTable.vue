@@ -1,6 +1,6 @@
 <template>
   <div data-testid="Employment-Table-Wrapper">
-    <table data-testid="Employment-Table">
+    <table data-testid="Employment-Table" id="tablebody">
       <thead class="fixed_table" data-testid="EmploymentTable-TableHead">
         <tr data-testid="EmploymentTable-TableHead-TitleRow">
           <th rowspan="2" data-testid="EmploymentTable-TableHead-TabNumber">
@@ -31,21 +31,21 @@
         </tr>
         <tr data-testid="EmploymentTable-TableHead-HeadersRow">
           <th data-testid="EmploymentTable-TableHead-PositionCount">
-            кол-во позиций
+            Кол-во позиций
           </th>
           <th data-testid="EmploymentTable-TableHead-EntityCount">
-            кол-во Сущностей
+            Кол-во Сущностей
           </th>
-          <th data-testid="EmploymentTable-TableHead-Time">время мин/часы</th>
+          <th data-testid="EmploymentTable-TableHead-Time">время часы</th>
 
           <th data-testid="EmploymentTable-TableHead-CurrentPositionCount">
-            кол-во позиций
+            Кол-во позиций
           </th>
           <th data-testid="EmploymentTable-TableHead-CurrentEntityCount">
-            кол-во Сущностей
+            Кол-во Сущностей
           </th>
           <th data-testid="EmploymentTable-TableHead-CurrentTime">
-            время мин/часы
+            Время часы
           </th>
         </tr>
       </thead>
@@ -65,13 +65,17 @@
             }
           "
           :data-testid="`EmploymentTable-TableRow${item.userId}`"
-          :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+          :rowspan="
+            item.currentEmployment ? item.currentEmployment.length + 1 : 1
+          "
         >
           <td
             class="center"
             data-testid="EmploymentTable-TableCell-TabNumber"
             @click="openOnlineTablo(item.userId)"
-            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+            :rowspan="
+              item.currentEmployment ? item.currentEmployment.length + 1 : 1
+            "
           >
             {{ item.tabel }}
           </td>
@@ -79,42 +83,55 @@
             class="center"
             data-testid="EmploymentTable-TableCell-FIO"
             @click="openOnlineTablo(item.userId)"
-            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+            :rowspan="
+              item.currentEmployment ? item.currentEmployment.length + 1 : 1
+            "
           >
             {{ item.login }}
           </td>
           <td
             class="center"
             data-testid="EmploymentTable-TableCell-Operation"
-            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+            :rowspan="
+              item.currentEmployment ? item.currentEmployment.length + 1 : 1
+            "
           >
-            {{ item.operation }}
+            {{ item.employment.quantityPositions }}
           </td>
           <td
             class="center"
             data-testid="EmploymentTable-TableCell-PositionCount"
-            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+            :rowspan="
+              item.currentEmployment ? item.currentEmployment.length + 1 : 1
+            "
           >
-            {{ item.positions.length }}
+            {{ item.employment.quantityEntities }}
           </td>
           <td
             class="center"
             data-testid="EmploymentTable-TableCell-ExecutionTime"
-            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+            :rowspan="
+              item.currentEmployment ? item.currentEmployment.length + 1 : 1
+            "
           >
-            {{ commonExecutionTime(item) }}
+            {{ item.employment.executionTime }}
           </td>
         </tr>
 
-        <tr v-for="(ops, opsInx) of item.operationList" :key="ops.full_name">
-          <td class="center">{{ ops.positions }}</td>
-          <td class="center">{{ ops.entitiesCount }}</td>
+        <tr
+          v-for="(ops, opsInx) of item.currentEmployment"
+          :key="ops.full_name"
+        >
+          <td class="center">{{ ops.quantityPositions }}</td>
+          <td class="center">{{ ops.quantityEntities }}</td>
           <td class="center">{{ ops.executionTime }}</td>
           <td>{{ ops.full_name }}</td>
           <td
             data-testid="EmploymentTable-TableCell-ShowPZ"
             class="center"
-            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+            :rowspan="
+              item.currentEmployment ? item.currentEmployment.length + 1 : 1
+            "
             :style="opsInx > 0 ? 'display: none' : ''"
           >
             <img
@@ -127,23 +144,6 @@
           </td>
         </tr>
       </tbody>
-      <tfoot data-testid="EmploymentTable-TableFooter">
-        <tr data-testid="EmploymentTable-TableFooter-TotalRow">
-          <td colspan="2" data-testid="EmploymentTable-TableFooter-TotalLabel">
-            ОБЩЕЕ КОЛ-ВО:
-          </td>
-          <td data-testid="EmploymentTable-TableFooter-TotalCount">кол-во</td>
-          <td></td>
-          <td></td>
-          <td data-testid="EmploymentTable-TableFooter-TotalTime">
-            кол-во время
-          </td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-      </tfoot>
     </table>
   </div>
 </template>
@@ -158,9 +158,6 @@ const enums = defineEmits(['unmount-online-tablo', 'unmount-production-task']);
 const state = reactive({
   selectItemId: null
 });
-
-const commonExecutionTime = ({ positions }) =>
-  positions.reduce((previous, current) => previous + current.executionTime, 0);
 
 const openOnlineTablo = (userId: number): void =>
   enums('unmount-online-tablo', userId);

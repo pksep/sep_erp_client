@@ -3,7 +3,7 @@
   <Creator
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
-    v-model="state.obj"
+    v-model="state.entity"
     :is="ActionEntityTypes.cbed"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -51,7 +51,7 @@ const assembleStore = useAssembleStore();
 const state = reactive({
   id: null,
   loader: false,
-  obj: null,
+  entity: null,
   formData: null,
   documentsData: null,
   isOpenConfirm: false,
@@ -79,7 +79,7 @@ const updateCbed = async (): Promise<void> => {
 };
 
 const updateForEdit = async () => {
-  state.obj = {
+  state.entity = {
     id: state.getOneSelectCbEd.id,
     name: state.getOneSelectCbEd.name,
     designation: state.getOneSelectCbEd.designation,
@@ -128,7 +128,7 @@ const updateForEdit = async () => {
     const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       state.getOneSelectCbEd.id
     );
-    if (techProcesses) state.obj.techProcesses = techProcesses;
+    if (techProcesses) state.entity.techProcesses = techProcesses;
   }
 };
 
@@ -198,7 +198,7 @@ const saveCbed = async (
             path: `/cbed/edit/false/${res.id}`
           })
           .then(() => window.location.reload());
-      }, 1000);
+      }, 3000);
     }
     state.loader = false;
   }

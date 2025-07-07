@@ -31,15 +31,11 @@
           <div>
             <div>
               <span>Подготовительное время, н.м.:</span>
-              <YInputNumber class="initial" min="0" v-model="state.preTime" />
+              <span>{{ state.preTime }}</span>
             </div>
             <div>
               <span>Вспомогательное время, н.м.:</span>
-              <YInputNumber
-                class="initial"
-                min="0"
-                v-model="state.helperTime"
-              />
+              <span>{{ state.helperTime }}</span>
             </div>
             <div>
               <span>Основное время, н.м.:</span>
@@ -59,7 +55,7 @@
           <div>
             <div>
               <h3>Выбор оборудования</h3>
-              <div>
+              <div class="table-yui-kit__border">
                 <table class="table-yui-kit">
                   <thead class="table-yui-kit__thead">
                     <tr class="table-yui-kit__tr">
@@ -97,7 +93,7 @@
             </div>
             <div>
               <h3>Выбор инструмента</h3>
-              <div>
+              <div class="table-yui-kit__border">
                 <table class="table-yui-kit">
                   <thead class="table-yui-kit__thead">
                     <tr class="table-yui-kit__tr">
@@ -136,7 +132,7 @@
           <div>
             <div>
               <h3>Выбор оснастки</h3>
-              <div>
+              <div class="table-yui-kit__border">
                 <table class="table-yui-kit">
                   <thead class="table-yui-kit__thead">
                     <tr class="table-yui-kit__tr">
@@ -173,7 +169,7 @@
             </div>
             <div>
               <h3>Выбор мерительного интрумента</h3>
-              <div>
+              <div class="table-yui-kit__border">
                 <table class="table-yui-kit">
                   <thead class="table-yui-kit__thead">
                     <tr class="table-yui-kit__tr">
@@ -252,10 +248,10 @@
       :list="tableData"
       @response="setAttachment"
       @unmount="state.attachmentType = null"
-      :is="
+      :type-recource="
         state.attachmentType === 'eq'
-          ? ActionEntityTypes.equipment
-          : ActionEntityTypes.instrument
+          ? RecourcesEntityEnum.equipment
+          : RecourcesEntityEnum.instrument
       "
       :filter-instance-type-index="instrumentTypeIndex"
     />
@@ -281,14 +277,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { IModalAddOperationProps } from '@/components/BaseDetal/interfaces/interfaces';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import {
-  ActionEntityTypes,
-  IzdType,
-  ModelOperation
-} from '@sep-erp-server/zod-shared';
+import { IzdType, ModelOperation } from '@sep-erp-server/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import printJS from 'print-js';
 import { showMessage } from '@/utils';
+import { RecourcesEntityEnum } from '@/utils/enums';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
@@ -345,7 +338,12 @@ const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
 
 const handleSelect = selectedName => {
-  state.name = state.getTypeOperations.find(t => t.name === selectedName).id;
+  const typeOperation = state.getTypeOperations.find(
+    t => t.name === selectedName
+  );
+  state.name = typeOperation.id;
+  state.preTime = typeOperation.preTimeMinute;
+  state.helperTime = typeOperation.helperTimeMinute;
 };
 
 const instrumentTypeIndex = computed(() => {

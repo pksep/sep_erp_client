@@ -153,9 +153,12 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/comingsclad',
-    name: 'Приход на склад',
+    name: 'comingsclad',
     component: ComingSclad,
-    meta: { parent: '/sclad' }
+    meta: {
+      parent: '/sclad',
+      title: 'Приход на склад от поставщиков и производства'
+    }
   },
   {
     path: '/consumptionsclad',
@@ -171,12 +174,12 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/racks/create',
-    name: 'Создать стеллаж',
+    name: $tt('views.racks.createTitle'),
     component: CreateRack
   },
   {
     path: '/racks/edit/:id',
-    name: 'Редактировать стеллаж',
+    name: $tt('views.racks.editTitle'),
     component: EditRack
   },
   {
@@ -248,7 +251,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/issuetopull',
-    name: 'Склад Задачи на отгрузку',
+    name: 'Склад: Задачи на отгрузку',
     component: IssueToPull,
     meta: { parent: '/sclad' }
   },

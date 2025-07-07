@@ -1,5 +1,5 @@
 <template>
-  <div class="editor-buttons" :data-testid="props.dataTestid">
+  <div class="editor-buttons" :data-testid="props.dataTestid" :id="props.id">
     <div
       class="editor-button__center"
       :data-testid="`${props.dataTestid}-ButtonsCenter`"
@@ -22,7 +22,10 @@
     </div>
     <div
       class="editor-button__right"
-      v-if="props.type === ActionEntityTypes.shipment"
+      v-if="
+        props.type === ActionEntityTypes.shipment ||
+        props.type === ActionEntityTypes.rack
+      "
       :data-testid="`${props.dataTestid}-ButtonsRight`"
     >
       <YButton
@@ -39,7 +42,10 @@
         Печать
       </YButton>
       <YButton
-        v-if="props.action === ActionsEnum.update"
+        v-if="
+          props.action === ActionsEnum.update &&
+          props.type !== ActionEntityTypes.rack
+        "
         type="outline"
         class="editor-buttons__button"
         @click="openBan"
@@ -52,7 +58,10 @@
         Архив
       </YButton>
       <YButton
-        v-if="props.action === ActionsEnum.update"
+        v-if="
+          props.action === ActionsEnum.update &&
+          props.type !== ActionEntityTypes.rack
+        "
         type="outline"
         class="editor-buttons__button"
         @click="addOrderInProduct"
@@ -69,7 +78,8 @@
       class="editor-button__right"
       v-if="
         props.action === ActionsEnum.update &&
-        props.type !== ActionEntityTypes.shipment
+        props.type !== ActionEntityTypes.shipment &&
+        props.type !== ActionEntityTypes.rack
       "
       :data-testid="`${props.dataTestid}-ButtonsRight`"
     >
@@ -159,8 +169,11 @@ const createCopy = async () => {
 };
 
 const addOrderInProduct = async () => {
+  const id = +route.params.id;
   await router.push({ path: `/` });
-  await router.push({ path: `/addorder/false/${props.parentId}/0` });
+  await router.push({
+    path: `/addorder/false/${props.parentId || id}/0`
+  });
 };
 
 const save = () => emits('save');

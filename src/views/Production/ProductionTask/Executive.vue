@@ -226,6 +226,10 @@
                 hover: true,
                 work_operation: true,
                 'operation-item': true,
+                [calculateOperationStyle(
+                  item.userOperations.before?.createCount || 0,
+                  item.myQuantity
+                )]: true,
                 success_operation:
                   item.userOperations?.before?.createCount >= item.myQuantity
               }"
@@ -246,7 +250,14 @@
             <!-- Предыдущая операция -->
             <td
               :rowspan="getRowspan(item)"
-              class="center operation-item"
+              :class="{
+                center: true,
+                'operation-item': true,
+                [calculateOperationStyle(
+                  item.userOperations.current?.createCount || 0,
+                  item.myQuantity
+                )]: true
+              }"
               data-testid="Executive-PlanTable-CurrentOperation"
             >
               <p :data-testid="`Executive-TableCell-ParagraphTextOperation`">
@@ -269,6 +280,10 @@
                 hover: true,
                 work_operation: true,
                 'operation-item': true,
+                [calculateOperationStyle(
+                  item.userOperations.after?.createCount || 0,
+                  item.myQuantity
+                )]: true,
                 success_operation:
                   item.userOperations.after?.createCount >= item.myQuantity
               }"
@@ -375,11 +390,12 @@
       :key="state.keyMoOperationPathModal"
       :data-testid="`Executive-Modal-OperationPathMetal${state.metaloworkingId}`"
     />
-    <ModalOperationPathAssembly
+
+    <ModalOperationPath
+      :open="Boolean(state.keyAssemblyOperationPathModal && state.assemblyId)"
       :assemble-id="state.assemblyId"
-      v-if="state.keyAssemblyOperationPathModal"
-      :key="state.keyAssemblyOperationPathModal"
-      :data-testid="`Executive-Modal-OperationPathAssembly${state.assemblyId}`"
+      :data-testid="`Executive-PrintControls-ModalOperationPath${state.assemblyId}`"
+      @unmount-close="unmountOperationPath"
     />
   </div>
 </template>
@@ -401,8 +417,8 @@ import {
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
-import ModalOperationPathAssembly from '@/components/Assembly/ModalOperationPath.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 
 interface IExecutiveProps {
   task;
@@ -435,6 +451,13 @@ const unmountMarksCreate = (newMark: any): void => {
   state.selectProductionOperation?.userOperations?.current?.marks.push(newMark);
 };
 
+const unmountOperationPath = () => {
+  state.assemblyId = null;
+  state.metaloworkingId = null;
+  state.keyMoOperationPathModal = null;
+  state.keyAssemblyOperationPathModal = null;
+};
+
 const returnFirstDate = (entity: any): string => {
   const { shipments } = entity;
 
@@ -452,6 +475,17 @@ const getRowspan = (item: any): number =>
 const marksByProductionTask = (item: any): ModelMarks[] => {
   const marks = item?.userOperations?.current?.marks;
   return marks || [];
+};
+
+const calculateOperationStyle = (
+  markCreated: number,
+  actualCount: number
+): string => {
+  return markCreated >= actualCount
+    ? 'success_operation'
+    : markCreated === 0
+      ? 'work_operation'
+      : 'process_operation';
 };
 
 const addNewMark = (item: any): void => {

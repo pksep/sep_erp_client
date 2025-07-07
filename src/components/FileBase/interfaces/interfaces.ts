@@ -1,4 +1,3 @@
-import type { IFile } from '@/stores/interfaces/files';
 import type { ModelDocuments } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
@@ -19,19 +18,21 @@ export interface IMiniTableProps extends IDataTestidProp {
 
 export interface IModalAddFileProps extends IDataTestidProp {
   parametrs: any;
+  open?: boolean;
 }
 
 export interface IModalAddFileEmit {
-  (e: 'unmount', params: IFile[]): void;
+  (e: 'unmount', params: ModelDocuments[]): void;
   (e: 'unmount-close'): void;
 }
 
 export interface IModalBaseFilesProps extends IDataTestidProp {
-  fileArrModal: IFile[];
+  fileArrModal: ModelDocuments[];
 }
 
 export interface IModalOpenFileProps extends IDataTestidProp {
   parametrs: any;
+  open?: boolean;
   editable?: boolean;
 }
 

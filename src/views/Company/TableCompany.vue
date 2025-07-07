@@ -117,15 +117,17 @@
           {{ dateToFormat(company.createdAt) }}
         </YTableTd>
       </YTableRowNew>
+
+      <Teleport to="body">
+        <ModalCompany
+          v-if="state.showModal"
+          :id="state.selectedCompanyId"
+          @close="closeModal"
+        />
+        <Loader v-if="state.loader" />
+      </Teleport>
     </template>
   </YTableNew>
-
-  <ModalCompany
-    v-if="state.showModal"
-    :id="state.selectedCompanyId"
-    @close="closeModal"
-  />
-  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
@@ -162,6 +164,19 @@ const state = reactive({
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof TableNew> | null>('table');
+
+watch(
+  () => props.params,
+  () => {
+    state.params = JSON.parse(JSON.stringify(props.params));
+    companyStore.clearCompanyPagination();
+    state.currentPage = 0;
+    state.checkedIds = [];
+    state.isFirstLoad = true;
+    updateData();
+  },
+  { deep: true }
+);
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
@@ -231,7 +246,7 @@ const callPagination = event => {
     itemsCount: state.allCompaniesCount,
     itemsLength: state.allCompanies.length,
     state: state,
-    scrollElement: '.scroll-wrapper'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
@@ -264,17 +279,6 @@ onMounted(async () => {
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));
 });
-
-watch(
-  () => props.params,
-  () => {
-    state.params = JSON.parse(JSON.stringify(props.params));
-    state.currentPage = 0;
-    state.isFirstLoad = true;
-    updateData();
-  },
-  { deep: true }
-);
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');

@@ -2,6 +2,8 @@ import { IDescriptionFilters } from '@/views/Production/ProductionTask/CreatePro
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   EntityTypes,
+  EnumSubdivision,
+  PositionItemType,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
@@ -111,12 +113,13 @@ export class ProductionTaskByTypeOperatoinDto {
 }
 
 export class ProductionTaskByEntityDto {
-  entityType: EntityTypes;
+  entityType: EntityTypes | PositionItemType;
   entityId: number;
 }
 
 export class GetResultWorksDto {
   dateRange: { start: string; end: string } | null;
+  subdivisonType: EnumSubdivision;
 }
 
 export class AddingProductionTaskDto {

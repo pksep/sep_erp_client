@@ -28,6 +28,7 @@
             <tr
               class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-TableRow-Search`"
+              v-if="props.showSearch"
             >
               <td
                 class="table-yui-kit__td table-yui-kit__td-search"
@@ -58,7 +59,7 @@
                 { passive: isPassiveRow(mat).value }
               ]"
               @click="() => handleClick(mat, type)"
-              @dblclick="dbHandle"
+              @dblclick.stop="dbHandle(mat.id)"
               :data-testid="`${props.dataTestid}-Tbody-TableRow`"
             >
               <td
@@ -176,8 +177,8 @@ const handleClick = async (entity, type) => {
   });
 };
 
-const dbHandle = () => {
-  emit('dbchange');
+const dbHandle = (id: number) => {
+  emit('dbchange', id);
 };
 
 const clearSelectedTypes = (): void => {

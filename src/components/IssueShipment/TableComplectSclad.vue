@@ -115,7 +115,7 @@
               atl="Показать"
               v-if="
                 organiseListToFormat({
-                  kol: shipments.kol,
+                  quantity: shipments.kol,
                   listCbed: shipments?.product?.listCbed,
                   listDetal: shipments?.product?.listDetal
                 }).length
@@ -255,7 +255,7 @@
       :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`TableComplectSclad-Modal-Description`"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
@@ -278,18 +278,11 @@
       :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
     <ModalAddWaybill
-      v-if="state.keyAddWaybill && state.selectedAss?.id"
-      :key="state.keyAddWaybill"
-      :type_open="'open'"
+      :open="state.showWaybill"
       :assemblyId="state.selectedAss?.id"
-      @unmount="
-        async () => {
-          state.loader = true;
-          await keySearch('');
-          state.loader = false;
-        }
-      "
-      :data-testid="`TableComplectSclad-Modal-AddWaybill${state.selectedAss?.id}`"
+      :type-open="'see'"
+      :data-testid="`${props.dataTestid}-ModalAddWaybill${state.selectedAss?.id}`"
+      @close="state.showWaybill = false"
     />
   </div>
 </template>
@@ -307,13 +300,13 @@ import {
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableComplectScladProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -345,7 +338,7 @@ const state = reactive({
   showModalShipments: false,
 
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
-  keyAddWaybill: random(1, 999),
+  showWaybill: false,
   selectedAss: null,
   getShipments: computed(() => shipmentsStore.getShipments)
 });
@@ -379,7 +372,7 @@ const openWaybillModal = async shipments => {
   const { productId } = shipments;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: productId,
-    type_izd: IzdType.product
+    typeIzd: IzdType.product
   });
   state.selectedAss = assembly;
   state.loader = false;

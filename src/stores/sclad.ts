@@ -4,8 +4,14 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
-import { GetRemainsDto } from './dto/sclad/get-remains.dto';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import {
+  ModelRevision,
+  IResponseRowsPagination,
+  GetRemainsDtoZodType,
+  EntityTypes,
+  DtoNeedsByParentZodType,
+  GetRevisionHistoryDtoZodType
+} from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
@@ -27,8 +33,8 @@ export const useScladStore = defineStore('sclad', {
       const result = await res.json();
       return result;
     },
-    async fetchRemains(type_object) {
-      const result = await Reqi(`api/sclad/remains/${type_object}`);
+    async fetchRemains(entityType: EntityTypes) {
+      const result = await Reqi(`api/sclad/remains/${entityType}`);
       if (!result) return false;
 
       const productStore = useProductStore();
@@ -36,16 +42,18 @@ export const useScladStore = defineStore('sclad', {
       const materialStore = useMaterialStore();
       const detalStore = useDetalStore();
 
-      if (type_object === IzdType.detal) detalStore.setDetalMutation(result);
-      else if (type_object === IzdType.product)
+      if (entityType === EntityTypes.detal) detalStore.setDetalMutation(result);
+      else if (entityType === EntityTypes.product)
         productStore.addAllProduct(result);
-      else if (type_object === IzdType.cbed) cbedStore.addAllCbed(result);
-      else if (type_object === 'material')
+      else if (entityType === EntityTypes.cbed) cbedStore.addAllCbed(result);
+      else if (entityType === EntityTypes.material)
         materialStore.pushAllMaterials(result);
 
       return result;
     },
-    async fetchRemainsPagination(dto: GetRemainsDto) {
+    async fetchRemainsPagination(
+      dto: GetRemainsDtoZodType
+    ): Promise<IResponseRowsPagination<any>> {
       const result = await Reqi(`api/sclad/remains`, {
         method: 'POST',
         headers: {
@@ -55,10 +63,16 @@ export const useScladStore = defineStore('sclad', {
         body: JSON.stringify(dto)
       });
       if (!result) return null;
-      this.addRemaimsPagination(result);
+      if (dto.page === 0) {
+        this.setRemaimsPagination(result);
+      } else {
+        this.addRemaimsPagination(result);
+      }
       return result;
     },
-    async putRemains(data) {
+    async putRemains(
+      data: GetRemainsDtoZodType
+    ): Promise<IResponseRowsPagination<ModelRevision> | false> {
       const res = await Req(`api/sclad/remains`, {
         method: 'put',
         headers: {
@@ -70,10 +84,12 @@ export const useScladStore = defineStore('sclad', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addRevision(result);
+      this.setRevision(result);
       return result;
     },
-    async fetchHistoryRevision(data: GetRemainsDto) {
+    async fetchHistoryRevision(
+      data: GetRevisionHistoryDtoZodType
+    ): Promise<IResponseRowsPagination<ModelRevision> | false> {
       const res = await Req(`api/sclad/revision/`, {
         method: 'POST',
         headers: {
@@ -86,7 +102,11 @@ export const useScladStore = defineStore('sclad', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.setRevision(result);
+      if (data.page === 0) {
+        this.setRevisionHistory(result);
+      } else {
+        this.addRevisionHistory(result);
+      }
       return result;
     },
     /**
@@ -111,7 +131,7 @@ export const useScladStore = defineStore('sclad', {
      * }
      * @returns
      */
-    async fetchNeedsByParent(data) {
+    async fetchNeedsByParent(data: DtoNeedsByParentZodType) {
       const res = await Reqi(`api/sclad/needs_by_parent/`, {
         method: 'POST',
         headers: {
@@ -122,14 +142,7 @@ export const useScladStore = defineStore('sclad', {
       });
       return res;
     },
-    /**
-     * Обнулить все наборы - in_kit = 0
-     * @returns true || false
-     */
-    async fetchResetInSets() {
-      const res = await Reqi(`api/sclad/reset_in_sets`);
-      return res;
-    },
+
     clearRevision() {
       this._revisionCount = 0;
       this._revision = [];
@@ -142,12 +155,21 @@ export const useScladStore = defineStore('sclad', {
       this._remains = this._remains.concat(res.rows);
       this._remainsCount = res.rows.length ? res.count : 0;
     },
-    setRevision(res) {
+    setRemaimsPagination(res) {
+      this._remains = res.rows;
+      this._remainsCount = res.count;
+    },
+    addRevisionHistory(res) {
       this._revision = this._revision.concat(res.rows);
       this._revisionCount = res.rows.length ? res.count : 0;
     },
-    addRevision(new_revision) {
-      this._revision.push(new_revision);
+    setRevisionHistory(res) {
+      this._revision = res.rows;
+      this._revisionCount = res.count;
+    },
+    setRevision(new_revision) {
+      this._revision = new_revision.rows;
+      this._revisionCount = new_revision.count;
     }
   }
 });

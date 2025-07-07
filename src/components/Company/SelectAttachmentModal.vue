@@ -1,34 +1,41 @@
 <template>
-  <YModal :open @close="closeModal" class="base-modal">
+  <YModal
+    :open
+    @close="closeModal"
+    @end-animation="unmountEndAnimation"
+    class="base-modal"
+  >
     <section class="base-modal__section">
-      <h3 class="base-modal__section-heading">{{ titles[props.is] }}</h3>
+      <h3 class="base-modal__section-heading">
+        {{ titles[props.typeRecource] }}
+      </h3>
       <div
         :class="[
           'base-modal__section__tables',
           {
-            instrument: props.is === ActionEntityTypes.instrument
+            instrument: props.typeRecource === RecourcesEntityEnum.instrument
           }
         ]"
       >
         <MaterialTableList
-          v-if="props.is === ActionEntityTypes.material"
+          v-if="props.typeRecource === RecourcesEntityEnum.material"
           @set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
         />
         <TableEquipmentList
-          v-if="props.is === ActionEntityTypes.equipment"
+          v-if="props.typeRecource === RecourcesEntityEnum.equipment"
           @set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
         />
         <TableInstrumentList
-          v-if="props.is === ActionEntityTypes.instrument"
+          v-if="props.typeRecource === RecourcesEntityEnum.instrument"
           @set="unmountSetAttachment"
           :instance-type-index="props.filterInstanceTypeIndex"
           no-filter
           :hidden-ids="state.list.map(item => item.id)"
         />
         <TableInventaryList
-          v-if="props.is === ActionEntityTypes.inventary"
+          v-if="props.typeRecource === RecourcesEntityEnum.inventary"
           @set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
         />
@@ -82,16 +89,17 @@
 import { reactive, ref, toRaw, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
-const emits = defineEmits(['unmount', 'response']);
+const emits = defineEmits(['unmount', 'response', 'unmount-end-animation']);
 
 const props = withDefaults(defineProps<ISelectAttachmentModal>(), {
   list: () => [],
-  filterInstanceTypeIndex: 0
+  filterInstanceTypeIndex: 0,
+  typeRecource: RecourcesEntityEnum.material
 });
 
 interface IStateType {
@@ -109,10 +117,10 @@ const state = reactive<IStateType>({
 });
 
 const titles = ref({
-  [ActionEntityTypes.material]: 'Фильтр по материалу',
-  [ActionEntityTypes.equipment]: 'Фильтр по оборудованию',
-  [ActionEntityTypes.instrument]: 'Добавление инструмента',
-  [ActionEntityTypes.inventary]: 'Фильтр по технике и инвентарю'
+  [RecourcesEntityEnum.material]: 'Фильтр по материалу',
+  [RecourcesEntityEnum.equipment]: 'Фильтр по оборудованию',
+  [RecourcesEntityEnum.instrument]: 'Добавление инструмента',
+  [RecourcesEntityEnum.inventary]: 'Фильтр по технике и инвентарю'
 });
 
 const addItem = () => {
@@ -132,9 +140,9 @@ const deleteItem = (id: number): void => {
   state.isDelete = true;
 };
 
-const closeModal = () => {
-  emits('unmount');
-};
+const closeModal = () => emits('unmount');
+
+const unmountEndAnimation = () => emits('unmount-end-animation');
 
 const unmountSetAttachment = (res: any) => {
   if (res?.id) {

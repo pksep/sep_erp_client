@@ -1,20 +1,21 @@
 import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
-import { MonthEnum } from '@/utils/enums';
+import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
+  EntityTypes,
   EnumRequisitesUserType,
-  IzdType,
   StatusStockOrderEnum,
-  statusWorkingsDeficit
+  statusWorkingsDeficit,
+  EnumSubdivision
 } from '@sep-erp-server/zod-shared';
 
 export default {
   views: {
     settings: {
       unitsOfMeasurement: 'Units of measurement',
-      technologicalProcessOperations: 'Technological process operations',
-      priceHors: 'Standard hourly rate',
-      uthetWorkTime: 'Time tracking'
+      technologicalProcessOperations: 'Process operations',
+      priceHors: 'Cost per man-hour',
+      uthetWorkTime: 'Work time tracking'
     },
     profile: 'My profile',
     deficits: {
@@ -35,102 +36,143 @@ export default {
       actualStock: 'Actual Stock'
     }
   },
+  revision: {
+    quantityShort: 'Quantity:',
+    title: 'Warehouse revision',
+    message:
+      'To apply changes, enter the required quantity in the "Actual" column and press "Enter"',
+    cbedTableTitle: '(CB Type)',
+    detalTableTitle: '(D Type)',
+    table: {
+      quantity: 'Quantity',
+      type: 'Type',
+      search: 'Search by designation, name, and number',
+      searchNotProduct: 'Search by designation and name',
+      searchMaterial: 'Search by name',
+      factoryNumber: 'Factory number',
+      designation: 'Designation',
+      name: 'Name',
+      current: 'Current',
+      actual: 'Actual'
+    },
+    dialog: {
+      title: 'Change quantity',
+      subtitle: 'Change quantity to'
+    },
+    historyTable: {
+      title: 'History of changes',
+      responisble: 'Responsible',
+      was: 'Was',
+      search: 'Search by name',
+      became: 'Became',
+      dateTime: 'Date and time'
+    }
+  },
+  creator: {
+    informationButton: {
+      techProcess: 'Process',
+      costPrice: 'Cost price',
+      changeHistory: 'Change history',
+      accessory: 'Accessory',
+      publication: 'Publication'
+    }
+  },
   roles: {
     title: {
-      base: 'Base',
+      base: 'Bases',
       production: 'Production',
-      storage: 'Storage',
-      others: 'Others',
+      storage: 'Warehouse',
+      others: 'Other',
       settings: 'Settings'
     }
   },
+  sclad: {
+    deficit: 'Product deficit',
+    assemblies: 'Assembly deficit',
+    partsDeficit: 'Part deficit',
+    balances: 'Product, assemblies, and parts balances',
+    revision: 'Revision',
+    movement: 'Movement of products, assemblies, parts',
+    materialdeficit: 'Material deficit',
+    balancesInStock: 'Material balances in stock',
+    suppliers: 'Ordered from suppliers',
+    transit: 'Ordered / in transit',
+    shipped: 'Shipped orders',
+    metalworking: 'Warehouse order for metalworking',
+    stockOrder: 'Warehouse order for assembly',
+    consumption: 'Average consumption / total consumption',
+    racks: 'Shelves',
+    warehouse: 'Incoming to warehouse from suppliers and production',
+    consumptionFromWarehouse: 'Consumption from warehouse',
+    office: 'Movement: warehouse / production / office',
+    wasteWarehouse: 'Waste warehouse',
+    shipmentTasks: 'Shipment tasks',
+    shortageOnPlan: 'Material deficit on plan (metalworking)',
+    deficitPerPlan: 'Material deficit on plan (assembly)',
+    profileCutting: 'Profile/round cutting',
+    sheetCutting: 'Sheet cutting',
+    assemblyMetalworking: 'Metalworking assembly',
+    kittingPerPlan: 'Assembly kits on plan',
+    kittingToPlan: 'Part kits on plan',
+    sets: 'Assembled sets',
+    productWarehouse: 'Product warehouse',
+    materialsWarehouse: 'Materials warehouse',
+    planRequirements: 'Plan requirements',
+    metalworkingEquipment: 'Metalworking equipment',
+    assemblyAndProduct: 'Assembly and product kits',
+    onlineBoard: 'Online board',
+    onlineBoardProduction: 'Production online board'
+  },
+  settings: {
+    staff: 'Staff',
+    measurement: 'Units of measurement',
+    blanks: 'Material bases. materials for blanks',
+    purchased: 'Material base. purchased parts',
+    consumables: 'Material bases. consumables',
+    processOperations: 'Process operations',
+    equipment: 'Tool and fixture base',
+    equipmentBase: 'Equipment base',
+    nonProduction: 'Non-production equipment and inventory base',
+    shortage: 'Warehouse deficit',
+    workingTime: 'Work time tracking',
+    roles: 'User roles',
+    positions: 'Employee positions',
+    library: 'Library sections',
+    hourlyRate: 'Man-hour cost',
+    settings: 'Database, settings, and action history',
+    action: 'Action history'
+  },
   leftMenu: {
-    generalPage: 'Main',
-    products: 'NPO Avtomotiv products',
-    results: 'Performance results',
+    generalPage: 'Home',
+    products: 'NPO Products',
+    results: 'Work results',
     library: 'Library',
     tasks: 'Tasks',
-    unitDatabase: 'Assembly unit database',
-    partsDatabase: 'Parts database',
-    material: 'Material database',
-    equipment: 'Tool and equipment database',
+    unitDatabase: 'Assembly unit base',
+    partsDatabase: 'Parts base',
+    material: 'Materials base',
+    equipment: 'Tools and fixtures base',
     base: 'Equipment base',
-    machinery: 'Base of machinery and equipment',
-    supplier: 'Supplier base',
-    buyer: 'Buyer base',
-    file: 'File database',
-    issueShipments: 'Shipping tasks',
+    machinery: 'Equipment and inventory base',
+    supplier: 'Suppliers base',
+    buyer: 'Buyers base',
+    file: 'Files base',
+    issueShipments: 'Shipment tasks',
     warehouse: 'Warehouse',
+    production: 'Production',
+    actions: 'Actions',
     scrap: 'Scrap',
     waste: 'Waste',
     writeOff: 'Write-off',
     reports: 'Reports',
     reclamation: 'Reclamation',
     archive: 'Archive',
-    production: 'Production',
-    action: 'Actions',
-    contacts: 'Contacts',
-    companies: 'Companies'
+    contacts: 'Contacts base',
+    companies: 'Companies base'
   },
   production: {
     metalworking: 'Metalworking',
     assembly: 'Assembly'
-  },
-  sclad: {
-    deficit: 'Product deficit',
-    assemblies: 'Shortage of Assemblies',
-    partsDeficit: 'Parts deficit',
-    balances: 'Stock balances of products, assemblies and parts',
-    revision: 'Revision',
-    movement: 'Movement of Izd, SB, D',
-    materialdeficit: 'Material deficit',
-    balancesInStock: 'Material balances in stock',
-    suppliers: 'Ordered from suppliers',
-    transit: 'Ordered / in transit',
-    shipped: 'Orders shipped',
-    metalworking: 'Stock order for Metalworking',
-    stockOrder: 'Stock order for Assembly',
-    consumption: 'Average Consumption / Consumption TOTAL',
-    racks: 'Racks',
-    warehouse: 'Receipt to the warehouse from suppliers and production',
-    consumptionFromWarehouse: 'Consumption from warehouse',
-    office: 'Movement: warehouse / production / office',
-    wasteWarehouse: 'Waste warehouse',
-    shipmentTasks: 'Shipment tasks',
-    shortageOnPlan: 'Material shortage on plan (metalworking)',
-    deficitPerPlan: 'Material deficit per plan (assembly)',
-    profileCutting: 'Circle / profile cutting',
-    sheetCutting: 'Sheet cutting',
-    assemblyMetalworking: 'Assembly Metalworking',
-    kittingPerPlan: 'Assembly kitting per plan',
-    kittingToPlan: 'Parts kitting to plan',
-    sets: 'Complete sets',
-    productWarehouse: 'Product warehouse',
-    materialsWarehouse: 'Materials warehouse',
-    planRequirements: 'Plan requirements',
-    metalworkingEquipment: 'Metalworking equipment',
-    assemblyAndProduct: 'Assembly and Product kitting',
-    onlineBoard: 'Online board',
-    onlineBoardProduction: 'Online board production'
-  },
-  settings: {
-    staff: 'Staff',
-    measurement: 'Units of measurement',
-    blanks: 'Material bases. mat. for blanks',
-    purchased: 'Material base. purchased parts',
-    consumables: 'Material bases. consumables',
-    processOperations: 'Process operations',
-    equipment: 'Tool and equipment base',
-    equipmentBase: 'Equipment base',
-    nonProduction: 'Base of non-production equipment and inventory',
-    shortage: 'Stock shortage',
-    workingTime: 'Working time management',
-    roles: 'User roles',
-    positions: 'Staff positions',
-    library: 'Library sections',
-    hourlyRate: 'Standard hourly rate',
-    settings: 'Saving databases, settings, history of actions',
-    action: 'Action history'
   },
   workType: {
     objectives: 'Objectives',
@@ -140,12 +182,12 @@ export default {
     companyWideTasks: 'Company-wide tasks'
   },
   workStatus: {
-    data: 'Data',
+    data: 'Task date',
     daysLeft: 'Days left',
     Source: 'Source',
     Controller: 'Controller',
     Note: 'Note',
-    ExecuteTo: 'Execute to',
+    ExecuteTo: 'Execute by',
     Status: 'Status'
   },
   typeUnits: {
@@ -155,15 +197,15 @@ export default {
     'area units': 'Area units',
     'time units': 'Time units',
     'length units (length l width a height b)':
-      'Units of length (Length L Width A Height B)',
-    'mass units': 'Units of mass',
+      'Length units (Length L Width A Height B)',
+    'mass units': 'Mass units',
     'quantitative units': 'Quantitative units'
   },
   unitDefignation: {
     m2: 'm2',
     d: 'd',
     m: 'm',
-    mm: 'm',
+    mm: 'mm',
     kg: 'kg',
     'kg/m3': 'kg/m3',
     pcs: 'pcs',
@@ -174,7 +216,7 @@ export default {
     meter: 'Meter',
     millimeter: 'Millimeter',
     kilogram: 'Kilogram',
-    'kg per cubic meter': 'Kg per cubic metre',
+    'kg per cubic meter': 'Kilogram per cubic meter',
     piece: 'Piece',
     liter: 'Liter',
     'cubic meter': 'Cubic meter',
@@ -184,79 +226,92 @@ export default {
   entityNames: {
     all: 'All',
     [ActionEntityTypes.product]: 'Product',
-    [ActionEntityTypes.cbed]: 'Assembly Unit',
+    [ActionEntityTypes.cbed]: 'Cbed',
     [ActionEntityTypes.rack]: 'Rack',
     [ActionEntityTypes.tools]: 'Tools',
-    [ActionEntityTypes.shcomplit]: 'Finished Goods',
+    [ActionEntityTypes.shcomplit]: 'Shipment to buyer',
     [ActionEntityTypes.detal]: 'Part',
     [ActionEntityTypes.equipment]: 'Equipment',
-    [ActionEntityTypes.provider]: 'Provider',
+    [ActionEntityTypes.provider]: 'Supplier',
     [ActionEntityTypes.document]: 'Document',
     [ActionEntityTypes.material]: 'Material',
     [ActionEntityTypes.instrument]: 'Instrument',
-    [ActionEntityTypes.tech_process]: 'Tech Process',
+    [ActionEntityTypes.tech_process]: 'Technical process',
     [ActionEntityTypes.buyer]: 'Buyer',
     [ActionEntityTypes.inventary]: 'Inventory',
-    [ActionEntityTypes.shipment]: 'Shipment',
+    [ActionEntityTypes.shipment]: 'Shipment task',
     [ActionEntityTypes.metaloworking]: 'Metalworking',
     [ActionEntityTypes.ass]: 'Assembly',
-    [ActionEntityTypes.assembly_kit]: 'Assembly Kit',
-    [ActionEntityTypes.stock_order]: 'Stock Order',
-    [ActionEntityTypes.stock_order_item]: 'Stock Order Item',
+    [ActionEntityTypes.assembly_kit]: 'Assembly kit',
+    [ActionEntityTypes.stock_order]: 'Warehouse order',
+    [ActionEntityTypes.stock_order_item]: 'Warehouse order item',
     [ActionEntityTypes.operation]: 'Operation',
-    [ActionEntityTypes.mark]: 'Mark',
+    [ActionEntityTypes.mark]: 'Execution mark',
     [ActionEntityTypes.user]: 'User',
     [ActionEntityTypes.role]: 'Role',
-    [ActionEntityTypes.issue]: 'Issue',
-    [ActionEntityTypes.movement_object]: 'Movement Object',
-    [ActionEntityTypes.waybill]: 'Waybill',
+    [ActionEntityTypes.issue]: 'Task',
+    [ActionEntityTypes.movement_object]: 'Movement object',
+    [ActionEntityTypes.waybill]: 'Warehouse receipt',
     [ActionEntityTypes.deliveries]: 'Deliveries',
-    [ActionEntityTypes.production_task]: 'Production Task',
-    [ActionEntityTypes.type_operation]: 'Type Operation'
+    [ActionEntityTypes.production_task]: 'Production task',
+    [ActionEntityTypes.type_operation]: 'Operation type',
+    [ActionEntityTypes.contact]: 'Contact',
+    [ActionEntityTypes.company]: 'Company',
+    [ActionEntityTypes.revision]: 'Revision'
+  },
+  entityTypes: {
+    [EntityTypes.product]: 'Products',
+    [EntityTypes.cbed]: 'Assemblies',
+    [EntityTypes.detal]: 'Parts',
+    [EntityTypes.material]: 'Materials'
   },
   staff: {
     table: {
       headers: {
-        tabel: 'Tabel number',
-        jobTitle: 'Job title',
+        tabel: 'Employee number',
+        jobTitle: 'Position',
         fullName: 'Full name'
       }
     },
     requisites: {
       [EnumRequisitesUserType.addres]: 'Permanent address',
-      // функция транслита работает только в нижнем регистре
+      // function translit works only in lowercase
       [EnumRequisitesUserType.adressProps.toLowerCase()]:
-        'Address of registration',
+        'Address by registration',
       [EnumRequisitesUserType.email]: 'Email',
       [EnumRequisitesUserType.phone]: 'Phone',
       [EnumRequisitesUserType.telegram]: 'Telegram',
       [EnumRequisitesUserType.other]: 'Other'
     }
   },
+  dialogButtons: {
+    approve: 'Yes',
+    exit: 'No'
+  },
   technologicalProcessOperations: {
     table: {
       headers: {
         nameOperation: 'Operation name',
-        accounting: 'Employee output accounting in standard hours',
+        accounting: 'Employee production time tracking in man-hours',
         others: 'Other parameters',
         preparatory: 'Preparatory',
         auxiliary: 'Auxiliary',
         main: 'Main',
-        CHPU: 'CNC',
-        cutCicrle: 'Circle/profile cutting',
+        CHPU: 'With CHPU',
+        cutCicrle: 'Profile/round cutting',
         cutList: 'Sheet cutting',
         responsible: 'Responsible persons',
         usedInSections: 'Used in sections',
         metalworking: 'Metalworking',
         assembly: 'Assembly',
-        stock: 'Stock'
+        stock: 'Warehouse'
       }
     }
   },
   uthetWorkTime: {
     table: {
       headers: {
-        mounth: 'Mounth',
+        mounth: 'Month',
         countWorkDay: 'Number of working days',
         workHours: 'Working hours'
       }
@@ -277,30 +332,81 @@ export default {
     [MonthEnum.december]: 'December'
   },
   orderFilter: {
-    title: 'Orders filter',
+    title: 'Order filter',
     chips: {
       shipment: 'Shipment tasks',
       storage: 'Warehouse orders'
     },
     table: {
       headers: {
-        order: 'Customer order from the shipment task',
-        urgentDate: 'Date by urgency',
+        order: 'Buyer order from shipment tasks',
         storage: 'Warehouse order',
-        planeDate: 'Scheduled shipment date'
+        urgentDate: 'Urgent date',
+        planeDate: 'Planned shipment date'
       },
       placeholder: {
-        search: 'Поиск по номеру заказа'
+        search: 'Search by order number'
       }
     },
     tooltip: {
-      resetLabel: 'First you need to choose a position',
+      resetLabel: 'First, you need to select an item',
       table: {
         headers: {
           product: 'Product',
           buyer: 'Buyer'
         }
       }
+    }
+  },
+  comingToSclad: {
+    filters: {
+      provider: 'Provider'
+    },
+    table: {
+      headers: {
+        numberWaybill: '№ Waybill',
+        dateArrival: 'Arrival date',
+        numberOrder: '№ Order',
+        provider: 'Provider',
+        cause: 'Cause',
+        sum: 'Sum,rub'
+      },
+      search: {
+        placeholder: 'Search by designation or name'
+      },
+
+      tooltips: {
+        popover: 'Note',
+        count: 'Count',
+        note: 'Note',
+        table: {
+          headers: {
+            designation: 'Designation',
+            name: 'Name',
+            um: 'UM',
+            count: 'Count',
+            note: 'Note',
+            type: 'Type',
+            sum: 'Sum',
+            totalSum: 'Total sum'
+          }
+        }
+      },
+
+      providers: {
+        metalloworking: 'Metalloworking',
+        assembly: 'Assembly',
+        warehouse: 'Warehouse',
+        company: 'Company'
+      },
+
+      popover: {
+        note: 'Note'
+      }
+    },
+    buttons: {
+      print: 'Print',
+      parish: 'Create a parish'
     }
   },
   orderToWay: {
@@ -332,12 +438,21 @@ export default {
           headers: {
             designation: 'Designation',
             name: 'Name',
+            um: 'UM',
             count: 'Count',
-            note: 'Note'
+            note: 'Note',
+            sum: 'Sum',
+            totalSum: 'Total sum'
           }
         }
       }
     }
+  },
+  entityType: {
+    [EntityTypes.cbed]: 'Assembly',
+    [EntityTypes.detal]: 'Detal',
+    [EntityTypes.material]: 'Material',
+    [EntityTypes.product]: 'Product'
   },
   stockOrder: {
     complectTable: {
@@ -521,9 +636,9 @@ export default {
       },
       placeholder: 'Search by number order',
       types: {
-        [IzdType.cbed]: 'Assembly',
-        [IzdType.detal]: 'Detal',
-        [IzdType.product]: 'Product'
+        [EntityTypes.cbed]: 'Assembly',
+        [EntityTypes.detal]: 'Detal',
+        [EntityTypes.product]: 'Product'
       }
     },
     blockTitle: {
@@ -546,23 +661,37 @@ export default {
     table: {
       headers: {
         dateShipment: 'Actual shipment date',
-        numberShipment: '№ Shipment',
+        numberShipment: 'Shipment number',
         buyer: 'Buyer',
-        numberOrder: '№ Order and date',
+        numberOrder: 'Order number and date',
         article: 'Article',
         name: 'Product name'
       },
       search: {
-        placeholder: 'Search by order number or name'
+        placeholder: 'Search by order number and name'
       },
       tooltip: {
         note: 'Note',
-        complectation: 'Complecation'
+        complectation: 'Completions'
       },
       popover: {
         note: 'Note',
-        complectation: 'Complecation'
+        complectation: 'Completions'
       }
+    }
+  },
+  recources: {
+    [RecourcesEntityEnum.mat]: 'Material',
+    [RecourcesEntityEnum.material]: 'Material',
+    [RecourcesEntityEnum.instrument]: 'Tool',
+    [RecourcesEntityEnum.inventary]: 'Inventary',
+    [RecourcesEntityEnum.equipment]: 'Equipment'
+  },
+  userBlock: {
+    subdivision: {
+      [EnumSubdivision.Metaloworking]: 'Metalloworking',
+      [EnumSubdivision.Assemble]: 'Assembly',
+      [EnumSubdivision.Sclad]: 'Sclad'
     }
   }
 };

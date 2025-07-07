@@ -18,9 +18,9 @@
         v-model="state.sort_type"
         data-testid="Assembly-Select-SortByType"
       >
-        <option :value="AssembleFilterTypeIzd.all">Все</option>
-        <option :value="AssembleFilterTypeIzd.cbed">Сборки</option>
-        <option :value="AssembleFilterTypeIzd.product">Изделия</option>
+        <option :value="AssembleIzdEnum.all">Все</option>
+        <option :value="AssembleIzdEnum.cbed">Сборки</option>
+        <option :value="AssembleIzdEnum.product">Изделия</option>
       </select>
       <strong
         style="margin-left: 20px"
@@ -518,14 +518,14 @@
     <ModalDescription
       :open="state.showDescriptionModal"
       :parametrs="state.description"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <ModalOperationPath
-      @unmount="unmount_operation_path"
-      :assembleId="state.assemble_props.id"
-      v-if="state.keyOperationPathModal"
-      :key="state.keyOperationPathModal"
-      :data-testid="`Assembly-Modal-OpenPath${state.assemble_props.id}`"
+      :open="state.isShowAsembleOperationModal"
+      :assembleId="state.assemble_props?.id"
+      :data-testid="`Assembly-Modal-OpenPath${state.assemble_props?.id}`"
+      @unmount-save="unmountOperationPath"
+      @unmount-close="unmountCloseModal"
     />
     <ModalWorkingsOperations
       :key="state.key_operation_m"
@@ -573,8 +573,10 @@ import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import {
+  AssembleIzdEnum,
   dateToFormat,
   moreMinusNum,
+  SortReadinesEnum,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -597,7 +599,6 @@ import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import { AssembleFilterTypeIzd } from './interface/assembly';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import {
@@ -630,7 +631,7 @@ const state = reactive({
   showModalFiles: false,
   showDescriptionModal: false,
 
-  keyOperationPathModal: null,
+  isShowAsembleOperationModal: false,
   key_operation_m: 0,
 
   idForSchipment: null,
@@ -661,10 +662,10 @@ const state = reactive({
   selectShipmentId: null,
   searchString: '',
 
-  sort_type: AssembleFilterTypeIzd.all,
-  sortTypeValue: AssembleFilterTypeIzd.all,
+  sort_type: AssembleIzdEnum.all,
+  sortTypeValue: AssembleIzdEnum.all,
   sort_readiness: 'any',
-  sortReadinessValue: 'any',
+  sortReadinessValue: SortReadinesEnum.any,
   starting_print: false,
   keyModalUser: 0,
   responsibleUserId: null,
@@ -694,7 +695,7 @@ watch(
 
 watch(
   () => state.sort_readiness,
-  async (newVal, oldVal) => {
+  async (newVal: SortReadinesEnum, oldVal) => {
     if (newVal !== oldVal) {
       state.loader = true;
       clearPaginationData();
@@ -717,12 +718,16 @@ const unmountUser = async (user: any): Promise<void> => {
   state.loader = false;
 };
 
+const unmountCloseModal = (): void => {
+  state.isShowAsembleOperationModal = false;
+};
+
 const selectUser = () => {
   state.keyModalUser = random(1, 999);
   state.showModalUserList = true;
 };
 
-const unmount_operation_path = async assemble => {
+const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -753,13 +758,13 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.span = eSelectSpan(state.span, e);
-  state.selectAssembly = obj;
+  state.selectAssembly = entity;
 };
 
 const removeObject = async () => {
@@ -806,7 +811,7 @@ const openDocuments = async (
 ): Promise<void> => {
   state.showModalFiles = true;
   state.loader = true;
-  const obj =
+  const entity =
     typeIzd === AssemblyTypeIzdEnum.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
@@ -818,9 +823,9 @@ const openDocuments = async (
         });
   state.loader = false;
 
-  if (!obj?.documents?.length) return showMessage('', 'Документов нет', 'w');
+  if (!entity?.documents?.length) return showMessage('', 'Документов нет', 'w');
 
-  state.itemFiles = obj.documents;
+  state.itemFiles = entity.documents;
 };
 
 const openOperationPath = assemble => {
@@ -828,7 +833,7 @@ const openOperationPath = assemble => {
     return showMessage('', 'Нет Технологической операции! ', 'w');
 
   state.assemble_props = assemble;
-  state.keyOperationPathModal = random(1, 999);
+  state.isShowAsembleOperationModal = true;
 };
 
 const openOperation = () => {
@@ -841,9 +846,7 @@ const returnFirstDate = ass => {
 
 const returnShipmentsDateModal = (izd, type) => {
   state.typeForShipment =
-    type === AssembleFilterTypeIzd.cbed
-      ? EntityTypes.cbed
-      : EntityTypes.product;
+    type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };
@@ -927,6 +930,7 @@ const updateData = async () => {
     shipmentId: state.selectShipmentId,
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
+    parentData: null,
     sortReadines: state.sortReadinessValue,
     responsibleUserId: state.responsibleUserId
   });
@@ -943,8 +947,8 @@ const clearAllAssemble = async (data?: any): Promise<void> => {
   state.loader = true;
   assembleStore.clearAssemble();
   state.responsibleUserId = null;
-  state.sortTypeValue = AssembleFilterTypeIzd.all;
-  state.sortReadinessValue = 'any';
+  state.sortTypeValue = AssembleIzdEnum.all;
+  state.sortReadinessValue = SortReadinesEnum.any;
   state.selectShipmentId = data?.shipmentId ? data.shipmentId : null;
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
   state.productIds = data?.product_ids?.length ? data.product_ids : [];

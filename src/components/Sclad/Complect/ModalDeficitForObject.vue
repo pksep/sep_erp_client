@@ -1009,11 +1009,11 @@
       :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking${state.metalProps.id}`"
     />
     <ModalOperationPath
-      @unmount="unmountOperationPath"
-      :assemble-id="state.assemblyProps.id"
-      v-if="state.assemblyProps"
-      :key="state.keyOperationPathAssembly"
-      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPath${state.assemblyProps.id}`"
+      :open="state.isShowAssembleOperationModal"
+      :assemble-id="state.assemblyProps?.id"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPath${state.assemblyProps?.id}`"
+      @unmount-save="unmountOperationPath"
+      @unmount-close="unmountCloseModal"
     />
     <AssemblyKitByParent
       :entity-id="state.entityKitsModalId"
@@ -1103,7 +1103,7 @@ const state = reactive({
   assemblyProps: null,
   metalProps: null,
   keyOperationPathMetall: null,
-  keyOperationPathAssembly: null,
+  isShowAssembleOperationModal: false,
 
   assembly: null,
   hasAcess: computed(() =>
@@ -1128,6 +1128,10 @@ const unmountOperationPath = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowAssembleOperationModal = false;
 };
 
 const unmountOperationPathMetal = async metall => {
@@ -1157,8 +1161,8 @@ const pushingComplect = async (): Promise<void> => {
       if (!cbed) continue;
 
       const { collected } = await assembleStore.countValueKitByObj({
-        izd_id: cbed.id,
-        izd_type: ActionEntityTypes.cbed
+        izdId: cbed.id,
+        izdType: ActionEntityTypes.cbed
       });
       cbed.collected = collected;
 
@@ -1175,8 +1179,8 @@ const pushingComplect = async (): Promise<void> => {
         await scladStore.fetchNeedsByParent({
           type: IzdType.cbed,
           id: cbed.id,
-          parent_id: state.izdel.id,
-          parent_type: state.assembly.type_izd
+          parentId: state.izdel.id,
+          parentType: state.assembly.type_izd
         });
 
       state.izdel.cbs.push({
@@ -1196,7 +1200,8 @@ const pushingComplect = async (): Promise<void> => {
     const det = state.izdel.listDetal;
     for (const iz of det) {
       const detal = await detalStore.getOneDetal({
-        id: iz.id
+        id: iz.id,
+        modelsInclude: []
       });
       if (!detal) continue;
 
@@ -1218,8 +1223,8 @@ const pushingComplect = async (): Promise<void> => {
         await scladStore.fetchNeedsByParent({
           type: IzdType.detal,
           id: detal.id,
-          parent_id: state.izdel.id,
-          parent_type: state.assembly.type_izd
+          parentId: state.izdel.id,
+          parentType: state.assembly.type_izd
         });
 
       state.izdel.dets.push({
@@ -1234,6 +1239,7 @@ const pushingComplect = async (): Promise<void> => {
       });
     }
   }
+
   if (state.izdel.listPokDet) {
     const pd = state.izdel.listPokDet;
     for (const iz of pd) {
@@ -1288,15 +1294,15 @@ const openRevisionPage = (
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
 
-const setObject = (obj, type) => {
-  if (!obj.id) return;
+const setObject = (entity, type) => {
+  if (!entity.id) return;
 
   if (type === IzdType.detal) {
-    state.parametrsDetal = obj?.id;
+    state.parametrsDetal = entity?.id;
     state.detalModalKey = random(1, 999);
   }
   if (type === IzdType.cbed) {
-    state.parametrsCbed = obj?.id;
+    state.parametrsCbed = entity?.id;
     state.cbedModalKey = random(1, 999);
   }
 };
@@ -1410,7 +1416,7 @@ const openOperationPathAssembly = async cbed => {
     assemble.tech_process = assemble.cbed.techProcesses;
 
   state.assemblyProps = assemble;
-  state.keyOperationPathAssembly = random(1, 999);
+  state.isShowAssembleOperationModal = true;
 };
 
 const openOperationPathMetall = async detal => {

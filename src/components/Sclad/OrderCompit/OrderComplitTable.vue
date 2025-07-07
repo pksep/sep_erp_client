@@ -162,17 +162,14 @@
         :open-modal="state.isShowDescriptionModal"
         :parametrs="state.description"
         :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
-        @close="unmountCloseDescriptionModal"
+        @unmount-close="unmountCloseDescriptionModal"
       />
-
       <ModalShComlitUpdate
-        v-if="state.isShowComplitModal"
+        :open="!!state.selectedComplit?.id"
         :complit="state.selectedComplit"
-        :key="state.keyComplit"
-        @unmount="unmountComplitModal"
-        :data-testid="`OrderComplit-ModalShComlitUpdate-UpdateModal`"
+        :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
+        @close="state.selectedComplit = null"
       />
-
       <ModalShipmentComplect
         v-if="state.isShowComplecationModal"
         :shipment="state.selectedShipment"
@@ -192,7 +189,6 @@
 
 <script setup lang="ts">
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
 import {
   IOrderComplitTableEmit,
@@ -208,6 +204,7 @@ import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 
 defineOptions({
   name: 'OrderComplitTable'
@@ -268,10 +265,6 @@ const unmountSearch = (value: string): void => {
 
 const unmountCloseDescriptionModal = (): void => {
   state.isShowDescriptionModal = false;
-};
-
-const unmountComplitModal = (): void => {
-  state.isShowComplitModal = false;
 };
 
 const unmountCloseProductModal = (): void => {

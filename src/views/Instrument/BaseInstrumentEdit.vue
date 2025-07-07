@@ -3,7 +3,7 @@
   <CreatorInstrument
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} инструмента или оснастки`"
-    v-model="state.obj"
+    v-model="state.entity"
     :is="ActionEntityTypes.instrument"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -19,7 +19,6 @@ import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument';
-import { showMessage } from '@/utils';
 import Loader from '@/UI/Loader.vue';
 
 const route = useRoute();
@@ -30,7 +29,7 @@ const state = reactive({
   formData: null,
   itemFiles: null,
   showProvider: false,
-  obj: {
+  entity: {
     name: '',
     deliveryTime: '',
     mountUsed: '',
@@ -61,15 +60,8 @@ const state = reactive({
 const saveInstrument = async (formData: FormData): Promise<void> => {
   if (route.params.copy === 'false') {
     await instrumentStore.updateNameInstrument(formData);
-    showMessage('', `Инструмент успешно Обновлена.`, 's');
-    setTimeout(() => {
-      router.push({
-        path: `/basetools`
-      });
-    }, 1000);
   } else {
     const res = await instrumentStore.addNameInstrument(formData);
-    showMessage('', `Инструмент успешно Создана.`, 's');
     setTimeout(() => {
       router.push({
         path: `/instrument/edit/false/${res.id}`
@@ -80,23 +72,23 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
 
 const checkedUpdate = async (): Promise<void> => {
   if (route.params.copy == 'false') {
-    state.obj.id = state.getOneNameInstrument.id;
+    state.entity.id = state.getOneNameInstrument.id;
   }
 
-  state.obj.name = state.getOneNameInstrument.name;
-  state.obj.deliveryTime = state.getOneNameInstrument.deliveryTime;
-  state.obj.mountUsed = state.getOneNameInstrument.mountUsed;
-  state.obj.min_remaining = state.getOneNameInstrument.min_remaining;
-  state.obj.description = state.getOneNameInstrument.description;
-  state.obj.documents = state.getOneNameInstrument.documents;
-  state.obj.attention = state.getOneNameInstrument.attention;
-  state.obj.responsible = state.getOneNameInstrument.responsible_id;
-  state.obj.rootParentId = state.getOneNameInstrument.rootParentId;
-  state.obj.parentId = state.getOneNameInstrument.parent.id;
-  state.obj.rootParent = state.getOneNameInstrument.instrumentType;
-  state.obj.parent = state.getOneNameInstrument.parent;
-  state.obj.providers = state.getOneNameInstrument.companies;
-  state.obj.equipments = state.getOneNameInstrument.equipments;
+  state.entity.name = state.getOneNameInstrument.name;
+  state.entity.deliveryTime = state.getOneNameInstrument.deliveryTime;
+  state.entity.mountUsed = state.getOneNameInstrument.mountUsed;
+  state.entity.min_remaining = state.getOneNameInstrument.min_remaining;
+  state.entity.description = state.getOneNameInstrument.description;
+  state.entity.documents = state.getOneNameInstrument.documents;
+  state.entity.attention = state.getOneNameInstrument.attention;
+  state.entity.responsible = state.getOneNameInstrument.responsible_id;
+  state.entity.rootParentId = state.getOneNameInstrument.rootParentId;
+  state.entity.parentId = state.getOneNameInstrument.parent.id;
+  state.entity.rootParent = state.getOneNameInstrument.instrumentType;
+  state.entity.parent = state.getOneNameInstrument.parent;
+  state.entity.providers = state.getOneNameInstrument.companies;
+  state.entity.equipments = state.getOneNameInstrument.equipments;
 };
 
 onMounted(async () => {

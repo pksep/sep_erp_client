@@ -16,102 +16,100 @@
     </div>
 
     <div class="select_company_table">
-      <div class="table-yui-kit__border table-yui-kit-with-scroll">
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead table-file-head">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored center" width="52">
-                <div class="table-yui-kit__wrapp">
-                  <YCheckbox
-                    size="small"
-                    @update:model-value="checked => checkFileAll(checked)"
-                    :model-value="isCheckedAll()"
-                  />
-                </div>
-              </th>
-              <th class="table-yui-kit__th colored" width="677">
-                Наименование
-              </th>
-              <th class="table-yui-kit__th colored" width="302">
-                Тип компании
-              </th>
-            </tr>
-            <tr class="table-yui-kit__tr">
-              <td
-                colspan="3"
-                class="table-yui-kit__td table-yui-kit__td-search"
-              >
-                <YSearch
-                  placeholder="Поиск по наименованию"
-                  v-model="state.searchString"
-                  @enter="keySearch"
-                  show-history
+      <YTable
+        class="select-company-table__table"
+        @unmount-scroll="callPagination"
+      >
+        <template #head>
+          <YHeadTableRow class="select-company-table__row">
+            <YTableTh class="select-company-table__th" width="52">
+              <div class="table-yui-kit__wrapp">
+                <YCheckbox
+                  size="small"
+                  @update:modelValue="checked => checkFileAll(checked)"
+                  :modelValue="isCheckedAll()"
                 />
-              </td>
-            </tr>
-          </thead>
+              </div>
+            </YTableTh>
 
-          <tbody
-            class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-            @scroll="e => nextTick(() => callPagination(e))"
-            ref="tbodyRef"
+            <YTableTh class="select-company-table__th" width="675">
+              Наименование
+            </YTableTh>
+
+            <YTableTh class="select-company-table__th" width="300">
+              Тип компании
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
+
+        <template #search>
+          <YSearch
+            class="select-company-table__search"
+            placeholder="Поиск по наименованию"
+            v-model="state.searchString"
+            @enter="keySearch"
+            show-history
+          />
+        </template>
+
+        <template #body>
+          <YTableRow
+            class="select-company-table__row"
+            v-for="company in filteredCompanies"
+            :key="company.id"
+            @click="checkCompany(company)"
           >
-            <tr
-              v-for="company in filteredCompanies"
-              :key="company.id"
-              class="table-yui-kit__tr"
-              @click="checkCompany(company)"
-            >
-              <td class="table-yui-kit__td center" width="52" @click.stop>
-                <div class="table-yui-kit__wrapper">
-                  <YCheckbox
-                    size="small"
-                    @update:model-value="checkCompany(company)"
-                    :model-value="isChecked(company.id)"
-                  />
-                </div>
-              </td>
-              <td class="table-yui-kit__td" width="677">
-                {{ company.name
-                }}<span class="warning-block small" v-if="company.attention">
-                  <YIcon name="alert-triangle" width="16" height="16" />
-                </span>
-              </td>
-              <td class="table-yui-kit__td" width="302">
-                <div class="badges">
-                  <YBadges
-                    v-if="company.type.includes(EnumCompanyType.buyer)"
-                    text="Покупатель"
-                    type="green"
-                    readonly
-                    disabled
-                  />
-                  <YBadges
-                    v-if="company.type.includes(EnumCompanyType.provider)"
-                    text="Поставщик"
-                    type="blue"
-                    readonly
-                    disabled
-                  />
-                  <YBadges
-                    v-if="company.type.includes(EnumCompanyType.dealer)"
-                    text="Дилер"
-                    type="violet"
-                    readonly
-                    disabled
-                  />
-                  <YBadges
-                    v-if="company.type.length === 0"
-                    text="Не выбрано"
-                    type="orange"
-                    readonly
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+            <YTableTd class="select-company-table__td">
+              <div class="table-yui-kit__wrapper">
+                <YCheckbox
+                  size="small"
+                  @update:modelValue="checkCompany(company)"
+                  :modelValue="isChecked(company.id)"
+                />
+              </div>
+            </YTableTd>
+
+            <YTableTd class="select-company-table__td">
+              {{ company.name }}
+              <span class="warning-block small" v-if="company.attention">
+                <YIcon name="alert-triangle" width="16" height="16" />
+              </span>
+            </YTableTd>
+
+            <YTableTd class="select-company-table__td">
+              <div class="badges">
+                <YBadges
+                  v-if="company.type.includes(EnumCompanyType.buyer)"
+                  text="Покупатель"
+                  type="green"
+                  readonly
+                  disabled
+                />
+                <YBadges
+                  v-if="company.type.includes(EnumCompanyType.provider)"
+                  text="Поставщик"
+                  type="blue"
+                  readonly
+                  disabled
+                />
+                <YBadges
+                  v-if="company.type.includes(EnumCompanyType.dealer)"
+                  text="Дилер"
+                  type="violet"
+                  readonly
+                  disabled
+                />
+                <YBadges
+                  v-if="company.type.length === 0"
+                  text="Не выбрано"
+                  type="orange"
+                  readonly
+                />
+              </div>
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </YTable>
     </div>
 
     <YButton
@@ -131,7 +129,7 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { ISelectCompanyTableProps } from '@/components/Company/interfaces/interface';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
@@ -155,8 +153,6 @@ const state = reactive({
   params: null
 });
 
-const tbodyRef = ref<HTMLTableSectionElement | null>(null);
-
 const filteredCompanies = computed(() =>
   state.allCompanies.filter(
     p => !state.selectedCompanies.some(s => s.id === p.id)
@@ -168,6 +164,7 @@ const unmountFilterParams = async (params): Promise<void> => {
     ...state.params,
     ...params
   };
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -177,6 +174,7 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
     ...state.params,
     filterByTypes: types
   };
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -219,6 +217,7 @@ const setSelected = () => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -228,10 +227,6 @@ const updateData = async () => {
     searchString: state.searchString,
     ...state.params
   });
-
-  if (state.currentPage === 0) {
-    tbodyRef.value.scrollTop = 1;
-  }
 };
 
 const paginationFetch = async () => {
@@ -248,13 +243,15 @@ const callPagination = event => {
     itemsCount: state.allCompaniesCount,
     itemsLength: state.allCompanies.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll'
+    scrollElement: '.scroll-wrapper__slot',
+    doc: document
   });
 };
 
 onMounted(async () => {
   state.loader = true;
   state.selectedCompanies = props.selectedCompanies;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
 });
@@ -352,5 +349,10 @@ table.table-yui-kit td.table-yui-kit__td div.badges > div {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+th.select-company-table__th {
+  line-height: 100%;
+  height: 66px;
 }
 </style>

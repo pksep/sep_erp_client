@@ -12,7 +12,7 @@
       <select
         data-testid="ComplectKit-SortSelect-KitCount"
         class="btn-small select-small"
-        v-model="state.sort_kit_count"
+        v-model="state.sortKitCount"
       >
         <option value="all">Все</option>
         <option value="no_transfer">Не переданы на производство</option>
@@ -469,7 +469,7 @@
     <ModalDescription
       :open="state.showDescription"
       :parametrs="state.description"
-      @close="state.showDescription = false"
+      @unmount-close="state.showDescription = false"
       :data-testid="`ComplectKit-Modal-Description`"
     />
     <ModalCbed
@@ -597,10 +597,10 @@ const state = reactive({
   kolvo_uncomplit: 1,
 
   val_status: 'Собрано',
-  val_search_str: '',
+  searchStr: '',
   val_change_offset: 0,
 
-  sort_kit_count: 'all',
+  sortKitCount: 'all',
 
   responsible_user: null,
   keyModalUncomplect: null,
@@ -619,12 +619,12 @@ const state = reactive({
 const shipmentListRef = ref(null);
 
 watch(
-  () => state.sort_kit_count,
+  () => state.sortKitCount,
   async function (newValue, oldValue) {
     if (newValue !== oldValue) {
       state.loader = true;
       assembleStore.clearAssemble();
-      state.val_search_str = '';
+      state.searchStr = '';
       state.currentPage = 0;
       state.cbedsIds = [];
       state.shipmentId = null;
@@ -641,8 +641,8 @@ watch(
     state.loader = true;
     assembleStore.clearAssemble();
     state.responsible_user = null;
-    state.sort_kit_count = 'all';
-    state.val_search_str = '';
+    state.sortKitCount = 'all';
+    state.searchStr = '';
     state.currentPage = 0;
     state.cbedsIds = [];
     state.shipmentId = null;
@@ -659,8 +659,8 @@ const selectAssemblyKit = (kit): void => {
 const clearAssembleFilters = async () => {
   assembleStore.clearAssemble();
   state.responsible_user = null;
-  state.sort_kit_count = 'all';
-  state.val_search_str = '';
+  state.sortKitCount = 'all';
+  state.searchStr = '';
   state.shipmentId = null;
   state.currentPage = 0;
   state.isShowDeactivate = false;
@@ -673,7 +673,7 @@ const clearAssembleFilters = async () => {
 const toSetOrdersAss = async work => {
   state.loader = true;
   state.responsible_user = null;
-  state.val_search_str = '';
+  state.searchStr = '';
   state.shipmentId = null;
   state.productIds = work.product_ids;
   state.cbedsIds = work.cbed_ids;
@@ -686,8 +686,8 @@ const toSetOrdersAss = async work => {
 const toSetOrders = async shipment => {
   state.loader = true;
   state.responsible_user = null;
-  state.sort_kit_count = 'all';
-  state.val_search_str = '';
+  state.sortKitCount = 'all';
+  state.searchStr = '';
   state.shipmentId = shipment.id;
   state.cbedsIds = shipment.cbed_ids;
   state.productIds = [shipment.product_id];
@@ -732,15 +732,15 @@ const unmount_user = async user => {
   if (state.type_open_user === 'set_for_kits') {
     assembleStore.fetchUpdateAssembleKitResponsible({
       id: state.getAssembles[state.selectUserIndex]?.kit?.id,
-      user_id: user?.id
+      userId: user?.id
     });
   }
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
     assembleStore.clearAssemble();
     state.currentPage = 0;
-    state.sort_kit_count = 'all';
-    state.val_search_str = '';
+    state.sortKitCount = 'all';
+    state.searchStr = '';
     state.cbedsIds = [];
     state.shipmentId = null;
     state.productIds = [];
@@ -831,9 +831,9 @@ const showInformIzdel = ass => {
 
 const keySearch = async str => {
   state.loader = true;
-  state.val_search_str = str;
+  state.searchStr = str;
   state.currentPage = 0;
-  state.sort_kit_count = 'all';
+  state.sortKitCount = 'all';
   state.shipmentId = null;
   state.cbedsIds = [];
   state.productIds = [];
@@ -880,13 +880,13 @@ const updateData = async () => {
       ? Number(route.params?.childId)
       : null,
     childType: route.params?.childType || null,
-    search_str: state.val_search_str,
+    searchStr: state.searchStr,
     shipmentId: state.shipmentId,
-    sort_kit_count: state.sort_kit_count,
-    responsible_id: state.responsible_user?.id,
-    assembly_id: routerAssemblyId(),
-    cbeds_ids: state.cbedsIds,
-    product_ids: state.productIds,
+    sortKitCount: state.sortKitCount,
+    responsibleId: state.responsible_user?.id,
+    assemblyId: routerAssemblyId(),
+    cbedsIds: state.cbedsIds,
+    productIds: state.productIds,
     isShowDeactivate: state.isShowDeactivate
   });
 
@@ -940,7 +940,7 @@ const callPaginationAssmeble = event => {
 
 const clearAllKomplect = async () => {
   state.loader = true;
-  state.val_search_str = '';
+  state.searchStr = '';
   assembleStore.clearAssemble();
   state.currentPage = 0;
   state.isShowDeactivate = false;
@@ -957,7 +957,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 const showDesactiveKits = async (): Promise<void> => {
   state.loader = true;
-  state.val_search_str = '';
+  state.searchStr = '';
   assembleStore.clearAssemble();
   state.currentPage = 0;
   state.isShowDeactivate = true;

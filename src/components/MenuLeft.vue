@@ -3,7 +3,8 @@
     <ul class="menu__list" data-testid="LeftMenu-List">
       <template
         v-for="(item, inx) in menuItems.filter(
-          obj => !obj.accessKey || state.hasAccess(obj.accessKey, 'read')
+          entity =>
+            !entity.accessKey || state.hasAccess(entity.accessKey, 'read')
         )"
         :key="inx"
       >

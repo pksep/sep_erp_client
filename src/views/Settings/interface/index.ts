@@ -25,4 +25,6 @@ export interface IOperationTehOption {
   metaloworking: boolean;
   assembly: boolean;
   sclad: boolean;
+  preTimeMinute: number;
+  helperTimeMinute: number;
 }

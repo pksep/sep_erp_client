@@ -143,7 +143,7 @@ const state = reactive({
   tr: null
 });
 
-const setObject = (obj, e) => {
+const setObject = (entity, e) => {
   state.tr = eSelectSpan(state.tr, e);
 };
 </script>

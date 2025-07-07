@@ -795,7 +795,7 @@
     />
     <ModalDescription
       :open="state.openDescription"
-      @close="state.openDescription = false"
+      @unmount-close="state.openDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-ModalDescription`"
     />
@@ -1193,8 +1193,8 @@ const beforeOperationCount = (productionOperation): number | string => {
   return `${before.createCount} из ${moreMinusNum(kolvo_shipments - kolvo_create)}`;
 };
 
-const showOperationLength = obj => {
-  return obj?.tech_process?.operations?.length || 0;
+const showOperationLength = entity => {
+  return entity?.tech_process?.operations?.length || 0;
 };
 
 const openOperationPath = metalowork => {

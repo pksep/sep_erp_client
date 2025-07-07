@@ -1,8 +1,22 @@
 import Req, { Reqi } from '@/utils/req';
-import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  CheckNameInstrumentUniqueDtoZodType,
+  CreateInstrumentDtoType,
+  CreateNameInstrumentDtoType,
+  CreatePTInstrumentDtoType,
+  IGetArchiveEntities,
+  InstansTypeInstrument,
+  InstrumentPaginationDtoType,
+  ModelDocuments,
+  ModelInstrument,
+  ModelNameInstrument,
+  ModelPInstrument,
+  UpdateNameInstrumentDtoType,
+  UpdatePTInstrumentDtoType,
+  UpdateTInstrumentDtoType
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
-import { ITypeInstrument } from '@/stores/interfaces/instrument';
 
 export const useInstrumentStore = defineStore('instrument', {
   state: () => ({
@@ -34,13 +48,13 @@ export const useInstrumentStore = defineStore('instrument', {
     getLinkIdInstrument: state => state._linkId
   },
   actions: {
-    async fetchAllInstrumentsType() {
+    async fetchAllInstrumentsType(): Promise<void> {
       const res = await Req(`api/instrument`);
       const result = await res.json();
       this.addAllTInstrument(result);
     },
 
-    async checkNameUniq(name: string) {
+    async checkNameUniq(name: string): Promise<number> {
       const res = await Req(`api/instrument/name/check`, {
         method: 'post',
         headers: {
@@ -55,7 +69,9 @@ export const useInstrumentStore = defineStore('instrument', {
       return result;
     },
 
-    async checkNameExisting(data): Promise<number> {
+    async checkNameExisting(
+      data: CheckNameInstrumentUniqueDtoZodType
+    ): Promise<number> {
       const res = await Req(`api/instrument/name/unique`, {
         method: 'post',
         headers: {
@@ -68,7 +84,7 @@ export const useInstrumentStore = defineStore('instrument', {
 
       return result;
     },
-    async addNewTInstrument(data) {
+    async addNewTInstrument(data: CreateInstrumentDtoType): Promise<void> {
       const res = await Req(`api/instrument`, {
         method: 'post',
         headers: {
@@ -86,8 +102,9 @@ export const useInstrumentStore = defineStore('instrument', {
 
       this.fetchAllInstrumentsType();
       this.addOneTInstrument(result);
+      showMessage('', 'Тип успешно создан', 's');
     },
-    async updateTInstrument(data) {
+    async updateTInstrument(data: UpdateTInstrumentDtoType): Promise<void> {
       const res = await Req(`api/instrument/update`, {
         method: 'post',
         headers: {
@@ -103,8 +120,11 @@ export const useInstrumentStore = defineStore('instrument', {
 
       if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllInstrumentsType();
+      showMessage('', 'Тип успешно обновлен', 's');
     },
-    async fetchAllTypeInstrumentPagination(data) {
+    async fetchAllTypeInstrumentPagination(
+      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
+    ): Promise<void> {
       data.instance_type = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/type/pagination`, {
@@ -121,7 +141,9 @@ export const useInstrumentStore = defineStore('instrument', {
         this.pushAllTypeInstrumentPagination(res);
       }
     },
-    async fetchAllSubtypeInstrumentPagination(data) {
+    async fetchAllSubtypeInstrumentPagination(
+      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
+    ): Promise<void> {
       data.instance_type = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/subtype/pagination`, {
@@ -138,7 +160,9 @@ export const useInstrumentStore = defineStore('instrument', {
         this.pushAllSubtypeInstrumentPagination(res);
       }
     },
-    async fetchAllInstrumentPagination(data) {
+    async fetchAllInstrumentPagination(
+      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
+    ): Promise<void> {
       data.instance_type = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/instrument/pagination`, {
@@ -157,7 +181,7 @@ export const useInstrumentStore = defineStore('instrument', {
         this.pushAllInstrumentPagination(res);
       }
     },
-    async addNewPTInstrument(data) {
+    async addNewPTInstrument(data: CreatePTInstrumentDtoType): Promise<void> {
       const res = await Req(`api/instrument/pt`, {
         method: 'post',
         headers: {
@@ -172,9 +196,10 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
       this.addOnePTInstrument(result);
+      showMessage('', 'Подтип успешно создан', 's');
     },
 
-    async updatePTInstryment(data) {
+    async updatePTInstryment(data: UpdatePTInstrumentDtoType): Promise<void> {
       const res = await Req(`api/instrument/pt/update`, {
         method: 'post',
         headers: {
@@ -190,56 +215,61 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res.ok) return showMessage('', result.message, 'e');
       this.updatePTInstrument(result);
       this.fetchAllInstrumentsType();
+      showMessage('', 'Подтип успешно обновлен', 's');
     },
-    async getAllPTInstances(id) {
+    async getAllPTInstances(id: number): Promise<void> {
       const res = await Req(`api/instrument/pt/${id}`);
       const result = await res.json();
       this.getAllName(result);
     },
 
-    async fetchAllInstrumentsSubtype() {
+    async fetchAllInstrumentsSubtype(): Promise<void> {
       const res = await Req(`api/instrument/pt/`);
       const result = await res.json();
 
       this.pushPTInstrumentList(result);
     },
-    async addNameInstrument(data) {
+    async addNameInstrument(
+      data: CreateNameInstrumentDtoType
+    ): Promise<ModelNameInstrument> {
       const res = await Req(`api/instrument/nameinstrument`, {
         method: 'post',
         body: data
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.fetchAllInstrumentsType();
       this.fetchAllInstruments();
       return result;
     },
-    async fetchOneNameInstrument(id: number) {
+    async fetchOneNameInstrument(id: number): Promise<void> {
       const res = await Req(`api/instrument/name/${id}`);
       const result = await res.json();
       this.addOneNameInstrument(result);
     },
 
-    async getOneInstrumentType(_id) {
+    async getOneInstrumentType(_id: number): Promise<ModelInstrument> {
       const res = await Req(`api/instrument/type/${_id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
-    async getOneInstrumentSubType(_id) {
+    async getOneInstrumentSubType(_id: number): Promise<ModelPInstrument> {
       const res = await Req(`api/instrument/pt/${_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
 
       return result;
     },
-    async removeFileInstrument(id) {
+    async removeFileInstrument(id: number): Promise<void> {
       await Req(`api/instrument/file/${id}`, {
         method: 'delete'
       });
     },
-    async updateNameInstrument(data) {
+    async updateNameInstrument(
+      data: UpdateNameInstrumentDtoType
+    ): Promise<ModelNameInstrument> {
       const res = await Req(`api/instrument/nameinstrument/update`, {
         method: 'post',
         body: data
@@ -249,7 +279,7 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       return result;
     },
-    async banNameInstrument(id) {
+    async banNameInstrument(id: number): Promise<void> {
       const res = await Req(`api/instrument/ban/${id}`, {
         method: 'delete'
       });
@@ -259,19 +289,21 @@ export const useInstrumentStore = defineStore('instrument', {
           'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
           'e'
         );
-        return false;
+        return null;
       }
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       this.hideNameInstrument(id);
     },
-    async fetchAllInstruments() {
+    async fetchAllInstruments(): Promise<void> {
       const res = await Req(`api/instrument/nameinstrument`);
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.pushAllNameInstrument(result);
     },
-    async getAllNameInstrumentArchive(data: IGetArchiveEntities) {
+    async getAllNameInstrumentArchive(
+      data: IGetArchiveEntities
+    ): Promise<void> {
       const res = await Req(`api/instrument/nameinstrument/archive/`, {
         method: 'post',
         headers: {
@@ -281,20 +313,23 @@ export const useInstrumentStore = defineStore('instrument', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.pushAllNameInstrument(result);
     },
-    async attachFileToInstrument(data) {
+    async attachFileToInstrument(data: {
+      instrumentIid: number;
+      fileId: number;
+    }): Promise<ModelDocuments> {
       const res = await Req(
-        `api/instrument/files/${data.instr_id}/${data.file_id}`
+        `api/instrument/files/${data.instrumentIid}/${data.fileId}`
       );
       if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
 
-    async banTInstrumen(id: number): Promise<ITypeInstrument> {
+    async banTInstrumen(id: number): Promise<ModelInstrument> {
       const res = await Req(`api/instrument/${id}`, {
         method: 'delete'
       });
@@ -305,7 +340,7 @@ export const useInstrumentStore = defineStore('instrument', {
       return res.json();
     },
 
-    async banPTInstrumen(id: number): Promise<ITypeInstrument> {
+    async banPTInstrumen(id: number): Promise<ModelPInstrument> {
       const res = await Req(`api/instrument/pt/${id}`, {
         method: 'delete'
       });
@@ -412,20 +447,6 @@ export const useInstrumentStore = defineStore('instrument', {
         pt.id == result.id ? result : pt
       );
     },
-    filterAllInstrumentNyId(id) {
-      this._InstrumentType = this._InstrumentType.filter(
-        pI => pI.id == id.type
-      );
-      this._subtypeIntstrument = this._subtypeIntstrument.filter(
-        p => p.id == id.pType
-      );
-    },
-    throwInstansInstruments() {
-      this._instansTInstrument = [];
-      this._instansPTInstrument = [];
-      this._instrument = [];
-      this._linkId = 0;
-    },
     getInstansTools(instance_type) {
       this._searchTypeInst = [];
       this._searchPTypeInst = [];
@@ -505,14 +526,6 @@ export const useInstrumentStore = defineStore('instrument', {
       this._instrument = [];
       this._InstrumentType = [];
       this._subtypeIntstrument = [];
-    },
-    filterToAttentionTools() {
-      if (this.tmpAttention.length == 0) this.tmpAttention = this._instrument;
-      else {
-        this._instrument = this.tmpAttention;
-        return (this.tmpAttention = []);
-      }
-      this._instrument = this._instrument.filter(detal => detal.attention);
     }
   }
 });

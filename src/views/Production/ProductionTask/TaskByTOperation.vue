@@ -38,8 +38,8 @@ import { onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import print from 'print-js';
 import { showMessage } from '@/utils';
-import { ProductionTaskByTypeOperatoinDto } from '@/stores/interfaces/production-task';
 import { useOperationStore } from '@/stores/operation';
+import { ProductionTaskByTypeOperationDtoZodType } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 const router = useRouter();
@@ -80,7 +80,7 @@ onMounted(async () => {
     return router.go(-1);
   }
 
-  const query: ProductionTaskByTypeOperatoinDto = route.query as any;
+  const query: ProductionTaskByTypeOperationDtoZodType = route.query as any;
   state.tasks = await productionTaskStore.fetchGetTaskByTOperation(query);
 
   state.loader = false;

@@ -1,5 +1,5 @@
 <template>
-  <main class="base_contact">
+  <main class="base_cntact">
     <h3>База контактов</h3>
     <section class="base_contact__content">
       <div class="base_contact__content__filter">
@@ -27,6 +27,7 @@
       <div>
         <div class="base_contact__content__table">
           <TableContacts
+            class="base_contact__table"
             @select="handleSelectContacts"
             :params="state.params"
           />
@@ -102,7 +103,7 @@ const state = reactive({
     isSortedByAttention: false,
     isSortedByDate: false,
     isSortedByOwn: false,
-    byType: [],
+    filterByTypes: [],
     companyIds: []
   }
 });
@@ -112,7 +113,7 @@ const contactStore = useContactsStore();
 const unmountFilterTypes = async (types: string[]): Promise<void> => {
   state.params = {
     ...state.params,
-    byType: types
+    filterByTypes: types
   };
 };
 
@@ -203,7 +204,7 @@ h3 {
   gap: 10px !important;
 }
 
-:deep(.table) {
+.base_contact__table {
   height: calc(100vh - 241px);
 }
 </style>

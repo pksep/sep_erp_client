@@ -1,210 +1,202 @@
 <template>
+  <Loader v-if="state.loader" data-testid="TableRevisionPagination-Loader" />
   <div
-    class="main_container__table-content"
-    @scroll="callPagination"
-    :data-testid="props.dataTestid"
+    class="revision__table"
+    :data-testid="`${props.dataTestid}-Table-Wrapper`"
   >
-    <Loader v-if="state.loader" data-testid="TableRevisionPagination-Loader" />
-    <table class="table-base-detal" data-testid="TableRevisionPagination-Table">
-      <thead>
-        <tr data-testid="TableRevisionPagination-TableHead-RowCount">
-          <th
-            colspan="4"
-            style="font-size: 12px"
-            data-testid="TableRevisionPagination-TableHead-Count"
-          >
-            Кол-во: {{ props.totalCount }}
-          </th>
-        </tr>
-      </thead>
-      <tbody
-        class="fixed_table_10"
-        data-testid="TableRevisionPagination-TableBody-Header"
-      >
-        <tr data-testid="TableRevisionPagination-TableRow-Header">
-          <th
+    <h4 :data-testid="`${props.dataTestid}-Table-Title`">
+      {{ $tt('revision.table.quantity') }}: {{ props.totalCount }}
+    </h4>
+    <YTable
+      @unmount-scroll="callPagination"
+      :data-testid="`${props.dataTestid}-Table`"
+      class="revision__table-pagination"
+    >
+      <template #colspan>
+        <colgroup>
+          <col
+            class="revision__table-pagination__col-number"
+            v-if="props.typeObject === EntityTypes.product"
+          />
+          <col class="revision__table-pagination__col-designation" />
+          <col class="revision__table-pagination__col-name" />
+          <col class="revision__table-pagination__col-current" />
+          <col class="revision__table-pagination__col-actual" />
+        </colgroup>
+      </template>
+      <template #head>
+        <YTableRow data-testid="TableRevisionPagination-TableRow-Header">
+          <YTableTh
             :colspan="props.typeObject === EntityTypes.product ? '3' : '2'"
             scope="col"
+            class="revision__table-pagination-title"
             data-testid="TableRevisionPagination-TableHead-Title"
           >
             {{ props.title }}
-          </th>
-          <th
+          </YTableTh>
+          <YTableTh
             colspan="2"
             scope="col"
+            class="revision__table-pagination-quantity"
             data-testid="TableRevisionPagination-TableHead-Quantity"
           >
-            Количество
-          </th>
-        </tr>
-        <tr data-testid="TableRevisionPagination-TableRow-Columns">
-          <th
-            v-if="props.typeObject === EntityTypes.material"
-            data-testid="TableRevisionPagination-TableHead-type"
+            {{ $tt('revision.table.quantity') }}
+          </YTableTh>
+        </YTableRow>
+        <YTableRow data-testid="TableRevisionPagination-TableRow-Columns">
+          <template
+            v-for="item of state.revisionTableItems.header"
+            :key="item.label"
           >
-            Тип
-          </th>
-          <th
-            v-if="props.typeObject === EntityTypes.product"
-            data-testid="TableRevisionPagination-TableHead-FactoryNumber"
-          >
-            Заводской номер
-          </th>
-          <th
-            v-if="props.typeObject !== EntityTypes.material"
-            data-testid="TableRevisionPagination-TableHead-Designation"
-          >
-            Обозначение
-          </th>
-          <th data-testid="TableRevisionPagination-TableHead-Name">
-            Наименование
-          </th>
-          <th data-testid="TableRevisionPagination-TableHead-Current">
-            Текущее
-          </th>
-          <th data-testid="TableRevisionPagination-TableHead-Actual">
-            Фактическое
-          </th>
-        </tr>
-        <tr data-testid="TableRevisionPagination-SearchRow">
-          <td
-            :colspan="props.typeObject === EntityTypes.product ? '5' : '4'"
-            data-testid="TableRevisionPagination-TableData-Search"
-          >
-            <Search
-              :placeholder="props.searchStringPlaceholder"
-              @unmount="keySearch"
-              data-testid="TableRevisionPagination-SearchInput"
-            />
-          </td>
-        </tr>
-      </tbody>
-      <tbody data-testid="TableRevisionPagination-TableBody">
-        <tr
+            <YTableTh
+              v-if="
+                item.show === props.typeObject ||
+                item.show === 'both' ||
+                (props.typeObject !== EntityTypes.material &&
+                  item.show === 'noMaterial')
+              "
+              :class="`${transformToClasses(item.label, ['revision', 'table'])} blue`"
+              :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+            >
+              {{ $tt(item.label) }}
+            </YTableTh>
+          </template>
+        </YTableRow>
+      </template>
+      <template #search>
+        <YSearch
+          :placeholder="props.searchStringPlaceholder"
+          show-history
+          v-model="state.searchString"
+          @enter="keySearch"
+          data-testid="TableRevisionPagination-SearchInput"
+        />
+      </template>
+      <template #body>
+        <YTableRow
           v-for="item in props.items"
           :key="item.id"
           class="td-row"
           :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
+          @click="clickItem(item)"
+          @dblclick="setObjectDblClick(item)"
+          :type="state.activeElements.has(item.id) && 'selected'"
         >
-          <td
+          <YTableTd
             v-if="props.typeObject === EntityTypes.material"
-            @click="
-              e =>
-                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-            "
             data-testid="TableRevisionPagination-TableData-Type"
           >
             {{ item?.material?.name }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             v-if="props.typeObject === EntityTypes.product"
-            @click="
-              e => {
-                clickItem({
-                  item,
-                  e: (e.target as HTMLElement).parentElement
-                });
-              }
-            "
-            @dblclick="
-              e =>
-                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-            "
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
-            {{ item.designation }}
-          </td>
-          <td
+            {{ item.articl || item.designation }}
+          </YTableTd>
+          <YTableTd
             v-if="props.typeObject !== EntityTypes.material"
-            @click="
-              e => {
-                clickItem({
-                  item,
-                  e: (e.target as HTMLElement).parentElement
-                });
-              }
-            "
-            @dblclick="
-              e =>
-                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-            "
             data-testid="TableRevisionPagination-TableData-Designation"
           >
-            {{ item.articl || item.designation }}
-          </td>
-          <td
-            @click="
-              e => {
-                clickItem({
-                  item,
-                  e: (e.target as HTMLElement).parentElement
-                });
-              }
-            "
-            @dblclick="
-              e =>
-                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-            "
+            {{ item?.designation }}
+          </YTableTd>
+          <YTableTd
+            class="table__revision-table-td__name"
             data-testid="TableRevisionPagination-TableData-Name"
           >
-            {{ item.name
-            }}<span
-              class="exclamation_item"
-              v-if="item.attention"
-              data-testid="TableRevisionPagination-span-Attention"
-              >!</span
-            >
+            {{ item.name }}
+            <AttentionIcon v-if="item.attention" />
             <DiscontinuedIcon v-if="item.discontinued" />
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             class="center"
             data-testid="TableRevisionPagination-TableData-Current"
           >
-            {{ item?.update_kolvo || item.quantity }}
-          </td>
-          <td
+            {{ item.updateQuantity || item.quantity }}
+          </YTableTd>
+          <YTableTd
             class="center"
             data-testid="TableRevisionPagination-TableData-Actual"
           >
-            <div
-              class="edit_pen"
-              :contenteditable="true"
-              @keyup.enter="e => updateKolvo(item, e)"
-              data-testid="TableRevisionPagination-EditPen"
-            >
-              {{ item.quantity }}
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <ModalPromptMini
-      v-if="state.keyPromptModal"
-      :key="state.keyPromptModal"
-      :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
-      @unmount="unmount_prompt"
-      :data-testid="`TableRevisionPagination-ModalPrompt${state.keyPromptModal}`"
-    />
+            <YInputNumber
+              class="table-input"
+              size="small"
+              :min="0"
+              is-integer
+              :model-value="Number(item.quantity)"
+              @update:model-value="setValue"
+              @keyup.enter="updateQuantity(item, state.tempQuantity)"
+              @click.stop="clickInput(item)"
+              @focused.stop="clickItem(item)"
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
+    <YDialog
+      :open="state.openDialog"
+      @close="state.openDialog = false"
+      width="492px"
+      class="table__revision-table__dialog"
+      data-testid="TableRevisionPagination-ConfirmDialog"
+    >
+      <h3
+        class="table__revision-table__dialog-title"
+        data-testid="TableRevisionPagination-ConfirmDialog-Title"
+      >
+        {{ $tt('revision.dialog.title') }}
+      </h3>
+      <p
+        class="table__revision-table__dialog-paragraph"
+        data-testid="TableRevisionPagination-ConfirmDialog-Paragraph"
+      >
+        {{ $tt('revision.dialog.subtitle') }} {{ state.tempQuantity }}?
+      </p>
+      <div
+        class="table__revision-table__dialog-buttons"
+        data-testid="TableRevisionPagination-ConfirmDialog-Buttons"
+      >
+        <YButton
+          type="secondary"
+          size="small"
+          data-testid="TableRevisionPagination-ConfirmDialog-Exit"
+          @click="state.openDialog = false"
+          >{{ $tt('dialogButtons.exit') }}</YButton
+        >
+        <YButton
+          type="primary"
+          size="small"
+          @click="unmountPrompt"
+          @keyup.enter="unmountPrompt"
+          data-testid="TableRevisionPagination-ConfirmDialog-Approve"
+          >{{ $tt('dialogButtons.approve') }}
+        </YButton>
+      </div>
+    </YDialog>
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import ModalPromptMini from '@/UI/ModalPromptMini.vue';
-import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { ITableRevisionPaginationProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useDetalStore } from '@/stores/detal';
+import useRevisionTable from '@/extensions/use-revision-table';
 import { useRoute } from 'vue-router';
-import { GetRemainsDto } from '@/stores/dto/sclad/get-remains.dto';
+import { toPascalCase } from '@/utils';
+import { transformToClasses } from '@/utils/translate';
+import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AttentionIcon from '@/UI/AttentionIcon.vue';
+
+import { EntityTypes, GetRemainsDtoZodType } from '@sep-erp-server/zod-shared';
+import type {
+  ITableRevisionPaginationProps,
+  IRevisionEmits
+} from '@/components/Sclad/Revision/interfaces/interfaces';
 
 const route = useRoute();
 
@@ -219,29 +211,30 @@ const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
   items: () => [],
   isTypeChanged: true
 });
-const emit = defineEmits([
-  'unmount_click',
-  'unmount',
-  'unmount_dbl_click',
-  'unmount_clear_data'
-]);
+const emit = defineEmits<IRevisionEmits>();
 
 const state = reactive({
   isScrolling: false,
-  tr: null,
-  update_kolvo: null,
-  keyPromptModal: null,
+  openDialog: false,
+  activeElements: new Set(),
+  updateQuantity: 0,
+  tempQuantity: 0,
   selected: null,
-  type_object: null,
   page: 0,
   loader: false,
+  revisionTableItems,
   searchString: '',
+  userId: computed(() => authStore.getAuth?.id),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
   )
 });
 
-const { updateKolvo, unmount_prompt } = useRevisionTable(state, emit);
+const { updateQuantity, unmountPrompt } = useRevisionTable<typeof state>({
+  state,
+  emit,
+  typeObject: props.typeObject
+});
 
 watch(
   () => props.typeObject,
@@ -251,36 +244,64 @@ watch(
   }
 );
 
-const clearPaginationData = () => {
+const setValue = (val: number): void => {
+  if (!val) {
+    state.tempQuantity = 0;
+    return;
+  }
+  state.tempQuantity = Number(val);
+};
+
+const clickInput = (item): void => {
+  if (state.activeElements.has(item.id)) return;
+  clickItem(item);
+};
+
+const clearPaginationData = (): void => {
   state.page = 0;
   state.searchString = '';
-  emit('unmount_clear_data');
+  scladStore.clearRemains();
+  emit('unmount-clear-data');
 };
 
-const clickItem = data => {
-  state.tr = eSelectSpan(state.tr, data.e);
-  emit('unmount_click', data);
+const selectItem = (data: number): void => {
+  if (state.activeElements.has(data)) {
+    state.activeElements.delete(data);
+  } else {
+    state.activeElements.clear();
+    state.activeElements.add(data);
+  }
 };
 
-const setObjectDblClick = async (item, e) => {
-  state.selected = item;
-  state.tr = eSelectSpan(state.tr, e);
+const clickItem = (data): void | false => {
+  if (!data.id) return false;
+  state.selected = data;
+  selectItem(data.id);
+  emit('unmount-click', data);
+};
+
+const setObjectDblClick = (item): void | false => {
   if (!item.id) return false;
-  emit('unmount_dbl_click', item);
+  state.selected = item;
+  selectItem(item.id);
+  emit('unmount-dbl-click', item);
 };
 
-const keySearch = async str => {
+const keySearch = async (str: string): Promise<void> => {
   clearPaginationData();
-  state.searchString = str.trim();
+  if (str !== '') {
+    state.searchString = str.trim();
+  }
   await updateData();
 };
 
-const updateData = async (entityId: number = null) => {
+const updateData = async (entityId: number = null): Promise<void> => {
   state.loader = true;
-  const paginationData: GetRemainsDto = {
+  const paginationData: GetRemainsDtoZodType = {
     page: state.page,
     searchString: state.searchString,
-    typeObject: props.typeObject
+    entityType: props.typeObject,
+    entityId: null
   };
 
   if (entityId) paginationData.entityId = entityId;
@@ -300,26 +321,25 @@ const updateData = async (entityId: number = null) => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<void> => {
   state.page += 1;
   await updateData();
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     itemsCount: props.totalCount,
     itemsLength: props.items.length,
     state: state,
-    scrollElement: '.main_container__table-content'
+    scrollElement: '.revision__table-pagination'
   });
 };
 
 onMounted(async () => {
   let entityId = null;
-  emit('unmount_clear_data');
-  state.type_object = props.typeObject;
+  emit('unmount-clear-data');
   if (
     route.params.entityId !== 'null' &&
     route.params.entityType === props.typeObject &&
@@ -332,14 +352,124 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.main_container__table-content {
-  min-width: 800px !important;
-  height: 700px;
-  overflow: auto;
-  display: block;
+.revision__table {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  background-color: var(--white);
+  padding: 12px;
+  gap: 10px;
+
+  & h4 {
+    color: var(--text-blue);
+    margin: 0;
+  }
 }
-.edit_pen {
-  border-bottom: 1px solid rgb(105, 105, 105);
-  height: 20px;
+
+.revision__table-pagination {
+  height: calc(100vh - 312px);
+  --th-vertical-padding: 6.5px;
+  --th-horizontal-padding: 8px;
+
+  & th {
+    line-height: initial;
+  }
+
+  & td {
+    --td-vertical-padding: 4.5px;
+    word-wrap: break-word;
+    font-size: 14px;
+  }
+}
+
+th.blue {
+  color: var(--text-blue);
+  --th-vertical-padding: 16px;
+}
+
+.table-input {
+  --white: var(--blue9);
+  width: 100%;
+
+  & :deep(.input-yui-kit__input) {
+    padding: 5px 8px !important;
+  }
+}
+
+.table__revision-table__dialog.dialog-yui-kit {
+  --background: var(--white);
+
+  & :deep(.dialog-yui-kit__dialog-content) {
+    display: grid;
+    gap: 15px;
+    justify-items: center;
+  }
+
+  h3.table__revision-table__dialog-title {
+    font-weight: bold;
+    font-size: 20px;
+    margin: 0;
+    margin-top: 5px;
+  }
+
+  p.table__revision-table__dialog-paragraph {
+    font-size: 14px;
+    font-weight: bold;
+    margin: 0;
+    margin-bottom: 10px;
+    color: var(--text-grey);
+  }
+}
+
+.table__revision-table__dialog.dialog-yui-kit
+  .table__revision-table__dialog-buttons {
+  display: grid;
+  gap: 10px;
+  grid-auto-flow: column;
+  margin-bottom: 5px;
+
+  & button.button-yui-kit {
+    display: grid;
+    width: 170px;
+    height: 35px;
+    padding: 9px 13px;
+    justify-items: center;
+
+    &:first-child {
+      --blue1: #181818;
+    }
+  }
+}
+
+table {
+  & th.revision__table-pagination-quantity {
+    width: 195px;
+  }
+
+  & col.revision__table-pagination__col-number {
+    width: 130px;
+  }
+
+  & col.revision__table-pagination__col-designation {
+    width: 115px;
+  }
+
+  & col.revision__table-pagination__col-current {
+    width: 80px;
+  }
+
+  & col.revision__table-pagination__col-actual {
+    width: 115px;
+  }
+}
+
+.revision__table-pagination:has(.scroll-wrapper__track_vertical) {
+  margin-right: -9px;
+  margin-left: 0;
+}
+
+.table__revision-table-td__name {
+  overflow: hidden;
+  overflow-wrap: break-word;
 }
 </style>

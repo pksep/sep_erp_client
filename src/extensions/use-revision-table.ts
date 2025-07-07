@@ -1,27 +1,36 @@
 import { isNaN } from 'lodash';
-import { random } from 'lodash';
 import { showMessage } from '@/utils/';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { IRevisionEmits } from '@/components/Sclad/Revision/interfaces/interfaces';
 
-const revisionTable = (state, emit) => {
-  const unmount_prompt = async val => {
-    state.keyPromptModal = null;
-    if (!val || !state.type_object) return false;
+const revisionTable = <State>({
+  state,
+  emit,
+  typeObject
+}: {
+  state: any | State;
+  emit: IRevisionEmits;
+  typeObject: EntityTypes;
+}) => {
+  const unmountPrompt = (): void | false => {
+    if (!typeObject) return false;
 
     const data = {
-      new_kolvo: state.update_kolvo,
-      id_object: state.selected.id,
-      type_object: state.type_object
+      quantity: state.updateQuantity,
+      entityId: state.selected.id,
+      entityType: typeObject,
+      userId: state.userId
     };
-    state.selected.update_kolvo = state.update_kolvo;
+    state.selected.updateQuantity = data.quantity;
     emit('unmount', data);
+    state.openDialog = false;
   };
 
-  const updateKolvo = (entity: any, e: any): void => {
-    e.target.innerText = e.target.innerText.replace(/\n/g, '');
-    let newCount = Number(e.target.innerText);
+  const updateQuantity = (entity: any, input: number): void => {
+    let newCount = input;
+    state.updateQuantity = Number(newCount);
 
     if (isNaN(newCount)) {
-      e.target.innerText = 0;
       newCount = 0;
       return showMessage('', 'Неверно переданы параметры', 'e');
     }
@@ -34,11 +43,10 @@ const revisionTable = (state, emit) => {
       );
     }
 
+    state.openDialog = true;
     state.selected = entity;
-    state.update_kolvo = newCount;
-    state.keyPromptModal = random(1, 999);
   };
-  return { updateKolvo, unmount_prompt };
+  return { updateQuantity, unmountPrompt };
 };
 
 export default revisionTable;

@@ -1,6 +1,6 @@
 <template>
   <Creator
-    v-model="state.obj"
+    v-model="state.entity"
     data-testid="AddDetal"
     title="Создать деталь"
     :is="ActionEntityTypes.detal"
@@ -16,7 +16,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useRouter } from 'vue-router';
-import Creator from '@/layouts/Creator';
+import Creator from '@/layouts/Creator.vue';
 
 const detalStore = useDetalStore();
 const router = useRouter();
@@ -50,7 +50,7 @@ const styleObject = {
 };
 
 const state = reactive({
-  obj: {}
+  entity: {}
 });
 
 const saveDetal = async (

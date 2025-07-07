@@ -68,8 +68,8 @@ const useOrderShipments = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getShipmentsCount.value,
-      allFilesLength: getShipments.value.length,
+      itemsCount: getShipmentsCount.value,
+      itemsLength: getShipments.value.length,
       state: state,
       scrollElement: options.scrollSelector || '.scroll-wrapper__slot',
       doc: document

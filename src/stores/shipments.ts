@@ -5,17 +5,17 @@ import {
   GetAttributesDto,
   ShCheckDto,
   ShipmentCheckPaginationDto,
-  ShipmentsCountDto,
   ShipmentsListPaginationDto,
   ShipmentsPaginateDto,
   UpCreateShipmentsDto,
   differencesShipments,
-  comparison,
-  shipmentsNull,
-  dateToFormat,
   ChangeDateUrgencyDto,
   ModelShipments,
-  ShipmentsListPaginationResponseDto
+  ShipmentsListPaginationResponseDto,
+  ShComplitUpdateDto,
+  ModelShComplit,
+  IPaginationReturnData,
+  QueueStatusEnum
 } from '@sep-erp-server/zod-shared';
 import { getDateForRequest } from '@/utils/date/get-date-for-request';
 import { showMessage } from '@/utils';
@@ -46,13 +46,15 @@ export const useShipmentStore = defineStore('shipments', {
     getShComplitsCount: state => state._shComplitsCount
   },
   actions: {
-    async fetchCreateShipments(data: UpCreateShipmentsDto) {
+    async fetchCreateShipments(
+      data: UpCreateShipmentsDto
+    ): Promise<ModelShipments> {
       const res = await Reqi(`api/shipments`, {
         method: 'post',
         body: data
       });
-
-      return res;
+      if (res.status === QueueStatusEnum.completed) return res.data;
+      else return null;
     },
     async fetchCreateShComplit(data: ShCheckDto): Promise<boolean> {
       const res = await Req(`api/shipments/shcheck`, {
@@ -69,7 +71,9 @@ export const useShipmentStore = defineStore('shipments', {
 
       return true;
     },
-    async fetchShComplitPagination(data: ShipmentCheckPaginationDto) {
+    async fetchShComplitPagination(
+      data: ShipmentCheckPaginationDto
+    ): Promise<boolean> {
       const res = await Req(`api/shipments/shcheck/pagination`, {
         method: 'post',
         headers: {
@@ -84,7 +88,7 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipmentsComplitPagination(result);
       return true;
     },
-    async fetchCreateShUpdate(data) {
+    async fetchCreateShUpdate(data: ShComplitUpdateDto): Promise<boolean> {
       const res = await Req(`api/shipments/shcheckupdate`, {
         method: 'post',
         body: data
@@ -94,20 +98,20 @@ export const useShipmentStore = defineStore('shipments', {
       return true;
     },
 
-    async fetchShComplitById(id: number) {
+    async fetchShComplitById(id: number): Promise<ModelShComplit> {
       const res = await Req(`api/shipments/shcomplite/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
-    async fetchShComplit() {
+    async fetchShComplit(): Promise<ModelShComplit[]> {
       const res = await Req(`api/shipments/shcheck`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.allShComplit(result);
       return result;
     },
-    async fetchCombackComplit(id) {
+    async fetchCombackComplit(id: number): Promise<boolean> {
       const res = await Req(`api/shipments/combackcomplit/${id}`, {
         method: 'delete'
       });
@@ -115,7 +119,7 @@ export const useShipmentStore = defineStore('shipments', {
       this.deleteComplit(id);
       return true;
     },
-    async fetchUpdateShipments(data) {
+    async fetchUpdateShipments(data: UpCreateShipmentsDto): Promise<boolean> {
       const res = await Req(`api/shipments`, {
         method: 'put',
         body: data
@@ -137,25 +141,28 @@ export const useShipmentStore = defineStore('shipments', {
      * @param {*} data {
      * 	paginate: number,
      * 	status: string,
-     * 	date_range: {
+     * 	dateRange: {
      * 		start: new Date(),
      * 		end: new Date(),
      * 	},
-     * buyer_id: number
+     * companyId: number,
+     * statusStr?: string
      * }
      * @returns
      */
-    async fetchShipmentsPagination(data: ShipmentsPaginateDto) {
+    async fetchShipmentsPagination(
+      data: ShipmentsPaginateDto
+    ): Promise<IPaginationReturnData<ModelShipments>> {
       const formattedData = {
         ...data
       };
 
       const startDate = getDateForRequest(
-        data.date_range?.start || '1970-01-01'
+        data.dateRange?.start || '1970-01-01'
       );
-      const endDate = getDateForRequest(data.date_range?.end || '2100-12-31');
+      const endDate = getDateForRequest(data.dateRange?.end || '2100-12-31');
 
-      formattedData.date_range = {
+      formattedData.dateRange = {
         start: startDate,
         end: endDate
       };
@@ -168,41 +175,14 @@ export const useShipmentStore = defineStore('shipments', {
         },
         body: JSON.stringify(formattedData)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.allShipmentsPagination(result);
       return result;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 15.10.2024
-     */
-    /**
-     *
-     * @param {*} data = {
-     * 	status: string,
-     * 	date_range = {
-     * 		start: new Date,
-     * 		end: new Date()
-     * 	},
-     * 	buyer_id: number
-     * }
-     * @returns
-     */
-    async fetchShipmentsStatusCount(data: ShipmentsCountDto) {
-      const res = await Reqi(`api/shipments/count`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      return res;
-    },
 
-    async fetchDeleteShipments(id) {
+    async fetchDeleteShipments(id: number): Promise<boolean> {
       const res = await Req(`api/shipments/${id}`, {
         method: 'delete'
       });
@@ -218,7 +198,10 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchIncludesFolderSh(data) {
+    async fetchIncludesFolderSh(data: {
+      id: number;
+      includes: string[];
+    }): Promise<ModelShipments> {
       const res = await Req(`api/shipments/getinclude/${data.id}/`, {
         method: 'post',
         headers: {
@@ -227,24 +210,24 @@ export const useShipmentStore = defineStore('shipments', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = res.json();
       return result;
     },
-    async fetchAllShipmentsById(obj: {
+    async fetchAllShipmentsById(entity: {
       id: number;
       light: boolean;
     }): Promise<ModelShipments | false> {
-      const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
+      const res = await Req(`api/shipments/light/${entity.id}/${entity.light}`);
       if (!res.ok) return false;
 
       const result = await res.json();
       return result;
     },
-    async fetchAllIzdToShipments(id) {
+    async fetchAllIzdToShipments(id: number): Promise<ModelShipments> {
       const res = await Req(`api/shipments/one/izd/${id}/`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
@@ -256,7 +239,7 @@ export const useShipmentStore = defineStore('shipments', {
      * @param attributes
      * @returns
      */
-    async fetchAttributes(dto: GetAttributesDto) {
+    async fetchAttributes(dto: GetAttributesDto): Promise<ModelShipments[]> {
       const result = await Reqi(`api/shipments/attributes/`, {
         method: 'post',
         headers: {
@@ -293,7 +276,7 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipmentsPagination(res);
       return res;
     },
-    async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {
+    async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto): Promise<boolean> {
       const res = await Req(`api/shipments/urgency`, {
         method: 'put',
         headers: {
@@ -307,7 +290,7 @@ export const useShipmentStore = defineStore('shipments', {
       const result = await res.json();
       return result;
     },
-    async fetchDocumentsShipments(id) {
+    async fetchDocumentsShipments(id: number) {
       const res = await Req(`api/shipments/documents/${id}`);
       if (!res.ok) return false;
 
@@ -319,17 +302,6 @@ export const useShipmentStore = defineStore('shipments', {
     },
     setAllShipments(shipments) {
       this._shipments = shipments;
-    },
-    allShipments(result) {
-      if (result?.rows) {
-        this._shipments = this._shipments.concat(
-          differencesShipments(result.rows)
-        );
-        this._shipmentsCount = result.count;
-      } else {
-        this._shipments = differencesShipments(result);
-      }
-      shipmentsNull(this._shipments);
     },
     allShipmentsPagination(result) {
       this._shipments = this._shipments.concat(result.rows);
@@ -380,59 +352,6 @@ export const useShipmentStore = defineStore('shipments', {
     },
     deleteComplit(id) {
       this._shComplits = this._shComplits.filter(el => el.id !== id);
-    },
-
-    /**
-     * @todo удалить. нигде не используется
-     * @date 13.01.2025
-     */
-    filterShComplitData(range) {
-      if (!this._dateSortShcomplit.length)
-        this._dateSortShcomplit = this._shComplits;
-
-      const start = new Date(range.start).toLocaleDateString('ru-RU');
-      const end = new Date(range.end).toLocaleDateString('ru-RU');
-      this._shComplits = this._dateSortShcomplit.filter(el => {
-        if (
-          el.date_order &&
-          comparison(start, dateToFormat(el.date_shipments_fakt), '<=') &&
-          comparison(end, dateToFormat(el.date_shipments_fakt), '>=')
-        )
-          return el;
-      });
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 13.01.2025
-     */
-    searchComplitSh(str) {
-      if (!this._strSortComplit.length) this._strSortComplit = this._shComplits;
-
-      this._shComplits = this._strSortComplit;
-      this._shComplits = this._shComplits.filter(el => {
-        const productArticl = el?.shipments?.product?.articl;
-        if (productArticl && el.number_complit) {
-          return (
-            productArticl.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            productArticl.toLowerCase().indexOf(str.toLowerCase(), 0) != -1 ||
-            el.number_complit.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            el.number_complit.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-          );
-        } else if (el.number_complit)
-          return (
-            el.number_complit.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            el.number_complit.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-          );
-        else
-          return (
-            el.number_order.slice(0, str.length).toLowerCase() ==
-              str.toLowerCase() ||
-            el.number_order.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-          );
-      });
     }
   }
 });

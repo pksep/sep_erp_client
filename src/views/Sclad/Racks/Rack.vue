@@ -1,100 +1,125 @@
 <template>
-  <div data-testid="Rack-Div-Container">
-    <h3 data-testid="Rack-Heading-Title">Стеллажи</h3>
-    <div class="main-container" data-testid="Rack-Div-MainContainer">
-      <PaginationTable
-        :width="350"
-        :show-search="false"
-        ref="tableRackRef"
-        :items="state.allRacks"
-        :count="state.allRacksCount"
-        :title="'Стеллажи'"
-        type="item"
-        :item-id="state.selectedRackId"
-        @pagination-function="unmountPaginationFetch"
-        @unmount-clear-items="clearAllRacks"
-        @change="clickItem"
-        data-testid="Rack-PaginationTable-AllRacks"
-      />
-      <div class="btn-control" data-testid="Rack-Div-BtnControl">
-        <button
-          class="btn-small btn-add"
-          @click="createRack"
-          data-testid="Rack-Button-Create"
-        >
-          Создать
-        </button>
-        <button
-          class="btn-small btn-add"
-          :disabled="!state.selectedRackId"
-          @click="editRack"
-          data-testid="Rack-Button-Edit"
-        >
-          Редактировать
-        </button>
-        <button
-          class="btn-small btn-del"
-          :disabled="!state.selectedRackId"
-          @click="banRack"
-          data-testid="Rack-Button-Archive"
-        >
-          В архив
-        </button>
+  <BasePage data-testid="Rack">
+    <template #title> {{ $tt('views.racks.title') }} </template>
+    <template #default>
+      <div class="racks" data-testid="Rack-Div-MainContainer">
+        <PaginationTable
+          class="racks__table"
+          :show-search="false"
+          ref="tableRackRef"
+          :items="state.allRacks"
+          :count="state.allRacksCount"
+          :title="$tt('views.racks.title')"
+          type="item"
+          :item-id="state.selectedRackId"
+          @pagination-function="unmountPaginationFetch"
+          @unmount-clear-items="clearAllRacks"
+          @change="clickItem"
+          data-testid="Rack-PaginationTable"
+        />
+        <div class="racks__buttons" data-testid="Rack-Div-BtnControl">
+          <YButton
+            @click="createRack"
+            data-testid="Rack-Button-Create"
+            size="small"
+          >
+            <YIcon width="16" height="16" name="plus" />
+            {{ $tt('views.buttons.create') }}
+          </YButton>
+          <YButton
+            :disabled="!state.selectedRackId"
+            @click="editRack"
+            data-testid="Rack-Button-Edit"
+            size="small"
+          >
+            <template v-slot:left-icon>
+              <YIcon width="16" height="16" name="editing" />
+            </template>
+            {{ $tt('views.buttons.edit') }}
+          </YButton>
+          <YButton
+            :disabled="!state.selectedRackId"
+            @click="state.banDialogOpen = true"
+            data-testid="Rack-Button-Archive"
+            size="small"
+          >
+            <template v-slot:left-icon>
+              <YIcon width="16" height="16" name="archive" />
+            </template>
+            {{ $tt('views.buttons.archive') }}
+          </YButton>
+        </div>
       </div>
-    </div>
-
-    <Loader v-if="state.loader" data-testid="Rack-Loader" />
-  </div>
+      <Loader v-if="state.loader" data-testid="Rack-Loader" />
+      <BanDialog
+        data-testid="Rack-Dialog-Ban"
+        :dialog-open="state.banDialogOpen"
+        :name="state.selectedRackName"
+        @ban="banned"
+        @cancel="val => (state.banDialogOpen = val)"
+      />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { useRackStore } from '@/stores/rack';
 import PaginationTable from '@/UI/PaginationTable.vue';
 import { showMessage } from '@/utils';
-import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { ModelRack, openInNewTab } from '@sep-erp-server/zod-shared';
 import { reactive, computed, ref } from 'vue';
+
+import BasePage from '@/components/BasePage/BasePage.vue';
+import BanDialog from '@/UI/BanDialog.vue';
 
 const rackStore = useRackStore();
 
 const state = reactive({
   loader: false,
+  banDialogOpen: false,
   selectedRackId: null,
+  selectedRackName: null,
   allRacks: computed(() => rackStore.allRacks),
   allRacksCount: computed(() => rackStore.allRacksCount)
 });
 const tableRackRef = ref(null);
 
-const unmountPaginationFetch = async data => {
+const unmountPaginationFetch = async (data: {
+  page: number;
+}): Promise<void> => {
   state.loader = true;
   await rackStore.getAllRacks({ page: data.page });
   state.loader = false;
 };
 
-const clearAllRacks = () => {
+const clearAllRacks = (): void => {
   rackStore.clearRacks();
 };
 
-const clickItem = async rack => {
+const clickItem = async (rack: ModelRack): Promise<void> => {
   if (!rack?.id) {
     state.selectedRackId = null;
     return;
   }
   state.selectedRackId = rack.id;
+  state.selectedRackName = state.allRacks.find(
+    entity => entity.id === rack.id
+  )?.name;
 };
 
-const createRack = () => {
+const createRack = (): void => {
   openInNewTab(`/racks/create`);
 };
 
-const banRack = async () => {
+const banned = async (): Promise<void> => {
   if (!state.selectedRackId) {
     showMessage(' ', 'Сначала выберите стеллаж', 'w');
     return;
   }
-  const res = await rackStore.banRack(state.selectedRackId);
-  if (res.id) showMessage('', 'Стеллаж отправлен в архив', 's');
+  await rackStore.banRack(state.selectedRackId);
+  state.selectedRackId = null;
 };
 
-const editRack = () => {
+const editRack = (): void => {
   if (!state.selectedRackId) {
     showMessage(' ', 'Сначала выберите стеллаж', 'w');
     return;
@@ -104,17 +129,25 @@ const editRack = () => {
 </script>
 
 <style scoped>
-.btn-control {
+.racks {
+  display: grid;
+  grid-template-columns: 0.25fr;
+  justify-items: start;
   gap: 15px;
-  align-items: flex-start;
 }
-.btn-control button {
-  margin: 2px;
+
+.racks__table {
+  & :deep(.table-yui-kit__border) {
+    --width: calc(100vw / 3 - 122px);
+    margin: 10px;
+    width: var(--width);
+  }
 }
-.main-container {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: flex-start;
+
+.racks__buttons {
+  display: grid;
+  grid-auto-flow: column;
+  justify-self: end;
+  gap: 10px;
 }
 </style>

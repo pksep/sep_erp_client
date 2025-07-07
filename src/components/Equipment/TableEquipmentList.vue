@@ -11,6 +11,7 @@
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.type"
       title="Тип"
+      :show-search="true"
       @unmount-clear-items="clearEquipmentType"
       @change="clickItem"
     />
@@ -25,6 +26,7 @@
       :filter-params="state.filterParams"
       @pagination-function="paginationFunction.subType"
       title="Подтип"
+      :show-search="true"
       @unmount-clear-items="clearEquipmentSubtype"
       @change="clickItem"
     />
@@ -36,6 +38,7 @@
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
       :filter-params="state.filterParams"
+      :show-search="true"
       @pagination-function="paginationFunction.equipment"
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearEquipment"
@@ -43,16 +46,16 @@
       @dbchange="dblclickItem"
     />
     <ModalInformation
-      v-if="state.showModal"
-      :id="state.equipment?.id"
-      :key="state.keyWhenModalGenerateFileOpen"
+      :open="state.showModal"
+      @unmount="state.showModal = false"
+      :id="state.selectEntities?.itemId"
     />
   </div>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive, watch } from 'vue';
-import PaginationTable from '@/UI/PaginationTable.vue';
+import PaginationTable from '@/UI/PaginationTableNew.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
@@ -133,9 +136,9 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   }
 };
 
-const dblclickItem = async (): Promise<void> => {
-  state.showModal = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
+const dblclickItem = async (id: number): Promise<void> => {
+  state.selectEntities.itemId = id;
+  setTimeout(() => (state.showModal = true), 300);
 };
 
 const clearEquipmentType = () => {
@@ -207,5 +210,12 @@ const paginationFunction = {
   grid-template-columns: repeat(3, 1fr);
   justify-content: start;
   gap: 10px;
+}
+
+:deep(.base-pagination-table) {
+  width: calc(100vw / 3 - 90px);
+  --base-pagination-table-height: calc(100vh - 285px);
+  padding: 12px;
+  padding-right: 2px;
 }
 </style>

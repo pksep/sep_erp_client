@@ -427,7 +427,6 @@ import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
-import { ITypeOperation } from '@/stores/interfaces/operation';
 import { IUser } from '@/stores/interfaces/users';
 import {
   OperationTehCutType,
@@ -436,12 +435,13 @@ import {
 import { IOperationTehOption } from '@/views/Settings/interface';
 import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { showMessage } from '@/utils';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const authStore = useAuthStore();
 const state = reactive({
-  operations: [] as ITypeOperation[],
+  operations: [],
   isCreate: false,
 
   selected: null,
@@ -577,6 +577,7 @@ const handleDelete = async (): Promise<void> => {
 const createTypeOperation = async (
   form: IModalOperationTehForm
 ): Promise<void> => {
+  showMessage('', 'Тип операции создан успешно', 's');
   await operationStore.createTypeOperation({
     cpu: form.CNC,
     helperTime: form.auxiliary,
@@ -588,13 +589,16 @@ const createTypeOperation = async (
     users: form.usersId.map(id => Number(id)),
     metaloworking: form.metaloworking,
     assembly: form.assembly,
-    sclad: form.sclad
+    sclad: form.sclad,
+    preTimeMinute: +form.preTimeMinute,
+    helperTimeMinute: +form.helperTimeMinute
   });
 };
 
 const editTypeOperation = async (
   form: IModalOperationTehForm
 ): Promise<void> => {
+  showMessage('', 'Тип операции обновлен успешно', 's');
   await operationStore.updateTypeOperation({
     id: state.currentOperation.id,
     cpu: form.CNC,
@@ -607,7 +611,9 @@ const editTypeOperation = async (
     users: form.usersId.map(id => Number(id)),
     metaloworking: form.metaloworking,
     assembly: form.assembly,
-    sclad: form.sclad
+    sclad: form.sclad,
+    preTimeMinute: +form.preTimeMinute,
+    helperTimeMinute: +form.helperTimeMinute
   });
 };
 
@@ -700,7 +706,7 @@ onMounted(async () => {
 
 .operation-teh-page__row:hover,
 .operation-teh-page__row_active {
-  background-color: var(--blue11);
+  background-color: var(--blue21);
 }
 
 .operation-teh-page__td {
