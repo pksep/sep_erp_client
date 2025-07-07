@@ -41,16 +41,15 @@
       <div class="shipments-table-block__table-wrapper">
         <ShipmentsTable
           class="shipments-table-block__table"
-          :isShowPlus="props.isShowPlus"
-          :isShowKitRemnants="props.isShowKitRemnants"
+          :is-show-plus="props.isShowPlus"
+          :is-show-kit-remnants="props.isShowKitRemnants"
           ref="shipmentsTableRef"
           :buyer-id="state.selectedBuyer?.id || 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
           :range="state.rangeToTable"
           :is-print="props.isPrint"
-          :shipmentStatus="state.status"
-          :shipment_sclad="true"
-          :buyer_id="state.selectedBuyer?.id"
+          :shipment-status="state.status"
+          :shipment-sclad="true"
           :is-sclad="props.isSclad"
           @unmount="unmountTableShipments"
         />
@@ -121,7 +120,6 @@ const unmountSortStatus = async val => {
 
 const selectBuyer = (buyer: ModelCompany) => {
   state.selectedBuyer = buyer;
-
   state.isClearDisabled = false;
 };
 
@@ -182,6 +180,6 @@ defineExpose({
   border-radius: 10px;
 }
 .shipments-table-block__table {
-  height: calc(100vh - 374px);
+  height: calc(100vh - 304px);
 }
 </style>
