@@ -11,7 +11,6 @@ import {
   EntityTypes,
   DtoNeedsByParentZodType,
   GetRevisionHistoryDtoZodType,
-  IPaginationReturnData,
   ModelRemain
 } from '@sep-erp-server/zod-shared';
 
