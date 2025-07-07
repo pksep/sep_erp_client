@@ -402,7 +402,7 @@
 </template>
 
 <script setup lang="ts">
-import * as XLSX from 'xlsx';
+// import * as XLSX from 'xlsx';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
 import {
@@ -414,14 +414,7 @@ import {
   SortReadinesEnum
 } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  ref,
-  watch
-} from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -777,7 +770,7 @@ const transmittedMinusAccepted = ({ submitted, kolvo_create }) => {
   return moreMinusNum(submitted - kolvo_create);
 };
 
-const returnUrgencyDate = (assembly): string =>
+const returnUrgencyDate = (assembly: ModelAssemble): string =>
   dateToFormat(assembly?.shipment?.date_by_urgency);
 
 const closeProduct = (): void => {
