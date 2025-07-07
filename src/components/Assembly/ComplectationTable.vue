@@ -113,10 +113,18 @@
               <YTableTd data-testid="ComplectationTable-Td-Percent">
                 <div class="center_block" style="gap: 10px">
                   <YCircularProgress
-                    :percent="0"
+                    :percent="
+                      Math.round(
+                        (100 * state.production_ordered) / komp.shipmentsKolvo
+                      )
+                    "
                     :data-testid="`${props.dataTestid}-CircleProgress`"
                   />
-                  {{ 0 + '%' }}
+                  {{
+                    Math.round(
+                      (100 * state.production_ordered) / komp.shipmentsKolvo
+                    ) + '%'
+                  }}
                 </div></YTableTd
               >
               <YTableTd
@@ -165,7 +173,7 @@
                 class="center"
                 data-testid="ComplectationTable-Td-TotalQuantitySclad"
               >
-                {{ komp.quantityAll + '?' }}
+                {{ komp.shipmentsKolvo }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -354,6 +362,7 @@ onMounted(async () => {
           units: iz.units,
           avaPath: cbed.ava_path,
           quantityAll: cbed.quantity,
+          shipmentsKolvo: cbed.shipments_kolvo,
           dificit: cbed.deficit
         });
       }
@@ -380,6 +389,7 @@ onMounted(async () => {
           quantity: iz.quantity,
           units: iz.units,
           quantityAll: detal.quantity,
+          shipmentsKolvo: detal.shipments_kolvo,
           dificit: detal.deficit
         });
       }
@@ -408,6 +418,7 @@ onMounted(async () => {
           quantity: iz.quantity,
           units: iz.units,
           quantityAll: mat.quantity,
+          shipmentsKolvo: mat.shipments_kolvo,
           dificit: mat.quantity - mat.shipments_kolvo
         });
       }
@@ -436,6 +447,7 @@ onMounted(async () => {
           quantity: iz.quantity,
           units: iz.units,
           quantityAll: mat.quantity,
+          shipmentsKolvo: mat.shipments_kolvo,
           dificit: mat.quantity - mat.shipments_kolvo
         });
       }
