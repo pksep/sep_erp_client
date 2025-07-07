@@ -7,13 +7,14 @@
   >
     <template #title>Производственный путь</template>
     <div v-if="!state.loader">
-      <ComplectationCbed
+      <Information
+        style="margin-bottom: 100px"
         v-if="state.fetchedAssemble?.cbed"
-        :izdel="state.fetchedAssemble?.cbed"
-        data-testid="ModalOperationPath-ComplectationCbed"
+        :izdel="state.fetchedAssemble"
+        data-testid="ModalOperationPath-InformationCbed"
+        :tech-process-id="state.fetchedAssembleTechProcess?.id"
       />
-
-      <div style="margin: 20px 0 100px" data-testid="ModalOperationPath-pb_100">
+      <div style="margin: 20px 0" data-testid="ModalOperationPath-pb_100">
         <OperationTable
           ref="refsOperationTable"
           @unmount_mark="unmountSelectMark"
@@ -28,6 +29,12 @@
           У данной сборки нет активного тех процесса
         </h3>
       </div>
+      <ComplectationCbed
+        style="margin-bottom: 100px"
+        v-if="state.fetchedAssemble?.cbed"
+        :izdel="state.fetchedAssemble?.cbed"
+        data-testid="ModalOperationPath-ComplectationCbed"
+      />
       <div
         class="action-buttons"
         id="button_control"
@@ -87,15 +94,11 @@ import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { reactive, ref, watch } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { showMessage } from '@/utils';
 import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
-import {
-  IModalOperationPathEmit,
-  IModalOperationPathProps
-} from '@/components/Assembly/interfaces/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
+import Information from '@/components/Assembly/Information.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -125,7 +128,7 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.assembleId) return unmountClose();
+      if (!props.assembleId) return;
       await initialize();
     }
   }

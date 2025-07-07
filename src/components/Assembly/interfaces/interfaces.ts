@@ -9,6 +9,7 @@ import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IComplectationTableProps extends IDataTestidProp {
   izdel: any;
+  techProcessId?: number;
 }
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
