@@ -106,11 +106,11 @@
       @unmount="state.parametrs = null"
     />
 
-    <!-- <ModalChain
+    <ModalChain
       @unmount="closeChainModal"
       :open="state.openActionChain"
       :action-id="state.selectedActionId"
-    /> -->
+    />
   </div>
 </template>
 
