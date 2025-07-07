@@ -12,7 +12,7 @@ import { IYModal } from '@/UI/interfaces/interfaces';
 export type modelsInclude = IzdType.cbed | IzdType.product | IzdType.detal;
 
 export interface IModalKomplectProps extends IDataTestidProp, IYModal {
-  shipmentId: number;
+  shipmentId?: number | null;
   change_complect?: any;
   is_change_komplit?: boolean;
   shipments?: any;
@@ -26,7 +26,7 @@ export interface IModalComplectProps extends IDataTestidProp {
 }
 
 export interface IModalShipmentsProps extends IDataTestidProp, IYModal {
-  idShipments: number | null;
+  idShipments?: number | null;
   shipmentSclad?: boolean;
 }
 

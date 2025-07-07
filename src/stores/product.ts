@@ -17,7 +17,8 @@ import {
   ModelProductDeficit,
   ModelProduct,
   IPaginationReturnData,
-  ModelDocuments
+  ModelDocuments,
+  sortProductionItems
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 
@@ -321,6 +322,13 @@ export const useProductStore = defineStore('product', {
         const res =
           (await result.json()) as IResponseRowsPagination<ModelProductDeficit>;
         this.addDeficit(res);
+
+        this._product = sortProductionItems<ModelProduct>({
+          itemToSort: this._product,
+          shipmentPath: [['actual_shipment']],
+          entityPath: []
+        });
+
         return res;
       } catch (error) {
         console.error(error);

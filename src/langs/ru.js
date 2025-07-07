@@ -58,6 +58,38 @@ export default {
       additionToTitle: 'на складе'
     }
   },
+  revision: {
+    quantityShort: 'Кол-во:',
+    title: 'Ревизия на складе',
+    message:
+      'Для того чтобы изменения применились, введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"',
+    cbedTableTitle: '(Тип СБ)',
+    detalTableTitle: '(Тип Д)',
+    table: {
+      quantity: 'Количество',
+      type: 'Тип',
+      search: 'Поиск по обозначению, артиклу и наименованию',
+      searchNotProduct: 'Поиск по обозначению и наименованию',
+      searchMaterial: 'Поиск по наименованию',
+      factoryNumber: 'Артикул',
+      designation: 'Обозначение',
+      name: 'Наименование',
+      current: 'Текущее',
+      actual: 'Фактическое'
+    },
+    dialog: {
+      title: 'Изменение количества',
+      subtitle: 'Изменить количество на'
+    },
+    historyTable: {
+      title: 'История изменений',
+      responisble: 'Ответственный',
+      was: 'Было',
+      search: 'Поиск по наименованию',
+      became: 'Стало',
+      dateTime: 'Дата и время'
+    }
+  },
   tables: {
     product: {
       title: 'Изделие',
@@ -236,8 +268,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
-    [ActionEntityTypes.product]: 'Изд.',
-    [ActionEntityTypes.cbed]: 'Сб.',
+    [ActionEntityTypes.product]: 'Изделие',
+    [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
     [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
@@ -245,7 +277,7 @@ export default {
     [ActionEntityTypes.equipment]: 'Оборудование',
     [ActionEntityTypes.provider]: 'Поставщик',
     [ActionEntityTypes.document]: 'Документ',
-    [ActionEntityTypes.material]: 'Материал',
+    [ActionEntityTypes.material]: 'Материалы',
     [ActionEntityTypes.instrument]: 'Инструмент',
     [ActionEntityTypes.tech_process]: 'Технологический процесс',
     [ActionEntityTypes.buyer]: 'Покупатель',
@@ -267,7 +299,14 @@ export default {
     [ActionEntityTypes.production_task]: 'Производственная задача',
     [ActionEntityTypes.type_operation]: 'Тип операции',
     [ActionEntityTypes.contact]: 'Контакт',
-    [ActionEntityTypes.company]: 'Компания'
+    [ActionEntityTypes.company]: 'Компания',
+    [ActionEntityTypes.revision]: 'Ревизия'
+  },
+  entityTypes: {
+    [EntityTypes.product]: 'Изделие',
+    [EntityTypes.cbed]: 'Сборки',
+    [EntityTypes.detal]: 'Детали',
+    [EntityTypes.material]: 'Материалы'
   },
   staff: {
     table: {
@@ -286,6 +325,10 @@ export default {
       [EnumRequisitesUserType.telegram]: 'Телеграм',
       [EnumRequisitesUserType.other]: 'Остальное'
     }
+  },
+  dialogButtons: {
+    approve: 'Да',
+    exit: 'Нет'
   },
   technologicalProcessOperations: {
     table: {

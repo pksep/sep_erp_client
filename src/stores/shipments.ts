@@ -14,7 +14,8 @@ import {
   ShipmentsListPaginationResponseDto,
   ShComplitUpdateDto,
   ModelShComplit,
-  IPaginationReturnData
+  IPaginationReturnData,
+  QueueStatusEnum
 } from '@sep-erp-server/zod-shared';
 import { getDateForRequest } from '@/utils/date/get-date-for-request';
 import { showMessage } from '@/utils';
@@ -52,8 +53,8 @@ export const useShipmentStore = defineStore('shipments', {
         method: 'post',
         body: data
       });
-
-      return res;
+      if (res.status === QueueStatusEnum.completed) return res.data;
+      else return null;
     },
     async fetchCreateShComplit(data: ShCheckDto): Promise<boolean> {
       const res = await Req(`api/shipments/shcheck`, {
@@ -140,11 +141,12 @@ export const useShipmentStore = defineStore('shipments', {
      * @param {*} data {
      * 	paginate: number,
      * 	status: string,
-     * 	date_range: {
+     * 	dateRange: {
      * 		start: new Date(),
      * 		end: new Date(),
      * 	},
-     * buyer_id: number
+     * companyId: number,
+     * statusStr?: string
      * }
      * @returns
      */

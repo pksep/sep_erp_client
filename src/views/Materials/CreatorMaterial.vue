@@ -149,6 +149,7 @@
                     <YInputNumber
                       class="editor__parameters__input initial"
                       size="small"
+                      is-integer
                       v-model="state.entity.deliveryTime"
                       min="0"
                     />
