@@ -111,6 +111,68 @@
       :open="state.openActionChain"
       :action-id="state.selectedActionId"
     />
+
+    <ModalCbed
+      :key="state.modalCbedKey"
+      v-if="state.modalCbedKey"
+      :id="state.entityId"
+    />
+    <ModalDetal
+      :key="state.modalDetalKey"
+      v-if="state.modalDetalKey"
+      :id="state.entityId"
+    />
+
+    <ModalProduct
+      :key="state.modalProductKey"
+      v-if="state.modalProductKey"
+      :id="state.entityId"
+    />
+
+    <ModalTechProcess
+      v-if="state.modalTechProcessKey"
+      :key="state.modalTechProcessKey"
+      :tech-process-id="state.entityId"
+    />
+
+    <ModalShipments
+      @unmount-close="
+        () => {
+          state.modalShipmentKey = null;
+        }
+      "
+      :open="Boolean(state.modalShipmentKey)"
+      v-if="state.modalShipmentKey"
+      :id-shipments="state.entityId"
+    />
+
+    <ModalUpComing
+      :order="null"
+      @unmount-close="
+        () => {
+          state.modalWaybillKey = null;
+        }
+      "
+      :open="Boolean(state.modalWaybillKey)"
+      :key="state.modalWaybillKey"
+      v-if="state.modalWaybillKey"
+      :waybill_id="state.entityId"
+    />
+
+    <ModalShComlitUpdate
+      :open="Boolean(state.modalShComplitKey)"
+      v-if="state.modalShComplitKey"
+      :key="state.modalShComplitKey"
+      :complit="{ id: state.entityId }"
+    />
+
+    <ModalMark
+      v-if="state.modalMarkKey"
+      :key="state.modalMarkKey"
+      :update="true"
+      :is-hide-complet="true"
+      :markId="state.entityId"
+    />
   </div>
 </template>
 
@@ -123,8 +185,21 @@ import { reactive, useId } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { ModelActions } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  ModelActions,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
 import ModalChain from './ModalChain.vue';
+import { random } from 'lodash';
+import ModalCbed from '../CbEd/ModalCbed.vue';
+import ModalDetal from '../BaseDetal/ModalDetal.vue';
+import ModalProduct from '../BaseProduct/ModalProduct.vue';
+import ModalTechProcess from '../BaseDetal/ModalTechProcess.vue';
+import ModalShipments from '../IssueShipment/ModalShipments.vue';
+import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
+import ModalShComlitUpdate from '../Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import ModalMark from '../Sclad/ModalMark.vue';
 
 defineOptions({
   name: 'TableAction'
@@ -136,15 +211,37 @@ const state = reactive<{
   id: string;
   parametrs: any;
   selectedActionId: number | null;
+  modalDetalKey: number | null;
+  modalCbedKey: number | null;
+  modalProductKey: number | null;
+  modalDocumentKey: number | null;
+  modalMarkKey: number | null;
+  modalTechProcessKey: number | null;
+  modalOperationKey: number | null;
+  modalShipmentKey: number | null;
+  modalWaybillKey: number | null;
+  entityId: null | number;
+  modalShComplitKey: number | null;
   openActionChain: boolean;
   openPopover: {
     [key: number]: boolean;
   };
 }>({
+  entityId: null,
   selectedActionId: null,
   openActionChain: false,
   id: useId(),
   parametrs: null,
+  modalDetalKey: null,
+  modalCbedKey: null,
+  modalProductKey: null,
+  modalDocumentKey: null,
+  modalMarkKey: null,
+  modalTechProcessKey: null,
+  modalOperationKey: null,
+  modalShipmentKey: null,
+  modalWaybillKey: null,
+  modalShComplitKey: null,
   openPopover: {}
 });
 
@@ -164,6 +261,70 @@ const openPopover = (id: number): void => {
   state.openPopover[id] = !state.openPopover[id];
 };
 
+const checkModalType = item => {
+  switch (item.type_object) {
+    case ActionEntityTypes.detal:
+      state.modalDetalKey = random(1, 999);
+      state.entityId = item.detal_id;
+      break;
+    case ActionEntityTypes.cbed:
+      state.modalCbedKey = random(1, 999);
+      state.entityId = item.cbed_id;
+      break;
+    case ActionEntityTypes.product:
+      state.modalProductKey = random(1, 999);
+      state.entityId = item.product_id;
+      break;
+    case ActionEntityTypes.material:
+      openInNewTab(`/material/add/edit/${item.material_id}`);
+      break;
+    case ActionEntityTypes.instrument:
+      openInNewTab(`/instrument/edit/false/${item.instrument_id}`);
+      break;
+    case ActionEntityTypes.inventary:
+      openInNewTab(`/inventary/edit/${item.inventary_id}`);
+      break;
+    case ActionEntityTypes.equipment:
+      openInNewTab(`/equipment/edit/false/${item.equipment_id}`);
+      break;
+    case ActionEntityTypes.document:
+      state.modalDocumentKey = random(1, 999);
+      state.entityId = item.document_id;
+      break;
+    case ActionEntityTypes.tech_process:
+      state.modalTechProcessKey = random(1, 999);
+      state.entityId = item.tech_process_id;
+      break;
+    case ActionEntityTypes.shipment:
+      state.modalShipmentKey = random(1, 999);
+      state.entityId = item.shipment_id;
+      break;
+    case ActionEntityTypes.waybill:
+      state.modalWaybillKey = random(1, 999);
+      state.entityId = item.waybill_id;
+      break;
+    case ActionEntityTypes.shcomplit:
+      state.modalShComplitKey = random(1, 999);
+      state.entityId = item.shcomplit_id;
+      break;
+    case ActionEntityTypes.mark:
+      state.modalMarkKey = random(1, 999);
+
+      state.entityId = item.mark_id;
+      break;
+    case ActionEntityTypes.rack:
+      openInNewTab(`/racks/edit/${item.rack_id}`);
+      break;
+    default:
+      additionalNotAvailiable();
+      break;
+  }
+};
+
+const additionalNotAvailiable = () => {
+  showMessage('', 'Дополнительная информация недоступна', 'w');
+};
+
 const getPopoverOptions = (action: ModelActions) => {
   const options = [];
   if (action?.document_id) {
@@ -179,7 +340,7 @@ const getPopoverOptions = (action: ModelActions) => {
     });
   }
 
-  if (action?.id)
+  if (action?.id) {
     options.push({
       value: 'Цепочка событий',
       function: () => {
@@ -187,6 +348,15 @@ const getPopoverOptions = (action: ModelActions) => {
         state.openActionChain = true;
       }
     });
+
+    options.push({
+      value: 'Дополнительная информация',
+      function: () => {
+        checkModalType(action);
+      }
+    });
+  }
+
   return options;
 };
 </script>

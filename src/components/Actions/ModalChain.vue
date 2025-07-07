@@ -2,7 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
-    class="short-information__modal"
+    class="modal-chain"
     :data-testid="props.dataTestid"
   >
     <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
@@ -18,9 +18,22 @@
         Цепочка событий
       </h3>
 
+      <div class="modal-history-action__information">
+        <span class="modal-chain-action__information-title">
+          Автор события:
+        </span>
+        {{ state.selectedAction?.user?.login }}
+      </div>
+      <div class="modal-history-action__information">
+        <span class="modal-chain-action__information-title">
+          Дата создания:
+        </span>
+        {{ dateToFormat(state.selectedAction.createdAt) }}
+      </div>
       <VueFlow
         :nodes="nodes"
         :edges="edges"
+        :node-types="nodeTypes"
         class="interaction-flow"
         fit-view-on-init
       />
@@ -36,11 +49,13 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import { onMounted, reactive, ref, watch } from 'vue';
+import { markRaw, onMounted, reactive, ref, watch } from 'vue';
 import { VueFlow } from '@vue-flow/core';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useActionsStore } from '@/stores/actions';
 import { IModalChainProps } from './interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
+import BlockNumberNode from './BlockNumberNode.vue';
 
 const actionStore = useActionsStore();
 
@@ -74,35 +89,11 @@ const state = reactive({
   selectedAction: null
 });
 
-const nodes = ref([
-  //   {
-  //     id: '1',
-  //     type: 'input',
-  //     data: { label: 'Node 1' },
-  //     position: { x: 250, y: 5 }
-  //   },
-  //   {
-  //     id: '2',
-  //     data: { label: 'Node 2' },
-  //     position: { x: 100, y: 100 }
-  //   },
-  //   {
-  //     id: '3',
-  //     data: { label: 'Node 3' },
-  //     position: { x: 400, y: 100 }
-  //   },
-  //   {
-  //     id: '4',
-  //     data: { label: 'Node 4' },
-  //     position: { x: 400, y: 200 }
-  //   }
-]);
-
-const edges = ref([
-  //   { id: 'e1-2', source: '1', target: '2' },
-  //   { id: 'e1-3', source: '1', target: '3' },
-  //   { id: 'e3-4', source: '3', target: '4' }
-]);
+const nodes = ref([]);
+const edges = ref([]);
+const nodeTypes = {
+  blockNumber: markRaw(BlockNumberNode)
+};
 
 watch(
   () => props.open,
@@ -129,14 +120,16 @@ const setActualData = async (): Promise<void> => {
     props.actionId
   );
 
-  // Очищаем предыдущие узлы и связи
   nodes.value = [];
   edges.value = [];
 
   nodes.value.push({
     id: `${props.actionId}`,
-    type: 'input',
-    data: { label: state.selectedAction?.parsedActionsText?.join(', \n') },
+    type: 'blockNumber',
+    data: {
+      label: `${state.selectedAction?.parsedActionsText?.join(', \n')}`,
+      createdAt: state.selectedAction?.createdAt
+    },
     position: { x: 0, y: 0 }
   });
 
@@ -150,7 +143,7 @@ const calculateTreeLayout = (
   level: number,
   minX: number,
   maxX: number
-) => {
+): void => {
   if (!parentAction?.child_actions?.length) return;
 
   const childCount = parentAction.child_actions.length;
@@ -162,7 +155,11 @@ const calculateTreeLayout = (
 
     nodes.value.push({
       id: `${childAction.id}`,
-      data: { label: childAction?.parsedActionsText?.join(', \n') },
+      type: 'blockNumber',
+      data: {
+        label: `${childAction?.parsedActionsText?.join(', \n')}`,
+        createdAt: state.selectedAction?.createdAt
+      },
       position: { x, y }
     });
 
@@ -184,51 +181,6 @@ const calculateTreeLayout = (
     );
   });
 };
-
-// const setActualData = async (): Promise<void> => {
-//   if (!props.actionId) closeModal();
-
-//   state.loader = true;
-//   state.selectedAction = await actionStore.fetchActionWithChilds(
-//     props.actionId
-//   );
-
-//   nodes.value = [
-//     {
-//       id: `${props.actionId}`,
-//       type: 'input',
-//       data: { label: state.selectedAction?.parsedActionsText?.join(', \n') },
-//       position: { x: 0, y: 0 }
-//     }
-//   ];
-
-//   calculateFlows(state.selectedAction, 1, 110);
-
-//   state.loader = false;
-// };
-
-// const calculateFlows = (relativeAction, level: number, xValue: number) => {
-//   relativeAction?.child_actions.forEach((childAction, index) => {
-//     nodes.value = nodes.value.concat([
-//       {
-//         id: `${childAction.id}`,
-//         type: 'input',
-//         data: { label: childAction?.parsedActionsText?.join(', \n') },
-//         position: { x: (xValue + 30) * index, y: level * 70 }
-//       }
-//     ]);
-
-//     edges.value = edges.value.concat([
-//       {
-//         id: `${relativeAction?.id}-${childAction?.id}`,
-//         source: `${childAction.id}`,
-//         target: `${relativeAction?.id}`
-//       }
-//     ]);
-
-//     calculateFlows(childAction, level + 1, (xValue + 30) * index);
-//   });
-// };
 
 onMounted(async () => {
   if (!props.actionId) {
@@ -260,17 +212,11 @@ onMounted(async () => {
   background-color: #f8f8f8;
 }
 
-:deep(.vue-flow__node) {
+/* :deep(.vue-flow__node) {
   width: auto !important;
   height: auto !important;
   max-width: 100px;
   font-size: 8px !important;
-  padding: 2px !important;
-}
-
-:deep(.vue-flow__node-label) {
-  font-size: 8px !important;
-  line-height: 1.2 !important;
   padding: 2px !important;
 }
 
@@ -284,18 +230,22 @@ onMounted(async () => {
   height: 100%;
 }
 
-/* .interaction-flow {
-  height: 600px;
-  width: 100%;
-  background-color: #f8f8f8;
-} */
-
 .short-information__characteristic-items {
   word-break: break-all;
   padding: 8px 11.5px;
+} */
+
+.modal-chain {
+  width: 1124px;
+  height: 100%;
+  overflow-y: scroll;
 }
 
 .short-information__characteristic-table {
   padding: 8px 20px;
+}
+
+.modal-chain-action__information-title {
+  color: var(--text-blue);
 }
 </style>
