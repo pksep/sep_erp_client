@@ -17,7 +17,3 @@ export interface ISelectColumnTableWithSelect<T extends string | number>
   extends ISelectColumnTable<T> {
   isSelect: boolean;
 }
-
-export interface IUseTableOptions<T extends string | number> {
-  selectColumntTable?: ISelectColumnTable<T>[];
-}

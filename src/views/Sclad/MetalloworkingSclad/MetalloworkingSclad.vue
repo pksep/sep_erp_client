@@ -39,8 +39,26 @@
           </div>
 
           <div class="metalloworking-sclad__table-wrapper">
-            <MetalloworkingScladTable class="metalloworking-sclad__table" />
+            <MetalloworkingScladTable
+              class="metalloworking-sclad__table"
+              :selected-columns
+              :items="stateMetalloworkinTable.items"
+              @unmount-scroll="unmountScroll"
+              @unmount-search="unmountSearch"
+              @unmount-select="unmountSelectMetalloworking"
+            />
           </div>
+
+          <ShiftTransition>
+            <SelectTablePrint
+              v-if="isOpenSelectTablePrint"
+              class="metalloworking-sclad__select-print"
+              :items="stateMetalloworkinTable.optionsSelectColumn"
+              @unmount-cancel="unmountCloseSelectTablePrint"
+              @unmount-print="unmountPrint"
+              @unmount-select="unmountSelectColumn"
+            />
+          </ShiftTransition>
 
           <div class="metalloworking-sclad__buttons">
             <YTooltip
@@ -63,7 +81,11 @@
               Экспорт в EXCEL
             </YButton>
 
-            <YButton class="metalloworking-sclad__button" size="small">
+            <YButton
+              :disabled="!isCanToArchive"
+              class="metalloworking-sclad__button"
+              size="small"
+            >
               Архив
             </YButton>
           </div>
@@ -81,15 +103,9 @@
       />
     </template>
 
-    <template v-if="isOpenSelectTablePrint" #right-sidebar>
-      <SelectTablePrint
-        class="metalloworking-sclad__select-print"
-        :items="stateMetalloworkinTable.optionsSelectColumn"
-        @unmount-cancel="unmountCloseSelectTablePrint"
-        @unmount-print="unmountPrint"
-        @unmount-select="unmountSelectColumn"
-      />
-    </template>
+    <!-- <template v-if="isOpenSelectTablePrint" #right-sidebar>
+      
+    </template> -->
   </BasePage>
   <div data-testid="MetalloworkingSclad-MetallProcessingSclad">
     <h3 data-testid="MetalloworkingSclad-MetallProcessingSclad-Title">
@@ -576,7 +592,6 @@
     </div>
     <div
       class="container__out-btn-control"
-      style="display: none"
       data-testid="MetalloworkingSclad-PrintControls-Container"
     >
       <div
@@ -724,93 +739,62 @@ import ModalProductionTask from '@/views/Production/ProductionTask/CreateProduct
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
-import useTable from '@/UI/Table/extensions/use-table';
-import { IMetalloworkingScladTableItem } from '@/components/Sclad/MetalloworkingSclad/interface';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';
+import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/extensions/use-metalloworking-sclad-table';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 
 const {
-  state: stateMetalloworkinTable,
-  isOpenSelectTablePrint,
-  unmountCloseSelectTablePrint,
   handleOpenSelectTablePrint,
+  isOpenSelectTablePrint,
+  state: stateMetalloworkinTable,
+  unmountCloseSelectTablePrint,
+  unmountSelectColumn,
+  unmountSearch,
   handlePrint: unmountPrint,
-  unmountSelectColumn
-} = useTable<keyof IMetalloworkingScladTableItem>({
-  selectColumntTable: [
-    {
-      label: '№',
-      value: 'number'
-    },
-
-    {
-      label: 'Изображение',
-      value: 'image'
-    },
-
-    {
-      label: 'Обозначение',
-      value: 'designation'
-    },
-
-    {
-      label: 'Наименование',
-      value: 'name'
-    },
-
-    {
-      label: 'Заказано по ПЗ',
-      value: 'orderedByProduction'
-    },
-
-    {
-      label: 'Заказано',
-      value: 'ordered'
-    },
-
-    {
-      label: 'Дата по срочности',
-      value: 'dateByUrgency'
-    },
-
-    {
-      label: 'Дата плановой отгрузки',
-      value: 'dateShipment'
-    },
-
-    {
-      label: 'Потребность по заказам склада',
-      value: 'demand'
-    },
-
-    {
-      label: 'Дефицит с учтом минимального остатка',
-      value: 'minRemainingDeficit'
-    },
-
-    {
-      label: 'Кол-во на складе',
-      value: 'countOnWarehouse'
-    },
-
-    {
-      label: 'Операции',
-      value: 'operations'
-    },
-
-    {
-      label: 'Готовность в %',
-      value: 'readness'
+  callPagination: unmountScroll,
+  selectColumns,
+  fetchOrderPagination
+} = useMetalloworkinScladTable({
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
+      };
     }
-  ]
+  }
 });
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess(
+    'sclad',
+    'changeEverything',
+    'stockOrderMetalworking',
+    true
+  )
+);
+
+const selectedColumns = computed(() =>
+  selectColumns.value.map(column => column.value)
+);
+
+const isCanToArchive = computed(
+  () => hasAcess.value && stateNew.selectedMetalloworkingIds.length > 0
+);
 
 const stateNew = reactive<{
   isShowExecuter: boolean;
   selectExecuter: ModelUser | null;
+  selectedMetalloworkingIds: number[];
 }>({
   isShowExecuter: false,
-  selectExecuter: null
+  selectExecuter: null,
+  selectedMetalloworkingIds: []
 });
 
 const unmountUser = async (user: ModelUser | null): Promise<void> => {
@@ -823,6 +807,10 @@ const unmountUser = async (user: ModelUser | null): Promise<void> => {
     state.loader = false;
   }
   state.showUserModal = true;
+};
+
+const unmountSelectMetalloworking = (ids: number[]): void => {
+  stateNew.selectedMetalloworkingIds = ids;
 };
 
 // const unmountClickExecuterFilter = (): void => {
@@ -1205,7 +1193,8 @@ onMounted(async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   clearPaginationData();
-  await updateData();
+  // await updateData();
+  await fetchOrderPagination();
   state.loader = false;
 });
 </script>
@@ -1263,11 +1252,6 @@ td {
 .metalloworking-sclad {
 }
 
-.metalloworking-sclad__select-print {
-  height: calc(100vh - 120px);
-  width: 312px;
-}
-
 .metalloworking-sclad {
 }
 .metalloworking-sclad__main,
@@ -1295,19 +1279,41 @@ td {
   width: 100%;
   display: grid;
   gap: 10px 10px;
-  grid-template-columns: var(--order-filter-width) auto;
+  grid-template-columns: var(--order-filter-width) minmax(200px, auto) auto;
   grid-template-rows: 44px auto auto;
   grid-template-areas:
-    'order filter'
-    'table table'
-    'footer footer';
+    'order filter filter'
+    'table table table'
+    'footer footer footer';
 }
 
 .metalloworking-sclad__with-filters:has(.order-filter_open) {
   grid-template-areas:
-    'order filter'
-    'order table'
-    'order footer';
+    'order filter filter'
+    'order table table'
+    'order footer footer';
+}
+
+.metalloworking-sclad__with-filters:has(.metalloworking-sclad__select-print) {
+  grid-template-areas:
+    'order filter select'
+    'table table select'
+    'footer footer select';
+}
+
+.metalloworking-sclad__with-filters:has(
+    .metalloworking-sclad__select-print
+  ).metalloworking-sclad__with-filters:has(.order-filter_open) {
+  grid-template-areas:
+    'order filter select'
+    'order table select'
+    'order footer select';
+}
+
+.metalloworking-sclad__select-print {
+  grid-area: select;
+  height: calc(100vh - 211px);
+  width: 312px;
 }
 
 .metalloworking-sclad__filters {
@@ -1336,18 +1342,30 @@ td {
 .metalloworking-sclad__table-wrapper {
   width: 100%;
   grid-area: table;
-  overflow-x: auto;
   height: calc(100vh - 320px);
   padding: 10px;
   background-color: var(--white);
   border-radius: 10px;
+  scrollbar-width: none;
+}
+
+.metalloworking-sclad__table-wrapper::-webkit-scrollbar {
+  display: none;
 }
 
 .metalloworking-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
   padding: 10px 1px 10px 10px;
 }
 
+.metalloworking-sclad__with-filters:has(
+    .metalloworking-sclad__select-print
+  ).metalloworking-sclad__with-filters:has(.order-filter_open)
+  .metalloworking-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 10px;
+}
+
 .metalloworking-sclad__table {
+  max-height: calc(100vh - 350px);
 }
 
 .metalloworking-sclad__buttons {

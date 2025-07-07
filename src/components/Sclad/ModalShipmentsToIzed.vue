@@ -32,13 +32,15 @@
               {{ state.izdels?.name }}
             </span>
 
-            <YIcon
-              class="modal-shipments-to-ized__copy"
-              name="copy"
-              width="24"
-              height="24"
-              @click="copyToClipboard(state.izdels?.name)"
-            />
+            <YTooltip hint="Копировать" position="top-right">
+              <YIcon
+                class="modal-shipments-to-ized__copy"
+                name="copy"
+                width="24"
+                height="24"
+                @click="copyToClipboard(state.izdels?.name)"
+              />
+            </YTooltip>
           </div>
 
           <p class="modal-shipments-to-ized__info">
@@ -53,14 +55,16 @@
               {{ state.izdels?.designation }}
             </span>
 
-            <YIcon
-              v-if="state.izdels?.designation"
-              class="modal-shipments-to-ized__copy"
-              name="copy"
-              width="24"
-              height="24"
-              @click="copyToClipboard(state.izdels?.designation)"
-            />
+            <YTooltip hint="Копировать" position="top-right">
+              <YIcon
+                v-if="state.izdels?.designation"
+                class="modal-shipments-to-ized__copy"
+                name="copy"
+                width="24"
+                height="24"
+                @click="copyToClipboard(state.izdels?.designation)"
+              />
+            </YTooltip>
           </p>
 
           <div
@@ -496,6 +500,7 @@ import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOnePr
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useAuthStore } from '@/stores/auth';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -503,6 +508,7 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
+const emit = defineEmits<IYModalEmit>();
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -536,6 +542,7 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
 
 const destroyModalF = (): void => {
   state.openModal = false;
+  emit('unmount-close');
 };
 
 const unmountDeleteStockOrder = (stockOrderId: number): void => {

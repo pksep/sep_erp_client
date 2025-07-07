@@ -201,8 +201,7 @@ onMounted(() => {
 
   justify-content: space-between;
 
-  border-top-left-radius: 10px;
-  border-bottom-left-radius: 10px;
+  border-radius: 10px;
 
   background-color: var(--white);
   box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.03);

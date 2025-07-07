@@ -24,6 +24,10 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
+export interface ITableProps<T extends string | number> {
+  selectedColumns?: T[];
+}
+
 export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;

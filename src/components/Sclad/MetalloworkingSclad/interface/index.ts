@@ -1,3 +1,5 @@
+import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
+
 export interface IMetalloworkingScladTableItem {
   number: number;
   image: string;
@@ -12,4 +14,25 @@ export interface IMetalloworkingScladTableItem {
   countOnWarehouse: number;
   operations: number;
   readness: number;
+}
+
+export interface IMetalloworkingScladExtensionTableItem
+  extends Omit<IMetalloworkingScladTableItem, 'number'> {
+  id: number;
+  entityId: number;
+}
+
+export interface IMetalloworkinScladTableItemWithActions
+  extends IMetalloworkingScladExtensionTableItem {
+  isSelected: boolean;
+  popovers: { value: string; function: () => void }[];
+}
+
+export interface IMetalloworkingScladTableProps
+  extends ITableProps<keyof IMetalloworkingScladTableItem> {
+  items: IMetalloworkingScladExtensionTableItem[];
+}
+
+export interface IMetalloworkingScladTableEmit extends ITableEmit {
+  (e: 'unmount-select', ids: number[]): void;
 }

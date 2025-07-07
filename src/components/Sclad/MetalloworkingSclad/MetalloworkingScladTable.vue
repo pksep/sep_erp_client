@@ -1,5 +1,5 @@
 <template>
-  <YTable class="metalloworking-sclad-table">
+  <YTable class="metalloworking-sclad-table" @unmount-scroll="unmountScroll">
     <template #head>
       <YHeadTableRow class="metalloworking-sclad-table__head-row">
         <YTableTh
@@ -9,6 +9,8 @@
             <YCheckbox
               class="metalloworking-sclad-table__checkbox"
               size="small"
+              v-model="state.isTotalSelect"
+              @change="handleTotalSelect"
             />
           </div>
         </YTableTh>
@@ -19,54 +21,90 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_number"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('number')
+          }"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_image"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('image')
+          }"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_designation"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('designation')
+          }"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_name"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('name')
+          }"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_ordered-by-production"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('orderedByProduction')
+          }"
         >
           Заказано по ПЗ
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_orderd"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('ordered')
+          }"
         >
           Заказано
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-urgency"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('dateByUrgency')
+          }"
         >
           Дата по срочности
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('dateShipment')
+          }"
         >
           Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_demand"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('demand')
+          }"
         >
           <YTooltip
             class="metalloworking-sclad-table__tooltip"
@@ -79,6 +117,10 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_remaining-deficit"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('minRemainingDeficit')
+          }"
         >
           <YTooltip
             class="metalloworking-sclad-table__tooltip"
@@ -90,18 +132,30 @@
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_count-on-warehouse"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('countOnWarehouse')
+          }"
         >
           Кол-во на складе
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_operations"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('operations')
+          }"
         >
           Операции
         </YTableTh>
 
         <YTableTh
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_readness"
+          :class="{
+            'metalloworking-sclad-table__th_selected':
+              props.selectedColumns.includes('readness')
+          }"
         >
           Готовность в %
         </YTableTh>
@@ -111,60 +165,338 @@
     <template #search>
       <YSearch
         class="metalloworking-sclad-table__search"
+        show-history
         placeholder="Поиск по обозначению и наименованию"
+        @enter="unmountSearch"
+        @choosed="unmountSearch"
       />
     </template>
 
     <template #body>
-      <YTableRow class="metalloworking-sclad-table__row">
+      <YTableRow
+        v-for="(item, idx) in state.items"
+        :key="item.id"
+        class="metalloworking-sclad-table__row"
+        @click="handleSelect(item, !item.isSelected)"
+      >
+        <!-- checkbox -->
         <YTableTd class="metalloworking-sclad-table__td">
           <div class="metalloworking-sclad-table__wrapper">
             <YCheckbox
               class="metalloworking-sclad-table__checkbox"
               size="small"
+              v-model="item.isSelected"
+              @change="value => handleSelect(item, value)"
+              @click.stop
             />
           </div>
         </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td">
+        <!-- Заказы, операции и др. -->
+        <YTableTd
+          class="metalloworking-sclad-table__td"
+          @click.stop="togglePopover(item.id, $event)"
+        >
           <div class="metalloworking-sclad-table__wrapper">
-            <YPopover class="metalloworking-sclad-table__popover" />
+            <YPopover
+              class="metalloworking-sclad-table__popover"
+              tooltip="Заказы, операции и др."
+              :is-show="statePopovers.popoverOpen[item.id]"
+              :options="item.popovers"
+              @close="closePopover(item.id)"
+              @click.stop
+            />
           </div>
         </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- № -->
+        <YTableTd class="metalloworking-sclad-table__td center">
+          {{ idx + 1 }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Изображения -->
+        <YTableTd class="metalloworking-sclad-table__td center">
+          <img
+            v-if="item.image"
+            class="metalloworking-sclad-table__image"
+            :src="PATH_TO_FILE_CDN + item.image"
+            :alt="item.name"
+          />
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+          <img
+            v-else
+            class="metalloworking-sclad-table__image"
+            src="/src/assets/img/not_fount_img.jpg"
+            :alt="item.name"
+          />
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Обозначение -->
+        <YTableTd class="metalloworking-sclad-table__td">
+          {{ item.designation }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Наименование -->
+        <YTableTd
+          class="metalloworking-sclad-table__td link"
+          @click.stop="handleClickName(item.entityId)"
+        >
+          {{ item.name }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Заказано по ПЗ -->
+        <YTableTd class="metalloworking-sclad-table__td center">
+          {{ item.orderedByProduction }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Заказано -->
+        <YTableTd class="metalloworking-sclad-table__td center">
+          {{ item.ordered }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Дата по срочности -->
+        <YTableTd class="metalloworking-sclad-table__td">
+          {{ item.dateByUrgency }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Дата плановой отгрузки -->
+        <YTableTd class="metalloworking-sclad-table__td">
+          {{ item.dateShipment }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Потребность по заказам склада -->
+        <YTableTd
+          class="metalloworking-sclad-table__td center link"
+          @click.stop
+        >
+          {{ item.demand }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Дефицит с учетом минимального остатка -->
+        <YTableTd class="metalloworking-sclad-table__td center">
+          {{ item.minRemainingDeficit }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Ков-во на складе -->
+        <YTableTd class="metalloworking-sclad-table__td center">
+          {{ item.countOnWarehouse }}
+        </YTableTd>
 
-        <YTableTd class="metalloworking-sclad-table__td" />
+        <!-- Операции -->
+        <YTableTd class="metalloworking-sclad-table__td center">
+          {{ item.operations }}
+        </YTableTd>
+
+        <!-- Готовность в % -->
+        <YTableTd class="metalloworking-sclad-table__td">
+          <div class="metalloworking-sclad-table__wrapper">
+            <div class="metalloworking-sclad-table__progress-wrapper">
+              <YCircularProgress
+                class="metalloworking-sclad-table__progress"
+                :percent="item.readness"
+              />
+
+              {{ item.readness }}%
+            </div>
+          </div>
+        </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalShipmentsToIzed
+          v-if="state.isShowOrders"
+          :id="state.selectedDetalId"
+          :type="PositionItemType.detal"
+          :acess="hasAcess"
+          :data-testid="`MetalloworkingSclad-PrintControls-ModalShipmentsToIzed${state?.selectedDetalId}`"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalDetal
+          :id="state.selectedDetalId"
+          :open="state.isShowDetal"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          v-if="state.isShowOperations"
+          :metaloworkingId="state.selectedMetalloworkingId"
+          :acess="hasAcess"
+          :data-testid="`MetalloworkingSclad-PrintControls-ModalOperationPathMetaloworking${state?.selectedMetalloworkingId}`"
+          @unmount="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import {
+  IMetalloworkingScladExtensionTableItem,
+  IMetalloworkingScladTableEmit,
+  IMetalloworkingScladTableProps,
+  IMetalloworkinScladTableItemWithActions
+} from '@/components/Sclad/MetalloworkingSclad/interface';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import usePopover from '@/extensions/popover/use-popover';
+import { useAuthStore } from '@/stores/auth';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { PositionItemType } from '@sep-erp-server/zod-shared';
+import { computed, onMounted, reactive, watch } from 'vue';
+
 defineOptions({
   name: 'MetalloworkingScladTable'
+});
+
+const props = withDefaults(defineProps<IMetalloworkingScladTableProps>(), {
+  selectedColumns: () => []
+});
+
+const emit = defineEmits<IMetalloworkingScladTableEmit>();
+
+const authStore = useAuthStore();
+const { closePopover, togglePopover, state: statePopovers } = usePopover();
+
+const selectedIds = computed(() =>
+  state.items.filter(item => item.isSelected).map(item => item.id)
+);
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess(
+    'sclad',
+    'changeEverything',
+    'stockOrderMetalworking',
+    true
+  )
+);
+
+const state = reactive<{
+  items: IMetalloworkinScladTableItemWithActions[];
+  isTotalSelect: boolean;
+  isShowOrders: boolean;
+  isShowDetal: boolean;
+  isShowOperations: boolean;
+  selectedDetalId: number | null;
+  selectedMetalloworkingId: number | null;
+}>({
+  items: [],
+  isTotalSelect: false,
+  isShowOrders: false,
+  isShowDetal: false,
+  isShowOperations: false,
+  selectedDetalId: null,
+  selectedMetalloworkingId: null
+});
+
+const unmountSearch = (value: string): void => {
+  emit('unmount-search', value);
+};
+
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowOrders = false;
+  state.isShowDetal = false;
+  state.isShowOperations = false;
+  state.selectedDetalId = null;
+  state.selectedMetalloworkingId = null;
+};
+
+watch(
+  () => props.items,
+  () => {
+    init();
+  }
+);
+
+const handleClickName = (detalId: number): void => {
+  state.selectedDetalId = detalId;
+  state.isShowDetal = true;
+};
+
+const handleTotalSelect = (isSelected: boolean): void => {
+  state.isTotalSelect = isSelected;
+
+  state.items = state.items.map(item => ({ ...item, isSelected }));
+  emit('unmount-select', selectedIds.value);
+};
+
+const handleSelect = (
+  item: IMetalloworkinScladTableItemWithActions,
+  isSeleced: boolean
+): void => {
+  item.isSelected = isSeleced;
+
+  checkAndSetTotalSelect();
+
+  emit('unmount-select', selectedIds.value);
+};
+
+const checkAndSetTotalSelect = (): void => {
+  let isSelect = state.items.length === 0 ? false : true;
+
+  isSelect = state.items.every(item => item.isSelected);
+
+  state.isTotalSelect = isSelect;
+};
+
+const init = (): void => {
+  const oldSelectedIds: number[] = JSON.parse(
+    JSON.stringify(selectedIds.value)
+  );
+
+  state.items = getItemsWithActions(props.items);
+
+  if (oldSelectedIds.length) {
+    state.items = state.items.map(item => ({
+      ...item,
+      isSelected: oldSelectedIds.includes(item.id)
+    }));
+  }
+
+  checkAndSetTotalSelect();
+};
+
+const getItemsWithActions = (
+  items: IMetalloworkingScladExtensionTableItem[]
+): IMetalloworkinScladTableItemWithActions[] =>
+  items.map(item => {
+    return {
+      ...item,
+      isSelected: false,
+      popovers: [
+        {
+          value: 'Заказы',
+          function: () => {
+            state.selectedDetalId = item.entityId;
+            state.isShowOrders = true;
+          }
+        },
+
+        {
+          value: 'Операции',
+          function: () => {
+            state.selectedMetalloworkingId = item.id;
+            state.isShowOperations = true;
+          }
+        },
+
+        {
+          value: 'Редактирование',
+          function: () => {
+            console.log(item.id, ' Редактирование');
+          }
+        }
+      ]
+    };
+  });
+
+onMounted(() => {
+  init();
 });
 </script>
 
@@ -176,7 +508,7 @@ defineOptions({
 }
 
 th.metalloworking-sclad-table__th {
-  --th-horizontal-padding: 2px;
+  --th-horizontal-padding: 3px;
   height: 66px;
   line-height: 100%;
   hyphens: auto;
@@ -224,6 +556,10 @@ th.metalloworking-sclad-table__th {
   width: 125px;
 }
 
+th.metalloworking-sclad-table__th_selected {
+  background-color: var(--blue21);
+}
+
 .metalloworking-sclad-table__wrapper {
   display: flex;
   justify-content: center;
@@ -237,14 +573,29 @@ th.metalloworking-sclad-table__th {
 }
 
 .metalloworking-sclad-table__search {
+  max-width: 580px;
 }
 
-.metalloworking-sclad-table__row {
+.metalloworking-sclad-table__row:nth-child(2n) {
+  background-color: var(--blue15);
 }
 
 .metalloworking-sclad-table__td {
+  --td-vertical-padding: 2px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.metalloworking-sclad-table__image {
+  width: 85px;
+  height: 76px;
+  border-radius: 5px;
+}
+
+.metalloworking-sclad-table__progress-wrapper {
+  width: calc(16px + 4.5ch);
+  display: flex;
+  justify-content: flex-start;
 }
 
 .metalloworking-sclad-table__popover {
