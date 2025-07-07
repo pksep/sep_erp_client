@@ -5,9 +5,10 @@ export interface IPrintChooseProps extends IDataTestidProp {
     label: string;
   }[];
   translationPrefix: string;
+  ignoreElements?: string[];
 }
 
 export interface IPrintChooseEmits {
-  (e: 'choose-columns', columns: Set<number>): void;
+  (e: 'choose-columns', columns: string[]): void;
   (e: 'close'): void;
 }

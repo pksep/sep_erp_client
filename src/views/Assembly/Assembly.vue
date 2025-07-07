@@ -50,11 +50,13 @@
             class="assembly-table"
             @unmount-scroll="callPagination"
             data-testid="Assembly-ScrollTable"
-            body-id="assembly-body"
+            body-id="assemble-table-body"
+            search-id="table-search"
           >
             <template #head>
               <YHeadTableRow data-testid="Assembly-TableHead-TableRow">
                 <YTableTh
+                  id="assembly-table-checkbox"
                   class="assemble__table-th assemble__table-th__checkbox"
                 >
                   <YCheckbox
@@ -69,10 +71,11 @@
                 </YTableTh>
                 <YTableTh
                   class="assemble__table-th assemble__table-th__popover"
+                  id="assembly-table-popover"
                 />
                 <YTableTh
                   class="assemble__table-th assemble__table-th__index"
-                  id="table-head-index"
+                  id="assemblyTable-index"
                   data-testid="Assembly-TableHead-Index"
                 >
                   №
@@ -93,8 +96,9 @@
             </template>
             <template #search>
               <YSearch
-                :placeholder="'Поиск по артиклу и наименованию'"
-                @unmount="keySearch"
+                :placeholder="$tt(`views.assembly.placeholder`)"
+                @enter="keySearch"
+                show-history
                 data-testid="Assembly-TableHead-Search"
               />
             </template>
@@ -332,6 +336,7 @@
         data-testid="Assembly"
         translation-prefix="assembleTable"
         @close="state.choosePrint = false"
+        @choose-columns="unmountChooseColumns"
         :columns="state.assembleTableItems.header"
       />
     </div>
@@ -443,12 +448,16 @@ import TableImage from '@/UI/TableImage.vue';
 import BanDialog from '@/UI/BanDialog.vue';
 import PrintChoose from '@/components/Print/PrintChoose.vue';
 import { TCroppedUser } from '@/stores/interfaces/users';
+import { useShipmentStore } from '@/stores/shipments';
+// import { useStockOrderStore } from '@/stores/stock-order';
 
 // const productStore = useProductStore();
 // const cbedStore = useCbedStore();
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
+const shipmentStore = useShipmentStore();
+// const stockStore = useStockOrderStore();
 
 const state = reactive({
   description: '',
@@ -545,6 +554,10 @@ const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
   }
 };
 
+const unmountChooseColumns = (columns: string[]): void => {
+  console.log(columns);
+};
+
 const openBuildOperation = () => {
   state.openBuildOperation = true;
   state.buildOperationKey = random(1, 999);
@@ -552,15 +565,11 @@ const openBuildOperation = () => {
 
 const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
+  // state.cbedIds = [];
+  // state.productIds = [];
   assembleStore.clearAssemble();
-  if (state.cbedIds.length || state.productIds.length) {
-    shipmentListRef.value?.clearFilter();
-  }
-
-  state.cbedIds = [];
-  state.productIds = [];
   clearPaginationData();
-  state.searchString = str || '';
+  state.searchString = str;
   await updateData();
   state.loader = false;
 };
@@ -581,7 +590,7 @@ const closePopover = (id: number): void => {
   state.openPopover[id] = false;
 };
 
-const banned = async () => {
+const banned = async (): Promise<void> => {
   if (!state.selectAssembly)
     return showMessage('', 'Выберите объект для удаления', 'w');
   await assembleStore.fetchAssemblyDelete(state.selectAssembly.id);
@@ -630,12 +639,11 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   switch (state.filteringType) {
     case OrderTypeEnum.buyer:
       state.shipmentIds = ids;
-      /*
       for (const id of state.shipmentIds) {
-        const ids = await getShipments(id);
-        state.cbedIds = [...state.cbedIds, ...ids];
+        const entity = await getShipments(id);
+        state.cbedIds = [...state.cbedIds, ...entity.cbed];
+        state.productIds = [...state.cbedIds, ...entity.product];
       }
-      */
       break;
 
     case OrderTypeEnum.sclad:
@@ -696,10 +704,6 @@ const openDocuments = async (
   if (!entity?.documents?.length) return showMessage('', 'Документов нет', 'w');
 
   state.itemFiles = entity.documents;
-};
-
-const openOperation = () => {
-  state.key_operation_m = random(1, 999);
 };
 */
 
@@ -794,6 +798,45 @@ const selectTypeFilter = (value: AssembleIzdEnum[]): void => {
   state.sortTypeValue = value[0];
 };
 
+const getShipments = async (shipmentsId: number) => {
+  let entityIds = {
+    cbed: [],
+    product: []
+  };
+
+  if (state.filteringType === OrderTypeEnum.buyer) {
+    state.loader = true;
+    const res = await shipmentStore.fetchAllIzdToShipments(shipmentsId);
+    state.loader = false;
+
+    res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
+    res.productIds = [res.product.id];
+
+    entityIds.cbed = res.cbedIds;
+    entityIds.product = res.productIds;
+  } else if (state.filteringType === OrderTypeEnum.sclad) {
+    /*
+    entityIds = stockStore.getStockOrders
+      .filter(
+        stock =>
+          state.stockIds.includes(stock.id) &&
+          stock.items.some(item => item.cbed_id)
+      )
+      .flatMap(stock =>
+        stock.items.map(item => item.cbed_id !== null && item.cbed_id)
+      );
+
+    entityIds = entityIds.flat();
+    */
+
+    if (state.stockIds.length) {
+      clearPaginationData();
+      return [];
+    }
+  }
+  return entityIds;
+};
+
 const clearBaseFilter = (value: []): void => {
   if (Array.isArray(value)) {
     state.choosenUsers = [];
@@ -803,16 +846,7 @@ const clearBaseFilter = (value: []): void => {
 };
 
 watch(
-  () => state.userIds,
-  async () => {
-    clearPaginationData();
-    assembleStore.clearAssemble();
-    await updateData();
-  }
-);
-
-watch(
-  () => state.sortTypeValue,
+  [() => state.sortTypeValue, () => state.userIds, () => state.shipmentIds],
   async () => {
     clearPaginationData();
     assembleStore.clearAssemble();
@@ -827,7 +861,7 @@ const updateData = async () => {
     isBan: state.isArchive,
     productIds: state.productIds,
     cbedIds: state.cbedIds,
-    shipmentId: null,
+    shipmentId: state.shipmentIds[0],
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
     parentData: null,
@@ -900,13 +934,6 @@ const getCheck = (entity: any): void => {
   }
 };
 
-/*
-const cleanSelectedShipments = async (): Promise<void> => {
-  await shipmentListRef.value?.clearFilter();
-  await clearAllAssemble();
-};
-*/
-
 onMounted(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
@@ -921,6 +948,7 @@ onBeforeUnmount(async () => {
   state.loader = false;
 });
 </script>
+
 <style scoped>
 .order-filter__with-filters {
   --order-filter-size: 450px;

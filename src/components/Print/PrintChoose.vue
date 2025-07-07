@@ -132,20 +132,46 @@ const getCheckColumn = (id: number): void => {
   } else {
     state.checkColumns.add(id);
   }
-  emits('choose-columns', state.checkColumns);
+  emits('choose-columns', getChecked());
 };
 
 const cancel = (): void => {
   emits('close');
 };
 
+const camelToKebab = (str: string): string => {
+  return str.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+};
+
+const getChecked = (): string[] => {
+  const kebabLabels = Array.from(state.checkColumns)
+    .map((index: number) => props.columns[index].label)
+    .map(label => camelToKebab(`${props.translationPrefix}-${label}`));
+  return kebabLabels;
+};
+
+const getUnChecked = (): string[] => {
+  const kebabLabels = props.columns
+    .filter((_, inx) => !state.checkColumns.has(inx))
+    .map(col => camelToKebab(`${props.translationPrefix}-${col.label}`));
+  return kebabLabels;
+};
+
 const printColumns = (): void => {
+  const getUncheckedItems = getUnChecked();
+  const ignoreElements = props.ignoreElements ? props.ignoreElements : [];
   print({
-    printable: 'tablebody',
+    printable: `${camelToKebab(props.translationPrefix)}-body`,
     type: 'html',
     targetStyles: ['*'],
-    documentTitle: 'Сборка',
-    ignoreElements: ['checbox_th', 'search_th']
+    documentTitle: $tt(`${props.translationPrefix}.title`),
+    ignoreElements: [
+      ...getUncheckedItems,
+      'table-checkbox',
+      'table-popover',
+      'table-search',
+      ...ignoreElements
+    ]
   });
 };
 </script>

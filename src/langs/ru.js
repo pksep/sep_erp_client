@@ -57,7 +57,8 @@ export default {
       additionToTitle: 'на складе'
     },
     assembly: {
-      title: 'Сборка'
+      title: 'Сборка',
+      placeholder: 'Поиск по артиклу и наименованию'
     }
   },
   revision: {
