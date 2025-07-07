@@ -87,10 +87,14 @@ import ComplectationCbed from '@/components/Assembly/ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { reactive, ref, watch } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-// import { showMessage } from '@/utils';
+import { showMessage } from '@/utils';
 import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
-import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
+import {
+  IModalOperationPathEmit,
+  IModalOperationPathProps
+} from '@/components/Assembly/interfaces/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 
 const shipmentsStore = useShipmentStore();
@@ -116,6 +120,16 @@ const state = reactive({
   markSelected: null,
   selectedOperation: null
 });
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      if (!props.assembleId) return unmountClose();
+      await initialize();
+    }
+  }
+);
 
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
@@ -275,7 +289,8 @@ h4 {
 }
 
 .action-buttons {
-  position: absolute;
+  position: sticky;
+  z-index: 9;
   width: 1476px;
   height: 80px;
   border-radius: 10px;

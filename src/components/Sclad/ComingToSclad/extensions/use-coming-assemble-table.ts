@@ -8,6 +8,7 @@ import cacheedDecorator from '@/utils/cache/cached-decorator';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  EnumAssembleCominFilter,
   ModelAssembleComing,
   ParentTypeEnum
 } from '@sep-erp-server/zod-shared';
@@ -24,28 +25,28 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     page: number;
     searchString: string;
     parentType: ParentTypeEnum | null;
+    filters: EnumAssembleCominFilter;
     parentId: number | null;
   }>({
     isScrolling: false,
     page: 0,
     searchString: '',
     parentType: null,
-    parentId: null
+    parentId: null,
+    filters: EnumAssembleCominFilter.all
   });
 
-  watch(
-    () => state.searchString,
-    async () => {
-      clearPagination();
-      await fetchAssembleComing();
-    }
-  );
+  watch([() => state.searchString, () => state.filters], async () => {
+    clearPagination();
+    await fetchAssembleComing();
+  });
 
   const fetchAssembleComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {
       await assembleStore.fetchAssembleComing({
         page: state.page,
         searchString: state.searchString,
+        filters: state.filters,
         parentData: {
           parentId: state.parentType ? state.parentId : null,
           parentType: state.parentType
@@ -119,6 +120,7 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
 
   const resetFilter = (): void => {
     state.searchString = '';
+    state.filters = EnumAssembleCominFilter.all;
   };
 
   /**

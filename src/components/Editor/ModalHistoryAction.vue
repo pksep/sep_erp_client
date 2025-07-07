@@ -92,7 +92,7 @@
           </YTableTd>
 
           <YTableTd class="modal-history-action__td">
-            {{ action?.user?.login }}
+            {{ action?.action.join(', \n') }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -111,7 +111,7 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
@@ -169,12 +169,20 @@ const parseDateHandle = str => {
 //   return formatForTable(actions);
 // };
 
-onMounted(async () => {
-  actionsStore.clearAllActions();
-  await fetchActions();
+watch(
+  () => props.open,
+  async () => {
+    if (!props.entityId) {
+      return closeModal();
+    }
+    if (props.open) {
+      actionsStore.clearAllActions();
+      await fetchActions();
 
-  state.openModal = true;
-});
+      state.openModal = true;
+    }
+  }
+);
 </script>
 
 <style scoped>
