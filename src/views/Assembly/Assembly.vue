@@ -15,6 +15,7 @@
           Сборка по операциям
         </YButton>
         <OrderFilter
+          is-single
           class="order-filter"
           data-testid="Assembly-Filters-OrderFilter"
           @unmount-select="orderFiltering"
@@ -180,7 +181,7 @@
                   data-testid="Assembly-TableBody-TdDesignation"
                 >
                   <span data-testid="Assembly-TableBody-Designation">{{
-                    assemble?.cbed?.designation || 'Нет Обозначения'
+                    assemble?.designation
                   }}</span>
                 </YTableTd>
                 <YTableTd
@@ -427,6 +428,7 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
+import { useStockOrderStore } from '@/stores/stock-order';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -434,7 +436,7 @@ const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
-// const stockStore = useStockOrderStore();
+const stockStore = useStockOrderStore();
 
 const state = reactive({
   description: '',
@@ -556,8 +558,6 @@ const openBuildOperation = () => {
 
 const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
-  // state.cbedIds = [];
-  // state.productIds = [];
   assembleStore.clearAssemble();
   clearPaginationData();
   state.searchString = str;
@@ -630,19 +630,18 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
       state.shipmentIds = ids;
       for (const id of state.shipmentIds) {
         const entity = await getShipments(id);
-        state.cbedIds = [...state.cbedIds, ...entity.cbed];
-        state.productIds = [...state.cbedIds, ...entity.product];
+        state.cbedIds = entity.cbed;
+        state.productIds = entity.product;
       }
       break;
 
     case OrderTypeEnum.sclad:
       state.stockIds = ids;
-      /*
       for (const id of state.stockIds) {
-        const ids = await getShipments(id);
-        state.cbedIds = [...state.cbedIds, ...ids];
+        const entity = await getShipments(id);
+        state.cbedIds = entity.cbed;
+        state.productIds = entity.product;
       }
-      */
       break;
   }
 
@@ -679,7 +678,6 @@ const openDocuments = async (
   id: number,
   typeIzd: AssemblyTypeIzdEnum
 ): Promise<void> => {
-  state.showModalFiles = true;
   state.loader = true;
   const entity =
     typeIzd === AssemblyTypeIzdEnum.cbed
@@ -694,6 +692,8 @@ const openDocuments = async (
   state.loader = false;
 
   if (!entity?.documents?.length) return showMessage('', 'Документов нет', 'w');
+
+  state.showModalFiles = true;
 
   state.itemFiles = entity.documents;
 };
@@ -751,28 +751,6 @@ const closeCbed = (): void => {
   state.cbedId = null;
 };
 
-/*
-const toSetOrders = async shipments => {
-  state.loader = true;
-
-  await clearAllAssemble({
-    shipmentId: shipments.id,
-    cbed_ids: shipments.cbed_ids,
-    product_ids: [shipments.product_id]
-  });
-  state.loader = false;
-};
-
-const toSetOrdersAss = async work => {
-  state.loader = true;
-  await clearAllAssemble({
-    cbed_ids: work.cbed_ids,
-    product_ids: work.product_ids
-  });
-  state.loader = false;
-};
-*/
-
 const selectTypeFilter = (
   type: 'selectType' | 'selectReadines',
   value: AssembleIzdEnum[] | SortReadinesEnum[]
@@ -801,19 +779,17 @@ const getShipments = async (shipmentsId: number) => {
     entityIds.cbed = res.cbedIds;
     entityIds.product = res.productIds;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
-    /*
     entityIds = stockStore.getStockOrders
       .filter(
         stock =>
           state.stockIds.includes(stock.id) &&
-          stock.items.some(item => item.cbed_id)
+          stock.items.some(item => item.cbed_id || item.product_id)
       )
       .flatMap(stock =>
         stock.items.map(item => item.cbed_id !== null && item.cbed_id)
       );
 
-    entityIds = entityIds.flat();
-    */
+    entityIds.cbed = entityIds.flat();
 
     if (state.stockIds.length) {
       clearPaginationData();
@@ -874,27 +850,12 @@ const clearPaginationData = () => {
   state.currentPage = 0;
   state.isArchive = false;
   state.searchString = '';
+  state.assemblyBodyItems = [];
 };
 
 const selectUser = (): void => {
   state.showModalUserList = true;
 };
-
-/*
-const clearAllAssemble = async (data?: any): Promise<void> => {
-  state.loader = true;
-  assembleStore.clearAssemble();
-  state.responsibleUserId = null;
-  state.sortTypeValue = AssembleIzdEnum.all;
-  state.sortReadinessValue = SortReadinesEnum.any;
-  state.selectShipmentId = data?.shipmentId ? data.shipmentId : null;
-  state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
-  state.productIds = data?.product_ids?.length ? data.product_ids : [];
-  clearPaginationData();
-  await updateData();
-  state.loader = false;
-};
-*/
 
 const paginationFetch = async () => {
   if (state.getAssembles.length) {
@@ -943,6 +904,7 @@ onMounted(async () => {
 
 onBeforeUnmount(async () => {
   state.loader = true;
+  clearPaginationData();
   assembleStore.clearAssemble();
   state.loader = false;
 });
@@ -977,7 +939,11 @@ onBeforeUnmount(async () => {
 }
 
 .assembly-order:has(aside.export-table.assembly__print-choose) {
-  grid-template-columns: 1fr 312px;
+  grid-template-columns: auto 312px;
+  overflow-x: hidden;
+  .order-filter__section {
+    --offset: 312px;
+  }
 }
 
 .assembly__select {
@@ -1001,11 +967,11 @@ td.assembly__td-type {
 
 .order-filter__section {
   grid-column: table;
-  overflow-x: hidden;
   padding: 15px;
   background: var(--white);
+  overflow-x: hidden;
+  max-width: calc(100vw - 265px - var(--offset));
   border-radius: 10px;
-  max-width: calc(100vw - 265px);
 }
 
 .assembly-table {
@@ -1062,7 +1028,7 @@ td.assembly__td-type {
   th.assembly__table-designation {
     width: 160px;
   }
-  th.assemble__table-th__name {
+  th.assembly__table-name {
     width: 412px;
   }
   th.assembly__table-datePlanOrered,
