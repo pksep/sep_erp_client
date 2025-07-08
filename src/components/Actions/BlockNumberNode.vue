@@ -13,11 +13,11 @@ defineProps(['data']);
 
 <style scoped>
 .is-used {
-  border-color: var(--text-blue);
-  background: var(--text-blue);
+  opacity: 1 !important;
 }
 
 .vue-flow__node-default {
+  opacity: 0.5;
   position: relative;
   padding: 4px;
   min-width: 50px;
