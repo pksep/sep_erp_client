@@ -151,12 +151,8 @@
                 <YCheckbox
                   style="vertical-align: middle; margin-left: 10px"
                   v-model="state.brak"
+                  @update:model-value="updateObjMaxKolvo"
                   data-testid="ModalMark-FlawInput"
-                  :disabled="
-                    (state.actualKol > state.objMaxDet &&
-                      state?.currentMark?.brak) ||
-                    +state.actualKol === 0
-                  "
                 />
               </span>
             </label>
@@ -408,7 +404,7 @@
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time4TableData-mainTime"
                 >
-                  {{ state.executionTime }}
+                  {{ Number(state.executionTime.toFixed(1)) }}
                 </YTableTd>
               </YTableRow>
             </template>
@@ -789,35 +785,7 @@ onBeforeMount(async () => {
   // Количество всех сделанных по заказу
   state.objKolvoAll = actualCreateByOrder;
 
-  if (props.maxByComplect !== null) {
-    state.objMaxDet = moreMinusNum(
-      props.maxByComplect -
-        state.izd.current.marks
-          .filter(mark => mark.id !== Number(props.markId))
-          .reduce((sum, mark) => {
-            if (!mark.ban)
-              sum += mark.brak
-                ? 0
-                : moreMinusNum(mark.kol - mark.quantity_shipped);
-            return sum;
-          }, 0)
-    );
-  } else if (props.markId) {
-    state.objMaxDet =
-      moreMinusNum(
-        state.objKolvoAll -
-          state.izd.current.marks
-            .filter(mark => mark.id !== Number(props.markId))
-            .reduce((sum, mark) => {
-              if (!mark.brak && !mark.ban)
-                sum += moreMinusNum(mark.kol - mark.quantity_shipped);
-              return sum;
-            }, 0)
-      ) + state.quantityShipped;
-  } else {
-    state.objMaxDet =
-      leftToDoByMarks(state.izd.current, state.izd) + state.quantityShipped;
-  }
+  updateObjMaxKolvo();
 
   state.operationId = state.izd.operation_id || state.izd.current.id;
 
@@ -849,6 +817,42 @@ onBeforeMount(async () => {
 onMounted(() => {
   state.openModal = true;
 });
+const updateObjMaxKolvo = () => {
+  if (state.brak) {
+    state.objMaxDet = state.objKolvoAll;
+    return;
+  }
+
+  if (props.maxByComplect !== null) {
+    state.objMaxDet = moreMinusNum(
+      props.maxByComplect -
+        state.izd.current.marks
+          .filter(mark => mark.id !== Number(props.markId))
+          .reduce((sum, mark) => {
+            if (!mark.ban)
+              sum += mark.brak
+                ? 0
+                : moreMinusNum(mark.kol - mark.quantity_shipped);
+            return sum;
+          }, 0)
+    );
+  } else if (props.markId) {
+    state.objMaxDet =
+      moreMinusNum(
+        state.objKolvoAll -
+          state.izd.current.marks
+            .filter(mark => mark.id !== Number(props.markId))
+            .reduce((sum, mark) => {
+              if (!mark.brak && !mark.ban)
+                sum += moreMinusNum(mark.kol - mark.quantity_shipped);
+              return sum;
+            }, 0)
+      ) + state.quantityShipped;
+  } else {
+    state.objMaxDet =
+      leftToDoByMarks(state.izd.current, state.izd) + state.quantityShipped;
+  }
+};
 </script>
 
 <style scoped>

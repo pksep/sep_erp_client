@@ -5,6 +5,7 @@
       width="24px"
       height="24px"
       class="accordion-button__arrow"
+      data-testid="accordion-icon"
     />
   </div>
 </template>
