@@ -7,11 +7,13 @@
   >
     <template #title>Отметка о выполнении</template>
 
-    <div class="modal-content">
-      <span class="subtitle">Информация о детали</span>
+    <div class="modal-content" data-testid="modal-content">
+      <span class="subtitle" data-testid="ModalMark-subtitle"
+        >Информация о детали</span
+      >
       <div class="head-block" data-testid="ModalMark-HeadBlock">
         <div>
-          <span class="title">Тип:</span>
+          <span class="title" data-testid="ModalMark-type-label">Тип:</span>
           <span data-testid="ModalMark-Type">
             {{
               state.typeIzdFromProps === ProductionOperationType.assembly
@@ -21,7 +23,9 @@
           >
         </div>
         <div>
-          <span class="title">Наименование:</span>
+          <span class="title" data-testid="ModalMark-ObjName-label"
+            >Наименование:</span
+          >
           <span
             data-testid="ModalMark-ObjName"
             class="link"
@@ -30,7 +34,7 @@
           >
         </div>
         <div>
-          <span class="title">Обозначение:</span>
+          <span class="title" data-testid="ModalMark-title">Обозначение:</span>
           <span
             data-testid="ModalMark-ObjName-Designation"
             class="link"
@@ -39,13 +43,17 @@
           >
         </div>
         <div>
-          <span class="title">Дата отметки:</span>
+          <span data-testid="ModalMark-Date-label" class="title"
+            >Дата отметки:</span
+          >
           <span data-testid="ModalMark-Date">{{
             new Date().toLocaleString('ru-RU').split(',')[0]
           }}</span>
         </div>
         <div class="operations">
-          <span class="title">Операция:</span>
+          <span class="title" data-testid="ModalMark-Operation-title"
+            >Операция:</span
+          >
           <div class="steps">
             <span
               v-if="!!state.izd?.before"
@@ -444,7 +452,7 @@
         </YButton>
         <YButton
           @click="save"
-          :disabled="!state.userId || !state.date"
+          :disabled="!state.userId || !state.date || !state.actualKol"
           v-if="!props.update"
           data-testid="ModalMark-Button-Save"
         >
@@ -452,7 +460,7 @@
         </YButton>
         <YButton
           v-else
-          :disabled="!state.userId || !state.date"
+          :disabled="!state.userId || !state.date || !state.actualKol"
           @click="fethUpdate"
           data-testid="ModalMark-Button-Update"
         >
@@ -735,10 +743,13 @@ onBeforeMount(async () => {
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
   state.oldMainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
-  state.executionTime =
-    state.operationExecutionTime.preTime +
-    state.operationExecutionTime.helperTime * state.actualKol +
-    state.operationExecutionTime.mainTime * state.actualKol;
+  state.executionTime = Number(
+    (
+      state.operationExecutionTime.preTime +
+      state.operationExecutionTime.helperTime * state.actualKol +
+      state.operationExecutionTime.mainTime * state.actualKol
+    ).toFixed(1)
+  );
   // Сортируем пользователей по отношению к операции
   const typeOperations = state.getTypeOperations.find(
     item => item.id === state.izd.tOperationId
@@ -851,6 +862,11 @@ const updateObjMaxKolvo = () => {
   } else {
     state.objMaxDet =
       leftToDoByMarks(state.izd.current, state.izd) + state.quantityShipped;
+  }
+  if (state.objMaxDet === 0) {
+    state.minDet = 0;
+    state.actualKol = 0;
+    console.log(state.actualKol);
   }
 };
 </script>
