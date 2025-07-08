@@ -412,7 +412,7 @@
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time4TableData-mainTime"
                 >
-                  {{ Number(state.executionTime.toFixed(1)) }}
+                  {{ Number((+state.executionTime || 0).toFixed(1)) }}
                 </YTableTd>
               </YTableRow>
             </template>
