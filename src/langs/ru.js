@@ -605,7 +605,7 @@ export default {
       tasks: 'Производственных заданий нет'
     }
   },
-  printChoose: {
+  exportTable: {
     title: 'Выбор столбцов',
     description: 'Укажите какие столбцы будут видны при печати',
     headerName: 'Наименование столбцов',

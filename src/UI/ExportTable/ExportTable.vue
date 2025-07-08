@@ -1,44 +1,48 @@
 <template>
-  <aside class="print-choose" :data-testid="`${props.dataTestid}-PrintChoose`">
-    <h4 class="print-choose__title" :data-testid="`${props.dataTestid}-Titile`">
-      {{ $tt('printChoose.title') }}
+  <aside class="export-table" :data-testid="`${props.dataTestid}-Aside`">
+    <h4 class="export-table__title" :data-testid="`${props.dataTestid}-Title`">
+      <slot name="title"> {{ $tt(`${props.translationPrefix}.title`) }} </slot>
     </h4>
     <p
-      class="print-choose__description"
+      class="export-table__description"
       :data-testid="`${props.dataTestid}-Description`"
     >
-      <span>*</span>{{ $tt('printChoose.description') }}
+      <span>*</span>
+      <slot name="description">
+        {{ $tt(`${props.translationPrefix}.description`) }}
+      </slot>
     </p>
-    <div class="print-choose__table-wrapper">
+    <div class="export-table__table-wrapper">
       <YTable
         :data-testid="`${props.dataTestid}-Table`"
-        class="print-choose__table"
+        class="export-table__table"
       >
         <template #head>
           <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-Row`">
             <YTableTh
-              class="print-choose__table-th__checkbox"
+              class="export-table__table-th__checkbox"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
               <YCheckbox
-                @change="checkAll"
+                @change="handleCheckAll"
                 :model-value="state.checkColumns.size === props.columns.length"
                 size="small"
                 data-testid="Checkbox-AllItems"
               />
             </YTableTh>
             <YTableTh
-              class="print-choose__table-th__name"
+              class="export-table__table-th__name"
               :data-testid="`${props.dataTestid}-Thead-Name`"
             >
-              {{ $tt('printChoose.headerName') }}
+              {{ $tt('exportTable.headerName') }}
             </YTableTh>
           </YHeadTableRow>
         </template>
         <template #search>
           <YSearch
-            :placeholder="$tt('printChoose.searchPlaceholder')"
+            :placeholder="$tt('exportTable.searchPlaceholder')"
             :data-testid="`${props.dataTestid}-Search`"
+            @enter="handleSearch"
           />
         </template>
         <template #body>
@@ -46,15 +50,15 @@
             v-for="(col, idx) of props.columns"
             :key="idx"
             :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
-            @click="getCheckColumn(idx)"
+            @click="handleSelect(col.value)"
           >
             <YTableTd
               class="center"
               :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
             >
               <YCheckbox
-                :model-value="state.checkColumns.has(idx)"
-                @update:model-value="() => getCheckColumn(idx)"
+                :model-value="state.checkColumns.has(col.value)"
+                @update:model-value="() => handleSelect(col.value)"
                 @click.stop
                 size="small"
                 data-testid="Checkbox-Element"
@@ -70,107 +74,112 @@
       </YTable>
     </div>
     <div
-      class="print-choose__table-buttons"
+      class="export-table__table-buttons"
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
-        class="print-choose__table-buttons__cancel"
+        class="export-table__table-buttons__cancel"
         :data-testid="`${props.dataTestid}-Buttons-Cancel`"
         type="primary"
         size="medium"
-        @click="cancel"
+        @click="handleCancel"
       >
-        {{ $tt('printChoose.buttons.cancel') }}
+        {{ $tt('exportTable.buttons.cancel') }}
       </YButton>
       <YButton
-        class="print-choose__table-buttons__print"
+        class="export-table__table-buttons__print"
         :data-testid="`${props.dataTestid}-Buttons-Print`"
         type="outline"
         size="medium"
-        @click="printColumns"
+        @click="handlePrint"
       >
         <template #left-icon>
           <YIcon name="printer" width="16" height="16" />
         </template>
-        {{ $tt('printChoose.buttons.print') }}
+        {{ $tt('exportTable.buttons.print') }}
       </YButton>
     </div>
   </aside>
 </template>
 
-<script setup lang="ts">
-import { reactive } from 'vue';
-import print from 'print-js';
-
-import { $tt } from '@/utils/translate';
+<script setup lang="ts" generic="T extends string | number">
+import { reactive, ref } from 'vue';
 import { toPascalCase } from '@/utils';
 
 import type {
-  IPrintChooseProps,
-  IPrintChooseEmits
-} from './interfaces/interfaces';
+  IExportTableEmits,
+  IExportTableProps,
+  IExportTableItems
+} from './interface/interface';
+import { ExportTypesEnum } from '@/components/Print/interfaces/interfaces';
+import printJS from 'print-js';
 
-const props = withDefaults(defineProps<IPrintChooseProps>(), {
-  dataTestid: 'PrintChoose'
+const props = withDefaults(defineProps<IExportTableProps<T>>(), {
+  dataTestid: 'ExportTable',
+  type: ExportTypesEnum.pdf
 });
 
-const emits = defineEmits<IPrintChooseEmits>();
+const emits = defineEmits<IExportTableEmits>();
 
-const state = reactive<{ checkColumns: Set<number> }>({
+const state = reactive<{ checkColumns: Set<number | string> }>({
   checkColumns: new Set()
 });
+/**
+ * Используем ref из-за конфликта generic с reactive
+ */
+const columns = ref<IExportTableItems<T>[]>([]);
 
-const checkAll = (val: boolean | null): void => {
-  if (val === null) return;
-  if (val) props.columns.forEach((_, inx) => state.checkColumns.add(inx));
-  else state.checkColumns.clear();
+const unmountSelect = (): void => {
+  emits('select', state.checkColumns);
 };
 
-const getCheckColumn = (id: number): void => {
+const handleCheckAll = (isSelected: boolean | null): void => {
+  if (isSelected === null) return;
+  if (isSelected) {
+    columns.value.forEach(item => state.checkColumns.add(item.label));
+  } else state.checkColumns.clear();
+  unmountSelect();
+};
+
+const handleSelect = (id: string | number): void => {
   if (state.checkColumns.has(id)) {
     state.checkColumns.delete(id);
   } else {
     state.checkColumns.add(id);
   }
-  emits('choose-columns', state.checkColumns);
+  unmountSelect();
 };
 
-const cancel = (): void => {
-  emits('close');
+const handleSearch = (): void => {};
+
+const handleCancel = (): void => {
+  emits('cancel');
 };
 
-const camelToKebab = (str: string): string => {
-  return str.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-};
-
-const getUnChecked = (): string[] => {
-  const kebabLabels = props.columns
-    .filter((_, inx) => !state.checkColumns.has(inx))
-    .map(col => camelToKebab(`${props.translationPrefix}-${col.label}`));
-  return kebabLabels;
-};
-
-const printColumns = (): void => {
-  const getUncheckedItems = getUnChecked();
-  const ignoreElements = props.ignoreElements ? props.ignoreElements : [];
-  print({
-    printable: `${camelToKebab(props.translationPrefix)}-body`,
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: $tt(`${props.translationPrefix}.title`),
-    ignoreElements: [
-      ...getUncheckedItems,
-      'table-checkbox',
-      'table-popover',
-      'table-search',
-      ...ignoreElements
-    ]
+const handlePrint = (): void => {
+  /*
+  if (selectColumns.value.some(column => column.value === 'number'))
+    items = items.map((item, idx) => ({
+      ...item,
+      number: idx + 1
+    }));
+    */
+  printJS({
+    printable: columns.value,
+    properties: columns.value.map(column => ({
+      field: column.label,
+      displayName: `${props.translationPrefix}.${column.label}`
+    })),
+    type: 'json',
+    documentTitle: `${props.translationPrefix}.export.title`,
+    onPrintDialogClose: handleCancel()
   });
+  emits('print');
 };
 </script>
 
 <style scoped>
-aside.print-choose {
+aside.export-table {
   display: grid;
   padding: 15px;
   box-shadow: 0px 0px 22px 0px #00000008;
@@ -179,16 +188,16 @@ aside.print-choose {
   border-radius: 10px;
 }
 
-h4.print-choose__title,
-p.print-choose__description {
+h4.export-table__title,
+p.export-table__description {
   margin: 0;
 }
 
-h4.print-choose__title {
+h4.export-table__title {
   font-size: 20px;
 }
 
-p.print-choose__description {
+p.export-table__description {
   font-size: 14px;
   & span {
     --red1: #f42c2b;
@@ -196,7 +205,7 @@ p.print-choose__description {
   }
 }
 
-.print-choose__table-buttons {
+.export-table__table-buttons {
   display: flex;
   gap: 10px;
   padding: 15px;
@@ -206,25 +215,25 @@ p.print-choose__description {
   box-shadow: 0px 0px 22px 0px #00000012;
 }
 
-.print-choose__table-wrapper {
+.export-table__table-wrapper {
   background: transparent;
   height: calc(100vh - 310px);
-  & .print-choose__table {
+  & .export-table__table {
     max-height: calc(100vh - 330px);
   }
 }
 
-.print-choose__table {
+.export-table__table {
   --th-vertical-padding: 24px;
   --th-horizontal-padding: 8px;
   & td,
   th {
     line-height: 100%;
   }
-  & th.print-choose__table-th__checkbox {
+  & th.export-table__table-th__checkbox {
     width: 50px;
   }
-  & th.print-choose__table-th__name {
+  & th.export-table__table-th__name {
     width: 232px;
   }
 }
