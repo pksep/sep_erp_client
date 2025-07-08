@@ -1,5 +1,5 @@
 <template>
-  <main class="base_contact">
+  <main class="base_cntact">
     <h3>База контактов</h3>
     <section class="base_contact__content">
       <div class="base_contact__content__filter">

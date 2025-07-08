@@ -1,5 +1,8 @@
 <template>
-  <YTableNew class="table-stock-order-items">
+  <YTableNew
+    class="table-stock-order-items"
+    :data-testid="`${props.dataTestid}-TableStockOrderItems-Table`"
+  >
     <template #colspan>
       <colgroup class="table-stock-order-items__clogroup">
         <col
@@ -16,40 +19,66 @@
     </template>
 
     <template #head>
-      <YHeadTableRowNew class="table-stock-order-items__head-row">
-        <YTableTh v-if="isEdit" class="table-stock-order-items__th">
+      <YHeadTableRowNew
+        class="table-stock-order-items__head-row"
+        :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead`"
+      >
+        <YTableTh
+          v-if="isEdit"
+          class="table-stock-order-items__th"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Select`"
+        >
           <div class="table-stock-order-items__wrapper">
             <YCheckbox
               size="small"
               v-model="state.isAllSelected"
               :disabled="isAllSelectedDisable"
               class="table-stock-order-items__checkbox"
+              :data-testid="`${props.dataTestid}-TableStockOrderItems-SelectAll`"
               @change="isSelected => handleAllSelect(isSelected)"
             />
           </div>
         </YTableTh>
 
-        <YTableTh class="table-stock-order-items__th">
+        <YTableTh
+          class="table-stock-order-items__th"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Number`"
+        >
           {{ $t('stockOrder.complectTable.headers.number') }}
         </YTableTh>
 
-        <YTableTh class="table-stock-order-items__th">
+        <YTableTh
+          class="table-stock-order-items__th"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Designation`"
+        >
           {{ $t('stockOrder.complectTable.headers.designation') }}
         </YTableTh>
 
-        <YTableTh class="table-stock-order-items__th">
+        <YTableTh
+          class="table-stock-order-items__th"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Name`"
+        >
           {{ $t('stockOrder.complectTable.headers.name') }}
         </YTableTh>
 
-        <YTableTh class="table-stock-order-items__th">
+        <YTableTh
+          class="table-stock-order-items__th"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Status`"
+        >
           {{ $t('stockOrder.complectTable.headers.status') }}
         </YTableTh>
 
-        <YTableTh class="table-stock-order-items__th">
+        <YTableTh
+          class="table-stock-order-items__th"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberInOrder`"
+        >
           {{ $t('stockOrder.complectTable.headers.numberInOrder') }}
         </YTableTh>
 
-        <YTableTh class="table-stock-order-items__th">
+        <YTableTh
+          class="table-stock-order-items__th"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberDone`"
+        >
           {{ $t('stockOrder.complectTable.headers.numberDone') }}
         </YTableTh>
       </YHeadTableRowNew>
@@ -62,6 +91,7 @@
         placeholder="Поиск по номеру заказа"
         @enter="handleSearch"
         @choosed="handleSearch"
+        :data-testid="`${props.dataTestid}-TableStockOrderItems-SearchInput`"
       />
     </template>
 
@@ -70,21 +100,28 @@
         v-for="item in items"
         :key="item.id"
         class="table-stock-order-items__row"
+        :data-testid="`${props.dataTestid}-TableStockOrderItems-TableRow-${item.id}`"
         @click="handleCickRow(item)"
       >
-        <YTableTd v-if="isEdit" class="table-stock-order-items__td">
+        <YTableTd
+          v-if="isEdit"
+          class="table-stock-order-items__td"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-Select`"
+        >
           <div class="table-stock-order-items__wrapper">
             <YTooltip
               :is-can-show="item.ban"
               class="table-stock-order-items__tooltip"
               position="top-left"
               :hint="$t('stockOrder.complectTable.selectDiabled')"
+              :data-testid="`${props.dataTestid}-TableStockOrderItems-Tooltip-${item.id}`"
             >
               <YCheckbox
                 :disabled="item.isDisabled"
                 v-model="item.isSelected"
                 size="small"
                 class="table-stock-order-items__checkbox"
+                :data-testid="`${props.dataTestid}-TableStockOrderItems-Checkbox-${item.id}`"
                 @change="isSelected => handleSelect(item.id, isSelected)"
                 @click.stop
               />
@@ -92,11 +129,17 @@
           </div>
         </YTableTd>
 
-        <YTableTd class="table-stock-order-items__td">
+        <YTableTd
+          class="table-stock-order-items__td"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-Number-${item.id}`"
+        >
           {{ numberOrder + '_' + item.id }}
         </YTableTd>
 
-        <YTableTd class="table-stock-order-items__td">
+        <YTableTd
+          class="table-stock-order-items__td"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-Designation-${item.id}`"
+        >
           <template v-if="item.detal">
             {{ item.detal?.designation }}
           </template>
@@ -110,7 +153,10 @@
           </template>
         </YTableTd>
 
-        <YTableTd class="table-stock-order-items__td">
+        <YTableTd
+          class="table-stock-order-items__td"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-Name-${item.id}`"
+        >
           <template v-if="item.detal">
             {{ item.detal?.name }}
             <DiscontinuedIcon v-if="item.detal?.discontinued" />
@@ -127,7 +173,10 @@
           </template>
         </YTableTd>
 
-        <YTableTd class="table-stock-order-items__td">
+        <YTableTd
+          class="table-stock-order-items__td"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-Status-${item.id}`"
+        >
           <YBadges
             class="table-stock-order-items__badges"
             :text="$t(`stockOrder.status.${item.statusLabel}`)"
@@ -138,12 +187,14 @@
 
         <YTableTd
           class="table-stock-order-items__td table-stock-order-items__td_center"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-NumberInOrder-${item.id}`"
         >
           {{ item.count_shipments }}
         </YTableTd>
 
         <YTableTd
           class="table-stock-order-items__td table-stock-order-items__td_center"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-NumberDone-${item.id}`"
         >
           {{ item.count_create }}
         </YTableTd>
@@ -156,11 +207,11 @@
 import {
   IComputedTableStockOrderItem,
   ITableStockOrderItemsEmit,
-  ITableStockOrderItemsPros,
-  TTableStockOrderItemBadgesType
+  TTableStockOrderItemBadgesType,
+  ITableStockOrderItemsProps,
+  ITableStockOrderItem
 } from '@/components/Sclad/interfaces/interfaces';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
 import { StatusStockOrderEnum } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
@@ -168,8 +219,9 @@ defineOptions({
   name: 'TableStockOrderItems'
 });
 
-const props = withDefaults(defineProps<ITableStockOrderItemsPros>(), {
-  isEdit: false
+const props = withDefaults(defineProps<ITableStockOrderItemsProps>(), {
+  isEdit: false,
+  dataTestid: 'TableStockOrderItems'
 });
 
 const emit = defineEmits<ITableStockOrderItemsEmit>();

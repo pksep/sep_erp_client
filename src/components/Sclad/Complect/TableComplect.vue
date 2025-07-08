@@ -252,7 +252,7 @@
                   src="@/assets/img/link.jpg"
                   @click="returnShipmentsDateModal(ass)"
                   class="link_img"
-                  atl="Показать"
+                  alt="Показать"
                   data-testid="TableComplect-TableComplect-RowShipmentsLink"
                 />
               </td>
@@ -433,11 +433,10 @@
       </div>
 
       <ModalAddWaybill
-        v-if="state.keyAddWaybill && state.selectedAss?.id"
-        :key="state.keyAddWaybill"
-        :type_open="state.type_open"
+        :open="state.showAddWaybill"
+        :type-open="state.typeOpen"
         :assemblyId="state.selectedAss?.id"
-        @unmount="clearFetchAssemble"
+        @close="clearFetchAssemble"
         :data-testid="`TableComplect-TableComplect-ModalAddWaybill${state.selectedAss?.id}`"
       />
       <ModalOpenFile
@@ -515,7 +514,6 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable.vue';
@@ -542,6 +540,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -554,7 +553,7 @@ const props = withDefaults(defineProps<ITableComplectProps>(), {
 });
 
 const state = reactive({
-  keyAddWaybill: null,
+  showAddWaybill: false,
   isShowDeactivate: false,
   selectedAssemblyKit: null,
   parentTypeFromProp: null,
@@ -578,7 +577,7 @@ const state = reactive({
   selectedAssemblyToShowHistory: null,
   selectedAss: null,
   span: null,
-  type_open: 'open',
+  typeOpen: null,
   assemblyWorkings: [],
 
   keyOperationPathModal: 0,
@@ -626,8 +625,8 @@ const unmountOperationPath = async assemble => {
 
 const addWaybill = (to = 'add') => {
   state.showWaybillModal = true;
-  state.keyAddWaybill = random(1, 999);
-  state.type_open = to;
+  state.showAddWaybill = true;
+  state.typeOpen = to;
 };
 
 const selectAssemblyKit = (kit): void => {
@@ -802,6 +801,8 @@ const getUserById = userId => {
 
 const clearFetchAssemble = async () => {
   clearSets();
+  state.showAddWaybill = false;
+  state.selectedAss = null;
   await updateAssemble();
 };
 
@@ -809,6 +810,7 @@ const updateAssemble = async () => {
   const isFilterByShipment = state.cbed_ids.length || state.product_id;
   const isFilterByWorkers =
     state.cbed_ids_workers.length || state.product_ids.length;
+  state.loader = true;
 
   await assembleStore.fetchAssemblePlan({
     type: props.type,
@@ -830,6 +832,8 @@ const updateAssemble = async () => {
       : null,
     isShowDeactivate: state.isShowDeactivate
   });
+
+  state.loader = false;
 };
 
 const paginationFetch = async () => {
@@ -913,5 +917,9 @@ table {
   display: flex;
   gap: 4px;
   position: relative;
+}
+
+:deep(.table-td) {
+  hyphens: auto;
 }
 </style>

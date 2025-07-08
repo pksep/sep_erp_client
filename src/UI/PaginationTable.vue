@@ -59,7 +59,7 @@
                 { passive: isPassiveRow(mat).value }
               ]"
               @click="() => handleClick(mat, type)"
-              @dblclick="dbHandle"
+              @dblclick.stop="dbHandle(mat.id)"
               :data-testid="`${props.dataTestid}-Tbody-TableRow`"
             >
               <td
@@ -168,8 +168,8 @@ const handleClick = async (entity, type) => {
   });
 };
 
-const dbHandle = () => {
-  emit('dbchange');
+const dbHandle = (id: number) => {
+  emit('dbchange', id);
 };
 
 const clearSelectedTypes = (): void => {

@@ -50,7 +50,7 @@ export interface IModalNormTimeOperationProps extends IDataTestidProp {
 }
 
 export interface IModalShComplitList extends IDataTestidProp, IYModal {
-  shipmentId: number;
+  shipmentId?: number;
   dataTestid?: string;
 }
 
@@ -110,7 +110,9 @@ export interface ISelectTypeComingProps extends IDataTestidProp {
 
 export type TTableStockOrderItemBadgesType = 'green' | 'pink' | 'blue';
 
-export interface ITableStockOrderItem extends IModelStockOrderItem {
+export interface ITableStockOrderItem
+  extends IModelStockOrderItem,
+    IDataTestidProp {
   isSelected: boolean;
   status: StatusStockOrderEnum;
   isDisabled: boolean;
@@ -121,7 +123,7 @@ export interface IComputedTableStockOrderItem extends ITableStockOrderItem {
   statusBadgesType: TTableStockOrderItemBadgesType;
 }
 
-export interface ITableStockOrderItemsPros {
+export interface ITableStockOrderItemsProps extends IDataTestidProp {
   isEdit?: boolean;
   items: IModelStockOrderItem[];
   numberOrder: string;

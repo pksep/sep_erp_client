@@ -677,7 +677,7 @@ const save = async (): Promise<void> => {
   emits('save', state.formData, () => {
     showMessage(
       '',
-      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'Обновлена' : 'Создана'}.`,
+      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'обновлена' : 'создана'}.`,
       's'
     );
     if (props.action === ActionsEnum.update) {

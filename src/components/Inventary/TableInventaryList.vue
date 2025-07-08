@@ -45,16 +45,16 @@
       @dbchange="dblClickItem"
     />
     <ModalInformation
-      v-if="state.showModal"
-      :id="state.getOneInventary?.id"
-      :key="state.keyWhenModalGenerateFileOpen"
+      :open="state.showModal"
+      :id="state.selectEntities?.itemId"
+      @unmount="state.showModal = false"
     />
   </div>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive, watch, onMounted } from 'vue';
-import PaginationTable from '@/UI/PaginationTable.vue';
+import PaginationTable from '@/UI/PaginationTableNew.vue';
 import ModalInformation from '@/components/Inventary/ModalInformation.vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
@@ -127,9 +127,9 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   }
 };
 
-const dblClickItem = async (): Promise<void> => {
-  state.showModal = true;
-  state.keyWhenModalGenerateFileOpen = random(1, 999);
+const dblClickItem = async (id: number): Promise<void> => {
+  state.selectEntities.itemId = id;
+  setTimeout(() => (state.showModal = true), 300);
 };
 
 const clearInventaryType = () => {
@@ -205,5 +205,12 @@ onMounted(async () => {
   grid-template-columns: repeat(3, 1fr);
   justify-content: start;
   gap: 10px;
+}
+
+:deep(.base-pagination-table) {
+  width: calc(100vw / 3 - 90px);
+  --base-pagination-table-height: calc(100vh - 285px);
+  padding: 12px;
+  padding-right: 2px;
 }
 </style>
