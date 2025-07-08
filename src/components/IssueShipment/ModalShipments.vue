@@ -8,6 +8,7 @@
       <h3>
         Заказ {{ state.pretterNumberOrder }}
         <span
+          v-if="!!state.selectProduct.attention"
           class="warning-block"
           :data-testid="`${props.dataTestid}-Warning-Block`"
         >

@@ -285,7 +285,7 @@
                   {{ shipments.product ? shipments.product.name : 'Нет Изделия'
                   }}<span
                     class="warning-block"
-                    v-if="shipments.bron"
+                    v-if="shipments.bron || !!shipments.product?.attention"
                     :data-testid="`${props.dataTestid}-Product-WarningBlock`"
                   >
                     <YIcon
@@ -937,7 +937,7 @@ div.shipments-content {
   max-height: calc(100vh - 320px);
 
   & th {
-    line-height: 100%;
+    line-height: 18px;
     height: 66px;
   }
 

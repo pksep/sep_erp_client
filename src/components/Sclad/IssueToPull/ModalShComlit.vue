@@ -290,7 +290,7 @@
                 <YTableTd
                   data-testid="ModalShComlit-TableBodyChild-FabricNumber"
                 >
-                  {{ shipmentShildren?.product?.designation || '-' }}
+                  {{ shipmentShildren?.product?.articl || '-' }}
                 </YTableTd>
                 <YTableTd
                   class="center"
@@ -548,6 +548,7 @@ const state = reactive({
   shipments: null,
 
   dateOrder: new Date().toLocaleDateString('ru-RU'),
+  articl: '',
   numberOrder: '',
   dateShipments: new Date().toLocaleDateString('ru-RU'),
   fabricNumber: '',
@@ -615,6 +616,7 @@ const filterUsers = (
 const update = () => {
   state.dateOrder = state.shipments.date_order;
   state.numberOrder = state.shipments.number_order;
+  state.articl = state.shipments?.product?.articl;
   state.dateShipments = dateToTimestampFormat(state.shipments.date_shipments);
   state.fabricNumber = state.shipments?.product?.designation;
   state.selectedCompany = null;
@@ -892,7 +894,7 @@ table {
   & th {
     height: 66px;
     font-size: 14px;
-    line-height: 100%;
+    line-height: 18px;
   }
 
   & .td-flex {
@@ -944,6 +946,10 @@ table {
 
 * {
   overflow-wrap: anywhere;
+}
+
+.modal-content {
+  min-height: calc(100vh - 194px);
 }
 
 :deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {
