@@ -1,8 +1,9 @@
 <template>
   <TemplateRightModal
     v-bind="props"
-    :is-active-action="isCanSave"
     class="modal-workers-for-izd"
+    :data-testid="`${props.dataTestid}`"
+    :is-active-action="isCanSave"
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-action="unmountSave"
@@ -10,28 +11,29 @@
     <template #title>Редактирование</template>
 
     <template #default>
-      <div class="modal-workers-for-izd__content">
-        <div class="modal-workers-for-izd__info">
-          <div class="modal-workers-for-izd__label">
-            <div class="modal-workers-for-izd__label-title">Всего заказано</div>
-
-            <div class="modal-workers-for-izd__label-value">
-              {{ state.shipmentsCount }}
+      <div
+        class="modal-workers-for-izd__content"
+        :data-testid="`${props.dataTestid}-Content`"
+      >
+        <div
+          class="modal-workers-for-izd__info"
+          :data-testid="`${props.dataTestid}-Content-Info`"
+        >
+          <div
+            class="modal-workers-for-izd__label"
+            :data-testid="`${props.dataTestid}-Content-Info-Designation`"
+          >
+            <div
+              class="modal-workers-for-izd__label-title"
+              :data-testid="`${props.dataTestid}-Content-Info-Designation-Title`"
+            >
+              Обозначение
             </div>
-          </div>
 
-          <div class="modal-workers-for-izd__label">
-            <div class="modal-workers-for-izd__label-title">Всего сделано</div>
-
-            <div class="modal-workers-for-izd__label-value">
-              {{ state.createCount }}
-            </div>
-          </div>
-
-          <div class="modal-workers-for-izd__label">
-            <div class="modal-workers-for-izd__label-title">Обозначение</div>
-
-            <div class="modal-workers-for-izd__label-value">
+            <div
+              class="modal-workers-for-izd__label-value"
+              :data-testid="`${props.dataTestid}-Content-Info-Designation-Value`"
+            >
               {{ props.izd?.designation }}
             </div>
 
@@ -39,21 +41,34 @@
               class="modal-workers-for-izd__tooltip"
               hint="Копировать"
               position="top-right"
+              :data-testid="`${props.dataTestid}-Content-Info-Designation-CopyIconTooltipDesignation`"
             >
               <YIcon
                 class="modal-workers-for-izd__copy"
                 name="copy"
                 width="24"
                 height="24"
+                :data-testid="`${props.dataTestid}-Content-Info-Designation-CopyIconDesignation`"
                 @click="copyToClipboard(props.izd?.designation)"
               />
             </YTooltip>
           </div>
 
-          <div class="modal-workers-for-izd__label">
-            <div class="modal-workers-for-izd__label-title">Наименование</div>
+          <div
+            class="modal-workers-for-izd__label"
+            :data-testid="`${props.dataTestid}-Content-Info-Name`"
+          >
+            <div
+              class="modal-workers-for-izd__label-title"
+              :data-testid="`${props.dataTestid}-Content-Info-Name-Title`"
+            >
+              Наименование
+            </div>
 
-            <div class="modal-workers-for-izd__label-value">
+            <div
+              class="modal-workers-for-izd__label-value"
+              :data-testid="`${props.dataTestid}-Content-Info-Name-Value`"
+            >
               {{ props.izd?.name }}
             </div>
 
@@ -61,29 +76,85 @@
               class="modal-workers-for-izd__tooltip"
               hint="Копировать"
               position="top-right"
+              :data-testid="`${props.dataTestid}-Content-Info-Name-CopyIconTooltipName`"
             >
               <YIcon
                 class="modal-workers-for-izd__copy"
                 name="copy"
                 width="24"
                 height="24"
+                :data-testid="`${props.dataTestid}-Content-Info-Name-CopyIconName`"
                 @click="copyToClipboard(props.izd?.name)"
               />
             </YTooltip>
           </div>
+
+          <div
+            class="modal-workers-for-izd__label"
+            :data-testid="`${props.dataTestid}-Content-Info-ShipmentCount`"
+          >
+            <div
+              class="modal-workers-for-izd__label-title"
+              :data-testid="`${props.dataTestid}-Content-Info-ShipmentCount-Title`"
+            >
+              Всего заказано
+            </div>
+
+            <div
+              class="modal-workers-for-izd__label-value"
+              :data-testid="`${props.dataTestid}-Content-Info-ShipmentCount-Value`"
+            >
+              {{ state.shipmentsCount }}
+            </div>
+          </div>
+
+          <div
+            class="modal-workers-for-izd__label"
+            :data-testid="`${props.dataTestid}-Content-Info-CreateCount`"
+          >
+            <div
+              class="modal-workers-for-izd__label-title"
+              :data-testid="`${props.dataTestid}-Content-Info-CreateCount-Title`"
+            >
+              Всего сделано
+            </div>
+
+            <div
+              class="modal-workers-for-izd__label-value"
+              :data-testid="`${props.dataTestid}-Content-Info-CreateCount-Value`"
+            >
+              {{ state.createCount }}
+            </div>
+          </div>
         </div>
 
-        <div class="modal-workers-for-izd__block">
-          <div class="modal-workers-for-izd__block-title">Сборки</div>
+        <div
+          class="modal-workers-for-izd__block"
+          :data-testid="`${props.dataTestid}-Content-Block`"
+        >
+          <div
+            class="modal-workers-for-izd__block-title"
+            :data-testid="`${props.dataTestid}-Content-Block-Title`"
+          >
+            Сборки
+          </div>
 
-          <div class="modal-workers-for-izd__warning">
-            <span class="modal-workers-for-izd__attention">*</span>
+          <div
+            class="modal-workers-for-izd__warning"
+            :data-testid="`${props.dataTestid}-Content-Block-Warning`"
+          >
+            <span
+              class="modal-workers-for-izd__attention"
+              :data-testid="`${props.dataTestid}-Content-Block-Warning-Attention`"
+              >*</span
+            >
             Число заказанных не должно быть меньше сделанного по заказу
           </div>
 
           <WorkersForIzdTable
-            :orders="stateTable.items"
             class="modal-workers-for-izd__table"
+            :orders="stateTable.items"
+            :data-testid="`${props.dataTestid}-Content-Block-Table`"
             @unmount-select="unmountSelect"
             @unmount-change="unmountChange"
           />
@@ -92,10 +163,14 @@
     </template>
 
     <template #right-buttons>
-      <div class="modal-workers-for-izd__buttons">
+      <div
+        class="modal-workers-for-izd__buttons"
+        :data-testid="`${props.dataTestid}-RightButtons`"
+      >
         <YButton
           class="modal-workers-for-izd__button"
           :disabled="!isCanArchive"
+          :data-testid="`${props.dataTestid}-RightButtons-Archive`"
           @click="handleArchiveItems"
         >
           <template #left-icon>
@@ -104,6 +179,7 @@
               name="archive"
               width="16"
               height="16"
+              :data-testid="`${props.dataTestid}-RightButtons-Archive-Icon`"
             />
           </template>
 
@@ -156,6 +232,7 @@ const {
 });
 
 const props = withDefaults(defineProps<IModalWorkersForIzdProps>(), {
+  dataTestid: 'ModalWorkersForIzd',
   access: false
 });
 const emit = defineEmits<IModalWorkersForIzdEmit>();
@@ -310,6 +387,7 @@ input[type='number'] {
 .modal-workers-for-izd__table {
 }
 .modal-workers-for-izd__copy {
+  cursor: pointer;
 }
 
 button.modal-workers-for-izd__button {

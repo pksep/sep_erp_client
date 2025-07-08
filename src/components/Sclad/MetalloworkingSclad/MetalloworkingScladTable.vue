@@ -335,6 +335,8 @@
           @unmount-close="unmountCloseModal"
           @unmount-update="unmountUpdate"
         />
+
+        <!-- <ModalNeedShipmentsToSclad :open="state.isShowBelongin" :acess="hasAcess" :id="state."/> -->
       </Teleport>
     </template>
   </YTable>
@@ -349,6 +351,7 @@ import {
   IMetalloworkingScladTableProps,
   IMetalloworkinScladTableItemWithActions
 } from '@/components/Sclad/MetalloworkingSclad/interface';
+// import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import usePopover from '@/extensions/popover/use-popover';
@@ -390,6 +393,7 @@ const state = reactive<{
   isShowDetal: boolean;
   isShowOperations: boolean;
   isShowEdit: boolean;
+  isShowBelongin: boolean;
   selectedDetalId: number | null;
   selectedDetal: {
     id: number;
@@ -403,6 +407,7 @@ const state = reactive<{
   isShowOrders: false,
   isShowEdit: false,
   isShowDetal: false,
+  isShowBelongin: false,
   isShowOperations: false,
   selectedDetalId: null,
   selectedDetal: null,
@@ -422,6 +427,7 @@ const unmountCloseModal = (): void => {
   state.isShowDetal = false;
   state.isShowOperations = false;
   state.isShowEdit = false;
+  state.isShowBelongin = false;
   state.selectedDetalId = null;
   state.selectedDetal = null;
   state.selectedMetalloworkingId = null;

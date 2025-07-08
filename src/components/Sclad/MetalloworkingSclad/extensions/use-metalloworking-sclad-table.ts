@@ -238,6 +238,12 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
       precentCreated: string;
     }
   ): IMetalloworkingScladExtensionTableItem => {
+    const productionOperationTas =
+      item.production_task?.[0]?.production_operation_pos?.find(
+        operation => operation.id === item.id
+      );
+
+    const orderedByProduction = productionOperationTas?.quantity || 0;
     return {
       countOnWarehouse: item?.detal?.quantity || 0,
       dateByUrgency: item?.shipment?.date_by_urgency
@@ -257,7 +263,7 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
         : 0,
       operations: item?.tech_process?.operations?.length || 0,
       ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
-      orderedByProduction: 0,
+      orderedByProduction,
       readness: Number(item?.precentCreated)
     };
   };

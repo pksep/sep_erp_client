@@ -38,10 +38,28 @@ export interface IModalMarkProps extends IDataTestidProp {
   productionTaksId?: number;
 }
 
-export interface IModalNeedShipmentsToScladProps extends IDataTestidProp {
-  type: string;
+export interface IModalNeedShipmentsToScladProps
+  extends IDataTestidProp,
+    IYModal {
+  type: IzdType;
   id: number;
   acess?: boolean;
+}
+
+export interface IBelonginItem {
+  id: number;
+  name: string;
+  designation: string;
+  type: IzdType;
+  typeLabel: string;
+  shipmentsCount: number;
+  productionOrdered: number;
+  needsForIzd: number;
+  needsForIzdSclad: number;
+  popovers: {
+    value: string;
+    function: () => void;
+  }[];
 }
 
 export interface IModalNormTimeOperationProps extends IDataTestidProp {
