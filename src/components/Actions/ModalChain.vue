@@ -112,7 +112,6 @@ const closeModal = (): void => {
   state.openModal = false;
   setTimeout(() => emits('unmount'), 10);
 };
-
 const setActualData = async (): Promise<void> => {
   if (!props.actionId) closeModal();
 
@@ -124,17 +123,20 @@ const setActualData = async (): Promise<void> => {
   nodes.value = [];
   edges.value = [];
 
+  const isCurrentUsed = state.selectedAction?.id === props.actionId;
+
   nodes.value.push({
-    id: `${props.actionId}`,
+    id: `${state.selectedAction?.id}`,
     type: 'blockNumber',
     data: {
       label: `${state.selectedAction?.parsedActionsText?.join(', \n')}`,
-      createdAt: state.selectedAction?.createdAt
+      createdAt: state.selectedAction?.createdAt,
+      used: isCurrentUsed
     },
     position: { x: 0, y: 0 }
   });
 
-  calculateTreeLayout(state.selectedAction, 0, -250, 250);
+  calculateTreeLayout(state.selectedAction, 0, -250, 250, isCurrentUsed);
 
   state.loader = false;
 };
@@ -143,7 +145,8 @@ const calculateTreeLayout = (
   parentAction: any,
   level: number,
   minX: number,
-  maxX: number
+  maxX: number,
+  isUsedBranch: boolean = false
 ): void => {
   if (!parentAction?.child_actions?.length) return;
 
@@ -154,12 +157,15 @@ const calculateTreeLayout = (
     const x = minX + step * (index + 1);
     const y = (level + 1) * 100;
 
+    const isChildUsed = isUsedBranch || childAction.id === props.actionId;
+
     nodes.value.push({
       id: `${childAction.id}`,
       type: 'blockNumber',
       data: {
         label: `${childAction?.parsedActionsText?.join(', \n')}`,
-        createdAt: state.selectedAction?.createdAt
+        createdAt: childAction?.createdAt,
+        used: isChildUsed
       },
       position: { x, y }
     });
@@ -178,7 +184,8 @@ const calculateTreeLayout = (
       childAction,
       level + 1,
       Math.max(minX, childMinX),
-      Math.min(maxX, childMaxX)
+      Math.min(maxX, childMaxX),
+      isChildUsed
     );
   });
 };
@@ -212,29 +219,6 @@ onMounted(async () => {
   width: 100%;
   background-color: #f8f8f8;
 }
-
-/* :deep(.vue-flow__node) {
-  width: auto !important;
-  height: auto !important;
-  max-width: 100px;
-  font-size: 8px !important;
-  padding: 2px !important;
-}
-
-:deep(.vue-flow__edge-text) {
-  font-size: 6px !important;
-}
-
-.short-information__characteristic-title {
-  display: grid;
-  align-content: center;
-  height: 100%;
-}
-
-.short-information__characteristic-items {
-  word-break: break-all;
-  padding: 8px 11.5px;
-} */
 
 .modal-chain {
   width: 1124px;

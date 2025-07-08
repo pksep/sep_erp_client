@@ -1,5 +1,5 @@
 <template>
-  <div class="vue-flow__node-default">
+  <div :class="{ 'vue-flow__node-default': true, 'is-used': data.used }">
     <div class="node-label">{{ data.label }}</div>
 
     <div class="block-number">{{ getLocalTime(data.createdAt) }}</div>
@@ -12,6 +12,11 @@ defineProps(['data']);
 </script>
 
 <style scoped>
+.is-used {
+  border-color: var(--text-blue);
+  background: var(--text-blue);
+}
+
 .vue-flow__node-default {
   position: relative;
   padding: 4px;
