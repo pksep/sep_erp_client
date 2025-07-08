@@ -1,7 +1,9 @@
 <template>
   <aside class="export-table" :data-testid="`${props.dataTestid}-Aside`">
     <h4 class="export-table__title" :data-testid="`${props.dataTestid}-Title`">
-      <slot name="title"> {{ $tt(`${props.translationPrefix}.title`) }} </slot>
+      <slot name="title">
+        {{ $tt(`${state.setInformationOfExport}.title`) }}
+      </slot>
     </h4>
     <p
       class="export-table__description"
@@ -9,7 +11,7 @@
     >
       <span>*</span>
       <slot name="description">
-        {{ $tt(`${props.translationPrefix}.description`) }}
+        {{ $tt(`${state.setInformationOfExport}.description`) }}
       </slot>
     </p>
     <div class="export-table__table-wrapper">
@@ -50,15 +52,15 @@
             v-for="(col, idx) of props.columns"
             :key="idx"
             :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
-            @click="handleSelect(col.value)"
+            @click="handleSelect(col.label)"
           >
             <YTableTd
               class="center"
               :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
             >
               <YCheckbox
-                :model-value="state.checkColumns.has(col.value)"
-                @update:model-value="() => handleSelect(col.value)"
+                :model-value="state.checkColumns.has(col.label)"
+                @update:model-value="() => handleSelect(col.label)"
                 @click.stop
                 size="small"
                 data-testid="Checkbox-Element"
@@ -102,32 +104,34 @@
   </aside>
 </template>
 
-<script setup lang="ts" generic="T extends string | number">
-import { reactive, ref } from 'vue';
+<script setup lang="ts" generic="T extends string | number, ExportData">
+import { reactive, computed, ComputedRef } from 'vue';
+import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 
 import type {
   IExportTableEmits,
-  IExportTableProps,
-  IExportTableItems
+  IExportTableProps
 } from './interface/interface';
-import { ExportTypesEnum } from '@/components/Print/interfaces/interfaces';
 import printJS from 'print-js';
+import { ExportTypesEnum } from './interface/interface';
 
-const props = withDefaults(defineProps<IExportTableProps<T>>(), {
+const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
   dataTestid: 'ExportTable',
   type: ExportTypesEnum.pdf
 });
 
 const emits = defineEmits<IExportTableEmits>();
 
-const state = reactive<{ checkColumns: Set<number | string> }>({
-  checkColumns: new Set()
+const state = reactive<{
+  checkColumns: Set<number | string>;
+  setInformationOfExport: ComputedRef<string>;
+}>({
+  checkColumns: new Set(),
+  setInformationOfExport: computed(() =>
+    props.type === ExportTypesEnum.pdf ? 'exportTable.pdf' : 'exportTable.excel'
+  )
 });
-/**
- * Используем ref из-за конфликта generic с reactive
- */
-const columns = ref<IExportTableItems<T>[]>([]);
 
 const unmountSelect = (): void => {
   emits('select', state.checkColumns);
@@ -136,7 +140,7 @@ const unmountSelect = (): void => {
 const handleCheckAll = (isSelected: boolean | null): void => {
   if (isSelected === null) return;
   if (isSelected) {
-    columns.value.forEach(item => state.checkColumns.add(item.label));
+    props.columns.forEach(item => state.checkColumns.add(item.label));
   } else state.checkColumns.clear();
   unmountSelect();
 };
@@ -153,26 +157,27 @@ const handleSelect = (id: string | number): void => {
 const handleSearch = (): void => {};
 
 const handleCancel = (): void => {
+  state.checkColumns.clear();
   emits('cancel');
 };
 
 const handlePrint = (): void => {
-  /*
-  if (selectColumns.value.some(column => column.value === 'number'))
-    items = items.map((item, idx) => ({
-      ...item,
-      number: idx + 1
-    }));
-    */
+  const columns = props.columns
+    .map(column => {
+      if (state.checkColumns.has(column.label)) {
+        return {
+          field: column.label,
+          displayName: $tt(`${props.translationPrefix}.${column.label}`)
+        };
+      }
+    })
+    .filter(Boolean);
   printJS({
-    printable: columns.value,
-    properties: columns.value.map(column => ({
-      field: column.label,
-      displayName: `${props.translationPrefix}.${column.label}`
-    })),
+    printable: [...props.elements],
+    properties: columns,
     type: 'json',
-    documentTitle: `${props.translationPrefix}.export.title`,
-    onPrintDialogClose: handleCancel()
+    documentTitle: $tt(`${props.translationPrefix}.export.title`),
+    onPrintDialogClose: () => handleCancel()
   });
   emits('print');
 };
@@ -217,9 +222,9 @@ p.export-table__description {
 
 .export-table__table-wrapper {
   background: transparent;
-  height: calc(100vh - 310px);
+  height: calc(100vh - 350px);
   & .export-table__table {
-    max-height: calc(100vh - 330px);
+    max-height: calc(100vh - 350px);
   }
 }
 

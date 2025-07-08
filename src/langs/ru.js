@@ -228,6 +228,9 @@ export default {
     companyWideTasks: 'Общецеховые задачи'
   },
   assembleTable: {
+    export: {
+      title: 'Сборка'
+    },
     image: 'Изображение',
     type: 'Тип',
     designation: 'Обозначение',
@@ -241,7 +244,8 @@ export default {
     countOfSclad: 'Кол-во на складе',
     operation: 'Операции',
     completionPercent: 'Готовность в %',
-    completionToBuild: 'Готовность к сборке...'
+    completionToBuild: 'Готовность к сборке...',
+    timeComplete: 'Время на сборку, ч'
   },
   workStatus: {
     data: 'Дата задачи',
@@ -606,8 +610,10 @@ export default {
     }
   },
   exportTable: {
-    title: 'Выбор столбцов',
-    description: 'Укажите какие столбцы будут видны при печати',
+    pdf: {
+      title: 'Выбор столбцов',
+      description: 'Укажите какие столбцы будут видны при печати'
+    },
     headerName: 'Наименование столбцов',
     searchPlaceholder: 'Поиск по наименованию',
     buttons: {
