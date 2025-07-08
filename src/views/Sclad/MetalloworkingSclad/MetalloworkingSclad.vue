@@ -46,6 +46,7 @@
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
+              @unmount-update="unmountUpdateByDetalId"
             />
           </div>
 
@@ -655,13 +656,13 @@
       :data-testid="`MetalloworkingSclad-PrintControls-ModalDetal${state.parametrs_detal}`"
     />
 
-    <ModalWorkersForIzd
+    <!-- <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
       :metall="state.WorkersForIzdArr"
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
       :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
-    />
+    /> -->
 
     <ModalPromptMini
       v-if="state.promtKeys"
@@ -712,7 +713,6 @@ import {
   returnDificit,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
@@ -751,6 +751,7 @@ const {
   unmountCloseSelectTablePrint,
   unmountSelectColumn,
   unmountSearch,
+  unmountUpdateByDetalId,
   handlePrint: unmountPrint,
   callPagination: unmountScroll,
   selectColumns,

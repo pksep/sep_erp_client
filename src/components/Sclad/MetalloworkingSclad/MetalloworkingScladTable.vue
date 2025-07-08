@@ -325,6 +325,17 @@
           :data-testid="`MetalloworkingSclad-PrintControls-ModalOperationPathMetaloworking${state?.selectedMetalloworkingId}`"
           @unmount="unmountCloseModal"
         />
+
+        <ModalWorkersForIzd
+          :order-id="state.selectedMetalloworkingId"
+          :open="state.isShowEdit"
+          :type="IzdType.detal"
+          :izd="state.selectedDetal"
+          :access="hasAcess"
+          :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkersForIzd${state?.selectedDetal?.id}`"
+          @unmount-close="unmountCloseModal"
+          @unmount-update="unmountUpdate"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -340,10 +351,11 @@ import {
   IMetalloworkinScladTableItemWithActions
 } from '@/components/Sclad/MetalloworkingSclad/interface';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { PositionItemType } from '@sep-erp-server/zod-shared';
+import { IzdType, PositionItemType } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -378,15 +390,23 @@ const state = reactive<{
   isShowOrders: boolean;
   isShowDetal: boolean;
   isShowOperations: boolean;
+  isShowEdit: boolean;
   selectedDetalId: number | null;
+  selectedDetal: {
+    id: number;
+    name: string;
+    designation?: string;
+  } | null;
   selectedMetalloworkingId: number | null;
 }>({
   items: [],
   isTotalSelect: false,
   isShowOrders: false,
+  isShowEdit: false,
   isShowDetal: false,
   isShowOperations: false,
   selectedDetalId: null,
+  selectedDetal: null,
   selectedMetalloworkingId: null
 });
 
@@ -402,14 +422,22 @@ const unmountCloseModal = (): void => {
   state.isShowOrders = false;
   state.isShowDetal = false;
   state.isShowOperations = false;
+  state.isShowEdit = false;
   state.selectedDetalId = null;
+  state.selectedDetal = null;
   state.selectedMetalloworkingId = null;
 };
+
+const unmountUpdate = (detalId: number): void =>
+  emit('unmount-update', detalId);
 
 watch(
   () => props.items,
   () => {
     init();
+  },
+  {
+    deep: true
   }
 );
 
@@ -488,7 +516,15 @@ const getItemsWithActions = (
         {
           value: 'Редактирование',
           function: () => {
-            console.log(item.id, ' Редактирование');
+            state.selectedDetal = {
+              id: item.entityId,
+              name: item.name,
+              designation: item.designation
+            };
+
+            state.selectedMetalloworkingId = item.id;
+
+            state.isShowEdit = true;
           }
         }
       ]

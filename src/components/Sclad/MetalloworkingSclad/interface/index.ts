@@ -35,4 +35,5 @@ export interface IMetalloworkingScladTableProps
 
 export interface IMetalloworkingScladTableEmit extends ITableEmit {
   (e: 'unmount-select', ids: number[]): void;
+  (e: 'unmount-update', detalId: number): void;
 }

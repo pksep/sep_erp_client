@@ -13,6 +13,7 @@ import {
   ModelTechProcess,
   moreMinusNum,
   ParentType,
+  precentWorksAsOperation,
   returnDificit
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -135,6 +136,25 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     ISelectColumnTable<keyof IMetalloworkingScladTableItem>[]
   >([]);
 
+  const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
+    const item = state.items.find(item => item.entityId === detalId);
+
+    const newMetalloworking =
+      await metalWorkingStore.fetchMetalloworkingByDetalIdLight(detalId);
+
+    const newItemWithAdditionalData = {
+      ...newMetalloworking,
+      precentCreated: String(precentWorksAsOperation(newMetalloworking)),
+      tech_process: newMetalloworking.detal.techProcesses
+    };
+
+    const formtedItem = getMetalloworkingScladExtensionTableItem(
+      newItemWithAdditionalData
+    );
+
+    Object.assign(item, formtedItem);
+  };
+
   watch(
     () => state.searchString,
     async () => {
@@ -235,7 +255,7 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
       minRemainingDeficit: item?.detal
         ? returnDificit(item?.detal, item?.detal.quantity)
         : 0,
-      operations: item?.tech_process?.operations.length || 0,
+      operations: item?.tech_process?.operations?.length || 0,
       ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
       orderedByProduction: 0,
       readness: Number(item?.precentCreated)
@@ -279,6 +299,7 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     unmountSelectColumn,
     unmountCloseSelectTablePrint,
     unmountSearch,
+    unmountUpdateByDetalId,
     handleOpenSelectTablePrint,
     handlePrint,
     callPagination,

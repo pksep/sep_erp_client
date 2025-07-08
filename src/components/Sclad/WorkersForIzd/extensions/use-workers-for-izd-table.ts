@@ -1,0 +1,144 @@
+import { IWorkersForIzdTableItem } from '@/components/Sclad/WorkersForIzd/interface';
+import { useStockOrderStore } from '@/stores/stock-order';
+import { IExtensionDecorators } from '@/utils/extensions/interface';
+import { IzdType, ModelStockOrderItem } from '@sep-erp-server/zod-shared';
+import { isEqual } from 'lodash';
+import { reactive } from 'vue';
+
+const useWorkersForIzdTable = (options?: {
+  decorators?: IExtensionDecorators & {
+    save?: <T extends () => Promise<any>>(calle: T) => () => Promise<void>;
+  };
+}) => {
+  const stockOrderStore = useStockOrderStore();
+
+  const state = reactive<{
+    items: IWorkersForIzdTableItem[];
+    oldItems: IWorkersForIzdTableItem[];
+    deletedIds: number[];
+  }>({
+    items: [],
+    oldItems: [],
+    deletedIds: []
+  });
+
+  const unmountChange = (id: number, countShipments: number): void => {
+    const item = state.items.find(item => item.id === id);
+
+    if (item) {
+      item.countShipments = countShipments;
+    }
+  };
+
+  const fetchWorkersForIzd = async (id: number, type: IzdType) => {
+    const func = async (): Promise<void> => {
+      const res = await stockOrderStore.fetchStockOrderByObject({
+        entityId: id,
+        typeObject: type
+      });
+
+      state.items = res.map(getWorkersForIzdTableItem);
+      state.oldItems = res.map(getWorkersForIzdTableItem);
+    };
+
+    if (options?.decorators?.fetch) {
+      const res = await options.decorators.fetch(func)();
+
+      return res;
+    }
+
+    return await func();
+  };
+
+  const archiveWorkersForIzd = async (ids: number[]) => {
+    const func = async (): Promise<void> => {
+      for (const id of ids) {
+        state.items = state.items.filter(item => item.id !== id);
+        state.deletedIds = state.deletedIds.concat(ids);
+      }
+    };
+
+    if (options?.decorators?.fetch) {
+      const res = await options.decorators.fetch(func)();
+
+      return res;
+    }
+
+    return await func();
+  };
+
+  const fetchDeletedItems = async (): Promise<void> => {
+    const promises = [];
+    for (const id of state.deletedIds) {
+      promises.push(stockOrderStore.fetchStockOrderItemDelete(id));
+    }
+
+    await Promise.all(promises);
+
+    state.deletedIds = [];
+  };
+
+  const fetchUpdateItems = async (): Promise<void> => {
+    if (isEqual(state.items, state.oldItems)) return;
+
+    const promises = [];
+    for (const item of state.items) {
+      const oldItem = state.oldItems.find(i => i.id === item.id);
+
+      if (!oldItem) continue;
+      if (isEqual(item, oldItem)) continue;
+
+      const updateFunc = async (): Promise<ModelStockOrderItem> => {
+        return await stockOrderStore.fetchUpdateStockOrderItem({
+          id: item.id,
+          countShipments: item.countShipments
+        });
+      };
+
+      promises.push(updateFunc());
+    }
+
+    await Promise.all(promises);
+
+    state.oldItems = JSON.parse(JSON.stringify(state.items));
+  };
+
+  const handleSave = async (): Promise<void> => {
+    const func = async (): Promise<void> => {
+      try {
+        await fetchDeletedItems();
+
+        await fetchUpdateItems();
+      } catch (error) {
+        throw new Error('Произошла ошибка');
+      }
+    };
+
+    if (options?.decorators?.save) {
+      const res = await options.decorators.save(func)();
+
+      return res;
+    }
+
+    return await func();
+  };
+
+  const getWorkersForIzdTableItem = (
+    item: ModelStockOrderItem
+  ): IWorkersForIzdTableItem => ({
+    id: item.id,
+    countCreate: item.count_create,
+    countShipments: item.count_shipments,
+    stockOrder: item.stock_order
+  });
+
+  return {
+    fetchWorkersForIzd,
+    archiveWorkersForIzd,
+    handleSave,
+    unmountChange,
+    state
+  };
+};
+
+export default useWorkersForIzdTable;
