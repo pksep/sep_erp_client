@@ -164,7 +164,7 @@
                   Артикул
                 </YTableTh>
                 <YTableTh data-testid="ModalShComlit-TableHead-ShipmentDate">
-                  Дата отгрузки
+                  Дата плановой отгрузки
                 </YTableTh>
                 <YTableTh data-testid="ModalShComlit-TableHead-Executor">
                   ФИО сборщика
