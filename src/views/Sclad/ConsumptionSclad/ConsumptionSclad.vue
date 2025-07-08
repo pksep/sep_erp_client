@@ -118,7 +118,11 @@
                   {{ renderEntityType(position.type) }}
                 </td>
                 <td class="center" data-testid="ConsumptionSclad-Td-Name">
-                  {{ position?.name || '-' }}
+                  {{ position?.name || '-'
+                  }}<AlertTriangle
+                    v-if="position?.attention"
+                    :text="position?.description"
+                  />
                   <DiscontinuedIcon v-if="position?.discontinued" />
                 </td>
                 <td class="center" data-testid="ConsumptionSclad-Td-Quantity">
@@ -184,6 +188,7 @@ import { useExpenditureStore } from '@/stores/expenditure';
 import { IHeadFilter } from './interfaces/filter';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const expenditureStore = useExpenditureStore();
 

@@ -357,6 +357,10 @@
               data-testid="TableOperation-ObjectAssembly-Name"
             >
               {{ ass.entity?.name }}
+              <AlertTriangle
+                v-if="ass.entity?.attention"
+                :text="ass.entity?.description"
+              />
               <DiscontinuedIcon v-if="ass.entity?.discontinued" />
             </td>
             <td
@@ -668,6 +672,7 @@ import {
   leftToDoByMarks
 } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const usersStore = useUsersStore();
 const router = useRouter();

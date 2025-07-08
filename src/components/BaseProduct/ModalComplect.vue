@@ -314,6 +314,10 @@
                           :data-testid="`${props.dataTestid}-CbedsTbody${parentIndex}-Name${cbed.id}`"
                         >
                           {{ cbed.name }}
+                          <AlertTriangle
+                            v-if="cbed?.attention"
+                            :text="cbed?.description"
+                          />
                           <DiscontinuedIcon v-if="cbed.discontinued" />
                         </td>
 
@@ -564,6 +568,10 @@
                           :data-testid="`${props.dataTestid}-DetalsTableBody-Name${detal.id}`"
                         >
                           {{ detal.name }}
+                          <AlertTriangle
+                            v-if="detal?.attention"
+                            :text="detal?.description"
+                          />
                           <DiscontinuedIcon v-if="detal.discontinued" />
                         </td>
                         <td
@@ -949,6 +957,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import { printPage } from '@/utils/print';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

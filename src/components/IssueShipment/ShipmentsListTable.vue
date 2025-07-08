@@ -120,6 +120,10 @@
                   :data-testid="`ShipmentsListTable-OrderProductName${order.id}`"
                 >
                   {{ order?.product?.name }}
+                  <AlertTriangle
+                    v-if="order?.product?.attention"
+                    :text="order?.product?.description"
+                  />
                   <DiscontinuedIcon v-if="order?.product?.discontinued" />
                 </td>
                 <td
@@ -272,6 +276,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const stockOrderStore = useStockOrderStore();
 const shipmentsStore = useShipmentStore();

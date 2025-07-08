@@ -166,6 +166,10 @@
                   data-testid="ModalShComlitUpdate-ShippedProductTableBodyProductName"
                 >
                   {{ sh?.product?.name }}
+                  <AlertTriangle
+                    v-if="sh?.product?.attention"
+                    :text="sh?.product?.description"
+                  />
                   <DiscontinuedIcon v-if="sh?.product?.discontinued" />
                 </td>
                 <!-- Наименование изделия -->
@@ -319,6 +323,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();

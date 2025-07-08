@@ -111,6 +111,10 @@
                 :data-testid="`${props.dataTestid}-Tbody-Name`"
               >
                 {{ item.name }}
+                <AlertTriangle
+                  v-if="item?.attention"
+                  :text="item?.description"
+                />
                 <DiscontinuedIcon v-if="item.discontinued" />
               </td>
               <td
@@ -192,6 +196,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
 const selected = defineModel();

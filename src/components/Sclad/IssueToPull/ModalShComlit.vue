@@ -198,6 +198,10 @@
                     {{ shipmentShildren?.product?.name || 'Нет комплектации' }}
                   </span>
 
+                  <AlertTriangle
+                    v-if="shipmentShildren?.product?.attention"
+                    :text="shipmentShildren?.product?.description"
+                  />
                   <DiscontinuedIcon
                     v-if="shipmentShildren?.product?.discontinued"
                   />
@@ -525,6 +529,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import print from 'print-js';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
