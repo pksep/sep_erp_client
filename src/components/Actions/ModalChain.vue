@@ -28,8 +28,9 @@
         <span class="modal-chain-action__information-title">
           Дата создания:
         </span>
-        {{ dateToFormat(state.selectedAction.createdAt) }}
+        {{ dateToFormat(state.selectedAction?.createdAt) }}
       </div>
+
       <VueFlow
         :nodes="nodes"
         :edges="edges"
@@ -54,8 +55,8 @@ import { VueFlow } from '@vue-flow/core';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useActionsStore } from '@/stores/actions';
 import { IModalChainProps } from './interfaces/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
 import BlockNumberNode from './BlockNumberNode.vue';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 const actionStore = useActionsStore();
 

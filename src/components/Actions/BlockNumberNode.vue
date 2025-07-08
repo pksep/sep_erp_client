@@ -2,12 +2,12 @@
   <div class="vue-flow__node-default">
     <div class="node-label">{{ data.label }}</div>
 
-    <div class="block-number">{{ getLocalDate(data.createdAt) }}</div>
+    <div class="block-number">{{ getLocalTime(data.createdAt) }}</div>
   </div>
 </template>
 
 <script setup>
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalTime } from '@/utils/date/date-to-locale';
 defineProps(['data']);
 </script>
 
