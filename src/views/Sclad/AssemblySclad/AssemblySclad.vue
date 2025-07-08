@@ -524,12 +524,12 @@
       :data-testid="`AssemblySclad-PrintControls-ModalProduct${state.parametrsProduct}`"
     />
     <ModalWorkersForIzd
-      v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
+      :open="state.isShowEdit"
       :acess="state.hasAcess"
-      :ass="state.WorkersForIzdArr"
-      :key="state.WorkersForIzdKey"
+      :type="state.WorkersForIzdArr?.type_izd"
       :izd="state.WorkersForIzdIzd"
       :data-testid="`AssemblySclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalPromptMini
@@ -613,9 +613,12 @@ const state = reactive({
   parametrsProduct: null,
   productModalKey: null,
 
-  WorkersForIzdArr: [],
+  isShowEdit: false,
+
+  WorkersForIzdArr: null,
   WorkersForIzdKey: 0,
   WorkersForIzdIzd: null,
+  workersForIzdType: null,
 
   selecitonTr: [],
   promtKeys: 0,
@@ -655,6 +658,7 @@ const unmountOperationPath = async (assemble: any): Promise<void> => {
 
 const unmountCloseModal = (): void => {
   state.showOperationPathModal = false;
+  state.isShowEdit = false;
 };
 
 const returnUrgencyDate = metall =>
@@ -725,6 +729,7 @@ const OpenWorkersForIzd = (ass: any): void => {
   state.WorkersForIzdArr = ass;
   state.WorkersForIzdKey = random(1, 999);
   state.WorkersForIzdIzd = ass?.cbed;
+  state.isShowEdit = true;
 };
 
 const getNeeds = (assembly: any): number => {

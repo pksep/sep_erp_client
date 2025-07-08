@@ -327,7 +327,6 @@
         />
 
         <ModalWorkersForIzd
-          :order-id="state.selectedMetalloworkingId"
           :open="state.isShowEdit"
           :type="IzdType.detal"
           :izd="state.selectedDetal"
