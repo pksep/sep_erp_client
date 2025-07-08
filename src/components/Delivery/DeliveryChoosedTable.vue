@@ -1,5 +1,5 @@
 <template>
-  <YTableSimple class="delivery-choosed-table">
+  <YTable class="delivery-choosed-table">
     <template #head>
       <YHeadTableRow class="delivery-choosed-table__head-row">
         <YTableTh
@@ -158,7 +158,7 @@
         />
       </Teleport>
     </template>
-  </YTableSimple>
+  </YTable>
 </template>
 
 <script setup lang="ts">
