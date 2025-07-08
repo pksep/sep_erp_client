@@ -60,18 +60,15 @@ const saveMaterial = async (formData: FormData): Promise<void> => {
   const res = await materialStore.createNewMaterial(formData);
   if (res) {
     if (route.params.copy === 'false') {
-      showMessage('', `Материал успешно Обновлена.`, 's');
+      showMessage('', `Материал успешно обновлен`, 's');
+    } else {
+      showMessage('', `Материал успешно создан`, 's');
+
       setTimeout(() => {
         router.push({
-          path: `/basematerial`
+          path: `/material/edit/false/${res.id}`
         });
       }, 1000);
-    } else {
-      showMessage('', `Материал успешно Создана.`, 's');
-
-      router.push({
-        path: `/material/edit/false/${res.id}`
-      });
     }
   }
 };

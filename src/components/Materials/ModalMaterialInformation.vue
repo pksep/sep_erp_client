@@ -132,7 +132,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
-import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
+import { onMounted, reactive, ref, watchEffect, watch, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import Accessory from '@/components/Accessory/Accessory.vue';
@@ -180,18 +180,11 @@ const closeModal = (): void => {
   emits('close');
 };
 
-watch(
-  () => props.openModal,
-  () => {
-    state.openModal = props.openModal;
+const getMaterialData = async (): Promise<void> => {
+  if (!props.id) {
+    closeModal();
+    return;
   }
-);
-
-onMounted(async () => {
-  if (!props.id) return setTimeout(() => closeModal(), 1000);
-
-  state.openModal = props.openModal || true;
-
   state.loader = true;
 
   const material = await materialStore.fetchGetOneMaterial({
@@ -211,6 +204,19 @@ onMounted(async () => {
     closeModal();
   }
   state.loader = false;
+
+  state.openModal = props.openModal || true;
+};
+
+watch(
+  () => props.openModal,
+  async () => await getMaterialData()
+);
+
+onMounted(getMaterialData);
+
+onUnmounted(() => {
+  state.getOneMaterial = null;
 });
 </script>
 

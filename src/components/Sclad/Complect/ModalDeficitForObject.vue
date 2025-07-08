@@ -1239,6 +1239,7 @@ const pushingComplect = async (): Promise<void> => {
       });
     }
   }
+
   if (state.izdel.listPokDet) {
     const pd = state.izdel.listPokDet;
     for (const iz of pd) {
