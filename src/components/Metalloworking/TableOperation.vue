@@ -993,13 +993,11 @@ const unmountOperationPathMetal = async metall => {
 
 const unmountMarks = res => {
   if (res == 'closed') return false;
-  if (!res)
-    return showMessage('', 'Произошла ошибка при обработки запроса', 'e');
+  if (!res) return;
   if (res?.metaloworking_id)
     metalWorkingStore.updateMetalloWorkingMark({
       mark: res
     });
-  showMessage('', 'Отметка о выполнении успешно создана', 's');
 };
 
 const changeShowZag = parametr => {

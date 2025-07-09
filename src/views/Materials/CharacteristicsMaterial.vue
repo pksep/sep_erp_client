@@ -1,5 +1,5 @@
 <template>
-  <table class="table-yui-kit">
+  <YTableSimple class="table-yui-kit">
     <thead class="table-yui-kit__thead">
       <tr class="table-yui-kit__tr">
         <th class="table-yui-kit__th colored" width="42%">Наименование</th>
@@ -27,7 +27,7 @@
         </tr>
       </template>
     </tbody>
-  </table>
+  </YTableSimple>
 </template>
 <script setup lang="ts">
 import { ICharacteristicTableProps } from './interfaces/interfaces';

@@ -29,11 +29,11 @@
           У данной сборки нет активного тех процесса
         </h3>
       </div>
-      <ComplectationCbed
+      <ComplectationTable
         style="margin-bottom: 100px"
         v-if="state.fetchedAssemble?.cbed"
         :izdel="state.fetchedAssemble?.cbed"
-        data-testid="ModalOperationPath-ComplectationCbed"
+        data-testid="ModalOperationPath-ComplectationTable"
       />
       <div
         class="action-buttons"
@@ -91,7 +91,7 @@
  * Кликнул на ячейку в колонке Операции "Иконка крестика"
  */
 
-import ComplectationCbed from '@/components/Assembly/ComplectationTable';
+import ComplectationTable from '@/components/Assembly/ComplectationTable';
 import OperationTable from '@/components/Sclad/OperationPathInfo';
 import { reactive, ref, watch } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';

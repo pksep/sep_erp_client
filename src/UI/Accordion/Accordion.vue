@@ -4,12 +4,16 @@
       <AccordionButton
         class="accordion__summary__button"
         :is-open="opened"
-        :data-testid="props.dataTestid"
+        :data-testid="`${props.dataTestid}`"
       />
-      <h3>{{ props.title }}</h3>
+      <h3 :data-testid="`${props.dataTestid}-title`">{{ props.title }}</h3>
     </div>
     <transition name="fade">
-      <div v-if="opened" class="accordion__content">
+      <div
+        v-if="opened"
+        class="accordion__content"
+        :data-testid="`${props.dataTestid}-content`"
+      >
         <hr />
         <slot />
       </div>
@@ -25,7 +29,6 @@ import { checlMinusTd } from '@/workers';
 const props = defineProps<{
   open?: boolean;
   title: string;
-  dataTestid?: string;
 }>();
 
 const opened = ref(false);
