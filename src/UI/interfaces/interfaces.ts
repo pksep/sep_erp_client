@@ -190,6 +190,6 @@ export interface IFilterSelectProps extends IDataTestidProp {
   defaultValue?: string;
 }
 
-export interface IAccordionButton {
+export interface IAccordionButton extends IDataTestidProp {
   isOpen: boolean;
 }
