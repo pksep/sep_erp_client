@@ -287,6 +287,54 @@ export const useAssembleStore = defineStore('assemble', {
      * @returns
      */
 
+    /**
+     * @todo удалить. нигде не используется
+     * @date 17.05.2024
+     */
+    async countAssembleKit(
+      data = {
+        status: 'Собрано',
+        dateRange: {
+          start: new Date(),
+          end: new Date()
+        },
+        searchStr: null,
+        responsible_user: 0
+      }
+    ) {
+      const res = await Req(`api/assemble/count_kit/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    /**
+     * получает сборку с учетом фильтрации по родителю
+     */
+    async fetchAssemblyByParent(data: GetAssembleByRelativeDto) {
+      const res = await Req(`api/assemble/relative`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setFIlterAssembly();
+      this.allAssemble(result);
+      return result;
+    },
+
     async fetchAssembleKitByAssId(
       assembly_id: number
     ): Promise<ModelAssembleKit[] | never> {

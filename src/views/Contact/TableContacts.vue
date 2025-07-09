@@ -351,6 +351,7 @@ watch(
   async () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
+    state.checkedIds = [];
     await updateData();
     await checkFirstOpenTable();
   },

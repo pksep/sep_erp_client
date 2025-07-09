@@ -25,6 +25,8 @@ export interface ITableCbedProps extends IDataTestidProp {
   width?: string;
   filterParams?: IFilterBaseDetal;
   light?: boolean;
+  status?: 'active' | 'passive' | null;
+  enableDiscontinuedView?: boolean;
 }
 
 export interface IEditModals extends IDataTestidProp {}

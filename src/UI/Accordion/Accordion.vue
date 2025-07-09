@@ -14,8 +14,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
+import { checlMinusTd } from '@/workers';
 
 const props = defineProps<{
   open?: boolean;
@@ -23,6 +24,13 @@ const props = defineProps<{
 }>();
 
 const opened = ref(false);
+
+watch(opened, async val => {
+  if (val) {
+    await nextTick();
+    checlMinusTd();
+  }
+});
 
 onMounted(() => {
   opened.value = !!props.open;
