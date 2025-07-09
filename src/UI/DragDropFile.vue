@@ -19,6 +19,7 @@
 import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
 import { reactive, watch } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
+import { useTemplateRef } from 'vue';
 
 const props = withDefaults(defineProps<IDragDropFileProps>(), {});
 const emits = defineEmits(['unmount']);
@@ -27,6 +28,8 @@ const state = reactive({
   docFiles: [],
   openAddFile: false
 });
+
+const modalRef = useTemplateRef('modalRef');
 
 const unmount = res => emits('unmount', res);
 
