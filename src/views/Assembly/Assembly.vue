@@ -25,6 +25,12 @@
           class="order-filter-wrapper__filters"
           data-testid="DeficitCbed-Filters"
         >
+          <ParentFilter
+            class="assembly_parent-filter"
+            @unmount="unmountParentFilter"
+            data-testid="Assembly-ParentFilter"
+            is-one
+          />
           <YFilterTag
             data-testid="Assembly-Filters-Status"
             title="Тип: "
@@ -104,7 +110,18 @@
                   ]"
                   :data-testid="`Assembly-TableHead-${toPascalCase(item.label)}`"
                 >
-                  {{ $tt(`assembleTable.${item.label}`) }}
+                  <YTooltip
+                    v-if="item.labelTooltip"
+                    size="small"
+                    type="black"
+                    position="top-right"
+                    :hint="$tt(`assembleTable.${item.labelTooltip}`)"
+                  >
+                    {{ $tt(`assembleTable.${item.label}`) }}
+                  </YTooltip>
+                  <template v-else>
+                    {{ $tt(`assembleTable.${item.label}`) }}
+                  </template>
                 </YTableTh>
               </YHeadTableRow>
             </template>
@@ -139,7 +156,7 @@
                   @click.stop="openPopover(assemble.id)"
                 >
                   <YPopover
-                    tooltip="Заказы, операции и др."
+                    tooltip="Заказы, документы и примечание"
                     :is-show="state.openPopover[assemble.id]"
                     @close="closePopover(assemble.id)"
                     :options="getOptionsPopover(assemble)"
@@ -422,6 +439,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
 import BanDialog from '@/UI/BanDialog.vue';
+import ParentFilter from '@/UI/ParentFilter.vue';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { useShipmentStore } from '@/stores/shipments';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
@@ -429,6 +447,7 @@ import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { IParentItems } from '@/UI/interfaces/parent-filter';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -515,6 +534,7 @@ const state = reactive({
   chooseExcel: false,
   openPopover: {},
   checkAss: new Set(),
+  parentData: null,
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -549,6 +569,14 @@ const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
 
 const unmountChooseColumns = (columns: Set<string | number>): void => {
   state.checkColumns = columns;
+};
+
+const unmountParentFilter = async (data: IParentItems): Promise<void> => {
+  if (!data) {
+    state.parentData = null;
+    return;
+  }
+  state.parentData = { parentId: data.id, parentType: data.type };
 };
 
 const openBuildOperation = () => {
@@ -653,10 +681,6 @@ const getOptionsPopover = computed(() => {
     {
       value: 'Заказы',
       function: () => returnShipmentsDateModal(assembly)
-    },
-    {
-      value: 'Операции',
-      function: () => openOperationPath(assembly)
     },
     {
       value: 'Примечание',
@@ -773,23 +797,33 @@ const getShipments = async (shipmentsId: number) => {
     const res = await shipmentStore.fetchAllIzdToShipments(shipmentsId);
     state.loader = false;
 
-    res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
-    res.productIds = [res.product.id];
+    const cbedIds =
+      res.cbeds?.map((cbed: any) => cbed?.id).filter(Boolean) || [];
+    const productIds = res.product ? [res.product.id] : [];
 
-    entityIds.cbed = res.cbedIds;
-    entityIds.product = res.productIds;
+    entityIds.cbed = cbedIds;
+    entityIds.product = productIds;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
-    entityIds = stockStore.getStockOrders
+    stockStore.getStockOrders
       .filter(
         stock =>
           state.stockIds.includes(stock.id) &&
           stock.items.some(item => item.cbed_id || item.product_id)
       )
       .flatMap(stock =>
-        stock.items.map(item => item.cbed_id !== null && item.cbed_id)
-      );
-
-    entityIds.cbed = entityIds.flat();
+        stock.items.map(item => {
+          const cbedId = item.cbed_id !== null ? item.cbed_id : undefined;
+          const productId =
+            item.product_id !== null ? item.product_id : undefined;
+          return { cbedId, productId };
+        })
+      )
+      .filter(Boolean)
+      .map(item => {
+        if (item.cbedId) entityIds.cbed.push(item.cbedId);
+        if (item.productId) entityIds.product.push(item.productId);
+        return item;
+      });
 
     if (state.stockIds.length) {
       clearPaginationData();
@@ -813,7 +847,8 @@ watch(
     () => state.userIds,
     () => state.shipmentIds,
     () => state.stockIds,
-    () => state.sortReadiness
+    () => state.sortReadiness,
+    () => state.parentData
   ],
   async () => {
     clearPaginationData();
@@ -829,10 +864,10 @@ const updateData = async () => {
     isBan: state.isArchive,
     productIds: state.productIds,
     cbedIds: state.cbedIds,
-    shipmentId: state.shipmentIds[0],
+    shipmentId: state.shipmentIds[0] || null,
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
-    parentData: null,
+    parentData: state.parentData,
     sortReadines: state.sortReadiness,
     responsibleUserId: state.userIds
   });
@@ -921,6 +956,12 @@ onBeforeUnmount(async () => {
     'filter filters'
     'table table'
     'footer footer';
+}
+
+.order-filter-wrapper__filters {
+  &:deep(.select-list-yui-kit.parent-filter) {
+    --width: 400px;
+  }
 }
 
 .order-filter__with-filters:has(.order-filter_open) {
@@ -1044,6 +1085,13 @@ td.assembly__td-type {
   }
   th.assembly__table-completionToBuild {
     width: 110px;
+    & :deep(div.tooltip-yui-kit) {
+      width: inherit;
+      & .tooltip-yui-kit__hint {
+        word-wrap: break-word;
+        overflow: hidden;
+      }
+    }
   }
   th.assembly__table-timeComplete {
     width: 95px;

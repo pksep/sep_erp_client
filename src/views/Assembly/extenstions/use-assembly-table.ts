@@ -5,8 +5,12 @@ import {
   ModelTechProcess,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
+import type {
+  AssembleTableBodyItem,
+  TableHeaderItems
+} from '../interfaces/interfaces';
 
-export const assembleTableHeaderItems = [
+export const assembleTableHeaderItems: TableHeaderItems = [
   { label: 'image' },
   { label: 'type' },
   { label: 'designation' },
@@ -16,14 +20,14 @@ export const assembleTableHeaderItems = [
   { label: 'datePlanOrered' },
   { label: 'operation' },
   { label: 'completionPercent' },
-  { label: 'completionToBuild' },
+  { label: 'completionToBuild', labelTooltip: 'completionToBuildTooltip' },
   { label: 'timeComplete' }
 ];
 
 const transmittedMinusAccepted = ({
   submitted,
   kolvo_create
-}: Omit<ModelAssemble, ['submitted', 'kolvo_create']>) => {
+}: Pick<ModelAssemble, 'submitted' | 'kolvo_create'>) => {
   return moreMinusNum(submitted - kolvo_create);
 };
 
@@ -32,7 +36,7 @@ export const assembleTableBodyItems = (
     tech_process?: ModelTechProcess;
     precentCreated: string;
   }
-) => {
+): AssembleTableBodyItem => {
   return {
     id: item?.id,
     cbedId: item?.cbed?.id,
