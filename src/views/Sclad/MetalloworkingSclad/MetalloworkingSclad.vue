@@ -22,7 +22,7 @@
           />
 
           <div class="metalloworking-sclad__filters">
-            <div class="metalloworking-sclad__objects">2</div>
+            <ParentFilter class="metalloworking-sclad__objects" />
 
             <YFilterTag
               :options="[]"
@@ -139,6 +139,7 @@ import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/Met
 import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/extensions/use-metalloworking-sclad-table';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import { TCroppedUser } from '@/stores/interfaces/users';
+import ParentFilter from '@/UI/ParentFilter.vue';
 
 const authStore = useAuthStore();
 
@@ -337,6 +338,8 @@ onMounted(async () => {
 }
 
 .metalloworking-sclad__objects {
+  --width: 400px;
+  width: var(--width);
 }
 
 .metalloworking-sclad__type {

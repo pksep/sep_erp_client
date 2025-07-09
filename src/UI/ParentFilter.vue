@@ -39,6 +39,17 @@
         v-if="!state.isParentFilterOpened"
         :data-testid="`${props.dataTestid}-ArrowDown`"
       />
+
+      <Teleport to="body">
+        <ModalBaseProduct
+          :open="state.openBaseProduct"
+          :list="state.items"
+          :is-one="props.isOne"
+          @unmount="unmountBaseProduct"
+          @close="state.openBaseProduct = false"
+          :data-testid="`${props.dataTestid}Modal`"
+        />
+      </Teleport>
     </template>
     <template #options>
       <hr class="parent-filter__hr" />
@@ -56,14 +67,6 @@
       </span>
     </template>
   </YSelectList>
-  <ModalBaseProduct
-    :open="state.openBaseProduct"
-    :list="state.items"
-    :is-one="props.isOne"
-    @unmount="unmountBaseProduct"
-    @close="state.openBaseProduct = false"
-    :data-testid="`${props.dataTestid}Modal`"
-  />
 </template>
 
 <script setup lang="ts">
