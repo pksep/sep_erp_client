@@ -49,7 +49,7 @@
     <template #search>
       <YSearch
         class="order-suppliers-table__search"
-        placeholder="Поиск по номеру заказа и наименованию"
+        placeholder="Поиск по обозначению и наименованию"
         show-history
         @enter="unmountSearch"
         @choosed="unmountSearch"

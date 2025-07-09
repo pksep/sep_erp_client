@@ -281,7 +281,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       companyId: delivery?.company_id,
       name: name,
       numberBill: delivery.number_check,
-      numberOrder: String(delivery.id),
+      numberOrder: delivery.number_order,
       status: status,
       sum: delivery.count,
       tooltips,
@@ -427,7 +427,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     let isCanToAddByType = false;
     if (state.type === 1 || state.type === 2) isCanToAddByType = true;
 
-    if (isCanToAddByType) state.items.push(formated);
+    if (isCanToAddByType) state.items.unshift(formated);
   };
 
   /**
