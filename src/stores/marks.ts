@@ -70,6 +70,7 @@ export const useMarkStore = defineStore('mark', {
         },
         body: JSON.stringify(data)
       });
+
       if (res.ok) {
         const result = await res.json();
         return result?.data;
@@ -89,9 +90,12 @@ export const useMarkStore = defineStore('mark', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...data })
+        body: JSON.stringify(data)
       });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        const result = await res.json();
+        return result?.data;
+      }
       return null;
     },
     async fetchBanMarks(id: number): Promise<ModelMarks> {
