@@ -222,6 +222,7 @@ const state = reactive<{
   modalWaybillKey: number | null;
   entityId: null | number;
   modalShComplitKey: number | null;
+  modelWithModals: Set<string>;
   openActionChain: boolean;
   openPopover: {
     [key: number]: boolean;
@@ -231,6 +232,23 @@ const state = reactive<{
   selectedActionId: null,
   openActionChain: false,
   id: useId(),
+  modelWithModals: new Set(
+    Array.from([
+      ActionEntityTypes.detal,
+      ActionEntityTypes.cbed,
+      ActionEntityTypes.product,
+      ActionEntityTypes.material,
+      ActionEntityTypes.instrument,
+      ActionEntityTypes.inventary,
+      ActionEntityTypes.equipment,
+      ActionEntityTypes.tech_process,
+      ActionEntityTypes.shipment,
+      ActionEntityTypes.waybill,
+      ActionEntityTypes.shcomplit,
+      ActionEntityTypes.mark,
+      ActionEntityTypes.rack
+    ])
+  ),
   parametrs: null,
   modalDetalKey: null,
   modalCbedKey: null,
@@ -309,7 +327,6 @@ const checkModalType = item => {
       break;
     case ActionEntityTypes.mark:
       state.modalMarkKey = random(1, 999);
-
       state.entityId = item.mark_id;
       break;
     case ActionEntityTypes.rack:
@@ -349,12 +366,13 @@ const getPopoverOptions = (action: ModelActions) => {
       }
     });
 
-    options.push({
-      value: 'Дополнительная информация',
-      function: () => {
-        checkModalType(action);
-      }
-    });
+    if (state.modelWithModals.has(action.type_object))
+      options.push({
+        value: 'Дополнительная информация',
+        function: () => {
+          checkModalType(action);
+        }
+      });
   }
 
   return options;
