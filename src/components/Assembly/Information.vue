@@ -4,10 +4,7 @@
     data-testid="ModalAddWaybill-WaybillDetails-WaybillHeader"
   >
     <div>
-      <h3>
-        Информация по
-        {{ !!state.ass?.cbed ? 'сборочной единице' : 'изделию' }}
-      </h3>
+      <h3>Информация по {{ title }}</h3>
       <YTable
         data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
         style="width: 520px"
@@ -103,7 +100,7 @@
               colspan="5"
               class="th-blue"
             >
-              Всего: {{ state.allKolvo || 0 }}
+              Всего: {{ state.shipmentsKolvo || 0 }}
             </YTableTh>
           </YTableRow>
           <YTableRow
@@ -182,10 +179,10 @@
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
             >
-              Обозначение сборки
+              Обозначение {{ title }}
             </YTableTh>
             <YTableTh data-testid="ModalAddWaybill-WaybillDetails-NameColumn">
-              Наименование сборки
+              Наименование {{ title }}
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
@@ -209,7 +206,7 @@
             >
               {{ state.izd?.designation || '-' }}
             </YTableTd>
-            <!-- Обозначение сборки -->
+            <!-- Обозначение -->
             <YTableTd
               class="link"
               data-testid="ModalAddWaybill-WaybillDetails-NameCell"
@@ -218,7 +215,7 @@
               {{ state.izd?.name || '-' }}
               <DiscontinuedIcon v-if="state.izd?.discontinued" />
             </YTableTd>
-            <!-- Наименование сборки -->
+            <!-- Наименование -->
             <YTableTd
               class="center"
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityCell"
@@ -243,7 +240,7 @@
       data-testid="ModalAddWaybill-MainImgContainer"
     >
       <h3>Медиа</h3>
-      <MediaSlider :data="state.izd?.documents" style="width: 411px" />
+      <MediaSlider :data="state.izd?.documents || []" style="width: 411px" />
     </div>
   </div>
 
@@ -255,9 +252,9 @@
   />
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
@@ -284,7 +281,19 @@ const state = reactive({
   entityType: null,
   openPopover: {},
   izd: null,
-  openCbedId: null
+  openCbedId: null,
+  shipmentsKolvo: 0
+});
+
+const title = computed(() => {
+  if (state.entityType === ActionEntityTypes.cbed) {
+    return 'сборочной единице';
+  }
+  if (state.entityType === ActionEntityTypes.detal) {
+    return 'детале';
+  }
+
+  return 'изделию';
 });
 
 onMounted(async () => {
@@ -299,8 +308,18 @@ watch(
       const techprocess = await techProcessStore.fetchTechProcess(
         props.techProcessId
       );
-      state.izd = techprocess.cbed || techprocess.detal;
       console.log(techprocess);
+      if (techprocess.cbed) {
+        state.izd = techprocess.cbed;
+        state.entityType = ActionEntityTypes.cbed;
+      } else if (techprocess.detal) {
+        state.izd = techprocess.detal;
+        state.entityType = ActionEntityTypes.detal;
+      } else if (techprocess.product) {
+        state.izd = techprocess.product;
+        state.entityType = ActionEntityTypes.product;
+      }
+      state.shipmentsKolvo = state.izd.shipments_kolvo;
     }
   },
   { immediate: true }
