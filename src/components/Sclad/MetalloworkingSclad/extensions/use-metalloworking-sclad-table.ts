@@ -1,8 +1,11 @@
+import { IOptionWithHint } from '@/components/interface';
 import {
   IMetalloworkingScladExtensionTableItem,
   IMetalloworkingScladTableItem
 } from '@/components/Sclad/MetalloworkingSclad/interface';
 import { useMetalworkingStore } from '@/stores/metaloworking';
+import { useShipmentStore } from '@/stores/shipments';
+import { useStockOrderStore } from '@/stores/stock-order';
 import useSelectTablePrint from '@/UI/Table/extensions/use-select-table-print';
 import { ISelectColumnTable } from '@/UI/Table/interface';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -12,7 +15,7 @@ import {
   ModelMetaloworking,
   ModelTechProcess,
   moreMinusNum,
-  ParentType,
+  OrderTypeEnum,
   precentWorksAsOperation,
   returnDificit
 } from '@sep-erp-server/zod-shared';
@@ -22,6 +25,8 @@ import { reactive, ref, watch } from 'vue';
 
 const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
   const metalWorkingStore = useMetalworkingStore();
+  const shipmentStore = useShipmentStore();
+  const stockOrderStore = useStockOrderStore();
 
   const {
     isOpen: isOpenSelectTablePrint,
@@ -39,28 +44,23 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     >[];
     items: IMetalloworkingScladExtensionTableItem[];
     page: number;
-    shipmentId: number | null;
-    parentData: {
-      parentId: number | null;
-      parentType: ParentType;
-    };
+    shipmentsIds: number[] | null;
     childrenByProductionTaskIds: number[];
-    detalIds: number[];
+    stockIds: number[];
     searchString: string;
-    responsibleUserId: number | null;
+    typeEntity: OrderTypeEnum | null;
+    isCanWatch: boolean;
+    usersOptions: IOptionWithHint[];
+    usersId: string[];
   }>({
     isScrolling: false,
     items: [],
     page: 0,
     childrenByProductionTaskIds: [],
-    parentData: {
-      parentId: null,
-      parentType: null
-    },
-    shipmentId: null,
-    detalIds: [],
-    responsibleUserId: null,
+    shipmentsIds: [],
+    stockIds: [],
     searchString: '',
+    typeEntity: OrderTypeEnum.buyer,
     optionsSelectColumn: [
       {
         label: '№',
@@ -126,7 +126,10 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
         label: 'Готовность в %',
         value: 'readness'
       }
-    ]
+    ],
+    isCanWatch: true,
+    usersOptions: [],
+    usersId: []
   });
 
   /**
@@ -156,24 +159,77 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
   };
 
   watch(
-    () => state.searchString,
+    [
+      () => state.searchString,
+      () => state.stockIds,
+      () => state.shipmentsIds,
+      () => state.usersId
+    ],
     async () => {
+      if (!state.isCanWatch) return;
       clearPagination();
       await fetchOrderPagination();
     }
   );
 
+  watch(
+    () => state.typeEntity,
+    async () => {
+      clearPagination();
+      state.isCanWatch = false;
+      state.shipmentsIds = [];
+      state.stockIds = [];
+      await fetchOrderPagination();
+      state.isCanWatch = true;
+    }
+  );
+
   const fetchOrderPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
+      let detalsIds = [];
+      let shipmentsIds = null;
+
+      if (state.typeEntity === OrderTypeEnum.buyer) {
+        detalsIds = shipmentStore.getShipments
+          .filter(
+            shipment =>
+              state.shipmentsIds.includes(shipment.id) && shipment.detals
+          )
+          .flatMap(shipment => shipment.detals.map(detal => detal.id));
+
+        shipmentsIds = state.shipmentsIds;
+
+        if (state.shipmentsIds.length && !detalsIds.length) {
+          clearPagination();
+          return null;
+        }
+      } else if (state.typeEntity === OrderTypeEnum.sclad) {
+        detalsIds = stockOrderStore.getStockOrders
+          .filter(
+            stock =>
+              state.stockIds.includes(stock.id) &&
+              stock.items.some(item => item.detal_id)
+          )
+          .flatMap(stock => stock.items.map(item => item.detal_id));
+
+        detalsIds = detalsIds.flat();
+
+        if (state.stockIds.length && !detalsIds.length) {
+          clearPagination();
+          return null;
+        }
+      }
+
+      const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
+
       const res = await metalWorkingStore.fetchMetaloworkingPagination({
         page: state.page,
         isBan: false,
-        shipmentId: state.shipmentId,
-        parentData: state.parentData,
+        shipmentId: shipmentsIds,
         childrenByProductionTaskIds: state.childrenByProductionTaskIds,
-        detalIds: state.detalIds,
+        detalIds: detalsIds,
         searchString: state.searchString,
-        responsibleUserId: state.responsibleUserId
+        responsibleUserId: userId
       });
 
       state.items = getMetalloworkingScladExtensionTableItems(
