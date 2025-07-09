@@ -1,7 +1,6 @@
 <template>
   <YModal
     :open="state.openModal"
-    ref="modalRef"
     @close="closeModal"
     class="basefile__modal"
     :data-testid="`${props.dataTestid}-Modal`"
@@ -255,8 +254,6 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
-
-const modalRef = useTemplateRef('modalRef');
 
 const checkUniqueName = debounce(async (index: number): Promise<void> => {
   const currentFile =
