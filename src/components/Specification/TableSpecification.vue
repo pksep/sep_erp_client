@@ -264,7 +264,7 @@ watch(
       const attributes = await specificationStore.getAttributesFromIds({
         cbedIds,
         detalIds,
-        attributes: ['id', 'discontinued']
+        attributes: ['id', 'discontinued', 'attention', 'description']
       });
 
       state.tableSpecification[0].entities = mergeAttributes(

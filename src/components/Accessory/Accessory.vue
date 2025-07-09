@@ -80,6 +80,14 @@
                       :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
                     >
                       {{ product[column.data] }}
+                      <AlertTriangle
+                        v-if="
+                          i === accessory.tableColumns.length - 1 &&
+                          product?.attention
+                        "
+                        :text="product?.description"
+                      />
+
                       <DiscontinuedIcon
                         v-if="
                           i === accessory.tableColumns.length - 1 &&
@@ -152,7 +160,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import type { IAccessoryProps } from './interface/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useSpecificationStore } from '@/stores/specification';
-import { mergeAttributes } from '@/utils';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const specificationStore = useSpecificationStore();
 
@@ -249,21 +257,22 @@ onMounted(async () => {
     const attributes = await specificationStore.getAttributesFromIds({
       cbedIds,
       detalIds,
-      attributes: ['id', 'discontinued']
+      attributes: [
+        'id',
+        'discontinued',
+        'name',
+        'attention',
+        'description',
+        'designation'
+      ]
     });
 
     if (cbedIds.length) {
-      state.infoAccessories[1].entries = mergeAttributes(
-        state.infoAccessories[1].entries,
-        attributes.cbeds
-      );
+      state.infoAccessories[1].entries = attributes.cbeds.slice(0);
     }
 
     if (detalIds.length) {
-      state.infoAccessories[2].entries = mergeAttributes(
-        state.infoAccessories[2].entries,
-        attributes.detals
-      );
+      state.infoAccessories[2].entries = attributes.detals.slice(0);
     }
   }
 });

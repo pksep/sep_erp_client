@@ -1100,8 +1100,24 @@ onMounted(async () => {
   const incldes = {
     isAppendedMaterials: true,
     includesDetals: ['materials'],
-    attributes: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
-    attributesCbeds: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
+    attributes: [
+      'id',
+      'name',
+      'designation',
+      'ava_path',
+      'discontinued',
+      'attention',
+      'description'
+    ],
+    attributesCbeds: [
+      'id',
+      'name',
+      'designation',
+      'ava_path',
+      'discontinued',
+      'attention',
+      'description'
+    ],
     attributesDetals: [
       'id',
       'name',
@@ -1109,7 +1125,9 @@ onMounted(async () => {
       'ava_path',
       'mat_zag',
       'workpiece_characterization',
-      'discontinued'
+      'discontinued',
+      'attention',
+      'description'
     ],
     attributesMaterials: ['id', 'name', 'instance_type'],
     isAppendedParentAttr: true
