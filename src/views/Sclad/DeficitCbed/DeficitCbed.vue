@@ -299,7 +299,7 @@
         :open="state.isShowBelongin"
         :id="state.selectIzd?.id"
         :acess="state.hasAcess"
-        :type="ActionEntityTypes.cbed"
+        :type="IzdType.cbed"
         :data-testid="`DeficitCbed-NeedShipmentsToScladModal${state.selectIzd?.id}`"
         @unmount-close="unmountCloseModal"
       />
@@ -342,7 +342,7 @@ import { deficitTableItems } from './deficit-table-items';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
