@@ -802,8 +802,7 @@ const unmountMarks = (res): void | boolean => {
   if (res === 'closed') return false;
   if (res) {
     assembleStore.addMarksForAssembly(res);
-    showMessage('', 'Отметка о выполнении успешно создана', 's');
-  } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
+  }
 };
 
 const setObject = ass => {
