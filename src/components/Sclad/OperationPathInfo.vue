@@ -164,7 +164,7 @@
             <YTableTd @click.stop="openPopover(obj.id)">
               <div class="center_block">
                 <YPopover
-                  tooltip="Примечание"
+                  tooltip="Примечание и др."
                   :is-show="state.openPopover[obj.id]"
                   @close="() => (state.openPopover[obj.id] = false)"
                   :options="[
