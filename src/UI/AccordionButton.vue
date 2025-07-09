@@ -5,7 +5,7 @@
       width="18px"
       height="18px"
       class="accordion-button__arrow"
-      data-testid="accordion-icon"
+      :data-testid="`${props.dataTestid}-accordion-icon`"
     />
   </div>
 </template>
