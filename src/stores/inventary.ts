@@ -157,6 +157,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
+      showMessage('', 'Тип создан успешно', 's');
       this.addNewTInventaryMutation(result);
       return result;
     },
@@ -186,6 +187,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
+      showMessage('', 'Тип обновлен успешно', 's');
       this.updateTInventary(result);
       return result;
     },
@@ -216,6 +218,7 @@ export const useInventaryStore = defineStore('inventary', {
       if (!res.ok) return showMessage('', result.message, 'e');
 
       this.addNewPTInventaryMutation(result);
+      showMessage('', 'Подтип создан успешно', 's');
       return result;
     },
     async removePTInventary(id: number): Promise<boolean> {
@@ -246,6 +249,7 @@ export const useInventaryStore = defineStore('inventary', {
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
       this.updatePTInventary(result);
+      showMessage('', 'Подтип обновлен успешно', 's');
       return result;
     },
     async fetchOneInventary(id: number): Promise<ModelInventary> {

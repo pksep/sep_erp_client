@@ -47,7 +47,7 @@
           :type="isActiveRow(mat).value && 'selected'"
           :class="['table-yui-kit__tr', { passive: isPassiveRow(mat).value }]"
           @click="() => handleClick(mat, type)"
-          @dblclick="dbHandle"
+          @dblclick="dbHandle(mat.id)"
           :data-testid="`${props.dataTestid}-Tbody-TableRow`"
         >
           <YTableTd
@@ -159,8 +159,8 @@ const handleClick = async (entity, type): Promise<void> => {
   });
 };
 
-const dbHandle = (): void => {
-  emit('dbchange');
+const dbHandle = (id: number): void => {
+  emit('dbchange', id);
 };
 
 const clearSelectedTypes = (): void => {

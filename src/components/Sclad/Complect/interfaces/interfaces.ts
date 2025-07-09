@@ -1,6 +1,7 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IzdType } from '@sep-erp-server/zod-shared';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalComplectKitProps extends IDataTestidProp {
   selectKit?: any;
@@ -10,9 +11,9 @@ export interface IModalUncomplectKitProps extends IDataTestidProp {
   selectKit?: any;
 }
 
-export interface IModalAddNewWaybillProps extends IDataTestidProp {
-  assemblyId: number;
-  type_open?: 'see' | 'add';
+export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
+  assemblyId?: number;
+  typeOpen?: 'see' | 'add';
 }
 
 export interface IModalDeepDeficitForObjectProps extends IDataTestidProp {

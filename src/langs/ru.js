@@ -13,7 +13,7 @@ import {
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Единицы измерения',
+      unitsOfMeasurement: 'Единицы измерения (изменено)',
       technologicalProcessOperations: 'Операции технологического процесса',
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
@@ -59,6 +59,18 @@ export default {
     assembly: {
       title: 'Сборка',
       placeholder: 'Поиск по артиклу и наименованию'
+    },
+    movement: {
+      title: 'Движение продукции и компонентов'
+    }
+  },
+  movementObject: {
+    table: {
+      dateTime: 'Дата и время создания',
+      incoming: 'Приход',
+      outgoing: 'Расход',
+      balance: 'Остаток',
+      base: 'Основание'
     }
   },
   revision: {
@@ -247,6 +259,17 @@ export default {
     completionToBuild: 'Готовность к сборке...',
     timeComplete: 'Время на сборку, ч'
   },
+  baseModal: {
+    add: 'Добавить',
+    cancel: 'Отменить',
+    boxTable: {
+      designation: 'Обозначение',
+      name: 'Наименование',
+      ez: 'ЕИ',
+      count: 'Количество',
+      remove: ''
+    }
+  },
   workStatus: {
     data: 'Дата задачи',
     daysLeft: 'Осталось дней',
@@ -406,6 +429,22 @@ export default {
       inKits: 'В наборах'
     }
   },
+  parentFilter: {
+    buttons: {
+      chooseObject: 'Выбрать объект',
+      clear: 'Сбросить'
+    },
+    description: 'Ничего не выбрано. Нажмите «Выбрать объект», чтобы добавить.',
+    table: {
+      name: 'Наименование',
+      designation: 'Обозначение',
+      rowTitle: {
+        product: 'Изделие',
+        cbed: 'Сборка',
+        detal: 'Деталь'
+      }
+    }
+  },
   resultWork: {
     table: {
       tabelNumber: 'Табельный номер',
@@ -423,7 +462,7 @@ export default {
       quantity: 'Кол-во',
       preTime: 'Подг. вр., Н.Ч.',
       preTimeFull: 'Подготовительное время Н.Ч.',
-      auxTime: 'Всп. вр., Н.Ч.',
+      auxTime: 'Всп.\u00A0 вр., Н.Ч.',
       auxTimeFull: 'Вспомогательное время Н.Ч.',
       machTime: 'Маш. вр., Н.Ч.',
       machTimeFull: 'Машинное время Н.Ч.'

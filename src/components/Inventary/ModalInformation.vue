@@ -113,7 +113,7 @@ import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
@@ -146,9 +146,22 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) return (state.openModal = false);
+    state.openModal = props.open;
+    await inventaryStore.fetchOneInventary(props.id);
+  }
+);
+
 onMounted(async () => {
+  state.openModal = props.open;
+
+  if (props.open === undefined) {
+    state.openModal = true;
+  }
   if (!props.id) return (state.openModal = false);
-  state.openModal = true;
   await inventaryStore.fetchOneInventary(props.id);
 });
 </script>

@@ -102,6 +102,7 @@ export const useInstrumentStore = defineStore('instrument', {
 
       this.fetchAllInstrumentsType();
       this.addOneTInstrument(result);
+      showMessage('', 'Тип успешно создан', 's');
     },
     async updateTInstrument(data: UpdateTInstrumentDtoType): Promise<void> {
       const res = await Req(`api/instrument/update`, {
@@ -119,6 +120,7 @@ export const useInstrumentStore = defineStore('instrument', {
 
       if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllInstrumentsType();
+      showMessage('', 'Тип успешно обновлен', 's');
     },
     async fetchAllTypeInstrumentPagination(
       data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
@@ -194,6 +196,7 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
       this.addOnePTInstrument(result);
+      showMessage('', 'Подтип успешно создан', 's');
     },
 
     async updatePTInstryment(data: UpdatePTInstrumentDtoType): Promise<void> {
@@ -212,6 +215,7 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res.ok) return showMessage('', result.message, 'e');
       this.updatePTInstrument(result);
       this.fetchAllInstrumentsType();
+      showMessage('', 'Подтип успешно обновлен', 's');
     },
     async getAllPTInstances(id: number): Promise<void> {
       const res = await Req(`api/instrument/pt/${id}`);
