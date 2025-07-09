@@ -1,118 +1,107 @@
 <template>
-  <div class="user-table-list" :data-testid="props.dataTestid">
-    <div
-      ref="tableScrollElement"
-      class="table-yui-kit__border user-table-list__scroll-table"
-      data-testid="UserTableList-ScrollTable"
-      @scroll="callPagination"
-    >
-      <table class="table-yui-kit" data-testid="UserTableList-Table">
-        <thead
-          class="table-yui-kit__thead"
-          data-testid="UserTableList-Table-Thead"
+  <YTable
+    class="table-yui-kit"
+    data-testid="UserTableList-Table"
+    @unmount-scroll="callPagination"
+  >
+    <template #colspan>
+      <col style="width: 52px" />
+      <col style="width: 120px" />
+      <col style="width: 250px" />
+      <col style="width: 285px" />
+    </template>
+    <template #head>
+      <YHeadTableRow
+        class="table-yui-kit__tr"
+        data-testid="UserTableList-Thead-TableRow"
+      >
+        <YTableTh
+          class="table-yui-kit__th colored user-table-list__th user-table-list__checkbox"
+          data-testid="UserTableList-Thead-Checkbox"
         >
-          <tr
-            class="table-yui-kit__tr"
-            data-testid="UserTableList-Thead-TableRow"
-          >
-            <th
-              class="table-yui-kit__th colored user-table-list__th user-table-list__checkbox"
-              data-testid="UserTableList-Thead-Checkbox"
-            >
-              <YCheckbox
-                v-if="!props.getOne"
-                size="small"
-                @change="checkAll"
-                data-testid="UserTableList-Thead-InputCheckbox"
-                :model-value="
-                  state.checkUserList.size === state.getUsers.length
-                "
-              />
-            </th>
-            <th
-              class="table-yui-kit__th colored user-table-list__table_number"
-              data-testid="UserTableList-Thead-TabelNumber"
-            >
-              Табельный номер
-            </th>
-            <th
-              class="table-yui-kit__th colored user-table-list__table_job-title"
-              data-testid="UserTableList-Thead-JobTitle"
-            >
-              Должность
-            </th>
-            <th
-              class="table-yui-kit__th colored user-table-list__table_job-full-name"
-              data-testid="UserTableList-Thead-FullName"
-            >
-              ФИО
-            </th>
-          </tr>
-          <tr
-            class="table-yui-kit__tr table-yui-kit__tr-search"
-            data-testid="UserTableList-Thead-SearchRow"
-          >
-            <td
-              colspan="4"
-              class="table-yui-kit__td table-yui-kit__td-search"
-              data-testid="UserTableList-Thead-Search"
-            >
-              <YSearch
-                placeholder="Поиск по инициалам и табелю"
-                v-model="state.searchStr"
-                data-testid="UserTableList-Thead-SearchInput"
-                show-history
-                @enter="handleSearch"
-                @choosed="handleSearch"
-              />
-            </td>
-          </tr>
-        </thead>
-        <tbody class="table-yui-kit__tbody" data-testid="UserTableList-Tbody">
-          <tr
-            class="table-yui-kit__tr"
-            v-for="user in state.getUsers"
-            :key="user.id"
-            :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
-            @click="getCheckUser(user)"
-          >
-            <td
-              class="table-yui-kit__td user-table-list__td"
-              data-testid="UserTableList-Tbody-Checkbox"
-            >
-              <YCheckbox
-                size="small"
-                data-testid="UserTableList-Tbody-CheckboxInput"
-                :model-value="state.checkUserList.has(user.id)"
-                @update:model-value="() => getCheckUser(user)"
-                @click.stop
-              />
-            </td>
-            <td
-              class="table-yui-kit__td"
-              data-testid="UserTableList-Tbody-TabelNumber"
-            >
-              {{ user.tabel }}
-            </td>
-            <td
-              class="table-yui-kit__td"
-              data-testid="UserTableList-Tbody-JobTitle"
-            >
-              {{ user.role ? user.role.name : '' }}
-            </td>
-            <td
-              class="table-yui-kit__td"
-              data-testid="UserTableList-Tbody-FullName"
-            >
-              {{ user.initial }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+          <YCheckbox
+            v-if="!props.getOne"
+            size="small"
+            @change="checkAll"
+            data-testid="UserTableList-Thead-InputCheckbox"
+            :model-value="state.checkUserList.size === state.getUsers.length"
+          />
+        </YTableTh>
+        <YTableTh
+          class="table-yui-kit__th colored user-table-list__table_number"
+          data-testid="UserTableList-Thead-TabelNumber"
+        >
+          Табельный номер
+        </YTableTh>
+        <YTableTh
+          class="table-yui-kit__th colored user-table-list__table_job-title"
+          data-testid="UserTableList-Thead-JobTitle"
+        >
+          Должность
+        </YTableTh>
+        <YTableTh
+          class="table-yui-kit__th colored user-table-list__table_job-full-name"
+          data-testid="UserTableList-Thead-FullName"
+        >
+          ФИО
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        placeholder="Поиск по инициалам и табелю"
+        v-model="state.searchStr"
+        data-testid="UserTableList-Thead-SearchInput"
+        show-history
+        @enter="handleSearch"
+        @choosed="handleSearch"
+      />
+    </template>
+    <template #body>
+      <YTableRow
+        class="table-yui-kit__tr"
+        v-for="user in state.getUsers"
+        :key="user.id"
+        :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
+        @click="getCheckUser(user)"
+      >
+        <YTableTd
+          class="table-yui-kit__td user-table-list__td td-flex"
+          data-testid="UserTableList-Tbody-Checkbox"
+        >
+          <YCheckbox
+            size="small"
+            data-testid="UserTableList-Tbody-CheckboxInput"
+            :model-value="state.checkUserList.has(user.id)"
+            @update:model-value="() => getCheckUser(user)"
+            @click.stop
+          />
+        </YTableTd>
+        <YTableTd
+          class="table-yui-kit__td"
+          data-testid="UserTableList-Tbody-TabelNumber"
+        >
+          {{ user.tabel }}
+        </YTableTd>
+        <YTableTd
+          class="table-yui-kit__td"
+          data-testid="UserTableList-Tbody-JobTitle"
+        >
+          {{ user.role ? user.role.name : '' }}
+        </YTableTd>
+        <YTableTd
+          class="table-yui-kit__td"
+          data-testid="UserTableList-Tbody-FullName"
+        >
+          {{ user.initial }}
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
   <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
   <YButton
+    v-if="!props.getOne"
     size="small"
     class="modal-list-user__section-button-add"
     @click="returnUsers"
@@ -213,12 +202,16 @@ watch(
 );
 
 const getCheckUser = (user: ModelUser): void => {
+  if (props.getOne) {
+    state.checkUserList.clear();
+    state.checkUserList.add(user.id);
+    emits('unmountUserToShow', [user]);
+  }
+
   if (state.checkUserList.has(user.id)) {
     state.checkUserList.delete(user.id);
-  } else {
-    if (props.getOne) state.checkUserList.clear();
-    state.checkUserList.add(user.id);
   }
+  state.checkUserList.add(user.id);
 };
 
 const fetchUsersWithPagination = async (): Promise<any> => {
@@ -262,7 +255,7 @@ const callPagination = (event: Event): void => {
     itemsCount: state.getUsersCount,
     itemsLength: state.getUsersPaginate.length,
     state: state,
-    scrollElement: '.user-table-list__scroll-table'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
@@ -324,12 +317,6 @@ onMounted(async () => {
   border-radius: 5px;
 }
 
-.user-table-list__scroll-table {
-  height: calc(100vh - 380px);
-  overflow: auto;
-  background: var(--white);
-}
-
 table.table-yui-kit {
   width: 100%;
   border: none;
@@ -361,35 +348,23 @@ table.table-yui-kit th.table-yui-kit__th {
   padding-block: 15.5px;
 }
 
-table.table-yui-kit
-  tbody.table-yui-kit__tbody:has(tr.table-yui-kit__tr:last-child)
-  td.table-yui-kit__td {
-  border-bottom: 0.5px solid #e0e0e0;
-}
-
-tr.table-yui-kit__tr-search {
-  & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid #e0e0e0;
-  }
-}
-
 .modal-list-user__section-button-add {
   justify-self: end;
   margin-top: -5px;
 }
 
-table.table-yui-kit {
-  th.user-table-list__checkbox {
-    width: 52px;
+.table-yui-kit {
+  max-height: calc(100vh - 380px);
+
+  & th {
+    height: 66px;
+    font-size: 14px;
+    line-height: 100%;
   }
-  th.user-table-list__table_number {
-    width: 120px;
-  }
-  th.user-table-list__table_job-title {
-    width: 250px;
-  }
-  th.user-table-list__table_job-full-name {
-    width: 285px;
+
+  & .td-flex {
+    display: flex;
+    justify-content: center;
   }
 }
 </style>

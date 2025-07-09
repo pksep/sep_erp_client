@@ -185,8 +185,8 @@ const saveProduct = async (
     }
   } else {
     const res = await productStore.createNewProduct(formData);
+    done();
     if (res) {
-      done();
       setTimeout(() => {
         router
           .push({

@@ -315,6 +315,10 @@ table th {
   word-wrap: break-word;
 }
 
+.break-all {
+  word-break: break-all;
+}
+
 .href {
   color: #0006a7ce !important;
 }

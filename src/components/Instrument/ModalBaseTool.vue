@@ -167,9 +167,9 @@
       </div>
     </div>
     <ModalInstrumentInformation
-      v-if="state.showModalInformation"
-      :key="state.keyModalInformation"
+      :open="state.showModalInformation"
       :id="state.PPTInstrument.id"
+      @unmount="state.showModalInformation = false"
       :data-testid="`ModalBaseTool-ModalInstrumentInformation${state.PPTInstrument.id}`"
     />
     <Loader v-if="state.loader" data-testid="ModalBaseTool-Loader" />

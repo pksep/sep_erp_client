@@ -47,13 +47,7 @@
           v-for="product in state.allProduct"
           :key="product.id"
           class="table-yui-kit__tr"
-          @click="
-            e =>
-              emit('unmount_set_product', {
-                product,
-                e: (e.target as HTMLElement).parentElement
-              })
-          "
+          @click="e => umountSetElements(product, e.target as HTMLElement)"
           @dblclick="
             () => {
               emit('unmount_db_set_product', product);
@@ -133,6 +127,13 @@ watch(
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   state.unmountPaginationData = data;
   await updateDataFetch();
+};
+
+const umountSetElements = (product, e: HTMLElement) => {
+  emit('unmount_set_product', {
+    product,
+    e: e.parentElement
+  });
 };
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {

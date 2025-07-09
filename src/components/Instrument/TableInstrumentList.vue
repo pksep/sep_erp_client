@@ -59,11 +59,11 @@
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearInstrument"
       @change="clickItem"
-      @dbchange="state.showInstrument = true"
+      @dbchange="dbClickItem"
     />
     <ModalInstrumentInformation
-      v-if="state.showInstrument"
-      :id="state.getOneNameInstrument?.id"
+      :open="state.showInstrument"
+      :id="state.selectEntities?.itemId"
       @unmount="state.showInstrument = false"
     />
   </div>
@@ -75,7 +75,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
-import PaginationTable from '@/UI/PaginationTable';
+import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { ParametrsType } from '@/UI/types/pagination-table';
 import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfaces';
@@ -218,6 +218,11 @@ const paginationFunction = {
     updateFunction.instrument(state.unmountPagination.instrument);
   }
 };
+
+const dbClickItem = async (id: number): Promise<void> => {
+  state.selectEntities.itemId = id;
+  setTimeout(() => (state.showInstrument = true), 300);
+};
 </script>
 
 <style scoped>
@@ -237,7 +242,10 @@ const paginationFunction = {
   gap: 10px;
 }
 
-:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
-  --offset: 17px;
+:deep(.base-pagination-table) {
+  width: calc(100vw / 3 - 90px);
+  --base-pagination-table-height: calc(100vh - 302px);
+  padding: 12px;
+  padding-right: 2px;
 }
 </style>

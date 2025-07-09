@@ -60,11 +60,6 @@ const state = reactive({
 const saveInstrument = async (formData: FormData): Promise<void> => {
   if (route.params.copy === 'false') {
     await instrumentStore.updateNameInstrument(formData);
-    setTimeout(() => {
-      router.push({
-        path: `/basetools`
-      });
-    }, 1000);
   } else {
     const res = await instrumentStore.addNameInstrument(formData);
     setTimeout(() => {
