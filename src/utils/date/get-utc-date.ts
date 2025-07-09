@@ -4,6 +4,7 @@ export const getUTCDate = (
   date: Date,
   config: IConfigUTCDate = { isNow: false }
 ): Date => {
+  if (!date) return;
   const dateObject = {
     year: date.getFullYear(),
     month: date.getMonth(),

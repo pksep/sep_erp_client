@@ -1,7 +1,6 @@
 <template>
   <YModal
     :open="state.openModal"
-    ref="modalRef"
     @close="closeModal"
     class="basefile__modal"
     :data-testid="`${props.dataTestid}-Modal`"
@@ -226,7 +225,6 @@ import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { useTemplateRef } from 'vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -255,8 +253,6 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
-
-const modalRef = useTemplateRef('modalRef');
 
 const checkUniqueName = debounce(async (index: number): Promise<void> => {
   const currentFile =
@@ -341,8 +337,6 @@ const addFiles = async (getFormData = 'pushfile') => {
 const closeModal = (): void => {
   state.openModal = false;
   state.arrItemsFile = [];
-  modalRef.value?.closeDialog();
-  console.log('ref', modalRef.value);
   emit('close');
 };
 

@@ -3,7 +3,7 @@
     v-bind="props"
     @unmount-close="closeModal"
     :data-testid="props.dataTestid"
-    width="1870px"
+    width="1880px"
   >
     <template #title>
       Накладная на комплектацию
@@ -62,7 +62,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateColumn"
                   >
-                    Дата плановой отгрузки
+                    Дата план. отгрузки
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
@@ -218,7 +218,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-PlannedShipmentDateColumn"
                   >
-                    Дата плановой отгрузки
+                    Дата план. отгрузки
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-CustomerColumn"
