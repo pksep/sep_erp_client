@@ -122,6 +122,10 @@
                             width="40%"
                           >
                             {{ entity.name }}
+                            <AlertTriangle
+                              v-if="entity?.attention"
+                              :text="entity?.description"
+                            />
                             <DiscontinuedIcon v-if="entity.discontinued" />
                           </td>
                           <td
@@ -204,6 +208,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useSpecificationStore } from '@/stores/specification';
 import { mergeAttributes } from '@/utils';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits<ISpecificationTableEmit>();
 const specificationStore = useSpecificationStore();
@@ -334,6 +339,10 @@ table.draggable-table {
   width: 100%;
   border: 0;
   font-size: inherit;
+}
+
+.accessory {
+  position: relative;
 }
 
 td.draggable-table__td {
