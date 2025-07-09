@@ -1,51 +1,92 @@
 <template>
-  <ModalRight class="modal-worker" v-bind="props" @unmount-close="unmountClose">
+  <ModalRight
+    class="modal-worker"
+    v-bind="props"
+    :data-testId="`${props.dataTestid}`"
+    @unmount-close="unmountClose"
+  >
     <template #title> {{ titleLabel }} </template>
 
     <template #default>
-      <div class="modal-worker__content">
-        <div class="modal-worker__headers">
-          <div class="modal-worker__label">
+      <div
+        class="modal-worker__content"
+        :data-testId="`${props.dataTestid}-Content`"
+      >
+        <div
+          class="modal-worker__headers"
+          :data-testId="`${props.dataTestid}-Content-Headers`"
+        >
+          <div
+            class="modal-worker__label"
+            :data-testId="`${props.dataTestid}-Content-Headers-Label`"
+          >
             Дата заказа:
-            <span class="modal-worker__label-span">{{ state.dateOrder }}</span>
+            <span
+              class="modal-worker__label-span"
+              :data-testId="`${props.dataTestid}-Content-Headers-Label-Span`"
+              >{{ state.dateOrder }}</span
+            >
 
-            <CopyIcon :content="state.dateOrder" />
+            <CopyIcon
+              :content="state.dateOrder"
+              :data-testId="`${props.dataTestid}-Content-Headers-Label-Copy`"
+            />
           </div>
 
-          <div class="modal-worker__label">
+          <div
+            class="modal-worker__label"
+            :data-testId="`${props.dataTestid}-Content-Headers-LabelOrder`"
+          >
             № заказа:
-            <span class="modal-worker__label-span">
+            <span
+              class="modal-worker__label-span"
+              :data-testId="`${props.dataTestid}-Content-Headers-LabelOrder-Span`"
+            >
               {{ state.numberOrder }}
             </span>
 
-            <CopyIcon :content="state.numberOrder" />
+            <CopyIcon
+              :content="state.numberOrder"
+              :data-testId="`${props.dataTestid}-Content-Headers-LabelOrder-Copy`"
+            />
           </div>
         </div>
 
-        <div class="modal-worker__block">
-          <div class="modal-worker__block-title">Комплектация (Сборки)</div>
+        <div
+          class="modal-worker__block"
+          :data-testId="`${props.dataTestid}-Content-BlockTable`"
+        >
+          <div
+            class="modal-worker__block-title"
+            :data-testId="`${props.dataTestid}-Content-BlockTable-Title`"
+          >
+            Комплектация (Сборки)
+          </div>
 
           <TableStockOrderItems
             :items="state.komplect"
             :number-order="state.numberOrder"
             :is-edit
             class="modal-worker__table"
+            :data-testId="`${props.dataTestid}-Content-BlockTable-Table`"
             @unmount-select="unmountSelectedItems"
             @unmount-search="unmountSearchItems"
           />
 
           <YButton
             v-if="isEdit"
-            :disabled="!isSelctedItems"
             class="modal-worker__button"
+            :disabled="!isSelctedItems"
+            :data-testId="`${props.dataTestid}-Content-BlockTable-Archive`"
             @click="handleArchiveItems"
           >
             <template #left-icon>
               <YIcon
                 class="modal-worker__icon"
+                name="archive"
                 :width="16"
                 :height="16"
-                name="archive"
+                :data-testId="`${props.dataTestid}-Content-BlockTable-Archive-Icon`"
               />
             </template>
 
@@ -53,33 +94,50 @@
           </YButton>
         </div>
 
-        <div class="modal-worker__block">
-          <div class="modal-worker__block-title">Описание/Примечание</div>
+        <div
+          class="modal-worker__block"
+          :data-testId="`${props.dataTestid}-Content-BlockDescription`"
+        >
+          <div
+            class="modal-worker__block-title"
+            :data-testId="`${props.dataTestid}-Content-BlockDescription-Title`"
+          >
+            Описание/Примечание
+          </div>
 
           <YTextarea
             v-model="state.description"
             class="modal-worker__textarea"
+            type="minor"
             :placeholder="textareaPlaceholder"
             :readonly="!isEdit"
-            type="minor"
+            :data-testId="`${props.dataTestid}-Content-BlockDescription-Textarea`"
           />
         </div>
       </div>
     </template>
 
     <template #bottom>
-      <div class="modal-worker__buttons">
+      <div
+        class="modal-worker__buttons"
+        :data-testId="`${props.dataTestid}-Buttons`"
+      >
         <template v-if="!isEdit">
           <YButton
             class="modal-worker__button"
             type="outline"
             autofocus
+            :data-testId="`${props.dataTestid}-Buttons-ButtonCancel`"
             @click="unmountClose"
           >
             Отменить
           </YButton>
 
-          <YButton class="modal-worker__button" @click="handleArchiveOrder">
+          <YButton
+            class="modal-worker__button"
+            :data-testId="`${props.dataTestid}-Buttons-ButtonArchive`"
+            @click="handleArchiveOrder"
+          >
             <template #left-icon>
               <YIcon name="archive" :width="16" :height="16" />
             </template>
@@ -90,6 +148,7 @@
           <YButton
             class="modal-worker__button modal-worker__button_right"
             type="outline"
+            :data-testId="`${props.dataTestid}-Buttons-ButtonEdit`"
             @click="handleClickEdit"
           >
             <template #left-icon>
@@ -104,19 +163,24 @@
           <YButton
             class="modal-worker__button"
             type="outline"
+            :data-testId="`${props.dataTestid}-Buttons-ButtonCancel`"
             @click="handleCancelEdit"
           >
             Отменить
           </YButton>
 
-          <YButton class="modal-worker__button" @click="handleSave">
+          <YButton
+            class="modal-worker__button"
+            :data-testId="`${props.dataTestid}-Buttons-ButtonSave`"
+            @click="handleSave"
+          >
             Сохранить
           </YButton>
         </template>
 
         <Loader
           v-if="state.loader"
-          data-testid="ModalWorker-StockOrderModal-Loader"
+          :data-testid="`${props.dataTestid}-Loader`"
         />
 
         <ModalConfirm
@@ -375,6 +439,7 @@ const reset = (): void => {
   state.komplect = state.stockOrder?.items || [];
   state.description = state.stockOrder?.description || '';
   state.searchString = '';
+  state.type = 'show';
 };
 
 watch(

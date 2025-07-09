@@ -31,7 +31,7 @@ const useDeliverySupplyForm = () => {
     description: string;
     documents: ModelDocuments[];
     numberAccount: string;
-    sum: number;
+    sum: number | string;
     nds: number;
     company: ModelCompany | null;
   }>({
@@ -89,7 +89,7 @@ const useDeliverySupplyForm = () => {
     const documentsIds = state.documents.map(document => document.id);
 
     const delivery = await useDelivery.fetchNewDeliveries({
-      count: state.sum,
+      count: Number(state.sum),
       dateShipments: getUTCDate(date.value).toString(),
       deliveryPositionList,
       description: state.description,

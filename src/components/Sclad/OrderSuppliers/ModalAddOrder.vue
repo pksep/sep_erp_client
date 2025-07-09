@@ -2,12 +2,18 @@
   <BaseModal
     v-bind="props"
     class="modal-create-order-supliers"
+    :data-testId="`${props.dataTestid}`"
     @unmount-close="unmountClose"
   >
     <DefaultTransition>
-      <div v-if="state.isShowCard" class="modal-create-order-supliers__content">
+      <div
+        v-if="state.isShowCard"
+        class="modal-create-order-supliers__content"
+        :data-testId="`${props.dataTestid}-Content`"
+      >
         <YCard
           class="modal-create-order-supliers__card"
+          :data-testId="`${props.dataTestid}-Content-ProviderCard`"
           @click="handleClickCard(EnumOrderSuppliersItem.provider)"
         >
           <template #left>
@@ -16,6 +22,7 @@
               name="supplier-database"
               width="40"
               height="40"
+              :data-testId="`${props.dataTestid}-Content-ProviderCard-Icon`"
             />
           </template>
 
@@ -24,6 +31,7 @@
 
         <YCard
           class="modal-create-order-supliers__card"
+          :data-testId="`${props.dataTestid}-Content-AssembleCard`"
           @click="handleClickCard(EnumOrderSuppliersItem.assemble)"
         >
           <template #left>
@@ -32,6 +40,7 @@
               name="base-of-assembly-units"
               width="40"
               height="40"
+              :data-testId="`${props.dataTestid}-Content-AssembleCard-Icon`"
             />
           </template>
 
@@ -40,6 +49,7 @@
 
         <YCard
           class="modal-create-order-supliers__card"
+          :data-testId="`${props.dataTestid}-Content-ProductCard`"
           @click="handleClickCard(EnumOrderSuppliersItem.product)"
         >
           <template #left>
@@ -48,6 +58,7 @@
               name="the-base-of-the-tool"
               width="40"
               height="40"
+              :data-testId="`${props.dataTestid}-Content-ProductCard-Icon`"
             />
           </template>
 
@@ -56,6 +67,7 @@
 
         <YCard
           class="modal-create-order-supliers__card"
+          :data-testId="`${props.dataTestid}-Content-DetalCard`"
           @click="handleClickCard(EnumOrderSuppliersItem.detal)"
         >
           <template #left>
@@ -64,6 +76,7 @@
               name="base-detail"
               width="40"
               height="40"
+              :data-testId="`${props.dataTestid}-Content-DetalCard-Icon`"
             />
           </template>
 
@@ -75,6 +88,7 @@
     <ModalAddStockOrderSupply
       :type-item="state.typeModal"
       :open="state.isShowStockOrder"
+      :data-testId="`${props.dataTestid}-ModalAddStockOrderSupply`"
       @unmount-close="unmountCloseModal"
       @unmount-end-animation="unmountEndAnimation"
       @unmount-create-stock-order="unmountCreateStockOrder"
@@ -82,6 +96,7 @@
 
     <ModalAddProviderOrderSupply
       :open="state.isShowProviderModal"
+      :data-testId="`${props.dataTestid}-ModalAddProviderOrderSupply`"
       @unmount-close="unmountCloseModal"
       @unmount-end-animation="unmountEndAnimation"
       @unmount-create="unmountCreateDelivery"
@@ -97,6 +112,7 @@ import ModalAddStockOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAdd
 import { IYModal } from '@/UI/interfaces/interfaces';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
 import DefaultTransition from '@/UI/Transitions/DefaultTransition.vue';
+import { IDataTestidProp } from '@/utils/types/types';
 import {
   EntityTypes,
   ModelDeliveries,
@@ -108,7 +124,9 @@ defineOptions({
   name: 'ModalCreateOrderSuppliers'
 });
 
-const props = defineProps<IYModal>();
+const props = withDefaults(defineProps<IYModal & IDataTestidProp>(), {
+  dataTestid: 'ModalAddOrder'
+});
 const emit = defineEmits<IModalCreateOrderSuppliersEmit>();
 
 const state = reactive<{

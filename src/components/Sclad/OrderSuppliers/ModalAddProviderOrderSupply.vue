@@ -1,13 +1,14 @@
 <template>
   <TemplateItemModal
-    :description="stateForm.description"
-    :documents="stateForm.documents"
-    v-bind="props"
-    :loader="state.loader"
+    class="modal-add-provider-order-supply"
     width="1255px"
     is-edit
+    v-bind="props"
+    :loader="state.loader"
     :is-action-disabled="!isCanSave"
-    class="modal-add-provider-order-supply"
+    :description="stateForm.description"
+    :documents="stateForm.documents"
+    :data-testId="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
@@ -17,57 +18,89 @@
   >
     <template #title> Создание заказа поставщика </template>
 
-    <ContrastBlock class="modal-add-provider-order-supply__header">
-      <div class="modal-add-provider-order-supply__header-row">
+    <ContrastBlock
+      class="modal-add-provider-order-supply__header"
+      :data-testId="`${props.dataTestid}-Header`"
+    >
+      <div
+        class="modal-add-provider-order-supply__header-row"
+        :data-testId="`${props.dataTestid}-Header-Row`"
+      >
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_vertical"
+          :data-testId="`${props.dataTestid}-Header-Row-LabelCheck`"
         >
-          <div class="modal-add-provider-order-supply__label-title">
+          <div
+            class="modal-add-provider-order-supply__label-title"
+            :data-testId="`${props.dataTestid}-Header-Row-LabelCheck-Title`"
+          >
             № счёта:
           </div>
 
           <YInput
             v-model="stateForm.numberAccount"
             class="modal-add-provider-order-supply__input initial"
+            :data-testId="`${props.dataTestid}-Header-Row-LabelCheck-Input`"
           />
         </div>
 
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_vertical"
+          :data-testId="`${props.dataTestid}-Header-Row-LabelSum`"
         >
-          <div class="modal-add-provider-order-supply__label-title">
+          <div
+            class="modal-add-provider-order-supply__label-title"
+            :data-testId="`${props.dataTestid}-Header-Row-LabelSum-Title`"
+          >
             Сумма счёта, руб:
           </div>
 
           <YInputNumber
             v-model="stateForm.sum"
             class="modal-add-provider-order-supply__input-number"
+            :data-testId="`${props.dataTestid}-Header-Row-LabelSum-Input`"
           />
         </div>
 
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_vertical"
+          :data-testId="`${props.dataTestid}-Header-Row-LabelNds`"
         >
-          <div class="modal-add-provider-order-supply__label-title">НДС %:</div>
+          <div
+            class="modal-add-provider-order-supply__label-title"
+            :data-testId="`${props.dataTestid}-Header-Row-LabelNds-Title`"
+          >
+            НДС %:
+          </div>
 
           <YInputNumber
             v-model="stateForm.nds"
             class="modal-add-provider-order-supply__input-number"
+            :data-testId="`${props.dataTestid}-Header-Row-LabelNds-Input`"
           />
         </div>
       </div>
 
-      <div class="modal-add-provider-order-supply__header-row">
+      <div
+        class="modal-add-provider-order-supply__header-row"
+        :data-testId="`${props.dataTestid}-Header-Row2`"
+      >
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_horizontal"
+          :data-testId="`${props.dataTestid}-Header-Row2-LabelDate`"
         >
-          <div class="modal-add-provider-order-supply__label-title">
+          <div
+            class="modal-add-provider-order-supply__label-title"
+            :data-testId="`${props.dataTestid}-Header-Row2-LabelDate-Title`"
+          >
             Планируемая дата прихода:
           </div>
+
           <YCalendar
-            :set-date="date"
-            @change="handleCalendar"
             class="modal-add-provider-order-supply__calendar"
+            :set-date="date"
+            :data-testId="`${props.dataTestid}-Header-Row2-LabelDate-Calendar`"
+            @change="handleCalendar"
           />
         </div>
 
@@ -77,29 +110,44 @@
           default-value="Не выбрано"
           :selected-label="stateForm.company?.name"
           :is-open-modal="state.isShowProvidersModal"
+          :data-testId="`${props.dataTestid}-Header-Row2-LabelProvider`"
           @click="handleClickProviders"
           @clear="unmountClearProvider"
         />
       </div>
     </ContrastBlock>
 
-    <div class="modal-add-provider-order-supply__block">
-      <div class="modal-add-provider-order-supply__block-title">
+    <div
+      class="modal-add-provider-order-supply__block"
+      :data-testId="`${props.dataTestid}-BaseEntity`"
+    >
+      <div
+        class="modal-add-provider-order-supply__block-title"
+        :data-testId="`${props.dataTestid}-BaseEntity-BlockTitle`"
+      >
         База сущностей
       </div>
 
-      <ContrastBlock class="modal-add-provider-order-supply__base-entity">
-        <div class="modal-add-provider-order-supply__block">
+      <ContrastBlock
+        class="modal-add-provider-order-supply__base-entity"
+        :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock`"
+      >
+        <div
+          class="modal-add-provider-order-supply__block"
+          :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block`"
+        >
           <RecourcesRepresintation
-            :hiden-ids="selectedItem"
             class="modal-add-provider-order-supply__recources"
+            :hiden-ids="selectedItem"
+            :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
             @unmount-select="unmountSelectItem"
           />
 
           <YButton
             class="modal-add-provider-order-supply__button"
-            :disabled="!isCanChoose"
             size="small"
+            :disabled="!isCanChoose"
+            :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-ButtonChoose`"
             @click="handleChoose"
           >
             Выбрать
@@ -109,17 +157,21 @@
         <div
           v-if="stateDilveryTable.items.length"
           class="modal-add-provider-order-supply__block"
+          :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2`"
         >
-          <div class="modal-add-provider-order-supply__block-title">
+          <div
+            class="modal-add-provider-order-supply__block-title"
+            :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-BlockTitle`"
+          >
             Выбранные позиции
           </div>
 
           <DeliveryChoosedTable
             :items="stateDilveryTable.items"
+            :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-DeliveryChoosedTable`"
             @unmount-delete-item="unmountDeleteDeliver"
             @unmount-change-item="unmountReplacementDeliveryItem"
           />
-          <div class="modal-add-provider-order-supply__choosed-table"></div>
         </div>
       </ContrastBlock>
     </div>
@@ -128,6 +180,7 @@
       v-if="state.isShowProvidersModal"
       :default-buyer="stateForm.company"
       :type-company="EnumCompanyType.provider"
+      :data-testId="`${props.dataTestid}-ModalListBuyer`"
       @unmount="unmountCloseModal"
       @change="unmountChangeProvider"
     />
@@ -145,6 +198,7 @@ import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
+import { IDataTestidProp } from '@/utils/types/types';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -168,7 +222,9 @@ const {
   createDelivery
 } = useDeliverySupplyForm();
 
-const props = defineProps<IYModal>();
+const props = withDefaults(defineProps<IYModal & IDataTestidProp>(), {
+  dataTestid: 'ModalAddProviderOrderSupply'
+});
 const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
 
 const isCanChoose = computed(() => Boolean(state.selectedItem));

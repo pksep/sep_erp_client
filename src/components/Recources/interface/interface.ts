@@ -60,7 +60,7 @@ export interface IRecourcesRepresintationEmit {
   (e: 'unmount-select', item: TRecourceType | null): void;
 }
 
-export interface IRecourcesTablesProps {
+export interface IRecourcesTablesProps extends IDataTestidProp {
   type: EnumEntityDeliveryItem;
   instance?: InstansMaterial | InstansTypeInstrument;
   typeItems: IRecourceTypeItem[];
@@ -75,7 +75,8 @@ export interface IRecourcesTablesEmit {
   (e: 'unmount-select', type: EnumRecourceTable, id: number | null): void;
 }
 
-export interface IRecourcesTableProps<T extends { id: number; name: string }> {
+export interface IRecourcesTableProps<T extends { id: number; name: string }>
+  extends IDataTestidProp {
   headerTitle: string;
   items: T[];
   type?: EnumEntityDeliveryItem;

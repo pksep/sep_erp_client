@@ -2,11 +2,18 @@
   <YTable
     class="resources-table__table"
     is-show-vertical-scroll
+    :data-testId="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRow class="resources-table__head-row">
-        <YTableTh class="resources-table__th">
+      <YHeadTableRow
+        class="resources-table__head-row"
+        :data-testId="`${props.dataTestid}-HeadRow`"
+      >
+        <YTableTh
+          class="resources-table__th"
+          :data-testId="`${props.dataTestid}-HeadRow-Title`"
+        >
           {{ headerTitle }}
         </YTableTh>
       </YHeadTableRow>
@@ -16,8 +23,9 @@
       <YSearch
         class="resources-table__search"
         show-history
-        :placeholder="searchPlaceholder"
         v-model="state.searchString"
+        :placeholder="searchPlaceholder"
+        :data-testId="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -25,16 +33,20 @@
 
     <template #body>
       <YTableRow
+        class="resources-table__row"
         v-for="item in state.items"
         :key="item.id"
-        class="resources-table__row"
         :class="{
           'table-row_active': item.id === state.selectedId
         }"
+        :data-testId="`${props.dataTestid}-Row-${item.id}`"
         @click="handleClick(item.id)"
         @dblclick="handleDoubleClick(item as T)"
       >
-        <YTableTd class="resources-table__td">
+        <YTableTd
+          class="resources-table__td"
+          :data-testId="`${props.dataTestid}-Row-${item.id}-Name`"
+        >
           {{ item.name }}
         </YTableTd>
       </YTableRow>
@@ -57,7 +69,8 @@ defineOptions({
 const props = withDefaults(defineProps<IRecourcesTableProps<T>>(), {
   hidenIds: () => [],
   searchString: '',
-  type: EnumEntityDeliveryItem.material
+  type: EnumEntityDeliveryItem.material,
+  dataTestid: 'RecourcesTable'
 });
 
 const emit = defineEmits<IRecourcesTableEmit<T>>();

@@ -1,8 +1,9 @@
 <template>
-  <div class="recources-represintation">
+  <div class="recources-represintation" :data-testId="`${props.dataTestid}`">
     <YSwitch
       class="recources-represintation__switch"
       :items="switchTypesEntity"
+      :data-testId="`${props.dataTestid}-SwitchTypesEntity`"
       @change="unmountSwitchEntity"
     />
 
@@ -10,6 +11,7 @@
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
       class="recources-represintation__switch"
       :items="switchMaterialTypes"
+      :data-testId="`${props.dataTestid}-SwitchMaterialTypes`"
       @change="unmountSwitchMaterialWithReset"
     />
 
@@ -17,17 +19,19 @@
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
       class="recources-represintation__switch"
       :items="switchInstrumentTypes"
+      :data-testId="`${props.dataTestid}-SwitchInstrumentTypes`"
       @change="unmountSwitchInstrumentWithReset"
     />
 
     <RecourcesTables
+      class="recources-represintation__table"
       :type="stateRecourcesTable.type"
       :instance
       :type-items="stateType.items"
       :subtype-items="stateSubtype.items"
       :entity-items="stateEntity.items"
       :hiden-ids
-      class="recources-represintation__table"
+      :data-testId="`${props.dataTestid}-RecourcesTables`"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
       @unmount-select="unmountSelect"
@@ -54,7 +58,7 @@ import { computed, onMounted } from 'vue';
 defineOptions({
   name: 'RecourcesRepresintation'
 });
-withDefaults(defineProps<IRecourcesRepresintationProps>(), {
+const props = withDefaults(defineProps<IRecourcesRepresintationProps>(), {
   dataTestid: 'RecourcesRepresintation'
 });
 const emit = defineEmits<IRecourcesRepresintationEmit>();

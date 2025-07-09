@@ -1,5 +1,5 @@
 <template>
-  <div class="resources-tables">
+  <div class="resources-tables" :data-testId="`${props.dataTestid}`">
     <RecourcesTable
       header-title="Тип"
       class="resources-tables__table resources-tables__table_type"
@@ -7,6 +7,7 @@
       :type
       :instance
       :items="typeItems"
+      :data-testId="`${props.dataTestid}-Table-Type`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.type, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.type, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.type, id)"
@@ -19,6 +20,7 @@
       :type
       :instance
       :items="subtypeItems"
+      :data-testId="`${props.dataTestid}-Table-Subtype`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.subtype, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.subtype, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.subtype, id)"
@@ -32,6 +34,7 @@
       :type
       :instance
       :items="entityItems"
+      :data-testId="`${props.dataTestid}-Table-Entity`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.entity, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.entity, value)"
       @unmount-select="id => unmountSelect(EnumRecourceTable.entity, id)"
@@ -41,12 +44,14 @@
     <ModalInstrumentInformation
       :open="state.isShowInstrument"
       :id="state.selectedDoubleClickId"
+      :data-testId="`${props.dataTestid}-ModalInstrumentInformation`"
       @unmount-close="unmountCloseModal"
     />
 
     <ModalEquipment
       :open="state.isShowEquipment"
       :id="state.selectedDoubleClickId"
+      :data-testId="`${props.dataTestid}-ModalEquipment`"
       @unmount-close="unmountCloseModal"
     />
 
@@ -83,7 +88,9 @@ defineOptions({
   name: 'RecourcesTables'
 });
 
-const props = defineProps<IRecourcesTablesProps>();
+const props = withDefaults(defineProps<IRecourcesTablesProps>(), {
+  dataTestid: 'RecourcesTables'
+});
 const emit = defineEmits<IRecourcesTablesEmit>();
 
 const state = reactive<{
