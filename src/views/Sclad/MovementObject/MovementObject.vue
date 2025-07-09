@@ -10,7 +10,7 @@
     <div class="movement-object__filters">
       <ParentFilter
         data-testid="MovementObject-ParentFilter"
-        @unmount="unmountParentFilter"
+        @unmount-select="unmountParentFilter"
         is-one
       />
       <YCalendar
