@@ -28,8 +28,8 @@
             <div class="modal-up-coming__block-title">Выбранные позиции</div>
 
             <UpComingTable
-              :type="state.waybill.type_сoming"
-              :items="state.waybill.waybill_product"
+              :type="state.waybill?.type_сoming"
+              :items="state.waybill?.waybill_product || []"
               class="modal-up-coming__table"
             />
           </div>
@@ -273,8 +273,8 @@ const editVariable = (): void => {
  */
 const initOrder = async (): Promise<void> => {
   if (props.order) state.waybill = props.order;
-  else if (props.waybill_id) {
-    const waybill = await waybillsStore.fetchWaybillById(props.waybill_id);
+  else if (props.waybillId) {
+    const waybill = await waybillsStore.fetchWaybillById(props.waybillId);
     state.loader = false;
 
     state.waybill = waybill;
@@ -294,7 +294,7 @@ watch(
   async () => {
     if (props.open) {
       state.loader = true;
-      if (!props.order && !props.waybill_id) {
+      if (!props.order || !props.waybillId) {
         state.loader = false;
       }
 

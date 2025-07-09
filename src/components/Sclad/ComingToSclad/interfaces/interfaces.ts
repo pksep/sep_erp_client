@@ -59,7 +59,7 @@ export interface IWaybillTamplateModalEmit extends IYModalEmit {
 
 export interface IModalUpComingProps extends IDataTestidProp, IYModal {
   order?: any;
-  waybill_id?: number;
+  waybillId?: number;
   dataTestid?: string;
 }
 
