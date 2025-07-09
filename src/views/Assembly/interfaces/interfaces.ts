@@ -29,6 +29,6 @@ export enum AssemblyTableType {
   assemblySclad = 'assemblySclad'
 }
 
-export interface AssemblyTemplate extends IDataTestidProp {
+export interface IAssemblyTemplateProps extends IDataTestidProp {
   type: AssemblyTableType;
 }

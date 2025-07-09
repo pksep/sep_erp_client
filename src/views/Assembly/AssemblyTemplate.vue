@@ -1,10 +1,10 @@
 <template>
-  <BasePage data-testid="Assembly">
+  <BasePage :data-testid="props.dataTestid">
     <template #title> {{ $tt('views.assembly.title') }}</template>
     <div class="assembly-order">
       <div
         class="order-filter__with-filters"
-        data-testid="DeficitCbed-Filters-Wrapper"
+        :data-testid="`${props.dataTestid}-Filters-Wrapper`"
       >
         <YButton
           class="order-filter__build"
@@ -17,22 +17,22 @@
         <OrderFilter
           is-single
           class="order-filter"
-          data-testid="Assembly-Filters-OrderFilter"
+          :data-testid="`${props.dataTestid}-Filters-OrderFilter`"
           @unmount-select="orderFiltering"
           @unmount-type="typeOrderFiltering"
         />
         <div
           class="order-filter-wrapper__filters"
-          data-testid="DeficitCbed-Filters"
+          :data-testid="`${props.dataTestid}-Filters`"
         >
           <ParentFilter
             class="assembly_parent-filter"
             @unmount="unmountParentFilter"
-            data-testid="Assembly-ParentFilter"
+            :data-testid="`${props.dataTestid}-ParentFilter`"
             is-one
           />
           <YFilterTag
-            data-testid="Assembly-Filters-Status"
+            :data-testid="`${props.dataTestid}-Filters-Status`"
             title="Тип: "
             :multiply="false"
             :options="state.sortTypes"
@@ -40,7 +40,7 @@
             @change="value => selectTypeFilter('selectType', value)"
           />
           <YFilterTag
-            data-testid="Assembly-Filters-Status"
+            :data-testid="`${props.dataTestid}-Filters-Status`"
             title="Готовность к сборке: "
             :multiply="false"
             :options="state.sortReadinesTypes"
@@ -60,16 +60,21 @@
           />
         </div>
 
-        <section class="order-filter__section" data-testid="Assembly-Section">
+        <section
+          class="order-filter__section"
+          :data-testid="`${props.dataTestid}-Section`"
+        >
           <YTable
             class="assembly-table"
             @unmount-scroll="callPagination"
-            data-testid="Assembly-ScrollTable"
+            :data-testid="`${props.dataTestid}-ScrollTable`"
             body-id="assemble-table-body"
             search-id="table-search"
           >
             <template #head>
-              <YHeadTableRow data-testid="Assembly-TableHead-TableRow">
+              <YHeadTableRow
+                data-testid="${props.dataTestid}-TableHead-TableRow"
+              >
                 <YTableTh
                   id="assembly-table-checkbox"
                   class="assemble__table-th assemble__table-th__checkbox"
@@ -77,7 +82,7 @@
                   <YCheckbox
                     size="small"
                     @change="checkAll"
-                    data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
+                    :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
                     :modelValue="
                       state.checkAss.size === state.getAssembles.length &&
                       state.checkAss.size !== 0
@@ -91,12 +96,12 @@
                 <YTableTh
                   class="assemble__table-th assemble__table-th__index"
                   id="assemblyTable-index"
-                  data-testid="Assembly-TableHead-Index"
+                  :data-testid="`${props.dataTestid}-TableHead-Index`"
                 >
                   №
                 </YTableTh>
                 <YTableTh
-                  v-for="(item, inx) in state.assembleTableHeaderItems"
+                  v-for="(item, inx) in state.assemblyTableHeaderItems"
                   :key="inx"
                   :id="`assembly-table-${item.label}`"
                   :class="[
@@ -108,7 +113,7 @@
                       )
                     }
                   ]"
-                  :data-testid="`Assembly-TableHead-${toPascalCase(item.label)}`"
+                  :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
                 >
                   <YTooltip
                     v-if="item.labelTooltip"
@@ -130,7 +135,7 @@
                 :placeholder="$tt(`views.assembly.placeholder`)"
                 @enter="keySearch"
                 show-history
-                data-testid="Assembly-TableHead-Search"
+                data-testid="${props.dataTestid}-TableHead-Search"
               />
             </template>
             <template #body>
@@ -139,7 +144,7 @@
                 :key="inx"
                 @mousedown="getCheck(assemble)"
                 @dblclick="openIzd(assemble)"
-                :data-testid="`Assembly-TableBody-Tr${assemble.id}`"
+                :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
               >
                 <YTableTd>
                   <YCheckbox
@@ -165,14 +170,14 @@
                 <YTableTd
                   class="center"
                   id="th1"
-                  data-testid="Assembly-TableBody-Index"
+                  :data-testid="`${props.dataTestid}-TableBody-Index`"
                 >
                   {{ inx + 1 }}
                 </YTableTd>
                 <YTableTd
                   class="center"
                   id="th2"
-                  data-testid="Assembly-TableBody-Image"
+                  :data-testid="`${props.dataTestid}-TableBody-Image`"
                 >
                   <TableImage
                     :ava-path="assemble.image"
@@ -182,7 +187,7 @@
                 <YTableTd
                   class="assembly__td-type center"
                   id="th3"
-                  data-testid="Assembly-TableBody-Type"
+                  :data-testid="`${props.dataTestid}-TableBody-Type`"
                 >
                   <div class="assembly__type">
                     <YBadges
@@ -195,18 +200,16 @@
 
                 <YTableTd
                   id="th4"
-                  data-testid="Assembly-TableBody-TdDesignation"
+                  :data-testid="`${props.dataTestid}-TableBody-TdDesignation`"
                 >
-                  <span data-testid="Assembly-TableBody-Designation">{{
-                    assemble?.designation
-                  }}</span>
+                  {{ assemble?.designation }}
                 </YTableTd>
                 <YTableTd
                   class="assembly__td-name"
                   id="th5"
-                  data-testid="Assembly-TableBody-TdName"
+                  :data-testid="`${props.dataTestid}-TableBody-TdName`"
                 >
-                  <span data-testid="Assembly-TableBody-Name">{{
+                  <span :data-testid="`${props.dataTestid}-TableBody-Name`">{{
                     assemble.name
                   }}</span>
                   <DiscontinuedIcon v-if="assemble.discontinued" />
@@ -215,26 +218,26 @@
                 <YTableTd
                   class="center tooltip"
                   id="th6"
-                  data-testid="Assembly-TableBody-TdKolvo"
+                  :data-testid="`${props.dataTestid}-TableBody-TdKolvo`"
                 >
                   {{ assemble.ordered }}
                 </YTableTd>
                 <YTableTd
                   v-if="assemble.orderedPz"
                   class="center"
-                  data-testid="Assembly-TableBody-TdOrderedByPz"
+                  :data-testid="`${props.dataTestid}-TableBody-TdOrderedByPz`"
                 />
                 <YTableTd
                   id="th16"
                   class="center"
-                  data-testid="Assembly-TableBody-TdUrgencyDate"
+                  :data-testid="`${props.dataTestid}-TableBody-TdUrgencyDate`"
                 >
                   {{ assemble.dateByUrgency }}
                 </YTableTd>
                 <YTableTd
                   class="center"
                   id="th7"
-                  data-testid="Assembly-TableBody-TdFirstDate"
+                  :data-testid="`${props.dataTestid}-TableBody-TdFirstDate`"
                 >
                   {{ assemble.datePlanOrdered }}
                 </YTableTd>
@@ -251,13 +254,13 @@
                   class="center"
                   id="th9"
                   @click.stop="openOperationPath(assemble)"
-                  data-testid="Assembly-TableBody-TdOperation"
+                  :data-testid="`${props.dataTestid}-TableBody-TdOperation`"
                 >
                   <button
                     class="none link"
                     @click="openOperationPath(assemble)"
                     @keyup.enter="openOperationPath(assemble)"
-                    data-testid="Assembly-TableBodyTrTd9Paragraph"
+                    :data-testid="`${props.dataTestid}-TableBodyTrTd9Paragraph`"
                   >
                     {{ assemble.operations }}
                   </button>
@@ -265,15 +268,15 @@
                 <YTableTd
                   id="th10"
                   class="center"
-                  data-testid="Assembly-TableBody-PrecentCreatedTd"
+                  :data-testid="`${props.dataTestid}-TableBody-PrecentCreatedTd`"
                 >
                   <span
                     class="assembly__circular-progress"
-                    data-testid="Assembly-TableBody-PrecentCreated"
+                    :data-testid="`${props.dataTestid}-TableBody-PrecentCreated`"
                   >
                     <YCircularProgress
                       :percent="assemble.precentCreated || 0"
-                      :data-testid="`Assembly-CircleProgress`"
+                      ::data-testid="`${props.dataTestid}-CircleProgress`"
                     />
                     {{ assemble.precentCreated || 0 }}%
                   </span>
@@ -300,7 +303,7 @@
                   v-if="assemble.timeComplete !== undefined"
                   class="hover center"
                   id="th13"
-                  data-testid="Assembly-TableBody-TimeComplite"
+                  :data-testid="`${props.dataTestid}-TableBody-TimeComplite`"
                 >
                   {{ assemble?.timeComplete }}
                 </YTableTd>
@@ -312,7 +315,7 @@
         <div
           v-if="state.hasAcess"
           class="assembly__buttons"
-          data-testid="Assembly-ButtonControl"
+          :data-testid="`${props.dataTestid}-ButtonControl`"
         >
           <YTooltip
             position="top-center"
@@ -321,7 +324,7 @@
           >
             <YButton
               @click="openChoosePrint"
-              data-testid="Assembly-Button-PrintColumns"
+              :data-testid="`${props.dataTestid}-Button-PrintColumns`"
               :disabled="state.choosePrint"
             >
               <template #left-icon>
@@ -333,7 +336,7 @@
           <YButton
             @click="exportToExcel"
             disabled
-            data-testid="Assembly-Button-ExportToExcel"
+            :data-testid="`${props.dataTestid}-Button-ExportToExcel`"
           >
             Экспорт в EXCEL
           </YButton>
@@ -353,11 +356,11 @@
         v-if="state.choosePrint"
         :type="ExportTypesEnum.pdf"
         class="assembly__print-choose"
-        data-testid="Assembly"
+        :data-testid="`${props.dataTestid}`"
         translation-prefix="assembleTable"
         @unmount-cancel="state.choosePrint = false"
         @unmount-select="unmountChooseColumns"
-        :columns="state.assembleTableHeaderItems"
+        :columns="state.assemblyTableHeaderItems"
         :elements="state.assemblyBodyItems"
       />
     </div>
@@ -366,12 +369,12 @@
       @ban="banned"
       :name="state.selectAssembly?.name"
       @cancel="state.banDialog = false"
-      data-testid="Assembly-BanDialog"
+      :data-testid="`${props.dataTestid}-BanDialog`"
     />
     <ModalAttachFileComponent
       v-model="state.itemFiles"
       v-if="state.showModalFiles"
-      :data-testid="`Assembly-Modal-OpenFile`"
+      :data-testid="`${props.dataTestid}-Modal-OpenFile`"
       @close="state.showModalFiles = false"
     />
     <ModalDescription
@@ -382,7 +385,7 @@
     <ModalOperationPath
       :open="state.isShowAsembleOperationModal"
       :assembleId="state.selectAssembly?.id"
-      :data-testid="`Assembly-Modal-OpenPath${state.selectAssembly?.id}`"
+      :data-testid="`${props.dataTestid}-Modal-OpenPath${state.selectAssembly?.id}`"
       @unmount-save="unmountOperationPath"
       @unmount-close="unmountCloseModal"
     />
@@ -390,7 +393,7 @@
       v-if="state.openBuildOperation"
       :key="state.buildOperationKey"
       is_type="ass"
-      data-testid="Assembly-Modal-WorkingsOperations"
+      :data-testid="`${props.dataTestid}-Modal-WorkingsOperations`"
     />
 
     <ModalShipmentsToIzed
@@ -398,20 +401,20 @@
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
-      :data-testid="`Assembly-Modal-ShipmentsToIzed${state.idForSchipment}`"
+      :data-testid="`${props.dataTestid}-Modal-ShipmentsToIzed${state.idForSchipment}`"
     />
 
     <ModalCbed
       :id="state.cbedId"
       :open="state.modalCbed"
       @unmount="closeCbed"
-      :data-testid="`Assembly-ModalCbed${state.cbedId}`"
+      :data-testid="`${props.dataTestid}-ModalCbed${state.cbedId}`"
     />
     <ModalProduct
       :id="state.productId"
       :open="state.modalProduct"
       @unmount="closeProduct"
-      :data-testid="`Assembly-Modal-Product${state.productId}`"
+      :data-testid="`${props.dataTestid}-Modal-Product${state.productId}`"
     />
     <ModalUsersList
       :open-modal="state.showModalUserList"
@@ -419,7 +422,7 @@
       get-one
       @unmount="unmountUser"
       @close="state.showModalUserList = false"
-      data-testid="Assembly-Modal-UsersList"
+      :data-testid="`${props.dataTestid}-Modal-UsersList`"
     />
     <Loader v-if="state.loader" />
   </BasePage>
@@ -447,10 +450,7 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { handleScroll } from '@/utils/pagination';
-import {
-  assembleTableBodyItems,
-  assembleTableHeaderItems
-} from './extenstions/use-assembly-table';
+import { useAssembleTable } from './extenstions/use-assembly-table';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
@@ -467,6 +467,10 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
+import {
+  AssemblyTableType,
+  type IAssemblyTemplateProps
+} from './interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -475,6 +479,15 @@ const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
+
+const props = withDefaults(defineProps<IAssemblyTemplateProps>(), {
+  dataTestid: '${props.dataTestid}',
+  type: AssemblyTableType.assembly
+});
+
+const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable({
+  type: props.type
+});
 
 const state = reactive({
   description: '',
@@ -560,7 +573,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   ),
-  assembleTableHeaderItems,
+  assemblyTableHeaderItems,
   assemblyBodyItems: []
 });
 
@@ -639,7 +652,7 @@ const banned = async (): Promise<void> => {
 const openIzd = (ass: ModelAssemble): void => {
   const id = ass.cbed.id;
   if (!id) return;
-  if (ass.type_izd === AssemblyTypeIzdEnum.cbed) {
+  if (ass.type_izd === AssembleIzdEnum.cbed) {
     state.cbedId = id;
     state.modalCbed = true;
   } else {
@@ -894,7 +907,7 @@ const updateData = async () => {
     assembly =>
       (state.assemblyBodyItems = [
         ...state.assemblyBodyItems,
-        assembleTableBodyItems(assembly)
+        assemblyTableBodyItem(assembly)
       ])
   );
   state.loader = false;
