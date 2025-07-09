@@ -6,27 +6,30 @@
     :data-testid="props.dataTestid"
   />
   <ModalAddFile
-    v-if="state.keyWhenModalGenerate"
+    v-if="state.openAddFile"
+    :open="state.openAddFile"
     :parametrs="state.docFiles"
     @unmount="unmount"
-    :key="state.keyWhenModalGenerate"
+    @close="closeModal"
     :data-testid="`${props.dataTestid}-ModalAddFile`"
   />
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
 import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
 import { reactive, watch } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
+import { useTemplateRef } from 'vue';
 
 const props = withDefaults(defineProps<IDragDropFileProps>(), {});
 const emits = defineEmits(['unmount']);
 
 const state = reactive({
   docFiles: [],
-  keyWhenModalGenerate: 0
+  openAddFile: false
 });
+
+const modalRef = useTemplateRef('modalRef');
 
 const unmount = res => emits('unmount', res);
 
@@ -35,9 +38,13 @@ const fileDropped = data => (state.docFiles = [...data]);
 watch(
   () => state.docFiles,
   () => {
-    state.keyWhenModalGenerate = random(10, 999);
+    state.openAddFile = true;
   }
 );
+
+const closeModal = (): void => {
+  state.openAddFile = false;
+};
 </script>
 
 <style scoped>

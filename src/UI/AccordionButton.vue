@@ -2,8 +2,8 @@
   <div class="accordion-button" :class="buttonClass">
     <YIcon
       name="chevron-right"
-      width="24px"
-      height="24px"
+      width="18px"
+      height="18px"
       class="accordion-button__arrow"
       data-testid="accordion-icon"
     />

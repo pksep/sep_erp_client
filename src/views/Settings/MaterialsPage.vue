@@ -256,9 +256,11 @@ const unmountUpdate = async (): Promise<void> => {
     );
 
     state.type = newValue ? newValue : state.selectInstance;
+    showMessage('', 'Тип обновлен успешно', 's');
   } else if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
     await materialStore.updateSubtypeMaterial(state.dataToUpdate);
     state.subtype = await materialStore.getOneSubType(state.subtypeId);
+    showMessage('', 'Подтип обновлен успешно', 's');
   }
   state.dataToUpdate = null;
 };
@@ -279,7 +281,10 @@ const unmount = async (res): Promise<void> => {
     if (res?.typeMaterial) {
       state.dataToUpdate.id = res.typeMaterial?.id;
       state.isShowConfirmEdit = true;
-    } else await materialStore.createMaterialType(state.dataToUpdate);
+    } else {
+      showMessage('', 'Тип создался успешно', 's');
+      await materialStore.createMaterialType(state.dataToUpdate);
+    }
   }
 
   // Сохраняем/Обновляем ПОДТИП
@@ -298,7 +303,10 @@ const unmount = async (res): Promise<void> => {
       state.dataToUpdate.parentMaterialId = null;
       state.dataToUpdate.id = res.typeMaterial?.id;
       state.isShowConfirmEdit = true;
-    } else await materialStore.createSubType(state.dataToUpdate);
+    } else {
+      showMessage('', 'Подтип создался успешно', 's');
+      await materialStore.createSubType(state.dataToUpdate);
+    }
   }
 
   state.loader = false;

@@ -164,8 +164,8 @@
                 />
               </span>
             </label>
-            <h5>
-              <span>*</span
+            <h5 data-testid="ModalMark-Attention">
+              <span data-testid="ModalMark-Attention-Symbol">*</span
               >{{
                 +state.actualKol
                   ? 'Относится ко всем деталям'

@@ -149,6 +149,7 @@
                     <YInputNumber
                       class="editor__parameters__input initial"
                       size="small"
+                      is-integer
                       v-model="state.entity.deliveryTime"
                       min="0"
                     />
@@ -160,7 +161,7 @@
 
           <div class="editor__providers">
             <h3 class="editor__headings">Поставщики</h3>
-            <table
+            <YTableSimple
               class="table-yui-kit"
               v-if="state.entity.providers.length > 0"
             >
@@ -192,7 +193,7 @@
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </YTableSimple>
             <div
               v-if="state.hasAccess"
               :class="{ 'justify-end': state.entity.providers.length > 0 }"

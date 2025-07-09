@@ -99,7 +99,7 @@
                         <tr
                           class="table-yui-kit__tr table-yui-kit__draggable"
                           :key="entity.id"
-                          @click="clickFn(idy, entity.id)"
+                          @click="clickFn(specification.type, entity.id)"
                           :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
                         >
                           <td
@@ -193,13 +193,17 @@ import type {
   ISpecificationTableEmit
 } from '@/components/Specification/interfaces/interfaces';
 import Draggable from 'vuedraggable';
-import { specificationItemsType } from '@/extensions/interface/interface';
+import {
+  specificationItemsType,
+  TSpecificatuionItemsType
+} from '@/extensions/interface/interface';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useSpecificationStore } from '@/stores/specification';
 import { mergeAttributes } from '@/utils';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits<ISpecificationTableEmit>();
 const specificationStore = useSpecificationStore();
@@ -227,13 +231,19 @@ const state = reactive<{
 
 const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
 
-const clickFn = (inx: number, id: number): void => {
-  if (inx === 0) {
-    state.parametrs.cbedId = id;
-  } else if (inx === 1) {
-    state.parametrs.detalId = id;
-  } else {
-    state.parametrs.materialId = id;
+const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
+  switch (type) {
+    case ActionEntityTypes.cbed:
+      state.parametrs.cbedId = id;
+      break;
+
+    case ActionEntityTypes.detal:
+      state.parametrs.detalId = id;
+      break;
+
+    case ActionEntityTypes.material:
+      state.parametrs.materialId = id;
+      break;
   }
 };
 
@@ -329,5 +339,9 @@ table.draggable-table {
 td.draggable-table__td {
   padding: 0;
   border: 0;
+}
+
+td {
+  overflow-wrap: anywhere;
 }
 </style>

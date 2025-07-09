@@ -266,7 +266,6 @@ import { $tt } from '@/utils/translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { ONE_DAY } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 
@@ -356,10 +355,8 @@ const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: Date; end: Date } => {
   return {
-    start: dateRange?.start ? getUTCDate(dateRange?.start) : null,
-    end: dateRange.end
-      ? getUTCDate(new Date(dateRange?.end?.getTime() + ONE_DAY))
-      : null
+    start: dateRange?.start ? getUTCDate(dateRange?.start) : new Date(0),
+    end: dateRange?.end ? dateRange.end : new Date(8.64e15)
   };
 };
 
@@ -589,7 +586,9 @@ col.result-work__table-tr2__col-count {
     }
   }
 
-  th.search {
+  th.table-th.search {
+    --th-vertical-padding: 4px;
+    --th-horizontal-padding: 5px;
     background-color: var(--white);
   }
   .table-yui-kit__td-search__input {

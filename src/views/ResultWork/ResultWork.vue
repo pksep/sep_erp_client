@@ -68,7 +68,6 @@ import TableResultWorkers from '@/components/ResultWork/Table';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 
 import { useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
@@ -81,11 +80,10 @@ const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
 
+const dateRange = getDefaultDate();
+
 const { range, handleChange } = useCalendar({
-  defaultRange: {
-    start: new Date(new Date().setHours(0, 0, 0, 0)),
-    end: new Date(new Date().setHours(23, 59, 59, 59))
-  }
+  defaultRange: dateRange
 });
 
 const state = reactive({
@@ -100,7 +98,6 @@ const state = reactive({
   noOpenModal: false,
   countUsers: 0,
   loader: true,
-  dateRange: getDefaultDate(),
   isClearDisabled: true,
   isClearFilter: false,
   openModal: false,
@@ -110,16 +107,12 @@ const state = reactive({
 });
 
 watch(
-  () => [state.selectTypeOperation, state.userInitials, state.dateRange],
+  () => [state.selectTypeOperation, state.userInitials, range.value],
   () => {
-    const date = getDefaultDate();
     if (
       state.selectTypeOperation === 'Все' &&
-      areDatesEqual(state.dateRange.start, date.start) &&
-      areDatesEqual(
-        getUTCDate(new Date(state.dateRange.end.setHours(0, 0, 0, 0))),
-        date.end
-      ) &&
+      areDatesEqual(range.value.start, dateRange.start) &&
+      areDatesEqual(range.value.end, dateRange.end) &&
       state.userInitials.length === 0
     ) {
       state.isClearDisabled = true;
@@ -153,7 +146,7 @@ const clearResponsibleUser = (): void => {
   state.entity.userIds = null;
   state.choosenUsers = [];
   state.entity.typeOperation = null;
-  state.dateRange = getDefaultDate();
+  range.value = dateRange;
   state.isClearDisabled = true;
 };
 
