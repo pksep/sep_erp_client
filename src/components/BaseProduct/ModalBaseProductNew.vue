@@ -5,6 +5,7 @@
     :list="state.list"
     :is-disabled="state.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
+    :enable-data-check="false"
     :data-testid="props.dataTestid"
     v-model="state.selected"
     @response="response"
