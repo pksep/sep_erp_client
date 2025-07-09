@@ -164,7 +164,7 @@
                 />
               </span>
             </label>
-            <h5 data-testid="ModalMark-Attention">
+            <h5 data-testid="ModalMark-Attention" style="margin-left: -5px">
               <span data-testid="ModalMark-Attention-Symbol">*</span
               >{{
                 +state.actualKol
@@ -426,7 +426,7 @@
         <YTextarea
           class="description-textarea"
           data-testid="ModalMark-Note-TextArea"
-          placeholder="Отсутствует"
+          placeholder="Введите описание / примечание"
           type="minor"
           maxlength="250"
           v-model="state.description"
@@ -471,7 +471,7 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalHistoryAction
-      open
+      :open="state.actionModalKey"
       v-if="state.actionModalKey"
       :key="state.actionModalKey"
       :type="ActionEntityTypes.mark"
