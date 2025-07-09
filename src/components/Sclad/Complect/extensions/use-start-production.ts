@@ -1,4 +1,5 @@
 import { useStockOrderStore } from '@/stores/stock-order';
+import { useSupplyStore } from '@/stores/supply';
 import { showMessage } from '@/utils';
 import {
   CreateStockOrderDtoZodType,
@@ -11,22 +12,24 @@ import {
 
 const useStartProduction = () => {
   const stockOrderStore = useStockOrderStore();
+  const supplyStore = useSupplyStore();
 
   const dateOrder = new Date().toLocaleDateString('ru-RU');
-
-  /**
-   * Получаем кол-во заказов
-   * @returns
-   */
-  const getCount = async (): Promise<number> =>
-    (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
+  let numberOrder = '';
 
   /**
    * Получаем номер заказа
    * @returns
    */
-  const getNumberOrder = async (): Promise<string> =>
-    dateOrder.slice(dateOrder.length - 2) + '-' + ((await getCount()) + 1);
+  const getNumberOrder = async (): Promise<string> => {
+    const res = await supplyStore.getNewNumberOrder();
+
+    const [year, number] = res.split('-');
+
+    numberOrder = `${year}-${Number(number) + 1}`;
+
+    return numberOrder;
+  };
 
   /**
    * Получаем данные заказа для запуска в производство
@@ -39,7 +42,6 @@ const useStartProduction = () => {
   }): Promise<StockOrderDataZodType> => {
     const workersData: StockOrderDataZodType = {
       description: data.description,
-      number_order: await getNumberOrder(),
       type: data.type,
       date_order: dateToTimestampFormat(dateOrder)
     };
@@ -91,17 +93,12 @@ const useStartProduction = () => {
       return null;
     }
 
-    showMessage(
-      '',
-      `Заказ №${dto.workersData.number_order} отправлен в производство`,
-      's'
-    );
+    showMessage('', `Заказ №${numberOrder} отправлен в производство`, 's');
 
     return res;
   };
 
   return {
-    getCount,
     getNumberOrder,
     getWorkersData,
     getWorkersComplect,
