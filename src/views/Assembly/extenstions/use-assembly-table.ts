@@ -1,4 +1,5 @@
 import {
+  ActionEntityTypes,
   compareShipmentWorkingDate,
   dateToFormat,
   ModelAssemble,
@@ -43,22 +44,52 @@ export const useAssembleTable = ({
   const assemblyTablePartialItems = [
     { label: 'ordered' },
     { label: 'dateByUrgency' },
-    { label: 'datePlanOrered' },
+    { label: 'datePlanOrered' }
+  ];
+
+  const assemblyTableEndItems = [
     { label: 'operation' },
     { label: 'completionPercent' }
   ];
 
-  if (type === AssemblyTableType.assembly) {
-    assemblyTableHeaderItems = [
-      ...assemblyTableHeaderDefaultItems,
-      ...assemblyTablePartialItems,
-      { label: 'completionToBuild', labelTooltip: 'completionToBuildTooltip' },
-      { label: 'timeComplete' }
-    ];
+  switch (type) {
+    case AssemblyTableType.assembly:
+      assemblyTableHeaderItems = [
+        ...assemblyTableHeaderDefaultItems,
+        ...assemblyTablePartialItems,
+        ...assemblyTableEndItems,
+        {
+          label: 'completionToBuild',
+          labelTooltip: 'completionToBuildTooltip'
+        },
+        { label: 'timeComplete' }
+      ];
+      break;
+    case AssemblyTableType.assemblySclad:
+      assemblyTableHeaderItems = [
+        ...assemblyTableHeaderDefaultItems,
+        {
+          label: 'orderedByPz'
+        },
+        ...assemblyTablePartialItems,
+        {
+          label: 'orderDemand',
+          labelTooltip: 'orderDemandTooltip'
+        },
+        {
+          label: 'deficit',
+          labelTooltip: 'deficitTooltip'
+        },
+        { label: 'countOfSclad' },
+        ...assemblyTableEndItems
+      ];
+      break;
+    default:
+      return;
   }
 
   const assemblyTableBodyItem = (item: ModifiedAssemble) => {
-    return {
+    const defaultObject = {
       id: item?.id,
       cbedId: item?.cbed?.id,
       discontinued: item?.cbed.discontinued,
@@ -73,11 +104,28 @@ export const useAssembleTable = ({
         : '-',
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.tech_process?.operations?.length || 0,
-      completionPercent: Number(item?.precentCreated) || 0,
-      collected: item?.collected,
-      completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
-      timeComplete: item?.timeComplite || 0
+      completionPercent: Number(item?.precentCreated) || 0
     };
+    if (type === AssemblyTableType.assembly) {
+      return {
+        ...defaultObject,
+        collected: item?.collected,
+        completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
+        timeComplete: item?.timeComplite || 0
+      };
+    } else if (type === AssemblyTableType.assemblySclad) {
+      const getNeeds =
+        item.type_izd === ActionEntityTypes.cbed
+          ? item.cbed.deficit_by_sclad
+          : item.cbed.shipments_kolvo;
+      return {
+        ...defaultObject,
+        orderedByPz: getNeeds,
+        orderDemand: item?.cbed?.id,
+        deficit: getNeeds || 0,
+        countOfSclad: item?.cbed.quantity
+      };
+    }
   };
 
   return { assemblyTableBodyItem, assemblyTableHeaderItems };

@@ -17,6 +17,10 @@ export interface AssembleTableBodyItem {
   collected?: number;
   completionToBuild: string;
   timeComplete?: number;
+  orderedByPz?: number;
+  orderDemand?: number;
+  deficit?: number;
+  countOfSclad: number;
 }
 
 export type TableHeaderItems = Array<{

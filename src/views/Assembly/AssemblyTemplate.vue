@@ -1,6 +1,6 @@
 <template>
   <BasePage :data-testid="props.dataTestid">
-    <template #title> {{ $tt('views.assembly.title') }}</template>
+    <template #title> {{ $tt(`views.${props.type}.title`) }}</template>
     <div class="assembly-order">
       <div
         class="order-filter__with-filters"
@@ -40,6 +40,7 @@
             @change="value => selectTypeFilter('selectType', value)"
           />
           <YFilterTag
+            v-if="props.type === AssemblyTableType.assembly"
             :data-testid="`${props.dataTestid}-Filters-Status`"
             title="Готовность к сборке: "
             :multiply="false"
@@ -216,17 +217,20 @@
                 </YTableTd>
 
                 <YTableTd
-                  class="center tooltip"
+                  v-if="assemble.orderedByPz !== undefined"
+                  class="center"
+                  id="th7"
+                  :data-testid="`${props.dataTestid}-TableBody-TdOrderedByPz`"
+                >
+                  {{ assemble.orderedByPz }}
+                </YTableTd>
+                <YTableTd
+                  class="center"
                   id="th6"
                   :data-testid="`${props.dataTestid}-TableBody-TdKolvo`"
                 >
                   {{ assemble.ordered }}
                 </YTableTd>
-                <YTableTd
-                  v-if="assemble.orderedPz"
-                  class="center"
-                  :data-testid="`${props.dataTestid}-TableBody-TdOrderedByPz`"
-                />
                 <YTableTd
                   id="th16"
                   class="center"
@@ -241,13 +245,28 @@
                 >
                   {{ assemble.datePlanOrdered }}
                 </YTableTd>
-                <YTableTd v-if="assemble.requirement">
-                  {{ assemble.requirement }}
+                <YTableTd
+                  v-if="assemble.orderDemand !== undefined"
+                  class="center"
+                  :data-testid="`${props.dataTestid}-TableBody-TdOrderDemand`"
+                  id="th8"
+                >
+                  {{ assemble.orderDemand }}
                 </YTableTd>
-                <YTableTd v-if="assemble.deficit">
+                <YTableTd
+                  v-if="assemble.deficit !== undefined"
+                  class="center"
+                  id="th9"
+                  :data-testid="`${props.dataTestid}-TableBody-TdDeficit`"
+                >
                   {{ assemble.deficit }}
                 </YTableTd>
-                <YTableTd v-if="assemble.countOfSclad">
+                <YTableTd
+                  v-if="assemble.countOfSclad !== undefined"
+                  class="center"
+                  id="th9"
+                  :data-testid="`${props.dataTestid}-TableBody-TdCountOfSclad`"
+                >
                   {{ assemble.countOfSclad }}
                 </YTableTd>
                 <YTableTd
@@ -283,7 +302,7 @@
                 </YTableTd>
                 <!-- Готовность -->
                 <YTableTd
-                  v-if="assemble.completionToBuild"
+                  v-if="assemble.completionToBuild !== undefined"
                   class="center"
                   id="th11"
                 >
@@ -891,18 +910,29 @@ watch(
 
 const updateData = async () => {
   state.loader = true;
-  await assembleStore.fetchAssemblePagination({
-    page: state.currentPage,
-    isBan: state.isArchive,
-    productIds: state.productIds,
-    cbedIds: state.cbedIds,
-    shipmentId: state.shipmentIds[0] || null,
-    searchString: state.searchString,
-    type_izd: state.sortTypeValue,
-    parentData: state.parentData,
-    sortReadines: state.sortReadiness,
-    responsibleUserId: state.userIds
-  });
+  if (props.type === AssemblyTableType.assembly) {
+    await assembleStore.fetchAssemblePagination({
+      page: state.currentPage,
+      isBan: state.isArchive,
+      productIds: state.productIds,
+      cbedIds: state.cbedIds,
+      shipmentId: state.shipmentIds[0] || null,
+      searchString: state.searchString,
+      type_izd: state.sortTypeValue,
+      parentData: state.parentData,
+      sortReadines: state.sortReadiness,
+      responsibleUserId: state.userIds
+    });
+  } else if (props.type === AssemblyTableType.assemblySclad) {
+    await assembleStore.fetchAssembleScladPagination({
+      page: state.currentPage,
+      parentData: state.parentData || { parentId: null, type: null },
+      productIds: state.productIds,
+      shipmentId: state.shipmentIds[0],
+      cbedIds: state.cbedIds,
+      searchString: state.searchString
+    });
+  }
   state.getAssembles.map(
     assembly =>
       (state.assemblyBodyItems = [

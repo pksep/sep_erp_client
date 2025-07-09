@@ -60,6 +60,9 @@ export default {
       title: 'Сборка',
       placeholder: 'Поиск по артиклу и наименованию'
     },
+    assemblySclad: {
+      title: 'Заказ склада на сборку'
+    },
     movement: {
       title: 'Движение продукции и компонентов'
     }
@@ -252,7 +255,9 @@ export default {
     dateByUrgency: 'Дата по срочности',
     datePlanOrered: 'Дата плановой отгрузки',
     orderDemand: 'Потребность...',
+    orderDemandTooltip: 'Потребность по заказам покупателя',
     deficit: 'Дефицит с учетом...',
+    deficitTooltip: 'Дефицит с учётом минимального остатка',
     countOfSclad: 'Кол-во на складе',
     operation: 'Операции',
     completionPercent: 'Готовность в %',

@@ -526,7 +526,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/assemblysclad',
-    name: 'Сборка склад',
+    name: $tt('views.assemblySclad.title'),
     component: AssemblySclad,
     meta: { parent: '/sclad' }
   },
