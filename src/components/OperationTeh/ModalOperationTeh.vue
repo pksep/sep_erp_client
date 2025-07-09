@@ -391,8 +391,8 @@ const setForm = (): void => {
     metaloworking: Boolean(props.typeOperation?.metaloworking),
     assembly: Boolean(props.typeOperation?.assembly),
     sclad: Boolean(props.typeOperation?.sclad),
-    preTimeMinute: Number(props.typeOperation?.preTimeMinute),
-    helperTimeMinute: Number(props.typeOperation?.helperTimeMinute)
+    preTimeMinute: Number(props.typeOperation?.preTimeMinute || 0),
+    helperTimeMinute: Number(props.typeOperation?.helperTimeMinute || 0)
   };
 };
 </script>
