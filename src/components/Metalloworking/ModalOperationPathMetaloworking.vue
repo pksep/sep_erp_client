@@ -10,13 +10,6 @@
       v-if="!state.loader"
       data-testid="ModalOperationPathMetaloworking-LoadingBlock"
     >
-      <Information
-        style="margin-bottom: 100px"
-        v-if="state.fetchedMetaloworking?.detal"
-        :izdel="state.fetchedMetaloworking"
-        data-testid="ModalOperationPath-InformationCbed"
-        :tech-process-id="state.fetchedMetaloworkingProcess?.id"
-      />
       <div
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
@@ -103,13 +96,11 @@
  * Кликнул на "Операции"
  */
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
-// import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalOperationPathMetaloworkingProps } from '@/components/Metalloworking/interfaces/interfaces';
 import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
-import Information from '@/components/Assembly/Information.vue';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);

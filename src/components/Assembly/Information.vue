@@ -4,7 +4,7 @@
     data-testid="ModalAddWaybill-WaybillDetails-WaybillHeader"
   >
     <div>
-      <h3>Информация по {{ title }}</h3>
+      <h3>Информация по {{ state.title }}</h3>
       <YTable
         data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
         style="width: 520px"
@@ -179,10 +179,10 @@
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
             >
-              Обозначение {{ title }}
+              Обозначение {{ state.title }}
             </YTableTh>
             <YTableTh data-testid="ModalAddWaybill-WaybillDetails-NameColumn">
-              Наименование {{ title }}
+              Наименование {{ state.title }}
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
@@ -260,9 +260,9 @@
   />
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
@@ -290,18 +290,8 @@ const state = reactive({
   openPopover: {},
   izd: null,
   openCbedId: null,
-  shipmentsKolvo: 0
-});
-
-const title = computed(() => {
-  if (state.entityType === ActionEntityTypes.cbed) {
-    return 'сборочной единице';
-  }
-  if (state.entityType === ActionEntityTypes.detal) {
-    return 'детале';
-  }
-
-  return 'изделию';
+  shipmentsKolvo: 0,
+  title: ''
 });
 
 onMounted(async () => {
@@ -319,13 +309,10 @@ watch(
       );
       if (techprocess.cbed) {
         state.izd = techprocess.cbed;
-        state.entityType = ActionEntityTypes.cbed;
-      } else if (techprocess.detal) {
-        state.izd = techprocess.detal;
-        state.entityType = ActionEntityTypes.detal;
+        state.title = 'сборочной единице';
       } else if (techprocess.product) {
         state.izd = techprocess.product;
-        state.entityType = ActionEntityTypes.product;
+        state.title = 'изделию';
       }
       state.shipmentsKolvo = state.izd.shipments_kolvo;
     }
