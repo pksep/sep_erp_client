@@ -79,6 +79,7 @@ const useDeliverChoosedTable = () => {
    * @param item
    */
   const replacementDeliveryItem = (item: IDeliveryItem): void => {
+    item.sum = Number(item.sum);
     const oldItem = state.items.find(
       oldItem =>
         oldItem.entityId === item.entityId && oldItem.type === item.type

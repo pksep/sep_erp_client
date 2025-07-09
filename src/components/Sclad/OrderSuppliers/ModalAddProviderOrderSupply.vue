@@ -1,9 +1,9 @@
 <template>
   <TemplateItemModal
     class="modal-add-provider-order-supply"
-    width="1255px"
     is-edit
     v-bind="props"
+    width="1255px"
     :loader="state.loader"
     :is-action-disabled="!isCanSave"
     :description="stateForm.description"
