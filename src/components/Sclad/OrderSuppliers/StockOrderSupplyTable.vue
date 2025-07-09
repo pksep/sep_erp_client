@@ -424,7 +424,8 @@ const handleSelect = (
  * Проверяет и устанавливает состояние глобального чекбокса в зависимости от выбранных элементов
  */
 const setTotalSelect = (): void => {
-  const isAllSelected = state.items.every(item => item.isSelected);
+  let isAllSelected = state.items.length === 0 ? false : true;
+  if (isAllSelected) isAllSelected = state.items.every(item => item.isSelected);
 
   state.isTotalSelect = isAllSelected;
 };
@@ -504,7 +505,7 @@ th.stock-order-supply-table__th {
 }
 
 .stock-order-supply-table__th_name {
-  width: 220px;
+  width: 320px;
 }
 
 .stock-order-supply-table__th_on-storage {

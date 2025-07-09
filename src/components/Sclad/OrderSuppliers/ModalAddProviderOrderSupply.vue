@@ -215,6 +215,7 @@ const unmountSelectItem = (item: TRecourceEntity): void => {
 
 const handleChoose = (): void => {
   if (state.selectedItem) addDeliveryItem(state.selectedItem);
+  state.selectedItem = null;
 };
 
 const handleClickProviders = (): void => {
