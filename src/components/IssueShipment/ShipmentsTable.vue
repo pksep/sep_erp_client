@@ -541,7 +541,8 @@ const emit = defineEmits(['unmount', 'select', 'delete']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
-  deleteIcon: false
+  deleteIcon: false,
+  dataTestid: 'Shipment'
 });
 
 const state = reactive({

@@ -252,7 +252,13 @@
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
-      <YButton type="outline" @click="handleCloseModal"> Отменить </YButton>
+      <YButton
+        type="outline"
+        @click="handleCloseModal"
+        :data-testid="`${props.dataTestid}-CancelButton`"
+      >
+        Отменить
+      </YButton>
       <YButton
         :disabled="!state.addedShipments.length"
         @click="handleShip"

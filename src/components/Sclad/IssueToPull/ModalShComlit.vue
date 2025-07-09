@@ -18,12 +18,10 @@
             <span>{{ toShortText(state.numberOrder || '-', 40) }}</span>
           </div>
           <div>
-            <span
-              class="info-title"
-              data-testid="ModalShComlit-Label-FabricNumber"
+            <span class="info-title" data-testid="ModalShComlit-Label-articl"
               >Артикул:
             </span>
-            <span>{{ toShortText(state.fabricNumber || '-', 40) }}</span>
+            <span>{{ toShortText(state.articl || '-', 40) }}</span>
           </div>
           <div>
             <span class="info-title" data-testid="ModalShComlit-Label-OrderDate"
@@ -84,12 +82,14 @@
               v-if="state.selectedCompany"
               @click="state.openModalCompany = true"
               class="link"
+              data-testid="ModalShComlit-Label-TransportCompanyName"
               >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
             <YButton
               size="small"
               class="select-company-button"
               @click="state.showCompanyModal = true"
+              data-testid="ModalShComlit-Label-SelectCompanyButton"
               >Выбрать</YButton
             >
           </div>
