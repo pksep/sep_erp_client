@@ -10,15 +10,16 @@
           <col style="width: 28px" />
           <col style="width: 140px" />
           <col style="width: 170px" />
-          <col style="width: 650px" />
+          <col style="width: 480px" />
           <col style="width: 115px" />
           <col style="width: 90px" />
           <col style="width: 130px" />
-          <col style="width: 130px" />
-          <col style="width: 130px" />
-          <col style="width: 130px" />
-          <col style="width: 130px" />
-          <col />
+          <col style="width: 120px" />
+          <col style="width: 120px" />
+          <col style="width: 120px" />
+          <col style="width: 120px" />
+          <col style="width: 100px" />
+          <col style="width: 100px" />
         </template>
         <template #head>
           <YHeadTableRow
@@ -45,7 +46,20 @@
             <YTableTh data-testid="ComplectationTable-Th-Demand"
               >Потребность</YTableTh
             >
-            <YTableTh data-testid="ComplectationTable-Th-TotalQuantitySclad">
+            <YTableTh
+              style="padding-inline: 15px"
+              data-testid="ComplectationTable-Th-Demand-Task"
+              >Потребность по ПЗ</YTableTh
+            >
+            <YTableTh
+              style="padding-inline: 15px"
+              data-testid="ComplectationTable-Th-Deficit-Task"
+              >Дефицит по ПЗ</YTableTh
+            >
+            <YTableTh
+              style="padding-inline: 10px"
+              data-testid="ComplectationTable-Th-TotalQuantitySclad"
+            >
               Общая потребность на склад
             </YTableTh>
             <YTableTh data-testid="ComplectationTable-Th-TotalQuantity">
@@ -65,7 +79,7 @@
           >
             <YTableTh
               v-if="komp.tableLabel"
-              colspan="11"
+              colspan="13"
               class="table-label center"
               >{{ komp.tableLabel }}</YTableTh
             >
@@ -160,6 +174,18 @@
                 data-testid="ComplectationTable-Td-Demand"
               >
                 {{ Number(state.production_ordered) * Number(komp.quantity) }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Quantity-Task"
+              >
+                {{ 0 }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Deficit-Task"
+              >
+                {{ 0 }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -344,6 +370,7 @@ onMounted(async () => {
         const cbed = await cbedStore.getOneCbEdById({
           id: iz.id
         });
+        console.log(cbed);
         if (!cbed) continue;
         state.komplect.push({
           id: iz.id,
