@@ -161,17 +161,23 @@
           </template>
           <template v-else>
             <YTableTd @click.stop="openPopover(obj.id)">
-              <YPopover
-                tooltip="Примечание"
-                :is-show="state.openPopover[obj.id]"
-                @close="() => (state.openPopover[obj.id] = false)"
-                :options="[
-                  {
-                    value: 'Примечание',
-                    function: () => openDescription(obj.description)
-                  }
-                ]"
-              />
+              <div class="center_block">
+                <YPopover
+                  tooltip="Примечание"
+                  :is-show="state.openPopover[obj.id]"
+                  @close="() => (state.openPopover[obj.id] = false)"
+                  :options="[
+                    {
+                      value: 'Примечание',
+                      function: () => openDescription(obj.description)
+                    },
+                    {
+                      value: 'Архив',
+                      function: () => deleteMarkChild(obj.id)
+                    }
+                  ]"
+                />
+              </div>
             </YTableTd>
             <YTableTd data-testid="OperationPathInfo-TbodyData-Build">
               {{ dateToFormat(obj.date_build) }}

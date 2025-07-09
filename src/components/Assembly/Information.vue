@@ -7,7 +7,7 @@
       <h3>Информация по {{ state.title }}</h3>
       <YTable
         data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
-        style="width: 520px"
+        style="width: 520px; height: 500px"
       >
         <template #colspan>
           <col style="width: 100px" />
@@ -50,7 +50,7 @@
         </template>
         <template #body>
           <YTableRow
-            v-for="item of state.ass?.assembleShipments || []"
+            v-for="item of state.shipments || []"
             :key="item.id"
             data-testid="ModalAddWaybill-ShipmentDetailsTable-TableRow"
           >
@@ -78,7 +78,7 @@
               class="center"
               :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-QuantityCell`"
             >
-              {{ item.countPerShipment }}
+              {{ item.kol }}
             </YTableTd>
           </YTableRow>
           <YTableRow
@@ -210,7 +210,7 @@
             <YTableTd
               class="link"
               data-testid="ModalAddWaybill-WaybillDetails-NameCell"
-              @click="state.openCbedId = state.izd.id"
+              @click="state.openEntityId = state.izd.id"
             >
               {{ state.izd?.name || '-' }}
               <DiscontinuedIcon v-if="state.izd?.discontinued" />
@@ -253,25 +253,43 @@
   </div>
 
   <ModalCbed
-    v-if="!!state.openCbedId"
-    :id="state.openCbedId"
-    @unmount="state.openCbedId = null"
-    :data-testid="`TableCbed-Modal${state.openCbedId}`"
+    v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.cbed"
+    :id="state.openEntityId"
+    @unmount="state.openEntityId = null"
+    :data-testid="`TableCbed-Modal${state.openEntityId}`"
+  />
+
+  <ModalDetal
+    v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.detal"
+    :id="state.openEntityId"
+    @unmount="state.openEntityId = null"
+    :data-testid="`TableDetal-Modal${state.openEntityId}`"
+  />
+
+  <ModalProduct
+    v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.detal"
+    :id="state.openEntityId"
+    @unmount="state.openEntityId = null"
+    :data-testid="`TableProduct-Modal${state.openEntityId}`"
   />
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useTechProcess } from '@/stores/techprocess';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import { useAssembleStore } from '@/stores/assemble';
+import { useMetalworkingStore } from '@/stores/metaloworking';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 
 const techProcessStore = useTechProcess();
 const assembleStore = useAssembleStore();
+const metalworkingStore = useMetalworkingStore();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
@@ -289,14 +307,20 @@ const state = reactive({
   entityType: null,
   openPopover: {},
   izd: null,
-  openCbedId: null,
+  openEntityId: null,
   shipmentsKolvo: 0,
-  title: ''
+  title: '',
+  shipments: []
 });
 
 onMounted(async () => {
-  state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
-  console.log(props.izdel);
+  if (props.isDetal) {
+    state.ass = await metalworkingStore.fetchMetaloworkingById(props.izdel.id);
+    state.shipments = state.ass.detal?.shipments || [];
+  } else {
+    state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
+    state.shipments = state.ass.assembleShipments || [];
+  }
   if (!props.izdel) return;
 });
 
@@ -308,11 +332,17 @@ watch(
         props.techProcessId
       );
       if (techprocess.cbed) {
+        state.entityType = ActionEntityTypes.cbed;
         state.izd = techprocess.cbed;
         state.title = 'сборочной единице';
       } else if (techprocess.product) {
+        state.entityType = ActionEntityTypes.product;
         state.izd = techprocess.product;
         state.title = 'изделию';
+      } else if (techprocess.detal) {
+        state.entityType = ActionEntityTypes.detal;
+        state.izd = techprocess.detal;
+        state.title = 'детали';
       }
       state.shipmentsKolvo = state.izd.shipments_kolvo;
     }
@@ -356,5 +386,9 @@ h3 {
   height: 40px;
   color: var(--blue1);
   background-color: var(--white) !important;
+}
+
+.table-td {
+  word-break: break-word;
 }
 </style>

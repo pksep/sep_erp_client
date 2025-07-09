@@ -315,4 +315,8 @@ h4 {
   transform: none !important;
   right: 100px;
 }
+
+.medium {
+  height: 50px;
+}
 </style>

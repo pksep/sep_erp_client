@@ -10,7 +10,16 @@
       v-if="!state.loader"
       data-testid="ModalOperationPathMetaloworking-LoadingBlock"
     >
+      <Information
+        is-detal
+        style="margin-bottom: 100px"
+        v-if="state.fetchedMetaloworking?.detal"
+        :izdel="state.fetchedMetaloworking"
+        data-testid="ModalOperationPath-InformationCbed"
+        :tech-process-id="state.fetchedMetaloworkingProcess?.id"
+      />
       <div
+        style="margin: 20px 0"
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
       >
@@ -30,22 +39,25 @@
           У данной детали нет активного тех процесса
         </h3>
       </div>
-
+      <ComplectationCbed
+        style="margin-bottom: 100px"
+        v-if="!!state.fetchedMetaloworking?.detal"
+        :izdel="state.fetchedMetaloworking?.detal"
+        data-testid="ModalOperationPath-ComplectationCbed"
+      />
       <div
         class="action-buttons"
         id="button_control"
-        data-testid="ModalOperationPathMetaloworking-ButtonControl"
+        data-testid="ModalOperationPath-ContainerOutBtnControl"
       >
         <YButton
-          size="small"
           type="outline"
           @click="initialize()"
-          data-testid="ModalOperationPathMetaloworking-Button-Refresh"
+          data-testid="ModalOperationPath-btn-Update"
         >
-          Актуализировать
+          Обновить
         </YButton>
         <YButton
-          size="small"
           type="outline"
           @click="printPage"
           data-testid="ModalOperationPathMetaloworking-Button-Print"
@@ -72,7 +84,6 @@
           <YButton
             style="height: 100%"
             :disabled="!state.selectedOperation?.id"
-            size="small"
             type="outline"
             @click="addMarkChild"
             data-testid="ModalOperationPathMetaloworking-Button-AddMark"
@@ -96,11 +107,14 @@
  * Кликнул на "Операции"
  */
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
+// import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalOperationPathMetaloworkingProps } from '@/components/Metalloworking/interfaces/interfaces';
 import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
+import Information from '@/components/Assembly/Information.vue';
+import ComplectationCbed from '@/components/Assembly/ComplectationTable.vue';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);
@@ -315,16 +329,22 @@ table th {
 }
 
 .action-buttons {
-  position: absolute;
-  bottom: 30px;
+  position: sticky;
+  z-index: 9;
   width: 1476px;
   height: 80px;
-  background-color: var(--white);
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
-  gap: 15px;
   border-radius: 10px;
   display: flex;
   justify-content: end;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  bottom: 30px;
+  box-shadow: 0 0 22px 0 #00000012;
+  background-color: var(--white);
+}
+
+.medium {
+  height: 50px;
 }
 </style>
