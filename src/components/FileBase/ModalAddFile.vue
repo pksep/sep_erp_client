@@ -341,8 +341,6 @@ const addFiles = async (getFormData = 'pushfile') => {
 const closeModal = (): void => {
   state.openModal = false;
   state.arrItemsFile = [];
-  modalRef.value?.closeDialog();
-  console.log('ref', modalRef.value);
   emit('close');
 };
 

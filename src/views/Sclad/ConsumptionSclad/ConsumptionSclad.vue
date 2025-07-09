@@ -165,9 +165,9 @@
   <ModalUpComing
     :open="state.isShowWaybill"
     v-if="state.selectedWaybill"
-    :waybill_id="state.selectedWaybill.id"
-    :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill.id}`"
+    :waybill-id="state.selectedWaybill.id"
     @unmount="unmountBasesModal"
+    :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill.id}`"
     @unmount-close="unmountCloseWaybillModal"
   />
   <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader-Main" />
