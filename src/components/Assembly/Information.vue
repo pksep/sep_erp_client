@@ -308,7 +308,6 @@ watch(
       const techprocess = await techProcessStore.fetchTechProcess(
         props.techProcessId
       );
-      console.log(techprocess);
       if (techprocess.cbed) {
         state.izd = techprocess.cbed;
         state.entityType = ActionEntityTypes.cbed;

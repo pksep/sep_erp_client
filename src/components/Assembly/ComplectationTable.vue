@@ -1,5 +1,5 @@
 <template>
-  <Accordion open title="Комплектация">
+  <Accordion open title="Комплектация" data-testid="ComplectationTable">
     <div :data-testid="props.dataTestid">
       <YTable
         v-if="state.load"

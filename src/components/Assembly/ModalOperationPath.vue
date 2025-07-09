@@ -43,7 +43,7 @@
         <YButton
           type="outline"
           @click="initialize()"
-          data-testid="ModalOperationPath-btn-StatusInitialize"
+          data-testid="ModalOperationPath-btn-Update"
         >
           Обновить
         </YButton>
