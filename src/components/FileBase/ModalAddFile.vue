@@ -225,7 +225,6 @@ import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { useTemplateRef } from 'vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
