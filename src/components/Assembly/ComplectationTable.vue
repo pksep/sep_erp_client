@@ -113,18 +113,10 @@
               <YTableTd data-testid="ComplectationTable-Td-Percent">
                 <div class="center_block" style="gap: 10px">
                   <YCircularProgress
-                    :percent="
-                      Math.round(
-                        (100 * state.production_ordered) / komp.shipmentsKolvo
-                      )
-                    "
+                    :percent="Math.round(100 / state.production_ordered)"
                     :data-testid="`${props.dataTestid}-CircleProgress`"
                   />
-                  {{
-                    Math.round(
-                      (100 * state.production_ordered) / komp.shipmentsKolvo
-                    ) + '%'
-                  }}
+                  {{ Math.round(100 / state.production_ordered) + '%' }}
                 </div></YTableTd
               >
               <YTableTd
