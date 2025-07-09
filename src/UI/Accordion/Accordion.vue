@@ -6,13 +6,15 @@
         :is-open="opened"
         :data-testid="`${props.dataTestid}`"
       />
-      <h3 :data-testid="`${props.dataTestid}-title`">{{ props.title }}</h3>
+      <h3 :data-testid="`${props.dataTestid}-accordion-title`">
+        {{ props.title }}
+      </h3>
     </div>
     <transition name="fade">
       <div
         v-if="opened"
         class="accordion__content"
-        :data-testid="`${props.dataTestid}-content`"
+        :data-testid="`${props.dataTestid}-accordion-content`"
       >
         <hr />
         <slot />

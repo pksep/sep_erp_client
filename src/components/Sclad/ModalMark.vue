@@ -7,14 +7,14 @@
   >
     <template #title>Отметка о выполнении</template>
 
-    <div class="modal-content" data-testid="modal-content">
-      <span class="subtitle" data-testid="ModalMark-subtitle"
+    <div class="modal-content" data-testid="ModalMark-ModalContent">
+      <span class="subtitle" data-testid="ModalMark-Subtitle"
         >Информация о детали</span
       >
       <div class="head-block" data-testid="ModalMark-HeadBlock">
-        <div>
-          <span class="title" data-testid="ModalMark-type-label">Тип:</span>
-          <span data-testid="ModalMark-Type">
+        <div data-testid="ModalMark-HeadBlock-Type">
+          <span class="title" data-testid="ModalMark-TypeLabel">Тип:</span>
+          <span data-testid="ModalMark-TypeValue">
             {{
               state.typeIzdFromProps === ProductionOperationType.assembly
                 ? 'Сборная единица'
@@ -22,42 +22,44 @@
             }}</span
           >
         </div>
-        <div>
-          <span class="title" data-testid="ModalMark-ObjName-label"
+        <div data-testid="ModalMark-HeadBlock-ObjName">
+          <span class="title" data-testid="ModalMark-ObjNameLabel"
             >Наименование:</span
           >
           <span
-            data-testid="ModalMark-ObjName"
+            data-testid="ModalMark-ObjNameValue"
             class="link"
             @click="openChangeEntityPage"
             >{{ state.objName }}</span
           >
         </div>
-        <div>
-          <span class="title" data-testid="ModalMark-title">Обозначение:</span>
+        <div data-testid="ModalMark-HeadBlock-Designation">
+          <span class="title" data-testid="ModalMark-DesignationLabel"
+            >Обозначение:</span
+          >
           <span
-            data-testid="ModalMark-ObjName-Designation"
+            data-testid="ModalMark-DesignationValue"
             class="link"
             @click="openChangeEntityPage"
             >{{ state.objDesignation }}</span
           >
         </div>
-        <div>
-          <span data-testid="ModalMark-Date-label" class="title"
+        <div data-testid="ModalMark-HeadBlock-Date">
+          <span data-testid="ModalMark-DateLabel" class="title"
             >Дата отметки:</span
           >
-          <span data-testid="ModalMark-Date">{{
+          <span data-testid="ModalMark-DateValue">{{
             new Date().toLocaleString('ru-RU').split(',')[0]
           }}</span>
         </div>
-        <div class="operations">
-          <span class="title" data-testid="ModalMark-Operation-title"
+        <div class="operations" data-testid="ModalMark-HeadBlock-Operations">
+          <span class="title" data-testid="ModalMark-OperationLabel"
             >Операция:</span
           >
-          <div class="steps">
+          <div class="steps" data-testid="ModalMark-OperationSteps">
             <span
               v-if="!!state.izd?.before"
-              data-testid="ModalMark-Operation-Before"
+              data-testid="ModalMark-OperationBefore"
             >
               {{
                 `${state.izd?.before?.name}. ${state.izd?.before?.full_name} >`
@@ -65,7 +67,7 @@
             </span>
             <span
               v-if="!!state.izd?.current"
-              data-testid="ModalMark-Operation-Current"
+              data-testid="ModalMark-OperationCurrent"
               class="current"
             >
               {{
@@ -74,15 +76,20 @@
             </span>
             <span
               v-if="!!state.izd?.after"
-              data-testid="ModalMark-Operation-After"
+              data-testid="ModalMark-OperationAfter"
             >
               {{ `${state.izd?.after?.name}. ${state.izd?.after?.full_name}` }}
             </span>
           </div>
         </div>
-        <div v-if="!props.isHideComplet">
-          <span class="title">Выполнено: </span>
-          <span data-testid="ModalMark-Completed-Count">
+        <div
+          v-if="!props.isHideComplet"
+          data-testid="ModalMark-HeadBlock-Completed"
+        >
+          <span class="title" data-testid="ModalMark-CompletedLabel"
+            >Выполнено:
+          </span>
+          <span data-testid="ModalMark-CompletedCount">
             {{ state.objKolvoCreateInOperation }} из
             {{
               props.maxByComplect !== null
@@ -91,8 +98,8 @@
             }}</span
           >
         </div>
-        <div data-testid="ModalMark-Executive-Paragraph">
-          <span class="title"
+        <div data-testid="ModalMark-ExecutiveParagraph">
+          <span class="title" data-testid="ModalMark-ExecutiveLabel"
             >Кол-во отгруженных
             {{
               state.typeIzdFromProps === ProductionOperationType.metalworking
@@ -100,7 +107,7 @@
                 : 'сборочных единиц'
             }}:</span
           >
-          <span data-testid="ModalMark-Executive-Title">{{
+          <span data-testid="ModalMark-ExecutiveValue">{{
             state.quantityShipped
           }}</span>
         </div>
@@ -108,7 +115,7 @@
 
       <div data-testid="ModalMark-Fields">
         <div class="field" data-testid="ModalMark-Fields-Flex">
-          <span data-testid="ModalMark-Fields-Title">Дата исполнения:</span>
+          <span data-testid="ModalMark-FieldsDateLabel">Дата исполнения:</span>
           <YCalendar
             is-small
             v-model="state.date"
@@ -116,24 +123,24 @@
             data-testid="ModalMark-DatePicterCustom"
           />
         </div>
-        <div class="field" data-testid="ModalMark-Executive-Paragraph">
-          <span data-testid="ModalMark-Executive-Title">Исполнитель:</span>
+        <div class="field" data-testid="ModalMark-ExecutiveField">
+          <span data-testid="ModalMark-ExecutiveFieldLabel">Исполнитель:</span>
           <YSelectFilter
             class="editor__information-responsible"
             :options="state.userOptaions"
             :default-option="defaultOptionResponsible"
             title="Исполнители:"
             @change="filterUsers"
-            data-testid="ModalMark-Executive-Select"
+            data-testid="ModalMark-ExecutiveSelect"
           />
         </div>
-        <div class="block">
+        <div class="block" data-testid="ModalMark-FieldsBlock">
           <div
             class="field"
             style="margin-top: 0"
-            data-testid="ModalMark-Executive-CountParagraph"
+            data-testid="ModalMark-ExecutiveCountParagraph"
           >
-            <span data-testid="ModalMark-Executive-CountText"
+            <span data-testid="ModalMark-ExecutiveCountText"
               >Кол-во выполненных
               {{
                 state.typeIzdFromProps === ProductionOperationType.metalworking
@@ -147,13 +154,13 @@
               :max="state.objMaxDet"
               v-model="state.actualKol"
               is-integer
-              data-testid="ModalMark-Executive-CountInput"
+              data-testid="ModalMark-ExecutiveCountInput"
               @update:model-value="handleChangeActualKol"
             />
           </div>
 
           <div class="field" data-testid="ModalMark-FlawParagraph">
-            <label>
+            <label data-testid="ModalMark-FlawLabel">
               <span data-testid="ModalMark-FlawTitle">Брак:</span>
               <span data-testid="ModalMark-FlawTitleInput">
                 <YCheckbox
@@ -165,7 +172,7 @@
               </span>
             </label>
             <h5 data-testid="ModalMark-Attention" style="margin-left: -5px">
-              <span data-testid="ModalMark-Attention-Symbol">*</span
+              <span data-testid="ModalMark-AttentionSymbol">*</span
               >{{
                 +state.actualKol
                   ? 'Относится ко всем деталям'
@@ -200,7 +207,10 @@
               </template>
               <template #head>
                 <YHeadTableRow data-testid="ModalMark-Time1Operation-TableRow">
-                  <YTableTh style="height: 40px" />
+                  <YTableTh
+                    data-testid="ModalMark-Time1TableHeader-Popover"
+                    style="height: 40px"
+                  />
                   <YTableTh data-testid="ModalMark-Time1TableHeader-preTime">
                     Подготовительное
                   </YTableTh>
@@ -217,21 +227,20 @@
               </template>
               <template #body>
                 <YTableRow data-testid="ModalMark-Time1TableBody-TableRow">
-                  <YTableTh>На 1 шт</YTableTh>
-                  <YTableTd>
-                    {{ state.operationExecutionTime.preTime }}
-                  </YTableTd>
+                  <YTableTh data-testid="ModalMark-TableTh-Na1Sht"
+                    >На 1 шт</YTableTh
+                  >
                   <YTableTd
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-preTime"
                   >
-                    {{ state.operationExecutionTime.helperTime }}
+                    {{ state.operationExecutionTime.preTime }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-helperTime"
                   >
-                    {{ state.oldMainTime }}
+                    {{ state.operationExecutionTime.helperTime }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
@@ -245,10 +254,9 @@
                   </YTableTd>
                 </YTableRow>
                 <YTableRow data-testid="ModalMark-Time2TableBody-TableRow">
-                  <YTableTh>На партию</YTableTh>
-                  <YTableTd>
-                    {{ state.operationExecutionTime.preTime }}
-                  </YTableTd>
+                  <YTableTh data-testid="ModalMark-TableTh-NaPartiyu"
+                    >На партию</YTableTh
+                  >
                   <YTableTd
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-preTime"
@@ -341,7 +349,12 @@
             </template>
             <template #body>
               <YTableRow data-testid="ModalMark-Time3TableBody-TableRow">
-                <YTableTh style="height: 40px"> На 1 шт </YTableTh>
+                <YTableTh
+                  style="height: 40px"
+                  data-testid="ModalMark-TableTh-Na1Sht2"
+                >
+                  На 1 шт
+                </YTableTh>
                 <YTableTd
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time3TableData-preTime"
@@ -374,7 +387,12 @@
                 >
               </YTableRow>
               <YTableRow data-testid="ModalMark-Time4TableBody-TableRow">
-                <YTableTh style="height: 40px"> На партию </YTableTh>
+                <YTableTh
+                  style="height: 40px"
+                  data-testid="ModalMark-TableTh-NaPartiyu2"
+                >
+                  На партию
+                </YTableTh>
                 <YTableTd
                   style="padding: 4px 10px"
                   data-testid="ModalMark-Time4TableData-preTime"
@@ -421,7 +439,11 @@
         </div>
       </Accordion>
 
-      <div class="fields-2" style="margin-top: 20px">
+      <div
+        class="fields-2"
+        style="margin-top: 20px"
+        data-testid="ModalMark-Textarea-Section"
+      >
         <span data-testid="ModalMark-Note-Title">Описание/Примечание</span>
         <YTextarea
           class="description-textarea"
@@ -432,7 +454,11 @@
           v-model="state.description"
         />
       </div>
-      <div class="fields-2" v-if="props.update">
+      <div
+        data-testid="ModalMark-History-Section"
+        class="fields-2"
+        v-if="props.update"
+      >
         <YButton
           type="outline"
           @click="historyActions"
