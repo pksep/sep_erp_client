@@ -227,7 +227,15 @@
               class="center"
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
             >
-              -
+              <div class="center_block" style="gap: 10px">
+                <YCircularProgress
+                  :percent="+props.izdel.precentCreated || 0"
+                />
+
+                <div class="coming-table__percent">
+                  {{ props.izdel.precentCreated || 0 }}%
+                </div>
+              </div>
             </YTableTd>
             <!-- Скомплектовано -->
           </YTableRow>
@@ -298,7 +306,8 @@ const title = computed(() => {
 
 onMounted(async () => {
   state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
-  if (!props.izdel) return false;
+  console.log(props.izdel);
+  if (!props.izdel) return;
 });
 
 watch(

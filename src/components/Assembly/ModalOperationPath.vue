@@ -64,6 +64,7 @@
             !state.selectedOperation?.id || state.selectedOperation?.idx === 1
           "
           hint="Сначала выберите операцию"
+          hint-class="button-tooltip"
         >
           <YButton
             type="outline"
@@ -305,5 +306,13 @@ h4 {
   bottom: 30px;
   box-shadow: 0 0 22px 0 #00000012;
   background-color: var(--white);
+}
+
+:deep(.button-tooltip) {
+  position: fixed !important;
+  --hint-width: 235px;
+  left: auto !important;
+  transform: none !important;
+  right: 100px;
 }
 </style>
