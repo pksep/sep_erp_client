@@ -39,6 +39,7 @@
               </YTableTh>
               <YTableTh
                 rowspan="2"
+                style="padding-inline: 50px; line-height: 18px"
                 data-testid="ModalShComplitList-TableHeader-DateShipmentFakt"
               >
                 Дата отгрузки

@@ -45,7 +45,7 @@
             Комплектация/особенности заказа
           </th>
           <th data-testid="TableKomplect-Header-Quantity">Кол-во, шт.</th>
-          <th data-testid="TableKomplect-Header-Days">Кол-во, дней</th>
+          <th data-testid="TableKomplect-Header-Days">Кол-во дней</th>
           <th data-testid="TableKomplect-Header-DaysLeft">Осталось дней</th>
           <th class="fix_size" data-testid="TableKomplect-Header-Base">
             Основание

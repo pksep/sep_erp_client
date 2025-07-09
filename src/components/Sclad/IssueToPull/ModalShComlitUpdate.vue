@@ -41,7 +41,7 @@
               v-if="state.selectedCompany"
               @click="state.openModalCompany = true"
               class="link"
-              >{{ state.selectedCompany?.name }}</span
+              >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
             <YButton
               size="small"
@@ -302,7 +302,7 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
+import { showMessage, toShortText } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';

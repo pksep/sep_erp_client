@@ -126,6 +126,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn,
     isDiscontinued: props.filterParams?.isDiscontinued,
+    enableIsDiscontinuedView: props.enableDiscontinuedView,
     idsToIgnore: props.idsToIgnore || []
   };
   await cbedStore.getAllCbedPagination(parametrs, deleteOlds);

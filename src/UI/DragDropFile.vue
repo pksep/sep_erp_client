@@ -6,7 +6,7 @@
     :data-testid="props.dataTestid"
   />
   <ModalAddFile
-    ref="modalRef"
+    v-if="state.openAddFile"
     :open="state.openAddFile"
     :parametrs="state.docFiles"
     @unmount="unmount"
@@ -43,7 +43,6 @@ watch(
 );
 
 const closeModal = (): void => {
-  console.log('ref', modalRef.value);
   state.openAddFile = false;
 };
 </script>
