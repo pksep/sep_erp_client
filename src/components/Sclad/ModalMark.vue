@@ -651,8 +651,7 @@ const fethUpdate = async (): Promise<void> => {
     execution_time: +state.executionTime
   });
   state.loader = false;
-  if (!res) return showMessage('', 'Не получилось обновить отметку', 'e');
-  showMessage('', 'Отметка успешно обновлена', 's');
+  if (!res) return;
   emit('unmount', res);
   return closeModal();
 };
