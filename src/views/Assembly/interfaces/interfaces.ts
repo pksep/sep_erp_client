@@ -1,3 +1,5 @@
+import { IDataTestidProp } from '@/utils/types/types';
+
 export interface AssembleTableBodyItem {
   id?: number;
   cbedId?: number;
@@ -21,3 +23,12 @@ export type TableHeaderItems = Array<{
   label: string;
   labelTooltip?: string;
 }>;
+
+export enum AssemblyTableType {
+  assembly = 'assembly',
+  assemblySclad = 'assemblySclad'
+}
+
+export interface AssemblyTemplate extends IDataTestidProp {
+  type: AssemblyTableType;
+}

@@ -336,8 +336,8 @@
         class="assembly__print-choose"
         data-testid="Assembly"
         translation-prefix="assembleTable"
-        @cancel="state.choosePrint = false"
-        @select="unmountChooseColumns"
+        @unmount-cancel="state.choosePrint = false"
+        @unmount-select="unmountChooseColumns"
         :columns="state.assembleTableHeaderItems"
         :elements="state.assemblyBodyItems"
       />

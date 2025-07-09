@@ -19,7 +19,7 @@ export interface IExportTableProps<T extends string | number, ExportElements>
 }
 
 export interface IExportTableEmits {
-  (e: 'select', item: Set<string | number>): void;
-  (e: 'print'): void;
-  (e: 'cancel'): void;
+  (e: 'unmount-select', item: Set<string | number>): void;
+  (e: 'unmount-print'): void;
+  (e: 'unmount-cancel'): void;
 }

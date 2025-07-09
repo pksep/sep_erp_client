@@ -134,7 +134,7 @@ const state = reactive<{
 });
 
 const unmountSelect = (): void => {
-  emits('select', state.checkColumns);
+  emits('unmount-select', state.checkColumns);
 };
 
 const handleCheckAll = (isSelected: boolean | null): void => {
@@ -158,7 +158,7 @@ const handleSearch = (): void => {};
 
 const handleCancel = (): void => {
   state.checkColumns.clear();
-  emits('cancel');
+  emits('unmount-cancel');
 };
 
 const handlePrint = (): void => {
@@ -179,7 +179,7 @@ const handlePrint = (): void => {
     documentTitle: $tt(`${props.translationPrefix}.export.title`),
     onPrintDialogClose: () => handleCancel()
   });
-  emits('print');
+  emits('unmount-print');
 };
 </script>
 

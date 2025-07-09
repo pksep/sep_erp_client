@@ -8,7 +8,7 @@ import BaseEquipment from '@/views/Equipment/BaseEquipment.vue';
 import BaseDetals from '@/views/Detal/BaseDetals.vue';
 import Sclad from '@/views/Sclad/Sclad.vue';
 import IssueShipment from '@/views/IssueShipment/IssueShipment.vue';
-import Assembly from '@/views/Assembly/Assembly.vue';
+import Assembly from '@/views/Assembly/AssemblyNew.vue';
 import Metalloworking from '@/views/Metalloworking/Metalloworking.vue';
 import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
