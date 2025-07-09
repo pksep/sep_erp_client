@@ -267,7 +267,7 @@
         <!-- Потребность по заказам склада -->
         <YTableTd
           class="metalloworking-sclad-table__td center link"
-          @click.stop
+          @click.stop="handleClickBelongin(item.entityId)"
         >
           {{ item.demand }}
         </YTableTd>
@@ -336,7 +336,13 @@
           @unmount-update="unmountUpdate"
         />
 
-        <!-- <ModalNeedShipmentsToSclad :open="state.isShowBelongin" :acess="hasAcess" :id="state."/> -->
+        <ModalNeedShipmentsToSclad
+          :open="state.isShowBelongin"
+          :acess="hasAcess"
+          :type="IzdType.detal"
+          :id="state.selectedDetalId"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -351,7 +357,7 @@ import {
   IMetalloworkingScladTableProps,
   IMetalloworkinScladTableItemWithActions
 } from '@/components/Sclad/MetalloworkingSclad/interface';
-// import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import usePopover from '@/extensions/popover/use-popover';
@@ -458,6 +464,11 @@ const handleTotalSelect = (isSelected: boolean): void => {
   emit('unmount-select', selectedIds.value);
 };
 
+/**
+ * Обрабатывает событие выбора элемента
+ * @param item
+ * @param isSeleced
+ */
 const handleSelect = (
   item: IMetalloworkinScladTableItemWithActions,
   isSeleced: boolean
@@ -467,6 +478,11 @@ const handleSelect = (
   checkAndSetTotalSelect();
 
   emit('unmount-select', selectedIds.value);
+};
+
+const handleClickBelongin = (detalId: number): void => {
+  state.selectedDetalId = detalId;
+  state.isShowBelongin = true;
 };
 
 const checkAndSetTotalSelect = (): void => {
@@ -494,6 +510,10 @@ const init = (): void => {
   checkAndSetTotalSelect();
 };
 
+/**
+ * Вовзращает массив с дополнительными полями для взаимодействия в таблице
+ * @param items
+ */
 const getItemsWithActions = (
   items: IMetalloworkingScladExtensionTableItem[]
 ): IMetalloworkinScladTableItemWithActions[] =>

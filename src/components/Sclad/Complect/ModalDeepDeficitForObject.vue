@@ -1323,11 +1323,12 @@
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalNeedShipmentsToSclad
+      :open="state.isShowBelongin"
       :id="state.selectIzd?.id"
-      :key="state.modalNeedShipKey"
+      :access="state.hasAcess"
       :type="state.typeSelectIzd"
-      v-if="state.modalNeedShipKey && state.selectIzd"
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
+      @unmount-close="unmountCloseModal"
     />
     <ModalOperationPathMetaloworking
       @unmount="unmountOperationPathMetal"
@@ -1391,7 +1392,7 @@ import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
@@ -1447,8 +1448,8 @@ const state = reactive({
   detals: [],
 
   selectIzd: null,
-  modalNeedShipKey: null,
-  typeSelectIzd: '',
+  isShowBelongin: false,
+  typeSelectIzd: null,
 
   isPrintProcess: false,
 
@@ -1498,6 +1499,7 @@ const unmountCloseModal = (): void => {
   state.isShowWorkerModal = false;
   state.isShowShipmentModal = false;
   state.isShowAssembleModal = false;
+  state.isShowBelongin = false;
 };
 
 const openRevisionPage = (
@@ -1613,7 +1615,7 @@ const isPrint = (entity: any, arrType: string): void => {
 const openNeedsShipmentsToSclad = (izd: any, type: ActionEntityTypes): void => {
   state.selectIzd = izd;
   state.typeSelectIzd = type;
-  state.modalNeedShipKey = random(1, 999);
+  state.isShowBelongin = true;
 };
 
 const openOperationPathAssembly = async (cbed: any): Promise<void> => {

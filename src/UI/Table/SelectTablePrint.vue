@@ -157,7 +157,11 @@ const handleTotalSelect = (isSelected: boolean): void => {
   unmountSelect();
 };
 
-const handleCancel = (): void => emit('unmount-cancel');
+const handleCancel = (): void => {
+  emit('unmount-cancel');
+
+  emit('unmount-select', []);
+};
 
 const handlePrint = (): void => emit('unmount-print');
 

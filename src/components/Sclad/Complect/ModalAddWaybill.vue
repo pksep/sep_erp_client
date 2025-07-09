@@ -1930,12 +1930,12 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalComing${state.detalKolIzd}`"
     />
     <ModalNeedShipmentsToSclad
+      :open="state.isShowBelongin"
       :id="state.selectIzd?.id"
-      :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
       :acess="state.hasAcess"
-      v-if="state.modalNeedShipKey && state.selectIzd"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalHistoryAction
@@ -2074,7 +2074,7 @@ const state = reactive({
   isCanCompletations: true,
   activeShipmentId: null,
   keyComing: null,
-  modalNeedShipKey: 0,
+  isShowBelongin: false,
   selectIzd: null,
   typeSelectIzd: null,
   parametrs: null,
@@ -2131,6 +2131,7 @@ watch(
 const unmountCloseModal = (): void => {
   state.isShowModalComing = false;
   state.isShowAssembleModal = false;
+  state.isShowBelongin = false;
 };
 
 const unmountOperationPathMo = async metall => {
@@ -2185,7 +2186,7 @@ const openNeedsShipmentsToSclad = (izd, type) => {
   state.selectIzd = izd;
   if (!state.selectIzd?.id) return showMessage('', 'Деталь не выбрана', 'w');
 
-  state.modalNeedShipKey = random(1, 999);
+  state.isShowBelongin = true;
   state.typeSelectIzd = type;
 };
 

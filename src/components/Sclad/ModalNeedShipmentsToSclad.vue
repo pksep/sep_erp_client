@@ -126,7 +126,7 @@
                 <YTableTh
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_zs"
                 >
-                  ПС
+                  ЗС
                 </YTableTh>
               </YHeadTableRow>
             </template>
@@ -137,10 +137,12 @@
                 :key="inx"
                 class="modal-need-shipments-to-sclad__row"
               >
+                <!-- Номер -->
                 <YTableTd class="modal-need-shipments-to-sclad__td center">
                   {{ inx + 1 }}
                 </YTableTd>
 
+                <!-- Действия -->
                 <YTableTd
                   class="modal-need-shipments-to-sclad__td"
                   @click.stop="togglePopover(item.id, $event)"
@@ -157,6 +159,7 @@
                   </div>
                 </YTableTd>
 
+                <!-- Тип -->
                 <YTableTd class="modal-need-shipments-to-sclad__td">
                   <YBadges
                     class="modal-need-shipments-to-sclad__badges"
@@ -166,26 +169,32 @@
                   />
                 </YTableTd>
 
+                <!-- Обозначение -->
                 <YTableTd class="modal-need-shipments-to-sclad__td">
                   {{ item?.designation }}
                 </YTableTd>
 
+                <!-- Наименование -->
                 <YTableTd class="modal-need-shipments-to-sclad__td">
                   {{ item.name }}
                 </YTableTd>
 
+                <!-- Заказ производства -->
                 <YTableTd class="modal-need-shipments-to-sclad__td center">
                   {{ item.shipmentsCount }}
                 </YTableTd>
 
+                <!-- Заказ склада -->
                 <YTableTd class="modal-need-shipments-to-sclad__td center">
                   {{ item.productionOrdered }}
                 </YTableTd>
 
+                <!-- Потредность на 1 шт -->
                 <YTableTd class="modal-need-shipments-to-sclad__td center">
                   {{ item.needsForIzd }}
                 </YTableTd>
 
+                <!-- Итого по заказам склада -->
                 <YTableTd class="modal-need-shipments-to-sclad__td center">
                   {{ item.needsForIzdSclad }}
                 </YTableTd>
@@ -308,6 +317,8 @@ const init = async (): Promise<void> => {
     showMessage('', 'Произошла ошибка', 'e');
     return;
   }
+
+  state.izd = data.izd;
 
   for (const item of data.products) {
     if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;

@@ -449,7 +449,7 @@
         />
         <ModalShipmentsToIzed
           :id="state.idForSchipment"
-          :type="state.typeForShipment"
+          :type="PositionItemType[state.typeForShipment]"
           v-if="state.shipmentKey"
           :key="state.shipmentKey"
           :acess="hasAcess"
@@ -466,12 +466,12 @@
           :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
         />
         <ModalNeedShipmentsToSclad
-          :id="state.select_izd.id"
-          :key="state.modalNeedShipKey"
+          :id="state.select_izd?.id"
+          :open="state.isShowBelongin"
           :type="IzdType.detal"
           :acess="hasAcess"
-          v-if="state.modalNeedShipKey && state.select_izd"
-          :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
+          :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd?.id}`"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -502,6 +502,7 @@ import {
   lessPlusNum,
   ModelDetalDeficit,
   ModelDocuments,
+  PositionItemType,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
@@ -537,7 +538,7 @@ const state = reactive<{
   idForSchipment: number | null;
   typeForShipment: EntityTypes | null;
   shipmentKey: number | null;
-  modalNeedShipKey: number | null;
+  isShowBelongin: boolean;
   techProcessKey: number | null;
   techProcessID: number | null;
   select_izd: ModelDetalDeficit | null;
@@ -555,7 +556,7 @@ const state = reactive<{
   idForSchipment: null,
   typeForShipment: EntityTypes.detal,
   shipmentKey: null,
-  modalNeedShipKey: null,
+  isShowBelongin: false,
   techProcessKey: random(1, 999),
   techProcessID: null,
   select_izd: null,
@@ -568,6 +569,10 @@ const unmountScroll = (event: Event): void => {
 // Закрытие модального окна "Технологического процесса"
 const unmountTechProcess = (): void => {
   state.techProcessID = null;
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowBelongin = false;
 };
 
 watch(
@@ -624,7 +629,8 @@ const handleChangeAllSelect = (isSelect: boolean): void => {
 
 const handleClickOnDemand = (detal: IDetalDeficitWithProps): void => {
   state.select_izd = detal;
-  state.modalNeedShipKey = random(1, 999);
+
+  state.isShowBelongin = true;
 };
 
 const handleClickOnName = (id: number): void => {
@@ -688,7 +694,7 @@ const getPopoverOption = (detal: ModelDetalDeficit) => {
         if (!detal.techProcesses)
           return showMessage('', 'Нет Технологического процесса', 'w');
 
-        state.select_izd = detal.id;
+        state.select_izd = detal;
         state.detalDocuments = detal.documents;
         state.techProcessID = detal.techProcesses.id;
         state.techProcessKey = random(1, 999);

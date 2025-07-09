@@ -25,7 +25,7 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
 
   const {
     isOpen: isOpenSelectTablePrint,
-    handleClose: unmountCloseSelectTablePrint,
+    handleClose: handleCloseSelectTablePrint,
     handleOpen: handleOpenSelectTablePrint
   } = useSelectTablePrint();
 
@@ -278,6 +278,11 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     state.searchString = value;
   };
 
+  const unmountCloseSelectTablePrint = (): void => {
+    selectColumns.value = [];
+    handleCloseSelectTablePrint();
+  };
+
   const handlePrint = (): void => {
     let items: Partial<IMetalloworkingScladTableItem>[] = state.items;
 
@@ -294,7 +299,7 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
       })),
       type: 'json',
       documentTitle: 'Заказ склада на металлобработку',
-      onPrintDialogClose: unmountCloseSelectTablePrint
+      onPrintDialogClose: () => unmountCloseSelectTablePrint()
     });
   };
 
