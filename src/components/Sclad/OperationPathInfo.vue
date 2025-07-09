@@ -85,6 +85,7 @@
               }
             }
           "
+          @dblclick="!obj.rowSpan && openMark(obj.id)"
           :data-testid="`OperationPathInfo-Tbody-Operation${obj.id}`"
         >
           <template v-if="obj.rowSpan">
@@ -124,7 +125,7 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-Marks"
             >
-              {{ workingForMarksHandle(obj, obj.marks) }}
+              {{ Number(workingForMarksHandle(obj, obj.marks).toFixed(2)) }}
             </YTableTd>
             <!-- Статус -->
             <YTableTd
@@ -360,11 +361,11 @@ const returnStatus = oper => {
 //   return mark.brak ? 'delete_operation' : '';
 // };
 //
-// const openMark = markId => {
-//   state.isUpdate = true;
-//   state.markId = markId;
-//   state.mark_key = random(1, 999);
-// };
+const openMark = markId => {
+  state.isUpdate = true;
+  state.markId = markId;
+  state.mark_key = random(1, 999);
+};
 
 const openDescription = (des: string) => {
   state.isShowDescription = true;
@@ -406,6 +407,7 @@ const setTechProcess = async () => {
     ? state.operation_list.sort((a, b) => a?.idx - b?.idx)?.[0] || null
     : null;
 
+  state.tableData = [];
   state.operation_list.forEach((operation, index) => {
     const object = operation;
     object.number = index + 1;

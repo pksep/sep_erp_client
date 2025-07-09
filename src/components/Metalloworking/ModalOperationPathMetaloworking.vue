@@ -5,7 +5,7 @@
     :data-testid="props.dataTestid"
     width="1536px"
   >
-    <template #title> Производственный путь Детали </template>
+    <template #title>Производственный путь</template>
     <div
       v-if="!state.loader"
       data-testid="ModalOperationPathMetaloworking-LoadingBlock"
@@ -23,7 +23,7 @@
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
       >
-        <OperationTable
+        <OperationPathInfo
           ref="operationTable"
           @unmount_mark="unmountSelectMark"
           @unmount_operation="unmountSelectOperation"
@@ -39,11 +39,11 @@
           У данной детали нет активного тех процесса
         </h3>
       </div>
-      <ComplectationCbed
+      <ComplectationTable
         style="margin-bottom: 100px"
         v-if="!!state.fetchedMetaloworking?.detal"
         :izdel="state.fetchedMetaloworking?.detal"
-        data-testid="ModalOperationPath-ComplectationCbed"
+        data-testid="ModalOperationPath-ComplectationTable"
       />
       <div
         class="action-buttons"
@@ -106,7 +106,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "Операции"
  */
-import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
+import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
 // import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -114,7 +114,7 @@ import { IModalOperationPathMetaloworkingProps } from '@/components/Metalloworki
 import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
-import ComplectationCbed from '@/components/Assembly/ComplectationTable.vue';
+import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);

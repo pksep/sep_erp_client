@@ -7,7 +7,7 @@
       <h3>Информация по {{ state.title }}</h3>
       <YTable
         data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
-        style="width: 520px; height: 500px"
+        style="width: 520px; max-height: 500px"
       >
         <template #colspan>
           <col style="width: 100px" />
