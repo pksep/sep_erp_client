@@ -25,3 +25,4 @@ pnpm-debug.log*
 .qodo
 .git-hooks/*
 .env
+!.example.env

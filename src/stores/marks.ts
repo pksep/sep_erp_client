@@ -7,9 +7,11 @@ import {
   GetResultWorkingPaginationDto,
   IPaginationReturnData,
   ModelMarks,
+  QueueStatusEnum,
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
+import { showMessage } from '@/utils';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
@@ -70,11 +72,14 @@ export const useMarkStore = defineStore('mark', {
         },
         body: JSON.stringify(data)
       });
-      if (res.ok) {
-        const result = await res.json();
+      const result = await res.json();
+      if (res.ok && result.status === QueueStatusEnum.completed) {
+        showMessage('', 'Отметка успешно создана', 's');
         return result?.data;
+      } else {
+        showMessage('', 'Произошла ошибка при создании отметки', 'e');
+        return null;
       }
-      return null;
     },
     async fetchOneMark(id: number, isIncludeBan = false) {
       const res = await Req(`api/marks/mark/${isIncludeBan}/${id}`);
@@ -89,10 +94,18 @@ export const useMarkStore = defineStore('mark', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...data })
+        body: JSON.stringify(data)
       });
-      if (res.ok) return await res.json();
-      return null;
+
+      const result = await res.json();
+
+      if (res.ok && result.status === QueueStatusEnum.completed) {
+        showMessage('', 'Отметка успешно обновлена', 's');
+        return result?.data;
+      } else {
+        showMessage('', 'Произошла ошибка при обновлении отметки', 'e');
+        return null;
+      }
     },
     async fetchBanMarks(id: number): Promise<ModelMarks> {
       const res = await Reqi(`api/marks/delete/mark/${id}`, {
