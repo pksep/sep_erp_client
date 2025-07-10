@@ -1,4 +1,8 @@
-import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
+import {
+  DetalWorkpieceCharacteristics,
+  MetalloworkingStatus,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
 
@@ -38,7 +42,7 @@ export interface IMetalloworkingTableItem {
   ordered: number;
   dateByUrgency: string;
   dateShipment: string;
-  workpieceParameters: [];
+  workpieceParameters: DetalWorkpieceCharacteristics;
   material: string;
   readness: number;
   timeToProduction: number;
@@ -49,6 +53,7 @@ export interface IMetalloworkingExtensionTableItem
   extends Omit<IMetalloworkingTableItem, 'number'> {
   id: number;
   entityId: number;
+  documents: ModelDocuments[];
 }
 
 export interface IMetalloworkingTableItemWithActions

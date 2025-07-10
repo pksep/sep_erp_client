@@ -89,6 +89,7 @@
               :disabled="!isCanToArchive"
               class="metalloworking__button"
               size="small"
+              @click="handleArchive"
             >
               Архив
             </YButton>
@@ -854,8 +855,33 @@ const {
   unmountArchive,
   handlePrint: unmountPrint,
   callPagination: unmountScroll,
-  selectColumns
-} = useMetalloworkinTable();
+  selectColumns,
+  clearPagination,
+  fetchOrderPagination
+} = useMetalloworkinTable({
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
+      };
+    },
+    archive: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
+      };
+    }
+  }
+});
 
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('metalloworking', 'changeEverything')
@@ -938,6 +964,10 @@ const unmountSelectExecuters = (value: TCroppedUser): void => {
 const handleClickDetalByOperation = (): void => {
   stateNew.isShowDetalByOperation = true;
   stateNew.keyModal++;
+};
+
+const handleArchive = (): void => {
+  stateNew.isShowConfirm = true;
 };
 
 /////////////////
@@ -1328,17 +1358,12 @@ const cleanSelectedShipments = async (): Promise<void> => {
 };
 
 onMounted(async () => {
-  state.loader = true;
-  metalWorkingStore.clearAllMetallworkingData();
-  clearPaginationData();
-  await updateData();
-  state.loader = false;
+  clearPagination();
+  await fetchOrderPagination();
 });
 
 onBeforeUnmount(async () => {
-  state.loader = true;
-  metalWorkingStore.clearAllMetallworkingData();
-  state.loader = false;
+  clearPagination();
 });
 </script>
 <style scoped>

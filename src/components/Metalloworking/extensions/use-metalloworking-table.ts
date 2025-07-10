@@ -21,7 +21,8 @@ import {
   OrderTypeEnum,
   ParentType,
   ParentTypeEnum,
-  precentWorksAsOperation
+  precentWorksAsOperation,
+  timeComplitedForOperations
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import printJS from 'print-js';
@@ -314,11 +315,30 @@ const useMetalloworkinTable = (options?: {
       );
 
     const orderedByProduction = productionOperationTas?.quantity || 0;
+
+    const timeToProduction = item.tech_process?.operations.length
+      ? timeComplitedForOperations(item.tech_process.operations)
+      : 0;
+
+    const waste = item.detal?.workpiece_characterization?.trash
+      ? Number(
+          Number(item.detal?.workpiece_characterization?.trash).toFixed(3)
+        ) || 0
+      : 0;
+
+    const material =
+      item.detal && item.detal.mat_za_obj
+        ? item.detal.mat_za_obj.name
+        : 'Нет заготовки';
+
+    const workpieceParameters = item.detal?.workpiece_characterization;
+    // if (!workpieceParameters.width) delete workpieceParameters.width;
+
     return {
-      material: '',
-      timeToProduction: 1,
-      waste: 1,
-      workpieceParameters: [],
+      material,
+      timeToProduction,
+      waste,
+      workpieceParameters: workpieceParameters,
       dateByUrgency: item?.shipment?.date_by_urgency
         ? dateToFormat(item?.shipment.date_by_urgency)
         : '-',
@@ -329,6 +349,7 @@ const useMetalloworkinTable = (options?: {
       name: item?.detal?.name || '-',
       entityId: item?.detal_id,
       id: item?.id,
+      documents: item?.detal?.documents || [],
       image: item?.detal?.ava_path || '',
       ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
       orderedByProduction,

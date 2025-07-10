@@ -257,7 +257,7 @@
 
         <!-- Параметры заготовки -->
         <YTableTd class="metalloworking-table__td center">
-          {{ item.workpieceParameters }}
+          <TableZag :characteristics="item.workpieceParameters" />
         </YTableTd>
 
         <!-- Материал -->
@@ -331,6 +331,12 @@
           :id="state.selectedDetalId"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalAttachFileComponent
+          v-if="state.isShowDocument"
+          v-model="state.selectedDocuments"
+          @close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -338,6 +344,7 @@
 
 <script setup lang="ts">
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import {
   IMetalloworkingExtensionTableItem,
   IMetalloworkingTableEmit,
@@ -345,13 +352,18 @@ import {
   IMetalloworkingTableProps
 } from '@/components/Metalloworking/interfaces/interfaces';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { IzdType, PositionItemType } from '@sep-erp-server/zod-shared';
+import {
+  IzdType,
+  ModelDocuments,
+  PositionItemType
+} from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -390,6 +402,7 @@ const state = reactive<{
   isShowOperations: boolean;
   isShowEdit: boolean;
   isShowBelongin: boolean;
+  isShowDocument: boolean;
   selectedDetalId: number | null;
   selectedDetal: {
     id: number;
@@ -397,6 +410,7 @@ const state = reactive<{
     designation?: string;
   } | null;
   selectedMetalloworkingId: number | null;
+  selectedDocuments: ModelDocuments[];
 }>({
   items: [],
   isTotalSelect: false,
@@ -405,9 +419,11 @@ const state = reactive<{
   isShowDetal: false,
   isShowBelongin: false,
   isShowOperations: false,
+  isShowDocument: false,
   selectedDetalId: null,
   selectedDetal: null,
-  selectedMetalloworkingId: null
+  selectedMetalloworkingId: null,
+  selectedDocuments: []
 });
 
 const unmountSearch = (value: string): void => {
@@ -424,9 +440,11 @@ const unmountCloseModal = (): void => {
   state.isShowOperations = false;
   state.isShowEdit = false;
   state.isShowBelongin = false;
+  state.isShowDocument = false;
   state.selectedDetalId = null;
   state.selectedDetal = null;
   state.selectedMetalloworkingId = null;
+  state.selectedDocuments = [];
 };
 
 const unmountUpdate = (detalId: number): void =>
@@ -520,6 +538,14 @@ const getItemsWithActions = (
           function: () => {
             state.selectedMetalloworkingId = item.id;
             state.isShowOperations = true;
+          }
+        },
+
+        {
+          value: 'Документы',
+          function: () => {
+            state.selectedDocuments = item.documents;
+            state.isShowDocument = true;
           }
         },
 
@@ -623,7 +649,7 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__td {
-  --td-vertical-padding: 2px;
+  --td-vertical-padding: 4px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
