@@ -56,7 +56,7 @@
       <ParentFilterTable
         v-if="state.items?.length"
         :items="state.items"
-        @unmount="deleteItem"
+        @unmount-remove="deleteItem"
       />
       <span
         class="parent-filter__description"
@@ -82,7 +82,8 @@ import ParentFilterTable from './ParentFilterTable.vue';
 import ModalBaseProduct from '@/components/BaseProduct/ModalBaseProductNew.vue';
 
 const props = withDefaults(defineProps<IParentFilterType>(), {
-  dataTestid: 'ParentFilter'
+  dataTestid: 'ParentFilter',
+  isShowDetal: true
 });
 
 const emits = defineEmits<IParentFilterEmits>();
@@ -99,7 +100,7 @@ const handleBaseProduct = (): void => {
 
 const removeAllItems = (): void => {
   state.items = [];
-  emits('unmount', state.items);
+  emits('unmount-select', state.items);
 };
 
 const unmountBaseProduct = (
@@ -107,18 +108,18 @@ const unmountBaseProduct = (
 ): void => {
   state.items = items;
   if (props.isOne) {
-    emits('unmount', items[0] as IParentItems);
+    emits('unmount-select', items[0] as IParentItems);
   } else {
-    emits('unmount', items as IParentItems[]);
+    emits('unmount-select', items as IParentItems[]);
   }
 };
 
 const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   state.items = items;
   if (props.isOne) {
-    emits('unmount', items[0] as IParentItems);
+    emits('unmount-select', items[0] as IParentItems);
   } else {
-    emits('unmount', items as IParentItems[]);
+    emits('unmount-select', items as IParentItems[]);
   }
 };
 </script>
