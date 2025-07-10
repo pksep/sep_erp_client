@@ -154,7 +154,8 @@
         </YTableTd>
         <YTableTd
           data-testid="OperationTable-tdOperations-count"
-          class="center link"
+          class="center"
+          :class="{ link: !!item.operations?.length }"
           @click="openOperationPath(item)"
         >
           {{ item.operations.length }}
