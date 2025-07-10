@@ -114,7 +114,7 @@
                     :defaultOption="state.units[item.units - 1]"
                     :data-testid="`${props.dataTestid}-Unit-Dropdown`"
                   />
-                  {{ state.units[item.units - 1] }}
+                  <span v-else>{{ state.units[item.units - 1] }}</span>
                 </td>
                 <td
                   class="table-yui-kit__td"
@@ -245,7 +245,8 @@ watch(
   () => props.list,
   () => {
     state.list = JSON.parse(JSON.stringify(props.list));
-  }
+  },
+  { immediate: true, deep: true }
 );
 
 const handleChangeUnit = (item: IListType, type: UnitsEnum): void => {
@@ -459,7 +460,7 @@ table {
     width: 280px;
   }
   th.base-modal__table-ez {
-    width: 65px;
+    width: 100px;
   }
   th.base-modal__table-count {
     width: 160px;
