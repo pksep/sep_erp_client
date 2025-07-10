@@ -39,6 +39,7 @@
         />
         <p
           class="btn_align_p"
+          v-if="props.enum === 'two' || props.enum === 'three'"
           data-testid="ModalBaseProductAll-SelectCbed-Buttons"
         >
           <YButton

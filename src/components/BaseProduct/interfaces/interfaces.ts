@@ -3,6 +3,12 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface IModalBaseProductAllProps extends IDataTestidProp {
+  enum: string;
+  selectIsMany?: boolean;
+  isShowDetal?: boolean;
+}
+
+export interface IModalBaseProductNewProps extends IDataTestidProp {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
   isOne?: boolean;
