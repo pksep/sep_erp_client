@@ -79,10 +79,16 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     items: []
   });
 
-  watch([() => state.type, () => state.searchString, range], async () => {
-    clearPagination();
-    await fetchOrderSuppliers();
-  });
+  watch(
+    [() => state.type, () => state.searchString, range],
+    async () => {
+      clearPagination();
+      await fetchOrderSuppliers();
+    },
+    {
+      deep: true
+    }
+  );
 
   /**
    * Получает заказы у поставщиков
