@@ -2,7 +2,7 @@
   <ModalRight
     :open="state.openModal"
     @close="closeModal"
-    :data-testid="props.dataTestid"
+    :data-testid="`${props.dataTestid}-ModalRight`"
     width="758px"
   >
     <template #title>Отметка о выполнении</template>
@@ -244,6 +244,14 @@
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
+                    data-testid="ModalMark-Time2TableData-helperTime"
+                  >
+                    {{
+                      Number((state.oldMainTime * state.actualKol).toFixed(1))
+                    }}
+                  </YTableTd>
+                  <YTableTd
+                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time1TableData-mainTime"
                   >
                     {{
@@ -280,6 +288,11 @@
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
+                    data-testid="ModalMark-Time3TableData-mainTime"
+                    >{{ state.operationExecutionTime.mainTime }}</YTableTd
+                  >
+                  <YTableTd
+                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-mainTime"
                     >{{
                       Number(
@@ -296,7 +309,11 @@
               </template>
             </YTable>
           </div>
-          <div class="field" style="margin-top: 15px">
+          <div
+            class="field"
+            style="margin-top: 15px"
+            data-testid="ModalMark-FactSection"
+          >
             <span data-testid="ModalMark-FactTitle"
               >Фактическое время выполнения (мин)</span
             >
@@ -332,7 +349,10 @@
             </template>
             <template #head>
               <YHeadTableRow data-testid="ModalMark-Time3Operation-TableRow">
-                <YTableTh style="height: 40px" />
+                <YTableTh
+                  data-testid="ModalMark-Time3TableHeader-popover"
+                  style="height: 40px"
+                />
                 <YTableTh data-testid="ModalMark-Time3TableHeader-preTime">
                   Подготовительное
                 </YTableTh>
@@ -545,7 +565,8 @@ const marksStore = useMarkStore();
 const props = withDefaults(defineProps<IModalMarkProps>(), {
   maxByComplect: null,
   update: false,
-  isHideComplet: false
+  isHideComplet: false,
+  dataTestid: 'ModalMark'
 });
 const emit = defineEmits(['unmount', 'close']);
 
@@ -769,6 +790,7 @@ onBeforeMount(async () => {
   state.operationExecutionTime.mainTime = state.izd.current.mainTime;
   state.oldMainTime = state.izd.current.mainTime;
   state.operationExecutionTime.helperTime = state.izd.current.helperTime;
+  state.description = state.izd.current.description;
   state.executionTime = Number(
     (
       state.operationExecutionTime.preTime +
@@ -838,6 +860,7 @@ onBeforeMount(async () => {
   } else {
     state.userId = state.userOptaions[0].id;
   }
+  state.description = state.currentMark.description;
   defaultOptionResponsible.value = state.userOptaions.find(
     val => val.id === state.userId
   )?.login;
