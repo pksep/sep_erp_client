@@ -136,7 +136,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
 
-      border-bottom: 0;
+      border-bottom: 1px solid transparent;
     }
 
     & .parent-filter__close-icon {

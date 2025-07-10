@@ -7,9 +7,10 @@
         >
           <div class="metalloworking-sclad-table__wrapper">
             <YCheckbox
+              v-model="state.isTotalSelect"
               class="metalloworking-sclad-table__checkbox"
               size="small"
-              v-model="state.isTotalSelect"
+              :disabled="isDisabledTotalCheckbox"
               @change="handleTotalSelect"
             />
           </div>
@@ -383,6 +384,8 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelected).map(item => item.id)
 );
 
+const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
+
 const hasAcess = computed(() =>
   authStore.hasRoleAccess(
     'sclad',
@@ -488,7 +491,7 @@ const handleClickBelongin = (detalId: number): void => {
 const checkAndSetTotalSelect = (): void => {
   let isSelect = state.items.length === 0 ? false : true;
 
-  isSelect = state.items.every(item => item.isSelected);
+  if (isSelect) isSelect = state.items.every(item => item.isSelected);
 
   state.isTotalSelect = isSelect;
 };

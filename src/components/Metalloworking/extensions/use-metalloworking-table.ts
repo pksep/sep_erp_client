@@ -1,0 +1,406 @@
+import { IOptionWithHint } from '@/components/interface';
+import {
+  IMetalloworkingExtensionTableItem,
+  IMetalloworkingTableItem
+} from '@/components/Metalloworking/interfaces/interfaces';
+import { useMetalworkingStore } from '@/stores/metaloworking';
+import { useShipmentStore } from '@/stores/shipments';
+import { useStockOrderStore } from '@/stores/stock-order';
+import { IParentItems } from '@/UI/interfaces/parent-filter';
+import useSelectTablePrint from '@/UI/Table/extensions/use-select-table-print';
+import { ISelectColumnTable } from '@/UI/Table/interface';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
+import { handleScroll } from '@/utils/pagination';
+import {
+  dateToFormat,
+  ModelMetaloworking,
+  ModelTechProcess,
+  moreMinusNum,
+  OrderTypeEnum,
+  ParentType,
+  ParentTypeEnum,
+  precentWorksAsOperation
+} from '@sep-erp-server/zod-shared';
+import { storeToRefs } from 'pinia';
+import printJS from 'print-js';
+import { reactive, ref, watch } from 'vue';
+
+const useMetalloworkinTable = (options?: IExtenstionOptions) => {
+  const metalWorkingStore = useMetalworkingStore();
+  const shipmentStore = useShipmentStore();
+  const stockOrderStore = useStockOrderStore();
+
+  const {
+    isOpen: isOpenSelectTablePrint,
+    handleClose: handleCloseSelectTablePrint,
+    handleOpen: handleOpenSelectTablePrint
+  } = useSelectTablePrint();
+
+  const { getMetaloworkings, getMetaloworkingsCount } =
+    storeToRefs(metalWorkingStore);
+
+  const state = reactive<{
+    isScrolling: boolean;
+    optionsSelectColumn: ISelectColumnTable<keyof IMetalloworkingTableItem>[];
+    items: IMetalloworkingExtensionTableItem[];
+    page: number;
+    shipmentsIds: number[] | null;
+    childrenByProductionTaskIds: number[];
+    stockIds: number[];
+    searchString: string;
+    typeEntity: OrderTypeEnum | null;
+    isCanWatch: boolean;
+    usersOptions: IOptionWithHint[];
+    usersId: string[];
+    parentData: {
+      parentId: number;
+      parentType: ParentType;
+    } | null;
+  }>({
+    isScrolling: false,
+    items: [],
+    page: 0,
+    childrenByProductionTaskIds: [],
+    shipmentsIds: [],
+    stockIds: [],
+    searchString: '',
+    typeEntity: OrderTypeEnum.buyer,
+    optionsSelectColumn: [
+      {
+        label: '№',
+        value: 'number'
+      },
+
+      {
+        label: 'Изображение',
+        value: 'image'
+      },
+
+      {
+        label: 'Обозначение',
+        value: 'designation'
+      },
+
+      {
+        label: 'Наименование',
+        value: 'name'
+      },
+
+      {
+        label: 'Заказано по ПЗ',
+        value: 'orderedByProduction'
+      },
+
+      {
+        label: 'Заказано',
+        value: 'ordered'
+      },
+
+      {
+        label: 'Дата по срочности',
+        value: 'dateByUrgency'
+      },
+
+      {
+        label: 'Дата плановой отгрузки',
+        value: 'dateShipment'
+      },
+
+      {
+        label: 'Параметры заготовки',
+        value: 'workpieceParameters'
+      },
+
+      {
+        label: 'Материал',
+        value: 'material'
+      },
+
+      {
+        label: 'Время на изготовление, ч',
+        value: 'timeToProduction'
+      },
+
+      {
+        label: 'Отходы (стружка), кг',
+        value: 'waste'
+      },
+
+      {
+        label: 'Готовность в %',
+        value: 'readness'
+      }
+    ],
+    isCanWatch: true,
+    usersOptions: [],
+    usersId: [],
+    parentData: null
+  });
+
+  /**
+   * Используем ref из-за конфликта reactive с generic (автоматическая обертка value в unwrapRef)
+   */
+  const selectColumns = ref<
+    ISelectColumnTable<keyof IMetalloworkingTableItem>[]
+  >([]);
+
+  const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
+    const item = state.items.find(item => item.entityId === detalId);
+
+    const newMetalloworking =
+      await metalWorkingStore.fetchMetalloworkingByDetalIdLight(detalId);
+
+    const newItemWithAdditionalData = {
+      ...newMetalloworking,
+      precentCreated: String(precentWorksAsOperation(newMetalloworking)),
+      tech_process: newMetalloworking.detal.techProcesses
+    };
+
+    const formtedItem = getMetalloworkingExtensionTableItem(
+      newItemWithAdditionalData
+    );
+
+    Object.assign(item, formtedItem);
+  };
+
+  watch(
+    [
+      () => state.searchString,
+      () => state.stockIds,
+      () => state.shipmentsIds,
+      () => state.usersId,
+      () => state.parentData
+    ],
+    async () => {
+      if (!state.isCanWatch) return;
+      clearPagination();
+      await fetchOrderPagination();
+    }
+  );
+
+  watch(
+    () => state.typeEntity,
+    async () => {
+      clearPagination();
+      state.isCanWatch = false;
+      state.shipmentsIds = [];
+      state.stockIds = [];
+      await fetchOrderPagination();
+      state.isCanWatch = true;
+    }
+  );
+
+  const fetchOrderPagination = async (): Promise<any | null> => {
+    const func = async (): Promise<any | null> => {
+      let detalsIds = [];
+      let shipmentsIds = null;
+
+      if (state.typeEntity === OrderTypeEnum.buyer) {
+        detalsIds = shipmentStore.getShipments
+          .filter(
+            shipment =>
+              state.shipmentsIds.includes(shipment.id) && shipment.detals
+          )
+          .flatMap(shipment => shipment.detals.map(detal => detal.id));
+
+        shipmentsIds = state.shipmentsIds;
+
+        if (state.shipmentsIds.length && !detalsIds.length) {
+          clearPagination();
+          return null;
+        }
+      } else if (state.typeEntity === OrderTypeEnum.sclad) {
+        detalsIds = stockOrderStore.getStockOrders
+          .filter(
+            stock =>
+              state.stockIds.includes(stock.id) &&
+              stock.items.some(item => item.detal_id)
+          )
+          .flatMap(stock => stock.items.map(item => item.detal_id));
+
+        detalsIds = detalsIds.flat();
+
+        if (state.stockIds.length && !detalsIds.length) {
+          clearPagination();
+          return null;
+        }
+      }
+
+      const userId = state.usersId[0] ? Number(state.usersId[0]) : null;
+
+      const res = await metalWorkingStore.fetchMetaloworkingPagination({
+        page: state.page,
+        isBan: false,
+        shipmentId: shipmentsIds,
+        childrenByProductionTaskIds: state.childrenByProductionTaskIds,
+        detalIds: detalsIds,
+        searchString: state.searchString,
+        parentData: state.parentData || undefined,
+
+        responsibleUserId: userId
+      });
+
+      state.items = getMetalloworkingExtensionTableItems(
+        getMetaloworkings.value
+      );
+
+      return res;
+    };
+
+    if (options?.decorators?.fetch) {
+      const res = await options.decorators.fetch(func)();
+
+      return res;
+    }
+
+    return await func();
+  };
+
+  const paginationFetch = async (): Promise<void> => {
+    if (getMetaloworkings.value.length) {
+      state.page += 1;
+      await fetchOrderPagination();
+    }
+  };
+
+  const clearPagination = (): void => {
+    const func = (): void => {
+      state.page = 0;
+      metalWorkingStore.clearMetallworking();
+    };
+
+    if (options?.decorators?.clearPagination) {
+      options.decorators.clearPagination(func)();
+      return;
+    }
+
+    func();
+  };
+
+  const callPagination = (event: Event): void => {
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      itemsCount: getMetaloworkingsCount.value,
+      itemsLength: getMetaloworkings.value.length,
+      state: state,
+      scrollElement: '.scroll-wrapper__slot'
+    });
+  };
+
+  const getMetalloworkingExtensionTableItems = (
+    items: (ModelMetaloworking & {
+      tech_process?: ModelTechProcess;
+      precentCreated: string;
+    })[]
+  ): IMetalloworkingExtensionTableItem[] =>
+    items.map(item => getMetalloworkingExtensionTableItem(item));
+
+  const getMetalloworkingExtensionTableItem = (
+    item: ModelMetaloworking & {
+      tech_process?: ModelTechProcess;
+      precentCreated: string;
+    }
+  ): IMetalloworkingExtensionTableItem => {
+    const productionOperationTas =
+      item.production_task?.[0]?.production_operation_pos?.find(
+        operation => operation.id === item.id
+      );
+
+    const orderedByProduction = productionOperationTas?.quantity || 0;
+    return {
+      material: '',
+      timeToProduction: 1,
+      waste: 1,
+      workpieceParameters: [],
+      dateByUrgency: item?.shipment?.date_by_urgency
+        ? dateToFormat(item?.shipment.date_by_urgency)
+        : '-',
+      dateShipment: item?.shipment?.date_shipments
+        ? dateToFormat(item?.shipment.date_shipments)
+        : '-',
+      designation: item?.detal?.designation || '-',
+      name: item?.detal?.name || '-',
+      entityId: item?.detal_id,
+      id: item?.id,
+      image: item?.detal?.ava_path || '',
+      ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
+      orderedByProduction,
+      readness: Number(item?.precentCreated)
+    };
+  };
+
+  function unmountSelectColumn(
+    items: ISelectColumnTable<keyof IMetalloworkingTableItem>[]
+  ): void {
+    selectColumns.value = items;
+  }
+
+  const unmountSearch = (value: string): void => {
+    state.searchString = value;
+  };
+
+  const unmountCloseSelectTablePrint = (): void => {
+    selectColumns.value = [];
+    handleCloseSelectTablePrint();
+  };
+
+  const unmountChangePrantData = (
+    value: IParentItems | IParentItems[]
+  ): void => {
+    if (Array.isArray(value)) {
+      if (value.length === 0) {
+        state.parentData = null;
+      } else {
+        state.parentData = {
+          parentId: value[0].id,
+          parentType: ParentTypeEnum[value[0].type]
+        };
+      }
+    } else {
+      state.parentData = {
+        parentId: value.id,
+        parentType: ParentTypeEnum[value.type]
+      };
+    }
+  };
+
+  const handlePrint = (): void => {
+    let items: Partial<IMetalloworkingTableItem>[] = state.items;
+
+    if (selectColumns.value.some(column => column.value === 'number'))
+      items = items.map((item, idx) => ({
+        ...item,
+        number: idx + 1
+      }));
+    printJS({
+      printable: items,
+      properties: selectColumns.value.map(column => ({
+        field: column.value,
+        displayName: column.label
+      })),
+      type: 'json',
+      documentTitle: 'Заказ склада на металлобработку',
+      onPrintDialogClose: () => unmountCloseSelectTablePrint()
+    });
+  };
+
+  return {
+    state,
+    selectColumns,
+    isOpenSelectTablePrint,
+    unmountSelectColumn,
+    unmountCloseSelectTablePrint,
+    unmountSearch,
+    unmountUpdateByDetalId,
+    handleOpenSelectTablePrint,
+    unmountChangePrantData,
+    handlePrint,
+    callPagination,
+    clearPagination,
+    fetchOrderPagination,
+    paginationFetch
+  };
+};
+
+export default useMetalloworkinTable;

@@ -1,55 +1,69 @@
 <template>
-  <BasePage class="metalloworking-sclad">
+  <BasePage class="metalloworking-sclad" data-testid="MetalloworkingSclad">
     <template #title>Заказ склада на металлообработку</template>
 
     <template #default>
-      <div class="metalloworking-sclad__content">
-        <div class="metalloworking-sclad__row">
+      <div
+        class="metalloworking-sclad__content"
+        data-testid="MetalloworkingSclad-Content"
+      >
+        <div
+          class="metalloworking-sclad__row"
+          data-testid="MetalloworkingSclad-Content-RowDetal"
+        >
           <YButton
             class="metalloworking-sclad__button"
             type="outline"
             size="small"
-            >Детали по операциями</YButton
+            data-testid="MetalloworkingSclad-Content-RowDetal-ButtonDetalByOperation"
+            @click="handleClickDetalByOperation"
           >
+            Детали по операциями
+          </YButton>
         </div>
 
-        <div class="metalloworking-sclad__with-filters">
+        <div
+          class="metalloworking-sclad__with-filters"
+          data-testid="MetalloworkingSclad-Content-WithFilters"
+        >
           <OrderFilter
             class="metalloworking-sclad__order"
+            data-testid="MetalloworkingSclad-Content-WithFilters-OrderFilter"
             :subtype-entity="[IzdType.detal]"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
           />
 
-          <div class="metalloworking-sclad__filters">
+          <div
+            class="metalloworking-sclad__filters"
+            data-testid="MetalloworkingSclad-Content-WithFilters-Filters"
+          >
             <ParentFilter
               class="metalloworking-sclad__objects"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
               @unmount="unmountChangePrantData"
             />
 
-            <YFilterTag
-              :options="[]"
-              title="Тип:"
-              class="metalloworking-sclad__type"
-            />
-
             <YBaseFilter
+              v-model="stateMetalloworkinTable.usersId"
               class="metalloworking-sclad__executor"
               title="Исполнтиель:"
               default-option="Все"
               is-show-mini-options
               is-posible-to-clear
-              v-model="stateMetalloworkinTable.usersId"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ExecutorFilter"
               :options="stateMetalloworkinTable.usersOptions"
               @click="unmountClickExecuterFilter"
             />
-
-            <div class="metalloworking-sclad__executor"></div>
           </div>
 
-          <div class="metalloworking-sclad__table-wrapper">
+          <div
+            class="metalloworking-sclad__table-wrapper"
+            data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper"
+          >
             <MetalloworkingScladTable
               class="metalloworking-sclad__table"
+              data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
               :selected-columns
               :items="stateMetalloworkinTable.items"
               @unmount-scroll="unmountScroll"
@@ -63,6 +77,7 @@
             <SelectTablePrint
               v-if="isOpenSelectTablePrint"
               class="metalloworking-sclad__select-print"
+              data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
               :items="stateMetalloworkinTable.optionsSelectColumn"
               @unmount-cancel="unmountCloseSelectTablePrint"
               @unmount-print="unmountPrint"
@@ -70,16 +85,21 @@
             />
           </ShiftTransition>
 
-          <div class="metalloworking-sclad__buttons">
+          <div
+            class="metalloworking-sclad__buttons"
+            data-testid="MetalloworkingSclad-Content-WithFilters-Buttons"
+          >
             <YTooltip
               class="metalloworking-sclad__tooltip"
               hint="Сначала закончите настройку столбцов"
               position="top-center"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-Tooltip"
               :is-can-show="isOpenSelectTablePrint"
             >
               <YButton
                 class="metalloworking-sclad__button"
                 size="small"
+                data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ColumnButton"
                 :disabled="isOpenSelectTablePrint"
                 @click="handleOpenSelectTablePrint"
               >
@@ -87,14 +107,20 @@
               </YButton>
             </YTooltip>
 
-            <YButton class="metalloworking-sclad__button" size="small">
+            <YButton
+              class="metalloworking-sclad__button"
+              size="small"
+              disabled
+              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ExcelButton"
+            >
               Экспорт в EXCEL
             </YButton>
 
             <YButton
-              :disabled="!isCanToArchive"
               class="metalloworking-sclad__button"
               size="small"
+              data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ArchiveButton"
+              :disabled="!isCanToArchive"
             >
               Архив
             </YButton>
@@ -110,6 +136,13 @@
         :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList`"
         @close="state.isShowExecuter = false"
         @unmount="unmountSelectExecuters"
+      />
+
+      <ModalWorkingsOperations
+        :key="state.keyModal"
+        v-if="state.isShowDetalByOperation"
+        is_type="metall"
+        :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkingsOperations`"
       />
 
       <Loader
@@ -133,7 +166,7 @@
 
 import { ModelUser, OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
-import { reactive, onMounted, computed } from 'vue';
+import { reactive, onMounted, computed, onUnmounted } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -144,6 +177,7 @@ import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/e
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
+import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
 
 const authStore = useAuthStore();
 
@@ -159,7 +193,8 @@ const {
   handlePrint: unmountPrint,
   callPagination: unmountScroll,
   selectColumns,
-  fetchOrderPagination
+  fetchOrderPagination,
+  clearPagination
 } = useMetalloworkinScladTable({
   decorators: {
     fetch: calle => {
@@ -198,14 +233,18 @@ const isCanToArchive = computed(
 
 const state = reactive<{
   isShowExecuter: boolean;
+  isShowDetalByOperation: boolean;
   selectExecuter: ModelUser | null;
   selectedMetalloworkingIds: number[];
   loader: boolean;
+  keyModal: number;
 }>({
   isShowExecuter: false,
+  isShowDetalByOperation: false,
   selectExecuter: null,
   selectedMetalloworkingIds: [],
-  loader: false
+  loader: false,
+  keyModal: 0
 });
 
 const unmountSelectMetalloworking = (ids: number[]): void => {
@@ -247,16 +286,21 @@ const unmountSelectExecuters = (value: TCroppedUser): void => {
   );
 };
 
+const handleClickDetalByOperation = (): void => {
+  state.isShowDetalByOperation = true;
+  state.keyModal++;
+};
+
 onMounted(async () => {
+  clearPagination();
   await fetchOrderPagination();
+});
+
+onUnmounted(() => {
+  clearPagination();
 });
 </script>
 <style scoped>
-.metalloworking-sclad {
-}
-
-.metalloworking-sclad {
-}
 .metalloworking-sclad__main,
 .metalloworking-sclad__content {
   display: flex;
@@ -269,12 +313,6 @@ onMounted(async () => {
 
 .metalloworking-sclad__content {
   gap: 10px;
-}
-
-.metalloworking-sclad__row {
-}
-
-.metalloworking-sclad__button {
 }
 
 .metalloworking-sclad__with-filters {
@@ -337,9 +375,6 @@ onMounted(async () => {
 .metalloworking-sclad__objects {
   --width: 400px;
   width: var(--width);
-}
-
-.metalloworking-sclad__type {
 }
 
 .metalloworking-sclad__executor {

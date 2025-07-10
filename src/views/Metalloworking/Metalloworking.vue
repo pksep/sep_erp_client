@@ -1,4 +1,124 @@
 <template>
+  <BasePage class="metalloworking">
+    <template #title> Металлообработка </template>
+
+    <template #default>
+      <div class="metalloworking__content">
+        <div class="metalloworking__row">
+          <YButton
+            class="metalloworking__button"
+            type="outline"
+            size="small"
+            @click="handleClickDetalByOperation"
+          >
+            Детали по операциями
+          </YButton>
+        </div>
+
+        <div class="metalloworking__with-filters">
+          <OrderFilter
+            class="metalloworking__order"
+            :subtype-entity="[IzdType.detal]"
+            @unmount-select="unmountSelectOrderFilter"
+            @unmount-type="unmountChangeTypeOrderFilter"
+          />
+
+          <div class="metalloworking__filters">
+            <ParentFilter
+              class="metalloworking__objects"
+              @unmount="unmountChangePrantData"
+            />
+
+            <YBaseFilter
+              class="metalloworking__executor"
+              title="Исполнтиель:"
+              default-option="Все"
+              is-show-mini-options
+              is-posible-to-clear
+              v-model="stateMetalloworkinTable.usersId"
+              :options="stateMetalloworkinTable.usersOptions"
+              @click="unmountClickExecuterFilter"
+            />
+          </div>
+
+          <div class="metalloworking__table-wrapper">
+            <MetalloworkingTable
+              class="metalloworking__table"
+              :selected-columns
+              :items="stateMetalloworkinTable.items"
+              @unmount-scroll="unmountScroll"
+              @unmount-search="unmountSearch"
+              @unmount-select="unmountSelectMetalloworking"
+              @unmount-update="unmountUpdateByDetalId"
+            />
+          </div>
+
+          <ShiftTransition>
+            <SelectTablePrint
+              v-if="isOpenSelectTablePrint"
+              class="metalloworking__select-print"
+              :items="stateMetalloworkinTable.optionsSelectColumn"
+              @unmount-cancel="unmountCloseSelectTablePrint"
+              @unmount-print="unmountPrint"
+              @unmount-select="unmountSelectColumn"
+            />
+          </ShiftTransition>
+
+          <div class="metalloworking__buttons">
+            <YTooltip
+              class="metalloworking__tooltip"
+              hint="Сначала закончите настройку столбцов"
+              position="top-center"
+              :is-can-show="isOpenSelectTablePrint"
+            >
+              <YButton
+                class="metalloworking__button"
+                size="small"
+                :disabled="isOpenSelectTablePrint"
+                @click="handleOpenSelectTablePrint"
+              >
+                Столбцы для печати
+              </YButton>
+            </YTooltip>
+
+            <YButton class="metalloworking__button" size="small" disabled>
+              Экспорт в EXCEL
+            </YButton>
+
+            <YButton
+              :disabled="!isCanToArchive"
+              class="metalloworking__button"
+              size="small"
+            >
+              Архив
+            </YButton>
+          </div>
+        </div>
+      </div>
+
+      <ModalUsersList
+        v-if="stateNew.isShowExecuter"
+        get-one
+        :users-list="responsibleUserId"
+        :open-modal="stateNew.isShowExecuter"
+        :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList`"
+        @close="stateNew.isShowExecuter = false"
+        @unmount="unmountSelectExecuters"
+      />
+
+      <ModalWorkingsOperations
+        :key="stateNew.keyModal"
+        v-if="stateNew.isShowDetalByOperation"
+        is_type="metall"
+        :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkingsOperations`"
+      />
+
+      <Loader
+        v-if="stateNew.loader"
+        data-testid="MetalloworkingSclad-PrintControls-Loader"
+      />
+    </template>
+  </BasePage>
   <div data-testid="Metalloworking">
     <h3 data-testid="Metalloworking-Title">Металлообработка</h3>
 
@@ -658,7 +778,9 @@ import {
   IzdType,
   ModelDetal,
   ModelProductionTask,
+  ModelUser,
   moreMinusNum,
+  OrderTypeEnum,
   statusWorkings,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
@@ -694,10 +816,112 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import useMetalloworkinTable from '@/components/Metalloworking/extensions/use-metalloworking-table';
+import { TCroppedUser } from '@/stores/interfaces/users';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import ParentFilter from '@/UI/ParentFilter.vue';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
+import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
+
+const {
+  handleOpenSelectTablePrint,
+  isOpenSelectTablePrint,
+  state: stateMetalloworkinTable,
+  unmountCloseSelectTablePrint,
+  unmountSelectColumn,
+  unmountSearch,
+  unmountUpdateByDetalId,
+  unmountChangePrantData,
+  handlePrint: unmountPrint,
+  callPagination: unmountScroll,
+  selectColumns,
+  fetchOrderPagination
+} = useMetalloworkinTable();
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess('metalloworking', 'changeEverything')
+);
+
+const responsibleUserId = computed(() =>
+  stateMetalloworkinTable.usersId.map(id => Number(id))
+);
+
+const selectedColumns = computed(() =>
+  selectColumns.value.map(column => column.value)
+);
+
+const isCanToArchive = computed(
+  () => hasAcess.value && stateNew.selectedMetalloworkingIds.length > 0
+);
+
+const stateNew = reactive<{
+  isShowExecuter: boolean;
+  isShowDetalByOperation: boolean;
+  selectExecuter: ModelUser | null;
+  selectedMetalloworkingIds: number[];
+  loader: boolean;
+  keyModal: number;
+}>({
+  isShowExecuter: false,
+  isShowDetalByOperation: false,
+  selectExecuter: null,
+  selectedMetalloworkingIds: [],
+  loader: false,
+  keyModal: 0
+});
+
+const unmountSelectMetalloworking = (ids: number[]): void => {
+  stateNew.selectedMetalloworkingIds = ids;
+};
+
+// Получение id выбранных заказов в фильтре заказа
+const unmountSelectOrderFilter = (ids: number[]): void => {
+  switch (stateMetalloworkinTable.typeEntity) {
+    case OrderTypeEnum.buyer:
+      stateMetalloworkinTable.shipmentsIds = ids;
+      break;
+
+    case OrderTypeEnum.sclad:
+      stateMetalloworkinTable.stockIds = ids;
+      break;
+  }
+};
+
+// Смена типа в фильтре заказов
+const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
+  stateMetalloworkinTable.typeEntity = type;
+};
+const unmountClickExecuterFilter = (): void => {
+  stateNew.isShowExecuter = true;
+};
+
+const unmountSelectExecuters = (value: TCroppedUser): void => {
+  stateMetalloworkinTable.usersOptions = [
+    {
+      hint: value.initial,
+      key: String(value.id),
+      value: value.login
+    }
+  ];
+
+  stateMetalloworkinTable.usersId = stateMetalloworkinTable.usersOptions.map(
+    user => user.key
+  );
+};
+
+const handleClickDetalByOperation = (): void => {
+  stateNew.isShowDetalByOperation = true;
+  stateNew.keyModal++;
+};
+
+/////////////////
+
 const state = reactive({
   currentPage: 0,
   detalIds: [],
@@ -1161,5 +1385,144 @@ td {
 .table_block_btn-control {
   margin: 15px 0px 0px 70%;
   display: flex;
+}
+
+/* /////////////////////////////////////////////// */
+
+.metalloworking {
+}
+
+.metalloworking {
+}
+.metalloworking__main,
+.metalloworking__content {
+  display: flex;
+  flex-direction: column;
+}
+
+.metalloworking__main {
+  gap: 15px;
+}
+
+.metalloworking__content {
+  gap: 10px;
+}
+
+.metalloworking__row {
+}
+
+.metalloworking__button {
+}
+
+.metalloworking__with-filters {
+  --order-filter-width: 383px;
+  width: 100%;
+  display: grid;
+  gap: 10px 10px;
+  grid-template-columns: var(--order-filter-width) minmax(200px, auto) auto;
+  /* grid-template-rows: 44px auto auto; */
+  grid-template-areas:
+    'order filter filter'
+    'table table table'
+    'footer footer footer';
+}
+
+.metalloworking__with-filters:has(.order-filter_open) {
+  grid-template-areas:
+    'order filter filter'
+    'order table table'
+    'order footer footer';
+}
+
+.metalloworking__with-filters:has(.metalloworking__select-print) {
+  grid-template-areas:
+    'order filter select'
+    'table table select'
+    'footer footer select';
+}
+
+.metalloworking__with-filters:has(
+    .metalloworking__select-print
+  ).metalloworking__with-filters:has(.order-filter_open) {
+  grid-template-areas:
+    'order filter select'
+    'order table select'
+    'order footer select';
+}
+
+.metalloworking__select-print {
+  grid-area: select;
+  height: calc(100vh - 211px);
+  width: 312px;
+}
+
+.metalloworking__filters {
+  width: 100%;
+  grid-area: filter;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.metalloworking__order {
+  --order-filter-table-height: calc(100vh - 378px);
+  grid-area: order;
+  padding: 9px 0;
+  width: var(--order-filter-width, 380px);
+}
+
+.metalloworking__objects {
+  --width: 400px;
+  width: var(--width);
+}
+
+.metalloworking__type {
+}
+
+.metalloworking__executor {
+  --width: 200px;
+  --filter-padding: 10.5px 10px;
+}
+
+.metalloworking__executor :deep(.filter__options) {
+  display: none;
+}
+
+.metalloworking__table-wrapper {
+  width: 100%;
+  grid-area: table;
+  overflow: auto;
+  height: calc(100vh - 320px);
+  padding: 10px;
+  background-color: var(--white);
+  border-radius: 10px;
+  scrollbar-width: none;
+}
+
+.metalloworking__table-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.metalloworking__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 10px 1px 10px 10px;
+}
+
+.metalloworking__with-filters:has(
+    .metalloworking__select-print
+  ).metalloworking__with-filters:has(.order-filter_open)
+  .metalloworking__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 10px;
+}
+
+.metalloworking__table {
+  max-height: calc(100vh - 350px);
+}
+
+.metalloworking__buttons {
+  grid-area: footer;
+  margin-top: 5px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }
 </style>
