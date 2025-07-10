@@ -27,7 +27,7 @@
         >
           <ParentFilter
             class="assembly_parent-filter"
-            @unmount="unmountParentFilter"
+            @unmount-select="unmountParentFilter"
             :data-testid="`${props.dataTestid}-ParentFilter`"
             is-one
           />
@@ -442,12 +442,12 @@
       :data-testid="`${props.dataTestid}-Modal-WorkingsOperations`"
     />
     <ModalNeedShipmentsToSclad
-      v-if="state.modalNeedShipKey && state.selectIzd?.id"
-      :id="state.selectIzd?.id"
+      :open="state.modalShipmentsOpen"
+      @close="state.modalShipmentsOpen = false"
       :acess="state.hasAcess"
-      :key="state.modalNeedShipKey"
       :type="ActionEntityTypes.cbed"
-      :data-testid="`${props.dataTestid}-NeedShipmentsToScladModal${state.selectIzd?.id}`"
+      :id="state.selectAssembly?.cbedId"
+      :data-testid="`${props.dataTestid}-NeedShipmentsToScladModal${state.selectAssembly?.cbedId}`"
     />
 
     <ModalShipmentsToIzed
@@ -607,7 +607,7 @@ const state = reactive({
   productId: null,
   modalProduct: false,
   modalCbed: false,
-  modalNeedShipKey: random(1, 999),
+  modalShipmentsOpen: false,
   workersForIzd: {
     izd: null,
     arr: [],
@@ -615,7 +615,6 @@ const state = reactive({
   },
 
   selectAssembly: null,
-  selectIzd: null,
 
   currentPage: 0,
   isScrolling: false,
@@ -805,11 +804,10 @@ const openWorkers = (assembly): void => {
 };
 
 const openNeedShipmentsToSclad = (assembly): void => {
-  state.selectIzd = {
-    id: assembly.cbedId,
-    type: assembly.type
+  state.selectAssembly = {
+    cbedId: assembly.cbedId
   };
-  state.modalNeedShipKey = random(1, 999);
+  state.modalShipmentsOpen = true;
 };
 
 const openDescription = (description: string): void => {
