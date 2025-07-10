@@ -154,6 +154,12 @@
             >
               <div class="result-work__table-designation">
                 {{ mark.entity?.designation || mark.entity?.articl }}
+                <br />
+                <AlertTriangle
+                  v-if="mark.entity?.attention"
+                  :text="mark.entity?.description"
+                />
+                <DiscontinuedIcon v-if="mark.entity?.discontinued" />
               </div>
             </YTableTd>
             <YTableTd
@@ -283,6 +289,8 @@ import type {
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const marksStore = useMarkStore();
 
