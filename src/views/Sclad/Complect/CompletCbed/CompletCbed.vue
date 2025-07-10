@@ -1,4 +1,22 @@
 <template>
+  <BasePage class="complect-cbed">
+    <template #title> Комплктация сборок на план </template>
+
+    <template #default>
+      <div class="complect-cbed__content">
+        <OrderFilter class="complect-cbed__filter" />
+        <div class="complect-cbed__table-wrapper">
+          <div class="complect-cbed__chips">
+            <Chip class="complect-cbed__chip"> Все наборы </Chip>
+
+            <Chip class="complect-cbed__chip"> Измененные наборы () </Chip>
+          </div>
+
+          <TableComplectNew class="complect-cbed__table" />
+        </div>
+      </div>
+    </template>
+  </BasePage>
   <div>
     <h3 data-testid="CompletCbed-Title-AssemblyKittingOnPlan">
       Комплектация сборок на план
@@ -29,6 +47,9 @@ import TableComplect from '@/components/Sclad/Complect/TableComplect';
 import { reactive, ref } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { IzdType } from '@sep-erp-server/zod-shared';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import TableComplectNew from '@/components/Sclad/Complect/TableComplectNew.vue';
 
 const assembleStore = useAssembleStore();
 const state = reactive({
