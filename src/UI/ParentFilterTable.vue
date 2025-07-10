@@ -84,8 +84,8 @@ import { onMounted, onUnmounted, reactive, watch } from 'vue';
 import { useParentTableItems } from '@/UI/items/parent-filter';
 import type {
   IParentTableItems,
-  IParentFilterEmits,
-  EntriesEntityType
+  EntriesEntityType,
+  IParentFilterTableEmits
 } from './interfaces/parent-filter';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AttentionIcon from '@/UI/AttentionIcon.vue';
@@ -94,7 +94,7 @@ const props = withDefaults(defineProps<IParentTableItems>(), {
   dataTestid: 'ParentFilter-Table'
 });
 
-const emits = defineEmits<IParentFilterEmits>();
+const emits = defineEmits<IParentFilterTableEmits>();
 
 const state = reactive({
   tableItems: new Map()
@@ -128,7 +128,7 @@ const deleteItem = (inx: number): void => {
     state.tableItems.clear();
   }
 
-  emits('unmount', items);
+  emits('unmount-remove', items);
 };
 
 onMounted(() => updateTableItems(props.items));
