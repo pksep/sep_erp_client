@@ -113,6 +113,18 @@
         :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkingsOperations`"
       />
 
+      <ModalConfirm
+        :open="stateNew.isShowConfirm"
+        @unmount-close="unmountCloseModal"
+        @unmount-confirm="unmountArchive(stateNew.selectedMetalloworkingIds)"
+      >
+        <template #title> Архивировать </template>
+
+        <template #default>
+          Вы уверены что хотите перенести в архив выбранные заказы склада?
+        </template>
+      </ModalConfirm>
+
       <Loader
         v-if="stateNew.loader"
         data-testid="MetalloworkingSclad-PrintControls-Loader"
@@ -824,6 +836,7 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
 import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -838,6 +851,7 @@ const {
   unmountSearch,
   unmountUpdateByDetalId,
   unmountChangePrantData,
+  unmountArchive,
   handlePrint: unmountPrint,
   callPagination: unmountScroll,
   selectColumns
@@ -862,6 +876,7 @@ const isCanToArchive = computed(
 const stateNew = reactive<{
   isShowExecuter: boolean;
   isShowDetalByOperation: boolean;
+  isShowConfirm: boolean;
   selectExecuter: ModelUser | null;
   selectedMetalloworkingIds: number[];
   loader: boolean;
@@ -869,11 +884,17 @@ const stateNew = reactive<{
 }>({
   isShowExecuter: false,
   isShowDetalByOperation: false,
+  isShowConfirm: false,
   selectExecuter: null,
   selectedMetalloworkingIds: [],
   loader: false,
   keyModal: 0
 });
+const unmountCloseModal = (): void => {
+  stateNew.isShowExecuter = false;
+  stateNew.isShowDetalByOperation = false;
+  stateNew.isShowConfirm = false;
+};
 
 const unmountSelectMetalloworking = (ids: number[]): void => {
   stateNew.selectedMetalloworkingIds = ids;

@@ -121,6 +121,7 @@
               size="small"
               data-testid="MetalloworkingSclad-Content-WithFilters-Buttons-ArchiveButton"
               :disabled="!isCanToArchive"
+              @click="handleClickArchive"
             >
               Архив
             </YButton>
@@ -134,7 +135,7 @@
         :users-list="responsibleUserId"
         :open-modal="state.isShowExecuter"
         :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList`"
-        @close="state.isShowExecuter = false"
+        @close="unmountCloseModal"
         @unmount="unmountSelectExecuters"
       />
 
@@ -144,6 +145,18 @@
         is_type="metall"
         :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkingsOperations`"
       />
+
+      <ModalConfirm
+        :open="state.isShowConfirm"
+        @unmount-close="unmountCloseModal"
+        @unmount-confirm="unmountArchive(state.selectedMetalloworkingIds)"
+      >
+        <template #title> Архивировать </template>
+
+        <template #default>
+          Вы уверены что хотите перенести в архив выбранные заказы склада?
+        </template>
+      </ModalConfirm>
 
       <Loader
         v-if="state.loader"
@@ -178,6 +191,7 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const authStore = useAuthStore();
 
@@ -190,6 +204,7 @@ const {
   unmountSearch,
   unmountUpdateByDetalId,
   unmountChangePrantData,
+  unmountArchive,
   handlePrint: unmountPrint,
   callPagination: unmountScroll,
   selectColumns,
@@ -198,6 +213,16 @@ const {
 } = useMetalloworkinScladTable({
   decorators: {
     fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
+      };
+    },
+    archive: calle => {
       return async () => {
         try {
           state.loader = true;
@@ -234,6 +259,7 @@ const isCanToArchive = computed(
 const state = reactive<{
   isShowExecuter: boolean;
   isShowDetalByOperation: boolean;
+  isShowConfirm: boolean;
   selectExecuter: ModelUser | null;
   selectedMetalloworkingIds: number[];
   loader: boolean;
@@ -241,11 +267,18 @@ const state = reactive<{
 }>({
   isShowExecuter: false,
   isShowDetalByOperation: false,
+  isShowConfirm: false,
   selectExecuter: null,
   selectedMetalloworkingIds: [],
   loader: false,
   keyModal: 0
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowExecuter = false;
+  state.isShowDetalByOperation = false;
+  state.isShowConfirm = false;
+};
 
 const unmountSelectMetalloworking = (ids: number[]): void => {
   state.selectedMetalloworkingIds = ids;
@@ -289,6 +322,10 @@ const unmountSelectExecuters = (value: TCroppedUser): void => {
 const handleClickDetalByOperation = (): void => {
   state.isShowDetalByOperation = true;
   state.keyModal++;
+};
+
+const handleClickArchive = (): void => {
+  state.isShowConfirm = true;
 };
 
 onMounted(async () => {

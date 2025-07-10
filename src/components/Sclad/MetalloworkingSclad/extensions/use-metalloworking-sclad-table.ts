@@ -9,8 +9,10 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useSelectTablePrint from '@/UI/Table/extensions/use-select-table-print';
 import { ISelectColumnTable } from '@/UI/Table/interface';
-import { IExtenstionOptions } from '@/utils/extensions/interface';
+import { showMessage } from '@/utils';
+import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import numword from '@/utils/word/numword';
 import {
   dateToFormat,
   ModelMetaloworking,
@@ -26,7 +28,11 @@ import { storeToRefs } from 'pinia';
 import printJS from 'print-js';
 import { reactive, ref, watch } from 'vue';
 
-const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
+const useMetalloworkinScladTable = (options?: {
+  decorators: IExtensionDecorators & {
+    archive?: <T extends () => any>(calle: T) => () => Promise<void>;
+  };
+}) => {
   const metalWorkingStore = useMetalworkingStore();
   const shipmentStore = useShipmentStore();
   const stockOrderStore = useStockOrderStore();
@@ -370,6 +376,58 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     }
   };
 
+  const unmountArchive = async (metalloworkingIds: number[]): Promise<void> => {
+    const func = async (): Promise<void> => {
+      const promises = [];
+
+      for (const id of metalloworkingIds) {
+        const func = async (): Promise<number> => {
+          const res = await metalWorkingStore.fetchMetalloworkingDelete(id);
+
+          return res.id;
+        };
+
+        promises.push(func());
+      }
+
+      const res = await Promise.allSettled(promises);
+
+      for (const response of res) {
+        if (response.status === 'fulfilled') {
+          state.items = state.items.filter(item => item.id !== response.value);
+        }
+      }
+
+      if (res.every(item => item.status === 'fulfilled')) {
+        const label = numword(res.length, ['Заказ', 'Заказы', 'Заказы']);
+        const action = numword(res.length, [
+          'перемещен',
+          'перемещены',
+          'перемещены'
+        ]);
+        showMessage(
+          '',
+          `${label} склада на металлообработку ${action} в архив`,
+          's'
+        );
+      }
+
+      if (res.some(item => item.status === 'rejected')) {
+        if (res.some(item => item.status === 'fulfilled')) {
+          showMessage('', 'Не все выбранные заказы перемещены в архив', 'w');
+        } else {
+          showMessage('', 'Не удалось переместить заказы в архив', 'e');
+        }
+      }
+    };
+
+    if (options?.decorators?.archive) {
+      await options.decorators.archive(func)();
+    }
+
+    await func();
+  };
+
   const handlePrint = (): void => {
     let items: Partial<IMetalloworkingScladTableItem>[] = state.items;
 
@@ -404,7 +462,8 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     callPagination,
     clearPagination,
     fetchOrderPagination,
-    paginationFetch
+    paginationFetch,
+    unmountArchive
   };
 };
 
