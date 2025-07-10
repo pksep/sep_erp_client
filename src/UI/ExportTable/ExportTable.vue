@@ -42,9 +42,9 @@
         </template>
         <template #search>
           <YSearch
+            v-model="state.searchString"
             :placeholder="$tt('exportTable.searchPlaceholder')"
             :data-testid="`${props.dataTestid}-Search`"
-            @enter="handleSearch"
           />
         </template>
         <template #body>
@@ -128,12 +128,14 @@ const state = reactive<{
   checkColumns: Set<number | string>;
   setInformationOfExport: ComputedRef<string>;
   columns: IExportTableItems<T>[];
+  searchString: string;
 }>({
   checkColumns: new Set(),
   setInformationOfExport: computed(() =>
     props.type === ExportTypesEnum.pdf ? 'exportTable.pdf' : 'exportTable.excel'
   ),
-  columns: []
+  columns: [],
+  searchString: ''
 });
 
 const unmountSelect = (): void => {
@@ -163,13 +165,31 @@ const initColumns = (cols: unknown[]): void => {
 
 const handleSearch = (key: string): void => {
   if (key !== '') {
-    state.columns = state.columns.filter(
-      col => key === $tt(`${props.translationPrefix}.${col.label}`)
+    state.columns = JSON.parse(
+      JSON.stringify(
+        props.columns.filter(col =>
+          key
+            .toLowerCase()
+            .split(' ')
+            .every(val =>
+              $tt(`${props.translationPrefix}.${col.label}`)
+                .toLowerCase()
+                .includes(val)
+            )
+        )
+      )
     );
     return;
   }
   initColumns(props.columns);
 };
+
+watch(
+  () => state.searchString,
+  () => {
+    handleSearch(state.searchString);
+  }
+);
 
 const handleCancel = (): void => {
   state.checkColumns.clear();

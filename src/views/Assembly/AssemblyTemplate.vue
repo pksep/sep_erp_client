@@ -80,11 +80,11 @@
           >
             <template #head>
               <YHeadTableRow
-                data-testid="${props.dataTestid}-TableHead-TableRow"
+                :data-testid="`${props.dataTestid}-TableHead-TableRow`"
               >
                 <YTableTh
                   id="assembly-table-checkbox"
-                  class="assemble__table-th assemble__table-th__checkbox"
+                  class="assembly__table-th assemble__table-th__checkbox"
                 >
                   <YCheckbox
                     size="small"
@@ -97,11 +97,11 @@
                   />
                 </YTableTh>
                 <YTableTh
-                  class="assemble__table-th assemble__table-th__popover"
+                  class="assembly__table-th assemble__table-th__popover"
                   id="assembly-table-popover"
                 />
                 <YTableTh
-                  class="assemble__table-th assemble__table-th__index"
+                  class="assembly__table-th assemble__table-th__index"
                   id="assemblyTable-index"
                   :data-testid="`${props.dataTestid}-TableHead-Index`"
                 >
@@ -153,7 +153,7 @@
                 @dblclick="openIzd(assemble)"
                 :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
               >
-                <YTableTd>
+                <YTableTd class="center">
                   <YCheckbox
                     size="small"
                     :model-value="state.checkAss.has(assemble.id)"
@@ -163,7 +163,7 @@
                   />
                 </YTableTd>
                 <YTableTd
-                  class="td-popover"
+                  class="td-popover center"
                   @mousedown.stop
                   @click.stop="openPopover(assemble.id)"
                 >
@@ -1194,6 +1194,7 @@ td.assembly__td-type {
 }
 
 .assembly-table {
+  font-size: 14px;
   th.assemble__table-th__checkbox {
     width: 50px;
   }
@@ -1234,8 +1235,13 @@ td.assembly__td-type {
   }
 
   th.assembly__table-th {
+    --th-vertical-padding: 12px;
+    --th-horizontal-padding: 7px;
+    word-wrap: break-word;
+    overflow: hidden;
+    line-height: 100%;
     & :deep(div.tooltip-yui-kit) {
-      width: inherit;
+      width: initial;
       & .tooltip-yui-kit__hint {
         word-wrap: break-word;
         overflow: hidden;
