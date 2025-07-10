@@ -358,10 +358,12 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
+import { useDetalStore } from '@/stores/detal';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   IzdType,
   ModelDocuments,
+  ModuleInclude,
   PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -369,6 +371,8 @@ import { computed, onMounted, reactive, watch } from 'vue';
 defineOptions({
   name: 'MetalloworkingTable'
 });
+
+const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<IMetalloworkingTableProps>(), {
   selectedColumns: () => []
@@ -543,9 +547,17 @@ const getItemsWithActions = (
 
         {
           value: 'Документы',
-          function: () => {
-            state.selectedDocuments = item.documents;
-            state.isShowDocument = true;
+          function: async () => {
+            try {
+              const detal = await detalStore.getOneDetal({
+                id: item.entityId,
+                modelsInclude: [ModuleInclude.document]
+              });
+              state.selectedDocuments = detal.documents;
+              state.isShowDocument = true;
+            } catch (error) {
+              console.error(error);
+            }
           }
         },
 
