@@ -2,6 +2,7 @@
   <ModalRight
     v-bind="props"
     class="template-item-modal"
+    :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-unmounted="unmountUnmounted"
     @unmount-end-animation="unmountEndAnimation"
@@ -14,36 +15,63 @@
       <div
         id="template-item-modal__content"
         class="template-item-modal__content"
+        :data-testid="`${props.dataTestid}-Content`"
       >
         <slot />
 
-        <div class="template-item-modal__row">
-          <ContrastBlock class="template-item-modal__content-wrapper">
-            <div class="template-item-modal__block">
-              <div class="template-item-modal__block-title">Медиа файлы</div>
+        <div
+          class="template-item-modal__row"
+          :data-testid="`${props.dataTestid}-Content-Row`"
+        >
+          <ContrastBlock
+            class="template-item-modal__content-wrapper"
+            :data-testid="`${props.dataTestid}-Content-Row-ContrastBlock`"
+          >
+            <div
+              class="template-item-modal__block"
+              :data-testid="`${props.dataTestid}-Content-Row-ContrastBlock-Block1`"
+            >
+              <div
+                class="template-item-modal__block-title"
+                :data-testid="`${props.dataTestid}-Content-Row-ContrastBlock-Block1-Title`"
+              >
+                Медиа файлы
+              </div>
 
               <AttachFileComponent
                 v-if="isEdit || state.documents.length"
                 v-model="state.documents"
                 :editable="isEdit"
+                :data-testid="`${props.dataTestid}-Content-Row-ContrastBlock-Block-AttachFileComponent`"
               />
 
-              <div v-else class="template-item-modal__block-info">
+              <div
+                v-else
+                class="template-item-modal__block-info"
+                :data-testid="`${props.dataTestid}-Content-Row-ContrastBlock-Block-Info`"
+              >
                 Файлы отсутствуют
               </div>
             </div>
           </ContrastBlock>
 
-          <div class="template-item-modal__block">
-            <div class="template-item-modal__block-title">
+          <div
+            class="template-item-modal__block"
+            :data-testid="`${props.dataTestid}-Content-Row-Block2`"
+          >
+            <div
+              class="template-item-modal__block-title"
+              :data-testid="`${props.dataTestid}-Content-Row-Block2-Title`"
+            >
               Описание/Примечание
             </div>
 
             <YTextarea
               v-model="state.description"
+              class="template-item-modal__description minor"
               :placeholder
               :readonly="!isEdit"
-              class="template-item-modal__description minor"
+              :data-testid="`${props.dataTestid}-Content-Row-Block2-Textarea`"
             />
           </div>
         </div>
@@ -51,14 +79,24 @@
     </template>
 
     <template #bottom>
-      <div class="template-item-modal__bottom">
-        <div class="template-item-modal__buttons" />
+      <div
+        class="template-item-modal__bottom"
+        :data-testid="`${props.dataTestid}-Bottom`"
+      >
+        <div
+          class="template-item-modal__buttons"
+          :data-testid="`${props.dataTestid}-Bottom-ButtonsLeft`"
+        />
 
-        <div class="template-item-modal__buttons">
+        <div
+          class="template-item-modal__buttons"
+          :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter`"
+        >
           <YButton
             class="template-item-modal__button"
             type="outline"
             autofocus
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
             @click="unmountClose"
           >
             Отменить
@@ -67,18 +105,23 @@
           <YButton
             class="template-item-modal__button"
             :disabled="isActionDisabled"
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             @click="unmountSave"
           >
             {{ actionLabel }}
           </YButton>
         </div>
 
-        <div class="template-item-modal__buttons">
+        <div
+          class="template-item-modal__buttons"
+          :data-testid="`${props.dataTestid}-Bottom-ButtonsRight`"
+        >
           <YButton
             v-if="isPrint"
             class="template-item-modal__button"
             type="outline"
             disabled
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print`"
             @click="unmountPrint"
           >
             <template #left-icon>
@@ -87,6 +130,7 @@
                 name="printer"
                 width="16"
                 height="16"
+                :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print-Icon`"
               />
             </template>
 
