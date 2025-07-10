@@ -74,7 +74,7 @@
             @click="addMarkChild"
             data-testid="ModalOperationPath-btn-StatusAddMark"
           >
-            Добавить Отметку
+            Добавить отметку
           </YButton>
         </YTooltip>
       </div>
@@ -169,6 +169,7 @@ const unmountSelectMark = mark => {
 const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
   refsOperationTable.value.addMark(state.selectedOperation);
+  state.selectedOperation = null;
 };
 
 const printPage = (): void => {

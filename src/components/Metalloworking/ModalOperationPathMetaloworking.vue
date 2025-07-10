@@ -163,6 +163,7 @@ const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
 
   operationTable.value.addMark(state.selectedOperation);
+  state.selectedOperation = null;
 };
 
 const printPage = (): void => {

@@ -45,14 +45,21 @@
           <YTableTh data-testid="OperationPathInfo-Thead-TimeNorm">
             Норма вр., Итого
           </YTableTh>
-          <YTableTh data-testid="OperationPathInfo-Thead-Complete">
+          <YTableTh
+            style="padding-inline: 10px"
+            data-testid="OperationPathInfo-Thead-Complete"
+          >
             Выполнено в н/ч
           </YTableTh>
-          <YTableTh data-testid="OperationPathInfo-Thead-Status"
+          <YTableTh
+            style="padding-inline: 10px"
+            data-testid="OperationPathInfo-Thead-Status"
             >Готовность в %</YTableTh
           >
-          <YTableTh data-testid="OperationPathInfo-Thead-Maked"
-            >Сделано, шт.</YTableTh
+          <YTableTh
+            style="padding-inline: 10px"
+            data-testid="OperationPathInfo-Thead-Maked"
+            >Сделано, шт</YTableTh
           >
           <YTableTh data-testid="OperationPathInfo-Thead-RemainsToDo">
             Осталось сделать, шт.

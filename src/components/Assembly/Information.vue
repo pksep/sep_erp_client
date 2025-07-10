@@ -179,10 +179,10 @@
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-DesignationColumn"
             >
-              Обозначение {{ state.title }}
+              Обозначение
             </YTableTh>
             <YTableTh data-testid="ModalAddWaybill-WaybillDetails-NameColumn">
-              Наименование {{ state.title }}
+              Наименование
             </YTableTh>
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
@@ -267,7 +267,9 @@
   />
 
   <ModalProduct
-    v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.detal"
+    v-if="
+      !!state.openEntityId && state.entityType === ActionEntityTypes.product
+    "
     :id="state.openEntityId"
     @unmount="state.openEntityId = null"
     :data-testid="`TableProduct-Modal${state.openEntityId}`"
@@ -319,7 +321,7 @@ onMounted(async () => {
     state.shipments = state.ass.detal?.shipments || [];
   } else {
     state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
-    state.shipments = state.ass.assembleShipments || [];
+    state.shipments = state.ass.shipments || [];
   }
   if (!props.izdel) return;
 });
