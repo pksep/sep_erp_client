@@ -53,6 +53,8 @@ export interface IBoardFilterProps {
 export interface IOperationTableProduction {
   items?: any[];
   workingType: StockOrderType;
+  searchString?: string;
+  page: number;
 }
 
 export interface IStateBoardFilter {

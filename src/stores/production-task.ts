@@ -27,8 +27,9 @@ import {
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
     _onlineBoardItems: [],
-    _onlineBoardProductionItems: [],
     _onlineBoardCount: 0,
+    _onlineBoardProductionItems: [],
+    _onlineBoardProductionCount: 0,
     _planProductionTaskMo: [],
     _planProductionTaskAss: [],
     _planSelected: [],
@@ -38,8 +39,9 @@ export const useProductionTaskStore = defineStore('production_task', {
   }),
   getters: {
     getOnlineBoardItems: state => state._onlineBoardItems,
-    getOnlineBoardProductionItems: state => state._onlineBoardProductionItems,
     getOnlineBoardCount: state => state._onlineBoardCount,
+    getOnlineBoardProductionItems: state => state._onlineBoardProductionItems,
+    getOnlineBoardProductionCount: state => state._onlineBoardProductionCount,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
     getProductionTask: state => state._productionTask,
@@ -80,8 +82,12 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
       if (!result) return null;
+      if (data.page) {
+        this.pushOnlineBoardProductionItems(result);
+      } else {
+        this.refreshOnlineBoardProductionItems(result);
+      }
 
-      this.refreshOnlineBoardProductionItems(result);
       return result;
     },
     async fetchPlanForProductionTask(
@@ -281,7 +287,18 @@ export const useProductionTaskStore = defineStore('production_task', {
       }
     },
     refreshOnlineBoardProductionItems(result: any) {
-      this._onlineBoardProductionItems = result || [];
+      this._onlineBoardProductionItems = result.rows || [];
+      this._onlineBoardProductionCount = result.count;
+    },
+    pushOnlineBoardProductionItems(
+      result: IPaginationReturnData<ModelProductionTask>
+    ) {
+      this._onlineBoardProductionItems =
+        this._onlineBoardProductionItems.concat(result.rows);
+      if (result.rows.length === 0) {
+        this._onlineBoardProductionCount =
+          this._onlineBoardProductionItems.length;
+      }
     },
     cleanProductionTask() {
       this._productionTask = [];
