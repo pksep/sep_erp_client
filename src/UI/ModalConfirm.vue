@@ -31,7 +31,7 @@
           class="modal-confirm__button"
           type="reject"
           size="small"
-          data-testid="ModalConfirm-Content-Buttons-Button-1"
+          data-testid="ModalConfirm-Content-Buttons-No"
           @click="closeModal"
         >
           {{ cancelLabel }}
@@ -39,7 +39,7 @@
         <YButton
           class="modal-confirm__button"
           size="small"
-          data-testid="ModalConfirm-Content-Buttons-Button-2"
+          data-testid="ModalConfirm-Content-Buttons-Yes"
           @click="confirm"
         >
           {{ confirmLabel }}
@@ -62,8 +62,10 @@ const props = withDefaults(defineProps<IModalConfirm>(), {
   height: 'auto',
   cancelLabel: 'Нет',
   confirmLabel: 'Да',
-  animateType: 'fade'
+  animateType: 'fade',
+  dataTestid: 'ModalConfirm'
 });
+
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
   (e: 'unmount-confirm'): void;
