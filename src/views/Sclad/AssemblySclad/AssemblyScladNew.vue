@@ -1,8 +1,28 @@
 <template>
-  <AssemblyTemplate :type="AssemblyTableType.assemblySclad" />
+  <AssemblyTemplate
+    :type="AssemblyTableType.assemblySclad"
+    data-testid="AssemblySclad"
+  />
 </template>
 
 <script setup lang="ts">
 import AssemblyTemplate from '@/views/Assembly/AssemblyTemplate.vue';
 import { AssemblyTableType } from '@/views/Assembly/interfaces/interfaces';
 </script>
+
+<style scoped>
+:deep(.assembly-table) {
+  & th.assembly__table-orderedByPz {
+    width: 100px;
+  }
+  & th.assembly__table-orderDemand {
+    width: 120px;
+  }
+  & th.assembly__table-deficit {
+    width: 95px;
+  }
+  & th.assembly__table-countOfSclad {
+    width: 100px;
+  }
+}
+</style>

@@ -49,7 +49,7 @@
         </template>
         <template #body>
           <YTableRow
-            v-for="(col, idx) of props.columns"
+            v-for="(col, idx) of state.columns"
             :key="idx"
             :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
             @click="handleSelect(col.label)"
@@ -105,12 +105,13 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number, ExportData">
-import { reactive, computed, ComputedRef } from 'vue';
+import { reactive, computed, watch, ComputedRef } from 'vue';
 import { $tt } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 
 import type {
   IExportTableEmits,
+  IExportTableItems,
   IExportTableProps
 } from './interface/interface';
 import printJS from 'print-js';
@@ -126,11 +127,13 @@ const emits = defineEmits<IExportTableEmits>();
 const state = reactive<{
   checkColumns: Set<number | string>;
   setInformationOfExport: ComputedRef<string>;
+  columns: IExportTableItems<T>[];
 }>({
   checkColumns: new Set(),
   setInformationOfExport: computed(() =>
     props.type === ExportTypesEnum.pdf ? 'exportTable.pdf' : 'exportTable.excel'
-  )
+  ),
+  columns: []
 });
 
 const unmountSelect = (): void => {
@@ -154,7 +157,19 @@ const handleSelect = (id: string | number): void => {
   unmountSelect();
 };
 
-const handleSearch = (): void => {};
+const initColumns = (cols: unknown[]): void => {
+  state.columns = JSON.parse(JSON.stringify(cols));
+};
+
+const handleSearch = (key: string): void => {
+  if (key !== '') {
+    state.columns = state.columns.filter(
+      col => key === $tt(`${props.translationPrefix}.${col.label}`)
+    );
+    return;
+  }
+  initColumns(props.columns);
+};
 
 const handleCancel = (): void => {
   state.checkColumns.clear();
@@ -162,7 +177,7 @@ const handleCancel = (): void => {
 };
 
 const handlePrint = (): void => {
-  const columns = props.columns
+  const columns = state.columns
     .map(column => {
       if (state.checkColumns.has(column.label)) {
         return {
@@ -181,6 +196,14 @@ const handlePrint = (): void => {
   });
   emits('unmount-print');
 };
+
+watch(
+  () => props.columns,
+  newVal => {
+    initColumns(newVal);
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>

@@ -34,6 +34,7 @@
           <YFilterTag
             :data-testid="`${props.dataTestid}-Filters-Status`"
             title="Тип: "
+            class="assembly__filter-type"
             :multiply="false"
             :options="state.sortTypes"
             :selected-values="[state.sortTypeValue]"
@@ -43,6 +44,7 @@
             v-if="props.type === AssemblyTableType.assembly"
             :data-testid="`${props.dataTestid}-Filters-Status`"
             title="Готовность к сборке: "
+            class="assembly__readines"
             :multiply="false"
             :options="state.sortReadinesTypes"
             :selected-values="[state.sortReadiness]"
@@ -50,7 +52,11 @@
           />
           <YBaseFilter
             title="Исполнители:"
-            class="assembly__select"
+            :class="{
+              assembly__select: true,
+              'assembly__select-margin':
+                props.type === AssemblyTableType.assembly
+            }"
             is-show-mini-options
             is-posible-to-clear
             default-option="Все"
@@ -106,7 +112,7 @@
                   :key="inx"
                   :id="`assembly-table-${item.label}`"
                   :class="[
-                    `assemble__table-th`,
+                    `assembly__table-th`,
                     `assembly__table-${item.label}`,
                     {
                       'assembly__table-checked': state.checkColumns.has(
@@ -251,7 +257,18 @@
                   :data-testid="`${props.dataTestid}-TableBody-TdOrderDemand`"
                   id="th8"
                 >
-                  {{ assemble.orderDemand }}
+                  <button
+                    class="none link"
+                    v-if="assemble.type === ActionEntityTypes.cbed"
+                    @click="openNeedShipmentsToSclad(assemble)"
+                    @keyup.enter="openNeedShipmentsToSclad(assemble)"
+                    :data-testid="`${props.dataTestid}-TableBody-OrderDemand`"
+                  >
+                    {{ assemble.orderDemand }}
+                  </button>
+                  <template v-else>
+                    {{ assemble.orderDemand }}
+                  </template>
                 </YTableTd>
                 <YTableTd
                   v-if="assemble.deficit !== undefined"
@@ -401,6 +418,16 @@
       :parametrs="state.description"
       @unmount-close="state.showDescriptionModal = false"
     />
+    <ModalWorkersForIzd
+      v-if="
+        state.workersForIzd?.key && state.workersForIzd?.izd && state.hasAcess
+      "
+      :acess="state.hasAcess"
+      :ass="state.workersForIzd?.arr"
+      :key="state.workersForIzd?.key"
+      :izd="state.workersForIzd?.izd"
+      :data-testid="`${props.dataTestid}-PrintControls-ModalWorkersForIzd`"
+    />
     <ModalOperationPath
       :open="state.isShowAsembleOperationModal"
       :assembleId="state.selectAssembly?.id"
@@ -413,6 +440,14 @@
       :key="state.buildOperationKey"
       is_type="ass"
       :data-testid="`${props.dataTestid}-Modal-WorkingsOperations`"
+    />
+    <ModalNeedShipmentsToSclad
+      v-if="state.modalNeedShipKey && state.selectIzd?.id"
+      :id="state.selectIzd?.id"
+      :acess="state.hasAcess"
+      :key="state.modalNeedShipKey"
+      :type="ActionEntityTypes.cbed"
+      :data-testid="`${props.dataTestid}-NeedShipmentsToScladModal${state.selectIzd?.id}`"
     />
 
     <ModalShipmentsToIzed
@@ -452,6 +487,7 @@ import * as XLSX from 'xlsx';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
 import {
+  ActionEntityTypes,
   AssembleIzdEnum,
   ModelAssemble,
   OrderTypeEnum,
@@ -481,6 +517,8 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { useShipmentStore } from '@/stores/shipments';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
@@ -500,7 +538,7 @@ const shipmentStore = useShipmentStore();
 const stockStore = useStockOrderStore();
 
 const props = withDefaults(defineProps<IAssemblyTemplateProps>(), {
-  dataTestid: '${props.dataTestid}',
+  dataTestid: 'Assembly',
   type: AssemblyTableType.assembly
 });
 
@@ -520,7 +558,6 @@ const state = reactive({
   typeForShipment: null,
   shipmentKey: null,
 
-  assemble_props: null,
   showModalUserList: false,
   openBuildOperation: false,
   buildOperationKey: random(1, 999),
@@ -570,8 +607,15 @@ const state = reactive({
   productId: null,
   modalProduct: false,
   modalCbed: false,
+  modalNeedShipKey: random(1, 999),
+  workersForIzd: {
+    izd: null,
+    arr: [],
+    key: random(1, 999)
+  },
 
   selectAssembly: null,
+  selectIzd: null,
 
   currentPage: 0,
   isScrolling: false,
@@ -668,8 +712,8 @@ const banned = async (): Promise<void> => {
   return showMessage('', 'Статус Сборки изменен', 's');
 };
 
-const openIzd = (ass: ModelAssemble): void => {
-  const id = ass.cbed.id;
+const openIzd = (ass): void => {
+  const id = ass.cbedId;
   if (!id) return;
   if (ass.type_izd === AssembleIzdEnum.cbed) {
     state.cbedId = id;
@@ -728,21 +772,45 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 };
 
 const getOptionsPopover = computed(() => {
-  return (assembly: any) => [
-    {
-      value: 'Заказы',
-      function: () => returnShipmentsDateModal(assembly)
-    },
-    {
-      value: 'Примечание',
-      function: () => openDescription(assembly.description)
-    },
-    {
-      value: 'Документы',
-      function: () => openDocuments(assembly.id, assembly.type)
-    }
-  ];
+  const orders = assembly => ({
+    value: 'Заказы',
+    function: () => returnShipmentsDateModal(assembly)
+  });
+
+  if (props.type === AssemblyTableType.assembly) {
+    return (assembly: any) => [
+      orders(assembly),
+      {
+        value: 'Примечание',
+        function: () => openDescription(assembly.description)
+      },
+      {
+        value: 'Документы',
+        function: () => openDocuments(assembly.id, assembly.type)
+      }
+    ];
+  } else if (props.type === AssemblyTableType.assemblySclad) {
+    return (assembly: any) => [
+      orders(assembly),
+      { value: 'Редактирование', function: () => openWorkers(assembly) }
+    ];
+  }
+  return () => [];
 });
+
+const openWorkers = (assembly): void => {
+  state.workersForIzd.izd = assembly?.cbedId;
+  state.workersForIzd = assembly;
+  state.workersForIzd.key = random(1, 999);
+};
+
+const openNeedShipmentsToSclad = (assembly): void => {
+  state.selectIzd = {
+    id: assembly.cbedId,
+    type: assembly.type
+  };
+  state.modalNeedShipKey = random(1, 999);
+};
 
 const openDescription = (description: string): void => {
   state.description = description;
@@ -1032,6 +1100,10 @@ onBeforeUnmount(async () => {
     'filter filters'
     'filter table'
     'filter footer';
+
+  & .assembly__select-margin {
+    margin-left: 0 !important;
+  }
 }
 
 .assembly-order {
@@ -1046,6 +1118,15 @@ onBeforeUnmount(async () => {
   overflow-x: hidden;
   .order-filter__section {
     --offset: 312px;
+  }
+  & :deep(.assembly__readines.filter-yui-kit) {
+    grid-row: 1 / span 2;
+  }
+  & .assembly__filter-type {
+    grid-row-start: 1;
+  }
+  & .assembly__select-margin {
+    margin-left: calc(0px - var(--order-filter-size) - 10px);
   }
 }
 
@@ -1062,8 +1143,8 @@ td.assembly__td-type {
 
 .order-filter-wrapper__filters {
   display: grid;
+  grid-auto-flow: column dense;
   grid-column: filters;
-  grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
 }
@@ -1147,6 +1228,12 @@ td.assembly__td-type {
   }
   th.assembly__table-completionToBuild {
     width: 110px;
+  }
+  th.assembly__table-timeComplete {
+    width: 95px;
+  }
+
+  th.assembly__table-th {
     & :deep(div.tooltip-yui-kit) {
       width: inherit;
       & .tooltip-yui-kit__hint {
@@ -1154,9 +1241,6 @@ td.assembly__td-type {
         overflow: hidden;
       }
     }
-  }
-  th.assembly__table-timeComplete {
-    width: 95px;
   }
 
   td.assembly__td-name {
