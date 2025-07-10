@@ -860,7 +860,7 @@ onBeforeMount(async () => {
   } else {
     state.userId = state.userOptaions[0].id;
   }
-  state.description = state.currentMark.description;
+  state.description = state.currentMark?.description || '';
   defaultOptionResponsible.value = state.userOptaions.find(
     val => val.id === state.userId
   )?.login;
