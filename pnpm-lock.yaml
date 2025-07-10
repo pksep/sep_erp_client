@@ -24,8 +24,8 @@ importers:
         specifier: ^1.12.0
         version: 1.12.0
       '@sep-erp-server/zod-shared':
-        specifier: ^0.0.389
-        version: 0.0.389
+        specifier: ^0.0.388
+        version: 0.0.388
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.3))(eslint-plugin-vue@9.33.0(eslint@8.57.1))(eslint@8.57.1)
@@ -665,8 +665,8 @@ packages:
   '@rushstack/eslint-patch@1.12.0':
     resolution: {integrity: sha512-5EwMtOqvJMMa3HbmxLlF74e+3/HhwBTMcvt3nqVJgGCozO6hzIPOBlwm8mGVNR9SN2IJpxSnlxczyDjcn7qIyw==}
 
-  '@sep-erp-server/zod-shared@0.0.389':
-    resolution: {integrity: sha512-1MOIWUl61dN29vEZOHYTH3pXJhqAZhyypaydcWXxlqnwrh9JJOWKsknupnwt2nOx2oXLVRybBfEVLdXsbmLmIQ==}
+  '@sep-erp-server/zod-shared@0.0.388':
+    resolution: {integrity: sha512-AtVUoi0qWtLan7nTzAi7XG3W1MLQJY9MNpFrLb3iKXrowBYB4nGAWs1CQ6cj8oMifgjxa0mmrcEaphWVJqyGPg==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -3983,7 +3983,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.12.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.389':
+  '@sep-erp-server/zod-shared@0.0.388':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21
