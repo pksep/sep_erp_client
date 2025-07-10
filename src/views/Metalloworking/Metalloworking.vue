@@ -840,8 +840,7 @@ const {
   unmountChangePrantData,
   handlePrint: unmountPrint,
   callPagination: unmountScroll,
-  selectColumns,
-  fetchOrderPagination
+  selectColumns
 } = useMetalloworkinTable();
 
 const hasAcess = computed(() =>
