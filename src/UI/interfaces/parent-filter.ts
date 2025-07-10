@@ -10,6 +10,7 @@ import {
 export interface IParentFilterType extends IDataTestidProp {
   isOne?: boolean;
   isPrint?: boolean;
+  isShowDetal?: boolean;
 }
 
 export interface IParentItems {
@@ -30,5 +31,9 @@ export interface IParentTableItems extends IDataTestidProp {
 }
 
 export interface IParentFilterEmits {
-  (e: 'unmount', items: IParentItems[] | IParentItems): void;
+  (e: 'unmount-select', items: IParentItems[] | IParentItems): void;
+}
+
+export interface IParentFilterTableEmits {
+  (e: 'unmount-remove', items: IParentItems[] | EntriesEntityType[]): void;
 }

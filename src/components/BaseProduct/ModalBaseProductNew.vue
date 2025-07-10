@@ -41,7 +41,7 @@
         class="base-product__filter-table"
         v-if="state.list?.length"
         :items="state.list"
-        @unmount="deleteList"
+        @unmount-remove="deleteList"
       />
     </template>
   </BaseModal>
@@ -89,7 +89,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import type {
-  IModalBaseProductAllProps,
+  IModalBaseProductNewProps,
   ITableProductNewProps
 } from '@/components/BaseProduct/interfaces/interfaces';
 import ParentFilterTable from '@/UI/ParentFilterTable.vue';
@@ -100,7 +100,7 @@ const detalStore = useDetalStore();
 
 const emits = defineEmits(['unmount', 'close']);
 
-const props = withDefaults(defineProps<IModalBaseProductAllProps>(), {
+const props = withDefaults(defineProps<IModalBaseProductNewProps>(), {
   selectIsMany: false,
   isShowDetal: true,
   open: false
