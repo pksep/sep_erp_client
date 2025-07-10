@@ -18,6 +18,7 @@ export interface IMiniTableProps extends IDataTestidProp {
 
 export interface IModalAddFileProps extends IDataTestidProp {
   parametrs: any;
+  open?: boolean;
 }
 
 export interface IModalAddFileEmit {
@@ -31,6 +32,7 @@ export interface IModalBaseFilesProps extends IDataTestidProp {
 
 export interface IModalOpenFileProps extends IDataTestidProp {
   parametrs: any;
+  open?: boolean;
   editable?: boolean;
 }
 

@@ -1,0 +1,200 @@
+<template>
+  <YTableSimple
+    class="parent-filter__table"
+    :data-testid="`${props.dataTestid}-Table`"
+  >
+    <template #head>
+      <YHeadTableRowNew
+        :data-testid="`${props.dataTestid}-Thead-TableRow`"
+        class="parent-filter-table__header-row"
+      >
+        <YTableTh
+          :data-testid="`${props.dataTestid}-Thead-Designation`"
+          class="parent-filter-table__header-designation"
+          >{{ $tt('parentFilter.table.designation') }}
+        </YTableTh>
+        <YTableTh
+          :data-testid="`${props.dataTestid}-Thead-Name`"
+          class="parent-filter-table__header-name"
+          >{{ $tt('parentFilter.table.name') }}</YTableTh
+        >
+        <YTableTh
+          :data-testid="`${props.dataTestid}-Thead-Remove`"
+          class="parent-filter-table__header-remove"
+        />
+      </YHeadTableRowNew>
+    </template>
+
+    <template #body>
+      <template v-for="[title, model] in state.tableItems" :key="title">
+        <YTableRowNew
+          v-if="model.entities.length > 0"
+          :data-testid="`${props.dataTestid}-Tbody-TableRowTitleProduct`"
+        >
+          <YTableTd
+            class="parent-filter-table__sub-header-title"
+            :data-testid="`${props.dataTestid}-TableRow-TitleProduct`"
+            colspan="3"
+          >
+            {{ $tt(title) }}
+          </YTableTd>
+        </YTableRowNew>
+        <YTableRowNew
+          v-for="item in model.entities"
+          :key="item.id"
+          :data-testid="`${props.dataTestid}-Tbody-TableRowProduct`"
+        >
+          <YTableTd
+            :data-testid="`${props.dataTestid}-Tbody-DesignationProduct`"
+          >
+            {{ item?.designation }}
+          </YTableTd>
+          <YTableTd
+            class="parent-filter__table-td__name"
+            :data-testid="`${props.dataTestid}-Tbody-NameProduct`"
+          >
+            {{ item?.name
+            }}<DiscontinuedIcon
+              class="parent-filter__table-td__name-discontuned"
+              v-if="item.discontinued"
+            /><AttentionIcon
+              v-if="item.attention"
+              class="parent-filter__table-td__name-attention"
+            />
+          </YTableTd>
+          <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
+            <YButton
+              type="ghost"
+              class="remove-button"
+              size="little"
+              :data-testid="`${props.dataTestid}-Remove-Button`"
+              @click="deleteItem(item.id)"
+            >
+              <YIcon width="20" height="20" name="delete-small" />
+            </YButton>
+          </YTableTd>
+        </YTableRowNew>
+      </template>
+    </template>
+  </YTableSimple>
+</template>
+
+<script setup lang="ts">
+import { onMounted, onUnmounted, reactive, watch } from 'vue';
+import { useParentTableItems } from '@/UI/items/parent-filter';
+import type {
+  IParentTableItems,
+  EntriesEntityType,
+  IParentFilterTableEmits
+} from './interfaces/parent-filter';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AttentionIcon from '@/UI/AttentionIcon.vue';
+
+const props = withDefaults(defineProps<IParentTableItems>(), {
+  dataTestid: 'ParentFilter-Table'
+});
+
+const emits = defineEmits<IParentFilterTableEmits>();
+
+const state = reactive({
+  tableItems: new Map()
+});
+
+const updateTableItems = (items: EntriesEntityType[]): void => {
+  if (!items?.length) {
+    state.tableItems.clear();
+    return;
+  }
+  state.tableItems = useParentTableItems({
+    entities: items
+  });
+};
+
+watch(
+  () => props.items,
+  item => updateTableItems(item),
+  { deep: true }
+);
+
+const deleteItem = (inx: number): void => {
+  let items = [];
+  state.tableItems.forEach(item => {
+    if (item.entities) {
+      item.entities = item.entities.filter(entity => entity.id !== inx);
+      items = item.entities;
+    }
+  });
+  if (!items.length) {
+    state.tableItems.clear();
+  }
+
+  emits('unmount-remove', items);
+};
+
+onMounted(() => updateTableItems(props.items));
+
+onUnmounted(() => {
+  state.tableItems.clear();
+});
+</script>
+
+<style scoped>
+table.simple-table-yui-kit.parent-filter__table {
+  --th-vertical-padding: 7.5px;
+  --th-horizontal-padding: 7px;
+  --td-vertical-padding: 5px;
+  --td-horizontal-padding: 5px;
+  --border-radius: 10px;
+  font-size: 12px;
+
+  & th.table-th {
+    line-height: 100%;
+  }
+
+  & th.parent-filter-table__header-designation {
+    width: 110px;
+    line-height: 100%;
+  }
+
+  & th.parent-filter-table__header-remove {
+    width: 30px;
+    line-height: 100%;
+  }
+
+  & td.parent-filter-table__sub-header-title {
+    --td-vertical-padding: 2.5px;
+    --td-font-size: 12px;
+    color: var(--text-blue);
+    font-weight: bold;
+    text-align: center;
+  }
+
+  & td.table-td.parent-filter__table-td__name {
+    & .parent-filter__table-td__name-attention {
+      &:deep(svg.icon-yui-kit) {
+        width: inherit;
+        height: inherit;
+      }
+    }
+  }
+  & td {
+    overflow: hidden;
+    overflow-wrap: break-word;
+  }
+
+  & :deep(tbody.simple-table-yui-kit__body:has(tr.table-row:last-child)) {
+    & .table-row > * {
+      border-bottom: 0;
+    }
+  }
+}
+
+button.button-yui-kit.remove-button {
+  padding: 1px;
+  margin-left: -2px;
+
+  & .icon-yui-kit {
+    color: var(--color, var(--red5));
+  }
+}
+</style>

@@ -300,6 +300,7 @@ const dbChange = (id: number): void => {
 
 const closeMaterialInformation = (): void => {
   state.showModal = false;
+  state.selectEntities.materialId = null;
 };
 
 onMounted(async () => {

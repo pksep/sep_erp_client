@@ -186,7 +186,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
+import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll.vue';
 import { ISelectObjectProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<ISelectObjectProps>(), {

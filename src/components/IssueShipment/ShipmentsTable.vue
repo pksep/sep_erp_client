@@ -84,7 +84,7 @@
                 width="69"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
-                Кол-во, дней
+                Кол-во дней
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
@@ -130,6 +130,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                style="padding-inline: 10px"
                 width="119"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
@@ -284,7 +285,7 @@
                   {{ shipments.product ? shipments.product.name : 'Нет Изделия'
                   }}<span
                     class="warning-block"
-                    v-if="shipments.bron"
+                    v-if="shipments.bron || !!shipments.product?.attention"
                     :data-testid="`${props.dataTestid}-Product-WarningBlock`"
                   >
                     <YIcon
@@ -318,6 +319,7 @@
               </YTableTd>
               <YTableTd
                 class="table-yui-kit__td center"
+                :class="{ color_red: daysToGo(shipments.date_shipments) < 0 }"
                 width="84"
                 :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
               >
@@ -539,7 +541,8 @@ const emit = defineEmits(['unmount', 'select', 'delete']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
-  deleteIcon: false
+  deleteIcon: false,
+  dataTestid: 'Shipment'
 });
 
 const state = reactive({
@@ -908,8 +911,9 @@ defineExpose({
 
 <style scoped>
 div.shipments-content {
-  &:not(:has(.in-modal)) {
-    height: calc(100vh - 318px);
+  &:not(:has(.in-modal)).is-sclad {
+    height: fit-content;
+    max-height: calc(100vh - 318px);
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
@@ -934,7 +938,7 @@ div.shipments-content {
   max-height: calc(100vh - 320px);
 
   & th {
-    line-height: 100%;
+    line-height: 18px;
     height: 66px;
   }
 

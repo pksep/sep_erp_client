@@ -538,7 +538,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/movement-object',
-    name: 'Движение Изд, СБ, Д',
+    name: $tt('views.movement.title'),
     component: MovementObject,
     meta: { parent: '/sclad' }
   },

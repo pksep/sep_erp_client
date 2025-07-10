@@ -169,6 +169,7 @@
     <ModalInstrumentInformation
       :open="state.showModalInformation"
       :id="state.PPTInstrument.id"
+      @unmount="state.showModalInformation = false"
       :data-testid="`ModalBaseTool-ModalInstrumentInformation${state.PPTInstrument.id}`"
       @unmount-close="unmountCloseModal"
     />

@@ -15,15 +15,13 @@
               data-testid="ModalShComlit-Label-OrderNumber"
               >№ заказа:
             </span>
-            <span>{{ state.numberOrder || '-' }}</span>
+            <span>{{ toShortText(state.numberOrder || '-', 40) }}</span>
           </div>
           <div>
-            <span
-              class="info-title"
-              data-testid="ModalShComlit-Label-FabricNumber"
+            <span class="info-title" data-testid="ModalShComlit-Label-articl"
               >Артикул:
             </span>
-            <span>{{ state.fabricNumber || '-' }}</span>
+            <span>{{ toShortText(state.articl || '-', 40) }}</span>
           </div>
           <div>
             <span class="info-title" data-testid="ModalShComlit-Label-OrderDate"
@@ -84,12 +82,14 @@
               v-if="state.selectedCompany"
               @click="state.openModalCompany = true"
               class="link"
-              >{{ state.selectedCompany?.name }}</span
+              data-testid="ModalShComlit-Label-TransportCompanyName"
+              >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
             <YButton
               size="small"
               class="select-company-button"
               @click="state.showCompanyModal = true"
+              data-testid="ModalShComlit-Label-SelectCompanyButton"
               >Выбрать</YButton
             >
           </div>
@@ -164,7 +164,7 @@
                   Артикул
                 </YTableTh>
                 <YTableTh data-testid="ModalShComlit-TableHead-ShipmentDate">
-                  Дата отгрузки
+                  Дата плановой отгрузки
                 </YTableTh>
                 <YTableTh data-testid="ModalShComlit-TableHead-Executor">
                   ФИО сборщика
@@ -228,7 +228,7 @@
                     v-model="shipmentShildren.countToShipp"
                     :max="
                       Math.min(
-                        shipmentShildren.product.quantity,
+                        shipmentShildren.product?.quantity || 0,
                         shipmentShildren.kol
                       )
                     "
@@ -290,7 +290,7 @@
                 <YTableTd
                   data-testid="ModalShComlit-TableBodyChild-FabricNumber"
                 >
-                  {{ shipmentShildren?.product?.designation || '-' }}
+                  {{ shipmentShildren?.product?.articl || '-' }}
                 </YTableTd>
                 <YTableTd
                   class="center"
@@ -299,17 +299,17 @@
                   {{ dateToFormat(shipmentShildren.date_shipments) }}
                 </YTableTd>
                 <YTableTd data-testid="ModalShComlit-TableBodyChild-Executor">
-                  <div class="flex">
+                  <div class="center_block">
                     <span
                       class="link left"
-                      v-if="!!shipmentShildren?.builder?.initial"
+                      v-if="!!shipmentShildren?.builder?.login"
                       @click="
                         openInNewTab(
                           `/profile/${shipmentShildren?.builder?.id}`
                         )
                       "
                     >
-                      {{ shipmentShildren?.builder?.initial }}
+                      {{ shipmentShildren?.builder?.login }}
                     </span>
                     <YButton
                       v-else
@@ -325,7 +325,7 @@
                       size="small"
                       class="reset-button"
                       type="secondary"
-                      v-if="!!shipmentShildren?.builder?.initial"
+                      v-if="!!shipmentShildren?.builder?.login"
                       @click.stop="shipmentShildren['builder'] = null"
                     >
                       <YIcon name="reset" width="18" height="18" />
@@ -333,17 +333,17 @@
                   </div>
                 </YTableTd>
                 <YTableTd data-testid="ModalShComlit-TableBodyChild-Executor">
-                  <div class="flex">
+                  <div class="center_block">
                     <span
                       class="link left"
-                      v-if="!!shipmentShildren?.controller?.initial"
+                      v-if="!!shipmentShildren?.controller?.login"
                       @click="
                         openInNewTab(
                           `/profile/${shipmentShildren?.controller?.id}`
                         )
                       "
                     >
-                      {{ shipmentShildren?.controller?.initial }}
+                      {{ shipmentShildren?.controller?.login }}
                     </span>
                     <YButton
                       v-else
@@ -361,7 +361,7 @@
                       size="small"
                       class="reset-button"
                       type="secondary"
-                      v-if="!!shipmentShildren?.controller?.initial"
+                      v-if="!!shipmentShildren?.controller?.login"
                       @click.stop="shipmentShildren['controller'] = null"
                     >
                       <YIcon name="reset" width="18" height="18" />
@@ -548,6 +548,7 @@ const state = reactive({
   shipments: null,
 
   dateOrder: new Date().toLocaleDateString('ru-RU'),
+  articl: '',
   numberOrder: '',
   dateShipments: new Date().toLocaleDateString('ru-RU'),
   fabricNumber: '',
@@ -566,7 +567,7 @@ const state = reactive({
   selectShipment: null,
   documentsData: [],
   tableDocumentKey: random(10, 999),
-  dateShipmentsFakt: new Date().toDateString(),
+  dateShipmentsFakt: new Date().toLocaleDateString('ru-RU'),
   showCompanyModal: false,
   selectedProductId: null,
   selectedDocumentId: null,
@@ -609,12 +610,13 @@ const filterUsers = (
   val: string,
   type: 'createrUser' | 'responsibleUser'
 ): void => {
-  state[type] = state.getUsers.find(item => item.initial === val);
+  state[type] = state.getUsers.find(item => item.login === val);
 };
 
 const update = () => {
   state.dateOrder = state.shipments.date_order;
   state.numberOrder = state.shipments.number_order;
+  state.articl = state.shipments?.product?.articl;
   state.dateShipments = dateToTimestampFormat(state.shipments.date_shipments);
   state.fabricNumber = state.shipments?.product?.designation;
   state.selectedCompany = null;
@@ -892,7 +894,7 @@ table {
   & th {
     height: 66px;
     font-size: 14px;
-    line-height: 100%;
+    line-height: 18px;
   }
 
   & .td-flex {
@@ -909,7 +911,7 @@ table {
   & .reset-button {
     width: 75px;
     justify-content: center;
-    margin: 0 auto;
+    margin: 0 10px;
     min-height: 30px;
     padding: 0;
   }
@@ -928,7 +930,8 @@ table {
   padding: 15px;
   box-shadow: 0 0 22px 0 #00000012;
   border-radius: 10px;
-  position: absolute;
+  position: sticky;
+  z-index: 9;
   width: 1476px;
   bottom: 30px;
   background-color: var(--white);
@@ -941,8 +944,12 @@ table {
   }
 }
 
+* {
+  overflow-wrap: anywhere;
+}
+
 .modal-content {
-  padding-bottom: 100px;
+  min-height: calc(100vh - 194px);
 }
 
 :deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {
