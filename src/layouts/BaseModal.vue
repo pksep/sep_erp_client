@@ -205,6 +205,7 @@ const selected = defineModel();
 const props = withDefaults(defineProps<IBaseModalProps>(), {
   list: () => [],
   openModal: false,
+  enableDataCheck: true,
   isDesignationPossibleToEdit: false
 });
 
@@ -326,7 +327,7 @@ const returnList = (): void => {
 
   const error = {};
 
-  if (!props.getOne) {
+  if (!props.getOne && props.enableDataCheck) {
     // проверяем на корректность данных
     state.list.forEach(item => {
       switch (item.units) {
