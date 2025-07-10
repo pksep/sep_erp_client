@@ -1,6 +1,11 @@
 import { IDeliveryItem } from '@/components/Delivery/interface';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
-import { EnumEntityDeliveryItem, UnitsEnum } from '@sep-erp-server/zod-shared';
+import {
+  EdizmNameById,
+  EnumEntityDeliveryItem,
+  getAvailableUnitsIdsByUnitsMeasurementStructure,
+  UnitsEnum
+} from '@sep-erp-server/zod-shared';
 import { computed, reactive } from 'vue';
 
 const useDeliverChoosedTable = () => {
@@ -17,9 +22,21 @@ const useDeliverChoosedTable = () => {
   const getDeliveryItem = (item: TRecourceEntity): IDeliveryItem => {
     let type: EnumEntityDeliveryItem = EnumEntityDeliveryItem.material;
 
+    let availableUnits = [UnitsEnum.pc];
+
     if ('pInstrumentId' in item) type = EnumEntityDeliveryItem.instrument;
     if ('equipmentPTypeId' in item) type = EnumEntityDeliveryItem.equipment;
     if ('parent_pt_id' in item) type = EnumEntityDeliveryItem.inventary;
+    if ('units_measurement' in item) {
+      const unitsIds = getAvailableUnitsIdsByUnitsMeasurementStructure(
+        item.units_measurement
+      );
+      availableUnits = [];
+
+      unitsIds.forEach(id => {
+        availableUnits.push(EdizmNameById[id]);
+      });
+    }
 
     return {
       entityId: item.id,
@@ -28,7 +45,8 @@ const useDeliverChoosedTable = () => {
       quantity: 0,
       sum: 0,
       type,
-      description: ''
+      description: '',
+      availableUnits
     };
   };
 

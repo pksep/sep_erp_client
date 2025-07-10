@@ -60,7 +60,7 @@
             class="modal-worker__block-title"
             :data-testId="`${props.dataTestid}-Content-BlockTable-Title`"
           >
-            Комплектация (Сборки)
+            Комплектация ({{ entityLabel }})
           </div>
 
           <TableStockOrderItems
@@ -215,7 +215,11 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IStockOrderWithItems } from '@/stores/interfaces/stock-order';
-import { dateToFormat, ModelStockOrderItem } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  ModelStockOrderItem,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import TableStockOrderItems from '@/components/Sclad/TableStockOrderItems.vue';
 import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
@@ -232,6 +236,11 @@ const emit = defineEmits<IModalStockOrderEmit>();
 const titleLabel = computed(() =>
   state.type === 'show' ? 'Заказ' : 'Редактирование заказа'
 );
+
+const entityLabel = computed(() =>
+  state.entityType === StockOrderType.ass ? 'Сборки' : 'Металлообработки'
+);
+
 const textareaPlaceholder = computed(() =>
   isEdit.value ? 'Введите описание/примечание' : 'Отсутствует'
 );
@@ -251,6 +260,7 @@ const state = reactive<{
   unstageArchiveIds: number[];
   confirmLabel: string;
   isShowConfirm: boolean;
+  entityType: StockOrderType;
   confirmFunction: () => Promise<void> | null;
   searchString: string;
 }>({
@@ -264,6 +274,7 @@ const state = reactive<{
   selectedItemIds: [],
   unstageArchiveIds: [],
   confirmLabel: '',
+  entityType: StockOrderType.ass,
   isShowConfirm: false,
   confirmFunction: null,
   searchString: ''
@@ -449,6 +460,7 @@ watch(
       if (!props.stockOrderId) return unmountClose();
       state.loader = true;
       const stokOrder = await getStockOrder();
+      state.entityType = stokOrder.type;
       state.loader = false;
       if (!stokOrder) return unmountClose();
       state.stockOrder = stokOrder;

@@ -306,9 +306,6 @@ watch(
 </script>
 
 <style scoped>
-.modal-add-provider-order-supply {
-}
-
 .modal-add-provider-order-supply__block,
 .modal-add-provider-order-supply__base-entity,
 .modal-add-provider-order-supply__header {
@@ -316,13 +313,18 @@ watch(
   flex-direction: column;
 }
 
-.modal-add-provider-order-supply__header {
-}
-
 .modal-add-provider-order-supply__header-row {
   display: flex;
   flex-wrap: wrap;
   gap: 15px 20px;
+}
+.modal-add-provider-order-supply__header-row:first-child
+  .modal-add-provider-order-supply__label:first-child {
+  flex: 0 1 400px;
+}
+
+.modal-add-provider-order-supply__header-row:last-child {
+  gap: 15px 15px;
 }
 
 .modal-add-provider-order-supply__label {
@@ -341,12 +343,16 @@ watch(
 }
 
 .modal-add-provider-order-supply__input {
+  width: 100%;
 }
 
 .modal-add-provider-order-supply__input-number {
   width: 144px;
 }
 
+:deep(.modal-add-provider-order-supply__calendar button) {
+  padding-left: 10px;
+}
 :deep(.modal-add-provider-order-supply__calendar button button) {
   min-height: auto;
   padding: 0;

@@ -8,6 +8,7 @@ export interface IDeliveryItem {
   quantity: number;
   sum: number;
   ezType: UnitsEnum;
+  availableUnits: UnitsEnum[];
   description?: string;
 }
 export interface IDeliveryChoosedTableProps extends IDataTestidProp {

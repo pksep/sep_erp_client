@@ -21,6 +21,7 @@
               v-model="state.isTotalSelect"
               class="stock-order-supply-table__checkbox"
               size="small"
+              :disabled="isDisabledTotalSelect"
               :data-testId="`${props.dataTestid}-HeadRow-ThCheckbox-Wrapper-Checkbox`"
               @change="handleTotalSelect"
             />
@@ -306,6 +307,8 @@ const emit = defineEmits<IStockOrderSupplyEmit>();
 const selectedIds = computed<number[]>(() =>
   state.items.filter(item => item.isSelected).map(item => item.id)
 );
+
+const isDisabledTotalSelect = computed(() => state.items.length === 0);
 
 const state = reactive<{
   items: IStockOrderSupplyTableItem[];

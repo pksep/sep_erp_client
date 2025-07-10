@@ -93,7 +93,7 @@
             class="delivery-choosed-table__dropdown minor"
             v-if="item.type === EnumEntityDeliveryItem.material"
             :default-option="item.ezType"
-            :options="state.unitsOptions"
+            :options="item.availableUnits"
             :data-testId="`${props.dataTestid}-Row${idx}-TdEz-Dropdown`"
             @change="type => handleChangeUnitType(type, item)"
           />
@@ -112,7 +112,7 @@
             v-model="item.quantity"
             class="delivery-choosed-table__input-number minor"
             size="small"
-            is-integer
+            :is-integer="item.ezType === UnitsEnum.pc"
             :data-testId="`${props.dataTestid}-Row${idx}-TdCount-InputNumber`"
             @update:modelValue="handleChangeItem(item)"
           />
