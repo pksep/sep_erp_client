@@ -42,7 +42,12 @@
             style="padding: 0"
             data-testid="TaskTable-Td-description"
           >
-            <YButton class="delete-button" type="ghost" size="small">
+            <YButton
+              class="delete-button"
+              type="ghost"
+              size="small"
+              @click="emits('unmount-remove', item)"
+            >
               <YIcon :width="20" :height="20" name="delete-small" />
             </YButton>
           </YTableTd>
@@ -69,7 +74,11 @@ const state = reactive({
   currentPage: 0
 });
 
-const emits = defineEmits(['unmount-click', 'unmount-dbclick']);
+const emits = defineEmits([
+  'unmount-click',
+  'unmount-dbclick',
+  'unmount-remove'
+]);
 
 const dbClick = (item: any): void => {
   state.selectItem = item;

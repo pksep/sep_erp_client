@@ -37,6 +37,7 @@
         style="margin-top: 7px"
         v-if="state.selectProductionTasks?.length"
         :items="state.selectProductionTasks"
+        @unmount-remove="handleRemoveTask"
       />
       <p v-else>
         <span>*</span>Ничего не выбрано. Нажмите «Выбрать», чтобы добавить.
@@ -93,6 +94,11 @@ const selectProductionTask = (productionTask?: ModelProductionTask): void => {
   state.selectProductionTasks = productionTask ? [productionTask] : [];
   state.productionTaskModal = false;
   emit('unmount-select', productionTask ? [productionTask.id] : []);
+};
+
+const handleRemoveTask = (): void => {
+  state.selectProductionTasks = [];
+  emit('unmount-select', state.selectProductionTasks);
 };
 
 const handleClick = (): void => {

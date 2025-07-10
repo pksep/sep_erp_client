@@ -30,6 +30,12 @@
           data-testid="BoardFilters-OrderFilter"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="typeOrderFiltering"
+          @unmount-open="unmountOpenOrderFilter"
+        />
+        <ParentFilter
+          @unmount="unmountParentFilter"
+          :is-one="false"
+          class="board-filters__parent-filter"
         />
         <ProductionFilter
           class="board-filters__production-filter"
@@ -59,6 +65,7 @@ import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
+  ActionEntityTypes,
   DateMethods,
   ModelOperation,
   StockOrderType
@@ -68,13 +75,15 @@ import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { unwrapTitle } from '@/utils';
 import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
+import ParentFilter from '@/UI/ParentFilter.vue';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
 
 const route = useRoute();
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
 const dateMethods = new DateMethods();
 
-const emit = defineEmits(['unmount']);
+const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
@@ -148,6 +157,14 @@ const unmountSelectOrderFilter = (ids: number[]): void => {
   emit('unmount', state.filterObject);
 };
 
+const unmountOpenOrderFilter = (open: boolean): void => {
+  emit('unmount-open-order-filter', open);
+};
+
+const unmountParentFilter = async (data: IParentItems): Promise<void> => {
+  console.log(data);
+};
+
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   state.filterObject.byOrder.customer = filter;
   state.filterObject.byOrder.orderId = null;
@@ -204,6 +221,10 @@ onMounted(async () => {
   width: 410px;
   z-index: 9;
   --order-filter-table-height: calc(100vh - 326px);
+}
+
+:deep(.parent-filter) {
+  --width: 400px;
 }
 
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {

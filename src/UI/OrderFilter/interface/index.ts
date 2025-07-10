@@ -76,6 +76,7 @@ export interface IOrderFilterProps {
 export interface IOrderFilterEmit {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-type', typeEntity: OrderTypeEnum): void;
+  (e: 'unmount-open', open: boolean): void;
 }
 
 export type TOrderModalType = ActionsEnum.show | ActionsEnum.update;

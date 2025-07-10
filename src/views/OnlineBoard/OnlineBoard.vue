@@ -1,11 +1,12 @@
 <template>
-  <BasePage data-testid="OnlineBoard-main" class="main" id="online-tablo">
+  <BasePage data-testid="OnlineBoard-main" class="main">
     <template #title>Онлайн табло</template>
     <div class="header-block">
       <BoardFiltersNew
         data-testid="OnlineBoard-boardFilters"
         :type="OnlineBoardEnum.onlineBoard"
         @unmount="unmountRefreshFilter"
+        @unmount-open-order-filter="unmountOpenOrderFilter"
       />
       <InformationBlocks
         v-if="
@@ -15,7 +16,11 @@
         :shipment-ids="state.historySearch.byOrder.orderId"
       />
     </div>
-    <div class="content-block">
+    <div
+      class="content-block"
+      :class="{ 'content-block-small': state.openOrderFilter }"
+      id="online-tablo"
+    >
       <YSwitch
         class="switch"
         :items="['Металлообработка', 'Сборка']"
@@ -73,7 +78,8 @@ const state = reactive({
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
   workingType: StockOrderType.metall,
   historySearch: null,
-  loader: false
+  loader: false,
+  openOrderFilter: false
 });
 
 const handleSearch = (q: string) => {
@@ -92,6 +98,10 @@ const filterTypeWorkers = async ({ index }) => {
   state.keyOperationTable = uuidv4();
   state.page = 0;
   await unmountRefreshFilter();
+};
+
+const unmountOpenOrderFilter = (open: boolean): void => {
+  state.openOrderFilter = open;
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
@@ -167,6 +177,11 @@ const printPage = () => {
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
+
+  &.content-block-small {
+    margin-left: 390px;
+    width: calc(100% - 390px);
+  }
 }
 
 .switch {
