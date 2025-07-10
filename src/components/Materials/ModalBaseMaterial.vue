@@ -6,7 +6,7 @@
     :openModal="state.openModal"
     :title
     :is-disabled="state.isDisabled"
-    :list="getListMaterial()"
+    :list="getListMaterial"
     :getOne="props.getOneMaterial"
     @response="response"
     @unmount="closeModal"
@@ -47,6 +47,10 @@ const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
 
 const emits = defineEmits(['respons-material', 'unmount']);
 
+const getListMaterial = computed(() =>
+  props.instanMaterial == 2 ? state.pokDetList : state.materialList
+);
+
 const state = reactive({
   material: null,
   isDisabled: true,
@@ -75,9 +79,6 @@ const unmountSetMaterial = (
 };
 
 const response = (list): void => emits('respons-material', list);
-
-const getListMaterial = (): Array<any> =>
-  props.instanMaterial == 2 ? state.pokDetList : state.materialList;
 
 onMounted(async () => {
   if (props.listMaterial) {
