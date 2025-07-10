@@ -48,7 +48,7 @@ export const useActionsStore = defineStore('actions', {
       return res;
     },
     async fetchActionWithChilds(id: number): Promise<ModelActions> {
-      const res = await Reqi(`api/actions/childs/${id}`);
+      const res = await Reqi(`api/actions-chain/childs/${id}`);
 
       return res;
     },
