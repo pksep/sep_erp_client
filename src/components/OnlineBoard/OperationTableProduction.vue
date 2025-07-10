@@ -452,19 +452,19 @@ const showOperationLength = entity => {
   return entity?.operations?.length || 0;
 };
 
-const openOperationPath = entity => {
-  if (!entity.operations || !entity.operations?.length)
-    return showMessage('', 'Нет Технологической операции!', 'w');
-
-  if (props.workingType === StockOrderType.ass) {
-    state.assembleId = entity?.id;
-  } else if (props.workingType === StockOrderType.metall) {
-    state.metaloworkingId = entity?.id;
-  }
-
-  state.keyOperationPathModal = random(1, 999);
-  state.showOperationPathModal = true;
-};
+// const openOperationPath = entity => {
+//   if (!entity.operations || !entity.operations?.length)
+//     return showMessage('', 'Нет Технологической операции!', 'w');
+//
+//   if (props.workingType === StockOrderType.ass) {
+//     state.assembleId = entity?.id;
+//   } else if (props.workingType === StockOrderType.metall) {
+//     state.metaloworkingId = entity?.id;
+//   }
+//
+//   state.keyOperationPathModal = random(1, 999);
+//   state.showOperationPathModal = true;
+// };
 
 const handleSearch = (val: string) => {
   emit('unmount-search', val);
@@ -501,14 +501,14 @@ const openModal = item => {
   }
 };
 
-const openShipments = item => {
-  if (props.workingType === StockOrderType.metall) {
-    state.entityTypeForShipment = ActionEntityTypes.detal;
-  } else state.entityTypeForShipment = item?.type_izd;
-
-  state.shipmentKey = random(1, 999);
-  state.entityIdForShipment = item.entity.id;
-};
+// const openShipments = item => {
+//   if (props.workingType === StockOrderType.metall) {
+//     state.entityTypeForShipment = ActionEntityTypes.detal;
+//   } else state.entityTypeForShipment = item?.type_izd;
+//
+//   state.shipmentKey = random(1, 999);
+//   state.entityIdForShipment = item.entity.id;
+// };
 
 const handlePaginate = () => {
   const paginationFetch = async () => {
