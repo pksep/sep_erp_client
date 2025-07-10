@@ -49,7 +49,7 @@
  * Кликнул на "Выбрать" выбрал изделие и далее дважды кликнул на ячейку с типом "Д" в столбце "Наименование СБ или детали"
  */
 
-import { isEmpty, random } from 'lodash';
+import { isEmpty } from 'lodash';
 import { markRaw, onMounted, reactive, ref, watch } from 'vue';
 import { VueFlow } from '@vue-flow/core';
 import ModalLoader from '@/UI/ModalLoader.vue';
@@ -64,29 +64,8 @@ const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalChainProps>(), {});
 
 const state = reactive({
-  inputs: '',
-  itemFiles: null,
-  showProviders: false,
   openModal: false,
-  keyProvidersModal: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
-  mat_zag: null,
-  getAccessoryFields: null,
-  generateTime: null,
-
-  show_node_modal: false,
-  key_node_modal: random(1, 999),
-
-  techProcessIsShow: false,
-  techProcessKey: random(10, 999),
-  techProcess: null,
   loader: false,
-  materialList: [],
-  listDetal: [],
-  listCbed: [],
-
-  d3_key: null,
-
   selectedAction: null
 });
 
@@ -112,6 +91,7 @@ const closeModal = (): void => {
   state.openModal = false;
   setTimeout(() => emits('unmount'), 10);
 };
+
 const setActualData = async (): Promise<void> => {
   if (!props.actionId) closeModal();
 
