@@ -33,24 +33,14 @@
           @unmount-open="unmountOpenOrderFilter"
         />
         <ParentFilter
-          @unmount="unmountParentFilter"
-          :is-one="false"
+          @unmount-select="unmountParentFilter"
           class="board-filters__parent-filter"
+          multiple
         />
         <ProductionFilter
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
           @unmount-select="selectProductionTask"
-        />
-        <SmalProductionTable
-          v-if="state.selectProductionTasks?.length"
-          :items="state.selectProductionTasks"
-        />
-        <SelectObject
-          data-testid="BoardFilters-selectObject"
-          :is-show-detal="false"
-          :selectIsMany="true"
-          @unmount="unmountSelectObjects"
         />
       </div>
     </div>
@@ -59,18 +49,16 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import SelectObject from '@/UI/SelectObject';
 import { IStateBoardFilter } from '@/components/OnlineBoard/interfaces/interface';
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
-  ActionEntityTypes,
   DateMethods,
+  EntityTypes,
   ModelOperation,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { unwrapTitle } from '@/utils';
@@ -161,21 +149,29 @@ const unmountOpenOrderFilter = (open: boolean): void => {
   emit('unmount-open-order-filter', open);
 };
 
-const unmountParentFilter = async (data: IParentItems): Promise<void> => {
-  console.log(data);
+const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
+  state.filterObject.byParents = {
+    productIds: [],
+    cbedIds: [],
+    detalIds: []
+  };
+
+  data.forEach(item => {
+    if (item.type === EntityTypes.product) {
+      state.filterObject.byParents.productIds.push(item.id);
+    } else if (item.type === EntityTypes.cbed) {
+      state.filterObject.byParents.cbedIds.push(item.id);
+    } else if (item.type === EntityTypes.detal) {
+      state.filterObject.byParents.detalIds.push(item.id);
+    }
+  });
+
+  emit('unmount', state.filterObject);
 };
 
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   state.filterObject.byOrder.customer = filter;
   state.filterObject.byOrder.orderId = null;
-  emit('unmount', state.filterObject);
-};
-
-const unmountSelectObjects = result => {
-  state.filterObject.byParents.productIds = result.products.map(el => el.id);
-  state.filterObject.byParents.cbedIds = result.cbeds.map(el => el.id);
-  state.filterObject.byParents.detalIds = result.detals.map(el => el.id);
-
   emit('unmount', state.filterObject);
 };
 

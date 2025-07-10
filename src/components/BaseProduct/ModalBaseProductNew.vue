@@ -332,7 +332,11 @@ const deleteList = (list: unknown[]): void => {
 };
 
 const responseAdd = (): void => {
-  state.list = [state.selected];
+  if (props.selectIsMany) {
+    state.list = [...state.list, state.selected];
+  } else {
+    state.list = [state.selected];
+  }
   setIgnoreList();
   state.isDisabledAdd = false;
 };

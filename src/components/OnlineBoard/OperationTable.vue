@@ -31,7 +31,7 @@
         <YTableTh data-testid="OperationTable-thNumber">№</YTableTh>
         <YTableTh data-testid="OperationTable-thImage">Изображение</YTableTh>
         <YTableTh data-testid="OperationTable-thDesignation"
-        >Обозначение</YTableTh
+          >Обозначение</YTableTh
         >
         <YTableTh data-testid="OperationTable-thName">Наименование</YTableTh>
         <YTableTh
@@ -41,13 +41,13 @@
           Тип
         </YTableTh>
         <YTableTh data-testid="OperationTable-thUrgencyDate"
-        >Дата по срочности</YTableTh
+          >Дата по срочности</YTableTh
         >
         <YTableTh data-testid="OperationTable-thPlanDate"
-        >Дата плановой отгрузки</YTableTh
+          >Дата плановой отгрузки</YTableTh
         >
         <YTableTh data-testid="OperationTable-thOrdered"
-        >Заказано по ПЗ</YTableTh
+          >Заказано по ПЗ</YTableTh
         >
         <YTableTh data-testid="OperationTable-thOrdered">Заказано</YTableTh>
         <YTableTh
@@ -98,7 +98,7 @@
                 },
                 {
                   value: 'Операции',
-                  function: () => null
+                  function: () => openOperationPath(item)
                 }
               ]"
             />
@@ -175,7 +175,7 @@
               {{ operation.full_name }}
             </p>
             <span
-            >({{ operation.markCreated }}/{{ operation.actualCount }})</span
+              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
             >
           </div>
         </YTableTd>
@@ -211,6 +211,14 @@
     :id="state.entityIdForShipment"
     :type="state.entityTypeForShipment"
   />
+
+  <ModalOperationPathMetaloworking
+    @unmount="closeOperationModal"
+    :metaloworking-id="state.metaloworkingId"
+    v-if="state.showOperationPathModal && state.metaloworkingId"
+    :key="state.keyOperationPathModal"
+    :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
+  />
 </template>
 
 <script setup lang="ts">
@@ -230,6 +238,8 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { IOperationTabelProps } from '@/components/OnlineBoard/interfaces/interface';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import { showMessage } from '@/utils';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -257,7 +267,11 @@ const state = reactive({
   entityTypeForShipment: null,
   openPopover: {},
   entityIdForShipment: null,
-  getAllCount: computed(() => productionTaskStore.getOnlineBoardCount)
+  getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
+  metaloworkingId: null,
+  assembleId: null,
+  keyOperationPathModal: random(1, 999),
+  showOperationPathModal: false
 });
 
 const getMaxLengthOperation = computed(() => {
@@ -338,6 +352,27 @@ const openPopover = (id: number): void => {
     state.openPopover = {};
   }
   state.openPopover[id] = !state.openPopover[id];
+};
+
+const closeOperationModal = () => {
+  state.metaloworkingId = null;
+  state.assembleId = null;
+  state.keyOperationPathModal = null;
+  state.showOperationPathModal = false;
+};
+
+const openOperationPath = entity => {
+  if (!entity.operations || !entity.operations?.length)
+    return showMessage('', 'Нет Технологической операции!', 'w');
+
+  if (props.workingType === StockOrderType.ass) {
+    state.assembleId = entity?.id;
+  } else if (props.workingType === StockOrderType.metall) {
+    state.metaloworkingId = entity?.id;
+  }
+
+  state.keyOperationPathModal = random(1, 999);
+  state.showOperationPathModal = true;
 };
 
 const handleSearch = (val: string) => {

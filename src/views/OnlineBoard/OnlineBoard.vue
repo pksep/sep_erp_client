@@ -8,13 +8,6 @@
         @unmount="unmountRefreshFilter"
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />
-      <InformationBlocks
-        v-if="
-          state.historySearch?.byOrder?.orderId &&
-          state.historySearch?.byOrder?.customer === OrderTypeEnum.buyer
-        "
-        :shipment-ids="state.historySearch.byOrder.orderId"
-      />
     </div>
     <div
       class="content-block"
@@ -57,13 +50,11 @@
 
 <script setup lang="ts">
 import print from 'print-js';
-import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
-import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';

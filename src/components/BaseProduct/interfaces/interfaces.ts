@@ -11,7 +11,6 @@ export interface IModalBaseProductAllProps extends IDataTestidProp {
 export interface IModalBaseProductNewProps extends IDataTestidProp {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
-  isOne?: boolean;
   list?: Array<any>;
   open?: boolean;
 }

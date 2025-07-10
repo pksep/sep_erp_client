@@ -2,15 +2,11 @@
   <div data-testid="OnlineBoard-main" class="main" id="online-tablo">
     <h3 data-testid="OnlineBoard-title">Онлайн табло по ПЗ</h3>
     <div class="header-block">
-      <BoardFilters
-        :models-include="
-          state.workingType === StockOrderType.metall
-            ? [ModuleInclude.detal]
-            : [ModuleInclude.cbed, ModuleInclude.product]
-        "
-        :type="OnlineBoardEnum.onlineBoardProduction"
+      <BoardFiltersNew
         data-testid="OnlineBoard-boardFilters"
+        :type="OnlineBoardEnum.onlineBoard"
         @unmount="unmountRefreshFilter"
+        @unmount-open-order-filter="unmountOpenOrderFilter"
       />
       <InformationBlocks
         v-if="state.historySearch?.byOrder?.orderId"
@@ -57,15 +53,15 @@
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
-import BoardFilters from '@/components/OnlineBoard/BoardFilters';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModuleInclude, StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
 import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
+import BoardFiltersNew from '@/components/OnlineBoard/BoardFiltersNew.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
@@ -118,6 +114,10 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
 
   state.loader = false;
   state.keyOperationTable = uuidv4();
+};
+
+const unmountOpenOrderFilter = (open: boolean): void => {
+  state.openOrderFilter = open;
 };
 
 const printPage = () => {
