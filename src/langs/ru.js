@@ -58,10 +58,12 @@ export default {
     },
     assembly: {
       title: 'Сборка',
-      placeholder: 'Поиск по артиклу и наименованию'
+      placeholder: 'Поиск по артиклу и наименованию',
+      tooltipPopover: 'Заказы, документы и примечание'
     },
     assemblySclad: {
-      title: 'Заказ склада на сборку'
+      title: 'Заказ склада на сборку',
+      tooltipPopover: 'Заказы и редактор'
     },
     movement: {
       title: 'Движение продукции и компонентов'

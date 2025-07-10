@@ -168,7 +168,7 @@
                   @click.stop="openPopover(assemble.id)"
                 >
                   <YPopover
-                    tooltip="Заказы, документы и примечание"
+                    :tooltip="$tt(`views.${props.type}.tooltipPopover`)"
                     :is-show="state.openPopover[assemble.id]"
                     @close="closePopover(assemble.id)"
                     :options="getOptionsPopover(assemble)"
@@ -377,7 +377,7 @@
             Экспорт в EXCEL
           </YButton>
           <YButton
-            :disabled="state.isDisabled"
+            :disabled="state.checkAss.size === 0"
             @click="openBanDialog"
             data-testid="BaseDetals-Button-Archive"
           >
@@ -403,10 +403,21 @@
     <BanDialog
       :dialog-open="state.banDialog"
       @ban="banned"
-      :name="state.selectAssembly?.name"
       @cancel="state.banDialog = false"
       :data-testid="`${props.dataTestid}-BanDialog`"
-    />
+    >
+      <template #text>
+        <template v-if="state.checkAss.size === 1">
+          Вы уверены, что хотите переместить в архив "{{
+            state.selectAssembly?.name
+          }}"?
+        </template>
+        <template v-else>
+          Вы уверены, что хотите переместить в архив
+          {{ state.checkAss.size }} сборок?
+        </template>
+      </template>
+    </BanDialog>
     <ModalAttachFileComponent
       v-model="state.itemFiles"
       v-if="state.showModalFiles"
@@ -419,14 +430,12 @@
       @unmount-close="state.showDescriptionModal = false"
     />
     <ModalWorkersForIzd
-      v-if="
-        state.workersForIzd?.key && state.workersForIzd?.izd && state.hasAcess
-      "
+      :open="state.showModalWorkers"
       :acess="state.hasAcess"
-      :ass="state.workersForIzd?.arr"
-      :key="state.workersForIzd?.key"
-      :izd="state.workersForIzd?.izd"
+      :type="state.workersForIzd?.type"
+      :izd="state.workersForIzd"
       :data-testid="`${props.dataTestid}-PrintControls-ModalWorkersForIzd`"
+      @unmount-close="state.showModalWorkers = false"
     />
     <ModalOperationPath
       :open="state.isShowAsembleOperationModal"
@@ -503,7 +512,6 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
-import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleTable } from './extenstions/use-assembly-table';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
@@ -518,13 +526,14 @@ import { TCroppedUser } from '@/stores/interfaces/users';
 import { useShipmentStore } from '@/stores/shipments';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd.vue';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import {
+  AssembleTableBodyItem,
   AssemblyTableType,
   type IAssemblyTemplateProps
 } from './interfaces/interfaces';
@@ -561,7 +570,6 @@ const state = reactive({
   showModalUserList: false,
   openBuildOperation: false,
   buildOperationKey: random(1, 999),
-  isDisabled: true,
 
   loader: false,
 
@@ -608,10 +616,12 @@ const state = reactive({
   modalProduct: false,
   modalCbed: false,
   modalShipmentsOpen: false,
+  showModalWorkers: false,
   workersForIzd: {
-    izd: null,
-    arr: [],
-    key: random(1, 999)
+    type: IzdType.cbed,
+    id: null,
+    designation: null,
+    name: null
   },
 
   selectAssembly: null,
@@ -673,7 +683,7 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
   state.parentData = { parentId: data.id, parentType: data.type };
 };
 
-const openBuildOperation = () => {
+const openBuildOperation = (): void => {
   state.openBuildOperation = true;
   state.buildOperationKey = random(1, 999);
 };
@@ -711,7 +721,7 @@ const banned = async (): Promise<void> => {
   return showMessage('', 'Статус Сборки изменен', 's');
 };
 
-const openIzd = (ass): void => {
+const openIzd = (ass: AssembleTableBodyItem): void => {
   const id = ass.cbedId;
   if (!id) return;
   if (ass.type_izd === AssembleIzdEnum.cbed) {
@@ -723,14 +733,20 @@ const openIzd = (ass): void => {
   }
 };
 
-const returnShipmentsDateModal = ({ type, cbedId }) => {
+const returnShipmentsDateModal = ({
+  type,
+  cbedId
+}: Pick<AssembleTableBodyItem, 'type' | 'cbedId'>): void => {
   state.typeForShipment =
     type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = cbedId;
   state.shipmentKey = random(1, 999);
 };
 
-const openOperationPath = ({ id, operations }): void => {
+const openOperationPath = ({
+  id,
+  operations
+}: Pick<AssembleTableBodyItem, 'id' | 'operations'>): void => {
   if (!operations)
     return showMessage('', 'Нет Технологической операции! ', 'w');
 
@@ -771,13 +787,13 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 };
 
 const getOptionsPopover = computed(() => {
-  const orders = assembly => ({
+  const orders = (assembly: AssembleTableBodyItem) => ({
     value: 'Заказы',
     function: () => returnShipmentsDateModal(assembly)
   });
 
   if (props.type === AssemblyTableType.assembly) {
-    return (assembly: any) => [
+    return (assembly: AssembleTableBodyItem) => [
       orders(assembly),
       {
         value: 'Примечание',
@@ -797,13 +813,18 @@ const getOptionsPopover = computed(() => {
   return () => [];
 });
 
-const openWorkers = (assembly): void => {
-  state.workersForIzd.izd = assembly?.cbedId;
-  state.workersForIzd = assembly;
-  state.workersForIzd.key = random(1, 999);
+const openWorkers = (assembly: AssembleTableBodyItem): void => {
+  state.workersForIzd = {
+    id: assembly.cbedId,
+    type:
+      assembly.type === AssembleIzdEnum.cbed ? IzdType.cbed : IzdType.product,
+    name: assembly.name,
+    designation: assembly.designation
+  };
+  state.showModalWorkers = true;
 };
 
-const openNeedShipmentsToSclad = (assembly): void => {
+const openNeedShipmentsToSclad = (assembly: AssembleTableBodyItem): void => {
   state.selectAssembly = {
     cbedId: assembly.cbedId
   };
@@ -817,11 +838,11 @@ const openDescription = (description: string): void => {
 
 const openDocuments = async (
   id: number,
-  typeIzd: AssemblyTypeIzdEnum
+  typeIzd: AssembleIzdEnum
 ): Promise<void> => {
   state.loader = true;
   const entity =
-    typeIzd === AssemblyTypeIzdEnum.cbed
+    typeIzd === AssembleIzdEnum.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
           id
@@ -1046,14 +1067,12 @@ const checkAll = (val: boolean | null): void => {
   else state.checkAss.clear();
 };
 
-const getCheck = (entity: ModelAssemble): void => {
+const getCheck = (entity: AssembleTableBodyItem): void => {
   state.selectAssembly = entity;
   if (state.checkAss.has(entity.id)) {
-    state.isDisabled = true;
     state.checkAss.delete(entity.id);
   } else {
     state.checkAss.add(entity.id);
-    state.isDisabled = false;
   }
 };
 

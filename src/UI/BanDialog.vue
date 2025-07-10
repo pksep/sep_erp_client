@@ -10,7 +10,9 @@
       Архив
     </h3>
     <span class="dialog-ban__text" :data-testid="`${props.dataTestid}-Text`">
-      Вы уверены, что хотите {{ state.actionWord }} "{{ props.name }}"?
+      <slot name="text">
+        Вы уверены, что хотите {{ state.actionWord }} "{{ props.name }}"?
+      </slot>
     </span>
     <div
       class="dialog-ban__buttons"

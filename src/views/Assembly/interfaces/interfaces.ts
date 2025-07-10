@@ -1,11 +1,12 @@
 import { IDataTestidProp } from '@/utils/types/types';
+import { AssembleIzdEnum } from '@sep-erp-server/zod-shared';
 
 export interface AssembleTableBodyItem {
   id?: number;
   cbedId?: number;
   discontinued?: boolean;
   image: string;
-  type?: string;
+  type?: AssembleIzdEnum;
   designation: string;
   description?: string;
   name?: string;

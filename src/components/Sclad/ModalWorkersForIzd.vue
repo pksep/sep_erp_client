@@ -1,6 +1,4 @@
 <template>
-  <ModalLoader v-if="state.loader" />
-  <!--
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
@@ -148,7 +146,6 @@
     </div>
     <Loader v-if="state.loader" />
   </div>
-  -->
 </template>
 <script setup lang="ts">
 /**
@@ -163,11 +160,12 @@ import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalWorkersForIzdProps } from '@/components/Sclad/interfaces/interfaces';
-import ModalLoader from '@/UI/ModalLoader.vue';
 
 const stockOrderStore = useStockOrderStore();
 
-// const emits = defineEmits<IModalWorkersForIzdEmits>();
+const emit = defineEmits(['unmount']);
+const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
+  useModal(emit);
 const props = withDefaults(defineProps<IModalWorkersForIzdProps>(), {});
 
 const state = reactive({
@@ -226,10 +224,6 @@ const changeKolShipments = async (val, inx) => {
   state.loader = false;
 };
 
-const closeModal = (): void => {
-  emits('unmount-close');
-};
-
 onMounted(async () => {
   state.work = null;
   if (props.ass) {
@@ -240,7 +234,7 @@ onMounted(async () => {
     state.type = 'metall';
   }
 
-  if (!state.work || !props.izd?.id) return closeModal();
+  if (!state.work || !props.izd?.id) return destroyModalF();
 
   state.komplect = await stockOrderStore.fetchStockOrderByObject({
     entityId: props.izd.id,
