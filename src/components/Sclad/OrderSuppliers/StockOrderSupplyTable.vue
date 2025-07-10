@@ -301,7 +301,9 @@ defineOptions({
 
 const { state: statePopover, closePopover, togglePopover } = usePopover();
 
-const props = defineProps<IStockOrderSupplyTableProps>();
+const props = withDefaults(defineProps<IStockOrderSupplyTableProps>(), {
+  dataTestid: 'StockOrderSupplyTable'
+});
 const emit = defineEmits<IStockOrderSupplyEmit>();
 
 const selectedIds = computed<number[]>(() =>

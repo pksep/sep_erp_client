@@ -162,7 +162,9 @@ defineOptions({
   name: 'StockChoosedOrderSupplyTable'
 });
 
-const props = defineProps<IStockChoosedOrderSupplyTableProps>();
+const props = withDefaults(defineProps<IStockChoosedOrderSupplyTableProps>(), {
+  dataTestid: 'StockChoosedOrderSupplyTable'
+});
 const emit = defineEmits<IStockChoosedOrderSupplyTableEmit>();
 
 const state = reactive<{
