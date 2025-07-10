@@ -132,21 +132,16 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       if (stocks)
         newOrders.push(...getOrderSuppliersItemsByDeliveries(deliveries));
 
-      const parseDate = (dateStr: string): Date => {
-        if (!dateStr || dateStr === '-') return null;
-
-        const [day, month, year] = dateStr.split('.');
-        return new Date(`${year}-${month}-${day}`);
-      };
-
       newOrders = newOrders.sort((a, b) => {
-        const aDateStr = a?.dateCreation || a?.date_shipments;
-        const bDateStr = b?.dateCreation || b?.date_shipments;
+        if (!a.numberOrder || !b.numberOrder) return 0;
 
-        const aDate = parseDate(aDateStr);
-        const bDate = parseDate(bDateStr);
+        const aNumber = a.numberOrder.split('-')[1];
+        const bNumber = b.numberOrder.split('-')[1];
 
-        return new Date(bDate).getTime() - new Date(aDate).getTime();
+        if (aNumber < bNumber) return 1;
+        if (aNumber > bNumber) return -1;
+
+        return 0;
       });
 
       state.items.push(...newOrders);
