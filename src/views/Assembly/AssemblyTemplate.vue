@@ -187,6 +187,7 @@
                   :data-testid="`${props.dataTestid}-TableBody-Image`"
                 >
                   <TableImage
+                    class="assembly__table-image"
                     :ava-path="assemble.image"
                     :ava-alt="assemble.name"
                   />
@@ -1278,6 +1279,14 @@ td.assembly__td-type {
   place-content: center;
   text-align: center;
   row-gap: 5px;
+}
+
+.assembly__table-image {
+  & :deep(img) {
+    width: 85px;
+    height: 76px;
+    border-radius: 5px;
+  }
 }
 
 button.none {
