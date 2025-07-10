@@ -54,7 +54,9 @@ export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {
   (e: 'unmount-create-delivery', stockOrder: ModelDeliveries): void;
 }
 
-export interface ITemplateModalOrderSuppliersProps extends IYModal {
+export interface ITemplateModalOrderSuppliersProps
+  extends IYModal,
+    IDataTestidProp {
   actionDisabled?: boolean;
   isCanPrint?: boolean;
 }

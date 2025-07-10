@@ -3,6 +3,7 @@
     v-bind="props"
     class="template-modal-order-suppliers"
     width="1255px"
+    :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
   >
@@ -13,13 +14,23 @@
     </template>
 
     <template #bottom>
-      <div class="template-modal-order-suppliers__bottom">
-        <div class="template-modal-order-suppliers__buttons" />
+      <div
+        class="template-modal-order-suppliers__bottom"
+        :data-testid="`${props.dataTestid}-Bottom`"
+      >
+        <div
+          class="template-modal-order-suppliers__buttons"
+          :data-testid="`${props.dataTestid}-Bottom-ButtonsLeft`"
+        />
 
-        <div class="template-modal-order-suppliers__buttons">
+        <div
+          class="template-modal-order-suppliers__buttons"
+          :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter`"
+        >
           <YButton
             class="template-modal-order-suppliers__button"
             type="outline"
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
             @click="unmountClose"
           >
             Отменить
@@ -28,18 +39,23 @@
           <YButton
             class="template-modal-order-suppliers__button"
             :disabled="actionDisabled"
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             @click="unmountSave"
           >
             В производство
           </YButton>
         </div>
 
-        <div class="template-modal-order-suppliers__buttons">
+        <div
+          class="template-modal-order-suppliers__buttons"
+          :data-testid="`${props.dataTestid}-Bottom-ButtonsRight`"
+        >
           <YButton
             v-if="isCanPrint"
             class="template-modal-order-suppliers__button"
             type="outline"
             disabled
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print`"
             @click="unmountPrint"
           >
             <template #left-icon>
@@ -48,6 +64,7 @@
                 name="printer"
                 width="16"
                 height="16"
+                :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print-Icon`"
               />
             </template>
 
@@ -72,7 +89,8 @@ defineOptions({
 
 const props = withDefaults(defineProps<ITemplateModalOrderSuppliersProps>(), {
   actionDisabled: false,
-  isCanPrint: false
+  isCanPrint: false,
+  dataTestid: 'TemplateModalOrderSuppliers'
 });
 const emit = defineEmits<ITemplateModalOrderSuppliersEmit>();
 
