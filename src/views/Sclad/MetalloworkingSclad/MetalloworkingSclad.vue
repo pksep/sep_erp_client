@@ -22,7 +22,10 @@
           />
 
           <div class="metalloworking-sclad__filters">
-            <ParentFilter class="metalloworking-sclad__objects" />
+            <ParentFilter
+              class="metalloworking-sclad__objects"
+              @unmount="unmountChangePrantData"
+            />
 
             <YFilterTag
               :options="[]"
@@ -101,6 +104,7 @@
 
       <ModalUsersList
         v-if="state.isShowExecuter"
+        get-one
         :users-list="responsibleUserId"
         :open-modal="state.isShowExecuter"
         :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList`"
@@ -151,6 +155,7 @@ const {
   unmountSelectColumn,
   unmountSearch,
   unmountUpdateByDetalId,
+  unmountChangePrantData,
   handlePrint: unmountPrint,
   callPagination: unmountScroll,
   selectColumns,
@@ -203,18 +208,6 @@ const state = reactive<{
   loader: false
 });
 
-// const unmountUser = async (user: ModelUser | null): Promise<void> => {
-//   state.selectExecuter = user;
-
-//   if (user?.id) {
-//     state.loader = true;
-//     // clearPaginationData();
-//     // await updateData();
-//     state.loader = false;
-//   }
-//   state.showUserModal = true;
-// };
-
 const unmountSelectMetalloworking = (ids: number[]): void => {
   state.selectedMetalloworkingIds = ids;
 };
@@ -240,14 +233,18 @@ const unmountClickExecuterFilter = (): void => {
   state.isShowExecuter = true;
 };
 
-const unmountSelectExecuters = (value: TCroppedUser[]): void => {
-  stateMetalloworkinTable.usersOptions = value.map(user => ({
-    key: String(user.id),
-    value: user.login,
-    hint: user.initial
-  }));
+const unmountSelectExecuters = (value: TCroppedUser): void => {
+  stateMetalloworkinTable.usersOptions = [
+    {
+      hint: value.initial,
+      key: String(value.id),
+      value: value.login
+    }
+  ];
 
-  stateMetalloworkinTable.usersId = value.map(user => String(user.id));
+  stateMetalloworkinTable.usersId = stateMetalloworkinTable.usersOptions.map(
+    user => user.key
+  );
 };
 
 onMounted(async () => {

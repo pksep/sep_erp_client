@@ -6,6 +6,7 @@ import {
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { IParentItems } from '@/UI/interfaces/parent-filter';
 import useSelectTablePrint from '@/UI/Table/extensions/use-select-table-print';
 import { ISelectColumnTable } from '@/UI/Table/interface';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -16,6 +17,8 @@ import {
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
+  ParentType,
+  ParentTypeEnum,
   precentWorksAsOperation,
   returnDificit
 } from '@sep-erp-server/zod-shared';
@@ -52,6 +55,10 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
     usersId: string[];
+    parentData: {
+      parentId: number;
+      parentType: ParentType;
+    } | null;
   }>({
     isScrolling: false,
     items: [],
@@ -129,7 +136,8 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     ],
     isCanWatch: true,
     usersOptions: [],
-    usersId: []
+    usersId: [],
+    parentData: null
   });
 
   /**
@@ -163,7 +171,8 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
       () => state.searchString,
       () => state.stockIds,
       () => state.shipmentsIds,
-      () => state.usersId
+      () => state.usersId,
+      () => state.parentData
     ],
     async () => {
       if (!state.isCanWatch) return;
@@ -229,6 +238,8 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
         childrenByProductionTaskIds: state.childrenByProductionTaskIds,
         detalIds: detalsIds,
         searchString: state.searchString,
+        parentData: state.parentData || undefined,
+
         responsibleUserId: userId
       });
 
@@ -339,6 +350,26 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     handleCloseSelectTablePrint();
   };
 
+  const unmountChangePrantData = (
+    value: IParentItems | IParentItems[]
+  ): void => {
+    if (Array.isArray(value)) {
+      if (value.length === 0) {
+        state.parentData = null;
+      } else {
+        state.parentData = {
+          parentId: value[0].id,
+          parentType: ParentTypeEnum[value[0].type]
+        };
+      }
+    } else {
+      state.parentData = {
+        parentId: value.id,
+        parentType: ParentTypeEnum[value.type]
+      };
+    }
+  };
+
   const handlePrint = (): void => {
     let items: Partial<IMetalloworkingScladTableItem>[] = state.items;
 
@@ -368,6 +399,7 @@ const useMetalloworkinScladTable = (options?: IExtenstionOptions) => {
     unmountSearch,
     unmountUpdateByDetalId,
     handleOpenSelectTablePrint,
+    unmountChangePrantData,
     handlePrint,
     callPagination,
     clearPagination,
