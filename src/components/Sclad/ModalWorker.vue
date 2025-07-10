@@ -229,7 +229,8 @@ const stockOrderStore = useStockOrderStore();
 
 const props = withDefaults(defineProps<IModalStockOrderProps>(), {
   type: 'show',
-  width: '771px'
+  width: '771px',
+  dataTestid: 'ModalWorker'
 });
 const emit = defineEmits<IModalStockOrderEmit>();
 

@@ -1,45 +1,59 @@
 <template>
-  <YTable class="order-suppliers-table" @unmount-scroll="unmountScroll">
+  <YTable
+    class="order-suppliers-table"
+    :data-testId="`${props.dataTestid}`"
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRow class="order-suppliers-table__head-row">
+      <YHeadTableRow
+        class="order-suppliers-table__head-row"
+        :data-testId="`${props.dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_number"
+          :data-testId="`${props.dataTestid}-HeadRow-ThNumber`"
         >
           № Заказа
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_date-create"
+          :data-testId="`${props.dataTestid}-HeadRow-ThDateCreate`"
         >
           Дата создания
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_name"
+          :data-testId="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование поставщика
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_number-bill"
+          :data-testId="`${props.dataTestid}-HeadRow-ThNumberBill`"
         >
           № счета и дата
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_sum"
+          :data-testId="`${props.dataTestid}-HeadRow-ThSum`"
         >
           Сумма, руб
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_date-coming"
+          :data-testId="`${props.dataTestid}-HeadRow-ThDateComing`"
         >
           Дата прихода
         </YTableTh>
 
         <YTableTh
           class="order-suppliers-table__th order-suppliers-table__th_status"
+          :data-testId="`${props.dataTestid}-HeadRow-ThStatus`"
         >
           Статус
         </YTableTh>
@@ -51,6 +65,7 @@
         class="order-suppliers-table__search"
         placeholder="Поиск по обозначению и наименованию"
         show-history
+        :data-testId="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -61,50 +76,70 @@
         v-for="item in items"
         :key="item.id"
         :items="item.tooltips"
+        :data-testId="`${props.dataTestid}-Tooltip${item.id}`"
       >
         <template #default="{ handleMouseLeave, handleMouseEnter }">
           <YTableRow
             class="order-suppliers-table__row"
+            :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row`"
             @mouseenter="handleMouseEnter"
             @mouseleave="handleMouseLeave"
             @dblclick="handleDoubleClick(item)"
           >
-            <YTableTd class="order-suppliers-table__td">
+            <YTableTd
+              class="order-suppliers-table__td"
+              :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumber`"
+            >
               {{ item.numberOrder }}
             </YTableTd>
 
-            <YTableTd class="order-suppliers-table__td">
+            <YTableTd
+              class="order-suppliers-table__td"
+              :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateCreate`"
+            >
               {{ item.dateCreation }}
             </YTableTd>
 
             <YTableTd
               class="order-suppliers-table__td"
+              :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
               :class="{ link: item.type === EnumOrderSuppliers.provider }"
               @click="handleClickName(item)"
             >
               {{ item.name }}
             </YTableTd>
 
-            <YTableTd class="order-suppliers-table__td">
+            <YTableTd
+              class="order-suppliers-table__td"
+              :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumberBill`"
+            >
               {{ item.numberBill }}
             </YTableTd>
 
             <YTableTd
               class="order-suppliers-table__td order-suppliers-table__td_center"
+              :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row-TdSum`"
             >
               {{ item.sum }}
             </YTableTd>
 
-            <YTableTd class="order-suppliers-table__td">
+            <YTableTd
+              class="order-suppliers-table__td"
+              :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
+            >
               {{ item.dateArrival }}
             </YTableTd>
 
-            <YTableTd class="order-suppliers-table__td">
+            <YTableTd
+              class="order-suppliers-table__td"
+              :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus`"
+            >
               <YBadges
                 class="order-suppliers-table__badges"
                 disabled
                 :type="item.badgesStatus"
                 :text="item.status"
+                :data-testId="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus-Badges`"
               />
             </YTableTd>
           </YTableRow>
@@ -115,6 +150,7 @@
         <ModalWorker
           :open="state.isShowOrdersModal"
           :stock-order-id="state.selectedId"
+          :data-testId="`${props.dataTestid}-Modal-Worker`"
           @unmount-close="unmountCloseModal"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
         />
@@ -123,6 +159,7 @@
           v-if="state.isShowCompanyModal"
           :id="state.selectedId"
           :key="state.ketCompany"
+          :data-testId="`${props.dataTestid}-Modal-Company`"
           view-only
         />
       </Teleport>
@@ -139,6 +176,7 @@ import {
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import OrderSuppliersTooltip from '@/components/Sclad/OrderSuppliers/OrderSuppliersTooltip.vue';
+import { IDataTestidProp } from '@/utils/types/types';
 import { random } from 'lodash';
 import { reactive } from 'vue';
 
@@ -146,9 +184,16 @@ defineOptions({
   name: 'OrderSuppliersTable'
 });
 
-defineProps<{
-  items: IOrderSuppliersItem[];
-}>();
+const props = withDefaults(
+  defineProps<
+    {
+      items: IOrderSuppliersItem[];
+    } & IDataTestidProp
+  >(),
+  {
+    dataTestid: 'OrderSuppliersTable'
+  }
+);
 
 const emit = defineEmits<IOrderSuppliersTableEmit>();
 
