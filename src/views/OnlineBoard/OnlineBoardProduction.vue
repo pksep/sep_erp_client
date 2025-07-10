@@ -81,7 +81,7 @@ const getOnlineBoardItems = computed(() => {
       productionCount: item.production.length,
       dueData: item.due_data,
       id: item.id,
-      number: inx
+      number: inx + 1
     });
     item.production.forEach(prod => {
       tableData.push(prod);

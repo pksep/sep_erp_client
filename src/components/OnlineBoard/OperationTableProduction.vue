@@ -5,7 +5,7 @@
       data-testid="OperationTableProduction-table"
       @unmount-scroll="handlePaginate"
       :column-count="
-        (props.workingType === StockOrderType.ass ? 14 : 14) +
+        (props.workingType === StockOrderType.ass ? 16 : 15) +
         getMaxLengthOperation
       "
     >
@@ -14,6 +14,7 @@
         <col style="width: 60px" />
         <col style="width: 65px" />
         <col style="width: 100px" />
+        <col style="width: 28px" />
         <col style="width: 145px" />
         <col style="width: 110px" />
         <col style="width: 160px" />
@@ -23,6 +24,8 @@
         />
         <col style="width: 100px" />
         <col style="width: 100px" />
+        <col style="width: 90px" />
+        <col style="width: 90px" />
         <col style="width: 90px" />
         <col style="width: 90px" />
         <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
@@ -38,6 +41,7 @@
           <YTableTh data-testid="OperationTableProduction-th-date">
             Дата выполнения
           </YTableTh>
+          <YTableTh data-testid="OperationTableProduction-Prodoction-Popover" />
           <YTableTh id="th8" data-testid="OperationTableProduction-thImage">
             <p>Изображение</p>
           </YTableTh>
@@ -68,8 +72,9 @@
           <YTableTh data-testid="OperationTableProduction-thOrdered"
             >Заказано</YTableTh
           >
-          <YTableTh>Операции</YTableTh>
-          <YTableTh>Готовность в %</YTableTh>
+          <YTableTh data-testid="OperationTableProduction-thOperations-count"
+            >Операции</YTableTh
+          >
           <YTableTh
             data-testid="OperationTableProduction-thOperations"
             :colspan="getMaxLengthOperation"
@@ -151,6 +156,27 @@
           </template>
           <template v-else>
             <YTableTd
+              data-testid="OperationTable-Popover"
+              :rowspan="productionItem.productionCount + 1"
+              class="center"
+            >
+              <div class="center_block">
+                <YPopover
+                  tooltip="Заказы, операции "
+                  :options="[
+                    {
+                      value: 'Заказы',
+                      function: () => null
+                    },
+                    {
+                      value: 'Операции',
+                      function: () => null
+                    }
+                  ]"
+                />
+              </div>
+            </YTableTd>
+            <YTableTd
               rowspan="1"
               data-testid="OperationTableProduction-tdImage"
             >
@@ -214,18 +240,6 @@
             </YTableTd>
             <YTableTd
               :rowspan="1"
-              data-testid="OperationTableProduction-tdShipments"
-              class="center"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openShipments(productionItem)"
-                class="link_img"
-                atl="Показать"
-              />
-            </YTableTd>
-            <YTableTd
-              :rowspan="1"
               data-testid="OperationTableProduction-tdOrdered-production"
               class="center"
             >
@@ -243,46 +257,34 @@
               :data-testid="`OperationTableProduction-OperationsCell`"
             >
               <p>{{ showOperationLength(productionItem) }}</p>
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openOperationPath(productionItem)"
-                class="link_img"
-                atl="Показать"
-              />
+              <!--              <img-->
+              <!--                src="@/assets/img/link.jpg"-->
+              <!--                @click="openOperationPath(productionItem)"-->
+              <!--                class="link_img"-->
+              <!--                atl="Показать"-->
+              <!--              />-->
             </YTableTd>
             <YTableTd
-              :data-testid="`OperationTable-CompletionPercentageCell`"
-              v-if="productionItem.percentCreated >= 100"
-              :class="'success_operation center'"
+              class="center"
+              :data-testid="`OperationTableProduction-OperationsCell`"
             >
-              <span>{{ productionItem.percentCreated }}%</span>
-            </YTableTd>
-            <YTableTd
-              :data-testid="`OperationTable-CompletionPercentageCell`"
-              v-else
-              :class="'work_operation center'"
-            >
-              <span>{{ productionItem.percentCreated }}%</span>
+              <p>{{ showOperationLength(productionItem) }}</p>
             </YTableTd>
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdOperations"
               v-for="operInx of [...Array(getMaxLengthOperation).keys()]"
               :key="`oper_${operInx}`"
-              class="center"
               :style="{
-                background:
-                  !productionItem.operations?.[operInx]?.id &&
-                  'rgb(227 227 227',
-                border:
-                  productionItem.operations?.[operInx]?.selected &&
-                  '6px solid rgb(0 85 255 / 75%)'
+                hyphens: 'auto',
+                background: !operInx && 'var(--grey1)',
+                borderColor: operInx ? 'var(--grey13)' : 'var(--grey3)'
               }"
               :class="
                 'center ' +
                 calculateOperationStyle(
                   productionItem.operations?.[operInx]?.markCreated,
-                  productionItem.operations?.[operInx]?.actualCount
+                  productionItem?.actualCount
                 )
               "
             >
@@ -527,5 +529,26 @@ const handlePaginate = () => {
 <style scoped>
 .operation-table {
   max-height: calc(100vh - 403px);
+}
+
+.founded-operation {
+  border: 1.5px solid var(--black) !important;
+}
+
+.table-th {
+  line-height: 18px;
+  height: 66px;
+}
+
+.operation {
+  padding: 17px 8px;
+
+  & p {
+    margin: 0;
+  }
+
+  & span {
+    font-weight: 700;
+  }
 }
 </style>
