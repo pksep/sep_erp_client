@@ -116,11 +116,10 @@
     <MiniLoader v-else data-testid="ComplectationTable-Component-MiniLoader" />
 
     <ModalOperationPath
-      @unmount="unmountOperationPath"
+      :open="Boolean(state.showOperationPathModal && state.assembleId)"
       :assemble-id="state.assembleId"
-      v-if="state.showOperationPathModal && state.assembleId"
-      :key="state.keyOperationPathModal"
-      :data-testid="`ComplectationTable-PrintControls-ModalOperationPath${state.keyOperationPathModal}`"
+      :data-testid="`ComplectationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+      @unmount-close="unmountOperationPath"
     />
 
     <ModalOperationPathMetaloworking

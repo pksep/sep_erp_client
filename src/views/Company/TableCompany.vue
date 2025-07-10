@@ -165,6 +165,19 @@ const state = reactive({
 
 const tableRef = useTemplateRef<InstanceType<typeof TableNew> | null>('table');
 
+watch(
+  () => props.params,
+  () => {
+    state.params = JSON.parse(JSON.stringify(props.params));
+    companyStore.clearCompanyPagination();
+    state.currentPage = 0;
+    state.checkedIds = [];
+    state.isFirstLoad = true;
+    updateData();
+  },
+  { deep: true }
+);
+
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
 const checkCompany = (id: number) => {
@@ -266,18 +279,6 @@ onMounted(async () => {
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));
 });
-
-watch(
-  () => props.params,
-  () => {
-    state.params = JSON.parse(JSON.stringify(props.params));
-    state.currentPage = 0;
-    state.checkedIds = [];
-    state.isFirstLoad = true;
-    updateData();
-  },
-  { deep: true }
-);
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');

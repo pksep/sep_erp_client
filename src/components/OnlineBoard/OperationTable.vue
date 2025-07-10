@@ -31,7 +31,7 @@
         <YTableTh data-testid="OperationTable-thNumber">№</YTableTh>
         <YTableTh data-testid="OperationTable-thImage">Изображение</YTableTh>
         <YTableTh data-testid="OperationTable-thDesignation"
-          >Обозначение</YTableTh
+        >Обозначение</YTableTh
         >
         <YTableTh data-testid="OperationTable-thName">Наименование</YTableTh>
         <YTableTh
@@ -41,13 +41,13 @@
           Тип
         </YTableTh>
         <YTableTh data-testid="OperationTable-thUrgencyDate"
-          >Дата по срочности</YTableTh
+        >Дата по срочности</YTableTh
         >
         <YTableTh data-testid="OperationTable-thPlanDate"
-          >Дата плановой отгрузки</YTableTh
+        >Дата плановой отгрузки</YTableTh
         >
         <YTableTh data-testid="OperationTable-thOrdered"
-          >Заказано по ПЗ</YTableTh
+        >Заказано по ПЗ</YTableTh
         >
         <YTableTh data-testid="OperationTable-thOrdered">Заказано</YTableTh>
         <YTableTh
@@ -175,7 +175,7 @@
               {{ operation.full_name }}
             </p>
             <span
-              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
+            >({{ operation.markCreated }}/{{ operation.actualCount }})</span
             >
           </div>
         </YTableTd>

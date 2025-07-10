@@ -25,7 +25,7 @@
       >
         <template v-slot:summary>
           <p data-testid="FiltersByCompany-Accordion-Title">
-            {{ attachment.title }}
+            {{ attachment.title }}:
           </p>
         </template>
         <div
@@ -39,11 +39,18 @@
           >
             <YIcon
               name="exit-small"
+              width="22"
+              height="22"
               class="filters-by-company__exit"
               @click="deleteAttachment(i, attachment.is)"
               data-testid="`FiltersByCompany-Accordion-Icon${item.id}`"
             />
-            <p data-testid="FiltersByCompany-Accordion-Name">{{ item.name }}</p>
+            <p
+              class="filters_by_company__accordion__content__paragraph"
+              data-testid="FiltersByCompany-Accordion-Name"
+            >
+              {{ item.name }}
+            </p>
           </div>
         </div>
       </YAccordion>
@@ -158,6 +165,7 @@ p {
 
       & p {
         font-weight: 700;
+        font-size: 18px;
       }
 
       & > svg {
@@ -172,8 +180,8 @@ p {
       gap: 5px;
 
       & > div {
-        height: 28px;
         border-radius: 3px;
+        font-size: 14px;
         display: flex;
         align-items: center;
         gap: 5px;

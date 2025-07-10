@@ -57,18 +57,15 @@ const state = reactive({
 const saveEquipment = async (formData: FormData): Promise<void> => {
   if (route.params.copy === 'false') {
     await equipmentStore.updateEquipment(formData);
-    showMessage('', `Оборудования успешно Обновлена.`, 's');
-    setTimeout(() => {
-      router.push({
-        path: `/baseEquipment`
-      });
-    }, 1000);
+    showMessage('', `Оборудование успешно обновлено`, 's');
   } else {
     const res = await equipmentStore.createEquipment(formData);
-    showMessage('', `Оборудования успешно Создана.`, 's');
+    showMessage('', `Оборудование успешно создано`, 's');
 
-    router.push({
-      path: `/equipment/edit/false/${res.id}`
+    setTimeout(() => {
+      router.push({
+        path: `/equipment/edit/false/${res.id}`
+      });
     });
   }
 };

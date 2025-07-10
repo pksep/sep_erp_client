@@ -435,6 +435,7 @@ import {
 import { IOperationTehOption } from '@/views/Settings/interface';
 import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { showMessage } from '@/utils';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -576,6 +577,7 @@ const handleDelete = async (): Promise<void> => {
 const createTypeOperation = async (
   form: IModalOperationTehForm
 ): Promise<void> => {
+  showMessage('', 'Тип операции создан успешно', 's');
   await operationStore.createTypeOperation({
     cpu: form.CNC,
     helperTime: form.auxiliary,
@@ -596,6 +598,7 @@ const createTypeOperation = async (
 const editTypeOperation = async (
   form: IModalOperationTehForm
 ): Promise<void> => {
+  showMessage('', 'Тип операции обновлен успешно', 's');
   await operationStore.updateTypeOperation({
     id: state.currentOperation.id,
     cpu: form.CNC,
