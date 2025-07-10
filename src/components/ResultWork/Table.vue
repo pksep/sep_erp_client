@@ -154,12 +154,6 @@
             >
               <div class="result-work__table-designation">
                 {{ mark.entity?.designation || mark.entity?.articl }}
-                <br />
-                <AlertTriangle
-                  v-if="mark.entity?.attention"
-                  :text="mark.entity?.description"
-                />
-                <DiscontinuedIcon v-if="mark.entity?.discontinued" />
               </div>
             </YTableTd>
             <YTableTd
@@ -168,7 +162,12 @@
               @click.stop="openModalEntity(mark)"
               @dblclick.stop="openModalEntity(mark)"
             >
-              {{ mark?.entity?.name }}
+              {{ mark?.entity?.name }} <br />
+              <AlertTriangle
+                v-if="mark.entity?.attention"
+                :text="mark.entity?.description"
+              />
+              <DiscontinuedIcon v-if="mark.entity?.discontinued" />
             </YTableTd>
             <YTableTd
               data-testid="ResultWork-TbodyRow-NumberOrder"
