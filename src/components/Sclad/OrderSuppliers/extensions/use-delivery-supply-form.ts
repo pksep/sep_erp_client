@@ -93,7 +93,7 @@ const useDeliverySupplyForm = () => {
       dateShipments: getUTCDate(date.value).toString(),
       deliveryPositionList,
       description: state.description,
-      nds: state.nds,
+      nds: Number(state.nds),
       numberCheck: state.numberAccount,
       companyId: state.company.id,
       documentsIds
