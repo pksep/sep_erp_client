@@ -92,6 +92,7 @@
               }
             }
           "
+          :class="{ delete_operation: obj.brak }"
           @dblclick="!obj.rowSpan && openMark(obj.id)"
           :data-testid="`OperationPathInfo-Tbody-Operation${obj.id}`"
         >
@@ -364,10 +365,6 @@ const returnStatus = oper => {
   return Math.round((created / left) * 100) || 0;
 };
 
-// const returnStatusMarks = mark => {
-//   return mark.brak ? 'delete_operation' : '';
-// };
-//
 const openMark = markId => {
   state.isUpdate = true;
   state.markId = markId;

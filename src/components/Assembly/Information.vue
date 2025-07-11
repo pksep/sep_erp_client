@@ -53,6 +53,7 @@
             v-for="item of state.shipments || []"
             :key="item.id"
             data-testid="ModalAddWaybill-ShipmentDetailsTable-TableRow"
+            @click="state.showedModalShipmentId = item.id"
           >
             <YTableTd
               :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-OrderNumberCell`"
@@ -118,10 +119,8 @@
             v-for="item of state.stockOrders"
             :key="item.id"
             :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow-${item.id}`"
+            @click="state.showedScladOrderId = item.stock_order_id"
           >
-            <YTableTd class="center">
-              <YCheckbox size="small" disabled />
-            </YTableTd>
             <YTableTd
               colspan="1"
               :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-OrderNumberCell`"
@@ -274,6 +273,20 @@
     @unmount="state.openEntityId = null"
     :data-testid="`TableProduct-Modal${state.openEntityId}`"
   />
+
+  <ModalShipments
+    :open="!!state.showedModalShipmentId"
+    :id-shipments="state.showedModalShipmentId"
+    :data-testid="`ModalShipmentsToIzed-ModalShipments${state.showedModalShipmentId}`"
+    @unmount-close="state.showedModalShipmentId = null"
+  />
+
+  <ModalWorker
+    :open="!!state.showedScladOrderId"
+    :stock-order-id="state.showedScladOrderId"
+    :data-testid="`ModalShipmentsToIzed-ModalWorker${state.showedScladOrderId}`"
+    @unmount-close="state.showedScladOrderId = null"
+  />
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
@@ -288,6 +301,8 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 
 const techProcessStore = useTechProcess();
 const assembleStore = useAssembleStore();
@@ -299,7 +314,6 @@ const props = withDefaults(defineProps<IComplectationTableProps>(), {
 
 const state = reactive({
   ass: props.izdel,
-  load: false,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   assembleId: null,
@@ -311,17 +325,25 @@ const state = reactive({
   izd: null,
   openEntityId: null,
   shipmentsKolvo: 0,
+  allKolvoLeftToDo: 0,
   title: '',
-  shipments: []
+  shipments: [],
+  stockOrders: [],
+  showedModalShipmentId: null,
+  showedScladOrderId: null
 });
 
 onMounted(async () => {
   if (props.isDetal) {
     state.ass = await metalworkingStore.fetchMetaloworkingById(props.izdel.id);
     state.shipments = state.ass.detal?.shipments || [];
+    state.stockOrders = state.ass.detal?.stock_orders_items || [];
+    state.allKolvoLeftToDo = state.ass.detal?.production_ordered || 0;
   } else {
     state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
     state.shipments = state.ass.shipments || [];
+    state.stockOrders = state.ass?.stockOrders || [];
+    state.allKolvoLeftToDo = state.ass?.kolvo_shipments || 0;
   }
   if (!props.izdel) return;
 });

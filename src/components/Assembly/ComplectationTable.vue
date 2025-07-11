@@ -370,7 +370,6 @@ onMounted(async () => {
         const cbed = await cbedStore.getOneCbEdById({
           id: iz.id
         });
-        console.log(cbed);
         if (!cbed) continue;
         state.komplect.push({
           id: iz.id,
@@ -484,6 +483,10 @@ h3 {
 
 .table-th {
   line-height: 18px !important;
+}
+
+.table-td {
+  word-wrap: break-word;
 }
 
 .table-label {
