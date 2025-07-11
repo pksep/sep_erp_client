@@ -16,7 +16,7 @@
         <col style="width: 100px" />
         <col style="width: 28px" />
         <col style="width: 145px" />
-        <col style="width: 110px" />
+        <col style="width: 130px" />
         <col style="width: 160px" />
         <col
           v-if="props.workingType === StockOrderType.ass"
@@ -24,7 +24,6 @@
         />
         <col style="width: 100px" />
         <col style="width: 100px" />
-        <col style="width: 90px" />
         <col style="width: 90px" />
         <col style="width: 90px" />
         <col style="width: 90px" />
@@ -61,12 +60,12 @@
             Дата по срочности
           </YTableTh>
           <YTableTh data-testid="OperationTableProduction-thPlanDate">
-            Дата план. отгрузки
+            Дата плановой отгрузки
           </YTableTh>
-          <YTableTh data-testid="OperationTableProduction-thShipments"
-            >Заказы</YTableTh
+          <YTableTh
+            style="padding-inline: 5px"
+            data-testid="OperationTableProduction-thOrdered"
           >
-          <YTableTh data-testid="OperationTableProduction-thOrdered">
             Заказано по ПЗ
           </YTableTh>
           <YTableTh data-testid="OperationTableProduction-thOrdered"
@@ -104,50 +103,44 @@
           data-testid="OperationTableProduction-tbodyRow"
           v-for="productionItem of props.items"
           :key="productionItem.id"
-          @dblclick="
-            productionItem.productionCount
-              ? openModal(productionItem)
-              : dbClick(productionItem)
-          "
         >
           <template v-if="productionItem.productionCount">
             <YTableTd
               data-testid="OperationTable-Popover"
               :rowspan="productionItem.productionCount + 1"
               class="center"
+              @click="openPopover(productionItem.id)"
+              @click.stop
             >
               <div class="center_block">
                 <YPopover
-                  tooltip="Заказы, операции "
+                  tooltip="Производственные задания"
+                  :is-show="state.openPopover[productionItem.id]"
+                  @close="() => (state.openPopover[productionItem.id] = false)"
                   :options="[
                     {
-                      value: 'Заказы',
-                      function: () => null
-                    },
-                    {
-                      value: 'Операции',
-                      function: () => null
+                      value: 'Производственные задания',
+                      function: () => dbClick(productionItem)
                     }
                   ]"
                 />
               </div>
             </YTableTd>
             <YTableTd
-              @dblclick.stop="dbClick(productionItem)"
               :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdNumber"
+              class="center"
             >
               {{ productionItem.number }}
             </YTableTd>
             <YTableTd
-              @dblclick.stop="dbClick(productionItem)"
               :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdDesignation"
+              class="center"
             >
               {{ productionItem.id }}
             </YTableTd>
             <YTableTd
-              @dblclick.stop="dbClick(productionItem)"
               :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdDesignation"
             >
@@ -157,20 +150,16 @@
           <template v-else>
             <YTableTd
               data-testid="OperationTable-Popover"
-              :rowspan="productionItem.productionCount + 1"
-              class="center"
+              :rowspan="1"
+              class="center border-left"
             >
               <div class="center_block">
                 <YPopover
-                  tooltip="Заказы, операции "
+                  tooltip="Заказы"
                   :options="[
                     {
                       value: 'Заказы',
-                      function: () => null
-                    },
-                    {
-                      value: 'Операции',
-                      function: () => null
+                      function: () => openShipments(productionItem)
                     }
                   ]"
                 />
@@ -200,29 +189,34 @@
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdDesignation"
-              class="center"
             >
               {{ productionItem.entity?.designation }}
             </YTableTd>
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdName"
-              class="center"
+              class="link"
+              @click="openModal(productionItem)"
             >
               {{ productionItem.entity?.name }}
               <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
             </YTableTd>
             <YTableTd
+              style="padding: 6.5px"
               :rowspan="1"
               data-testid="OperationTableProduction-tdType"
-              class="center"
               v-if="props.workingType === 'ass'"
             >
-              <strong>
-                {{
-                  productionItem?.type_izd === 'cbed' ? 'СБ' : 'Изд.'
-                }}</strong
-              >
+              <YBadges
+                :text="
+                  productionItem?.type_izd === ActionEntityTypes.cbed
+                    ? 'СБ'
+                    : 'ИЗД'
+                "
+                type="contrast-blue"
+                readonly
+                disabled
+              />
             </YTableTd>
             <YTableTd
               :rowspan="1"
@@ -240,13 +234,6 @@
             </YTableTd>
             <YTableTd
               :rowspan="1"
-              data-testid="OperationTableProduction-tdOrdered-production"
-              class="center"
-            >
-              {{ productionItem.actualCountByProduction }}
-            </YTableTd>
-            <YTableTd
-              :rowspan="1"
               data-testid="OperationTableProduction-tdOrdered"
               class="center"
             >
@@ -254,50 +241,48 @@
             </YTableTd>
             <YTableTd
               class="center"
-              :data-testid="`OperationTableProduction-OperationsCell`"
+              :data-testid="`OperationTableProduction-ActualCount`"
             >
-              <p>{{ showOperationLength(productionItem) }}</p>
-              <!--              <img-->
-              <!--                src="@/assets/img/link.jpg"-->
-              <!--                @click="openOperationPath(productionItem)"-->
-              <!--                class="link_img"-->
-              <!--                atl="Показать"-->
-              <!--              />-->
+              <span>{{ productionItem.actualCount }}</span>
             </YTableTd>
             <YTableTd
-              class="center"
+              class="center link"
               :data-testid="`OperationTableProduction-OperationsCell`"
+              @click="openOperationPath(productionItem)"
             >
-              <p>{{ showOperationLength(productionItem) }}</p>
+              {{ showOperationLength(productionItem) }}
             </YTableTd>
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdOperations"
               v-for="operInx of [...Array(getMaxLengthOperation).keys()]"
               :key="`oper_${operInx}`"
+              :class="{
+                center: true,
+                operation: true,
+                [calculateOperationStyle(
+                  productionItem.operations?.[operInx]?.markCreated,
+                  productionItem.actualCount
+                )]: true
+              }"
               :style="{
                 hyphens: 'auto',
-                background: !operInx && 'var(--grey1)',
-                borderColor: operInx ? 'var(--grey13)' : 'var(--grey3)'
+                background:
+                  !productionItem.operations?.[operInx] && 'var(--grey1)',
+                borderColor: productionItem.operations?.[operInx]
+                  ? 'var(--grey13)'
+                  : 'var(--grey3)'
               }"
-              :class="
-                'center ' +
-                calculateOperationStyle(
-                  productionItem.operations?.[operInx]?.markCreated,
-                  productionItem?.actualCount
-                )
-              "
             >
-              <p v-if="!productionItem.operations?.[operInx]?.id"></p>
+              <p v-if="!productionItem.operations?.[operInx]">-</p>
               <div v-else>
                 <p>
-                  <strong>
-                    {{ productionItem.operations?.[operInx].full_name }}
-                  </strong>
+                  {{ productionItem.operations?.[operInx]?.full_name }}
                 </p>
                 <span
-                  >{{ productionItem.operations?.[operInx].markCreated }} из
-                  {{ productionItem.operations?.[operInx].actualCount }}</span
+                  >({{ productionItem.operations?.[operInx]?.markCreated }}/{{
+                    productionItem.operations?.[operInx]?.actualCount
+                  }})</span
                 >
               </div>
             </YTableTd>
@@ -362,7 +347,8 @@ import { computed, reactive } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
-  ActionEntityTypes
+  ActionEntityTypes,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -398,6 +384,7 @@ const state = reactive({
   selectDetal: null,
   detalModalKey: null,
   pathCDN: computed(() => PATH_TO_FILE_CDN),
+  openPopover: {},
 
   metaloworkingId: null,
   keyOperationPathModal: random(1, 999),
@@ -424,6 +411,13 @@ const getMaxLengthOperation = computed(() => {
 
   return maxSize;
 });
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
 
 const closeOperationModal = () => {
   state.metaloworkingId = null;
@@ -452,19 +446,19 @@ const showOperationLength = entity => {
   return entity?.operations?.length || 0;
 };
 
-// const openOperationPath = entity => {
-//   if (!entity.operations || !entity.operations?.length)
-//     return showMessage('', 'Нет Технологической операции!', 'w');
-//
-//   if (props.workingType === StockOrderType.ass) {
-//     state.assembleId = entity?.id;
-//   } else if (props.workingType === StockOrderType.metall) {
-//     state.metaloworkingId = entity?.id;
-//   }
-//
-//   state.keyOperationPathModal = random(1, 999);
-//   state.showOperationPathModal = true;
-// };
+const openOperationPath = entity => {
+  if (!entity.operations || !entity.operations?.length)
+    return showMessage('', 'Нет Технологической операции!', 'w');
+
+  if (props.workingType === StockOrderType.ass) {
+    state.assembleId = entity?.id;
+  } else if (props.workingType === StockOrderType.metall) {
+    state.metaloworkingId = entity?.id;
+  }
+
+  state.keyOperationPathModal = random(1, 999);
+  state.showOperationPathModal = true;
+};
 
 const handleSearch = (val: string) => {
   emit('unmount-search', val);
@@ -501,14 +495,14 @@ const openModal = item => {
   }
 };
 
-// const openShipments = item => {
-//   if (props.workingType === StockOrderType.metall) {
-//     state.entityTypeForShipment = ActionEntityTypes.detal;
-//   } else state.entityTypeForShipment = item?.type_izd;
-//
-//   state.shipmentKey = random(1, 999);
-//   state.entityIdForShipment = item.entity.id;
-// };
+const openShipments = item => {
+  if (props.workingType === StockOrderType.metall) {
+    state.entityTypeForShipment = ActionEntityTypes.detal;
+  } else state.entityTypeForShipment = item?.type_izd;
+
+  state.shipmentKey = random(1, 999);
+  state.entityIdForShipment = item.entity.id;
+};
 
 const handlePaginate = () => {
   const paginationFetch = async () => {
@@ -536,8 +530,8 @@ const handlePaginate = () => {
 }
 
 .table-th {
-  line-height: 18px;
-  height: 66px;
+  line-height: 18px !important;
+  height: 66px !important;
 }
 
 .operation {
@@ -550,5 +544,8 @@ const handlePaginate = () => {
   & span {
     font-weight: 700;
   }
+}
+.border-left {
+  border-left: 0.5px solid var(--border-grey) !important;
 }
 </style>

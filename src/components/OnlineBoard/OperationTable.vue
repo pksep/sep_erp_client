@@ -4,7 +4,7 @@
     class="operation-table"
     @unmount-scroll="handlePaginate"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 11 : 10) +
+      (props.workingType === StockOrderType.ass ? 12 : 11) +
       getMaxLengthOperation
     "
   >
@@ -20,6 +20,7 @@
       />
       <col style="width: 100px" />
       <col style="width: 100px" />
+      <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
@@ -50,6 +51,9 @@
           >Заказано по ПЗ</YTableTh
         >
         <YTableTh data-testid="OperationTable-thOrdered">Заказано</YTableTh>
+        <YTableTh data-testid="OperationTable-thOperations-count"
+          >Операции</YTableTh
+        >
         <YTableTh
           data-testid="OperationTable-thOperations"
           :colspan="getMaxLengthOperation"
@@ -88,17 +92,13 @@
         >
           <div class="center_block">
             <YPopover
-              tooltip="Заказы, операции "
+              tooltip="Заказы"
               :is-show="state.openPopover[item.id]"
               @close="() => (state.openPopover[item.id] = false)"
               :options="[
                 {
                   value: 'Заказы',
                   function: () => openShipments(item)
-                },
-                {
-                  value: 'Операции',
-                  function: () => openOperationPath(item)
                 }
               ]"
             />
@@ -151,6 +151,14 @@
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdOrdered" class="center">
           {{ item.actualCount }}
+        </YTableTd>
+        <YTableTd
+          data-testid="OperationTable-tdOperations-count"
+          class="center"
+          :class="{ link: !!item.operations?.length }"
+          @click="openOperationPath(item)"
+        >
+          {{ item.operations.length }}
         </YTableTd>
         <YTableTd
           data-testid="OperationTable-tdOperations"
@@ -212,6 +220,13 @@
     :type="state.entityTypeForShipment"
   />
 
+  <ModalOperationPath
+    @close="closeOperationModal"
+    :assemble-id="state.assembleId"
+    :open="state.showOperationPathModal && state.assembleId"
+    :data-testid="`OperationTable-PrintControls-ModalOperation${state.keyOperationPathModal}`"
+  />
+
   <ModalOperationPathMetaloworking
     @unmount="closeOperationModal"
     :metaloworking-id="state.metaloworkingId"
@@ -240,6 +255,7 @@ import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 
 const props = defineProps<IOperationTabelProps>();
 

@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
@@ -121,8 +121,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   state.loader = true;
   state.historySearch = null;
-
-  state.workingType = filters?.productionWorkType || StockOrderType.metall;
 
   const parametrs = {
     page: state.page,
@@ -185,23 +183,11 @@ const handlePaginate = (page: number) => {
 };
 
 const filterTypeWorkers = async ({ index }) => {
-  getOnlineBoardItems.value;
   state.workingType = [StockOrderType.metall, StockOrderType.ass][index];
   state.keyOperationTable = uuidv4();
   state.page = 0;
   await unmountRefreshFilter();
 };
-
-onMounted(() => {
-  console.log(getOnlineBoardItems.value);
-});
-
-watch(
-  () => productionTaskStore.getOnlineBoardProductionItems,
-  () => {
-    console.log(getOnlineBoardItems);
-  }
-);
 </script>
 
 <style scoped>

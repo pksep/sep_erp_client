@@ -189,6 +189,12 @@ input[type='range'] {
   text-align: center;
 }
 
+.left_block {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+}
+
 .link {
   cursor: pointer;
   color: var(--blue20);
