@@ -23,6 +23,7 @@ export interface IListType {
 
 export interface IBaseModalProps extends IDataTestidProp {
   openModal?: boolean;
+  enableDataCheck?: boolean;
   list?: IListType[];
   getOne?: boolean;
   isDisabled?: boolean;
