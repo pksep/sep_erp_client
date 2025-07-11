@@ -359,6 +359,7 @@
           :id="state.selectedId"
           :key="state.keyModal"
           :data-testid="`TableComplect-TableComplect-ModalCbed${state.keyModal}`"
+          @unmount="unmountCloseModal"
         />
 
         <ModalProduct
@@ -366,6 +367,7 @@
           :id="state.selectedId"
           :key="state.keyModal"
           :data-testid="`TableComplect-TableComplect-ModalProduct${state.keyModal}`"
+          @unmount="unmountCloseModal"
         />
       </Teleport>
     </template>

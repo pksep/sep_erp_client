@@ -54,13 +54,13 @@
       ref="selectedObjectRef"
     />
     <div class="table_block">
-      <!-- <TableComplect
+      <TableComplect
         data-testid="CompletCbed-TableComplect-Main"
         :type="IzdType.cbed"
         :models-include="[IzdType.cbed]"
         :parent-type="state.parentType"
         @unmount-clear-selected-object="clearSelectedObject"
-      /> -->
+      />
     </div>
   </div>
 </template>
