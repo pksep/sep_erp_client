@@ -520,7 +520,7 @@ import {
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { reactive, computed, watch, onMounted, nextTick } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
