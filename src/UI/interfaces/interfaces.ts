@@ -25,7 +25,7 @@ export interface IYModalEmit {
 }
 
 export interface ITableProps<T extends string | number> {
-  selectedColumns?: T[];
+  selectedColumns?: Set<T>;
 }
 
 export interface ITableEmit {

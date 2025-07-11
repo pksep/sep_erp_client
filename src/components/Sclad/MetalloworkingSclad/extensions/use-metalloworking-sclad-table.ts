@@ -7,8 +7,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
-import useSelectTablePrint from '@/UI/Table/extensions/use-select-table-print';
-import { ISelectColumnTable } from '@/UI/Table/interface';
+import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -25,8 +24,8 @@ import {
   returnDificit
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import printJS from 'print-js';
-import { reactive, ref, watch } from 'vue';
+import { reactive, watch } from 'vue';
+import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 
 const useMetalloworkinScladTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -41,14 +40,14 @@ const useMetalloworkinScladTable = (options?: {
     isOpen: isOpenSelectTablePrint,
     handleClose: handleCloseSelectTablePrint,
     handleOpen: handleOpenSelectTablePrint
-  } = useSelectTablePrint();
+  } = useExportTable();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalWorkingStore);
 
   const state = reactive<{
     isScrolling: boolean;
-    optionsSelectColumn: ISelectColumnTable<
+    optionsSelectColumn: IExportTableItems<
       keyof IMetalloworkingScladTableItem
     >[];
     items: IMetalloworkingScladExtensionTableItem[];
@@ -61,6 +60,7 @@ const useMetalloworkinScladTable = (options?: {
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
     usersId: string[];
+    selectColumns: Set<string>;
     parentData: {
       parentId: number;
       parentType: ParentType;
@@ -74,70 +74,55 @@ const useMetalloworkinScladTable = (options?: {
     stockIds: [],
     searchString: '',
     typeEntity: OrderTypeEnum.buyer,
+    selectColumns: new Set(),
     optionsSelectColumn: [
       {
-        label: '№',
-        value: 'number'
+        label: 'number'
       },
 
       {
-        label: 'Изображение',
-        value: 'image'
+        label: 'image'
       },
 
       {
-        label: 'Обозначение',
-        value: 'designation'
+        label: 'designation'
       },
 
       {
-        label: 'Наименование',
-        value: 'name'
+        label: 'name'
+      },
+      {
+        label: 'orderedByProduction'
+      },
+      {
+        label: 'ordered'
+      },
+      {
+        label: 'dateByUrgency'
       },
 
       {
-        label: 'Заказано по ПЗ',
-        value: 'orderedByProduction'
+        label: 'dateShipment'
       },
 
       {
-        label: 'Заказано',
-        value: 'ordered'
+        label: 'demand'
       },
 
       {
-        label: 'Дата по срочности',
-        value: 'dateByUrgency'
+        label: 'minRemainingDeficit'
       },
 
       {
-        label: 'Дата плановой отгрузки',
-        value: 'dateShipment'
+        label: 'countOnWarehouse'
       },
 
       {
-        label: 'Потребность по заказам склада',
-        value: 'demand'
+        label: 'operations'
       },
 
       {
-        label: 'Дефицит с учтом минимального остатка',
-        value: 'minRemainingDeficit'
-      },
-
-      {
-        label: 'Кол-во на складе',
-        value: 'countOnWarehouse'
-      },
-
-      {
-        label: 'Операции',
-        value: 'operations'
-      },
-
-      {
-        label: 'Готовность в %',
-        value: 'readness'
+        label: 'readness'
       }
     ],
     isCanWatch: true,
@@ -145,13 +130,6 @@ const useMetalloworkinScladTable = (options?: {
     usersId: [],
     parentData: null
   });
-
-  /**
-   * Используем ref из-за конфликта reactive с generic (автоматическая обертка value в unwrapRef)
-   */
-  const selectColumns = ref<
-    ISelectColumnTable<keyof IMetalloworkingScladTableItem>[]
-  >([]);
 
   const unmountUpdateByDetalId = async (detalId: number): Promise<void> => {
     const item = state.items.find(item => item.entityId === detalId);
@@ -341,10 +319,8 @@ const useMetalloworkinScladTable = (options?: {
     };
   };
 
-  function unmountSelectColumn(
-    items: ISelectColumnTable<keyof IMetalloworkingScladTableItem>[]
-  ): void {
-    selectColumns.value = items;
+  function unmountSelectColumn(items: Set<string>): void {
+    state.selectColumns = items;
   }
 
   const unmountSearch = (value: string): void => {
@@ -352,7 +328,7 @@ const useMetalloworkinScladTable = (options?: {
   };
 
   const unmountCloseSelectTablePrint = (): void => {
-    selectColumns.value = [];
+    state.selectColumns.clear();
     handleCloseSelectTablePrint();
   };
 
@@ -428,29 +404,8 @@ const useMetalloworkinScladTable = (options?: {
     await func();
   };
 
-  const handlePrint = (): void => {
-    let items: Partial<IMetalloworkingScladTableItem>[] = state.items;
-
-    if (selectColumns.value.some(column => column.value === 'number'))
-      items = items.map((item, idx) => ({
-        ...item,
-        number: idx + 1
-      }));
-    printJS({
-      printable: items,
-      properties: selectColumns.value.map(column => ({
-        field: column.value,
-        displayName: column.label
-      })),
-      type: 'json',
-      documentTitle: 'Заказ склада на металлобработку',
-      onPrintDialogClose: () => unmountCloseSelectTablePrint()
-    });
-  };
-
   return {
     state,
-    selectColumns,
     isOpenSelectTablePrint,
     unmountSelectColumn,
     unmountCloseSelectTablePrint,
@@ -458,7 +413,6 @@ const useMetalloworkinScladTable = (options?: {
     unmountUpdateByDetalId,
     handleOpenSelectTablePrint,
     unmountChangePrantData,
-    handlePrint,
     callPagination,
     clearPagination,
     fetchOrderPagination,

@@ -24,7 +24,7 @@
           class="metalloworking-table__th metalloworking-table__th_number"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('number')
+              props.selectedColumns.has('number')
           }"
         >
           №
@@ -34,7 +34,7 @@
           class="metalloworking-table__th metalloworking-table__th_image"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('image')
+              props.selectedColumns.has('image')
           }"
         >
           Изображение
@@ -44,7 +44,7 @@
           class="metalloworking-table__th metalloworking-table__th_designation"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('designation')
+              props.selectedColumns.has('designation')
           }"
         >
           Обозначение
@@ -54,7 +54,7 @@
           class="metalloworking-table__th metalloworking-table__th_name"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('name')
+              props.selectedColumns.has('name')
           }"
         >
           Наименование
@@ -63,7 +63,7 @@
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_ordered-by-production"
           :class="{
-            'metalloworking-table__th_selected': props.selectedColumns.includes(
+            'metalloworking-table__th_selected': props.selectedColumns.has(
               'orderedByProduction'
             )
           }"
@@ -75,7 +75,7 @@
           class="metalloworking-table__th metalloworking-table__th_orderd"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('ordered')
+              props.selectedColumns.has('ordered')
           }"
         >
           Заказано
@@ -85,7 +85,7 @@
           class="metalloworking-table__th metalloworking-table__th_data-urgency"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('dateByUrgency')
+              props.selectedColumns.has('dateByUrgency')
           }"
         >
           Дата по срочности
@@ -95,7 +95,7 @@
           class="metalloworking-table__th metalloworking-table__th_data-shipment"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('dateShipment')
+              props.selectedColumns.has('dateShipment')
           }"
         >
           Дата плановой отгрузки
@@ -105,7 +105,7 @@
           class="metalloworking-table__th metalloworking-table__th_workpieces"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('readness')
+              props.selectedColumns.has('readness')
           }"
         >
           Параметры заготовки
@@ -115,7 +115,7 @@
           class="metalloworking-table__th metalloworking-table__th_material"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('readness')
+              props.selectedColumns.has('readness')
           }"
         >
           Материал
@@ -125,7 +125,7 @@
           class="metalloworking-table__th metalloworking-table__th_readness"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('readness')
+              props.selectedColumns.has('readness')
           }"
         >
           Готовность в %
@@ -135,7 +135,7 @@
           class="metalloworking-table__th metalloworking-table__th_time"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('readness')
+              props.selectedColumns.has('readness')
           }"
         >
           Время на изготовление, ч
@@ -145,7 +145,7 @@
           class="metalloworking-table__th metalloworking-table__th_waste"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.includes('readness')
+              props.selectedColumns.has('readness')
           }"
         >
           Отходы (стружка), кг
@@ -375,7 +375,7 @@ defineOptions({
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<IMetalloworkingTableProps>(), {
-  selectedColumns: () => []
+  selectedColumns: () => new Set()
 });
 
 const emit = defineEmits<IMetalloworkingTableEmit>();

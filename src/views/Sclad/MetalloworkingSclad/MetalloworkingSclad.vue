@@ -64,7 +64,7 @@
             <MetalloworkingScladTable
               class="metalloworking-sclad__table"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
-              :selected-columns
+              :selected-columns="stateMetalloworkinTable.selectColumns"
               :items="stateMetalloworkinTable.items"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
@@ -74,13 +74,14 @@
           </div>
 
           <ShiftTransition>
-            <SelectTablePrint
+            <ExportTable
               v-if="isOpenSelectTablePrint"
               class="metalloworking-sclad__select-print"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
-              :items="stateMetalloworkinTable.optionsSelectColumn"
+              translation-prefix="metalloworkingTable"
+              :elements="stateMetalloworkinTable.items"
+              :columns="stateMetalloworkinTable.optionsSelectColumn"
               @unmount-cancel="unmountCloseSelectTablePrint"
-              @unmount-print="unmountPrint"
               @unmount-select="unmountSelectColumn"
             />
           </ShiftTransition>
@@ -165,7 +166,7 @@
     </template>
 
     <!-- <template v-if="isOpenSelectTablePrint" #right-sidebar>
-      
+
     </template> -->
   </BasePage>
 </template>
@@ -183,7 +184,6 @@ import { reactive, onMounted, computed, onUnmounted } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';
 import useMetalloworkinScladTable from '@/components/Sclad/MetalloworkingSclad/extensions/use-metalloworking-sclad-table';
@@ -192,6 +192,7 @@ import { TCroppedUser } from '@/stores/interfaces/users';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 
 const authStore = useAuthStore();
 
@@ -205,9 +206,7 @@ const {
   unmountUpdateByDetalId,
   unmountChangePrantData,
   unmountArchive,
-  handlePrint: unmountPrint,
   callPagination: unmountScroll,
-  selectColumns,
   fetchOrderPagination,
   clearPagination
 } = useMetalloworkinScladTable({
@@ -246,10 +245,6 @@ const hasAcess = computed(() =>
     'stockOrderMetalworking',
     true
   )
-);
-
-const selectedColumns = computed(() =>
-  selectColumns.value.map(column => column.value)
 );
 
 const isCanToArchive = computed(
@@ -356,7 +351,7 @@ onUnmounted(() => {
   --order-filter-width: 383px;
   width: 100%;
   display: grid;
-  gap: 10px 10px;
+  gap: 10px;
   grid-template-columns: var(--order-filter-width) minmax(200px, auto) auto;
   /* grid-template-rows: 44px auto auto; */
   grid-template-areas:
@@ -390,8 +385,6 @@ onUnmounted(() => {
 
 .metalloworking-sclad__select-print {
   grid-area: select;
-  height: calc(100vh - 211px);
-  width: 312px;
 }
 
 .metalloworking-sclad__filters {
