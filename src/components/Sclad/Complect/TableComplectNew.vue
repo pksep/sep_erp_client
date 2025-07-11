@@ -1,16 +1,7 @@
 <template>
-  <YTable class="table-complect">
+  <YTable class="table-complect" @unmount-scroll="unmountScroll">
     <template #head>
       <YHeadTableRow class="table-complect__head-row">
-        <YTableTh
-          class="table-complect__th table-complect__th_checkbox"
-          rowspan="2"
-        >
-          <div class="table-complect__wrapper">
-            <YCheckbox class="table-complect__checkbox" size="small" />
-          </div>
-        </YTableTh>
-
         <YTableTh
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
@@ -80,6 +71,13 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_deficit"
+          rowspan="2"
+        >
+          Дефициты
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
         >
@@ -131,52 +129,521 @@
           Исполнитель
         </YTableTh>
       </YHeadTableRow>
-    </template>
 
-    <template #search>
-      <YSearch
-        class="table-complect__search"
-        placeholder="Поиск по обозначению и наименованию"
-      />
+      <YHeadTableRow class="table-complect__head-row">
+        <YTableTh
+          colspan="18"
+          class="table-complect__th table-complect__th_search"
+        >
+          <YSearch
+            class="table-complect__search"
+            show-history
+            placeholder="Поиск по обозначению и наименованию"
+            @choosed="unmountSearch"
+            @enter="unmountSearch"
+          />
+        </YTableTh>
+      </YHeadTableRow>
     </template>
 
     <template #body>
-      <YTableRow class="table-complect__row">
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <YTableTd class="table-complect__td"></YTableTd>
-        <template v-if="false">
-          <YTableTd class="table-complect__td"></YTableTd>
-          <YTableTd class="table-complect__td"></YTableTd>
-          <YTableTd class="table-complect__td"></YTableTd>
+      <template v-for="(item, idx) in state.items" :key="item.id">
+        <YTableRow class="table-complect__row table-complect__row_cbed">
+          <!-- Заказы, операции и др. -->
+          <YTableTd
+            class="table-complect__td"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            @click.stop="toggleShipmentPopover(item.id)"
+          >
+            <div class="table-complect__wrapper">
+              <YPopover
+                class="table-complect__popover"
+                :is-show="stateShipmentPopover.popoverOpen[item.id]"
+                :options="item.shipmentPopover"
+                @close="closeShipmentPopover"
+                @click.stop="toggleShipmentPopover(item.id)"
+              />
+            </div>
+          </YTableTd>
+
+          <!-- № -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ idx + 1 }}
+          </YTableTd>
+
+          <!-- Изображение -->
+          <YTableTd
+            class="table-complect__td"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            <div class="table-complect__wrapper">
+              <img
+                v-if="item.image"
+                :src="PATH_TO_FILE_CDN + item.image"
+                :alt="item.name"
+                class="table-complect__image"
+              />
+              <img
+                v-else
+                src="@/assets/img/not_fount_img.jpg"
+                :alt="item.name"
+                class="table-complect__image"
+              />
+            </div>
+          </YTableTd>
+
+          <!-- Обозначение -->
+          <YTableTd
+            class="table-complect__td"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.designation }}
+          </YTableTd>
+
+          <!-- Наименование -->
+          <YTableTd
+            class="table-complect__td link"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            @click.stop="handleClickName(item.entityId)"
+          >
+            {{ item.name }}
+          </YTableTd>
+
+          <!-- Заказано -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.ordred }}
+          </YTableTd>
+
+          <!-- Дата по срочности -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.dateUrgency }}
+          </YTableTd>
+
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.dataShipment }}
+          </YTableTd>
+
+          <!-- Операции -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.operations }}
+          </YTableTd>
+
+          <!-- Статус -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            <div class="table-complect__wrapper">
+              <div class="table-complect__percent-wrapper">
+                <YCircularProgress
+                  class="table-complect__progress"
+                  :percent="item.status"
+                />
+
+                {{ item.status }}%
+              </div>
+            </div>
+          </YTableTd>
+
+          <!-- Дефициты -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.deficits }}
+          </YTableTd>
+
+          <!-- Уровень готовности к комплектации -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            <div class="table-complect__wrapper">
+              <div class="table-complect__percent-wrapper">
+                <YCircularProgress
+                  class="table-complect__progress"
+                  :percent="item.readness"
+                />
+
+                {{ item.readness }}%
+              </div>
+            </div>
+          </YTableTd>
+
+          <!-- Сделано, шт -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.complited }}
+          </YTableTd>
+
+          <!-- Осталось, шт -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+          >
+            {{ item.complited }}
+          </YTableTd>
+
+          <!-- Примечание и др. -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            @click.stop="toggleKitPopover(item.id)"
+          >
+            <div class="table-complect__wrapper">
+              <YPopover
+                class="table-complect__popover"
+                :is-show="stateKitPopover.popoverOpen[item.id]"
+                :options="item.kitPopover"
+                @close="closeKitPopover"
+                @click.stop="toggleKitPopover(item.id)"
+              />
+            </div>
+          </YTableTd>
+        </YTableRow>
+
+        <!-- Наборы -->
+        <template v-if="item.kits">
+          <YTableRow
+            v-for="(kit, idx) in item.kits"
+            :key="idx"
+            class="table-complect__row table-complect__row_kit"
+          >
+            <!-- Дата исполнения -->
+            <YTableTd class="table-complect__td center">
+              {{ kit.dataExecute }}
+            </YTableTd>
+
+            <!-- Кол-во, собрано -->
+            <YTableTd class="table-complect__td center">
+              {{ kit.count }}
+            </YTableTd>
+
+            <!-- Исполнитель -->
+            <YTableTd class="table-complect__td link">
+              {{ kit.executer }}
+            </YTableTd>
+          </YTableRow>
         </template>
 
         <template v-else>
-          <YTableTd class="table-complect__td" colspan="3">
-            Нет собранных наборов
-          </YTableTd>
+          <YTableRow class="table-complect__row table-complect__row_kit">
+            <YTableTd class="table-complect__td center" colspan="3">
+              Нет собранных наборов
+            </YTableTd>
+          </YTableRow>
         </template>
-      </YTableRow>
+      </template>
+
+      <Teleport to="body">
+        <ModalCbed
+          v-if="state.isShowCbed"
+          :id="state.selectedId"
+          :key="state.keyModal"
+          :data-testid="`TableComplect-TableComplect-ModalCbed${state.keyModal}`"
+        />
+
+        <ModalProduct
+          v-if="state.isShowProduct"
+          :id="state.selectedId"
+          :key="state.keyModal"
+          :data-testid="`TableComplect-TableComplect-ModalProduct${state.keyModal}`"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import {
+  ITableComplectEmit,
+  ITableComplectItem,
+  ITableComplectItemWithAction,
+  ITableComplectNewProps
+} from '@/components/Sclad/Complect/interfaces/interfaces';
+import usePopover from '@/extensions/popover/use-popover';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { IzdType } from '@sep-erp-server/zod-shared';
+import { computed, onMounted, reactive, watch } from 'vue';
+
 defineOptions({
   name: 'TableComplectNew'
 });
+
+const {
+  closePopover: closeShipmentPopover,
+  state: stateShipmentPopover,
+  togglePopover: toggleShipmentPopover
+} = usePopover();
+
+const {
+  closePopover: closeKitPopover,
+  state: stateKitPopover,
+  togglePopover: toggleKitPopover
+} = usePopover();
+
+const props = defineProps<ITableComplectNewProps>();
+const emit = defineEmits<ITableComplectEmit>();
+
+const selectedIds = computed(() =>
+  state.items.filter(item => item.isSelecte).map(item => item.id)
+);
+
+const state = reactive<{
+  isShowCbed: boolean;
+  isShowProduct: boolean;
+  items: ITableComplectItemWithAction[];
+  selectedId: number | null;
+  keyModal: number;
+}>({
+  isShowCbed: false,
+  isShowProduct: false,
+  items: [],
+  selectedId: null,
+  keyModal: 0
+});
+
+const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
+const unmountSearch = (value: string): void => emit('unmount-search', value);
+
+const unmountCloseModal = (): void => {
+  state.isShowCbed = false;
+  state.isShowProduct = false;
+};
+watch(
+  () => props.items,
+  () => {
+    init();
+  },
+  {
+    deep: true
+  }
+);
+
+const handleClickName = (id: number): void => {
+  state.selectedId = id;
+  state.keyModal++;
+  switch (props.type) {
+    case IzdType.cbed:
+      state.isShowCbed = true;
+      break;
+
+    case IzdType.product:
+      state.isShowProduct = true;
+      break;
+  }
+};
+
+const getItemsWithAction = (
+  item: ITableComplectItem
+): ITableComplectItemWithAction => ({
+  ...item,
+  isSelecte: false,
+  shipmentPopover: [
+    {
+      value: 'Заказы',
+      function: () => {
+        console.log('Заказы', item.id);
+      }
+    },
+
+    {
+      value: 'Операции',
+      function: () => {
+        console.log('Операции', item.id);
+      }
+    },
+
+    {
+      value: 'Дефициты',
+      function: () => {
+        console.log('Дефициты', item.id);
+      }
+    }
+  ],
+  kitPopover: [
+    {
+      value: 'Примечание',
+      function: () => {
+        console.log('Примечание', item.id);
+      }
+    },
+
+    {
+      value: 'История изменения',
+      function: () => {
+        console.log('История изменения', item.id);
+      }
+    }
+  ]
+});
+
+const init = (): void => {
+  const oldSelectedIds: number[] = JSON.parse(
+    JSON.stringify(selectedIds.value)
+  );
+
+  state.items = props.items.map(item => getItemsWithAction(item));
+
+  state.items.forEach(item => {
+    item.isSelecte = oldSelectedIds.includes(item.id);
+  });
+};
+
+onMounted(() => {
+  init();
+});
 </script>
 
-<style scoped></style>
+<style scoped>
+.table-complect {
+  min-height: 210px;
+}
+.table-complect__head-row {
+}
+
+.table-complect__head-row:nth-child(2) > *:first-child {
+  border-left: 0.5px solid var(--border-grey);
+}
+
+th.table-complect__th {
+  line-height: 120%;
+}
+.table-complect__th_checkbox {
+  width: 50px;
+}
+
+.table-complect__th_popover {
+  width: 28px;
+}
+
+.table-complect__th_number {
+  width: 68px;
+}
+
+.table-complect__th_image,
+.table-complect__th_designation {
+  width: 140px;
+}
+
+.table-complect__th_name {
+  width: 356px;
+}
+
+.table-complect__th_ordered,
+.table-complect__th_date-urgency,
+.table-complect__th_date-shipment {
+  width: 100px;
+}
+
+.table-complect__th_operation {
+  width: 95px;
+}
+
+.table-complect__th_status,
+.table-complect__th_deficit,
+.table-complect__th_complited,
+.table-complect__th_remaining {
+  width: 88px;
+}
+
+.table-complect__th_readness {
+  width: 125px;
+}
+
+.table-complect .table-complect__th_search {
+  --th-vertical-padding: 5px;
+  --th-horizontal-padding: 5px;
+
+  background-color: var(--white);
+}
+
+.table-complect__th_date-complite {
+  width: 100px;
+}
+
+.table-complect__th_coun-complite {
+  width: 90px;
+}
+
+.table-complect__th_executor {
+  width: 150px;
+}
+
+.table-complect__th_kits {
+  width: 340px;
+}
+
+.table-complect__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.table-complect__checkbox {
+}
+
+.table-complect .table-complect__tooltip {
+  width: initial;
+}
+
+.table-complect__search {
+  max-width: 580px;
+}
+
+.table-complect__row {
+}
+
+.table-complect__row_cbed {
+}
+
+.table-complect__row_kit:nth-child(2) > * {
+  border-top: none;
+}
+
+.table-complect__row_kit > *:first-child {
+  border-left: 0.5px solid var(--border-grey);
+}
+
+.table-complect__td {
+}
+
+.table-complect__popover {
+}
+
+.table-complect__percent-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 6.5ch;
+  gap: 5px;
+}
+
+.table-complect__progress {
+}
+
+.table-complect__image {
+  width: 85px;
+  height: 76px;
+  border-radius: 5px;
+}
+</style>
