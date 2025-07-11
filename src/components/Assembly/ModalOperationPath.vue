@@ -14,7 +14,10 @@
         data-testid="ModalOperationPath-InformationCbed"
         :tech-process-id="state.fetchedAssembleTechProcess?.id"
       />
-      <div style="margin: 20px 0" data-testid="ModalOperationPath-pb_100">
+      <div
+        style="margin: 20px 0"
+        data-testid="ModalOperationPath-OperationTable-Wrapper"
+      >
         <OperationTable
           ref="refsOperationTable"
           @unmount_mark="unmountSelectMark"
@@ -91,8 +94,8 @@
  * Кликнул на ячейку в колонке Операции "Иконка крестика"
  */
 
-import ComplectationTable from '@/components/Assembly/ComplectationTable';
-import OperationTable from '@/components/Sclad/OperationPathInfo';
+import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
+import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import print from 'print-js';

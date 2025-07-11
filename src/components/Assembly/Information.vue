@@ -246,8 +246,12 @@
       class="main_img_container"
       data-testid="ModalAddWaybill-MainImgContainer"
     >
-      <h3>Медиа</h3>
-      <MediaSlider :data="state.izd?.documents || []" style="width: 411px" />
+      <h3 data-testid="ModalAddWaybilld-Title">Медиа</h3>
+      <MediaSlider
+        :data="state.izd?.documents || []"
+        style="width: 411px"
+        data-testid="ModalAddWaybilld-MediaSlider"
+      />
     </div>
   </div>
 

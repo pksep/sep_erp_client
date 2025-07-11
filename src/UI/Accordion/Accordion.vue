@@ -1,18 +1,22 @@
 <template>
   <div class="accordion">
-    <div class="accordion__summary" @click="opened = !opened">
+    <div
+      class="accordion__summary"
+      @click="opened = !opened"
+      :data-testid="`${props.dataTestid}-Summary`"
+    >
       <AccordionButton
         class="accordion__summary__button"
         :is-open="opened"
         :data-testid="`${props.dataTestid}`"
       />
-      <h3 :data-testid="`${props.dataTestid}-title`">{{ props.title }}</h3>
+      <h3 :data-testid="`${props.dataTestid}-Title`">{{ props.title }}</h3>
     </div>
     <transition name="fade">
       <div
         v-if="opened"
         class="accordion__content"
-        :data-testid="`${props.dataTestid}-content`"
+        :data-testid="`${props.dataTestid}-Content`"
       >
         <hr />
         <slot />
@@ -25,11 +29,11 @@
 import { nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import { checlMinusTd } from '@/workers';
+import { BadAccordionProps } from './interfaces/interfaces';
 
-const props = defineProps<{
-  open?: boolean;
-  title: string;
-}>();
+const props = withDefaults(defineProps<BadAccordionProps>(), {
+  dataTestid: 'AccordionNoNative'
+});
 
 const opened = ref(false);
 
