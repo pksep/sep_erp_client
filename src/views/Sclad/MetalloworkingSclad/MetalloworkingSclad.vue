@@ -335,8 +335,7 @@ onUnmounted(() => {
 <style scoped>
 .metalloworking-sclad__main,
 .metalloworking-sclad__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
 }
 
 .metalloworking-sclad__main {
@@ -385,6 +384,8 @@ onUnmounted(() => {
 
 .metalloworking-sclad__select-print {
   grid-area: select;
+  --export-table-offset: 411px;
+  max-width: 312px;
 }
 
 .metalloworking-sclad__filters {
@@ -417,8 +418,8 @@ onUnmounted(() => {
 }
 
 .metalloworking-sclad__table-wrapper {
-  width: 100%;
   grid-area: table;
+  max-width: calc(100vw - 265px);
   height: calc(100vh - 320px);
   padding: 10px;
   background-color: var(--white);
@@ -449,7 +450,7 @@ onUnmounted(() => {
   grid-area: footer;
   margin-top: 5px;
   display: flex;
-  justify-content: flex-end;
+  justify-self: end;
   gap: 10px;
 }
 </style>

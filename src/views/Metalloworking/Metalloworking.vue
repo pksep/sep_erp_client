@@ -1436,8 +1436,8 @@ td {
 }
 .metalloworking__main,
 .metalloworking__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 }
 
 .metalloworking__main {
@@ -1458,7 +1458,7 @@ td {
   --order-filter-width: 383px;
   width: 100%;
   display: grid;
-  gap: 10px 10px;
+  gap: 10px;
   grid-template-columns: var(--order-filter-width) minmax(200px, auto) auto;
   /* grid-template-rows: 44px auto auto; */
   grid-template-areas:
@@ -1492,6 +1492,8 @@ td {
 
 .metalloworking__select-print {
   grid-area: select;
+  --export-table-offset: 411px;
+  max-width: 312px;
 }
 
 .metalloworking__filters {
@@ -1499,7 +1501,6 @@ td {
   grid-area: filter;
   display: flex;
   gap: 10px;
-  flex-wrap: wrap;
 }
 
 .metalloworking__order {
@@ -1534,11 +1535,6 @@ td {
   padding: 10px;
   background-color: var(--white);
   border-radius: 10px;
-  scrollbar-width: none;
-}
-
-.metalloworking__table-wrapper::-webkit-scrollbar {
-  display: none;
 }
 
 .metalloworking__table-wrapper:has(.scroll-wrapper__track_vertical) {
@@ -1560,7 +1556,7 @@ td {
   grid-area: footer;
   margin-top: 5px;
   display: flex;
-  justify-content: flex-end;
+  justify-self: end;
   gap: 10px;
 }
 </style>

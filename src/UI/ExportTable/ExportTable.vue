@@ -207,14 +207,17 @@ const handlePrint = (): void => {
       }
     })
     .filter(Boolean);
-  printJS({
-    printable: [...props.elements],
-    properties: columns,
-    type: 'json',
-    documentTitle: $tt(`${props.translationPrefix}.export.title`),
-    onPrintDialogClose: () => handleCancel()
-  });
-  emits('unmount-print');
+  if (!props.onUnmountPrint) {
+    printJS({
+      printable: [...props.elements],
+      properties: columns,
+      type: 'json',
+      documentTitle: $tt(`${props.translationPrefix}.export.title`),
+      onPrintDialogClose: () => handleCancel()
+    });
+  } else {
+    emits('unmount-print');
+  }
 };
 
 watch(
@@ -265,9 +268,9 @@ p.export-table__description {
 
 .export-table__table-wrapper {
   background: transparent;
-  height: calc(100vh - 350px);
+  height: calc(100vh - var(--export-table-offset, 350px));
   & .export-table__table {
-    max-height: calc(100vh - 350px);
+    max-height: calc(100vh - var(--export-table-offset, 350px));
   }
 }
 
