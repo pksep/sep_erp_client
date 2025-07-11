@@ -217,18 +217,10 @@
 
         <!-- Изображения -->
         <YTableTd class="metalloworking-sclad-table__td center">
-          <img
-            v-if="item.image"
+          <TableImage
             class="metalloworking-sclad-table__image"
-            :src="PATH_TO_FILE_CDN + item.image"
-            :alt="item.name"
-          />
-
-          <img
-            v-else
-            class="metalloworking-sclad-table__image"
-            src="/src/assets/img/not_fount_img.jpg"
-            :alt="item.name"
+            :ava-path="item.image"
+            :ava-alt="item.name"
           />
         </YTableTd>
 
@@ -361,9 +353,9 @@ import {
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
+import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { IzdType, PositionItemType } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
@@ -629,9 +621,6 @@ th.metalloworking-sclad-table__th_selected {
   justify-content: center;
 }
 
-.metalloworking-sclad-table__checkbox {
-}
-
 .metalloworking-sclad-table .metalloworking-sclad-table__tooltip {
   width: initial;
 }
@@ -651,17 +640,13 @@ th.metalloworking-sclad-table__th_selected {
 }
 
 .metalloworking-sclad-table__image {
-  width: 85px;
-  height: 76px;
-  border-radius: 5px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .metalloworking-sclad-table__progress-wrapper {
   width: calc(16px + 4.5ch);
   display: flex;
   justify-content: flex-start;
-}
-
-.metalloworking-sclad-table__popover {
 }
 </style>
