@@ -216,6 +216,7 @@ const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
   state.isFirstLoad = true;
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -275,6 +276,7 @@ const checkFirstOpenTable = async (): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));

@@ -297,6 +297,7 @@ const unmountFilterParams = async (params): Promise<void> => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
