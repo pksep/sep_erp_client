@@ -25,9 +25,18 @@
         <col />
       </template>
       <template #head>
-        <YHeadTableRow style="height: 50px">
-          <YTableTh colspan="8">Операции</YTableTh>
-          <YTableTh colspan="4">Отметки</YTableTh>
+        <YHeadTableRow
+          style="height: 50px"
+          data-testid="OperationPathInfo-TableRow"
+        >
+          <YTableTh
+            colspan="8"
+            data-testid="OperationPathInfo-TableHead-Operations"
+            >Операции</YTableTh
+          >
+          <YTableTh colspan="4" data-testid="OperationPathInfo-TableHead-Marks"
+            >Отметки</YTableTh
+          >
         </YHeadTableRow>
         <YHeadTableRow
           style="height: 56px; color: var(--blue1)"

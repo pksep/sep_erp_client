@@ -81,6 +81,7 @@
               v-if="komp.tableLabel"
               colspan="13"
               class="table-label center"
+              :data-testid="`ComplectationTable-TableBody-TableLabel${komp.id}`"
               >{{ komp.tableLabel }}</YTableTh
             >
             <template v-else>
@@ -88,10 +89,11 @@
                 @click.stop="openPopover(komp.id)"
                 class="center"
                 style="padding: 0"
-                data-testid="ComplectationTable-Popover"
+                :data-testid="`ComplectationTable-Popover${komp.id}`"
               >
                 <YPopover
                   tooltip="Операции"
+                  :data-testid="`ComplectationTable-TableBody-Popover${komp.id}`"
                   :is-show="state.openPopover[komp.id]"
                   @close="() => (state.openPopover[komp.id] = false)"
                   :options="[
@@ -278,7 +280,7 @@ const assembleStore = useAssembleStore();
 const metalloworkingStore = useMetalworkingStore();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
-  dataTestid: 'ComplectationTable-Container-Root'
+  dataTestid: 'ComplectationTable-Accordion'
 });
 
 const state = reactive({
