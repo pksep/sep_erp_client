@@ -10,6 +10,14 @@ export interface IModalBaseProductAllProps extends IDataTestidProp {
   open?: boolean;
 }
 
+export interface IModalBaseProductNewProps extends IDataTestidProp {
+  selectIsMany?: boolean;
+  isShowDetal?: boolean;
+  isOne?: boolean;
+  list?: Array<any>;
+  open?: boolean;
+}
+
 export interface IModalComplectProps extends IDataTestidProp {
   type: ActionEntityTypes;
   id: number;
