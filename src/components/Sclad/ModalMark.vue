@@ -8,9 +8,6 @@
     <template #title>Отметка о выполнении</template>
 
     <div class="modal-content" data-testid="ModalMark-ModalContent">
-      <span class="subtitle" data-testid="ModalMark-Subtitle"
-        >Информация о детали</span
-      >
       <div class="head-block" data-testid="ModalMark-HeadBlock">
         <div data-testid="ModalMark-HeadBlock-Type">
           <span class="title" data-testid="ModalMark-TypeLabel">Тип:</span>
@@ -71,7 +68,7 @@
               class="current"
             >
               {{
-                `${state.izd?.current?.name}. ${state.izd?.current?.full_name} >`
+                `${state.izd?.current?.name}. ${state.izd?.current?.full_name} ${!!state.izd?.after ? '>' : ''}`
               }}
             </span>
             <span
@@ -246,9 +243,7 @@
                     style="padding: 4px 10px"
                     data-testid="ModalMark-Time2TableData-helperTime"
                   >
-                    {{
-                      Number((state.oldMainTime * state.actualKol).toFixed(1))
-                    }}
+                    {{ Number(state.oldMainTime.toFixed(1)) }}
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
@@ -270,6 +265,14 @@
                     data-testid="ModalMark-Time2TableData-preTime"
                   >
                     {{
+                      Number(state.operationExecutionTime.preTime.toFixed(1))
+                    }}
+                  </YTableTd>
+                  <YTableTd
+                    style="padding: 4px 10px"
+                    data-testid="ModalMark-Time2TableData-helperTime"
+                  >
+                    {{
                       Number(
                         (
                           state.operationExecutionTime.helperTime *
@@ -280,16 +283,10 @@
                   </YTableTd>
                   <YTableTd
                     style="padding: 4px 10px"
-                    data-testid="ModalMark-Time2TableData-helperTime"
-                  >
-                    {{
-                      Number((state.oldMainTime * state.actualKol).toFixed(1))
-                    }}
-                  </YTableTd>
-                  <YTableTd
-                    style="padding: 4px 10px"
                     data-testid="ModalMark-Time3TableData-mainTime"
-                    >{{ state.operationExecutionTime.mainTime }}</YTableTd
+                    >{{
+                      Number((state.oldMainTime * state.actualKol).toFixed(1))
+                    }}</YTableTd
                   >
                   <YTableTd
                     style="padding: 4px 10px"
