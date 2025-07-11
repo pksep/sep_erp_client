@@ -102,7 +102,11 @@
             }
           "
           :class="{ delete_operation: obj.brak }"
-          @dblclick="!obj.rowSpan && openMark(obj.id)"
+          @dblclick="
+            !obj.rowSpan &&
+              (!props.isAssembly || obj?.idx !== 1) &&
+              openMark(obj.id)
+          "
           :data-testid="`OperationPathInfo-Tbody-Operation${obj.id}`"
         >
           <template v-if="obj.rowSpan">
@@ -189,10 +193,14 @@
                       value: 'Примечание',
                       function: () => openDescription(obj.description)
                     },
-                    {
-                      value: 'Архив',
-                      function: () => deleteMarkChild(obj.id)
-                    }
+                    ...(obj.idx !== 1 || !props.isAssembly
+                      ? [
+                          {
+                            value: 'Архив',
+                            function: () => deleteMarkChild(obj.id)
+                          }
+                        ]
+                      : [])
                   ]"
                 />
               </div>
@@ -428,6 +436,7 @@ const setTechProcess = async () => {
     state.tableData.push(object);
     operation.marks.forEach(mark => {
       const object = mark;
+      object.idx = operation.idx;
       state.tableData.push(object);
     });
   });
