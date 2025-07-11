@@ -1,53 +1,57 @@
 <template>
   <BasePage data-testid="OnlineBoardProduction-main">
     <template #title>Онлайн табло по ПЗ</template>
-    <div class="header-block">
-      <BoardFiltersNew
-        data-testid="OnlineBoard-boardFilters"
-        :type="OnlineBoardEnum.onlineBoard"
-        @unmount="unmountRefreshFilter"
-        @unmount-open-order-filter="unmountOpenOrderFilter"
-      />
-      <InformationBlocks
-        v-if="state.historySearch?.byOrder?.orderId"
-        :shipment-ids="state.historySearch.byOrder.orderId"
-      />
-    </div>
-    <div
-      class="content-block"
-      :class="{ 'content-block-small': state.openOrderFilter }"
-      id="online-tablo"
-    >
-      <YSwitch
-        class="switch"
-        :items="['Металлообработка', 'Сборка']"
-        @change="filterTypeWorkers"
-      />
-      <OperationTableProduction
-        @unmount-dbclick="dbClickRows"
-        data-testid="OnlineBoard-operationTable"
-        :items="getOnlineBoardItems"
-        :key="state.keyOperationTable"
-        :working-type="state.workingType"
-        :page="state.page"
-        :search-string="state.searchString"
-        :type-operation-id="state.filters?.typeOperationId"
-        @unmount-search="handleSearch"
-        @unmount-pagination="handlePaginate"
-      />
-    </div>
 
-    <div data-testid="OnlineBoard-btnControl" class="action-buttons">
-      <YButton
-        data-testid="OnlineBoard-PrintButton"
-        @click="printPage"
-        size="small"
+    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
+    <div>
+      <div class="header-block">
+        <BoardFiltersNew
+          data-testid="OnlineBoard-boardFilters"
+          :type="OnlineBoardEnum.onlineBoard"
+          @unmount="unmountRefreshFilter"
+          @unmount-open-order-filter="unmountOpenOrderFilter"
+        />
+        <InformationBlocks
+          v-if="state.historySearch?.byOrder?.orderId"
+          :shipment-ids="state.historySearch.byOrder.orderId"
+        />
+      </div>
+      <div
+        class="content-block"
+        :class="{ 'content-block-small': state.openOrderFilter }"
+        id="online-tablo"
       >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
-        </template>
-        Печать
-      </YButton>
+        <YSwitch
+          class="switch"
+          :items="['Металлообработка', 'Сборка']"
+          @change="filterTypeWorkers"
+        />
+        <OperationTableProduction
+          @unmount-dbclick="dbClickRows"
+          data-testid="OnlineBoard-operationTable"
+          :items="getOnlineBoardItems"
+          :key="state.keyOperationTable"
+          :working-type="state.workingType"
+          :page="state.page"
+          :search-string="state.searchString"
+          :type-operation-id="state.filters?.typeOperationId"
+          @unmount-search="handleSearch"
+          @unmount-pagination="handlePaginate"
+        />
+      </div>
+
+      <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+        <YButton
+          data-testid="OnlineBoard-PrintButton"
+          @click="printPage"
+          size="small"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
+      </div>
     </div>
   </BasePage>
   <ModalOneProductionTask
@@ -56,7 +60,6 @@
     :key="state.modalProductionTaskKey"
     :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
   />
-  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
@@ -98,7 +101,7 @@ const state = reactive({
   keyOperationTable: uuidv4(),
   workingType: StockOrderType.metall,
   historySearch: null,
-  loader: false,
+  loader: true,
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
   filters: null,
@@ -147,7 +150,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
 
   state.loader = false;
-  state.keyOperationTable = uuidv4();
 };
 
 const unmountOpenOrderFilter = (open: boolean): void => {

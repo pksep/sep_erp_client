@@ -5,7 +5,7 @@
       data-testid="OperationTableProduction-table"
       @unmount-scroll="handlePaginate"
       :column-count="
-        (props.workingType === StockOrderType.ass ? 16 : 15) +
+        (props.workingType === StockOrderType.ass ? 15 : 14) +
         getMaxLengthOperation
       "
     >
@@ -347,8 +347,7 @@ import { computed, reactive } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
-  ActionEntityTypes,
-  EnumCompanyType
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
