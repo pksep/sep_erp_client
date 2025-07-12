@@ -969,7 +969,6 @@ const getShipments = async (shipmentsId: number) => {
           })
       );
   }
-  console.log('get-a-entity-ids', entityIds);
   return entityIds;
 };
 
