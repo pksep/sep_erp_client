@@ -607,8 +607,7 @@ const state = reactive({
   sortTypeValue: AssembleIzdEnum.all,
 
   filteringType: OrderTypeEnum.buyer,
-  stockIds: [],
-  shipmentIds: [],
+  shipmentId: null,
   cbedIds: [],
   productIds: [],
 
@@ -747,7 +746,7 @@ const banned = async (): Promise<void> => {
 const openIzd = (ass: AssembleTableBodyItem): void => {
   const id = ass.cbedId;
   if (!id) return;
-  if (ass.type_izd === AssembleIzdEnum.cbed) {
+  if (ass.type === AssembleIzdEnum.cbed) {
     state.cbedId = id;
     state.modalCbed = true;
   } else {
@@ -785,28 +784,16 @@ const openPopover = (id: number): void => {
 };
 
 const orderFiltering = async (ids: number[]): Promise<void> => {
-  state.loader = true;
-  switch (state.filteringType) {
-    case OrderTypeEnum.buyer:
-      state.shipmentIds = ids;
-      for (const id of state.shipmentIds) {
-        const entity = await getShipments(id);
-        state.cbedIds = entity.cbed;
-        state.productIds = entity.product;
-      }
-      break;
-
-    case OrderTypeEnum.sclad:
-      state.stockIds = ids;
-      for (const id of state.stockIds) {
-        const entity = await getShipments(id);
-        state.cbedIds = entity.cbed;
-        state.productIds = entity.product;
-      }
-      break;
+  if (!ids[0]) {
+    state.shipmentId = null;
+    state.cbedIds = [];
+    state.productIds = [];
+    return;
   }
-
-  state.loader = false;
+  state.shipmentId = ids[0];
+  const entity = await getShipments(state.shipmentId);
+  state.cbedIds = entity.cbed;
+  state.productIds = entity.product;
 };
 
 const getOptionsPopover = computed(() => {
@@ -966,31 +953,23 @@ const getShipments = async (shipmentsId: number) => {
     entityIds.product = productIds;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
     stockStore.getStockOrders
-      .filter(
-        stock =>
-          state.stockIds.includes(stock.id) &&
-          stock.items.some(item => item.cbed_id || item.product_id)
-      )
+      .filter(stock => shipmentsId === stock.id)
       .flatMap(stock =>
-        stock.items.map(item => {
-          const cbedId = item.cbed_id !== null ? item.cbed_id : undefined;
-          const productId =
-            item.product_id !== null ? item.product_id : undefined;
-          return { cbedId, productId };
-        })
-      )
-      .filter(Boolean)
-      .map(item => {
-        if (item.cbedId) entityIds.cbed.push(item.cbedId);
-        if (item.productId) entityIds.product.push(item.productId);
-        return item;
-      });
-
-    if (state.stockIds.length) {
-      clearPaginationData();
-      return [];
-    }
+        stock.items
+          .map(item => {
+            const cbedId = item.cbed_id !== null ? item.cbed_id : undefined;
+            const productId =
+              item.product_id !== null ? item.product_id : undefined;
+            return { cbedId, productId };
+          })
+          .filter(Boolean)
+          .map(item => {
+            if (item.cbedId) entityIds.cbed.push(item.cbedId);
+            if (item.productId) entityIds.product.push(item.productId);
+          })
+      );
   }
+  console.log('get-a-entity-ids', entityIds);
   return entityIds;
 };
 
@@ -1006,14 +985,23 @@ watch(
   [
     () => state.sortTypeValue,
     () => state.userIds,
-    () => state.shipmentIds,
-    () => state.stockIds,
+    () => state.shipmentId,
+    () => state.cbedIds,
+    () => state.productIds,
     () => state.sortReadiness,
     () => state.parentData
   ],
   async () => {
+    if (
+      state.shipmentId &&
+      !(state.cbedIds.length || state.productIds.length)
+    ) {
+      return;
+    }
+    state.loader = true;
     clearPaginationData();
     await updateData();
+    state.loader = false;
   }
 );
 
@@ -1025,7 +1013,7 @@ const updateData = async () => {
       isBan: state.isArchive,
       productIds: state.productIds,
       cbedIds: state.cbedIds,
-      shipmentId: state.shipmentIds[0],
+      shipmentId: state.shipmentId,
       searchString: state.searchString,
       type: state.sortTypeValue,
       parentData: state.parentData,
@@ -1037,10 +1025,10 @@ const updateData = async () => {
       page: state.currentPage,
       parentData: state.parentData,
       productIds: state.productIds,
-      shipmentId: state.shipmentIds[0],
+      cbedIds: state.cbedIds,
+      shipmentId: state.shipmentId,
       type: state.sortTypeValue,
       responsibleUserId: state.userIds,
-      cbedIds: state.cbedIds,
       searchString: state.searchString
     });
   }
