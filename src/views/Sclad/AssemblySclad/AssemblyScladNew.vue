@@ -1,13 +1,13 @@
 <template>
   <AssemblyTemplate
-    :type="AssemblyTableType.assemblySclad"
+    :type="AssemblyTableTypeEnum.assemblySclad"
     data-testid="AssemblySclad"
   />
 </template>
 
 <script setup lang="ts">
 import AssemblyTemplate from '@/views/Assembly/AssemblyTemplate.vue';
-import { AssemblyTableType } from '@/views/Assembly/interfaces/interfaces';
+import { AssemblyTableTypeEnum } from '@/views/Assembly/interfaces/interfaces';
 </script>
 
 <style scoped>

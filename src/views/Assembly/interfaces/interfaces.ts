@@ -29,7 +29,7 @@ export type TableHeaderItems = Array<{
   labelTooltip?: string;
 }>;
 
-export enum AssemblyTableType {
+export enum AssemblyTableTypeEnum {
   assembly = 'assembly',
   assemblySclad = 'assemblySclad'
 }

@@ -1,8 +1,8 @@
 <template>
-  <AssemblyTemplate :type="AssemblyTableType.assembly" />
+  <AssemblyTemplate :type="AssemblyTableTypeEnum.assembly" />
 </template>
 
 <script setup lang="ts">
 import AssemblyTemplate from './AssemblyTemplate.vue';
-import { AssemblyTableType } from './interfaces/interfaces';
+import { AssemblyTableTypeEnum } from './interfaces/interfaces';
 </script>

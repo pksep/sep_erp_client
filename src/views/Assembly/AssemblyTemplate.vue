@@ -139,8 +139,9 @@
             </template>
             <template #search>
               <YSearch
+                class="large-table__search"
                 :placeholder="$tt(`views.assembly.placeholder`)"
-                @enter="keySearch"
+                @enter="handleSearch"
                 show-history
                 data-testid="${props.dataTestid}-TableHead-Search"
               />
@@ -215,11 +216,18 @@
                 <YTableTd
                   class="assembly__td-name"
                   id="th5"
+                  @click.stop
+                  @mousedown.stop
                   :data-testid="`${props.dataTestid}-TableBody-TdName`"
                 >
-                  <span :data-testid="`${props.dataTestid}-TableBody-Name`">{{
-                    assemble.name
-                  }}</span>
+                  <button
+                    class="none link"
+                    @click.stop="openIzd(assemble)"
+                    @keyup.enter="openIzd(assemble)"
+                    :data-testid="`${props.dataTestid}-TableBody-Name`"
+                  >
+                    {{ assemble.name }}
+                  </button>
                   <DiscontinuedIcon v-if="assemble.discontinued" />
                 </YTableTd>
 
@@ -261,6 +269,7 @@
                   <button
                     class="none link"
                     v-if="assemble.type === ActionEntityTypes.cbed"
+                    @mousedown.stop
                     @click="openNeedShipmentsToSclad(assemble)"
                     @keyup.enter="openNeedShipmentsToSclad(assemble)"
                     :data-testid="`${props.dataTestid}-TableBody-OrderDemand`"
@@ -360,13 +369,12 @@
             :is-can-show="state.choosePrint"
           >
             <YButton
+              class="assembly__button"
               @click="openChoosePrint"
               :data-testid="`${props.dataTestid}-Button-PrintColumns`"
               :disabled="state.choosePrint"
             >
-              <template #left-icon>
-                <YIcon width="16" height="16" name="printer" />
-              </template>
+              <YIcon width="16" height="16" name="printer" />
               Столбцы для печати
             </YButton>
           </YTooltip>
@@ -378,9 +386,10 @@
             Экспорт в EXCEL
           </YButton>
           <YButton
+            class="assembly__button"
             :disabled="state.checkAss.size === 0"
             @click="openBanDialog"
-            data-testid="BaseDetals-Button-Archive"
+            :data-testid="`${props.dataTestid}-Button-Archive`"
           >
             <template #left-icon>
               <YIcon width="16" height="16" name="archive" />
@@ -401,13 +410,14 @@
         :elements="state.assemblyBodyItems"
       />
     </div>
-    <BanDialog
-      :dialog-open="state.banDialog"
-      @ban="banned"
-      @cancel="state.banDialog = false"
-      :data-testid="`${props.dataTestid}-BanDialog`"
+    <ModalConfirm
+      :open="state.banDialog"
+      @unmount-confirm="banned"
+      @unmount-close="state.banDialog = false"
+      :data-testid="`${props.dataTestid}-BanModal`"
     >
-      <template #text>
+      <template #title> Архив </template>
+      <template #default>
         <template v-if="state.checkAss.size === 1">
           Вы уверены, что хотите переместить в архив "{{
             state.selectAssembly?.name
@@ -418,7 +428,7 @@
           {{ state.checkAss.size }} сборок?
         </template>
       </template>
-    </BanDialog>
+    </ModalConfirm>
     <ModalAttachFileComponent
       v-model="state.itemFiles"
       v-if="state.showModalFiles"
@@ -496,46 +506,48 @@
 import * as XLSX from 'xlsx';
 import { random } from 'lodash';
 import { showMessage, toPascalCase } from '@/utils/';
-import {
-  ActionEntityTypes,
-  AssembleIzdEnum,
-  ModelAssemble,
-  OrderTypeEnum,
-  SortReadinesEnum
-} from '@sep-erp-server/zod-shared';
-import ModalCbed from '@/components/CbEd/ModalCbed';
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
+import { handleScroll } from '@/utils/pagination';
+import { useAssembleTable } from './extenstions/use-assembly-table';
+
+import { useAssembleStore } from '@/stores/assemble';
+import { useAuthStore } from '@/stores/auth';
+import { useShipmentStore } from '@/stores/shipments';
+import { useProductStore } from '@/stores/product';
+import { useCbedStore } from '@/stores/cbed';
+import { useStockOrderStore } from '@/stores/stock-order';
+
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import { useAssembleStore } from '@/stores/assemble';
-import { useAuthStore } from '@/stores/auth';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
-import { handleScroll } from '@/utils/pagination';
-import { useAssembleTable } from './extenstions/use-assembly-table';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableImage from '@/UI/TableImage.vue';
-import BanDialog from '@/UI/BanDialog.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
-import { TCroppedUser } from '@/stores/interfaces/users';
-import { useShipmentStore } from '@/stores/shipments';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
-import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
-import { useProductStore } from '@/stores/product';
-import { useCbedStore } from '@/stores/cbed';
-import { useStockOrderStore } from '@/stores/stock-order';
-import { IParentItems } from '@/UI/interfaces/parent-filter';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+
 import {
-  AssembleTableBodyItem,
-  AssemblyTableType,
+  ActionEntityTypes,
+  AssembleIzdEnum,
+  OrderTypeEnum,
+  SortReadinesEnum
+} from '@sep-erp-server/zod-shared';
+import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import { TCroppedUser } from '@/stores/interfaces/users';
+import {
+  AssemblyTableTypeEnum,
+  type AssembleTableBodyItem,
   type IAssemblyTemplateProps
 } from './interfaces/interfaces';
 
@@ -549,7 +561,7 @@ const stockStore = useStockOrderStore();
 
 const props = withDefaults(defineProps<IAssemblyTemplateProps>(), {
   dataTestid: 'Assembly',
-  type: AssemblyTableType.assembly
+  type: AssemblyTableTypeEnum.assembly
 });
 
 const { assemblyTableBodyItem, assemblyTableHeaderItems } = useAssembleTable({
@@ -666,7 +678,9 @@ const unmountCloseModal = (): void => {
   state.isShowAsembleOperationModal = false;
 };
 
-const unmountOperationPath = async (assemble: ModelAssemble): Promise<void> => {
+const unmountOperationPath = async (
+  assemble: AssembleTableBodyItem
+): Promise<void> => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -689,8 +703,9 @@ const openBuildOperation = (): void => {
   state.buildOperationKey = random(1, 999);
 };
 
-const keySearch = async (str: string): Promise<void> => {
+const handleSearch = async (str: string): Promise<void> => {
   state.loader = true;
+  state.checkAss.clear();
   assembleStore.clearAssemble();
   clearPaginationData();
   state.searchString = str;
@@ -1127,7 +1142,7 @@ onBeforeUnmount(async () => {
 .assembly-order {
   display: grid;
   gap: 10px;
-  margin-top: -10px;
+  margin-top: 0px;
   align-items: start;
 }
 
@@ -1289,13 +1304,7 @@ td.assembly__td-type {
   }
 }
 
-button.none {
-  border: 0;
-  outline: none;
-  background: transparent;
-  height: auto;
-  padding: 0;
-  border-radius: 0;
-  font-size: 14px;
+button.assembly__button {
+  gap: 10px;
 }
 </style>

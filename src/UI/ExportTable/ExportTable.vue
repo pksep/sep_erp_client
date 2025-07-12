@@ -27,7 +27,7 @@
             >
               <YCheckbox
                 @change="handleCheckAll"
-                :model-value="state.checkColumns.size === props.columns.length"
+                :model-value="state.checkColumns.size === state.columns.length"
                 size="small"
                 data-testid="Checkbox-AllItems"
               />
@@ -81,8 +81,8 @@
     >
       <YButton
         class="export-table__table-buttons__cancel"
+        type="outline"
         :data-testid="`${props.dataTestid}-Buttons-Cancel`"
-        type="primary"
         size="medium"
         @click="handleCancel"
       >
@@ -91,7 +91,7 @@
       <YButton
         class="export-table__table-buttons__print"
         :data-testid="`${props.dataTestid}-Buttons-Print`"
-        type="outline"
+        type="primary"
         size="medium"
         @click="handlePrint"
       >
@@ -145,7 +145,7 @@ const unmountSelect = (): void => {
 const handleCheckAll = (isSelected: boolean | null): void => {
   if (isSelected === null) return;
   if (isSelected) {
-    props.columns.forEach(item => state.checkColumns.add(item.label));
+    state.columns.forEach(item => state.checkColumns.add(item.label));
   } else state.checkColumns.clear();
   unmountSelect();
 };
@@ -164,6 +164,7 @@ const initColumns = (cols: unknown[]): void => {
 };
 
 const handleSearch = (key: string): void => {
+  state.checkColumns.clear();
   if (key !== '') {
     state.columns = JSON.parse(
       JSON.stringify(

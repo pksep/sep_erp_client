@@ -1,0 +1,14 @@
+.large-table__search {
+  max-width: 590px;
+  height: 40px !important;
+}
+
+button.none {
+  border: 0;
+  outline: none;
+  background: transparent;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  font-size: 14px;
+}

@@ -58,7 +58,7 @@ export default {
     },
     assembly: {
       title: 'Сборка',
-      placeholder: 'Поиск по артиклу и наименованию',
+      placeholder: 'Поиск по обозначению и наименованию',
       tooltipPopover: 'Заказы, документы и примечание'
     },
     assemblySclad: {

@@ -91,7 +91,7 @@
             </template>
             <template #search>
               <YSearch
-                class="deficit-cbed__search"
+                class="large-table__search"
                 :placeholder="$tt(state.deficitItems.searchPlaceholder)"
                 show-history
                 v-model="state.searchString"
@@ -831,11 +831,6 @@ td.deficit-cbed__checkbox {
       color: var(--border-blue);
     }
   }
-}
-
-.deficit-cbed__search {
-  max-width: 590px;
-  height: 40px !important;
 }
 
 .table-input {
