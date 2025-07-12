@@ -3,7 +3,6 @@ import {
   compareShipmentWorkingDate,
   dateToFormat,
   ModelAssemble,
-  ModelTechProcess,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import {
@@ -14,9 +13,6 @@ import {
 } from '../interfaces/interfaces';
 
 type ModifiedAssemble = ModelAssemble & {
-  tech_process?: ModelTechProcess;
-  precentCreated: string;
-  timeComplite: number;
   cbed: { orderedByPz: number };
 };
 

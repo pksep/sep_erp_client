@@ -30,6 +30,7 @@
             @unmount-select="unmountParentFilter"
             :data-testid="`${props.dataTestid}-ParentFilter`"
             is-one
+            :is-show-detal="false"
           />
           <YFilterTag
             :data-testid="`${props.dataTestid}-Filters-Status`"
@@ -695,7 +696,9 @@ const unmountChooseColumns = (columns: Set<string | number>): void => {
   state.checkColumns = columns;
 };
 
-const unmountParentFilter = async (data: IParentItems): Promise<void> => {
+const unmountParentFilter = async (
+  data: IParentItems | null
+): Promise<void> => {
   if (!data) {
     state.parentData = null;
     return;
@@ -1022,9 +1025,9 @@ const updateData = async () => {
       isBan: state.isArchive,
       productIds: state.productIds,
       cbedIds: state.cbedIds,
-      shipmentId: state.shipmentIds[0] || null,
+      shipmentId: state.shipmentIds[0],
       searchString: state.searchString,
-      type_izd: state.sortTypeValue,
+      type: state.sortTypeValue,
       parentData: state.parentData,
       sortReadines: state.sortReadiness,
       responsibleUserId: state.userIds
@@ -1032,9 +1035,11 @@ const updateData = async () => {
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     await assembleStore.fetchAssembleScladPagination({
       page: state.currentPage,
-      parentData: state.parentData || { parentId: null, type: null },
+      parentData: state.parentData,
       productIds: state.productIds,
       shipmentId: state.shipmentIds[0],
+      type: state.sortTypeValue,
+      responsibleUserId: state.userIds,
       cbedIds: state.cbedIds,
       searchString: state.searchString
     });

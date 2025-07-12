@@ -100,7 +100,11 @@ const handleBaseProduct = (): void => {
 
 const removeAllItems = (): void => {
   state.items = [];
-  emits('unmount-select', state.items);
+  if (props.isOne) {
+    emits('unmount-select', null);
+  } else {
+    emits('unmount-select', state.items);
+  }
 };
 
 const unmountBaseProduct = (
@@ -117,7 +121,7 @@ const unmountBaseProduct = (
 const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   state.items = items;
   if (props.isOne) {
-    emits('unmount-select', items[0] as IParentItems);
+    emits('unmount-select', null);
   } else {
     emits('unmount-select', items as IParentItems[]);
   }
