@@ -59,7 +59,7 @@ export default {
     assembly: {
       title: 'Сборка',
       placeholder: 'Поиск по обозначению и наименованию',
-      tooltipPopover: 'Заказы, документы и примечание'
+      tooltipPopover: 'Заказы, документы и др.'
     },
     assemblySclad: {
       title: 'Заказ склада на сборку',
@@ -256,8 +256,8 @@ export default {
     ordered: 'Заказано',
     dateByUrgency: 'Дата по срочности',
     datePlanOrered: 'Дата плановой отгрузки',
-    orderDemand: 'Потребность...',
-    orderDemandTooltip: 'Потребность по заказам покупателя',
+    orderDemand: 'Потреб-ность...',
+    orderDemandTooltip: 'Потребность по заказам склада и покупателя',
     deficit: 'Дефицит с учетом...',
     deficitTooltip: 'Дефицит с учётом минимального остатка',
     countOfSclad: 'Кол-во на складе',

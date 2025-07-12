@@ -41,7 +41,7 @@
             @change="value => selectTypeFilter('selectType', value)"
           />
           <YFilterTag
-            v-if="props.type === AssemblyTableType.assembly"
+            v-if="props.type === AssemblyTableTypeEnum.assembly"
             :data-testid="`${props.dataTestid}-Filters-Status`"
             title="Готовность к сборке: "
             class="assembly__readines"
@@ -55,7 +55,7 @@
             :class="{
               assembly__select: true,
               'assembly__select-margin':
-                props.type === AssemblyTableType.assembly
+                props.type === AssemblyTableTypeEnum.assembly
             }"
             is-show-mini-options
             is-posible-to-clear
@@ -88,6 +88,7 @@
                 >
                   <YCheckbox
                     size="small"
+                    class="assembly-table__checkbox"
                     @change="checkAll"
                     :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
                     :modelValue="
@@ -157,6 +158,7 @@
                 <YTableTd class="center">
                   <YCheckbox
                     size="small"
+                    class="assembly-table__checkbox"
                     :model-value="state.checkAss.has(assemble.id)"
                     data-testid="DeficitCbed-TableData-Checkbox"
                     @update:modelValue="() => getCheck(assemble)"
@@ -371,6 +373,7 @@
             <YButton
               class="assembly__button"
               @click="openChoosePrint"
+              size="small"
               :data-testid="`${props.dataTestid}-Button-PrintColumns`"
               :disabled="state.choosePrint"
             >
@@ -380,6 +383,7 @@
           </YTooltip>
           <YButton
             @click="exportToExcel"
+            size="small"
             disabled
             :data-testid="`${props.dataTestid}-Button-ExportToExcel`"
           >
@@ -388,6 +392,7 @@
           <YButton
             class="assembly__button"
             :disabled="state.checkAss.size === 0"
+            size="small"
             @click="openBanDialog"
             :data-testid="`${props.dataTestid}-Button-Archive`"
           >
@@ -706,7 +711,6 @@ const openBuildOperation = (): void => {
 const handleSearch = async (str: string): Promise<void> => {
   state.loader = true;
   state.checkAss.clear();
-  assembleStore.clearAssemble();
   clearPaginationData();
   state.searchString = str;
   await updateData();
@@ -808,7 +812,7 @@ const getOptionsPopover = computed(() => {
     function: () => returnShipmentsDateModal(assembly)
   });
 
-  if (props.type === AssemblyTableType.assembly) {
+  if (props.type === AssemblyTableTypeEnum.assembly) {
     return (assembly: AssembleTableBodyItem) => [
       orders(assembly),
       {
@@ -820,7 +824,7 @@ const getOptionsPopover = computed(() => {
         function: () => openDocuments(assembly.id, assembly.type)
       }
     ];
-  } else if (props.type === AssemblyTableType.assemblySclad) {
+  } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     return (assembly: any) => [
       orders(assembly),
       { value: 'Редактирование', function: () => openWorkers(assembly) }
@@ -1006,14 +1010,13 @@ watch(
   ],
   async () => {
     clearPaginationData();
-    assembleStore.clearAssemble();
     await updateData();
   }
 );
 
 const updateData = async () => {
   state.loader = true;
-  if (props.type === AssemblyTableType.assembly) {
+  if (props.type === AssemblyTableTypeEnum.assembly) {
     await assembleStore.fetchAssemblePagination({
       page: state.currentPage,
       isBan: state.isArchive,
@@ -1026,7 +1029,7 @@ const updateData = async () => {
       sortReadines: state.sortReadiness,
       responsibleUserId: state.userIds
     });
-  } else if (props.type === AssemblyTableType.assemblySclad) {
+  } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     await assembleStore.fetchAssembleScladPagination({
       page: state.currentPage,
       parentData: state.parentData || { parentId: null, type: null },
@@ -1047,9 +1050,9 @@ const updateData = async () => {
 };
 
 const clearPaginationData = () => {
+  assembleStore.clearAssemble();
   state.currentPage = 0;
   state.isArchive = false;
-  state.searchString = '';
   state.assemblyBodyItems = [];
 };
 
@@ -1094,7 +1097,7 @@ const getCheck = (entity: AssembleTableBodyItem): void => {
 
 onMounted(async () => {
   state.loader = true;
-  assembleStore.clearAssemble();
+  state.searchString = '';
   clearPaginationData();
   await updateData();
   state.loader = false;
@@ -1102,8 +1105,8 @@ onMounted(async () => {
 
 onBeforeUnmount(async () => {
   state.loader = true;
+  state.searchString = '';
   clearPaginationData();
-  assembleStore.clearAssemble();
   state.loader = false;
 });
 </script>
@@ -1144,6 +1147,10 @@ onBeforeUnmount(async () => {
   gap: 10px;
   margin-top: 0px;
   align-items: start;
+}
+
+.assembly-table__checkbox {
+  margin-top: 3px;
 }
 
 .assembly-order:has(aside.export-table.assembly__print-choose) {
@@ -1268,11 +1275,11 @@ td.assembly__td-type {
   }
 
   th.assembly__table-th {
-    --th-vertical-padding: 12px;
+    --th-vertical-padding: 7.5px;
     --th-horizontal-padding: 7px;
     word-wrap: break-word;
     overflow: hidden;
-    line-height: 100%;
+    line-height: 17px;
     & :deep(div.tooltip-yui-kit) {
       width: initial;
       & .tooltip-yui-kit__hint {
@@ -1285,6 +1292,12 @@ td.assembly__td-type {
   td.assembly__td-name {
     overflow: hidden;
     word-wrap: break-word;
+  }
+  td.td-popover {
+    vertical-align: middle;
+    & :deep(.popover-yui-kit) {
+      margin-top: 3px;
+    }
   }
 }
 

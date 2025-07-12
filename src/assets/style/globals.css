@@ -12,3 +12,7 @@ button.none {
   border-radius: 0;
   font-size: 14px;
 }
+
+td.td-popover {
+  padding-left: 5px;
+}

@@ -7,7 +7,7 @@ import {
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import {
-  AssemblyTableType,
+  AssemblyTableTypeEnum,
   IAssemblyTemplateProps,
   type AssembleTableBodyItem,
   type TableHeaderItems
@@ -17,6 +17,7 @@ type ModifiedAssemble = ModelAssemble & {
   tech_process?: ModelTechProcess;
   precentCreated: string;
   timeComplite: number;
+  cbed: { orderedByPz: number };
 };
 
 const transmittedMinusAccepted = ({
@@ -53,7 +54,7 @@ export const useAssembleTable = ({
   ];
 
   switch (type) {
-    case AssemblyTableType.assembly:
+    case AssemblyTableTypeEnum.assembly:
       assemblyTableHeaderItems = [
         ...assemblyTableHeaderDefaultItems,
         ...assemblyTablePartialItems,
@@ -65,7 +66,7 @@ export const useAssembleTable = ({
         { label: 'timeComplete' }
       ];
       break;
-    case AssemblyTableType.assemblySclad:
+    case AssemblyTableTypeEnum.assemblySclad:
       assemblyTableHeaderItems = [
         ...assemblyTableHeaderDefaultItems,
         {
@@ -106,22 +107,22 @@ export const useAssembleTable = ({
       operations: item?.tech_process?.operations?.length || 0,
       completionPercent: Number(item?.precentCreated) || 0
     };
-    if (type === AssemblyTableType.assembly) {
+    if (type === AssemblyTableTypeEnum.assembly) {
       return {
         ...defaultObject,
         collected: item?.collected,
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
         timeComplete: item?.timeComplite || 0
       };
-    } else if (type === AssemblyTableType.assemblySclad) {
+    } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =
         item.type_izd === ActionEntityTypes.cbed
           ? item.cbed.deficit_by_sclad
           : item.cbed.shipments_kolvo;
       return {
         ...defaultObject,
-        orderedByPz: getNeeds,
-        orderDemand: item?.cbed?.id,
+        orderedByPz: item?.cbed?.orderedByPz || 0,
+        orderDemand: getNeeds,
         deficit: getNeeds || 0,
         countOfSclad: item?.cbed.quantity
       };

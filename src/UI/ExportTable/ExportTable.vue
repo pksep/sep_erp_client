@@ -95,9 +95,7 @@
         size="medium"
         @click="handlePrint"
       >
-        <template #left-icon>
-          <YIcon name="printer" width="16" height="16" />
-        </template>
+        <YIcon name="printer" width="16" height="16" />
         {{ $tt('exportTable.buttons.print') }}
       </YButton>
     </div>
@@ -262,6 +260,9 @@ p.export-table__description {
   background-color: var(--white);
   border-radius: 10px;
   box-shadow: 0px 0px 22px 0px #00000012;
+  & button {
+    gap: 10px;
+  }
 }
 
 .export-table__table-wrapper {

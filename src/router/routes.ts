@@ -44,7 +44,7 @@ import ComingSclad from '@/views/Sclad/ComingToSclad/ComingToSclad.vue';
 import ScladTrash from '@/views/Sclad/ScladTrash/ScladTrash.vue';
 import OrderComplite from '@/views/Sclad/OrderComplit/OrderComplit.vue';
 import MetalloworkingSclad from '@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue';
-import AssemblySclad from '@/views/Sclad/AssemblySclad/AssemblyScladNew.vue';
+import AssemblySclad from '@/views/Sclad/AssemblySclad/AssemblySclad.vue';
 import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall.vue';
 import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit.vue';
 import Revision from '@/views/Sclad/Revision/Revision.vue';
