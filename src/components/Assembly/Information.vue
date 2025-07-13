@@ -259,14 +259,14 @@
     v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.cbed"
     :id="state.openEntityId"
     @unmount="state.openEntityId = null"
-    :data-testid="`TableCbed-Modal${state.openEntityId}`"
+    data-testid="TableCbed-Modal"
   />
 
   <ModalDetal
     v-if="!!state.openEntityId && state.entityType === ActionEntityTypes.detal"
     :id="state.openEntityId"
     @unmount="state.openEntityId = null"
-    :data-testid="`TableDetal-Modal${state.openEntityId}`"
+    data-testid="TableDetal-Modal"
   />
 
   <ModalProduct
@@ -275,7 +275,7 @@
     "
     :id="state.openEntityId"
     @unmount="state.openEntityId = null"
-    :data-testid="`TableProduct-Modal${state.openEntityId}`"
+    data-testid="TableProduct-Modal"
   />
 
   <ModalShipments
