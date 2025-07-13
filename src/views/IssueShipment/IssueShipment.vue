@@ -78,13 +78,20 @@
       @unmount="unmount_promt"
     />
 
-    <BanDialog
-      :dialogOpen="state.banDialog"
-      :name="state.selectShipments?.number_order"
-      data-testid="IssueShipment-ActionsButtons-BanDialog"
-      @ban="archive"
-      @cancel="() => (state.banDialog = false)"
-    />
+    <ModalConfirm
+      :open="state.banDialog"
+      @unmount-confirm="archive"
+      @unmount-close="state.banDialog = false"
+      data-testid="IssueShipment-ActionsButtons-ModalConfirm"
+    >
+      <template #title>Архив</template>
+
+      <template #default>
+        Вы уверены, что хотите перенести в архив “{{
+          state.selectShipments?.number_order
+        }}”?
+      </template>
+    </ModalConfirm>
 
     <Loader
       v-if="state.loader"
@@ -100,7 +107,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import BanDialog from '@/UI/BanDialog';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelShipments } from '@sep-erp-server/zod-shared';
 

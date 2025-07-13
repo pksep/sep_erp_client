@@ -1,32 +1,79 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="right-menu-modal">
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="right-menu-modal"
+    :data-testid="props.dataTestid"
+  >
     <div class="contact-modal" v-if="state.entity">
-      <div class="contact-modal-content">
-        <div class="contact-modal-content__heading">
-          <h3 v-if="!state.isEdit">Информация о контакте</h3>
-          <h3 v-else-if="state.action === ActionsEnum.create">
+      <div
+        class="contact-modal-content"
+        :data-testid="`${props.dataTestid}-Content`"
+      >
+        <div
+          class="contact-modal-content__heading"
+          :data-testid="`${props.dataTestid}-Content-Heading`"
+        >
+          <h3
+            v-if="!state.isEdit"
+            :data-testid="`${props.dataTestid}-ContentInformation-Title`"
+          >
+            Информация о контакте
+          </h3>
+          <h3
+            v-else-if="state.action === ActionsEnum.create"
+            :data-testid="`${props.dataTestid}-ContentCreation-Title`"
+          >
             Создание нового контакта
           </h3>
-          <h3 v-else>Редактирование контакта</h3>
+          <h3 :data-testid="`${props.dataTestid}-ContentEdit-Title`" v-else>
+            Редактирование контакта
+          </h3>
         </div>
-        <div class="short-information__informations" v-if="!state.isEdit">
-          <div class="short-information__information">
-            <span class="short-information__information-title">ФИО: </span>
-            <div class="short-information__information-text">
+        <div
+          class="short-information__informations"
+          v-if="!state.isEdit"
+          :data-testid="`${props.dataTestid}-Short-Information`"
+        >
+          <div
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-ShortInformation-Wrapper`"
+          >
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-ShortInformation-Title`"
+              >ФИО:
+            </span>
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-ShortInformation-Initials`"
+            >
               <span>{{ state.entity.initial }}</span>
             </div>
           </div>
-          <div class="short-information__information">
-            <span class="short-information__information-title"
+          <div
+            class="short-information__information"
+            :data-testid="`${props.dataTestid}-ShortInformation-Position`"
+          >
+            <span
+              class="short-information__information-title"
+              :data-testid="`${props.dataTestid}-Position-Title`"
               >Должность:
             </span>
-            <div class="short-information__information-text">
+            <div
+              class="short-information__information-text"
+              :data-testid="`${props.dataTestid}-Position-Item`"
+            >
               <span>{{ state.entity.position }}</span>
             </div>
           </div>
         </div>
 
-        <div class="contact-modal-content__inputs" v-if="state.isEdit">
+        <div
+          class="contact-modal-content__inputs"
+          v-if="state.isEdit"
+          :data-testid="`${props.dataTestid}-Inputs`"
+        >
           <div class="contact-modal-content__inputs__attention">
             <label
               class="contact-modal-content__inputs__attention__label"
@@ -34,7 +81,11 @@
               >Выделить в поиске
             </label>
 
-            <YCheckbox v-model="state.entity.attention" id="attention" />
+            <YCheckbox
+              v-model="state.entity.attention"
+              id="attention"
+              :data-testid="`${props.dataTestid}-Checkbox-Attention`"
+            />
           </div>
 
           <h4>ФИО</h4>
@@ -42,6 +93,7 @@
             v-model="state.entity.initial"
             class="initial"
             placeholder="Введите ФИО"
+            :data-testid="`${props.dataTestid}-Input-Initial`"
           />
 
           <h4>Должность</h4>
@@ -49,6 +101,7 @@
             v-model="state.entity.position"
             class="initial"
             placeholder="Введите должность"
+            :data-testid="`${props.dataTestid}-Input-Position`"
           />
         </div>
 
@@ -56,6 +109,7 @@
         <RequisiteTable
           :editable="state.isEdit"
           v-model="state.entity.requisites"
+          :data-testid="`${props.dataTestid}-RequisiteTable`"
         />
         <h4>Описание/Примечание</h4>
         <YTextarea
@@ -63,22 +117,34 @@
           v-model="state.entity.description"
           :placeholder="primetchPlaceholder"
           :readonly="!state.isEdit"
+          :data-testid="`${props.dataTestid}-Textarea-Description`"
         />
 
         <h4>Компании</h4>
         <AttachCompanyComponent
           :editable="state.isEdit"
           v-model="state.entity.companies"
+          :data-testid="`${props.dataTestid}-AttachCompany`"
         />
       </div>
 
-      <div class="contact-modal__buttons">
+      <div
+        class="contact-modal__buttons"
+        :data-testid="`${props.dataTestid}-Buttons`"
+      >
         <template v-if="!state.isEdit">
-          <YButton type="outline" autofocus @click="closeModal"
+          <YButton
+            type="outline"
+            autofocus
+            @click="closeModal"
+            :data-testid="`${props.dataTestid}-Button-Cancel`"
             >Отменить</YButton
           >
 
-          <YButton @click="state.isEdit = true">
+          <YButton
+            @click="state.isEdit = true"
+            :data-testid="`${props.dataTestid}-Button-Edit`"
+          >
             <template #left-icon>
               <YIcon :width="16" :height="16" name="editing" />
             </template>
@@ -86,23 +152,39 @@
             <template #default> Редактировать </template>
           </YButton>
 
-          <YButton v-if="false">Добавить</YButton>
+          <YButton v-if="false" :data-testid="`${props.dataTestid}-Button-Add`"
+            >Добавить</YButton
+          >
         </template>
 
         <template v-else>
-          <YButton type="outline" @click="cancelEdit">Отменить</YButton>
-          <YButton @click="saveContact">{{
-            state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
-          }}</YButton>
+          <YButton
+            type="outline"
+            @click="cancelEdit"
+            :data-testid="`${props.dataTestid}-Button-Cancel`"
+            >Отменить</YButton
+          >
+          <YButton
+            @click="saveContact"
+            :data-testid="`${props.dataTestid}-Button-Save`"
+            >{{
+              state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
+            }}</YButton
+          >
         </template>
       </div>
     </div>
-
-    <BanDialog
-      :dialog-open="state.banDialogOpen"
-      name="Контакт"
-      @ban="banContact"
-      @cancel="() => (state.banDialogOpen = false)"
+    <ModalConfirm
+      :open="state.banDialogOpen"
+      @unmount-confirm="banContact"
+      @unmount-close="state.banDialogOpen = false"
+      :data-testid="`${props.dataTestid}-ModalConfirm`"
+    >
+      <template #title>Архив</template>
+      <template #default>
+        Вы уверены, что хотите перенести в архив Контакт?
+      </template>
+    </ModalConfirm>
     />
   </YModal>
 </template>
@@ -111,8 +193,8 @@
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
 import { IModalContact } from '@/components/Contact/interfaces/interface';
 import { useContactsStore } from '@/stores/contacts';
-import BanDialog from '@/UI/BanDialog.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachCompanyComponent from '@/components/Company/AttachCompanyComponent.vue';
 import { CreateContactDtoZodType } from '@sep-erp-server/zod-shared/dist/contact';

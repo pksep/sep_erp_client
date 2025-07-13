@@ -1,23 +1,24 @@
 <template>
-  <YModal
-    class="modal-confirm"
-    v-bind="props"
-    data-testid="ModalConfirm"
-    @close="closeModal"
-  >
-    <div class="modal-confirm__content" data-testid="ModalConfirm-Content">
-      <div class="modal-confirm__main" data-testid="ModalConfirm-Content-Main">
+  <YModal class="modal-confirm" v-bind="props" @close="closeModal">
+    <div
+      class="modal-confirm__content"
+      :data-testid="`${props.dataTestid}-Content`"
+    >
+      <div
+        class="modal-confirm__main"
+        :data-testid="`${props.dataTestid}-Content-Main`"
+      >
         <h4
           v-if="$slots['title']"
           class="modal-confirm__title"
-          data-testid="ModalConfirm-Content-Main_title"
+          :data-testid="`${props.dataTestid}-Content-Main-Title`"
         >
           <slot name="title"></slot>
         </h4>
 
         <div
           class="modal-confirm__text"
-          data-testid="ModalConfirm-Content-Main-Text"
+          :data-testid="`${props.dataTestid}-Content-Text`"
         >
           <slot></slot>
         </div>
@@ -25,13 +26,13 @@
 
       <div
         class="modal-confirm__buttons"
-        data-testid="ModalConfirm-Content-Buttons"
+        :data-testid="`${props.dataTestid}-Content-Buttons`"
       >
         <YButton
           class="modal-confirm__button"
           type="reject"
           size="small"
-          data-testid="ModalConfirm-Content-Buttons-No"
+          :data-testid="`${props.dataTestid}-Content-Buttons-No`"
           @click="closeModal"
         >
           {{ cancelLabel }}
@@ -39,7 +40,7 @@
         <YButton
           class="modal-confirm__button"
           size="small"
-          data-testid="ModalConfirm-Content-Buttons-Yes"
+          :data-testid="`${props.dataTestid}-Content-Buttons-Yes`"
           @click="confirm"
         >
           {{ confirmLabel }}

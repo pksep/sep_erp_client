@@ -419,13 +419,20 @@
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     />
 
-    <BanDialog
-      :dialog-open="state.banDialogOpen"
-      :name="state.selectedOperation?.full_name"
-      @ban="banned"
-      @cancel="state.banDialogOpen = false"
-      :data-testid="`${props.dataTestid}-BanDialog`"
-    />
+    <ModalConfirm
+      :open="state.banDialogOpen"
+      @unmount-confirm="banned"
+      @unmount-close="state.banDialogOpen = false"
+      :data-testid="`${props.dataTestid}-ModalConfirm`"
+    >
+      <template #title>Архив</template>
+
+      <template #default>
+        Вы уверены, что хотите перенести в архив “{{
+          state.selectedOperation?.full_name
+        }}”?
+      </template>
+    </ModalConfirm>
   </YModal>
 </template>
 <script setup lang="ts">
@@ -452,7 +459,7 @@ import { IModalTechProcessProps } from '@/components/BaseDetal/interfaces/interf
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
-import BanDialog from '@/UI/BanDialog.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import print from 'print-js';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation';

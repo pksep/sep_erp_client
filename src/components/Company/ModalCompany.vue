@@ -342,13 +342,18 @@
       </div>
     </div>
 
-    <BanDialog
-      :dialog-open="state.banDialogOpen"
-      name="Компания"
-      :data-testid="`${props.dataTestid}-BanDialog`"
-      @ban="banCompany"
-      @cancel="() => (state.banDialogOpen = false)"
-    />
+    <ModalConfirm
+      :open="state.banDialogOpen"
+      @unmount-confirm="banCompany"
+      @unmount-close="state.banDialogOpen = false"
+      :data-testid="`${props.dataTestid}-ModalConfirm`"
+    >
+      <template #title>Архив</template>
+
+      <template #default>
+        Вы уверены, что хотите перенести в архив “Компания”?
+      </template>
+    </ModalConfirm>
   </YModal>
 
   <ModalHistoryAction
@@ -369,7 +374,7 @@ import {
   IModalCompany
 } from '@/components/Company/interfaces/interface';
 import { useCompanyStore } from '@/stores/company';
-import BanDialog from '@/UI/BanDialog.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';

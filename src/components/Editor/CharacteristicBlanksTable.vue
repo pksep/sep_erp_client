@@ -245,15 +245,20 @@
     @close="closeMaterialInformation"
     :data-testid="`${props.dataTestid}-ModalBaseMaterialInformation`"
   />
-  <BanDialog
-    v-if="state.openBanDialog"
-    :dialog-open="state.openBanDialog"
-    action-word="сбросить материал"
-    :name="state.selectedMaterial?.name"
-    @ban="clearMaterial"
-    @cancel="state.openBanDialog = false"
-    :data-testid="`${props.dataTestid}-BanDialog`"
-  />
+  <ModalConfirm
+    :open="state.openBanDialog"
+    @unmount-confirm="clearMaterial"
+    @unmount-close="state.openBanDialog = false"
+    :data-testid="`${props.dataTestid}-ModalConfirm`"
+  >
+    <template #title>Cбросить материал</template>
+
+    <template #default>
+      Вы уверены, что хотите сбросить материал “{{
+        state.selectedMaterial?.name
+      }}”?
+    </template>
+  </ModalConfirm>
 </template>
 
 <script setup lang="ts">
@@ -268,7 +273,7 @@ import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpi
 
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import BanDialog from '@/UI/BanDialog.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 import type { ICharacteristicBlanksTableProps } from './interfaces/interfaces';
 

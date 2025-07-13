@@ -78,13 +78,20 @@
       editable
       @unmount="unmount"
     />
-    <BanDialog
-      :dialog-open="state.banDialogOpen"
-      :name="state.itemFiles?.name"
-      :actionWord="state.actionWord"
-      @ban="banned"
-      @cancel="val => (state.banDialogOpen = val)"
-    />
+    <ModalConfirm
+      :open="state.banDialogOpen"
+      @unmount-confirm="banned"
+      @unmount-close="state.banDialogOpen = false"
+      data-testid="BaseFile-ModalConfirm"
+    >
+      <template #title>Архив</template>
+
+      <template #default>
+        Вы уверены, что хотите {{ state.actionWord }} “{{
+          state.itemFiles?.name
+        }}”?
+      </template>
+    </ModalConfirm>
   </main>
 </template>
 <script setup lang="ts">
@@ -98,7 +105,7 @@ import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
-import BanDialog from '@/UI/BanDialog';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

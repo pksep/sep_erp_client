@@ -11,7 +11,7 @@ type listItem = {
   units: number;
 };
 
-export interface IYModal {
+export interface IYModal extends IDataTestidProp {
   open: boolean;
   width?: string;
   height?: string;
@@ -142,12 +142,6 @@ export interface ISearchProps extends IDataTestidProp {
 export interface ISelectObjectProps extends IDataTestidProp {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
-}
-
-export interface IBanDialogProps extends IDataTestidProp {
-  dialogOpen: boolean;
-  name?: string;
-  actionWord?: string;
 }
 
 export interface IFilterProps extends IDataTestidProp {

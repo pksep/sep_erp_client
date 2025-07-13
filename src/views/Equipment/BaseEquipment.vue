@@ -41,11 +41,18 @@
       </YButton>
     </div>
   </main>
-  <BanDialog
-    :dialogOpen="state.banDialogOpen"
-    :name="state.equipment?.name"
-    @ban="banned"
-  />
+  <ModalConfirm
+    :open="state.banDialogOpen"
+    @unmount-confirm="banned"
+    @unmount-close="state.banDialogOpen = false"
+    data-testid="BaseEquipment-ModalConfirm"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы уверены, что хотите перенести в архив “{{ state.equipment?.name }}”?
+    </template>
+  </ModalConfirm>
 </template>
 
 <script setup lang="ts">
@@ -53,7 +60,7 @@ import { computed, reactive, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
-import BanDialog from '@/UI/BanDialog';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();

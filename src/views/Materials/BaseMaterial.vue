@@ -57,11 +57,20 @@
     </div>
     <Loader v-if="state.loader" />
   </main>
-  <BanDialog
-    :dialogOpen="state.banDialogOpen"
-    :name="state.selectedMaterial?.name"
-    @ban="banMaterial"
-  />
+  <ModalConfirm
+    :open="state.banDialogOpen"
+    @unmount-confirm="banMaterial"
+    @unmount-close="state.banDialogOpen = false"
+    data-testid="BaseEquipment-ModalConfirm"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы уверены, что хотите перенести в архив “{{
+        state.selectedMaterial?.name
+      }}”?
+    </template>
+  </ModalConfirm>
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
@@ -70,7 +79,7 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
-import BanDialog from '@/UI/BanDialog';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ModelMaterial } from '@sep-erp-server/zod-shared';
 

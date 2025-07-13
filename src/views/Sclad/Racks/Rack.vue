@@ -51,13 +51,20 @@
         </div>
       </div>
       <Loader v-if="state.loader" data-testid="Rack-Loader" />
-      <BanDialog
-        data-testid="Rack-Dialog-Ban"
-        :dialog-open="state.banDialogOpen"
-        :name="state.selectedRackName"
-        @ban="banned"
-        @cancel="val => (state.banDialogOpen = val)"
-      />
+      <ModalConfirm
+        :open="state.banDialogOpen"
+        @unmount-confirm="banned"
+        @unmount-close="state.banDialogOpen = false"
+        data-testid="Rack-ModalConfirm"
+      >
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите перенести в архив “{{
+            state.selectedRackName
+          }}”?
+        </template>
+      </ModalConfirm>
     </template>
   </BasePage>
 </template>
@@ -69,7 +76,7 @@ import { ModelRack, openInNewTab } from '@sep-erp-server/zod-shared';
 import { reactive, computed, ref } from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
-import BanDialog from '@/UI/BanDialog.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const rackStore = useRackStore();
 

@@ -57,11 +57,20 @@
     </div>
     <Loader v-if="state.loader" />
   </main>
-  <BanDialog
-    :dialogOpen="state.banDialogOpen"
-    :name="state.getOneInventary?.name"
-    @ban="banned"
-  />
+  <ModalConfirm
+    :open="state.banDialogOpen"
+    @unmount-confirm="banned"
+    @unmount-close="state.banDialogOpen = false"
+    data-testid="BaseInventary-ModalConfirm"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы уверены, что хотите перенести в архив “{{
+        state.getOneInventary?.name
+      }}”?
+    </template>
+  </ModalConfirm>
   <Loader v-if="state.loader" />
 </template>
 
@@ -70,7 +79,7 @@ import { computed, reactive, watch } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
-import BanDialog from '@/UI/BanDialog.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
