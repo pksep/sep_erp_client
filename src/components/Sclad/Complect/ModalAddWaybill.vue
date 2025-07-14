@@ -388,7 +388,11 @@
             data-testid="ModalAddWaybill-MainImgContainer"
           >
             <h3>Медиа</h3>
-            <MediaSlider :data="state.documents" style="width: 451px" />
+            <MediaSlider
+              :data="state.documents"
+              style="width: 451px"
+              data-testid="ModalAddWaybill-MediaSlider"
+            />
           </div>
         </div>
 
