@@ -53,10 +53,10 @@
   </table>
   <Loader v-if="state.loader" data-testid="TableCbed-Loader" />
   <ModalCbed
-    v-if="state.open_cbed"
-    :id="state.open_cbed"
-    @unmount="state.open_cbed = false"
-    :data-testid="`TableCbed-Modal${state.open_cbed}`"
+    v-if="state.openCbed"
+    :id="state.openCbed"
+    @unmount="state.openCbed = false"
+    :data-testid="`TableCbed-Modal${state.openCbed}`"
   />
 </template>
 <script setup lang="ts">
@@ -74,7 +74,7 @@ const state = reactive({
   selected: null,
   tr: null,
   loader: false,
-  open_cbed: null,
+  openCbed: null,
   cbedModalKey: null,
   allCbed: computed(() => cbedStore.allCbed)
 });
@@ -84,7 +84,7 @@ const setObject = (cbed, e) => {
   state.tr = eSelectSpan(state.tr, e);
 
   if (!cbed.id) return false;
-  state.open_cbed = cbed.id;
+  state.openCbed = cbed.id;
   state.cbedModalKey = random(1, 999);
 };
 
