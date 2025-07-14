@@ -65,13 +65,11 @@
           <td
             :data-testid="`TableProvider-TbodySecondColumn-Component${provider.id}`"
           >
-            {{ provider.name
-            }}<span
-              :data-testid="`TableProvider-TbodySecondColumn-Component${provider.id}`"
-              class="exclamation_item"
-              v-if="provider.attention"
-              >!</span
-            >
+            {{ provider.name }}
+            <AlertTriangle
+              v-if="provider?.attention"
+              :text="provider?.description"
+            />
           </td>
         </tr>
         <tr data-testid="TableProvider-TbodyLoadingRow-Component">
@@ -90,6 +88,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
 import { useCompanyStore } from '@/stores/company';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companyStore = useCompanyStore();
 

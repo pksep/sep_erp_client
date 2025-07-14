@@ -122,6 +122,10 @@
                             width="40%"
                           >
                             {{ entity.name }}
+                            <AlertTriangle
+                              v-if="entity?.attention"
+                              :text="entity?.description"
+                            />
                             <DiscontinuedIcon v-if="entity.discontinued" />
                           </td>
                           <td
@@ -180,10 +184,10 @@
     @unmount="state.parametrs.detalId = null"
   />
   <ModalMaterialInformation
-    :data-testid="`ModalMaterialInformation`"
-    v-if="!!state.parametrs.materialId"
+    v-if="Boolean(state.parametrs.materialId)"
     :id="state.parametrs.materialId"
-    @close="state.parametrs.materialId = null"
+    :data-testid="`ModalMaterialInformation`"
+    @unmount-close="state.parametrs.materialId = null"
   />
 </template>
 <script setup lang="ts">
@@ -204,6 +208,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useSpecificationStore } from '@/stores/specification';
 import { mergeAttributes } from '@/utils';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits<ISpecificationTableEmit>();
 const specificationStore = useSpecificationStore();
@@ -264,7 +269,7 @@ watch(
       const attributes = await specificationStore.getAttributesFromIds({
         cbedIds,
         detalIds,
-        attributes: ['id', 'discontinued']
+        attributes: ['id', 'discontinued', 'attention', 'description']
       });
 
       state.tableSpecification[0].entities = mergeAttributes(
@@ -334,6 +339,10 @@ table.draggable-table {
   width: 100%;
   border: 0;
   font-size: inherit;
+}
+
+.accessory {
+  position: relative;
 }
 
 td.draggable-table__td {

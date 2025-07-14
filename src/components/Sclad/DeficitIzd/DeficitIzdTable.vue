@@ -267,6 +267,10 @@
             data-testid="DeficitIzdTable-Row-Name-Link"
           >
             {{ product.name }}
+            <AlertTriangle
+              v-if="product?.attention"
+              :text="product?.description"
+            />
             <DiscontinuedIcon v-if="product.discontinued" />
           </span>
         </YTableTd>
@@ -415,6 +419,7 @@ import {
 
 import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 defineOptions({
   name: 'DeficitIzdTable'

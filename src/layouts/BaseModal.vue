@@ -99,6 +99,10 @@
                   :data-testid="`${props.dataTestid}-Tbody-Name`"
                 >
                   {{ item.name }}
+                  <AlertTriangle
+                    v-if="item?.attention"
+                    :text="item?.description"
+                  />
                   <DiscontinuedIcon v-if="item.discontinued" />
                 </td>
                 <td
@@ -114,7 +118,7 @@
                     :defaultOption="state.units[item.units - 1]"
                     :data-testid="`${props.dataTestid}-Unit-Dropdown`"
                   />
-                  {{ state.units[item.units - 1] }}
+                  <span v-else>{{ state.units[item.units - 1] }}</span>
                 </td>
                 <td
                   class="table-yui-kit__td"
@@ -188,6 +192,7 @@ import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { toPascalCase } from '@/utils';
 import { baseModalboxTableItems } from './base-modal';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits([
   'unmount',
@@ -245,7 +250,8 @@ watch(
   () => props.list,
   () => {
     state.list = JSON.parse(JSON.stringify(props.list));
-  }
+  },
+  { immediate: true, deep: true }
 );
 
 const handleChangeUnit = (item: IListType, type: UnitsEnum): void => {
@@ -459,7 +465,7 @@ table {
     width: 280px;
   }
   th.base-modal__table-ez {
-    width: 65px;
+    width: 100px;
   }
   th.base-modal__table-count {
     width: 160px;

@@ -24,7 +24,7 @@
         </p>
 
         <div class="modal-up-coming__block">
-          <div class="modal-up-coming__block">
+          <div class="modal-up-coming__block" v-if="state.waybill?.id">
             <div class="modal-up-coming__block-title">Выбранные позиции</div>
 
             <UpComingTable
@@ -165,7 +165,7 @@ const handlePrint = (): void => {
     }
   };
 
-  switch (state.waybill.type_сoming) {
+  switch (state.waybill?.type_сoming) {
     // Стили для таблицы поставщиков
     case WaybilTypeComingEnums.provider:
       changesStyles['.up-coming-table__th_type'] = {

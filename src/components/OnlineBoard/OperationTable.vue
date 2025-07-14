@@ -132,6 +132,10 @@
           @click="openModal(item)"
         >
           {{ item.entity?.name }}
+          <AlertTriangle
+            v-if="item?.entity?.attention"
+            :text="item?.entity?.description"
+          />
           <DiscontinuedIcon v-if="item.entity?.discontinued" />
         </YTableTd>
         <YTableTd
@@ -256,6 +260,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = defineProps<IOperationTabelProps>();
 

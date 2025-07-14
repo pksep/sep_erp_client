@@ -66,11 +66,8 @@
             width="66%"
             :data-testid="`TableDetal-TableBody-Name${detal.id}`"
           >
-            {{ detal.name
-            }}<AttentionIcon
-              v-if="detal.attention"
-              :data-testid="`TableDetal-TableBody-Attention${detal.id}`"
-            />
+            {{ detal.name }}
+            <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
             <DiscontinuedIcon v-if="detal.discontinued" />
           </td>
         </tr>
@@ -85,7 +82,7 @@ import { useDetalStore } from '@/stores/detal';
 import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AttentionIcon from '@/UI/AttentionIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const detalStore = useDetalStore();
 

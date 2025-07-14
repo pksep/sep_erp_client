@@ -28,6 +28,7 @@
           <YButton
             :disabled="!isCanPrint"
             class="order-to-way__button"
+            size="small"
             @click="handlePrint"
           >
             <template #default>Печать</template>

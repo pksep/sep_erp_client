@@ -82,6 +82,10 @@
                   :data-testid="`ModalKomplect-TableBody-RowName${izd.id}`"
                 >
                   {{ izd.name }}
+                  <AlertTriangle
+                    v-if="izd?.attention"
+                    :text="izd?.description"
+                  />
                   <DiscontinuedIcon v-if="izd.discontinued" />
                 </YTableTd>
                 <YTableTd

@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="short-information__modal"
-  >
+  <YModal v-bind="props" @close="closeModal" class="short-information__modal">
     <section
       class="short-information"
       v-if="state.inventary && state.inventary.name"
@@ -113,12 +109,13 @@ import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<IYModalEmit>();
 
 const props = withDefaults(defineProps<IModalInformationProps>(), {});
 
@@ -128,7 +125,6 @@ const state = reactive({
   inputs: '',
   itemFiles: null,
   showFile: false,
-  openModal: false,
   showProviders: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
@@ -142,28 +138,20 @@ const changeSlide = (id: number): void => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
-  emits('unmount');
+  emits('unmount-close');
 };
 
 watch(
   () => props.open,
   async () => {
-    if (!props.id) return (state.openModal = false);
-    state.openModal = props.open;
+    if (!props.id) return closeModal();
+
     await inventaryStore.fetchOneInventary(props.id);
+  },
+  {
+    immediate: true
   }
 );
-
-onMounted(async () => {
-  state.openModal = props.open;
-
-  if (props.open === undefined) {
-    state.openModal = true;
-  }
-  if (!props.id) return (state.openModal = false);
-  await inventaryStore.fetchOneInventary(props.id);
-});
 </script>
 <style scoped>
 @import url('@/assets/style/short-information.css');

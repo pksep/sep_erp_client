@@ -199,6 +199,10 @@
               @click="openModal(productionItem)"
             >
               {{ productionItem.entity?.name }}
+              <AlertTriangle
+                v-if="productionItem?.entity?.attention"
+                :text="productionItem?.entity?.description"
+              />
               <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
             </YTableTd>
             <YTableTd
@@ -361,6 +365,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emit = defineEmits([
   'unmount-dbclick',
