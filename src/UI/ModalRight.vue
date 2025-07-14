@@ -1,5 +1,6 @@
 <template>
   <YModal
+    :data-testid="`${props.dataTestid}-Modal`"
     class="modal-right right-menu-modal"
     v-bind="props"
     @close="$emit('unmount-close')"
@@ -7,34 +8,31 @@
     @end-animation="$emit('unmount-end-animation')"
   >
     <div
+      :data-testid="`${props.dataTestid}-Loader-Wrapper`"
       v-if="loader"
       class="modal-right__loader-wrapper"
-      :data-testid="`${props.dataTestid}__loader-wrapper`"
     >
-      <div
-        class="modal-right__loader-background"
-        :data-testid="`${props.dataTestid}__loader-background`"
-      >
+      <div class="modal-right__loader-background">
         <YLoader
+          :data-testid="`${props.dataTestid}-Loader`"
           class="modal-right__loader"
-          :data-testid="`${props.dataTestid}__loader`"
         />
       </div>
     </div>
     <div
+      :data-testid="`${props.dataTestid}-Content`"
       class="modal-right__content"
       :class="classContent"
-      :data-testid="`${props.dataTestid}__content`"
     >
       <div
+        :data-testid="`${props.dataTestid}-Main`"
         class="modal-right__main"
         :class="classMain"
-        :data-testid="`${props.dataTestid}__main`"
       >
         <h4
           v-if="$slots['title']"
+          :data-testid="`${props.dataTestid}-Title`"
           class="modal-right__title"
-          :data-testid="`${props.dataTestid}__title`"
         >
           <slot name="title"></slot>
         </h4>
@@ -44,8 +42,8 @@
 
       <div
         v-if="$slots['bottom']"
+        :data-testid="`${props.dataTestid}-Bottom`"
         class="modal-right__bottom"
-        :data-testid="`${props.dataTestid}__bottom`"
       >
         <slot name="bottom"></slot>
       </div>
@@ -54,19 +52,24 @@
 </template>
 
 <script setup lang="ts">
-import { IYModal } from '@/UI/interfaces/interfaces';
 import { computed, onMounted, onUnmounted, reactive, useSlots } from 'vue';
+import type { IYModal } from '@/UI/interfaces/interfaces';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 defineOptions({
   name: 'ModalRight'
 });
 
 const slots = useSlots();
-const props = withDefaults(defineProps<IYModal & { loader?: boolean }>(), {
-  width: 'clamp(587px, 30vw, 900px)',
-  height: '100%',
-  loader: false
-});
+const props = withDefaults(
+  defineProps<IYModal & { loader?: boolean } & IDataTestidProp>(),
+  {
+    width: 'clamp(587px, 30vw, 900px)',
+    height: '100%',
+    loader: false,
+    dataTestid: 'ModalRigth'
+  }
+);
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
   (e: 'unmount-unmounted'): void;

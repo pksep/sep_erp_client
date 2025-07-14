@@ -451,7 +451,7 @@
         :stock-order-id="state.selectScladOrderId"
         :open="state.isShowModalScladOrder"
         :acess="props.acess"
-        :data-testid="`ModalShipmentsToIzed-ModalWorker${state.shipmentsId}`"
+        data-testid="ModalShipmentsToIzed-ModalWorker"
         @unmount-close="unmountCloseScladShipments"
         @unmount-delete-stock-order="unmountDeleteStockOrder"
       />

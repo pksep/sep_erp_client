@@ -234,7 +234,7 @@
     <ModalWorker
       :stock-order-id="state.stockOrderId"
       :open="state.isShowWorkerModal"
-      :data-testid="`ShipmentsListTable-ModalWorker${state.stockOrderId}`"
+      data-testid="ShipmentsListTable-ModalWorker"
       @unmount-close="unmountCloseWorkerModal"
     />
     <div
