@@ -590,10 +590,6 @@
                           {
                             value: 'Заказы',
                             function: () => returnShipmentsDateModal(cbed)
-                          },
-                          {
-                            value: 'Накладная на комплектацию',
-                            function: () => openCbedWaybill(cbed)
                           }
                         ]"
                         tooltip="Документы, примечание и др."
@@ -1790,13 +1786,6 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
       @close="state.modalDescription = false"
     />
-    <ModalAddWaybill
-      :open="!!state.selectedAssemblyId"
-      :type-open="props.typeOpen"
-      :assemblyId="state.selectedAssemblyId"
-      @close="state.selectedAssemblyId = null"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalAddWaybill${state.selectedAssemblyId}`"
-    />
     <ModalDetal
       :open="!!state.modalDetalId"
       @unmount="state.modalDetalId = null"
@@ -2131,9 +2120,13 @@ const openDescription = (desc: string) => {
 
 const printInit = () => {
   const id_table = 'tablebody' + state.ass?.id;
+
+  const style = document.createElement('style');
+  style.textContent = `.link { color: black !important; }`;
+  document.head.appendChild(style);
+
   print({
     printable: id_table,
-    style: 'td { color: red; }',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Комплектация сборки',
@@ -2141,6 +2134,8 @@ const printInit = () => {
     maxWidth: '100%',
     ignoreElements: ['btnelement']
   } as any);
+
+  style.remove();
 };
 
 const createComplectKit = async () => {
@@ -2190,13 +2185,6 @@ const openScladShipments = work => {
 
 const unmountCloseWorkerModal = (): void => {
   state.isShowWorkerModal = false;
-};
-
-const openCbedWaybill = (cbed): void => {
-  state.selectedAssemblyId = cbed.assemble?.id;
-  if (!state.selectedAssemblyId) {
-    showMessage('', 'Комплектация не найдена.', 'e');
-  }
 };
 
 const watchCountsForComplit = () => {
