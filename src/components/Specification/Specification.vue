@@ -118,7 +118,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { reactive, ref, watchEffect } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal.vue';
@@ -131,8 +131,10 @@ import { toPascalCase } from '@/utils';
 import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import { useRoute } from 'vue-router';
+import { useSpecificationStore } from '@/stores/specification';
 
 const route = useRoute();
+const specificationStore = useSpecificationStore();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -265,7 +267,15 @@ const handleClickAddButton = (): void => {
   }
 };
 
-watchEffect(async () => {
+watch(
+  () => props.tableSpecification,
+  async () => {
+    await initFetch();
+  },
+  { deep: true }
+);
+
+const initFetch = async () => {
   state.tableSpecification = props.tableSpecification;
 
   if (props.type === ActionEntityTypes.detal) {
@@ -275,7 +285,49 @@ watchEffect(async () => {
     return;
   }
   if (props.tableSpecification?.length) {
-    state.tableSpecification = props.tableSpecification;
+    const attributes = await specificationStore.getAttributesFromIds({
+      cbedIds:
+        state.tableSpecification[0]?.entities?.map(cbed => cbed.id) || [],
+      detalIds:
+        state.tableSpecification[1]?.entities?.map(detal => detal.id) || [],
+      materialIds: state.tableSpecification[2]?.entities
+        .concat(state.tableSpecification[3]?.entities)
+        .map(material => material.id),
+      attributes: [
+        'id',
+        'discontinued',
+        'name',
+        'attention',
+        'description',
+        'designation'
+      ]
+    });
+
+    state.tableSpecification = props.tableSpecification.map(
+      tableSpecificationItem => {
+        let attributesEntities = [];
+        switch (tableSpecificationItem.type) {
+          case ActionEntityTypes.cbed:
+            attributesEntities = attributes.cbeds;
+            break;
+          case ActionEntityTypes.detal:
+            attributesEntities = attributes.detals;
+            break;
+          case ActionEntityTypes.material:
+            attributesEntities = attributes.materials;
+            break;
+        }
+        return {
+          ...tableSpecificationItem,
+          entities: tableSpecificationItem.entities.map(entity => {
+            const foundEntity = attributesEntities.find(
+              attributesEntity => attributesEntity.id === entity.id
+            );
+            return { ...foundEntity, ...entity };
+          })
+        };
+      }
+    );
     state.listCbed = state.tableSpecification[0]?.entities;
     state.listDetal = state.tableSpecification[1]?.entities;
     state.listMaterial = [
@@ -283,6 +335,10 @@ watchEffect(async () => {
       { entries: state.tableSpecification[3]?.entities, instan: 3 }
     ];
   }
+};
+
+onMounted(async () => {
+  await initFetch();
 });
 </script>
 
