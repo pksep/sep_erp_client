@@ -1,8 +1,13 @@
 import { IUser } from '@/stores/interfaces/users';
 import type { IDataBaseEntity, IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes, ModelActions } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  ModelActions,
+  ActionWithParsedTextType
+} from '@sep-erp-server/zod-shared';
+
 export interface ITableActionProps extends IDataTestidProp {
-  actions: IAction[];
+  actions: ActionWithParsedTextType[];
 }
 
 export interface ITooltipProps extends IDataTestidProp {
