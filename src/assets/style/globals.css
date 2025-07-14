@@ -4,7 +4,9 @@
 }
 
 button.none {
+  appearance: none;
   border: 0;
+  text-align: start;
   outline: none;
   background: transparent;
   height: auto;

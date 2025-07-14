@@ -257,7 +257,7 @@ export default {
     dateByUrgency: 'Дата по срочности',
     datePlanOrered: 'Дата плановой отгрузки',
     orderDemand: 'Потреб-ность...',
-    orderDemandTooltip: 'Потребность по заказам склада и покупателя',
+    orderDemandTooltip: 'Потребность по заказам склада или покупателя',
     deficit: 'Дефицит с учетом...',
     deficitTooltip: 'Дефицит с учётом минимального остатка',
     countOfSclad: 'Кол-во на складе',

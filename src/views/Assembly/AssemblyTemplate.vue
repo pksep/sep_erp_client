@@ -219,7 +219,7 @@
                 <YTableTd
                   class="assembly__td-name"
                   id="th5"
-                  @click.stop
+                  @click.stop="openIzd(assemble)"
                   @mousedown.stop
                   :data-testid="`${props.dataTestid}-TableBody-TdName`"
                 >
@@ -1111,7 +1111,8 @@ onBeforeUnmount(async () => {
   --order-filter-size: 450px;
   display: grid;
   grid-template-columns: var(--order-filter-size) auto;
-  gap: 10px;
+  row-gap: 15px;
+  column-gap: 10px;
   grid-template-areas:
     'build  build'
     'filter filters'
@@ -1212,6 +1213,7 @@ td.assembly__td-type {
 .order-filter__build {
   justify-self: start;
   grid-column: build;
+  margin-bottom: -5px;
 }
 
 .assembly__buttons {

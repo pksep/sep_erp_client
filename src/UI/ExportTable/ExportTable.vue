@@ -27,7 +27,10 @@
             >
               <YCheckbox
                 @change="handleCheckAll"
-                :model-value="state.checkColumns.size === state.columns.length"
+                :model-value="
+                  state.checkColumns.size === state.columns.length &&
+                  state.columns.length > 0
+                "
                 size="small"
                 data-testid="Checkbox-AllItems"
               />

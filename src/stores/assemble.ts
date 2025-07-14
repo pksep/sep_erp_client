@@ -102,6 +102,13 @@ export const useAssembleStore = defineStore('assemble', {
       if (!res.ok) return false;
 
       const result = await res.json();
+
+      /*
+      if (data.page === 0) {
+      } else {
+      }
+      */
+
       this.allAssemble(result, data.sortReadines);
 
       this._assembles = sortProductionItems<ModelAssemble>({
@@ -507,6 +514,7 @@ export const useAssembleStore = defineStore('assemble', {
 
       this._assembles = this._assembles.concat(arr);
     },
+    // sortAssemble() {},
     deleteAssemble(id) {
       this._assembles = this._assembles.filter(ass => ass.id != id);
     },
