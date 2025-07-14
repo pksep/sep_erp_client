@@ -1813,7 +1813,7 @@
     <ModalWorker
       :stock-order-id="state.selectWorkerId"
       :open="state.isShowWorkerModal"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalWorker${state.selectWorkerId}`"
+      data-testid="ModalAddWaybill-ControlButtons-ModalWorker"
       @unmount-close="unmountCloseWorkerModal"
     />
     <ModalComing

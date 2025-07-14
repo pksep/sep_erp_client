@@ -437,7 +437,7 @@
         :type-open="state.typeOpen"
         :assemblyId="state.selectedAss?.id"
         @close="clearFetchAssemble"
-        :data-testid="`TableComplect-TableComplect-ModalAddWaybill${state.selectedAss?.id}`"
+        :data-testid="`TableComplect-ModalAddWaybill`"
       />
       <ModalOpenFile
         :parametrs="state.itemFiles"

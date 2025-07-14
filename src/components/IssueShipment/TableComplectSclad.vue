@@ -279,9 +279,9 @@
     />
     <ModalAddWaybill
       :open="state.showWaybill"
-      :assemblyId="state.selectedAss?.id"
+      :assembly-id="state.selectedAss?.id"
       :type-open="'see'"
-      :data-testid="`${props.dataTestid}-ModalAddWaybill${state.selectedAss?.id}`"
+      :data-testid="`${props.dataTestid}-ModalAddWaybill`"
       @close="state.showWaybill = false"
     />
   </div>
