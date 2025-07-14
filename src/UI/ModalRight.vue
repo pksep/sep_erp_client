@@ -1,6 +1,5 @@
 <template>
   <YModal
-    :data-testid="`${props.dataTestid}-Modal`"
     class="modal-right right-menu-modal"
     v-bind="props"
     :data-testId="`${props.dataTestid}`"
