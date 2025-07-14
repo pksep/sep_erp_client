@@ -63,7 +63,7 @@ export default {
     },
     assemblySclad: {
       title: 'Заказ склада на сборку',
-      tooltipPopover: 'Заказы и редактор'
+      tooltipPopover: 'Заказы и др.'
     },
     movement: {
       title: 'Движение продукции и компонентов'
