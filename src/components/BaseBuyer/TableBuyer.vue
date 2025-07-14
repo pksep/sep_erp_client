@@ -117,6 +117,7 @@ const keySearch = async key => {
   state.loader = true;
   state.currentPage = 0;
   state.searchString = key;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
 };
@@ -155,6 +156,7 @@ const callPagination = event => {
 };
 onMounted(async () => {
   state.loader = true;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
 });

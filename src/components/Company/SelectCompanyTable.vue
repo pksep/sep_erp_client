@@ -153,6 +153,13 @@ const state = reactive({
   params: null
 });
 
+watch(
+  () => props.selectedCompanies,
+  () => {
+    state.selectedCompanies = props.selectedCompanies;
+  }
+);
+
 const filteredCompanies = computed(() =>
   state.allCompanies.filter(
     p => !state.selectedCompanies.some(s => s.id === p.id)
@@ -255,13 +262,6 @@ onMounted(async () => {
   await updateData();
   state.loader = false;
 });
-
-watch(
-  () => props.selectedCompanies,
-  () => {
-    state.selectedCompanies = props.selectedCompanies;
-  }
-);
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
