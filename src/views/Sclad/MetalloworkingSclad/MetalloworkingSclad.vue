@@ -105,7 +105,16 @@
                 :disabled="isOpenSelectTablePrint"
                 @click="handleOpenSelectTablePrint"
               >
-                Столбцы для печати
+                <template #left-icon>
+                  <YIcon
+                    class="metalloworking__icon"
+                    name="printer"
+                    height="16"
+                    width="16"
+                  />
+                </template>
+
+                <template #default> Столбцы для печати </template>
               </YButton>
             </YTooltip>
 
@@ -125,7 +134,16 @@
               :disabled="!isCanToArchive"
               @click="handleClickArchive"
             >
-              Архив
+              <template #left-icon>
+                <YIcon
+                  class="metalloworking__icon"
+                  name="archive"
+                  height="16"
+                  width="16"
+                />
+              </template>
+
+              <template #default> Архив </template>
             </YButton>
           </div>
         </div>

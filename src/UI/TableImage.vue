@@ -33,7 +33,6 @@ div.table__image-div {
   & img.table__image {
     width: var(--width);
     height: var(--height);
-    object-fit: contain;
     max-width: 100%;
     border-radius: 5px;
   }

@@ -1,15 +1,27 @@
 <template>
-  <YTable class="metalloworking-table" @unmount-scroll="unmountScroll">
+  <YTable
+    class="metalloworking-table"
+    :data-testid="`${props.dataTestid}`"
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRow class="metalloworking-table__head-row">
+      <YHeadTableRow
+        class="metalloworking-table__head-row"
+        :data-testid="`${props.dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_checkbox"
+          :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox`"
         >
-          <div class="metalloworking-table__wrapper">
+          <div
+            class="metalloworking-table__wrapper"
+            :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox-Wrapper`"
+          >
             <YCheckbox
               v-model="state.isTotalSelect"
               class="metalloworking-table__checkbox"
               size="small"
+              :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox-Wrapper-Checkbox`"
               :disabled="isDisabledTotalCheckbox"
               @change="handleTotalSelect"
             />
@@ -18,6 +30,7 @@
 
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_popover"
+          :data-testid="`${props.dataTestid}-HeadRow-Popover`"
         />
 
         <YTableTh
@@ -26,6 +39,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('number')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
           №
         </YTableTh>
@@ -36,6 +50,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('image')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
           Изображение
         </YTableTh>
@@ -46,6 +61,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('designation')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
           Обозначение
         </YTableTh>
@@ -56,6 +72,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('name')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
           Наименование
         </YTableTh>
@@ -67,6 +84,7 @@
               'orderedByProduction'
             )
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-OrderedByProduction`"
         >
           Заказано по ПЗ
         </YTableTh>
@@ -77,6 +95,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('ordered')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Ordered`"
         >
           Заказано
         </YTableTh>
@@ -87,6 +106,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('dateByUrgency')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-DateByUrgency`"
         >
           Дата по срочности
         </YTableTh>
@@ -97,6 +117,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('dateShipment')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
         >
           Дата плановой отгрузки
         </YTableTh>
@@ -107,6 +128,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('readness')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Workpieces`"
         >
           Параметры заготовки
         </YTableTh>
@@ -117,6 +139,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('readness')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Material`"
         >
           Материал
         </YTableTh>
@@ -127,6 +150,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('readness')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Readness`"
         >
           Готовность в %
         </YTableTh>
@@ -137,6 +161,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('readness')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Time`"
         >
           Время на изготовление, ч
         </YTableTh>
@@ -147,6 +172,7 @@
             'metalloworking-table__th_selected':
               props.selectedColumns.has('readness')
           }"
+          :data-testid="`${props.dataTestid}-HeadRow-Waste`"
         >
           Отходы (стружка), кг
         </YTableTh>
@@ -158,6 +184,7 @@
         class="metalloworking-table__search"
         show-history
         placeholder="Поиск по обозначению и наименованию"
+        :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -168,15 +195,23 @@
         v-for="(item, idx) in state.items"
         :key="item.id"
         class="metalloworking-table__row"
+        :data-testid="`${props.dataTestid}-Row${idx}`"
         @click="handleSelect(item, !item.isSelected)"
       >
         <!-- checkbox -->
-        <YTableTd class="metalloworking-table__td">
-          <div class="metalloworking-table__wrapper">
+        <YTableTd
+          class="metalloworking-table__td"
+          :data-testid="`${props.dataTestid}-Row${idx}-Checkbox`"
+        >
+          <div
+            class="metalloworking-table__wrapper"
+            :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper`"
+          >
             <YCheckbox
               class="metalloworking-table__checkbox"
               size="small"
               v-model="item.isSelected"
+              :data-testid="`${props.dataTestid}-Row${idx}-Checkbox-Wrapper-Checkbox`"
               @change="value => handleSelect(item, value)"
               @click.stop
             />
@@ -186,14 +221,19 @@
         <!-- Заказы, операции и др. -->
         <YTableTd
           class="metalloworking-table__td"
+          :data-testid="`${props.dataTestid}-Row${idx}-Popover`"
           @click.stop="togglePopover(item.id, $event)"
         >
-          <div class="metalloworking-table__wrapper">
+          <div
+            class="metalloworking-table__wrapper"
+            :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper`"
+          >
             <YPopover
               class="metalloworking-table__popover"
               tooltip="Заказы, операции и др."
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
+              :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               @close="closePopover(item.id)"
               @click.stop
             />
@@ -201,76 +241,107 @@
         </YTableTd>
 
         <!-- № -->
-        <YTableTd class="metalloworking-table__td center">
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-Number`"
+        >
           {{ idx + 1 }}
         </YTableTd>
 
         <!-- Изображения -->
-        <YTableTd class="metalloworking-table__td center">
-          <img
-            v-if="item.image"
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-Image`"
+        >
+          <TableImage
             class="metalloworking-table__image"
-            :src="PATH_TO_FILE_CDN + item.image"
-            :alt="item.name"
-          />
-
-          <img
-            v-else
-            class="metalloworking-table__image"
-            src="/src/assets/img/not_fount_img.jpg"
-            :alt="item.name"
+            :ava-path="item.image"
+            :ava-alt="item.name"
+            :data-testid="`${props.dataTestid}-Row${idx}-Image-Image`"
           />
         </YTableTd>
 
         <!-- Обозначение -->
-        <YTableTd class="metalloworking-table__td">
+        <YTableTd
+          class="metalloworking-table__td"
+          :data-testid="`${props.dataTestid}-Row${idx}-Designation`"
+        >
           {{ item.designation }}
         </YTableTd>
 
         <!-- Наименование -->
         <YTableTd
           class="metalloworking-table__td link"
+          :data-testid="`${props.dataTestid}-Row${idx}-Name`"
           @click.stop="handleClickName(item.entityId)"
         >
           {{ item.name }}
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
-        <YTableTd class="metalloworking-table__td center">
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-OrderedByProduction`"
+        >
           {{ item.orderedByProduction }}
         </YTableTd>
 
         <!-- Заказано -->
-        <YTableTd class="metalloworking-table__td center">
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
+        >
           {{ item.ordered }}
         </YTableTd>
 
         <!-- Дата по срочности -->
-        <YTableTd class="metalloworking-table__td">
+        <YTableTd
+          class="metalloworking-table__td"
+          :data-testid="`${props.dataTestid}-Row${idx}-DateByUrgency`"
+        >
           {{ item.dateByUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
-        <YTableTd class="metalloworking-table__td">
+        <YTableTd
+          class="metalloworking-table__td"
+          :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
+        >
           {{ item.dateShipment }}
         </YTableTd>
 
         <!-- Параметры заготовки -->
-        <YTableTd class="metalloworking-table__td center">
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-WorkpieceParameters`"
+        >
           <TableZag :characteristics="item.workpieceParameters" />
         </YTableTd>
 
         <!-- Материал -->
-        <YTableTd class="metalloworking-table__td center">
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-Material`"
+        >
           {{ item.material }}
         </YTableTd>
 
         <!-- Готовность в % -->
-        <YTableTd class="metalloworking-table__td">
-          <div class="metalloworking-table__wrapper">
-            <div class="metalloworking-table__progress-wrapper">
+        <YTableTd
+          class="metalloworking-table__td"
+          :data-testid="`${props.dataTestid}-Row${idx}-Readiness`"
+        >
+          <div
+            class="metalloworking-table__wrapper"
+            :data-testid="`${props.dataTestid}-Row${idx}-Readiness-Wrapper`"
+          >
+            <div
+              class="metalloworking-table__progress-wrapper"
+              :data-testid="`${props.dataTestid}-Row${idx}-Readiness-Wrapper-Progress`"
+            >
               <YCircularProgress
                 class="metalloworking-table__progress"
+                :data-testid="`${props.dataTestid}-Row${idx}-Readiness-Wrapper-Progress-Progress`"
                 :percent="item.readness"
               />
 
@@ -280,12 +351,18 @@
         </YTableTd>
 
         <!-- Время на изготовление, ч -->
-        <YTableTd class="metalloworking-table__td center">
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-TimeToProduction`"
+        >
           {{ item.timeToProduction }}
         </YTableTd>
 
         <!-- Отходы (стружка), кг -->
-        <YTableTd class="metalloworking-table__td center">
+        <YTableTd
+          class="metalloworking-table__td center"
+          :data-testid="`${props.dataTestid}-Row${idx}-Waste`"
+        >
           {{ item.waste }}
         </YTableTd>
       </YTableRow>
@@ -296,7 +373,7 @@
           :id="state.selectedDetalId"
           :type="PositionItemType.detal"
           :acess="hasAcess"
-          :data-testid="`MetalloworkingSclad-PrintControls-ModalShipmentsToIzed${state?.selectedDetalId}`"
+          :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state?.selectedDetalId}`"
           @unmount-close="unmountCloseModal"
         />
 
@@ -310,18 +387,8 @@
           v-if="state.isShowOperations"
           :metaloworkingId="state.selectedMetalloworkingId"
           :acess="hasAcess"
-          :data-testid="`MetalloworkingSclad-PrintControls-ModalOperationPathMetaloworking${state?.selectedMetalloworkingId}`"
+          :data-testid="`${props.dataTestid}-ModalOperationPathMetaloworking${state?.selectedMetalloworkingId}`"
           @unmount="unmountCloseModal"
-        />
-
-        <ModalWorkersForIzd
-          :open="state.isShowEdit"
-          :type="IzdType.detal"
-          :izd="state.selectedDetal"
-          :access="hasAcess"
-          :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkersForIzd${state?.selectedDetal?.id}`"
-          @unmount-close="unmountCloseModal"
-          @unmount-update="unmountUpdate"
         />
 
         <ModalNeedShipmentsToSclad
@@ -332,9 +399,17 @@
           @unmount-close="unmountCloseModal"
         />
 
+        <ModalDescription
+          :parametrs="state.selectDescription"
+          :open="state.isShowDescription"
+          :data-testid="`${props.dataTestid}-ModalDescription`"
+          @unmount-close="unmountCloseModal"
+        />
+
         <ModalAttachFileComponent
           v-if="state.isShowDocument"
           v-model="state.selectedDocuments"
+          :data-testid="`${props.dataTestid}-ModalAttachFileComponent`"
           @close="unmountCloseModal"
         />
       </Teleport>
@@ -355,11 +430,11 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import TableImage from '@/UI/TableImage.vue';
 import {
   IzdType,
   ModelDocuments,
@@ -375,7 +450,8 @@ defineOptions({
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<IMetalloworkingTableProps>(), {
-  selectedColumns: () => new Set()
+  selectedColumns: () => new Set(),
+  dataTestid: 'MetalloworkingTable'
 });
 
 const emit = defineEmits<IMetalloworkingTableEmit>();
@@ -404,10 +480,11 @@ const state = reactive<{
   isShowOrders: boolean;
   isShowDetal: boolean;
   isShowOperations: boolean;
-  isShowEdit: boolean;
+  isShowDescription: boolean;
   isShowBelongin: boolean;
   isShowDocument: boolean;
   selectedDetalId: number | null;
+  selectDescription: string;
   selectedDetal: {
     id: number;
     name: string;
@@ -419,13 +496,14 @@ const state = reactive<{
   items: [],
   isTotalSelect: false,
   isShowOrders: false,
-  isShowEdit: false,
+  isShowDescription: false,
   isShowDetal: false,
   isShowBelongin: false,
   isShowOperations: false,
   isShowDocument: false,
   selectedDetalId: null,
   selectedDetal: null,
+  selectDescription: '',
   selectedMetalloworkingId: null,
   selectedDocuments: []
 });
@@ -442,17 +520,15 @@ const unmountCloseModal = (): void => {
   state.isShowOrders = false;
   state.isShowDetal = false;
   state.isShowOperations = false;
-  state.isShowEdit = false;
+  state.isShowDescription = false;
   state.isShowBelongin = false;
   state.isShowDocument = false;
   state.selectedDetalId = null;
   state.selectedDetal = null;
+  state.selectDescription = '';
   state.selectedMetalloworkingId = null;
   state.selectedDocuments = [];
 };
-
-const unmountUpdate = (detalId: number): void =>
-  emit('unmount-update', detalId);
 
 watch(
   () => props.items,
@@ -562,17 +638,10 @@ const getItemsWithActions = (
         },
 
         {
-          value: 'Редактирование',
+          value: 'Примечание',
           function: () => {
-            state.selectedDetal = {
-              id: item.entityId,
-              name: item.name,
-              designation: item.designation
-            };
-
-            state.selectedMetalloworkingId = item.id;
-
-            state.isShowEdit = true;
+            state.selectDescription = item.description;
+            state.isShowDescription = true;
           }
         }
       ]
@@ -666,8 +735,8 @@ th.metalloworking-table__th_selected {
 }
 
 .metalloworking-table__image {
-  width: 85px;
-  height: 76px;
+  --width: 85px;
+  --height: 76px;
   border-radius: 5px;
 }
 

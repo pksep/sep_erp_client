@@ -53,6 +53,7 @@ export interface IMetalloworkingExtensionTableItem
   extends Omit<IMetalloworkingTableItem, 'number'> {
   id: number;
   entityId: number;
+  description: string;
   documents: ModelDocuments[];
 }
 
@@ -62,7 +63,9 @@ export interface IMetalloworkingTableItemWithActions
   popovers: { value: string; function: () => void }[];
 }
 
-export interface IMetalloworkingTableProps extends ITableProps<string> {
+export interface IMetalloworkingTableProps
+  extends ITableProps<string>,
+    IDataTestidProp {
   items: IMetalloworkingExtensionTableItem[];
 }
 

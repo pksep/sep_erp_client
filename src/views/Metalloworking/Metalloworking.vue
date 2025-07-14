@@ -1,31 +1,43 @@
 <template>
-  <BasePage class="metalloworking">
+  <BasePage class="metalloworking" data-testid="Metalloworking">
     <template #title> Металлообработка </template>
 
     <template #default>
-      <div class="metalloworking__content">
-        <div class="metalloworking__row">
+      <div class="metalloworking__content" data-testid="Metalloworking-Content">
+        <div
+          class="metalloworking__row"
+          data-testid="Metalloworking-Content-RowDetal"
+        >
           <YButton
             class="metalloworking__button"
             type="outline"
             size="small"
+            data-testid="Metalloworking-Content-RowDetal-ButtonDetalByOperation"
             @click="handleClickDetalByOperation"
           >
             Детали по операциям
           </YButton>
         </div>
 
-        <div class="metalloworking__with-filters">
+        <div
+          class="metalloworking__with-filters"
+          data-testid="Metalloworking-Content-WithFilters"
+        >
           <OrderFilter
             class="metalloworking__order"
+            data-testid="Metalloworking-Content-WithFilters-OrderFilter"
             :subtype-entity="[IzdType.detal]"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
           />
 
-          <div class="metalloworking__filters">
+          <div
+            class="metalloworking__filters"
+            data-testid="Metalloworking-Content-WithFilters-Filters"
+          >
             <ParentFilter
               class="metalloworking__objects"
+              data-testid="Metalloworking-Content-WithFilters-Filters-ParentFilter"
               @unmount-select="unmountChangePrantData"
             />
 
@@ -36,15 +48,20 @@
               default-option="Все"
               is-show-mini-options
               is-posible-to-clear
+              data-testid="Metalloworking-Content-WithFilters-Filters-ExecutorFilter"
               :options="stateMetalloworkinTable.usersOptions"
               :is-opened="state.isShowExecuter"
               @click="unmountClickExecuterFilter"
             />
           </div>
 
-          <div class="metalloworking__table-wrapper">
+          <div
+            class="metalloworking__table-wrapper"
+            data-testid="Metalloworking-Content-WithFilters-Table"
+          >
             <MetalloworkingTable
               class="metalloworking__table"
+              data-testid="Metalloworking-Content-WithFilters-Table-Table"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               :items="stateMetalloworkinTable.items"
               @unmount-scroll="unmountScroll"
@@ -58,6 +75,7 @@
             <ExportTable
               v-if="isOpenSelectTablePrint"
               class="metalloworking__select-print"
+              data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
               :columns="stateMetalloworkinTable.optionsSelectColumn"
               :elements="stateMetalloworkinTable.items"
               translationPrefix="metalloworkingTable"
@@ -66,24 +84,44 @@
             />
           </ShiftTransition>
 
-          <div class="metalloworking__buttons">
+          <div
+            class="metalloworking__buttons"
+            data-testid="Metalloworking-Content-WithFilters-Buttons"
+          >
             <YTooltip
               class="metalloworking__tooltip"
               hint="Сначала закончите настройку столбцов"
               position="top-center"
+              data-testid="Metalloworking-Content-WithFilters-Buttons-Tooltip"
               :is-can-show="isOpenSelectTablePrint"
             >
               <YButton
                 class="metalloworking__button"
                 size="small"
+                data-testid="Metalloworking-Content-WithFilters-Buttons-ColumnButton"
                 :disabled="isOpenSelectTablePrint"
                 @click="handleOpenSelectTablePrint"
               >
-                Столбцы для печати
+                <template #left-icon>
+                  <YIcon
+                    class="metalloworking__icon"
+                    name="printer"
+                    height="16"
+                    width="16"
+                    data-testid="Metalloworking-Content-WithFilters-Buttons-ColumnButton-Icon"
+                  />
+                </template>
+
+                <template #default> Столбцы для печати </template>
               </YButton>
             </YTooltip>
 
-            <YButton class="metalloworking__button" size="small" disabled>
+            <YButton
+              class="metalloworking__button"
+              size="small"
+              disabled
+              data-testid="Metalloworking-Content-WithFilters-Buttons-PrintButton"
+            >
               Экспорт в EXCEL
             </YButton>
 
@@ -91,9 +129,20 @@
               :disabled="!isCanToArchive"
               class="metalloworking__button"
               size="small"
+              data-testid="Metalloworking-Content-WithFilters-Buttons-ArchiveButton"
               @click="handleArchive"
             >
-              Архив
+              <template #left-icon>
+                <YIcon
+                  class="metalloworking__icon"
+                  name="archive"
+                  height="16"
+                  width="16"
+                  data-testid="Metalloworking-Content-WithFilters-Buttons-ArchiveButton-Icon"
+                />
+              </template>
+
+              <template #default> Архив </template>
             </YButton>
           </div>
         </div>
@@ -104,7 +153,7 @@
         get-one
         :users-list="responsibleUserId"
         :open-modal="state.isShowExecuter"
-        :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList`"
+        :data-testid="`Metalloworking-PrintControls-ModalUsersList`"
         @close="state.isShowExecuter = false"
         @unmount="unmountSelectExecuters"
       />
@@ -113,7 +162,7 @@
         :key="state.keyModal"
         v-if="state.isShowDetalByOperation"
         is_type="metall"
-        :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkingsOperations`"
+        :data-testid="`Metalloworking-PrintControls-ModalWorkingsOperations`"
       />
 
       <ModalConfirm
@@ -130,7 +179,7 @@
 
       <Loader
         v-if="state.loader"
-        data-testid="MetalloworkingSclad-PrintControls-Loader"
+        data-testid="Metalloworking-PrintControls-Loader"
       />
     </template>
   </BasePage>
