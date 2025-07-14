@@ -301,7 +301,6 @@ const useMetalloworkinTable = (options?: {
         : 'Нет заготовки';
 
     const workpieceParameters = item.detal?.workpiece_characterization;
-    // if (!workpieceParameters.width) delete workpieceParameters.width;
 
     return {
       material,
