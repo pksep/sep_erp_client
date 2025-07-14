@@ -126,7 +126,9 @@ const emits = defineEmits(['unmount']);
 const state = reactive({
   data: {
     login: null,
+    tabel: null,
     password: null,
+    profiles: [],
     logins: [],
     tabels: []
   },
@@ -137,6 +139,43 @@ const state = reactive({
 const buttonLoginRef = ref(null);
 
 const loginData = defineModel();
+
+watch(
+  () => state.data.tabel,
+  newValue => {
+    getTabel(newValue);
+  },
+  { once: true }
+);
+
+watch(
+  () => state.data.login,
+  newValue => {
+    getLogin(newValue);
+  },
+  { once: true }
+);
+
+watch(
+  loginData,
+  () => {
+    state.data = loginData.value;
+  },
+  { deep: true }
+);
+
+watch(
+  [() => state.data.login, () => state.data.tabel, () => state.data.password],
+  () => {
+    state.isDisabledLogin = !(
+      state.data.login &&
+      state.data.tabel &&
+      state.data?.login != '' &&
+      state.data?.tabel != '' &&
+      state.data.password?.length > 2
+    );
+  }
+);
 
 const findData = (): void => {
   const arrLogins = state.data.logins;
@@ -163,22 +202,6 @@ const getTabel = (tabel: string): void => {
   state.data.login = state.data.logins[state.data.tabels.indexOf(tabel)] || '';
 };
 
-watch(
-  () => state.data.tabel,
-  newValue => {
-    getTabel(newValue);
-  },
-  { once: true }
-);
-
-watch(
-  () => state.data.login,
-  newValue => {
-    getLogin(newValue);
-  },
-  { once: true }
-);
-
 const login = (): void => {
   const profile = state.data.profiles.find(
     item => item.tabel === state.data?.tabel
@@ -201,27 +224,6 @@ const login = (): void => {
     saveSession: state.isSaveSession
   });
 };
-
-watch(
-  loginData,
-  () => {
-    state.data = loginData.value;
-  },
-  { deep: true }
-);
-
-watch(
-  [() => state.data.login, () => state.data.tabel, () => state.data.password],
-  () => {
-    state.isDisabledLogin = !(
-      state.data.login &&
-      state.data.tabel &&
-      state.data?.login != '' &&
-      state.data?.tabel != '' &&
-      state.data.password?.length > 2
-    );
-  }
-);
 
 const changeCombobox = (): void => {
   if (!state.isDisabledLogin) {

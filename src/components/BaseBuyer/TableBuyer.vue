@@ -100,6 +100,7 @@ watch(
     }
   }
 );
+
 watch([() => state.isSortedByAttention, () => state.isSortedByDate], () => {
   keySearch('');
 });
@@ -109,7 +110,7 @@ const setBuyer = (buyer, e) => {
   emit('unmount', buyer);
 };
 
-const keySearch = async key => {
+const keySearch = async (key: string): Promise<void> => {
   state.loader = true;
   state.currentPage = 0;
   state.searchString = key;

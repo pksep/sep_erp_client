@@ -123,7 +123,7 @@
           <td
             class="td_link center"
             @click="getMaterialForDetal()"
-            v-text="state.mat_zag?.name || 'Задать'"
+            v-text="state.matZag?.name || 'Задать'"
             data-testid="CharacteristicTable-td-BlankMaterial-Value"
           ></td>
         </tr>
@@ -135,7 +135,7 @@
           <td
             class="td_link center"
             @click="getMaterialForDetal(true)"
-            v-text="state.mat_zag_zam?.name || 'Задать'"
+            v-text="state.matZagZam?.name || 'Задать'"
             data-testid="CharacteristicTable-td-BlankSubstituteMaterial-Value"
           ></td>
         </tr>
@@ -355,8 +355,8 @@ const props = withDefaults(defineProps<IHaracteristicZagProps>(), {
 const state = reactive({
   modalMaterialKey: null,
   selectHaracteristic: null,
-  mat_zag: null,
-  mat_zag_zam: null,
+  matZag: null,
+  matZagZam: null,
   selectTypeMaterial: null,
   getIsZagZam: false,
 
@@ -398,9 +398,9 @@ watch(
 
 const unmount_material = ({ material }) => {
   if (state.getIsZagZam) {
-    state.mat_zag_zam = material;
+    state.matZagZam = material;
   } else {
-    state.mat_zag = material;
+    state.matZag = material;
     if (material) {
       state.selectTypeMaterial = material.typeMaterial;
       calcParametr(material);
@@ -507,8 +507,8 @@ const changeHaracteristic = (val, inst, inx) => {
 const doemits = () => {
   emits('unmount_har_zam', {
     workpiece_characterization: state.workpiece_characterization,
-    mat_zag: state.mat_zag,
-    mat_zag_zam: state.mat_zag_zam,
+    mat_zag: state.matZag,
+    mat_zag_zam: state.matZagZam,
     characteristic: state.characteristic
   });
 };
@@ -565,7 +565,7 @@ const isAllVariableRecord = () => {
 const isShowHaracteristics = key => {
   try {
     const tmCharacteristics = state.selectTypeMaterial?.characteristics;
-    const materialCharacteristics = state.mat_zag?.characteristics;
+    const materialCharacteristics = state.matZag?.characteristics;
 
     if (!tmCharacteristics || !materialCharacteristics) return false;
     if (!tmCharacteristics[key] || !materialCharacteristics[key]) return false;
@@ -583,13 +583,13 @@ onMounted(async () => {
 
   state.characteristic = props.parent.characteristic;
   if (props.mat_zag_props) {
-    state.mat_zag = props.mat_zag_props;
-    if (state.mat_zag.typeMaterialsId)
+    state.matZag = props.mat_zag_props;
+    if (state.matZag.typeMaterialsId)
       state.selectTypeMaterial = await materialStore.getOneTypeMaterial(
-        state.mat_zag.typeMaterialsId
+        state.matZag.typeMaterialsId
       );
   }
-  if (props.mat_zag_zam_props) state.mat_zag_zam = props.mat_zag_zam_props;
+  if (props.mat_zag_zam_props) state.matZagZam = props.mat_zag_zam_props;
   updateObj(props.parent);
 
   state.table_key = random(1, 999);

@@ -15,7 +15,7 @@
         </h3>
         <h4 data-testid="ModalBaseBuyer-base-buyer-title">База покупателя</h4>
         <TableBuyer
-          @unmount="unmount_table_buyer"
+          @unmount="unmountTableBuyer"
           :hide_filter_responsibil="true"
           data-testid="ModalBaseBuyer-TableBuyer"
         />
@@ -78,7 +78,7 @@ const state = reactive({
   )
 });
 
-const unmount_table_buyer = buyer => {
+const unmountTableBuyer = buyer => {
   state.buyer = buyer;
 };
 
