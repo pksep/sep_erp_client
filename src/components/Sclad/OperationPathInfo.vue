@@ -101,7 +101,13 @@
               }
             }
           "
-          :class="{ delete_operation: obj.brak }"
+          :class="{
+            delete_operation: obj.brak,
+            'selected-tr':
+              (obj.rowSpan
+                ? state.selectedOperationId
+                : state.selectedMarkId) === obj.id
+          }"
           @dblclick="
             !obj.rowSpan &&
               (!props.isAssembly || obj?.idx !== 1) &&
@@ -260,13 +266,14 @@ import { random } from 'lodash';
 import ModalMark from '@/components/Sclad/ModalMark';
 import {
   ProductionOperationType,
-  eSelectSpan,
   moreMinusNum,
   worksHors,
   workingForMarks,
   returnKolvoCreateWorking,
   leftToDoByMarks,
-  dateToFormat
+  dateToFormat,
+  ModelOperation,
+  ModelMarks
 } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
@@ -303,8 +310,8 @@ const state = reactive({
   typeIzd: ProductionOperationType.metalworking,
   set_operation: null,
 
-  tr_operation: null,
-  tr_mark: null,
+  selectedOperationId: null,
+  selectedMarkId: null,
 
   loader: false,
   openPopover: {},
@@ -401,14 +408,16 @@ const workingForMarksHandle = (operation, marks) => {
   return workingForMarks(operation, marks);
 };
 
-const setOperation = (operation, e) => {
+const setOperation = (operation: ModelOperation): void => {
   emit('unmount_operation', operation);
-  state.tr_operation = eSelectSpan(state.tr_operation, e);
+  state.selectedOperationId = operation.id;
+  state.selectedMarkId = null;
 };
 
-const setMark = (mark, e) => {
+const setMark = (mark: ModelMarks) => {
   emit('unmount_mark', mark);
-  state.tr_mark = eSelectSpan(state.tr_mark, e);
+  state.selectedOperationId = null;
+  state.selectedMarkId = mark.id;
 };
 
 const openPopover = (id: number): void => {
@@ -483,11 +492,6 @@ defineExpose({
   }
 }
 
-.table-td :deep(.td-row-all),
-.table-td.td-row-all {
-  background: transparent;
-}
-
 :deep(.table__table) {
   border-collapse: collapse !important;
 }
@@ -504,5 +508,9 @@ defineExpose({
   .table-td {
     border-bottom: none !important;
   }
+}
+
+.selected-tr {
+  background-color: var(--blue21);
 }
 </style>

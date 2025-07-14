@@ -1,7 +1,9 @@
 <template>
+  <MiniLoader v-if="state.loadingShipments" />
   <div
     class="header-waybill"
     data-testid="ModalAddWaybill-WaybillDetails-WaybillHeader"
+    v-else
   >
     <div>
       <h3>Информация по {{ state.title }}</h3>
@@ -150,7 +152,7 @@
               colspan="5"
               class="th-blue"
             >
-              Всего: {{ state.allKolvoLeftToDo || 0 }}
+              Всего: {{ state.allKolvo || 0 }}
             </YTableTh>
           </YTableRow>
         </template>
@@ -219,7 +221,7 @@
               class="center"
               data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityCell"
             >
-              {{ state.izd?.deficit_by_sclad || '-' }}
+              {{ state.allKolvoLeftToDo || '-' }}
             </YTableTd>
             <!-- Необходимое кол-во -->
             <YTableTd
@@ -307,6 +309,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import MiniLoader from '@/UI/MiniLoader.vue';
 
 const techProcessStore = useTechProcess();
 const assembleStore = useAssembleStore();
@@ -329,12 +332,14 @@ const state = reactive({
   izd: null,
   openEntityId: null,
   shipmentsKolvo: 0,
+  allKolvo: 0,
   allKolvoLeftToDo: 0,
   title: '',
   shipments: [],
   stockOrders: [],
   showedModalShipmentId: null,
-  showedScladOrderId: null
+  showedScladOrderId: null,
+  loadingShipments: true
 });
 
 onMounted(async () => {
@@ -342,13 +347,15 @@ onMounted(async () => {
     state.ass = await metalworkingStore.fetchMetaloworkingById(props.izdel.id);
     state.shipments = state.ass.detal?.shipments || [];
     state.stockOrders = state.ass.detal?.stock_orders_items || [];
-    state.allKolvoLeftToDo = state.ass.detal?.production_ordered || 0;
   } else {
     state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
     state.shipments = state.ass.shipments || [];
     state.stockOrders = state.ass?.stockOrders || [];
-    state.allKolvoLeftToDo = state.ass?.kolvo_shipments || 0;
   }
+
+  state.allKolvo = state.ass?.kolvo_shipments || 0;
+  state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
+  state.loadingShipments = false;
   if (!props.izdel) return;
 });
 
