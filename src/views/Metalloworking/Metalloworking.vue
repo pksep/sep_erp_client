@@ -44,7 +44,7 @@
           <div class="metalloworking__table-wrapper">
             <MetalloworkingTable
               class="metalloworking__table"
-              :selected-columns
+              :selected-columns="stateMetalloworkinTable.selectColumns"
               :items="stateMetalloworkinTable.items"
               @unmount-scroll="unmountScroll"
               @unmount-search="unmountSearch"
@@ -54,12 +54,13 @@
           </div>
 
           <ShiftTransition>
-            <SelectTablePrint
+            <ExportTable
               v-if="isOpenSelectTablePrint"
               class="metalloworking__select-print"
-              :items="stateMetalloworkinTable.optionsSelectColumn"
+              :columns="stateMetalloworkinTable.optionsSelectColumn"
+              :elements="stateMetalloworkinTable.items"
+              translationPrefix="metalloworkingTable"
               @unmount-cancel="unmountCloseSelectTablePrint"
-              @unmount-print="unmountPrint"
               @unmount-select="unmountSelectColumn"
             />
           </ShiftTransition>
@@ -835,9 +836,9 @@ import { TCroppedUser } from '@/stores/interfaces/users';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import SelectTablePrint from '@/UI/Table/SelectTablePrint.vue';
 import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -853,9 +854,7 @@ const {
   unmountUpdateByDetalId,
   unmountChangePrantData,
   unmountArchive,
-  handlePrint: unmountPrint,
   callPagination: unmountScroll,
-  selectColumns,
   clearPagination,
   fetchOrderPagination
 } = useMetalloworkinTable({
@@ -889,10 +888,6 @@ const hasAcess = computed(() =>
 
 const responsibleUserId = computed(() =>
   stateMetalloworkinTable.usersId.map(id => Number(id))
-);
-
-const selectedColumns = computed(() =>
-  selectColumns.value.map(column => column.value)
 );
 
 const isCanToArchive = computed(
@@ -1441,8 +1436,8 @@ td {
 }
 .metalloworking__main,
 .metalloworking__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 }
 
 .metalloworking__main {
@@ -1463,7 +1458,7 @@ td {
   --order-filter-width: 383px;
   width: 100%;
   display: grid;
-  gap: 10px 10px;
+  gap: 10px;
   grid-template-columns: var(--order-filter-width) minmax(200px, auto) auto;
   /* grid-template-rows: 44px auto auto; */
   grid-template-areas:
@@ -1497,8 +1492,8 @@ td {
 
 .metalloworking__select-print {
   grid-area: select;
-  height: calc(100vh - 211px);
-  width: 312px;
+  --export-table-offset: 411px;
+  max-width: 312px;
 }
 
 .metalloworking__filters {
@@ -1506,7 +1501,6 @@ td {
   grid-area: filter;
   display: flex;
   gap: 10px;
-  flex-wrap: wrap;
 }
 
 .metalloworking__order {
@@ -1541,11 +1535,6 @@ td {
   padding: 10px;
   background-color: var(--white);
   border-radius: 10px;
-  scrollbar-width: none;
-}
-
-.metalloworking__table-wrapper::-webkit-scrollbar {
-  display: none;
 }
 
 .metalloworking__table-wrapper:has(.scroll-wrapper__track_vertical) {
@@ -1567,7 +1556,7 @@ td {
   grid-area: footer;
   margin-top: 5px;
   display: flex;
-  justify-content: flex-end;
+  justify-self: end;
   gap: 10px;
 }
 </style>

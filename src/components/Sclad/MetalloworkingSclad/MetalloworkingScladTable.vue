@@ -24,7 +24,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_number"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('number')
+              props.selectedColumns.has('number')
           }"
         >
           №
@@ -34,7 +34,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_image"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('image')
+              props.selectedColumns.has('image')
           }"
         >
           Изображение
@@ -44,7 +44,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_designation"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('designation')
+              props.selectedColumns.has('designation')
           }"
         >
           Обозначение
@@ -54,7 +54,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_name"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('name')
+              props.selectedColumns.has('name')
           }"
         >
           Наименование
@@ -64,7 +64,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_ordered-by-production"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('orderedByProduction')
+              props.selectedColumns.has('orderedByProduction')
           }"
         >
           Заказано по ПЗ
@@ -74,7 +74,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_orderd"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('ordered')
+              props.selectedColumns.has('ordered')
           }"
         >
           Заказано
@@ -84,7 +84,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-urgency"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('dateByUrgency')
+              props.selectedColumns.has('dateByUrgency')
           }"
         >
           Дата по срочности
@@ -94,7 +94,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('dateShipment')
+              props.selectedColumns.has('dateShipment')
           }"
         >
           Дата плановой отгрузки
@@ -104,7 +104,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_demand"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('demand')
+              props.selectedColumns.has('demand')
           }"
         >
           <YTooltip
@@ -120,7 +120,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_remaining-deficit"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('minRemainingDeficit')
+              props.selectedColumns.has('minRemainingDeficit')
           }"
         >
           <YTooltip
@@ -135,7 +135,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_count-on-warehouse"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('countOnWarehouse')
+              props.selectedColumns.has('countOnWarehouse')
           }"
         >
           Кол-во на складе
@@ -145,7 +145,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_operations"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('operations')
+              props.selectedColumns.has('operations')
           }"
         >
           Операции
@@ -155,7 +155,7 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_readness"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.includes('readness')
+              props.selectedColumns.has('readness')
           }"
         >
           Готовность в %
@@ -217,18 +217,10 @@
 
         <!-- Изображения -->
         <YTableTd class="metalloworking-sclad-table__td center">
-          <img
-            v-if="item.image"
+          <TableImage
             class="metalloworking-sclad-table__image"
-            :src="PATH_TO_FILE_CDN + item.image"
-            :alt="item.name"
-          />
-
-          <img
-            v-else
-            class="metalloworking-sclad-table__image"
-            src="/src/assets/img/not_fount_img.jpg"
-            :alt="item.name"
+            :ava-path="item.image"
+            :ava-alt="item.name"
           />
         </YTableTd>
 
@@ -361,9 +353,9 @@ import {
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
+import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { IzdType, PositionItemType } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
@@ -372,7 +364,7 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IMetalloworkingScladTableProps>(), {
-  selectedColumns: () => []
+  selectedColumns: () => new Set()
 });
 
 const emit = defineEmits<IMetalloworkingScladTableEmit>();
@@ -629,9 +621,6 @@ th.metalloworking-sclad-table__th_selected {
   justify-content: center;
 }
 
-.metalloworking-sclad-table__checkbox {
-}
-
 .metalloworking-sclad-table .metalloworking-sclad-table__tooltip {
   width: initial;
 }
@@ -651,17 +640,13 @@ th.metalloworking-sclad-table__th_selected {
 }
 
 .metalloworking-sclad-table__image {
-  width: 85px;
-  height: 76px;
-  border-radius: 5px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .metalloworking-sclad-table__progress-wrapper {
   width: calc(16px + 4.5ch);
   display: flex;
   justify-content: flex-start;
-}
-
-.metalloworking-sclad-table__popover {
 }
 </style>

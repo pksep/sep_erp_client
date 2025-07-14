@@ -62,8 +62,7 @@ export interface IMetalloworkingTableItemWithActions
   popovers: { value: string; function: () => void }[];
 }
 
-export interface IMetalloworkingTableProps
-  extends ITableProps<keyof IMetalloworkingTableItem> {
+export interface IMetalloworkingTableProps extends ITableProps<string> {
   items: IMetalloworkingExtensionTableItem[];
 }
 

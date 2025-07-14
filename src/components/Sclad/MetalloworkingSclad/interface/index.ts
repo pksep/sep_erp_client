@@ -28,8 +28,7 @@ export interface IMetalloworkinScladTableItemWithActions
   popovers: { value: string; function: () => void }[];
 }
 
-export interface IMetalloworkingScladTableProps
-  extends ITableProps<keyof IMetalloworkingScladTableItem> {
+export interface IMetalloworkingScladTableProps extends ITableProps<string> {
   items: IMetalloworkingScladExtensionTableItem[];
 }
 
