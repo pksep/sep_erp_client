@@ -1034,13 +1034,30 @@ const updateData = async () => {
       searchString: state.searchString
     });
   }
-  state.getAssembles.map(
-    assembly =>
-      (state.assemblyBodyItems = [
-        ...state.assemblyBodyItems,
-        assemblyTableBodyItem(assembly)
-      ])
-  );
+  if (state.currentPage === 0) {
+    state.getAssembles.forEach(
+      assembly =>
+        (state.assemblyBodyItems = [
+          ...state.assemblyBodyItems,
+          assemblyTableBodyItem(assembly)
+        ])
+    );
+  } else {
+    const existingIds = new Set(state.assemblyBodyItems.map(item => item.id));
+
+    state.assemblyBodyItems = [
+      ...state.assemblyBodyItems,
+      ...state.getAssembles.reduce((acc, assembly) => {
+        const newItem = assemblyTableBodyItem(assembly);
+
+        if (!existingIds.has(newItem.id)) {
+          acc.push(newItem);
+          existingIds.add(newItem.id);
+        }
+        return acc;
+      }, [])
+    ];
+  }
   state.loader = false;
 };
 
@@ -1056,12 +1073,10 @@ const selectUser = (): void => {
 };
 
 const paginationFetch = async () => {
-  if (state.getAssembles.length) {
-    state.loader = true;
-    state.currentPage += 1;
-    await updateData();
-    state.loader = false;
-  }
+  state.loader = true;
+  state.currentPage += 1;
+  await updateData();
+  state.loader = false;
 };
 
 const callPagination = (event: Event): void => {

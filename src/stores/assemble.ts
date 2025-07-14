@@ -103,14 +103,11 @@ export const useAssembleStore = defineStore('assemble', {
 
       const result = await res.json();
 
-      /*
       if (data.page === 0) {
+        this.setAssemblePagination(result);
       } else {
+        this.allAssemblePagination(result);
       }
-      */
-
-      this.allAssemble(result, data.sortReadines);
-
       this._assembles = sortProductionItems<ModelAssemble>({
         itemToSort: this._assembles,
         shipmentPath: [['shipment']],
@@ -133,7 +130,12 @@ export const useAssembleStore = defineStore('assemble', {
 
       const result: Promise<IPaginationReturnData<ModelAssemble>> =
         await res.json();
-      this.allAssemble(result);
+
+      if (data.page === 0) {
+        this.setAssemblePagination(result);
+      } else {
+        this.allAssemblePagination(result);
+      }
 
       this._assembles = sortProductionItems<ModelAssemble>({
         itemToSort: this._assembles,
@@ -491,9 +493,13 @@ export const useAssembleStore = defineStore('assemble', {
         }
       });
     },
-    allAssemblePagination(res) {
+    setAssemblePagination(res) {
+      this._assembles = res.rows;
       this._assembleCount = res.rows.length ? res.count : 0;
+    },
+    allAssemblePagination(res) {
       this._assembles = this._assembles.concat(res.rows);
+      this._assembleCount = res.rows.length ? res.count : 0;
     },
     allAssemble(result, sortReadiness?: string) {
       const arr = [];
@@ -514,7 +520,6 @@ export const useAssembleStore = defineStore('assemble', {
 
       this._assembles = this._assembles.concat(arr);
     },
-    // sortAssemble() {},
     deleteAssemble(id) {
       this._assembles = this._assembles.filter(ass => ass.id != id);
     },

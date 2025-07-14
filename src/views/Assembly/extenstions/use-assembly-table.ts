@@ -100,7 +100,7 @@ export const useAssembleTable = ({
         ? dateToFormat(item?.shipment.date_by_urgency)
         : '-',
       datePlanOrdered: compareShipmentWorkingDate(item),
-      operations: item?.tech_process?.operations?.length || 0,
+      operations: item?.cbed?.techProcesses?.operations?.length || 0,
       completionPercent: Number(item?.precentCreated) || 0
     };
     if (type === AssemblyTableTypeEnum.assembly) {
