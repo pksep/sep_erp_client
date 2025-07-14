@@ -160,6 +160,7 @@ const useMetalloworkinScladTable = (options?: {
     ],
     async () => {
       if (!state.isCanWatch) return;
+
       clearPagination();
       await fetchOrderPagination();
     }

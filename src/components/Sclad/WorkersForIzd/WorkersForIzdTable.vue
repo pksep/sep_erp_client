@@ -9,7 +9,7 @@
         :data-testId="`${props.dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_checkbox"
           :data-testId="`${props.dataTestid}-HeadRow-TotalCheckbox`"
         >
           <div
@@ -26,38 +26,38 @@
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_number"
           :data-testId="`${props.dataTestid}-HeadRow-Number`"
         >
           №
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_order-number"
           :data-testId="`${props.dataTestid}-HeadRow-OrderNumber`"
         >
           № заказа
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_date-order"
           :data-testId="`${props.dataTestid}-HeadRow-DateOrder`"
         >
           Дата заказа
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_count-made"
           :data-testId="`${props.dataTestid}-HeadRow-CountMade`"
         >
-          Сделано
+          Кол-во сделанных по заказам
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_count-shipment"
           :data-testId="`${props.dataTestid}-HeadRow-CountShipment`"
         >
-          Кол-во на отгрузку
+          Кол-во в задании
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -279,5 +279,48 @@ th.workers-for-izd-table__th {
 }
 
 .minor {
+}
+
+.workers-for-izd-table {
+}
+.workers-for-izd-table__head-row {
+}
+
+th.workers-for-izd-table__th {
+  --th-horizontal-padding: 2px;
+  line-height: 120%;
+}
+
+.workers-for-izd-table__th_checkbox {
+  width: 50px;
+}
+
+.workers-for-izd-table__th_number {
+  width: 70px;
+}
+
+.workers-for-izd-table__th_order-number {
+  width: 200px;
+}
+
+.workers-for-izd-table__th_date-shipment {
+  width: 100px;
+}
+
+.workers-for-izd-table__th_count-made {
+  width: 150px;
+}
+
+.workers-for-izd-table__th_count-shipment {
+  width: 125px;
+}
+
+.workers-for-izd-table__wrapper {
+}
+
+.workers-for-izd-table__td {
+}
+
+.workers-for-izd-table__input {
 }
 </style>

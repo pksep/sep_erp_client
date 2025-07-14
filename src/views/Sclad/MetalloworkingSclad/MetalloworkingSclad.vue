@@ -18,7 +18,7 @@
             data-testid="MetalloworkingSclad-Content-RowDetal-ButtonDetalByOperation"
             @click="handleClickDetalByOperation"
           >
-            Детали по операциями
+            Детали по операциям
           </YButton>
         </div>
 
@@ -41,7 +41,7 @@
             <ParentFilter
               class="metalloworking-sclad__objects"
               data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ParentFilter"
-              @unmount="unmountChangePrantData"
+              @unmount-select="unmountChangePrantData"
             />
 
             <YBaseFilter
@@ -53,6 +53,7 @@
               is-posible-to-clear
               data-testid="MetalloworkingSclad-Content-WithFilters-Filters-ExecutorFilter"
               :options="stateMetalloworkinTable.usersOptions"
+              :is-opened="state.isShowExecuter"
               @click="unmountClickExecuterFilter"
             />
           </div>
@@ -350,7 +351,7 @@ onUnmounted(() => {
   --order-filter-width: 383px;
   width: 100%;
   display: grid;
-  gap: 10px;
+  gap: 15px 10px;
   grid-template-columns: var(--order-filter-width) minmax(200px, auto) auto;
   /* grid-template-rows: 44px auto auto; */
   grid-template-areas:
@@ -420,7 +421,8 @@ onUnmounted(() => {
 .metalloworking-sclad__table-wrapper {
   grid-area: table;
   max-width: calc(100vw - 265px);
-  height: calc(100vh - 320px);
+  overflow: auto;
+  height: calc(100vh - 330px);
   padding: 10px;
   background-color: var(--white);
   border-radius: 10px;
@@ -431,24 +433,12 @@ onUnmounted(() => {
   display: none;
 }
 
-.metalloworking-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
-  padding: 10px 1px 10px 10px;
-}
-
-.metalloworking-sclad__with-filters:has(
-    .metalloworking-sclad__select-print
-  ).metalloworking-sclad__with-filters:has(.order-filter_open)
-  .metalloworking-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
-  padding: 10px;
-}
-
 .metalloworking-sclad__table {
-  max-height: calc(100vh - 350px);
+  max-height: calc(100vh - 360px);
 }
 
 .metalloworking-sclad__buttons {
   grid-area: footer;
-  margin-top: 5px;
   display: flex;
   justify-self: end;
   gap: 10px;

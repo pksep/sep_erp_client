@@ -27,7 +27,7 @@
               class="modal-workers-for-izd__label-title"
               :data-testid="`${props.dataTestid}-Content-Info-Designation-Title`"
             >
-              Обозначение
+              Обозначение:
             </div>
 
             <div
@@ -37,21 +37,10 @@
               {{ props.izd?.designation }}
             </div>
 
-            <YTooltip
+            <CopyIcon
+              :content="props.izd?.designation"
               class="modal-workers-for-izd__tooltip"
-              hint="Копировать"
-              position="top-right"
-              :data-testid="`${props.dataTestid}-Content-Info-Designation-CopyIconTooltipDesignation`"
-            >
-              <YIcon
-                class="modal-workers-for-izd__copy"
-                name="copy"
-                width="24"
-                height="24"
-                :data-testid="`${props.dataTestid}-Content-Info-Designation-CopyIconDesignation`"
-                @click="copyToClipboard(props.izd?.designation)"
-              />
-            </YTooltip>
+            />
           </div>
 
           <div
@@ -62,7 +51,7 @@
               class="modal-workers-for-izd__label-title"
               :data-testid="`${props.dataTestid}-Content-Info-Name-Title`"
             >
-              Наименование
+              Наименование:
             </div>
 
             <div
@@ -72,21 +61,10 @@
               {{ props.izd?.name }}
             </div>
 
-            <YTooltip
+            <CopyIcon
+              :content="props.izd?.name"
               class="modal-workers-for-izd__tooltip"
-              hint="Копировать"
-              position="top-right"
-              :data-testid="`${props.dataTestid}-Content-Info-Name-CopyIconTooltipName`"
-            >
-              <YIcon
-                class="modal-workers-for-izd__copy"
-                name="copy"
-                width="24"
-                height="24"
-                :data-testid="`${props.dataTestid}-Content-Info-Name-CopyIconName`"
-                @click="copyToClipboard(props.izd?.name)"
-              />
-            </YTooltip>
+            />
           </div>
 
           <div
@@ -97,7 +75,7 @@
               class="modal-workers-for-izd__label-title"
               :data-testid="`${props.dataTestid}-Content-Info-ShipmentCount-Title`"
             >
-              Всего заказано
+              Всего заказано:
             </div>
 
             <div
@@ -116,7 +94,7 @@
               class="modal-workers-for-izd__label-title"
               :data-testid="`${props.dataTestid}-Content-Info-CreateCount-Title`"
             >
-              Всего сделано
+              Всего сделано:
             </div>
 
             <div
@@ -203,11 +181,14 @@ import {
   IModalWorkersForIzdProps
 } from '@/components/Sclad/interfaces/interfaces';
 import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
-import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import useWorkersForIzdTable from '@/components/Sclad/WorkersForIzd/extensions/use-workers-for-izd-table';
 import WorkersForIzdTable from '@/components/Sclad/WorkersForIzd/WorkersForIzdTable.vue';
 
 import { showMessage } from '@/utils';
+import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
+import { useStockOrderStore } from '@/stores/stock-order';
+
+const stockOrderStore = useStockOrderStore();
 
 const {
   fetchWorkersForIzd,
@@ -285,6 +266,16 @@ const init = async (): Promise<void> => {
   if (!props.izd?.id) return;
 
   await fetchWorkersForIzd(props.izd.id, props.type);
+
+  const complect = await stockOrderStore.fetchStockOrderByObject({
+    entityId: props.izd.id,
+    typeObject: props.type
+  });
+
+  for (const item of complect) {
+    state.shipmentsCount += item.count_shipments;
+    state.createCount += item.count_create;
+  }
 };
 
 watch(
@@ -378,6 +369,7 @@ input[type='number'] {
 }
 
 .modal-workers-for-izd__warning {
+  font-size: 14px;
 }
 
 .modal-workers-for-izd__attention {
