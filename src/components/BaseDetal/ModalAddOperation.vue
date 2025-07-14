@@ -440,10 +440,6 @@ const addAttachment = (type: typeOfAttachment) => {
   state.attachmentType = type;
 };
 
-onUnmounted(() => {
-  closeModal();
-});
-
 const closeModal = () => {
   state.openModal = false;
 
@@ -475,6 +471,10 @@ onMounted(async () => {
   }
 
   state.openModal = true;
+});
+
+onUnmounted(() => {
+  closeModal();
 });
 </script>
 

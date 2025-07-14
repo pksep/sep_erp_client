@@ -115,9 +115,11 @@ import BanDialog from '@/UI/BanDialog.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachCompanyComponent from '@/components/Company/AttachCompanyComponent.vue';
-import { CreateContactDtoZodType } from '@sep-erp-server/zod-shared/dist/contact';
-import { UpdateCompanyDtoZodType } from '@sep-erp-server/zod-shared/dist/company';
 import { showMessage } from '@/utils';
+import {
+  CreateContactDtoZodType,
+  UpdateCompanyDtoZodType
+} from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
@@ -134,56 +136,6 @@ const state = reactive({
   banDialogOpen: false,
   isEdit: false,
   action: ActionsEnum.update
-});
-
-onMounted(async () => {
-  if (props.id) {
-    await contactStore.fetchOneContact(props.id);
-    await contactStore.fetchIncludesContact(props.id, ['companies']);
-    state.entity = JSON.parse(JSON.stringify(state.contact));
-    sortFirstRequisites();
-  } else {
-    state.action = ActionsEnum.create;
-    state.isEdit = true;
-    state.entity = {
-      initial: '',
-      position: '',
-      description: '',
-      attention: false,
-      requisites: [
-        {
-          title: {
-            type: 'address'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'phone'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'website'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'email'
-          },
-          value: ''
-        }
-      ],
-      companies: []
-    };
-  }
-  state.openModal = true;
-});
-
-onUnmounted(() => {
-  closeModal();
 });
 
 const emits = defineEmits(['close', 'update']);
@@ -266,6 +218,56 @@ const cancelEdit = (): void => {
   state.entity = JSON.parse(JSON.stringify(state.contact));
   state.isEdit = false;
 };
+
+onMounted(async () => {
+  if (props.id) {
+    await contactStore.fetchOneContact(props.id);
+    await contactStore.fetchIncludesContact(props.id, ['companies']);
+    state.entity = JSON.parse(JSON.stringify(state.contact));
+    sortFirstRequisites();
+  } else {
+    state.action = ActionsEnum.create;
+    state.isEdit = true;
+    state.entity = {
+      initial: '',
+      position: '',
+      description: '',
+      attention: false,
+      requisites: [
+        {
+          title: {
+            type: 'address'
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: 'phone'
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: 'website'
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: 'email'
+          },
+          value: ''
+        }
+      ],
+      companies: []
+    };
+  }
+  state.openModal = true;
+});
+
+onUnmounted(() => {
+  closeModal();
+});
 </script>
 
 <style scoped>

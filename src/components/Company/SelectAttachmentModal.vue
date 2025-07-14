@@ -123,6 +123,14 @@ const titles = ref({
   [RecourcesEntityEnum.inventary]: 'Фильтр по технике и инвентарю'
 });
 
+watch(
+  [() => props.list, () => props.open],
+  () => {
+    state.list = structuredClone(toRaw(props.list));
+  },
+  { immediate: true }
+);
+
 const addItem = () => {
   if (!state.list.some(attachment => attachment.id === state.selectedItem.id)) {
     state.list.push(state.selectedItem);
@@ -149,14 +157,6 @@ const unmountSetAttachment = (res: any) => {
     state.selectedItem = res;
   }
 };
-
-watch(
-  [() => props.list, () => props.open],
-  () => {
-    state.list = structuredClone(toRaw(props.list));
-  },
-  { immediate: true }
-);
 </script>
 
 <style scoped>

@@ -100,7 +100,7 @@ const props = withDefaults(defineProps<ITableProviderProps>(), {
 });
 
 const state = reactive({
-  span_provider: null,
+  spanProvider: null,
   currentPage: 0,
   searchString: '',
   loader: false,
@@ -137,7 +137,7 @@ watch([() => state.isSortedByAttention, () => state.isSortedByDate], () => {
 });
 
 const setProvider = (provider, e) => {
-  state.span_provider = eSelectSpan(state.span_provider, e);
+  state.spanProvider = eSelectSpan(state.spanProvider, e);
   emit('unmount', provider);
 };
 

@@ -78,7 +78,7 @@ import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
-import { EnumCompanyType, ModelProviders } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, ModelCompany } from '@sep-erp-server/zod-shared';
 
 const companyStore = useCompanyStore();
 
@@ -109,9 +109,32 @@ const filteredProviders = computed(() =>
   )
 );
 
+watch(
+  () => props.materialProviders,
+  async newValue => {
+    state.materialProvidersFromProps = newValue;
+    state.loader = true;
+    state.currentPage = 0;
+    state.searchString = '';
+    await updateData();
+    state.loader = false;
+  }
+);
+
+watch([() => state.isSortedByAttention, () => state.isSortedByDate], () => {
+  keySearch('');
+});
+
+watch(
+  () => props.selectedProviders,
+  () => {
+    state.selectedProviders = props.selectedProviders;
+  }
+);
+
 const isChecked = (id: number) => state.checkedProviders.some(p => p.id === id);
 
-const checkProvider = (provider: ModelProviders, checked: boolean) => {
+const checkProvider = (provider: ModelCompany, checked: boolean) => {
   if (checked) {
     state.checkedProviders = [...state.checkedProviders, provider];
   } else {
@@ -153,16 +176,12 @@ const keySearch = async (key: string): Promise<void> => {
 };
 
 const updateData = async () => {
-  // const materialProvidersIds = state.materialProvidersFromProps.map(
-  //   currentProvider => currentProvider.id
-  // );
   await companyStore.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,
     isSortedByAttention: state.isSortedByAttention,
     isSortedByDate: state.isSortedByDate,
     filterByTypes: [EnumCompanyType.provider]
-    // materialProvidersIds: JSON.stringify(materialProvidersIds)
   });
 };
 
@@ -173,6 +192,7 @@ const paginationFetch = async () => {
   state.loader = false;
   return res;
 };
+
 const callPagination = event => {
   handleScroll({
     event,
@@ -183,29 +203,6 @@ const callPagination = event => {
     scrollElement: '.table-yui-kit__tbody-with-scroll'
   });
 };
-
-watch(
-  () => props.materialProviders,
-  async newValue => {
-    state.materialProvidersFromProps = newValue;
-    state.loader = true;
-    state.currentPage = 0;
-    state.searchString = '';
-    await updateData();
-    state.loader = false;
-  }
-);
-
-watch([() => state.isSortedByAttention, () => state.isSortedByDate], () => {
-  keySearch('');
-});
-
-watch(
-  () => props.selectedProviders,
-  () => {
-    state.selectedProviders = props.selectedProviders;
-  }
-);
 
 onMounted(async () => {
   state.selectedProviders = props.selectedProviders;

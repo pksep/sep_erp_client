@@ -109,6 +109,32 @@ const state = reactive<{
   list: props.list
 });
 
+watch(
+  () => props.list,
+  () => {
+    // обновляем значения, если изменились вне компонента
+    state.list = props.list;
+  },
+  {
+    deep: true
+  }
+);
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      state.isShowModal = true;
+    } else {
+      state.isShowAttachmentModal = false;
+      state.isClosed = false;
+    }
+  },
+  {
+    immediate: true
+  }
+);
+
 /**
  * Обрабатывает закрытие модального окна
  */
@@ -138,37 +164,11 @@ const unmountSetAttachment = (res: TResource): void => {
   state.isClosed = true;
 };
 
-watch(
-  () => props.list,
-  () => {
-    // обновляем значения, если изменились вне компонента
-    state.list = props.list;
-  },
-  {
-    deep: true
-  }
-);
-
 const handleClickCard = (element: any) => {
   state.isShowModal = false;
   state.isShowAttachmentModal = true;
   state.typeRecource = element.typeRecource;
 };
-
-watch(
-  () => props.open,
-  () => {
-    if (props.open) {
-      state.isShowModal = true;
-    } else {
-      state.isShowAttachmentModal = false;
-      state.isClosed = false;
-    }
-  },
-  {
-    immediate: true
-  }
-);
 </script>
 
 <style scoped>

@@ -1,15 +1,15 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
-import {
-  CreateContactDtoZodType,
-  UpdateContactDtoZodType
-} from '@sep-erp-server/zod-shared/dist/contact';
 import { isArray } from 'lodash';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { IShortCompany } from '@/stores/interfaces/company';
 import { IOneContactDto } from '@/stores/dto/contacts/one-contact-dto';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import {
+  CreateContactDtoZodType,
+  EnumCompanyType,
+  UpdateContactDtoZodType
+} from '@sep-erp-server/zod-shared';
 
 export const useContactsStore = defineStore('contacts', {
   state: () => ({

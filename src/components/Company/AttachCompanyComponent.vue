@@ -108,10 +108,6 @@ const state = reactive({
 
 const entity = defineModel();
 
-onMounted(async () => {
-  state.entity = { companies: entity };
-});
-
 watch(
   () => props.editable,
   () => {
@@ -136,6 +132,10 @@ const closeModal = () => {
   state.selectedCompanyId = null;
   state.showModal = false;
 };
+
+onMounted(async () => {
+  state.entity = { companies: entity };
+});
 </script>
 
 <style scoped>

@@ -126,7 +126,6 @@ const state = reactive({
     detal: null,
     product: null
   },
-
   tableItems: new Map(),
   oneProductListCbed: [],
   oneProductListDetal: [],

@@ -89,8 +89,8 @@ const state = reactive({
   )
 });
 
-const addContact = () => {
-  if (state.initial.length < 1) return 0;
+const addContact = (): void => {
+  if (state.initial.length < 1) return null;
   emit('unmount', {
     initial: state.initial,
     description: state.description

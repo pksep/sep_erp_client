@@ -134,16 +134,16 @@ const state = reactive({
   )
 });
 
-const selectCompany = (companies: ModelCompany[]) => {
-  state.selectedCompanies = [...companies];
-};
-
 watch(
   () => props.defaultCompanies,
   () => {
     state.selectedCompanies = props.defaultCompanies;
   }
 );
+
+const selectCompany = (companies: ModelCompany[]) => {
+  state.selectedCompanies = [...companies];
+};
 
 const unselect = (id: number) => {
   state.selectedCompanies = state.selectedCompanies.filter(p => p.id !== id);

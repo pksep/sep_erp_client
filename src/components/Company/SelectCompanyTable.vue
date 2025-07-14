@@ -246,6 +246,7 @@ const paginationFetch = async () => {
   state.loader = false;
   return res;
 };
+
 const callPagination = event => {
   handleScroll({
     event,

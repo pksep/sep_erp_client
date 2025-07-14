@@ -72,6 +72,7 @@ import { RecourcesEntityEnum } from '@/utils/enums';
 import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
 
 const emits = defineEmits(['unmount']);
+const props = withDefaults(defineProps<IFilterProps>(), {});
 
 const state = reactive({
   showDialog: false,
@@ -117,8 +118,6 @@ const setAttachment = (res: any): void => {
   emits('unmount', state.obj);
   state.showDialog = false;
 };
-
-const props = withDefaults(defineProps<IFilterProps>(), {});
 </script>
 
 <style scoped>

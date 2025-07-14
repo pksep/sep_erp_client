@@ -78,7 +78,6 @@ const state = reactive({
   showProduct: false,
   productId: null,
   loader: false,
-
   selecteProduct: null,
   tr: null,
   allProduct: computed(() => productStore.allProduct),

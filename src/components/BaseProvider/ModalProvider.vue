@@ -282,7 +282,7 @@ const state = reactive({
   tr: null
 });
 
-const setProvider = (provider, e?) => {
+const setProvider = (provider, e?): void => {
   if (!provider) {
     console.error('Provider is undefined or null');
     return;
@@ -304,8 +304,8 @@ const setProvider = (provider, e?) => {
   else state.entity.documents = [];
 };
 
-const returnProvider = () => {
-  if (!state.provider) return 0;
+const returnProvider = (): void => {
+  if (!state.provider) return null;
   emits('unmount', state.provider);
   destroyModalF();
 };

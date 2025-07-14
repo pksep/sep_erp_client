@@ -299,26 +299,43 @@ const props = withDefaults(defineProps<IModalProductProps>(), {
 });
 
 const state = reactive({
-  inputs: '',
   loader: false,
-  showProviders: false,
   keyProvidersModal: random(1, 999),
   selectedProduct: null,
-  nodeModalActive: false,
-  keyNodeModal: random(1, 999),
   openModal: false,
-
   materialList: [],
   listPokDet: [],
   listDetal: [],
   listCbed: [],
   tableSpecification: [],
 
-  techProcessKey: null,
-  techProcessID: null
+  techProcessKey: null
 });
 
 const mediaSliderRef = ref(null);
+
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) {
+      return (state.openModal = false);
+    }
+
+    state.openModal = props.open;
+    await updateProductForModal();
+  }
+);
+
+watchEffect(() => {
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.listCbed,
+      detal: state.listDetal,
+      pokDet: state.listPokDet,
+      material: state.materialList
+    }
+  });
+});
 
 const unmount_tech_process = tp => {
   if (!tp?.id) return false;
@@ -342,17 +359,6 @@ const closeModal = (): void => {
   state.openModal = false;
   emits('unmount');
 };
-
-watchEffect(() => {
-  state.tableSpecification = useSpecificationItems({
-    entity: {
-      cbed: state.listCbed,
-      detal: state.listDetal,
-      pokDet: state.listPokDet,
-      material: state.materialList
-    }
-  });
-});
 
 const updateProductForModal = async (): Promise<void> => {
   state.loader = true;
@@ -379,17 +385,9 @@ const updateProductForModal = async (): Promise<void> => {
   state.loader = false;
 };
 
-watch(
-  () => props.open,
-  async () => {
-    if (!props.id) {
-      return (state.openModal = false);
-    }
-
-    state.openModal = props.open;
-    await updateProductForModal();
-  }
-);
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 
 onMounted(async () => {
   if (!props.id) {
@@ -403,10 +401,6 @@ onMounted(async () => {
 
   if (isEmpty(state.selectedProduct)) return (state.openModal = false);
 });
-
-const changeSlide = (id: number): void => {
-  mediaSliderRef.value.changeSlide(id);
-};
 </script>
 
 <style scoped>

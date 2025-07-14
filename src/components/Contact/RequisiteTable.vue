@@ -175,6 +175,13 @@ watch(
   { deep: true }
 );
 
+watch(
+  () => entity.value,
+  () => {
+    state.entity = Object.assign(state.entity, { requisites: entity.value });
+  }
+);
+
 const addRequisite = (): void => {
   state.entity.requisites.push({
     title: {
@@ -195,13 +202,6 @@ const selectTypeRequisite = (item: string, index: number): void => {
 
   state.entity.requisites[index].title.type = newValue;
 };
-
-watch(
-  () => entity.value,
-  () => {
-    state.entity = Object.assign(state.entity, { requisites: entity.value });
-  }
-);
 
 onMounted(async () => {
   state.entity = Object.assign(state.entity, { requisites: entity.value });

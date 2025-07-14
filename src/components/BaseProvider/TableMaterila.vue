@@ -10,7 +10,7 @@
       :title="'Тип'"
       :isTypeTable="true"
       :type="'material_type'"
-      @paginationfunction="unmount_pagination_fetch_material_type"
+      @paginationfunction="unmountPaginationFetchMaterialType"
       @unmount_clear_items="clearTypeMaterial"
       @clickItem="clickItem"
       data-testid="TableMaterila-TypeMaterialPaginationTable-Component"
@@ -24,7 +24,7 @@
       :typeId="state.typeId"
       :title="'Подтип'"
       :type="'subtype_material'"
-      @paginationfunction="unmount_pagination_fetch_material_subtype"
+      @paginationfunction="unmountPaginationFetchMaterialSubtype"
       @unmount_clear_items="clearSubtypeMaterial"
       @clickItem="clickItem"
       data-testid="TableMaterila-SubtypeMaterialPaginationTable-Component"
@@ -40,7 +40,7 @@
       :isMainTable="true"
       :title="'Наименование'"
       :type="'material'"
-      @paginationfunction="unmount_pagination_fetch_material"
+      @paginationfunction="unmountPaginationFetchMaterial"
       @unmount_clear_items="clearMaterial"
       @clickItem="clickItem"
       data-testid="TableMaterila-MaterialPaginationTable-Component"
@@ -81,19 +81,19 @@ const materialRef = ref(null);
 const subtypeMaterialRef = ref(null);
 const typeMaterialRef = ref(null);
 
-const unmount_pagination_fetch_material = async data => {
+const unmountPaginationFetchMaterial = async data => {
   state.loader = true;
   await materialStore.fetchGetAllMaterialsProviderPagination(data);
   state.loader = false;
 };
 
-const unmount_pagination_fetch_material_type = async data => {
+const unmountPaginationFetchMaterialType = async data => {
   state.loader = true;
   await materialStore.fetchGetAllMaterialsTypeProviderPagination(data);
   state.loader = false;
 };
 
-const unmount_pagination_fetch_material_subtype = async data => {
+const unmountPaginationFetchMaterialSubtype = async data => {
   state.loader = true;
   await materialStore.fetchGetAllMaterialsSubtypeProviderPagination(data);
   state.loader = false;

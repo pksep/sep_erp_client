@@ -166,6 +166,20 @@ const state = reactive({
 
 const entity = defineModel();
 
+watch(
+  () => props.editable,
+  () => {
+    state.isEdit = props.editable;
+  }
+);
+
+watch(
+  () => entity.value,
+  () => {
+    state.entity = Object.assign(state.entity, { contacts: entity.value });
+  }
+);
+
 const handleUpdateData = (contact: ModelContact): void => {
   const updatedContactIndex = state.entity.contacts.findIndex(
     c => c.id === contact.id
@@ -176,13 +190,6 @@ const handleUpdateData = (contact: ModelContact): void => {
     state.entity.contacts.push(contact);
   }
 };
-
-watch(
-  () => props.editable,
-  () => {
-    state.isEdit = props.editable;
-  }
-);
 
 const openContactInfo = (id: number): void => {
   state.selectedContactId = id;
@@ -206,13 +213,6 @@ const closeModal = () => {
   state.selectedContactId = null;
   state.showModal = false;
 };
-
-watch(
-  () => entity.value,
-  () => {
-    state.entity = Object.assign(state.entity, { contacts: entity.value });
-  }
-);
 
 onMounted(async () => {
   state.entity = Object.assign(state.entity, { contacts: entity.value });

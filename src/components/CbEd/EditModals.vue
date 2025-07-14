@@ -19,7 +19,7 @@
       @unmount-close="unmountCloseModal"
     />
     <ModalComplect
-      v-if="state.show_complect_modal && props.izd"
+      v-if="state.showComplectModal && props.izd"
       :key="props.parametrsDetal.key"
       :parametrs="{ type: props.typeIzd, entity: props.izd }"
       :data-testid="`${props.dataTestid}-ModalComplect`"
@@ -50,8 +50,8 @@ const state = reactive({
   parametrsMaterial: {
     id: null
   },
-  show_complect_modal: false,
-  key_complect_modal: random(1, 999)
+  showComplectModal: false,
+  keyComplectModal: random(1, 999)
 });
 
 const unmountCloseModal = (): void => {

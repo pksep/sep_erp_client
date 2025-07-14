@@ -90,20 +90,20 @@ const state = reactive({
   )
 });
 
-const selectProvider = (providers: ModelProviders[]) => {
+const selectProvider = (providers: ModelProviders[]): void => {
   state.selectedProviders = [...providers];
 };
 
-const unselect = (id: number) => {
+const unselect = (id: number): void => {
   state.selectedProviders = state.selectedProviders.filter(p => p.id !== id);
 };
 
-const unmountProviders = () => {
+const unmountProviders = (): void => {
   emits('change', state.selectedProviders);
   closeModal();
 };
 
-const closeModal = () => {
+const closeModal = (): void => {
   state.openModal = false;
   emits('unmount');
 };

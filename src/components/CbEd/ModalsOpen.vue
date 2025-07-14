@@ -36,14 +36,11 @@ interface IModalsProps {
   izd: any;
 }
 
-const props = withDefaults(defineProps<IModalsProps>());
+const props = withDefaults(defineProps<IModalsProps>(), {});
 
 const state = reactive({
   parametrsDetal: null,
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
   parametrsCbed: null,
-  materialKey: random(1, 999),
   materialId: null,
 
   showComplectModal: false,

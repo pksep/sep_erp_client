@@ -265,7 +265,7 @@
     :entity-id="state.selectedCbEd?.id"
     :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
-    @unmount="unmount_tech_process"
+    @unmount="unmountTechProcess"
     :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
   />
 </template>
@@ -302,14 +302,9 @@ const props = withDefaults(defineProps<IModalCbedProps>(), {});
 
 const state = reactive({
   loader: false,
-  inputs: '',
-  showProviders: false,
-  keyProvidersModal: random(1, 999),
   openModal: false,
   selectedCbEd: null,
   getAccessoryFields: null,
-  show_node_modal: false,
-  key_node_modal: random(1, 999),
 
   materialList: [],
   listPokDet: [],
@@ -323,10 +318,36 @@ const state = reactive({
 
 const mediaSliderRef = ref(null);
 
+watchEffect(() => {
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.listCbed,
+      detal: state.listDetal,
+      pokDet: state.listPokDet,
+      material: state.materialList
+    }
+  });
+});
+
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) return (state.openModal = false);
+    state.openModal = props.open;
+    await updateCbedForModal();
+  }
+);
+
+watchEffect(() => {
+  if (!state.selectedCbEd) return;
+  const { cbed, products } = state.selectedCbEd;
+  state.getAccessoryFields = { cbeds: cbed, products };
+});
+
 const openInNewTabHandle = () => {
   openInNewTab(`/cbed/edit/false/${state.selectedCbEd.id}`);
 };
-const unmount_tech_process = tp => {
+const unmountTechProcess = tp => {
   if (!tp?.id) return false;
 
   state.selectedCbEd.techProcesses = tp;
@@ -357,17 +378,6 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
-watchEffect(() => {
-  state.tableSpecification = useSpecificationItems({
-    entity: {
-      cbed: state.listCbed,
-      detal: state.listDetal,
-      pokDet: state.listPokDet,
-      material: state.materialList
-    }
-  });
-});
-
 const updateCbedForModal = async (): Promise<void> => {
   state.loader = true;
   state.selectedCbEd = await cbedStore.getOneCbEdById({
@@ -382,7 +392,10 @@ const updateCbedForModal = async (): Promise<void> => {
   if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
 
   state.loader = false;
-  if (isEmpty(state.selectedCbEd)) return (state.openModal = false);
+  if (isEmpty(state.selectedCbEd)) {
+    state.openModal = false;
+    return null;
+  }
 
   if (state.selectedCbEd.materialList)
     state.materialList = state.selectedCbEd.materialList;
@@ -393,20 +406,9 @@ const updateCbedForModal = async (): Promise<void> => {
   if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
 };
 
-watch(
-  () => props.open,
-  async () => {
-    if (!props.id) return (state.openModal = false);
-    state.openModal = props.open;
-    await updateCbedForModal();
-  }
-);
-
-watchEffect(() => {
-  if (!state.selectedCbEd) return;
-  const { cbed, products } = state.selectedCbEd;
-  state.getAccessoryFields = { cbeds: cbed, products };
-});
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 
 onMounted(async () => {
   if (!props.id) return (state.openModal = false);
@@ -416,10 +418,6 @@ onMounted(async () => {
   }
   await updateCbedForModal();
 });
-
-const changeSlide = (id: number): void => {
-  mediaSliderRef.value.changeSlide(id);
-};
 </script>
 
 <style scoped>

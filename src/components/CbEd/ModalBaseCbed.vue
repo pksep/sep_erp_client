@@ -26,17 +26,19 @@
       light
     />
   </BaseModal>
+
   <ModalCbed
-    :id="state.parametrs_cbed"
+    :id="state.parametrsCbed"
     :key="state.cbedModalKey"
     :data-testid="`${props.dataTestid}-ModalCbed`"
-    v-if="state.parametrs_cbed"
+    v-if="state.parametrsCbed"
   />
+
   <ModalProduct
-    :id="state.parametrs_product"
+    :id="state.parametrsProduct"
     :key="state.productModalKey"
     :data-testid="`${props.dataTestid}-ModalProduct`"
-    v-if="state.parametrs_product"
+    v-if="state.parametrsProduct"
   />
 </template>
 <script setup lang="ts">
@@ -79,8 +81,9 @@ const state = reactive({
   tr_cb: null,
   tr_product: null,
   oneProductListCbed: [],
-  parametrs_cbed: null,
-  parametrs_product: null,
+  oneProductListDetal: [],
+  parametrsCbed: null,
+  parametrsProduct: null,
   productModalKey: random(1, 999),
   cbedModalKey: 0,
   units: ['шт', 'л', 'кг', 'м', 'м.куб'],
@@ -144,7 +147,7 @@ const response = (list): void => {
 
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
-  state.parametrs_cbed = cb.id;
+  state.parametrsCbed = cb.id;
   state.cbedModalKey = random(1, 999);
 };
 
@@ -177,8 +180,14 @@ const setProduct = async ({ product, e }) => {
 
 const infoModalProduct = product => {
   if (!product) return false;
-  state.parametrs_product = product.id;
+  state.parametrsProduct = product.id;
   state.productModalKey = random(1, 999);
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+
+  emits('unmount');
 };
 
 onMounted(() => {
@@ -191,12 +200,6 @@ onMounted(() => {
     props.relativeCbedId
   ].filter(id => id);
 });
-
-const closeModal = (): void => {
-  state.openModal = false;
-
-  emits('unmount');
-};
 </script>
 
 <style scoped>

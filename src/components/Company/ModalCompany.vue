@@ -384,12 +384,13 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 
+const companyStore = useCompanyStore();
+
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false,
   dataTestid: 'ModalCompany'
 });
-
-const companyStore = useCompanyStore();
+const emits = defineEmits(['close']);
 
 const state = reactive({
   openModal: false,
@@ -401,6 +402,75 @@ const state = reactive({
   historyModal: false,
   historyActionName: computed(() => [])
 });
+
+const closeModal = () => {
+  state.openModal = false;
+
+  emits('close');
+};
+
+const unmountAttachment = async (entity: IAttachmentList): Promise<void> => {
+  state.entity.materials = entity.materials;
+  state.entity.equipments = entity.equipments;
+  state.entity.instruments = entity.instruments;
+  state.entity.inventary = entity.inventary;
+};
+
+const saveCompany = async (): Promise<void> => {
+  let isOk: boolean;
+  const data: CreateCompanyDtoZodType = {
+    name: state.entity.name,
+    inn: state.entity.inn,
+    cpp: state.entity.cpp,
+    description: state.entity.description,
+    attention: state.entity.attention,
+    type: state.entity.type,
+    requisites: state.entity.requisites,
+    documentIds: state.entity.documents.map(item => item.id),
+    contactIds: state.entity.contacts.map(item => item.id),
+    materialIds: state.entity.materials.map(item => item.id),
+    equipmentIds: state.entity.equipments.map(item => item.id),
+    instrumentIds: state.entity.instruments.map(item => item.id),
+    inventaryIds: state.entity.inventary.map(item => item.id)
+  };
+  if (state.action === ActionsEnum.create) {
+    isOk = await companyStore.addCompany(data);
+  } else {
+    const updatedData: UpdateCompanyDtoZodType = {
+      ...data,
+      id: state.entity.id
+    };
+    isOk = await companyStore.updateCompany(updatedData);
+  }
+
+  if (isOk) {
+    closeModal();
+  }
+};
+
+const banCompany = (): void => {
+  companyStore.deleteCompanyById(props.id);
+  state.banDialogOpen = true;
+  closeModal();
+};
+
+const cancelEdit = (): void => {
+  if (state.action === ActionsEnum.create) {
+    closeModal();
+    return;
+  }
+  state.entity = JSON.parse(JSON.stringify(state.company));
+  state.isEdit = false;
+};
+
+const toggleType = (type: EnumCompanyType): void => {
+  const index = state.entity.type.indexOf(type);
+  if (index === -1) {
+    state.entity.type.push(type);
+  } else {
+    state.entity.type.splice(index, 1);
+  }
+};
 
 onMounted(async () => {
   if (props.id) {
@@ -471,77 +541,6 @@ onMounted(async () => {
 onUnmounted(() => {
   closeModal();
 });
-
-const emits = defineEmits(['close']);
-
-const closeModal = () => {
-  state.openModal = false;
-
-  emits('close');
-};
-
-const unmountAttachment = async (entity: IAttachmentList): Promise<void> => {
-  state.entity.materials = entity.materials;
-  state.entity.equipments = entity.equipments;
-  state.entity.instruments = entity.instruments;
-  state.entity.inventary = entity.inventary;
-};
-
-const saveCompany = async (): Promise<void> => {
-  let isOk: boolean;
-  const data: CreateCompanyDtoZodType = {
-    name: state.entity.name,
-    inn: state.entity.inn,
-    cpp: state.entity.cpp,
-    description: state.entity.description,
-    attention: state.entity.attention,
-    type: state.entity.type,
-    requisites: state.entity.requisites,
-    documentIds: state.entity.documents.map(item => item.id),
-    contactIds: state.entity.contacts.map(item => item.id),
-    materialIds: state.entity.materials.map(item => item.id),
-    equipmentIds: state.entity.equipments.map(item => item.id),
-    instrumentIds: state.entity.instruments.map(item => item.id),
-    inventaryIds: state.entity.inventary.map(item => item.id)
-  };
-  if (state.action === ActionsEnum.create) {
-    isOk = await companyStore.addCompany(data);
-  } else {
-    const updatedData: UpdateCompanyDtoZodType = {
-      ...data,
-      id: state.entity.id
-    };
-    isOk = await companyStore.updateCompany(updatedData);
-  }
-
-  if (isOk) {
-    closeModal();
-  }
-};
-
-const banCompany = (): void => {
-  companyStore.deleteCompanyById(props.id);
-  state.banDialogOpen = true;
-  closeModal();
-};
-
-const cancelEdit = (): void => {
-  if (state.action === ActionsEnum.create) {
-    closeModal();
-    return;
-  }
-  state.entity = JSON.parse(JSON.stringify(state.company));
-  state.isEdit = false;
-};
-
-const toggleType = (type: EnumCompanyType): void => {
-  const index = state.entity.type.indexOf(type);
-  if (index === -1) {
-    state.entity.type.push(type);
-  } else {
-    state.entity.type.splice(index, 1);
-  }
-};
 </script>
 
 <style scoped>

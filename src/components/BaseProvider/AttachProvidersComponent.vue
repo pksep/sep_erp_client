@@ -76,10 +76,6 @@ const state = reactive({
 
 const entity = defineModel();
 
-onMounted(async () => {
-  state.entity = { providers: entity };
-});
-
 watch(
   () => props.editable,
   () => {
@@ -94,6 +90,10 @@ const unmountProvidersModal = (res): void => {
 const deleteProvider = (index: number): void => {
   state.entity.providers = state.entity.providers.filter((_, i) => i !== index);
 };
+
+onMounted(async () => {
+  state.entity = { providers: entity };
+});
 </script>
 
 <style scoped>
