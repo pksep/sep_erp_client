@@ -2,11 +2,13 @@
   <div data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
-        <YCalendar
-          is-range
-          @change="unmountDatepickerRange"
-          :data-testid="`BoardFilters-Calendar`"
-        />
+        <YTooltip hint="Дата планируемой отгрузки" position="top-center">
+          <YCalendar
+            is-range
+            @change="unmountDatepickerRange"
+            :data-testid="`BoardFilters-Calendar`"
+          />
+        </YTooltip>
         <YSelectFilter
           style="min-width: 146px; width: fit-content"
           :options="unwrapTitle(getUsers)"
@@ -142,6 +144,9 @@ const handleSelectUser = (val: string) => {
 
 const unmountSelectOrderFilter = (ids: number[]): void => {
   state.filterObject.byOrder.orderId = ids.length ? ids : null;
+  if (!state.filterObject.byOrder.customer) {
+    state.filterObject.byOrder.customer = OrderTypeEnum.buyer;
+  }
   emit('unmount', state.filterObject);
 };
 
@@ -234,5 +239,6 @@ onMounted(async () => {
 
 :deep(.filter__header) {
   height: 44px;
+  max-width: 310px !important;
 }
 </style>

@@ -93,6 +93,7 @@ const state = reactive({
 const selectProductionTask = (productionTask?: ModelProductionTask): void => {
   state.selectProductionTasks = productionTask ? [productionTask] : [];
   state.productionTaskModal = false;
+  state.isOpen = false;
   emit('unmount-select', productionTask ? [productionTask.id] : []);
 };
 

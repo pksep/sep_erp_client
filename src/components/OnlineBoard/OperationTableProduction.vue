@@ -89,7 +89,7 @@
       <template #search>
         <YSearch
           style="width: 590px"
-          placeholder="Поиск по наименованию"
+          placeholder="Поиск по обозначению и наименованию"
           show-history
           v-model="state.searchString"
           @enter="handleSearch"
@@ -206,10 +206,10 @@
               <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
             </YTableTd>
             <YTableTd
-              style="padding: 6.5px"
+              style="padding: 0 0 0 6.5px"
               :rowspan="1"
               data-testid="OperationTableProduction-tdType"
-              v-if="props.workingType === 'ass'"
+              v-if="props.workingType === StockOrderType.ass"
             >
               <YBadges
                 :text="
@@ -551,5 +551,13 @@ const handlePaginate = () => {
 }
 .border-left {
   border-left: 0.5px solid var(--border-grey) !important;
+}
+
+td {
+  word-break: break-word;
+}
+
+th {
+  padding-inline: 5px !important;
 }
 </style>

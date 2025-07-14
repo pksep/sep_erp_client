@@ -69,7 +69,7 @@
     <template #search>
       <YSearch
         style="width: 590px"
-        placeholder="Поиск по наименованию"
+        placeholder="Поиск по обозначению и наименованию"
         show-history
         v-model="state.searchString"
         @enter="handleSearch"
@@ -141,8 +141,14 @@
         <YTableTd
           data-testid="OperationTable-tdType"
           v-if="props.workingType === StockOrderType.ass"
+          style="padding: 0 0 0 6.5px"
         >
-          <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>
+          <YBadges
+            :text="item?.type_izd === ActionEntityTypes.cbed ? 'СБ' : 'ИЗД'"
+            type="contrast-blue"
+            readonly
+            disabled
+          />
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdUrgencyDate">
           {{ returnUrgencyDate(item) }}
@@ -151,9 +157,9 @@
           {{ returnFirstDate(item) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdOrdered" class="center">
-          {{ '-' }}
+          {{ item.actualCount }}
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdOrdered" class="center">
+        <YTableTd data-testid="OperationTable-tdOrdered-2" class="center">
           {{ item.actualCount }}
         </YTableTd>
         <YTableTd
@@ -439,5 +445,13 @@ const handlePaginate = () => {
   & span {
     font-weight: 700;
   }
+}
+
+td {
+  word-break: break-word;
+}
+
+th {
+  padding-inline: 5px !important;
 }
 </style>
