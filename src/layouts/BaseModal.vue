@@ -30,133 +30,130 @@
         :data-testid="`${props.dataTestid}-Select-Button`"
       >
         <YIcon name="plus16" width="16" height="16" />
-        Добавить
+        {{ $tt('baseModal.add') }}
       </YButton>
 
-      <div
-        class="table-yui-kit__border"
-        v-if="state.list.length > 0 && !props.getOne"
-        :data-testid="`${props.dataTestid}-Table-Box`"
-      >
-        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-          <thead
-            class="table-yui-kit__thead"
-            :data-testid="`${props.dataTestid}-Thead`"
+      <template v-if="$slots['add-table']">
+        <slot name="add-table" />
+      </template>
+      <template v-else>
+        <div
+          class="table-yui-kit__border"
+          v-if="state.list.length > 0 && !props.getOne"
+          :data-testid="`${props.dataTestid}-Table-Box`"
+        >
+          <table
+            class="table-yui-kit"
+            :data-testid="`${props.dataTestid}-Table`"
           >
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            <thead
+              class="table-yui-kit__thead"
+              :data-testid="`${props.dataTestid}-Thead`"
             >
-              <th
-                class="table-yui-kit__th colored"
-                width="260px"
-                :data-testid="`${props.dataTestid}-Thead-Designation`"
+              <tr
+                class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-Thead-TableRow`"
               >
-                Обозначение
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="280px"
-                :data-testid="`${props.dataTestid}-Thead-Name`"
-              >
-                Наименование
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="65px"
-                :data-testid="`${props.dataTestid}-Thead-Ez`"
-              >
-                ЕИ
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="160px"
-                :data-testid="`${props.dataTestid}-Thead-Count`"
-              >
-                Количество
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="40px"
-                :data-testid="`${props.dataTestid}-Thead-Remove`"
-              ></th>
-            </tr>
-          </thead>
-          <tbody class="table-yui-kit__tbody">
-            <tr
-              class="table-yui-kit__tr"
-              v-for="item of state.list"
-              :key="item.id"
-              :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
-            >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Designation`"
-              >
-                <template v-if="!props.isDesignationPossibleToEdit">
-                  {{ item.designation }}
-                </template>
-
-                <YInput
-                  v-if="props.isDesignationPossibleToEdit"
-                  type="text"
-                  v-model="item.designation"
-                  class="table-input initial"
-                  :data-testid="`${props.dataTestid}-Designation-Input`"
-                  placeholder="Введите обозначение"
-                />
-              </td>
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Name`"
-              >
-                {{ item.name }}
-                <DiscontinuedIcon v-if="item.discontinued" />
-              </td>
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Unit`"
-              >
-                <YDropdown
-                  v-if="false"
-                  class="base-modal__dropdown"
-                  :options="state.units"
-                  @change="val => (item.units = state.units.indexOf(val) + 1)"
-                  :defaultOption="state.units[item.units - 1]"
-                  :data-testid="`${props.dataTestid}-Unit-Dropdown`"
-                />
-                {{ state.units[item.units - 1] }}
-              </td>
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Number`"
-              >
-                <YInputNumber
-                  size="small"
-                  :model-value="item.quantity"
-                  @update:model-value="event => changeKolvo(event, item)"
-                  class="table-input active"
-                  :min="1"
-                  :data-testid="`${props.dataTestid}-Quantity-Input`"
-                />
-              </td>
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`${props.dataTestid}-Tbody-Remove`"
-              >
-                <YButton
-                  type="ghost"
-                  @click="deleteItem(item.id)"
-                  size="small"
-                  :data-testid="`${props.dataTestid}-Remove-Button`"
+                <template
+                  v-for="item of state.baseModalboxTableItems.header"
+                  :key="item.label"
                 >
-                  <YIcon name="delete-small" />
-                </YButton>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                  <YTableTh
+                    v-if="boxFileds(item.label)"
+                    :class="`base-modal__table-${item.label}`"
+                    :data-testid="`${props.dataTestid}-Thead-${toPascalCase(item.label)}`"
+                  >
+                    {{ $tt(`baseModal.boxTable.${item.label}`) }}
+                  </YTableTh>
+                </template>
+              </tr>
+            </thead>
+            <tbody class="table-yui-kit__tbody">
+              <tr
+                class="table-yui-kit__tr"
+                v-for="item of state.list"
+                :key="item.id"
+                :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
+              >
+                <td
+                  v-if="boxFileds('designation')"
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-Designation`"
+                >
+                  <template v-if="!props.isDesignationPossibleToEdit">
+                    {{ item.designation }}
+                  </template>
+
+                  <YInput
+                    v-if="props.isDesignationPossibleToEdit"
+                    type="text"
+                    v-model="item.designation"
+                    class="table-input initial"
+                    :data-testid="`${props.dataTestid}-Designation-Input`"
+                    placeholder="Введите обозначение"
+                  />
+                </td>
+                <td
+                  class="table-yui-kit__td"
+                  v-if="boxFileds('name')"
+                  :data-testid="`${props.dataTestid}-Tbody-Name`"
+                >
+                  {{ item.name }}
+                  <AlertTriangle
+                    v-if="item?.attention"
+                    :text="item?.description"
+                  />
+                  <DiscontinuedIcon v-if="item.discontinued" />
+                </td>
+                <td
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-Unit`"
+                  v-if="boxFileds('ez')"
+                >
+                  <YDropdown
+                    v-if="item.availableUnits?.length"
+                    class="base-modal__dropdown"
+                    :options="state.units"
+                    @change="val => handleChangeUnit(item, val)"
+                    :defaultOption="state.units[item.units - 1]"
+                    :data-testid="`${props.dataTestid}-Unit-Dropdown`"
+                  />
+                  <span v-else>{{ state.units[item.units - 1] }}</span>
+                </td>
+                <td
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-Number`"
+                  v-if="boxFileds('number')"
+                >
+                  <YInputNumber
+                    size="small"
+                    :model-value="item.quantity"
+                    @update:model-value="value => changeKolvo(value, item)"
+                    :is-integer="item.units === 1"
+                    class="table-input active"
+                    :min="item.units === 1 ? 1 : 0"
+                    :data-testid="`${props.dataTestid}-Quantity-Input`"
+                  />
+                </td>
+                <td
+                  v-if="boxFileds('remove')"
+                  class="table-yui-kit__td"
+                  :data-testid="`${props.dataTestid}-Tbody-Remove`"
+                >
+                  <YButton
+                    type="ghost"
+                    @click="deleteItem(item.id)"
+                    size="small"
+                    :data-testid="`${props.dataTestid}-Remove-Button`"
+                  >
+                    <YIcon name="delete-small" />
+                  </YButton>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </section>
     <div
       class="base-modal__section-button-return"
@@ -167,89 +164,159 @@
         type="outline"
         :data-testid="`${props.dataTestid}-Cancel-Button`"
       >
-        Отменить
+        {{ $tt('baseModal.cancel') }}
       </YButton>
 
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
-        :disabled="state.isDisabled && props.getOne"
+        :disabled="
+          state.isDisabledAdd !== undefined
+            ? state.isDisabledAdd
+            : state.isDisabled && props.getOne
+        "
       >
-        Добавить
+        {{ $tt('baseModal.add') }}
       </YButton>
     </div>
   </YModal>
 </template>
 <script setup lang="ts">
-import { onBeforeMount, reactive, watchEffect } from 'vue';
+import { onBeforeMount, reactive, watch, watchEffect } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
-import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import {
+  IUnitsMeasurementStructure,
+  UnitsEnum
+} from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { toPascalCase } from '@/utils';
+import { baseModalboxTableItems } from './base-modal';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
-const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
+const emits = defineEmits([
+  'unmount',
+  'response',
+  'response-add',
+  'setIgnoreIds'
+]);
 const selected = defineModel();
 
 const props = withDefaults(defineProps<IBaseModalProps>(), {
   list: () => [],
   openModal: false,
+  enableDataCheck: true,
   isDesignationPossibleToEdit: false
 });
 
 interface IStateType {
   isDisabled: boolean;
+  isDisabledAdd: boolean;
   idsToIgnore: number[];
   isDelete: boolean;
   units: UnitsEnum[];
   list: IListType[];
+  baseModalboxTableItems: { header: Array<{ label: string }> };
   openModal: boolean;
 }
 
 const state = reactive<IStateType>({
   isDisabled: true,
+  isDisabledAdd: true,
   isDelete: false,
   idsToIgnore: [],
   units: Object.values(UnitsEnum),
   list: [],
+  baseModalboxTableItems,
   openModal: props.openModal
 });
 
+const boxFileds = (title: string): boolean =>
+  props.boxFields ? props.boxFields.includes(title) : true;
+
 watchEffect(() => {
   state.isDisabled = props.isDisabled;
+});
+
+watch([() => props.isDisabledAdd, () => props.openModal], () => {
+  state.isDisabledAdd = props.isDisabledAdd;
 });
 
 watchEffect(() => {
   state.openModal = props.openModal;
 });
 
-watchEffect(() => {
-  state.list = JSON.parse(JSON.stringify(props.list));
-});
+watch(
+  () => props.list,
+  () => {
+    state.list = JSON.parse(JSON.stringify(props.list));
+  },
+  { immediate: true, deep: true }
+);
+
+const handleChangeUnit = (item: IListType, type: UnitsEnum): void => {
+  item.units = state.units.indexOf(type) + 1;
+};
 
 const respons = (): void => {
   if (!selected.value) return;
   const add = !state.list.some(item => item.id === selected.value.id);
 
-  const defaultList = {
+  const [units, availableUnits] = getUnits(selected.value);
+
+  const defaultList: IListType = {
     designation: selected.value.designation,
     name: selected.value.name,
     id: selected.value.id,
     discontinued: selected.value.discontinued,
     quantity: 1,
-    units: 1,
+    units: units,
+    availableUnits,
     characteristics: selected.value.characteristics || null
   };
   if (add && !props.getOne) {
     state.list = [...state.list, defaultList];
+    state.isDisabledAdd = false;
+    emits('response-add', state.list);
 
     setIgnoreIdsList();
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
+    state.isDisabledAdd = false;
+    emits('response-add', state.list);
 
     setIgnoreIdsList();
     return;
   }
+};
+
+//**Возвращает первый доступный тип единицы измерения и массив доступных единиц измерения */
+const getUnits = <
+  T extends { units_measurement?: IUnitsMeasurementStructure[] }
+>(
+  entity: T
+): [number, UnitsEnum[] | null] => {
+  if (!entity.units_measurement) return [1, null];
+
+  const unitsMeasurement = entity.units_measurement;
+
+  let firstUnit = 1;
+  let isFindFirstAvailableUnit = false;
+  const unitsArr: UnitsEnum[] = [];
+
+  for (const unit of unitsMeasurement) {
+    if (unit.used) {
+      if (!isFindFirstAvailableUnit) {
+        isFindFirstAvailableUnit = true;
+        firstUnit = unit.units_type;
+      }
+
+      unitsArr.push(state.units[unit.units_type - 1]);
+    }
+  }
+
+  return [firstUnit, unitsArr];
 };
 
 const returnList = (): void => {
@@ -258,8 +325,36 @@ const returnList = (): void => {
 
     if (add && props.getOne) state.list = [selected.value];
   }
-  emits('response', state.list);
-  closeModal();
+
+  const error = {};
+
+  if (!props.getOne && props.enableDataCheck) {
+    // проверяем на корректность данных
+    state.list.forEach(item => {
+      switch (item.units) {
+        case 1:
+          if (item.quantity < 1) {
+            error[0] = item.name + ' не может быть меньше 1';
+          }
+          break;
+
+        default:
+          if (item.quantity < 0.01) {
+            error[1] = item.name + ' не может быть меньше 0.01';
+          }
+          break;
+      }
+    });
+  }
+
+  const errorStrings = Object.values(error);
+
+  if (errorStrings.length === 0) {
+    emits('response', state.list);
+    closeModal();
+  } else {
+    showMessage('', errorStrings.join(', \n'), 'w');
+  }
 };
 
 const deleteItem = id => {
@@ -270,20 +365,30 @@ const deleteItem = id => {
 
 const closeModal = (): void => {
   state.openModal = false;
+  state.isDisabledAdd = true;
+  state.isDisabled = true;
   emits('unmount');
 };
 
-const changeKolvo = (event, item): void => {
-  const newValue = Number(event);
-  if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
-    showMessage(
-      '',
-      'Запрещено вводить числа меньше единицы или не целые.',
-      'w'
-    );
-    event.target.value = item.quantity;
+const changeKolvo = (value: string, item: IListType): void => {
+  const newValue = Number(value);
+
+  if (item.units === 1) {
+    if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
+      showMessage(
+        '',
+        'Запрещено вводить числа меньше единицы или не целые.',
+        'w'
+      );
+    } else {
+      item.quantity = newValue;
+    }
   } else {
-    item.quantity = newValue;
+    if (!newValue || newValue < 0.01) {
+      showMessage('', 'Запрещено вводить числа меньше 0.01.', 'w');
+    } else {
+      item.quantity = newValue;
+    }
   }
 };
 
@@ -344,6 +449,32 @@ onBeforeMount(() => {
   }
 }
 
+table {
+  th.table-th {
+    --th-vertical-padding: 13px;
+    --th-horizontal-padding: 8px;
+    border: none;
+    border-top: 0;
+    border-right: 0.5px solid var(--border-grey);
+    line-height: 100%;
+  }
+  th.base-modal__table-designation {
+    width: 260px;
+  }
+  th.base-modal__table-name {
+    width: 280px;
+  }
+  th.base-modal__table-ez {
+    width: 100px;
+  }
+  th.base-modal__table-count {
+    width: 160px;
+  }
+  th.base-modal__table-remove {
+    width: 40px;
+  }
+}
+
 .base-modal__section-select__button {
   justify-self: end;
 }
@@ -398,10 +529,6 @@ table.table-yui-kit {
   font-size: 14px;
   border: none;
   width: 100%;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  padding-block: 10px;
 }
 
 table.table-yui-kit tbody.table-yui-kit__tbody {

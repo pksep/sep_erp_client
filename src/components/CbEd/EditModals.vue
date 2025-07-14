@@ -13,10 +13,10 @@
       :data-testid="`${props.dataTestid}-ModalDetal`"
     />
     <ModalMaterialInformation
-      :key="state.parametrsMaterial.key"
-      v-if="state.parametrsMaterial.id"
+      :open="state.parametrsMaterial.id"
       :id="state.parametrsMaterial.id"
       :data-testid="`${props.dataTestid}-ModalMaterialInformation`"
+      @unmount-close="unmountCloseModal"
     />
     <ModalComplect
       v-if="state.show_complect_modal && props.izd"
@@ -30,11 +30,11 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { reactive, defineAsyncComponent } from 'vue';
-import type { IDataTestidProp } from './interfaces/interfaces';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import { IDataTestidProp } from '@/utils/types/types';
 
-const props = withDefaults(defineProps<IDataTestidProp>, {
+const props = withDefaults(defineProps<IDataTestidProp>(), {
   dataTestid: 'EditModals'
 });
 
@@ -48,12 +48,15 @@ const state = reactive({
     key: random(1, 999)
   },
   parametrsMaterial: {
-    id: null,
-    key: random(1, 999)
+    id: null
   },
   show_complect_modal: false,
   key_complect_modal: random(1, 999)
 });
+
+const unmountCloseModal = (): void => {
+  state.parametrsMaterial.id = null;
+};
 
 const ModalDetal = defineAsyncComponent(
   () => import('@/components/BaseDetal/ModalDetal')

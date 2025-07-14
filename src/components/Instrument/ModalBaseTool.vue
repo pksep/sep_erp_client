@@ -167,10 +167,11 @@
       </div>
     </div>
     <ModalInstrumentInformation
-      v-if="state.showModalInformation"
-      :key="state.keyModalInformation"
+      :open="state.showModalInformation"
       :id="state.PPTInstrument.id"
+      @unmount="state.showModalInformation = false"
       :data-testid="`ModalBaseTool-ModalInstrumentInformation${state.PPTInstrument.id}`"
+      @unmount-close="unmountCloseModal"
     />
     <Loader v-if="state.loader" data-testid="ModalBaseTool-Loader" />
   </div>
@@ -220,6 +221,10 @@ const allRefs = ref(null);
 const insRefs = ref(null);
 const osnRefs = ref(null);
 const merRefs = ref(null);
+
+const unmountCloseModal = (): void => {
+  state.showModalInformation = false;
+};
 
 const clickTInstrument = instrument => {
   state.TInstrument = instrument;

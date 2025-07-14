@@ -515,7 +515,10 @@
               :data-testid="`TableOperation-TableCell-NameDetal${metal.id}`"
             >
               {{ metal.entity ? metal.entity.name : 'Нет детали' }}
-
+              <AlertTriangle
+                v-if="metal?.entity?.attention"
+                :text="metal?.entity?.description"
+              />
               <DiscontinuedIcon v-if="metal?.entity?.discontinued" />
             </td>
             <!--  Кол-во, шт  -->
@@ -887,6 +890,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -993,13 +997,11 @@ const unmountOperationPathMetal = async metall => {
 
 const unmountMarks = res => {
   if (res == 'closed') return false;
-  if (!res)
-    return showMessage('', 'Произошла ошибка при обработки запроса', 'e');
+  if (!res) return;
   if (res?.metaloworking_id)
     metalWorkingStore.updateMetalloWorkingMark({
       mark: res
     });
-  showMessage('', 'Отметка о выполнении успешно создана', 's');
 };
 
 const changeShowZag = parametr => {

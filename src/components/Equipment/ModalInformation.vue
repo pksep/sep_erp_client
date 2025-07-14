@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="short-information__modal"
-  >
+  <YModal v-bind="props" @close="closeModal" class="short-information__modal">
     <section
       class="short-information"
       v-if="state.equipment && state.equipment.name"
@@ -118,21 +114,21 @@
 import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
-import { computed, onMounted, reactive, ref, watchEffect } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 const equipmentStore = useEquipmentStore();
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<IYModalEmit>();
 const props = withDefaults(defineProps<IModalInformationProps>(), {});
 
 const state = reactive({
   inputs: '',
   itemFiles: null,
   showFile: false,
-  openModal: false,
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
@@ -146,21 +142,16 @@ const changeSlide = (id: number): void => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
-  emits('unmount');
+  emits('unmount-close');
 };
 
-onMounted(async () => {
-  if (!props.id) return (state.openModal = false);
-  state.openModal = true;
-  await equipmentStore.fetchOneEquipment(props.id);
-});
-
-watchEffect(async () => {
-  if (!props.id) return (state.openModal = false);
-  state.openModal = props.open;
-  await equipmentStore.fetchOneEquipment(props.id);
-});
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) return closeModal;
+    await equipmentStore.fetchOneEquipment(props.id);
+  }
+);
 </script>
 
 <style scoped>

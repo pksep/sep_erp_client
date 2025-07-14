@@ -1,24 +1,24 @@
 <template>
   <BaseModal
-    :openModal="state.openModal"
     data-testid="ModalBaseMaterial"
+    is-designation-possible-to-edit
+    v-model="state.material"
+    :openModal="state.openModal"
     :title
     :is-disabled="state.isDisabled"
-    :list="getListMaterial()"
-    v-model="state.material"
-    is-designation-possible-to-edit
-    @response="response"
+    :list="getListMaterial"
     :getOne="props.getOneMaterial"
+    @response="response"
     @unmount="closeModal"
     @setIgnoreIds="setIgnoreIds"
   >
     <MaterialTableList
-      @set="unmountSetMaterial"
-      :default-instans="props.instanMaterial"
       no-filter
       data-testid="ModalBaseMaterial-TableList"
+      :default-instans="props.instanMaterial"
       :light="props.light"
       :hidden-ids="state.idsToIgnore"
+      @set="unmountSetMaterial"
     />
   </BaseModal>
 </template>
@@ -36,6 +36,7 @@ import BaseModal from '@/layouts/BaseModal.vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import type { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { ModelMaterial } from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -45,6 +46,10 @@ const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
 });
 
 const emits = defineEmits(['respons-material', 'unmount']);
+
+const getListMaterial = computed(() =>
+  props.instanMaterial == 2 ? state.pokDetList : state.materialList
+);
 
 const state = reactive({
   material: null,
@@ -64,7 +69,7 @@ const setIgnoreIds = (newIdsToIgnore: number[]): void => {
 };
 
 const unmountSetMaterial = (
-  newMaterial: any,
+  newMaterial: ModelMaterial,
   type: PaginationTableTypes
 ): void => {
   if (type === PaginationTableTypes.item) {
@@ -74,9 +79,6 @@ const unmountSetMaterial = (
 };
 
 const response = (list): void => emits('respons-material', list);
-
-const getListMaterial = (): Array<any> =>
-  props.instanMaterial == 2 ? state.pokDetList : state.materialList;
 
 onMounted(async () => {
   if (props.listMaterial) {

@@ -11,7 +11,7 @@ type listItem = {
   units: number;
 };
 
-export interface IYModal {
+export interface IYModal extends IDataTestidProp {
   open: boolean;
   width?: string;
   height?: string;
@@ -22,6 +22,11 @@ export interface IYModalEmit {
   (e: 'unmount-close'): void;
   (e: 'unmount-unmounted'): void;
   (e: 'unmount-end-animation'): void;
+}
+
+export interface IModalActionEmit {
+  (e: 'unmount-print'): void;
+  (e: 'unmount-save'): void;
 }
 
 export interface ITableEmit {
@@ -190,7 +195,7 @@ export interface IFilterSelectProps extends IDataTestidProp {
   defaultValue?: string;
 }
 
-export interface IAccordionButton {
+export interface IAccordionButton extends IDataTestidProp {
   isOpen: boolean;
   type?: 'default' | 'white';
 }

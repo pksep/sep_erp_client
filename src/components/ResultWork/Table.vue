@@ -162,7 +162,12 @@
               @click.stop="openModalEntity(mark)"
               @dblclick.stop="openModalEntity(mark)"
             >
-              {{ mark?.entity?.name }}
+              {{ mark?.entity?.name }} <br />
+              <AlertTriangle
+                v-if="mark.entity?.attention"
+                :text="mark.entity?.description"
+              />
+              <DiscontinuedIcon v-if="mark.entity?.discontinued" />
             </YTableTd>
             <YTableTd
               data-testid="ResultWork-TbodyRow-NumberOrder"
@@ -266,7 +271,6 @@ import { $tt } from '@/utils/translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { ONE_DAY } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 
@@ -284,6 +288,8 @@ import type {
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const marksStore = useMarkStore();
 
@@ -356,10 +362,8 @@ const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: Date; end: Date } => {
   return {
-    start: dateRange?.start ? getUTCDate(dateRange?.start) : null,
-    end: dateRange.end
-      ? getUTCDate(new Date(dateRange?.end?.getTime() + ONE_DAY))
-      : null
+    start: dateRange?.start ? getUTCDate(dateRange?.start) : new Date(0),
+    end: dateRange?.end ? dateRange.end : new Date(8.64e15)
   };
 };
 
@@ -589,7 +593,9 @@ col.result-work__table-tr2__col-count {
     }
   }
 
-  th.search {
+  th.table-th.search {
+    --th-vertical-padding: 4px;
+    --th-horizontal-padding: 5px;
     background-color: var(--white);
   }
   .table-yui-kit__td-search__input {

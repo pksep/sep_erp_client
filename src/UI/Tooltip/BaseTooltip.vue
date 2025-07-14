@@ -11,11 +11,15 @@
         v-if="state.isShow"
         ref="hint"
         class="base-tooltip__hint"
+        :data-testId="`${props.dataTestid}`"
         @mouseenter="handleHintMouseEnter"
         @mouseleave="handleHintMouseLeave"
         @mousedown="handleHintMouseDown"
       >
-        <div class="base-tooltip__content">
+        <div
+          class="base-tooltip__content"
+          :data-testId="`${props.dataTestid}-Content`"
+        >
           <slot name="hint" />
         </div>
       </YScrollWrapperNew>
@@ -38,7 +42,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IBaseTooltipProps>(), {
-  isTeleport: true
+  isTeleport: true,
+  dataTestid: 'BaseTooltip'
 });
 
 const state = reactive<IBaseTooltipState>({

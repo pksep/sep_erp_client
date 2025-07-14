@@ -1,12 +1,24 @@
 <template>
-  <div class="accordion">
-    <div class="accordion__summary" @click="opened = !opened">
-      <AccordionButton class="accordion__summary__button" :is-open="opened" />
-      <h3>{{ props.title }}</h3>
+  <div class="accordion" :data-testid="`${props.dataTestid}-Accordion`">
+    <div
+      class="accordion__summary"
+      @click="opened = !opened"
+      :data-testid="`${props.dataTestid}-Accordion-Summary`"
+    >
+      <AccordionButton
+        class="accordion__summary__button"
+        :is-open="opened"
+        :data-testid="`${props.dataTestid}-Accordion-Button`"
+      />
+      <h3 :data-testid="`${props.dataTestid}-Title`">{{ props.title }}</h3>
     </div>
     <transition name="fade">
-      <div v-if="opened" class="accordion__content">
-        <hr />
+      <div
+        v-if="opened"
+        class="accordion__content"
+        :data-testid="`${props.dataTestid}-Content`"
+      >
+        <hr :data-testid="`${props.dataTestid}-Accordion-Hr`" />
         <slot />
       </div>
     </transition>
@@ -14,15 +26,23 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
+import { checlMinusTd } from '@/workers';
+import { BadAccordionProps } from './interfaces/interfaces';
 
-const props = defineProps<{
-  open?: boolean;
-  title: string;
-}>();
+const props = withDefaults(defineProps<BadAccordionProps>(), {
+  dataTestid: 'AccordionNoNative'
+});
 
 const opened = ref(false);
+
+watch(opened, async val => {
+  if (val) {
+    await nextTick();
+    checlMinusTd();
+  }
+});
 
 onMounted(() => {
   opened.value = !!props.open;

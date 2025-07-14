@@ -1,23 +1,26 @@
 <template>
   <div :data-testid="props.dataTestid" class="revision__history">
-    <h4 data-testid="TableRevision-History-Title">
+    <h4 :data-testid="`${props.dataTestid}-TableRevision-History-Title`">
       {{ $tt('revision.historyTable.title') }}
     </h4>
     <YTable
       @unmount-scroll="callPagination"
       class="revision__history__table-pagination"
+      :data-testid="`${props.dataTestid}-TableRevision-TablePagination`"
     >
       <template #head>
-        <YHeadTableRow>
+        <YHeadTableRow
+          :data-testid="`${props.dataTestid}-TableRevision-TableHead`"
+        >
           <YTableTh
             class="revision-history-table__th-number"
-            data-testid="TableRevision-TableHead-Number"
+            :data-testid="`${props.dataTestid}-TableRevision-TableHead-Number`"
             >№</YTableTh
           >
           <YTableTh
             v-if="props.typeObject !== EntityTypes.material"
             class="revision-history-table__th-designation"
-            data-testid="TableRevision-TableHead-Designation"
+            :data-testid="`${props.dataTestid}-TableRevision-TableHead-Designation`"
           >
             {{ $tt('revision.table.designation') }}
           </YTableTh>
@@ -27,7 +30,7 @@
           >
             <YTableTh
               :class="`${transformToClasses(item.label, ['revision', 'history-table'])}`"
-              :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+              :data-testid="`TableRevision-TableHeader-${toPascalCase(item.label)}`"
             >
               {{ $tt(item.label) }}
             </YTableTh>
@@ -40,7 +43,7 @@
           show-history
           v-model="state.searchString"
           @enter="keySearch"
-          data-testid="TableRevision-SearchInput"
+          :data-testid="`${props.dataTestid}-TableRevision-SearchInput`"
         />
       </template>
 
@@ -48,43 +51,55 @@
         <YTableRow
           v-for="(item, key) of state.getRevisions"
           :key="key"
-          :data-testid="`TableRevision-TableBody-Row${item.id}`"
+          :data-testid="`${props.dataTestid}-TableRevision-TableBody-Row${item.id}`"
         >
-          <YTableTd class="center" data-testid="TableRevision-TableData-Number">
+          <YTableTd
+            class="center"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-Number`"
+          >
             {{ key + 1 }}
           </YTableTd>
           <YTableTd
             v-if="props.typeObject !== EntityTypes.material"
-            data-testid="TableRevision-TableData-Designation"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-Designation`"
           >
             {{ item.entity?.designation || '-' }}
           </YTableTd>
           <YTableTd
-            data-testid="TableRevision-TableData-Name"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-Name`"
             class="table__revision-table-td__name"
             >{{ item.entity?.name
-            }}<DiscontinuedIcon v-if="item.discontinued" />
+            }}<AlertTriangle
+              v-if="item.entity?.attention"
+              :text="item.entity?.description"
+            /><DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
             class="center"
-            data-testid="TableRevision-TableData-Responsible"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-Responsible`"
           >
             {{ getUserLogin(item.user_id) }}
           </YTableTd>
-          <YTableTd class="center" data-testid="TableRevision-TableData-Was">
+          <YTableTd
+            class="center"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-Was`"
+          >
             {{ item.last_count }}
           </YTableTd>
-          <YTableTd class="center" data-testid="TableRevision-TableData-Became">
+          <YTableTd
+            class="center"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-Became`"
+          >
             {{ item.new_count }}
           </YTableTd>
           <YTableTd
             class="center"
-            data-testid="TableRevision-TableData-DateTime"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-DateTime`"
           >
             {{ getTimer(item.createdAt) }}
           </YTableTd>
           <YTableTd
-            data-testid="TableRevision-TableData-EntityType"
+            :data-testid="`${props.dataTestid}-TableRevision-TableData-EntityType`"
             class="center table__revision-table-td__name"
           >
             {{
@@ -109,6 +124,7 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { revisionHistoryTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();

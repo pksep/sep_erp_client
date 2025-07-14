@@ -76,9 +76,11 @@
           <span class="link">
             {{ company.name }}
           </span>
-          <span class="warning-block small" v-if="company.attention">
-            <YIcon name="alert-triangle" width="16" height="16" />
-          </span>
+
+          <AlertTriangle
+            v-if="company?.attention"
+            :text="company?.description"
+          />
         </YTableTd>
 
         <YTableTd class="table-company__td">
@@ -137,6 +139,7 @@ import { useCompanyStore } from '@/stores/company';
 import { dateToFormat, EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 import { TableNew } from 'sep-yui';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companyStore = useCompanyStore();
 
@@ -164,6 +167,19 @@ const state = reactive({
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof TableNew> | null>('table');
+
+watch(
+  () => props.params,
+  () => {
+    state.params = JSON.parse(JSON.stringify(props.params));
+    companyStore.clearCompanyPagination();
+    state.currentPage = 0;
+    state.checkedIds = [];
+    state.isFirstLoad = true;
+    updateData();
+  },
+  { deep: true }
+);
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
@@ -203,6 +219,7 @@ const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
   state.isFirstLoad = true;
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -262,22 +279,11 @@ const checkFirstOpenTable = async (): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));
 });
-
-watch(
-  () => props.params,
-  () => {
-    state.params = JSON.parse(JSON.stringify(props.params));
-    state.currentPage = 0;
-    state.checkedIds = [];
-    state.isFirstLoad = true;
-    updateData();
-  },
-  { deep: true }
-);
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');

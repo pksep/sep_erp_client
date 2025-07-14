@@ -70,11 +70,10 @@
       :data-testid="`${props.dataTestid}-Table-Item`"
     />
     <ModalMaterialInformation
-      v-if="state.showModal"
-      :open-modal="state.showModal"
-      @close="closeMaterialInformation"
-      :id="Number(state.selectEntities.materialId)"
+      :open="state.showModal"
+      :id="state.materialModalId"
       :data-testid="`${props.dataTestid}-Table-Modal${state.selectEntities.materialId}`"
+      @close="closeMaterialInformation"
     />
   </div>
 </template>
@@ -130,6 +129,7 @@ const state = reactive({
     materialId: null
   },
   selectTypeEntity: null,
+  materialModalId: null,
 
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
@@ -293,12 +293,14 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
   }
 };
 
-const dbChange = (): void => {
-  state.showModal = true;
+const dbChange = (id: number): void => {
+  state.materialModalId = id;
+  if (state.materialModalId) state.showModal = true;
 };
 
 const closeMaterialInformation = (): void => {
   state.showModal = false;
+  state.selectEntities.materialId = null;
 };
 
 onMounted(async () => {

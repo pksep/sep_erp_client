@@ -6,6 +6,8 @@ node_modules
 
 # local env files
 .env.*
+.env
+!.example.env
 
 # Log files
 npm-debug.log*
@@ -23,3 +25,5 @@ pnpm-debug.log*
 *.sw?
 .qodo
 .git-hooks/*
+.env
+!.example.env

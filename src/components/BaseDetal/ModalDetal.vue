@@ -216,7 +216,7 @@
               class="short-information__characteristic-items"
               :data-testid="`${props.dataTestid}-CharacteristicsMassZag-Items`"
             >
-              {{ state.getCharacteristics.mass }}
+              {{ state.getCharacteristics?.mass }}
             </span>
           </div>
           <div
@@ -296,10 +296,10 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import TableZag from '@/components/Metalloworking/TableZag';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableDocument from '@/components/FileBase/TableDocument';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import {
   IzdType,
@@ -340,9 +340,9 @@ const state = reactive({
   listCbed: [],
 
   d3_key: null,
-  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
+  getOneSelectDetal: null,
   getCharacteristics: computed(
-    () => detalStore.getOneSelectDetal.workpiece_characterization
+    () => detalStore.getOneSelectDetal?.workpiece_characterization || null
   ),
   selectedDetal: null
 });
@@ -396,7 +396,7 @@ const setDetal = async _id => {
     ]
   });
   if (isEmpty(getDetal)) return (state.openModal = false);
-  detalStore.addOneSelectDetal(getDetal);
+  state.getOneSelectDetal = getDetal;
 
   state.selectedDetal = getDetal;
   state.loader = false;
@@ -443,7 +443,9 @@ watch(
   () => props.open,
   async () => {
     state.openModal = props.open;
-    await updateDetalForModal();
+    if (props.open) {
+      await updateDetalForModal();
+    }
   }
 );
 

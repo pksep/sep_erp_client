@@ -2,14 +2,14 @@
   <div
     class="accordion-button"
     :class="buttonClass"
-    data-testId="AccordionButton"
+    :data-testId="`${props.dataTestid}`"
   >
     <YIcon
       name="chevron-right"
-      width="24px"
-      height="24px"
+      width="18px"
+      height="18px"
       class="accordion-button__arrow"
-      data-testId="AccordionButton-Icon"
+      :data-testId="`${props.dataTestid}-Arrow`"
     />
   </div>
 </template>
@@ -24,7 +24,8 @@ defineOptions({
 
 const props = withDefaults(defineProps<IAccordionButton>(), {
   isOpen: false,
-  type: 'default'
+  type: 'default',
+  dataTestid: 'AccordionButton'
 });
 
 const buttonClass = computed(() => [

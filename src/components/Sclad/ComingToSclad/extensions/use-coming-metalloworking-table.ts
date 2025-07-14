@@ -3,6 +3,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  EnumMetalloworkinCominFilter,
   ModelMetaloworkingComing,
   ParentTypeEnum
 } from '@sep-erp-server/zod-shared';
@@ -20,27 +21,27 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
     searchString: string;
     parentType: ParentTypeEnum | null;
     parentId: number | null;
+    filters: EnumMetalloworkinCominFilter;
   }>({
     isScrolling: false,
     page: 0,
     searchString: '',
     parentId: null,
-    parentType: null
+    parentType: null,
+    filters: EnumMetalloworkinCominFilter.all
   });
 
-  watch(
-    () => state.searchString,
-    async () => {
-      clearPagination();
-      await fetchMetaloworkingComing();
-    }
-  );
+  watch([() => state.searchString, () => state.filters], async () => {
+    clearPagination();
+    await fetchMetaloworkingComing();
+  });
 
   const fetchMetaloworkingComing = async (): Promise<void> => {
     const func = async (): Promise<void> => {
       await metalWorkingStore.fetchMetaloworkingComing({
         page: state.page,
         searchString: state.searchString,
+        filters: state.filters,
         parentData: {
           parentId: state.parentId,
           parentType: state.parentType
@@ -112,6 +113,7 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
 
   const resetFilter = (): void => {
     state.searchString = '';
+    state.filters = EnumMetalloworkinCominFilter.all;
   };
 
   return {

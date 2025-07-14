@@ -1,191 +1,412 @@
 <template>
-  <div data-testid="MovementObject-MovementObject-Container">
-    <h3 data-testid="MovementObject-MovementObject-Heading">
-      Движение Изделий, Сборок, Деталей
-    </h3>
-    <SelectObject
-      @unmount="unmount_select_object"
-      data-testid="MovementObject-MovementObject-SelectObject"
-    />
-    <div
-      class="range_block"
-      data-testid="MovementObject-MovementObject-RangeBlock"
-    >
-      <DatePicterRange
+  <BasePage
+    data-testid="MovementObject"
+    class="movement-object"
+    id="movement-object"
+  >
+    <template #title>
+      {{ $tt('views.movement.title') }}
+    </template>
+    <div class="movement-object__filters">
+      <ParentFilter
+        data-testid="MovementObject-ParentFilter"
+        @unmount-select="unmountParentFilter"
+        is-one
+      />
+      <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"
-        @unmount="unmountDate"
+        is-range
+        :range="state.range"
+        class="movement-object__calendar"
+        @change="unmountDate"
       />
     </div>
-    <table
-      id="defizd_table"
-      v-if="state.movementObjectsHistory.length"
-      data-testid="MovementObject-MovementObject-Table"
-    >
-      <tbody
-        class="fixed_table_85"
-        data-testid="MovementObject-MovementObject-FixedTableBody"
+    <section class="movement-object__section">
+      <YTableNew
+        class="movement-object__table"
+        @unmount-scroll="callPagination"
+        data-testid="MovementObject-MovementObject-Table"
       >
-        <tr data-testid="MovementObject-MovementObject-TableHeaderRow">
-          <th data-testid="MovementObject-MovementObject-TableHeaderNumber">
-            №
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderDateTime">
-            Дата и время создания
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderIncoming">
-            Приход
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderOutgoing">
-            Расход
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderBalance">
-            Остаток
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderBase">
-            Основание
-          </th>
-        </tr>
-      </tbody>
-      <tbody data-testid="MovementObject-MovementObject-TableBody">
-        <tr
-          v-for="(hist, inx) of state.movementObjectsHistory"
-          :key="hist.id"
-          class="td-row"
-          :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
-        >
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
+        <template #head>
+          <YHeadTableRowNew
+            data-testid="MovementObject-MovementObject-TableHeaderRow"
+            class="movement-object__table-row"
           >
-            {{ inx + 1 }}
-          </td>
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
+            <YTableTh
+              data-testid="MovementObject-MovementObject-TableHeaderNumber"
+              class="movement-object-table__th-number"
+            >
+              №
+            </YTableTh>
+            <template
+              v-for="item of state.movementTableItems.header"
+              :key="item.label"
+            >
+              <YTableTh
+                :class="`${transformToClasses(item.label, ['movement-object', 'table'])}`"
+                :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+              >
+                {{ $tt(item.label) }}
+              </YTableTh>
+            </template>
+          </YHeadTableRowNew>
+        </template>
+        <template #body>
+          <YTableRowNew
+            v-for="(hist, inx) of state.movementObjectsHistory"
+            :key="hist.id"
+            :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
           >
-            {{ new Date(hist.createdAt).toLocaleString('ru-RU') }}
-          </td>
-          <!-- Дата и время создания -->
-          <td
-            :class="'center ' + (hist.coming ? 'href' : '')"
-            @click="openComing(hist)"
-            :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
-          >
-            {{ hist.coming || 0 }}
-          </td>
-          <!-- Приход -->
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-Outgoing${hist.id}`"
-          >
-            {{ hist.consumption || 0 }}
-          </td>
-          <!-- Расход -->
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
-          >
-            {{ hist.remainder || 0 }}
-          </td>
-          <!-- Остаток -->
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-          >
-            {{ hist.base }}
-          </td>
-          <!-- Основание -->
-        </tr>
-      </tbody>
-    </table>
-    <h3 data-testid="MovementObject-MovementObject-NoMovementHistory" v-else>
-      Истории движений не найдены
-    </h3>
+            <YTableTd
+              class="center"
+              :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
+            >
+              {{ inx + 1 }}
+            </YTableTd>
+            <YTableTd
+              :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
+            >
+              {{ getLocalDate(hist.createdAt) }}
+            </YTableTd>
+            <!-- Дата и время создания -->
+            <YTableTd
+              class="center"
+              @click="openComing(hist.waybill_id)"
+              :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
+            >
+              <template v-if="hist.coming && hist.coming > 0">
+                <span
+                  :class="[
+                    `movement-object__table__td-coming`,
+                    {
+                      'text-underline': hist.waybill_id
+                    }
+                  ]"
+                >
+                  {{ hist.coming }}
+                  <YIcon name="arrow-up" width="16" height="16" />
+                </span>
+              </template>
+              <template v-else> 0 </template>
+            </YTableTd>
+            <!-- Приход -->
+            <YTableTd
+              class="movement-object__table__td-consumption center"
+              :data-testid="`MovementObject-TableCell-Outgoing${hist.id}`"
+            >
+              <span
+                class="movement-object__table__td-consumption"
+                v-if="hist.consumption && hist.consumption > 0"
+              >
+                {{ hist.consumption }}
+                <YIcon name="arrow-down" width="16" height="16" />
+              </span>
+              <template v-else> 0 </template>
+            </YTableTd>
+            <!-- Расход -->
+            <YTableTd
+              class="movement-object__table__td-outgoing center"
+              :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
+            >
+              {{ hist.remainder || 0 }}
+            </YTableTd>
+            <!-- Остаток -->
+            <YTableTd
+              :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+            >
+              {{ hist.base }}
+            </YTableTd>
+            <!-- Основание -->
+          </YTableRowNew>
+        </template>
+      </YTableNew>
+    </section>
+    <div class="movement-object__buttons">
+      <YButton
+        type="primary"
+        class="editor-buttons__button"
+        disabled
+        @click="printPage"
+        size="small"
+        :data-testid="`MovementObject-ButtonsRight-Print`"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+    </div>
     <ModalUpComing
       :open="state.isShowWaybillModal"
-      :waybill_id="state.waybill_id"
-      :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybill_id}`"
+      :waybill-id="state.waybillId"
+      :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybillId}`"
       @unmount-close="unmountCloseWaybillModal"
     />
-    <Loader
+    <YLoader
       data-testid="MovementObject-MovementObject-Loader-Loading"
       v-if="state.loader"
     />
-  </div>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import SelectObject from '@/UI/SelectObject';
-import DatePicterRange from '@/UI/DatePicterRange';
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
-import { reactive, computed } from 'vue';
+import { reactive, computed, onUnmounted } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
-import { getDateForRequest } from '@/utils/date/get-date-for-request';
+import { movementTableItems } from './movements-items';
+import { transformToClasses } from '@/utils/translate';
+import { toPascalCase } from '@/utils';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { $tt } from '@/utils/translate';
+import print from 'print-js';
+
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
+import ParentFilter from '@/UI/ParentFilter.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import type { IRangeForDatePicker } from 'sep-yui';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import { handleScroll } from '@/utils/pagination';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
   loader: false,
-
-  waybill_id: null,
+  page: 0,
+  data: null,
+  isPrint: false,
+  date: {
+    start: null,
+    end: null
+  },
+  range: {
+    start: null,
+    end: null
+  },
+  waybillId: null,
   isShowWaybillModal: false,
+  movementObjectsHistoryCount: computed(
+    () => movementObjectStore.movementObjectsHistoryCount
+  ),
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
   ),
-  type: null,
-  entity: null,
-  range: null
+  movementTableItems
 });
 
-const unmountDate = async (range): Promise<void> => {
-  state.range = range;
-  if (state.entity) {
-    await fetchHistory();
+const wrapDate = (range: IRangeForDatePicker): void => {
+  if (range.start === null) {
+    state.date.end = range.end || new Date(8.64e15);
+    state.date.start = new Date(0);
+    return;
   }
+  if (range.end === null) {
+    state.date.start = range.start || new Date(0);
+    state.date.end = new Date(8.64e15);
+    return;
+  }
+  state.date = range;
+};
+
+const unmountDate = async (range: IRangeForDatePicker): Promise<void> => {
+  state.range = range;
+  wrapDate(state.range);
+  await fetchHistory();
+};
+
+const clearHistory = (): void => {
+  state.page = 0;
+  movementObjectStore.clearMovementObjectHistory();
+};
+
+const unmountParentFilter = async (data: IParentItems): Promise<void> => {
+  if (!data) {
+    state.data = null;
+    state.range = null;
+    clearHistory();
+    return;
+  }
+  state.data = { id: data.id, type: data.type };
+  clearHistory();
+  await fetchHistory();
+};
+
+const fetchHistory = async (): Promise<void> => {
+  if (!state.data) return;
+  state.loader = true;
+  if (state.range?.start === null && state.range?.end === null) {
+    wrapDate(state.date);
+  }
+  await movementObjectStore.fetchOneObjectHistory({
+    parentItems: state.data,
+    date: state.date,
+    page: state.page
+  });
+  state.loader = false;
+};
+
+const paginationFetch = async (): Promise<any> => {
+  state.page++;
+  const res = await fetchHistory();
+  return res;
+};
+
+const callPagination = (event: Event): void => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.movementObjectsHistoryCount,
+    itemsLength: state.movementObjectsHistory.length,
+    state: state,
+    scrollElement: '.movement-object__table'
+  });
+};
+
+const printPage = (): void => {
+  state.isPrint = true;
+  print({
+    printable: 'movement-object',
+    type: 'html',
+    targetStyles: ['*'],
+    scanStyles: true,
+    documentTitle: $tt('views.movement.title'),
+    ignoreElements: ['buttons']
+  });
 };
 
 const unmountCloseWaybillModal = (): void => {
   state.isShowWaybillModal = false;
 };
 
-const unmount_select_object = async (data): Promise<void> => {
-  if (!data) return;
-  const { select_type, entity } = data;
-  state.type = select_type;
-  state.entity = entity;
-  await fetchHistory();
-};
-
-const fetchHistory = async (): Promise<void> => {
-  if (!state.entity) return;
-  state.loader = true;
-
-  const startDate = getDateForRequest(state.range?.start || '1970-01-01');
-  const endDate = getDateForRequest(state.range?.end || '2100-12-31');
-
-  state.range = await movementObjectStore.fetchOneObjectHistory({
-    type: state.type,
-    id: state.entity.id,
-    startDate,
-    endDate
-  });
-  state.loader = false;
-};
-
-const openComing = (hist): void => {
-  const { waybill_id } = hist;
-  if (!waybill_id) return showMessage('', 'Приход не найден', 'w');
-
-  state.waybill_id = waybill_id;
+const openComing = (waybillId: number): void => {
+  if (!waybillId) return showMessage('', 'Приход не найден', 'w');
+  state.waybillId = waybillId;
   state.isShowWaybillModal = true;
 };
+
+onUnmounted(() => {
+  clearHistory();
+});
 </script>
 
 <style scoped>
-#defizd_table {
-  width: 700;
+.movement-object {
+  display: grid;
+  grid-template-columns: min-content;
+  gap: 15px;
 }
-.range_block {
-  margin-top: 20px;
-  margin-bottom: 20px;
+
+.movement-object__filters {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  justify-content: start;
+  gap: 10px;
+  margin-top: -15px;
+
+  & :deep(.select-list-yui-kit) {
+    --width: 400px;
+  }
+}
+
+.movement-object__buttons {
+  justify-self: end;
+  height: initial;
+  width: inherit;
+}
+
+.movement-object__section {
+  padding: 10px;
+  background-color: var(--white);
+}
+
+.movement-object__table {
+  height: calc(100vh - 305px);
+
+  & .table-td {
+    --td-vertical-padding: 11px;
+  }
+
+  & th {
+    height: 66px;
+  }
+
+  & th.movement-object-table__th-number {
+    width: 65px;
+  }
+
+  & th.movement-object-table__th-dateTime {
+    width: 300px;
+  }
+
+  & th.movement-object-table__th-incoming {
+    width: 125px;
+  }
+
+  & th.movement-object-table__th-outgoing {
+    width: 125px;
+  }
+
+  & th.movement-object-table__th-balance {
+    width: 125px;
+  }
+
+  & th.movement-object-table__th-base {
+    width: 400px;
+  }
+}
+
+span.movement-object__table__td-coming {
+  display: inline-flex;
+  align-items: center;
+  place-content: center;
+  text-align: center;
+  color: var(--text-green);
+  position: relative;
+
+  &.text-underline::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    height: 1px;
+    background-color: var(--text-green);
+  }
+}
+
+span.movement-object__table__td-consumption {
+  color: var(--text-red);
+  display: inline-flex;
+  align-items: center;
+  place-content: center;
+}
+
+:deep(button.date-picker-yui-kit__header-btn) {
+  & button.ghost-yui-kit {
+    padding: 0;
+    margin: 0;
+    min-height: 24px;
+  }
+}
+
+.editor-button__right {
+  display: grid;
+  grid-auto-flow: column;
+  grid-column-start: 3;
+  gap: 18px;
+  justify-self: end;
+}
+
+button.editor-buttons__button.button-yui-kit {
+  height: 40px;
+}
+</style>
+
+<style>
+@media print {
+  .movement-object {
+    rotate: 90deg;
+    background-color: #f8f9fd !important;
+    -webkit-print-color-adjust: exact; /* Forces background color to print */
+    print-color-adjust: exact;
+  }
 }
 </style>

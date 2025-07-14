@@ -47,7 +47,7 @@
     />
     <ModalInformation
       :open="state.showModal"
-      @unmount="state.showModal = false"
+      @unmount-close="state.showModal = false"
       :id="state.equipment?.id"
     />
   </div>
@@ -55,7 +55,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive, watch } from 'vue';
-import PaginationTable from '@/UI/PaginationTable.vue';
+import PaginationTable from '@/UI/PaginationTableNew.vue';
 import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
@@ -136,8 +136,9 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   }
 };
 
-const dblclickItem = async (): Promise<void> => {
-  state.showModal = true;
+const dblclickItem = async (id: number): Promise<void> => {
+  state.selectEntities.itemId = id;
+  setTimeout(() => (state.showModal = true), 300);
 };
 
 const clearEquipmentType = () => {
@@ -209,5 +210,12 @@ const paginationFunction = {
   grid-template-columns: repeat(3, 1fr);
   justify-content: start;
   gap: 10px;
+}
+
+:deep(.base-pagination-table) {
+  width: calc(100vw / 3 - 90px);
+  --base-pagination-table-height: calc(100vh - 285px);
+  padding: 12px;
+  padding-right: 2px;
 }
 </style>

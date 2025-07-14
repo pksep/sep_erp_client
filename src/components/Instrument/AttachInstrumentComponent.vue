@@ -19,10 +19,12 @@
             :key="i"
           >
             <td class="table-yui-kit__td">
-              {{ company.name
-              }}<span class="warning-block" v-if="company.attention">
-                <YIcon name="alert-triangle" width="20" height="20" />
-              </span>
+              {{ company.name }}
+
+              <AlertTriangle
+                v-if="company?.attention"
+                :text="company?.description"
+              />
             </td>
             <td class="table-yui-kit__td center" v-if="state.isEdit">
               <div class="table-yui-kit__wrapper">
@@ -72,6 +74,7 @@ import { onMounted, reactive, watch } from 'vue';
 import { IAttachCompanyComponent } from '@/components/Company/interfaces/interface';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
 import { RecourcesEntityEnum } from '@/utils/enums';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
   editable: false

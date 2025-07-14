@@ -45,7 +45,7 @@
             Комплектация/особенности заказа
           </th>
           <th data-testid="TableKomplect-Header-Quantity">Кол-во, шт.</th>
-          <th data-testid="TableKomplect-Header-Days">Кол-во, дней</th>
+          <th data-testid="TableKomplect-Header-Days">Кол-во дней</th>
           <th data-testid="TableKomplect-Header-DaysLeft">Осталось дней</th>
           <th class="fix_size" data-testid="TableKomplect-Header-Base">
             Основание
@@ -166,6 +166,10 @@
           <!-- Артикул Изделия -->
           <td :data-testid="`TableKomplect-Cell-Name${shipments.id}`">
             {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+            <AlertTriangle
+              v-if="shipments.product?.product?.attention"
+              :text="shipments.product?.product?.description"
+            />
             <DiscontinuedIcon v-if="shipments.product.discontinued" />
           </td>
           <!-- Наименование Изделия -->
@@ -394,6 +398,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 

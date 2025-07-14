@@ -133,14 +133,11 @@
                   width="677"
                   :data-testid="`${props.dataTestid}-Tbody-Name`"
                 >
-                  {{ buyer.name
-                  }}<span
-                    class="warning-block"
-                    v-if="buyer.attention"
-                    :data-testid="`${props.dataTestid}-Tbody-WarningBlock`"
-                  >
-                    <YIcon name="alert-triangle" width="17" height="17" />
-                  </span>
+                  {{ buyer.name }}
+                  <AlertTriangle
+                    v-if="buyer?.attention"
+                    :text="buyer?.description"
+                  />
                 </td>
                 <td
                   class="table-yui-kit__td"
@@ -238,6 +235,7 @@ import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
 import type { IModalListBuyerProps } from './interfaces/interfaces';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = withDefaults(defineProps<IModalListBuyerProps>(), {
   defaultBuyer: null,
@@ -297,6 +295,7 @@ const unmountFilterParams = async (params): Promise<void> => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 

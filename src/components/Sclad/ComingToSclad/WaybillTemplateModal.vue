@@ -128,6 +128,11 @@ watch(
   }
 );
 
+watch([() => props.documents, () => props.description], () => {
+  state.description = props.description;
+  state.documents = props.documents;
+});
+
 watch(
   () => props.open,
   async () => {

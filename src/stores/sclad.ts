@@ -10,7 +10,8 @@ import {
   GetRemainsDtoZodType,
   EntityTypes,
   DtoNeedsByParentZodType,
-  GetRevisionHistoryDtoZodType
+  GetRevisionHistoryDtoZodType,
+  ModelRemain
 } from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
@@ -53,7 +54,7 @@ export const useScladStore = defineStore('sclad', {
     },
     async fetchRemainsPagination(
       dto: GetRemainsDtoZodType
-    ): Promise<IResponseRowsPagination<any>> {
+    ): Promise<IResponseRowsPagination<ModelRemain> | null> {
       const result = await Reqi(`api/sclad/remains`, {
         method: 'POST',
         headers: {

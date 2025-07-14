@@ -1,8 +1,17 @@
 <template>
   <Loader v-if="state.loader" data-testid="TableRevisionPagination-Loader" />
-  <div :data-testid="props.dataTestid" class="revision__table">
-    <h4>{{ $tt('revision.table.quantity') }}: {{ props.totalCount }}</h4>
-    <YTable @unmount-scroll="callPagination" class="revision__table-pagination">
+  <div
+    class="revision__table"
+    :data-testid="`${props.dataTestid}-Table-Wrapper`"
+  >
+    <h4 :data-testid="`${props.dataTestid}-Table-Title`">
+      {{ $tt('revision.table.quantity') }}: {{ props.totalCount }}
+    </h4>
+    <YTable
+      @unmount-scroll="callPagination"
+      :data-testid="`${props.dataTestid}-Table`"
+      class="revision__table-pagination"
+    >
       <template #colspan>
         <colgroup>
           <col
@@ -96,7 +105,7 @@
             data-testid="TableRevisionPagination-TableData-Name"
           >
             {{ item.name }}
-            <AttentionIcon v-if="item.attention" />
+            <AlertTriangle v-if="item?.attention" :text="item?.description" />
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
@@ -181,13 +190,12 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AttentionIcon from '@/UI/AttentionIcon.vue';
-
 import { EntityTypes, GetRemainsDtoZodType } from '@sep-erp-server/zod-shared';
 import type {
   ITableRevisionPaginationProps,
   IRevisionEmits
 } from '@/components/Sclad/Revision/interfaces/interfaces';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const route = useRoute();
 

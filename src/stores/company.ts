@@ -7,7 +7,10 @@ import {
   ModelCompany,
   UpdateCompanyDtoZodType
 } from '@sep-erp-server/zod-shared/dist/company';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import {
+  IPaginationReturnData,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 
 export const useCompanyStore = defineStore('company', {
   state: () => ({
@@ -28,17 +31,16 @@ export const useCompanyStore = defineStore('company', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          ...data,
+          searchString: data?.searchString ? data?.searchString.trim() : ''
+        })
       });
       if (!res.ok) return false;
 
       const result = await res.json();
-      if (data.page === 0) {
-        this._companies = result.rows;
-      } else {
-        this._companies = [...this._companies, ...result.rows];
-      }
-      this._companiesCount = result.count;
+      this.addCompanyPagination(result);
+
       return true;
     },
     async fetchOneCompany(id: number): Promise<boolean> {
@@ -161,6 +163,15 @@ export const useCompanyStore = defineStore('company', {
 
       const result = await res.json();
       return result;
+    },
+
+    addCompanyPagination(result: IPaginationReturnData<ModelCompany>) {
+      this._companies = this._companies.concat(result.rows);
+      this._companiesCount = result.rows.length ? result.count : 0;
+    },
+    clearCompanyPagination() {
+      this._companies = [];
+      this._companiesCount = 0;
     }
   }
 });
