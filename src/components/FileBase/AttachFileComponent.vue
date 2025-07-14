@@ -134,6 +134,5 @@ onUnmounted(() => {
   display: grid;
   align-content: start;
   gap: 10px;
-  background: var(--background-attachment, var(--white));
 }
 </style>

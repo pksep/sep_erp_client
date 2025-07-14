@@ -278,7 +278,7 @@
             data-testid="DeficitIzdTable-Row-Name-Link"
           >
             {{ detal.name }}
-
+            <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
             <DiscontinuedIcon
               class="deficit-detal-table__discontinued"
               v-if="detal.discontinued"
@@ -492,6 +492,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import { useAuthStore } from '@/stores/auth';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';

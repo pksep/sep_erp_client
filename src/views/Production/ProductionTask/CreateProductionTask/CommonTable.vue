@@ -132,7 +132,11 @@
             @dblclick="openInformationModal(item)"
             data-testid="CommonTable-Row-Name"
           >
-            {{ item.entity?.name }}
+            {{ item.entity?.name
+            }}<AlertTriangle
+              v-if="item.entity?.attention"
+              :text="item.entity?.description"
+            />
             <DiscontinuedIcon v-if="item.entity?.discontinued" />
           </td>
           <!-- Наименование -->
@@ -279,6 +283,7 @@ import { random } from 'lodash';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { EntityTypes } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const usersStore = useUsersStore();
 

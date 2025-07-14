@@ -53,13 +53,11 @@
                 :data-testid="`${props.dataTestid}-Tbody-Name${company.id}`"
               >
                 {{ company.name }}
-                <span
-                  class="warning-block small"
-                  v-if="company.attention"
-                  :data-testid="`${props.dataTestid}-Tbody-NameAttention${company.id}`"
-                >
-                  <YIcon name="alert-triangle" width="16" height="16" />
-                </span>
+
+                <AlertTriangle
+                  v-if="company?.attention"
+                  :text="company?.description"
+                />
               </YTableTd>
 
               <YTableTd
@@ -118,6 +116,7 @@ import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
 import type { IModalListCompanyProps } from './interfaces/interface.ts';
 import ModalRight from '@/UI/ModalRight.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = withDefaults(defineProps<IModalListCompanyProps>(), {
   defaultCompanies: () => [],

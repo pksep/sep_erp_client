@@ -50,6 +50,10 @@
         </td>
         <td :data-testid="`TableIzd-Row-Name${product.id}`">
           {{ product.name }}
+          <AlertTriangle
+            v-if="product?.attention"
+            :text="product?.description"
+          />
           <DiscontinuedIcon v-if="product.discontinued" />
         </td>
       </tr>
@@ -71,6 +75,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 const state = reactive({

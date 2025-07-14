@@ -11,7 +11,7 @@ type listItem = {
   units: number;
 };
 
-export interface IYModal {
+export interface IYModal extends IDataTestidProp {
   open: boolean;
   width?: string;
   height?: string;

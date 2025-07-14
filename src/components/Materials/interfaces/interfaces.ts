@@ -1,7 +1,7 @@
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IMaterialTableListProps extends IDataTestidProp {
   defaultInstans?: InstansMaterial;
@@ -101,14 +101,13 @@ export interface IModalBaseMaterialProps extends IDataTestidProp {
   title?: string;
 }
 
-export interface IModalMaterialInformationProps extends IDataTestidProp {
-  id: number;
-  openModal?: boolean;
+export interface IModalMaterialInformationProps
+  extends IDataTestidProp,
+    IYModal {
+  id?: number | null;
 }
 
-export interface IModalMaterialInformationEmits {
-  (e: 'close'): void;
-}
+export interface IModalMaterialInformationEmits extends IYModalEmit {}
 
 export interface ITableMaterialProps extends IDataTestidProp {
   items?: any[];

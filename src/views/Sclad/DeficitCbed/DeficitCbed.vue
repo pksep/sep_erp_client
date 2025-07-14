@@ -151,7 +151,11 @@
                   @click.stop="showInformIzdel(cbed.id)"
                   @mousedown.stop
                 >
-                  {{ cbed.name }}
+                  {{ cbed.name
+                  }}<AlertTriangle
+                    v-if="cbed?.attention"
+                    :text="cbed?.description"
+                  />
                   <DiscontinuedIcon v-if="cbed.discontinued" />
                 </YTableTd>
                 <YTableTd
@@ -355,6 +359,7 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useStockOrderStore } from '@/stores/stock-order';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();

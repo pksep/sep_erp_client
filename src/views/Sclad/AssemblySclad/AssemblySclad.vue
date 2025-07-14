@@ -328,6 +328,10 @@
                 data-testid="AssemblySclad-PrintTableBody-NameCell"
               >
                 {{ assemble?.cbed?.name || 'Нет наименования' }}
+                <AlertTriangle
+                  v-if="assemble?.cbed?.attention"
+                  :text="assemble?.cbed?.description"
+                />
                 <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
               </td>
               <td
@@ -583,6 +587,7 @@ import { handleScroll } from '@/utils/pagination';
 import AvaTable from '@/UI/AvaTable';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();

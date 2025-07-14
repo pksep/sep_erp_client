@@ -58,7 +58,15 @@
             data-testid="TaskTable-Td-CompletionPercentage"
           ></td>
           <td class="center" data-testid="TaskTable-Td-DueDate">
-            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
+            <span v-if="!props.showStatus">
+              {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}</span
+            >
+            <DueCalendar
+              v-else
+              :date="item.due_data"
+              :production-task-id="item.id"
+              data-testid="TaskTable-Td-DueCalendar"
+            />
           </td>
           <td class="center">{{ item.description }}</td>
           <td
@@ -97,6 +105,7 @@ import {
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
+import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import { isArray } from 'lodash';
 
 interface ITaskTableProps {

@@ -1355,7 +1355,7 @@
       :stock-order-id="state.select_worker_id"
       :open="state.isShowWorkerModal"
       :acess="state.hasAcess"
-      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalWorker${state.select_worker_id}`"
+      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalWorker"
       @unmount-close="unmountCloseModal"
     />
     <AssemblyKitByParent

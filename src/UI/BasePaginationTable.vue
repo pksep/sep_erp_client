@@ -94,6 +94,7 @@ import {
 } from './interfaces/base-pagination-table';
 import { $tt } from '@/utils/translate';
 
+const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   width: '28.2vw',
   itemsLength: 0,
@@ -107,16 +108,14 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   placeholder: $tt('tables.cbed.placeholder')
 });
 
-const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
-
-const scroll = ref(null);
-
 const state = reactive({
   currentPage: 0,
   searchData: '',
   isScrolling: false,
   loader: false
 });
+
+const scroll = ref(null);
 
 watch(
   () => props.loader,

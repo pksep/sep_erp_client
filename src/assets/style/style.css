@@ -1458,3 +1458,53 @@ table.table-yui-kit td {
     display: none !important;
   }
 }
+
+.tooltip-table {
+  position: relative;
+  max-width: 800px;
+  border: none;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--white);
+  font-size: 14px;
+}
+
+.tooltip-table__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tooltip-table__th {
+  font-weight: 700;
+  background-color: #373d51;
+}
+
+.tooltip-table__th,
+.tooltip-table__td {
+  border: none;
+  border-left: 0.5px solid var(--white);
+  padding: 8px 11.5px;
+  height: 40px;
+}
+
+.tooltip-table__td {
+  background-color: var(--black2);
+  border-bottom: 0.5px solid var(--white);
+}
+
+.tooltip-table__th:first-child,
+.tooltip-table__td:first-child {
+  border-left: none;
+}
+
+.tooltip-table__tr:last-child .tooltip-table__td {
+  border-bottom: none;
+}
+
+.link {
+  color: var(--blue20);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}

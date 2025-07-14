@@ -331,6 +331,10 @@
                 <span data-testid="Assembly-TableBody-Name">{{
                   assemble?.cbed?.name || 'Нет наименования'
                 }}</span>
+                <AlertTriangle
+                  v-if="assemble?.cbed?.attention"
+                  :text="assemble?.cbed?.description"
+                />
                 <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
               </td>
               <td
@@ -611,6 +615,7 @@ import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
