@@ -1,20 +1,26 @@
 <template>
-  <div class="accordion">
-    <div class="accordion__summary" @click="opened = !opened">
+  <div class="accordion" :data-testid="`${props.dataTestid}-accordion`">
+    <div
+      class="accordion__summary"
+      @click="opened = !opened"
+      :data-testid="`${props.dataTestid}-accordion-summary`"
+    >
       <AccordionButton
         class="accordion__summary__button"
         :is-open="opened"
-        :data-testid="`${props.dataTestid}`"
+        :data-testid="`${props.dataTestid}-accordion-button`"
       />
-      <h3 :data-testid="`${props.dataTestid}-title`">{{ props.title }}</h3>
+      <h3 :data-testid="`${props.dataTestid}-accordion-title`">
+        {{ props.title }}
+      </h3>
     </div>
     <transition name="fade">
       <div
         v-if="opened"
         class="accordion__content"
-        :data-testid="`${props.dataTestid}-content`"
+        :data-testid="`${props.dataTestid}-accordion-content`"
       >
-        <hr />
+        <hr :data-testid="`${props.dataTestid}-accordion-hr`" />
         <slot />
       </div>
     </transition>
