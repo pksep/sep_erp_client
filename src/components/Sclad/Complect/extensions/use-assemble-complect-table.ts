@@ -21,9 +21,19 @@ import {
   OrderTypeEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { nextTick, onMounted, onUnmounted, reactive, watch } from 'vue';
+import {
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  toValue,
+  watch
+} from 'vue';
 
-const useAssembleComplectTable = (options?: IExtenstionOptions) => {
+const useAssembleComplectTable = (
+  izdType: IzdType.cbed | IzdType.product,
+  options?: IExtenstionOptions
+) => {
   const assembleStore = useAssembleStore();
   const shipmentStore = useShipmentStore();
   const stockStore = useStockOrderStore();
@@ -154,7 +164,7 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
       }
 
       await assembleStore.fetchAssemblePlan({
-        type: IzdType.cbed,
+        type: toValue(izdType),
         isShowDeactivate: state.isShowDeactivate,
         page: state.page,
         searchString: state.searchString,
@@ -262,7 +272,7 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
 
   const getDisactiveCount = async (): Promise<void> => {
     state.countDisactiveKit = await assembleStore.fetchСountDisactiveKits(
-      IzdType.cbed
+      toValue(izdType)
     );
   };
 

@@ -1,15 +1,24 @@
 <template>
-  <YTable class="table-complect" @unmount-scroll="unmountScroll">
+  <YTable
+    class="table-complect"
+    :data-testid="`${props.dataTestid}`"
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRow class="table-complect__head-row">
+      <YHeadTableRow
+        class="table-complect__head-row"
+        :data-testid="`${props.dataTestid}-Thead-TableRow`"
+      >
         <YTableTh
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Popover`"
         />
 
         <YTableTh
           class="table-complect__th table-complect__th_number"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Number`"
         >
           №
         </YTableTh>
@@ -17,6 +26,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_image"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Image`"
         >
           Изображениу
         </YTableTh>
@@ -24,6 +34,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_designation"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Designation`"
         >
           Обозначение
         </YTableTh>
@@ -31,6 +42,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_name"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Name`"
         >
           Наименование
         </YTableTh>
@@ -38,6 +50,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_ordered"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Ordered`"
         >
           Заказано
         </YTableTh>
@@ -45,6 +58,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_date-urgency"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-DateUrgency`"
         >
           Дата по срочности
         </YTableTh>
@@ -52,6 +66,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_date-shipment"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-DateShipment`"
         >
           Дата плановой отгрузки
         </YTableTh>
@@ -59,6 +74,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_operation"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Operation`"
         >
           Операции
         </YTableTh>
@@ -66,6 +82,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_status"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Status`"
         >
           Статус
         </YTableTh>
@@ -73,6 +90,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_deficit"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Deficit`"
         >
           Дефициты
         </YTableTh>
@@ -80,11 +98,13 @@
         <YTableTh
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Readness`"
         >
           <YTooltip
             class="table-complect__tooltip"
             hint="Уровень готовности к комплектации"
             position="top-left"
+            :data-testid="`${props.dataTestid}-Thead-Readness-Tooltip`"
             >Уровень готовности к...</YTooltip
           >
         </YTableTh>
@@ -92,6 +112,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_complited"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Complited`"
         >
           Сдеално, шт
         </YTableTh>
@@ -99,6 +120,7 @@
         <YTableTh
           class="table-complect__th table-complect__th_remaining"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Remaining`"
         >
           Осталось, шт
         </YTableTh>
@@ -106,39 +128,58 @@
         <YTableTh
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Popover`"
         />
 
         <YTableTh
           class="table-complect__th table-complect__th_kits"
           colspan="3"
+          :data-testid="`${props.dataTestid}-Thead-Kits`"
         >
           Наборы
         </YTableTh>
       </YHeadTableRow>
 
-      <YHeadTableRow class="table-complect__head-row">
-        <YTableTh class="table-complect__th table-complect__th_date-complite">
+      <YHeadTableRow
+        class="table-complect__head-row"
+        :data-testid="`${props.dataTestid}-Thead-TableRow`"
+      >
+        <YTableTh
+          class="table-complect__th table-complect__th_date-complite"
+          :data-testid="`${props.dataTestid}-Thead-DateComplite`"
+        >
           Дата исполнения
         </YTableTh>
 
-        <YTableTh class="table-complect__th table-complect__th_coun-complite">
+        <YTableTh
+          class="table-complect__th table-complect__th_coun-complite"
+          :data-testid="`${props.dataTestid}-Thead-CounComplite`"
+        >
           Кол-во, собрано
         </YTableTh>
 
-        <YTableTh class="table-complect__th table-complect__th_executor">
+        <YTableTh
+          class="table-complect__th table-complect__th_executor"
+          :data-testid="`${props.dataTestid}-Thead-Executor`"
+        >
           Исполнитель
         </YTableTh>
       </YHeadTableRow>
 
-      <YHeadTableRow class="table-complect__head-row">
+      <YHeadTableRow
+        class="table-complect__head-row"
+        :data-testid="`${props.dataTestid}-Thead-TableRow`"
+      >
         <YTableTh
           colspan="18"
           class="table-complect__th table-complect__th_search"
+          :data-testid="`${props.dataTestid}-Thead-Search`"
         >
           <YSearch
             class="table-complect__search"
             show-history
             placeholder="Поиск по обозначению и наименованию"
+            :data-testid="`${props.dataTestid}-SearchInput`"
             @choosed="unmountSearch"
             @enter="unmountSearch"
           />
@@ -148,18 +189,26 @@
 
     <template #body>
       <template v-for="(item, idx) in state.items" :key="item.id">
-        <YTableRow class="table-complect__row table-complect__row_cbed">
+        <YTableRow
+          class="table-complect__row table-complect__row_cbed"
+          :data-testid="`${props.dataTestid}-TableRow${item.id}`"
+        >
           <!-- Заказы, операции и др. -->
           <YTableTd
             class="table-complect__td"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover`"
             @click.stop="toggleShipmentPopover(item.id)"
           >
-            <div class="table-complect__wrapper">
+            <div
+              class="table-complect__wrapper"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper`"
+            >
               <YPopover
                 class="table-complect__popover"
                 :is-show="stateShipmentPopover.popoverOpen[item.id]"
                 :options="item.shipmentPopover"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
                 @close="closeShipmentPopover"
                 @click.stop="toggleShipmentPopover(item.id)"
               />
@@ -169,6 +218,7 @@
           <!-- № -->
           <YTableTd
             class="table-complect__td center"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Number`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
             {{ idx + 1 }}
@@ -177,20 +227,26 @@
           <!-- Изображение -->
           <YTableTd
             class="table-complect__td"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Image`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            <div class="table-complect__wrapper">
+            <div
+              class="table-complect__wrapper"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Image-wrapper`"
+            >
               <img
                 v-if="item.image"
                 :src="PATH_TO_FILE_CDN + item.image"
                 :alt="item.name"
                 class="table-complect__image"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Image`"
               />
               <img
                 v-else
                 src="@/assets/img/not_fount_img.jpg"
                 :alt="item.name"
                 class="table-complect__image"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Image`"
               />
             </div>
           </YTableTd>
@@ -198,6 +254,7 @@
           <!-- Обозначение -->
           <YTableTd
             class="table-complect__td"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Designation`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
             {{ item.designation }}
@@ -207,6 +264,7 @@
           <YTableTd
             class="table-complect__td link"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Name`"
             @click.stop="handleClickName(item.entityId)"
           >
             {{ item.name }}
@@ -216,6 +274,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Ordred`"
           >
             {{ item.ordred }}
           </YTableTd>
@@ -224,6 +283,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
           >
             {{ item.dateUrgency }}
           </YTableTd>
@@ -232,6 +292,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DataShipment`"
           >
             {{ item.dataShipment }}
           </YTableTd>
@@ -240,6 +301,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Operations`"
           >
             {{ item.operations }}
           </YTableTd>
@@ -248,12 +310,20 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Status`"
           >
-            <div class="table-complect__wrapper">
-              <div class="table-complect__percent-wrapper">
+            <div
+              class="table-complect__wrapper"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper`"
+            >
+              <div
+                class="table-complect__percent-wrapper"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper-Percent`"
+              >
                 <YCircularProgress
                   class="table-complect__progress"
                   :percent="item.status"
+                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Status-wrapper-Percent-Progress`"
                 />
 
                 {{ item.status }}%
@@ -265,6 +335,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
           >
             {{ item.deficits }}
           </YTableTd>
@@ -273,12 +344,20 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness`"
           >
-            <div class="table-complect__wrapper">
-              <div class="table-complect__percent-wrapper">
+            <div
+              class="table-complect__wrapper"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper`"
+            >
+              <div
+                class="table-complect__percent-wrapper"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper-Percent`"
+              >
                 <YCircularProgress
                   class="table-complect__progress"
                   :percent="item.readness"
+                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Readness-wrapper-Percent-Progress`"
                 />
 
                 {{ item.readness }}%
@@ -290,6 +369,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Complited`"
           >
             {{ item.complited }}
           </YTableTd>
@@ -298,6 +378,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Left`"
           >
             {{ item.complited }}
           </YTableTd>
@@ -312,18 +393,24 @@
             :class="{
               'table-complect__row_danger': !kit.isActualSpecification
             }"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}`"
           >
             <!-- Примечание и др. -->
             <YTableTd
               class="table-complect__td center"
               :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit`"
               @click.stop="toggleKitPopover(item.id)"
             >
-              <div class="table-complect__wrapper">
+              <div
+                class="table-complect__wrapper"
+                :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper`"
+              >
                 <YPopover
                   class="table-complect__popover"
                   :is-show="stateKitPopover.popoverOpen[item.id]"
                   :options="kit.kitPopover"
+                  :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
                   @close="closeKitPopover"
                   @click.stop="toggleKitPopover(item.id)"
                 />
@@ -331,25 +418,41 @@
             </YTableTd>
 
             <!-- Дата исполнения -->
-            <YTableTd class="table-complect__td center">
+            <YTableTd
+              class="table-complect__td center"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-DateExecute`"
+            >
               {{ kit.dataExecute }}
             </YTableTd>
 
             <!-- Кол-во, собрано -->
-            <YTableTd class="table-complect__td center">
+            <YTableTd
+              class="table-complect__td center"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Count`"
+            >
               {{ kit.count }}
             </YTableTd>
 
             <!-- Исполнитель -->
-            <YTableTd class="table-complect__td">
+            <YTableTd
+              class="table-complect__td"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Executer`"
+            >
               {{ kit.executer }}
             </YTableTd>
           </YTableRow>
         </template>
 
         <template v-else>
-          <YTableRow class="table-complect__row table-complect__row_kit">
-            <YTableTd class="table-complect__td center" colspan="4">
+          <YTableRow
+            class="table-complect__row table-complect__row_kit"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit`"
+          >
+            <YTableTd
+              class="table-complect__td center"
+              colspan="4"
+              :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit-empty`"
+            >
               Нет собранных наборов
             </YTableTd>
           </YTableRow>
@@ -361,7 +464,7 @@
           v-if="state.isShowCbed"
           :id="state.selectedId"
           :key="state.keyModal"
-          :data-testid="`TableComplect-TableComplect-ModalCbed${state.keyModal}`"
+          :data-testid="`${props.dataTestid}-ModalCbed${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
 
@@ -369,7 +472,7 @@
           v-if="state.isShowProduct"
           :id="state.selectedId"
           :key="state.keyModal"
-          :data-testid="`TableComplect-TableComplect-ModalProduct${state.keyModal}`"
+          :data-testid="`${props.dataTestid}-ModalProduct${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
 
@@ -378,11 +481,13 @@
           :key="state.keyModal"
           :id="state.selectedId"
           :type="PositionItemType[props.type]"
+          :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state.keyModal}`"
         />
 
         <ModalDescription
           :open="state.isShowDescription"
           :parametrs="state.selectedDescription"
+          :data-testid="`${props.dataTestid}-ModalDescription`"
           @unmount-close="unmountCloseModal"
         />
 
@@ -391,12 +496,14 @@
           :entity-id="state.selectedId"
           :type="ActionEntityTypes.assembly_kit"
           :name="[]"
+          :data-testid="`${props.dataTestid}-ModalHistoryAction`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath
           :open="state.isShowOperation"
           :assembleId="state?.selectedId"
+          :data-testid="`${props.dataTestid}-ModalOperationPath`"
           @unmount-close="unmountCloseModal"
         />
 
@@ -405,6 +512,7 @@
           :assemblyIdProps="state.selectedId"
           :key="state.keyModal"
           :prev-izd="[]"
+          :data-testid="`${props.dataTestid}-ModalDeficitForObject${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
       </Teleport>

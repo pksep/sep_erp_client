@@ -1,11 +1,12 @@
 <template>
-  <BasePage class="complect-cbed">
+  <BasePage class="complect-cbed" data-testid="CompletCbed">
     <template #title> Комплктация сборок на план </template>
 
     <template #default>
-      <div class="complect-cbed__content">
+      <div class="complect-cbed__content" data-testid="CompletCbed-Content">
         <OrderFilter
           class="complect-cbed__order"
+          data-testid="CompletCbed-Content-OrderFilter"
           :subtype-entity="[IzdType.cbed]"
           @unmount-type="unmountChangeTypeOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
@@ -13,18 +14,26 @@
 
         <ParentFilter
           class="complect-cbed__filter"
+          data-testid="CompletCbed-Content-ParentFilter"
           :is-show-detal="false"
           @unmount-select="unmountParent"
         />
 
-        <div class="complect-cbed__table-wrapper">
-          <div class="complect-cbed__chips">
+        <div
+          class="complect-cbed__table-wrapper"
+          data-testid="CompletCbed-Content-Table"
+        >
+          <div
+            class="complect-cbed__chips"
+            data-testid="CompletCbed-Content-Table-Chips"
+          >
             <Chip
               v-model="stateTable.type"
               name="kits"
               value="all"
               type="radio"
               class="complect-cbed__chip"
+              data-testid="CompletCbed-Content-Table-Chips-All"
             >
               Все наборы
             </Chip>
@@ -36,6 +45,7 @@
               type="radio"
               class="complect-cbed__chip"
               variant="danger"
+              data-testid="CompletCbed-Content-Table-Chips-Changed"
             >
               Измененные наборы ({{ stateTable.countDisactiveKit }})
             </Chip>
@@ -43,6 +53,7 @@
 
           <TableComplectNew
             class="complect-cbed__table"
+            data-testid="CompletCbed-Content-Table-Table"
             :items="stateTable.items"
             :type="IzdType.cbed"
             @unmount-scroll="callPagination"
@@ -96,7 +107,7 @@ const {
   fetchComplects,
   state: stateTable,
   callPagination
-} = useAssembleComplectTable({
+} = useAssembleComplectTable(IzdType.cbed, {
   decorators: {
     fetch: calle => {
       return async (...args) => {
