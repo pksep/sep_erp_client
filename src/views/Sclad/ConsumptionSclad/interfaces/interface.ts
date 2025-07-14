@@ -1,4 +1,5 @@
 import { ITableEmit } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 import {
   ExpenditureTypeEnum,
   ModelWaybill,
@@ -32,7 +33,7 @@ export interface IConsumptionTableOrder
   items: (IConsumptionItem & { popover: IPopoverOption[] })[];
 }
 
-export interface IConsumptionScladTableProps {
+export interface IConsumptionScladTableProps extends IDataTestidProp {
   orders: IConsumptionOrder[];
 }
 

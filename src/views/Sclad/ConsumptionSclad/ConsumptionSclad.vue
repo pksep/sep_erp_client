@@ -1,43 +1,61 @@
 <template>
-  <BasePage class="consumption-sclad">
+  <BasePage class="consumption-sclad" data-testid="ConsumptionSclad">
     <template #title>Расход со склада</template>
 
     <template #default>
-      <div class="consumption-sclad__content">
-        <div class="consumption-sclad__filters">
+      <div
+        class="consumption-sclad__content"
+        data-testid="ConsumptionSclad-Content"
+      >
+        <div
+          class="consumption-sclad__filters"
+          data-testid="ConsumptionSclad-Content-Filters"
+        >
           <YCalendar
             is-range
             :range
             class="consumption-sclad__calendar"
+            data-testid="ConsumptionSclad-Content-Filters-Calendar"
             @change="handleRange"
           />
 
           <FilterType
-            title="Заказчик"
-            :options="stateTable.optionsType"
             v-model="stateTable.type"
-            show-clear-button
-            :multipy="false"
+            title="Заказчик"
             class="consumption-sclad__customer"
+            show-clear-button
+            :options="stateTable.optionsType"
+            :multipy="false"
+            data-testid="ConsumptionSclad-Content-Filters-Type"
           />
         </div>
 
-        <div class="consumption-sclad__table-wrapper">
+        <div
+          class="consumption-sclad__table-wrapper"
+          data-testid="ConsumptionSclad-Content-TableWrapper"
+        >
           <ConsumptionScladTable
-            :orders="stateTable.items"
             class="consumption-sclad__table"
+            :orders="stateTable.items"
+            data-testid="ConsumptionSclad-Content-Table"
             @unmount-scroll="callPagination"
             @unmount-save-waybill="unmountChangeWaybill"
           />
         </div>
 
-        <YButton disabled class="consumption-sclad__button" size="small">
+        <YButton
+          disabled
+          class="consumption-sclad__button"
+          size="small"
+          data-testid="ConsumptionSclad-Content-Print"
+        >
           <template #left-icon>
             <YIcon
               class="consumption-sclad__icon"
               name="printer"
               width="16"
               height="16"
+              data-testid="ConsumptionSclad-Content-Print-Icon"
             />
           </template>
 
@@ -45,7 +63,7 @@
         </YButton>
       </div>
 
-      <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader-Main" />
+      <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader" />
     </template>
   </BasePage>
 </template>
@@ -96,8 +114,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.consumption-sclad {
-}
 .consumption-sclad__content {
   display: flex;
   flex-direction: column;

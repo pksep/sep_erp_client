@@ -2,69 +2,134 @@
   <YTable
     ref="table"
     class="consumption-sclad-table"
+    :data-testid="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
   >
     <template #colspan>
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_number"
+        :data-testid="`${props.dataTestid}-ColNumber`"
       />
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_date"
+        :data-testid="`${props.dataTestid}-ColDate`"
       />
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_base"
+        :data-testid="`${props.dataTestid}-ColBase`"
       />
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_popover"
+        :data-testid="`${props.dataTestid}-ColPopover`"
       />
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_number-order"
+        :data-testid="`${props.dataTestid}-ColNumberOrder`"
       />
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_type"
+        :data-testid="`${props.dataTestid}-ColType`"
       />
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_name"
+        :data-testid="`${props.dataTestid}-ColName`"
       />
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_count"
+        :data-testid="`${props.dataTestid}-ColCount`"
       />
       <col
         class="consumption-sclad-table__col consumption-sclad-table__col_customer"
+        :data-testid="`${props.dataTestid}-ColCustomer`"
       />
     </template>
 
     <template #head>
-      <YHeadTableRow class="consumption-sclad-table__head-row">
-        <YTableTh class="consumption-sclad-table__th" colspan="3">
+      <YHeadTableRow
+        class="consumption-sclad-table__head-row"
+        :data-testid="`${props.dataTestid}-HeadRow`"
+      >
+        <YTableTh
+          class="consumption-sclad-table__th"
+          colspan="3"
+          :data-testid="`${props.dataTestid}-HeadRow-ThNumber`"
+        >
           Накладные
         </YTableTh>
 
-        <YTableTh class="consumption-sclad-table__th" colspan="6">
+        <YTableTh
+          class="consumption-sclad-table__th"
+          colspan="6"
+          :data-testid="`${props.dataTestid}-HeadRow-ThPopover`"
+        >
           Информация о заказе
         </YTableTh>
       </YHeadTableRow>
 
       <YHeadTableRow
         class="consumption-sclad-table__head-row consumption-sclad-table__head-row_second"
+        :data-testid="`${props.dataTestid}-HeadRowSecond`"
       >
-        <YTableTh class="consumption-sclad-table__th"> № </YTableTh>
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumber`"
+        >
+          №
+        </YTableTh>
 
-        <YTableTh class="consumption-sclad-table__th"> Дата </YTableTh>
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThDate`"
+        >
+          Дата
+        </YTableTh>
 
-        <YTableTh class="consumption-sclad-table__th"> Основание </YTableTh>
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThBase`"
+        >
+          Основание
+        </YTableTh>
 
-        <YTableTh class="consumption-sclad-table__th" />
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThPopover`"
+        />
 
-        <YTableTh class="consumption-sclad-table__th"> № заказа </YTableTh>
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThNumberOrder`"
+        >
+          № заказа
+        </YTableTh>
 
-        <YTableTh class="consumption-sclad-table__th"> Тип сущности </YTableTh>
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThType`"
+        >
+          Тип сущности
+        </YTableTh>
 
-        <YTableTh class="consumption-sclad-table__th"> Наименование </YTableTh>
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThName`"
+        >
+          Наименование
+        </YTableTh>
 
-        <YTableTh class="consumption-sclad-table__th"> Кол-во </YTableTh>
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThCount`"
+        >
+          Кол-во
+        </YTableTh>
 
-        <YTableTh class="consumption-sclad-table__th"> Заказчик </YTableTh>
+        <YTableTh
+          class="consumption-sclad-table__th"
+          :data-testid="`${props.dataTestid}-HeadRowSecond-ThCustomer`"
+        >
+          Заказчик
+        </YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -72,6 +137,7 @@
       <YSearch
         placeholder="Поиск по обозначению и наименованию"
         class="consumption-sclad-table__search"
+        :data-testid="`${props.dataTestid}-Search`"
       />
     </template>
 
@@ -80,12 +146,14 @@
         <!-- Накладные -->
         <YTableRow
           class="consumption-sclad-table__row consumption-sclad-table__row_waybill"
+          :data-testid="`${props.dataTestid}-RowWaybill${order.id}`"
           @dblclick="handleDblClickWaybill(order)"
         >
           <!-- № -->
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td center"
+            :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdNumber`"
           >
             {{ idx + 1 }}
           </YTableTd>
@@ -94,6 +162,7 @@
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td center"
+            :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdDate`"
           >
             {{ order.date }}
           </YTableTd>
@@ -102,6 +171,7 @@
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
             class="consumption-sclad-table__td link"
+            :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdBase`"
             @click="handleClickBase(order?.baseId)"
           >
             {{ order.base }}
@@ -113,51 +183,70 @@
           v-for="item in order.items"
           :key="item.entityId"
           class="consumption-sclad-table__row consumption-sclad-table__row_item"
+          :data-testid="`${props.dataTestid}-RowItem${item.entityId}`"
           @dblclick="handleDblClickItem(order.type, item)"
         >
           <!-- Действие: комплектация -->
           <YTableTd
             class="consumption-sclad-table__td"
+            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopover`"
             @click.stop="openPopover(`${item.entityId}-${order.id}`)"
           >
-            <div class="consumption-sclad-table__wrapper">
+            <div
+              class="consumption-sclad-table__wrapper"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverWrapper`"
+            >
               <YPopover
+                class="consumption-sclad-table__popover"
                 tooltip="Комплектация"
                 :options="item.popover"
                 :is-show="
                   statePopover.popoverOpen[`${item.entityId}-${order.id}`]
                 "
-                class="consumption-sclad-table__popover"
+                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverPopover`"
                 @close="closePopover(`${item.entityId}-${order.id}`)"
               />
             </div>
           </YTableTd>
 
           <!-- № заказа -->
-          <YTableTd class="consumption-sclad-table__td">
+          <YTableTd
+            class="consumption-sclad-table__td"
+            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNumberOrder`"
+          >
             {{ item.numberOrder }}
           </YTableTd>
 
           <!-- Тип сущности -->
-          <YTableTd class="consumption-sclad-table__td center">
+          <YTableTd
+            class="consumption-sclad-table__td center"
+            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdType`"
+          >
             {{ item.typeLabel }}
           </YTableTd>
 
           <!-- Наименование -->
           <YTableTd
             class="consumption-sclad-table__td link"
+            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName`"
             @click="handleClickName(item.entityId, item.entityType)"
           >
             {{ item.name }}
           </YTableTd>
 
           <!-- Кол-во -->
-          <YTableTd class="consumption-sclad-table__td center">
+          <YTableTd
+            class="consumption-sclad-table__td center"
+            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdCount`"
+          >
             {{ item.count }}
           </YTableTd>
 
           <!-- Заказчик -->
-          <YTableTd class="consumption-sclad-table__td center">
+          <YTableTd
+            class="consumption-sclad-table__td center"
+            :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdConsumator`"
+          >
             {{ item.consumator }}
           </YTableTd>
         </YTableRow>
@@ -167,55 +256,63 @@
         <ModalDetal
           v-if="state.isShowDetal"
           :id="state.selectedId"
+          :data-testid="`${props.dataTestid}-ModalDetal`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
           v-if="state.isShowCbed"
           :id="state.selectedId"
+          :data-testid="`${props.dataTestid}-ModalCbed`"
           @unmount="unmountCloseModal"
         />
 
         <ModalEquipment
           :open="state.isShowEquipment"
           :id="state.selectedId"
+          :data-testid="`${props.dataTestid}-ModalEquipment`"
           @unmount="unmountCloseModal"
         />
 
         <ModalInventary
           :open="state.isShowInventary"
           :id="state.selectedId"
+          :data-testid="`${props.dataTestid}-ModalInventary`"
           @unmount="unmountCloseModal"
         />
 
         <ModalMaterialInformation
-          :open-modal="state.isShowMaterial"
+          :open="state.isShowMaterial"
           :id="state.selectedId"
+          :data-testid="`${props.dataTestid}-ModalMaterialInformation`"
           @close="unmountCloseModal"
         />
 
         <ModalProduct
           v-if="state.isShowProduct"
           :id="state.selectedId"
+          :data-testid="`${props.dataTestid}-ModalProduct`"
           @unmount="unmountCloseModal"
         />
 
         <ModalInstrumentInformation
           :open="state.isShowInstrument"
           :id="state.selectedId"
+          :data-testid="`${props.dataTestid}-ModalInstrumentInformation`"
           @unmount="unmountCloseModal"
         />
 
         <ModalOpenFile
           v-if="state.isShowDocument"
           :parametrs="state.documentParametrs"
+          :data-testid="`${props.dataTestid}-ModalOpenFile`"
           @unmount="unmountCloseModal"
         />
 
         <ModalUpComing
           :open="state.isShowWaybill"
-          :waybill_id="state.selectedWaybill"
-          :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill}`"
+          :waybill-id="state.selectedWaybill"
+          :data-testid="`${props.dataTestid}-ModalUpComing`"
           @unmount-save="unmountSaveWaybill"
           @unmount-close="unmountCloseModal"
         />
@@ -223,20 +320,21 @@
         <ModalShipments
           :open="state.isShowShipmentModal"
           :id-shipments="state?.selectedShipmentId"
-          :data-testid="`ConsumptionSclad-Modal-Shipments${state?.selectedShipmentId}`"
+          :data-testid="`${props.dataTestid}-ModalShipments`"
           @unmount-close="unmountCloseModal"
         />
 
-        <ModalShComlitUpdateNew
+        <ModalShComlitUpdate
           :open="state.isShowShComplit"
           :complit="{ id: state.selectedShComplitId }"
+          :data-testid="`${props.dataTestid}-ModalShComlitUpdate`"
           @close="unmountCloseModal"
-          :data-testid="`ConsumptionSclad-Modal-ShComlitUpdate${state.selectedShComplitId}`"
         />
         <ModalExpendituresComplect
           :open="state.isShowComplectation"
           :entity-id="state.selectedId"
           :entity-type="state.selectedType"
+          :data-testid="`${props.dataTestid}-ModalExpendituresComplect`"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>
@@ -256,7 +354,7 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect.vue';
-import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import {
   IConsumptionItem,
@@ -430,6 +528,7 @@ const handleClickName = (id: number, type: PositionItemType): void => {
 
 const handleDblClickWaybill = (order: IConsumptionOrder): void => {
   state.selectedExpenditureId = order.id;
+
   switch (order.type) {
     case ExpenditureTypeEnum.waybill:
       state.selectedWaybill = order.orderId;
