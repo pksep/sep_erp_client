@@ -184,10 +184,10 @@
     @unmount="state.parametrs.detalId = null"
   />
   <ModalMaterialInformation
-    :data-testid="`ModalMaterialInformation`"
-    v-if="!!state.parametrs.materialId"
+    v-if="Boolean(state.parametrs.materialId)"
     :id="state.parametrs.materialId"
-    @close="state.parametrs.materialId = null"
+    :data-testid="`ModalMaterialInformation`"
+    @unmount-close="state.parametrs.materialId = null"
   />
 </template>
 <script setup lang="ts">

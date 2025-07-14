@@ -9,7 +9,8 @@ import {
   AllStockOrderPaginationDtoZodType,
   CreateStockOrderDtoZodType,
   ModelStockOrderItem,
-  UpdateStockOrderItemDtoZodType
+  UpdateStockOrderItemDtoZodType,
+  IPaginationReturnData
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -41,7 +42,7 @@ export const useStockOrderStore = defineStore('stock-order', {
     },
     async fetchAllStockOrdersWithPagination(
       data: AllStockOrderPaginationDtoZodType
-    ): Promise<void> {
+    ): Promise<IPaginationReturnData<ModelStockOrder> | null> {
       const res = await Req(`api/stock-order/pagination`, {
         method: 'post',
         headers: {
@@ -54,6 +55,7 @@ export const useStockOrderStore = defineStore('stock-order', {
 
       const result = await res.json();
       this.addAllStockOrdersPagination(result);
+      return result;
     },
     async fetchAllStockOrdersToWayPagination(
       data: GetStockOrderPaginationDto
@@ -128,7 +130,7 @@ export const useStockOrderStore = defineStore('stock-order', {
      */
     async fetchCreateStockOrder(
       data: CreateStockOrderDtoZodType
-    ): Promise<boolean> {
+    ): Promise<ModelStockOrder | null> {
       const res = await Req(`api/stock-order/`, {
         headers: {
           Accept: 'application/json',
@@ -138,8 +140,8 @@ export const useStockOrderStore = defineStore('stock-order', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
-      return true;
+      if (!res.ok) return null;
+      return await res.json();
     },
     async fetchOneStockOrder(
       dto: GetOneStockOrderDto
@@ -214,6 +216,12 @@ export const useStockOrderStore = defineStore('stock-order', {
         method: 'PUT',
         body: JSON.stringify(data)
       });
+    },
+
+    async fetchGetStockOrderItemByStockOrerdId(
+      stockOrderId: number
+    ): Promise<ModelStockOrderItem[]> {
+      return await Reqi(`api/stock-order/by-stock-order/${stockOrderId}`);
     },
 
     clearStockOrders() {
