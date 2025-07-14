@@ -485,12 +485,12 @@
         :data-testid="`TableComplect-TableComplect-ModalProduct${state.parametrs_product}`"
       />
       <ModalHistoryAction
-        v-if="state.actionModalKey && state.selectedAssemblyToShowHistory?.id"
-        :key="state.actionModalKey"
+        :open="state.isShowHistory"
         :type="ActionEntityTypes.assembly_kit"
         :entity-id="state.selectedAssemblyToShowHistory?.id"
         :name="[]"
         data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
+        @unmount-close="state.isShowHistory = false"
       />
       <Loader
         v-if="state.loader"
@@ -538,9 +538,9 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -558,7 +558,7 @@ const state = reactive({
   selectedAssemblyKit: null,
   parentTypeFromProp: null,
   cbed_ids: [],
-  actionModalKey: null,
+  isShowHistory: null,
   shipmentId: null,
   cbed_ids_workers: [],
   product_id: null,
@@ -732,7 +732,7 @@ const openDescription = (description: string) => {
 
 const openHistory = assKit => {
   state.selectedAssemblyToShowHistory = assKit;
-  state.actionModalKey = random(1, 999);
+  state.isShowHistory = true;
 };
 
 const showInformIzdel = cbed => {
@@ -866,7 +866,7 @@ onMounted(async () => {
     props.type
   );
   assembleStore.clearAssemble();
-  await updateAssemble();
+  // await updateAssemble();
   state.loader = false;
 
   scrollRef.value = document.querySelector('.table-scroll__listener');

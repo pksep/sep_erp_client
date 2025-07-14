@@ -50,9 +50,11 @@ export interface IModalListWaybillForStockProps extends IDataTestidProp {
   stock_type: string;
 }
 
-export interface ITableComplitKit {
+export interface ITableCompletKit {
+  id: number;
   dataExecute: string;
   count: number;
+  description: string;
   executer: string;
   executerId: number;
   isActualSpecification: boolean;
@@ -74,7 +76,7 @@ export interface ITableComplectItem {
   readness: number;
   complited: number;
   remaining: number;
-  kits: ITableComplitKit[] | null;
+  kits: ITableCompletKit[] | null;
 }
 
 interface IPopoverOption {
@@ -82,10 +84,15 @@ interface IPopoverOption {
   function: () => void;
 }
 
-export interface ITableComplectItemWithAction extends ITableComplectItem {
+export interface ITableComplectKitWithAction extends ITableCompletKit {
+  kitPopover: IPopoverOption[];
+}
+
+export interface ITableComplectItemWithAction
+  extends Omit<ITableComplectItem, 'kits'> {
   isSelecte: boolean;
   shipmentPopover: IPopoverOption[];
-  kitPopover: IPopoverOption[];
+  kits: ITableComplectKitWithAction[] | null;
 }
 
 export interface ITableComplectNewProps extends IDataTestidProp {

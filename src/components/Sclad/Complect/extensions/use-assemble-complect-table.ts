@@ -1,6 +1,6 @@
 import {
   ITableComplectItem,
-  ITableComplitKit
+  ITableCompletKit
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
@@ -224,13 +224,14 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
     let kits = null;
 
     if (assemble.assembly_kits && assemble.assembly_kits.length) {
-      kits = assemble.assembly_kits.map<ITableComplitKit>(kit => ({
+      kits = assemble.assembly_kits.map<ITableCompletKit>(kit => ({
         count: kit.kolvo_collected,
         id: kit.id,
         dataExecute: new Date(kit?.createdAt).toLocaleDateString('ru-RU'),
         executerId: kit.responsible_id,
         executer: getInitalUser(kit.responsible_id) || '-',
-        isActualSpecification: kit.actual_spetificatoin
+        isActualSpecification: kit.actual_spetificatoin,
+        description: kit.description
       }));
     }
 

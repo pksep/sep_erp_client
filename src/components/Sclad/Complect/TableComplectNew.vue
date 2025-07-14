@@ -304,7 +304,7 @@
         </YTableRow>
 
         <!-- Наборы -->
-        <template v-if="item.kits">
+        <template v-if="item.kits.length">
           <YTableRow
             v-for="(kit, idx) in item.kits"
             :key="idx"
@@ -323,7 +323,7 @@
                 <YPopover
                   class="table-complect__popover"
                   :is-show="stateKitPopover.popoverOpen[item.id]"
-                  :options="item.kitPopover"
+                  :options="kit.kitPopover"
                   @close="closeKitPopover"
                   @click.stop="toggleKitPopover(item.id)"
                 />
@@ -354,15 +354,15 @@
               class="table-complect__td center"
               @click.stop="toggleKitPopover(item.id)"
             >
-              <div class="table-complect__wrapper">
+              <!-- <div class="table-complect__wrapper">
                 <YPopover
                   class="table-complect__popover"
                   :is-show="stateKitPopover.popoverOpen[item.id]"
-                  :options="item.kitPopover"
+                  :options="kit.kitPopover"
                   @close="closeKitPopover"
                   @click.stop="toggleKitPopover(item.id)"
                 />
-              </div>
+              </div> -->
             </YTableTd>
             <YTableTd class="table-complect__td center" colspan="3">
               Нет собранных наборов
@@ -387,6 +387,27 @@
           :data-testid="`TableComplect-TableComplect-ModalProduct${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
+
+        <ModalShipmentsToIzed
+          v-if="state.isShowOrders"
+          :key="state.keyModal"
+          :id="state.selectedId"
+          :type="PositionItemType[props.type]"
+        />
+
+        <ModalDescription
+          :open="state.isShowDescription"
+          :parametrs="state.selectedDescription"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalHistoryAction
+          :open="state.isShowHistory"
+          :entity-id="state.selectedId"
+          :type="ActionEntityTypes.assembly_kit"
+          :name="[]"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -395,15 +416,23 @@
 <script setup lang="ts">
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import {
   ITableComplectEmit,
   ITableComplectItem,
   ITableComplectItemWithAction,
+  ITableComplectKitWithAction,
   ITableComplectNewProps
 } from '@/components/Sclad/Complect/interfaces/interfaces';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  PositionItemType
+} from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -432,12 +461,20 @@ const selectedIds = computed(() =>
 const state = reactive<{
   isShowCbed: boolean;
   isShowProduct: boolean;
+  isShowOrders: boolean;
+  isShowDescription: boolean;
+  isShowHistory: boolean;
   items: ITableComplectItemWithAction[];
   selectedId: number | null;
+  selectedDescription: string;
   keyModal: number;
 }>({
   isShowCbed: false,
   isShowProduct: false,
+  isShowOrders: false,
+  isShowDescription: false,
+  isShowHistory: false,
+  selectedDescription: '',
   items: [],
   selectedId: null,
   keyModal: 0
@@ -449,6 +486,9 @@ const unmountSearch = (value: string): void => emit('unmount-search', value);
 const unmountCloseModal = (): void => {
   state.isShowCbed = false;
   state.isShowProduct = false;
+  state.isShowOrders = false;
+  state.isShowDescription = false;
+  state.isShowHistory = false;
 };
 watch(
   () => props.items,
@@ -476,47 +516,61 @@ const handleClickName = (id: number): void => {
 
 const getItemsWithAction = (
   item: ITableComplectItem
-): ITableComplectItemWithAction => ({
-  ...item,
-  isSelecte: false,
-  shipmentPopover: [
-    {
-      value: 'Заказы',
-      function: () => {
-        console.log('Заказы', item.id);
-      }
-    },
+): ITableComplectItemWithAction => {
+  const kits = item.kits;
+  let kitWithAction: ITableComplectKitWithAction[] = [];
+  if (kits)
+    kitWithAction = kits.map(kit => ({
+      ...kit,
+      kitPopover: [
+        {
+          value: 'Примечание',
+          function: () => {
+            state.selectedDescription = kit.description || '';
+            state.isShowDescription = true;
+          }
+        },
 
-    {
-      value: 'Операции',
-      function: () => {
-        console.log('Операции', item.id);
-      }
-    },
+        {
+          value: 'История изменения',
+          function: () => {
+            state.selectedId = kit.id;
+            state.isShowHistory = true;
+          }
+        }
+      ]
+    }));
 
-    {
-      value: 'Дефициты',
-      function: () => {
-        console.log('Дефициты', item.id);
-      }
-    }
-  ],
-  kitPopover: [
-    {
-      value: 'Примечание',
-      function: () => {
-        console.log('Примечание', item.id);
-      }
-    },
+  return {
+    ...item,
+    isSelecte: false,
+    shipmentPopover: [
+      {
+        value: 'Заказы',
+        function: () => {
+          state.keyModal++;
+          state.isShowOrders = true;
+          state.selectedId = item.entityId;
+        }
+      },
 
-    {
-      value: 'История изменения',
-      function: () => {
-        console.log('История изменения', item.id);
+      {
+        value: 'Операции',
+        function: () => {
+          console.log('Операции', item.id);
+        }
+      },
+
+      {
+        value: 'Дефициты',
+        function: () => {
+          console.log('Дефициты', item.id);
+        }
       }
-    }
-  ]
-});
+    ],
+    kits: kitWithAction
+  };
+};
 
 const init = (): void => {
   const oldSelectedIds: number[] = JSON.parse(

@@ -471,13 +471,12 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalHistoryAction
-      open
-      v-if="state.actionModalKey"
-      :key="state.actionModalKey"
+      :open="state.isShowHistory"
       :type="ActionEntityTypes.mark"
       :entity-id="props.markId"
       :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
+      @unmount-close="state.isShowHistory = false"
     />
   </ModalRight>
 </template>
@@ -490,7 +489,6 @@
  * Кликнул на ячейку "Иконка ручки"
  */
 import * as _ from 'lodash';
-import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
@@ -566,7 +564,7 @@ const state = reactive({
     (): number => _.round(state.executionTime / state.kol, 2) || 0
   ),
 
-  actionModalKey: null,
+  isShowHistory: null,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
@@ -637,7 +635,7 @@ const changeDatePicter = (date): void => {
 };
 
 const historyActions = (): void => {
-  state.actionModalKey = random(1, 999);
+  state.isShowHistory = true;
 };
 
 const save = async (): Promise<void> => {
