@@ -7,7 +7,7 @@
         <OrderFilter
           class="complect-cbed__order"
           data-testid="CompletCbed-Content-OrderFilter"
-          :subtype-entity="[IzdType.cbed]"
+          :subtype-entity="[IzdType.product]"
           @unmount-type="unmountChangeTypeOrderFilter"
           @unmount-select="unmountSelectOrderFilter"
         />
@@ -51,7 +51,7 @@
             </Chip>
           </div>
 
-          <TableComplectNew
+          <TableComplect
             class="complect-cbed__table"
             data-testid="CompletCbed-Content-Table-Table"
             :items="stateTable.items"
@@ -65,28 +65,18 @@
       <Loader data-testid="CompletCbed-Loader-Main" v-if="state.loader" />
     </template>
   </BasePage>
-  <div data-testid="ComplectIzd-Container">
-    <h3 data-testid="ComplectIzd-Title">Комплектация Изделий на план</h3>
-    <div class="table_block" data-testid="ComplectIzd-TableBlock">
-      <TableComplect
-        data-testid="ComplectIzd-TableComplect"
-        :type="IzdType.product"
-        :modelsInclude="[IzdType.product]"
-      />
-    </div>
-  </div>
 </template>
 
 <script setup lang="ts">
 import { IzdType, OrderTypeEnum } from '@sep-erp-server/zod-shared';
-import TableComplect from '@/components/Sclad/Complect/TableComplect';
 import { onMounted, reactive } from 'vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
-import TableComplectNew from '@/components/Sclad/Complect/TableComplectNew.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TableComplect from '@/components/Sclad/Complect/TableComplect.vue';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const {
   fetchComplects,
@@ -153,8 +143,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.complect-cbed {
-}
 .complect-cbed__content {
   display: grid;
   grid-template-areas: 'order filter' 'table table';

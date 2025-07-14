@@ -31,7 +31,7 @@ import {
 } from 'vue';
 
 const useAssembleComplectTable = (
-  izdType: IzdType.cbed | IzdType.product,
+  assembleType: IzdType.cbed | IzdType.product,
   options?: IExtenstionOptions
 ) => {
   const assembleStore = useAssembleStore();
@@ -108,33 +108,63 @@ const useAssembleComplectTable = (
   const fetchComplects = async (): Promise<void> => {
     const func = async (): Promise<void> => {
       let cbedsIds = [];
+      let productIds = [];
       let shipmentsIds = null;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
-        cbedsIds = shipmentStore.getShipments.flatMap(shipment =>
-          state.shipmentsIds.includes(shipment.id) && shipment.cbeds
-            ? shipment.cbeds.map(cbed => cbed.id)
-            : []
-        );
+        if (assembleType === IzdType.cbed)
+          cbedsIds = shipmentStore.getShipments.flatMap(shipment =>
+            state.shipmentsIds.includes(shipment.id) && shipment.cbeds
+              ? shipment.cbeds.map(cbed => cbed.id)
+              : []
+          );
+
+        if (assembleType === IzdType.product)
+          productIds = shipmentStore.getShipments
+            .filter(
+              shipment =>
+                state.shipmentsIds.includes(shipment.id) && shipment.product
+            )
+            .map(shipment => shipment.product.id);
 
         shipmentsIds = state.shipmentsIds;
 
-        if (state.shipmentsIds.length && !cbedsIds.length) {
+        if (
+          state.shipmentsIds.length &&
+          ((!cbedsIds.length && assembleType === IzdType.cbed) ||
+            (!productIds.length && assembleType === IzdType.product))
+        ) {
           clearPagination();
           return null;
         }
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        cbedsIds = stockStore.getStockOrders
-          .filter(
-            stock =>
-              state.stockIds.includes(stock.id) &&
-              stock.items.some(item => item.cbed_id)
-          )
-          .flatMap(stock => stock.items.map(item => item.cbed_id));
+        if (assembleType === IzdType.cbed) {
+          cbedsIds = stockStore.getStockOrders
+            .filter(
+              stock =>
+                state.stockIds.includes(stock.id) &&
+                stock.items.some(item => item.cbed_id)
+            )
+            .flatMap(stock => stock.items.map(item => item.cbed_id));
+          cbedsIds = cbedsIds.flat();
+        }
 
-        cbedsIds = cbedsIds.flat();
+        if (assembleType === IzdType.product) {
+          productIds = stockStore.getStockOrders
+            .filter(
+              stock =>
+                state.stockIds.includes(stock.id) &&
+                stock.items.some(item => item.product_id)
+            )
+            .flatMap(stock => stock.items.map(item => item.product_id));
+          productIds = productIds.flat();
+        }
 
-        if (state.stockIds.length && !cbedsIds.length) {
+        if (
+          state.stockIds.length &&
+          ((!cbedsIds.length && assembleType === IzdType.cbed) ||
+            (!productIds.length && assembleType === IzdType.product))
+        ) {
           clearPagination();
           return null;
         }
@@ -145,7 +175,12 @@ const useAssembleComplectTable = (
             cbed_ids: cbedsIds,
             product_ids: []
           }
-        : undefined;
+        : productIds.length
+          ? {
+              cbed_ids: [],
+              product_ids: productIds
+            }
+          : undefined;
 
       let byParent: ByParenType | undefined = undefined;
 
@@ -164,7 +199,7 @@ const useAssembleComplectTable = (
       }
 
       await assembleStore.fetchAssemblePlan({
-        type: toValue(izdType),
+        type: toValue(assembleType),
         isShowDeactivate: state.isShowDeactivate,
         page: state.page,
         searchString: state.searchString,
@@ -272,7 +307,7 @@ const useAssembleComplectTable = (
 
   const getDisactiveCount = async (): Promise<void> => {
     state.countDisactiveKit = await assembleStore.fetchСountDisactiveKits(
-      toValue(izdType)
+      toValue(assembleType)
     );
   };
 

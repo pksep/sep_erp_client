@@ -51,7 +51,7 @@
             </Chip>
           </div>
 
-          <TableComplectNew
+          <TableComplect
             class="complect-cbed__table"
             data-testid="CompletCbed-Content-Table-Table"
             :items="stateTable.items"
@@ -65,44 +65,18 @@
       <Loader data-testid="CompletCbed-Loader-Main" v-if="state.loader" />
     </template>
   </BasePage>
-  <div>
-    <h3 data-testid="CompletCbed-Title-AssemblyKittingOnPlan">
-      Комплектация сборок на план
-    </h3>
-    <h4 data-testid="CompletCbed-Subtitle-SortByParent">
-      Сортировка по родителю:
-    </h4>
-    <SelectObject
-      data-testid="CompletCbed-SelectObject-Main"
-      @unmount="unmount_select_object"
-      ref="selectedObjectRef"
-    />
-    <div class="table_block">
-      <TableComplect
-        data-testid="CompletCbed-TableComplect-Main"
-        :type="IzdType.cbed"
-        :models-include="[IzdType.cbed]"
-        :parent-type="state.parentType"
-        @unmount-clear-selected-object="clearSelectedObject"
-      />
-    </div>
-  </div>
 </template>
 <script setup lang="ts">
-import SelectObject from '@/UI/SelectObject';
-import TableComplect from '@/components/Sclad/Complect/TableComplect';
-import { onMounted, reactive, ref } from 'vue';
-import { useAssembleStore } from '@/stores/assemble';
+import { onMounted, reactive } from 'vue';
 import { IzdType, OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import TableComplectNew from '@/components/Sclad/Complect/TableComplectNew.vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';
 import Chip from '@/UI/Chips/Chip.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
+import TableComplect from '@/components/Sclad/Complect/TableComplect.vue';
 
-const assembleStore = useAssembleStore();
 const {
   fetchComplects,
   state: stateTable,
@@ -162,50 +136,12 @@ const unmountParent = (data: IParentItems | IParentItems[]): void => {
   }
 };
 
-const selectedObjectRef = ref(null);
-
-const unmount_select_object = data => {
-  if (!data) {
-    state.loader = true;
-    assembleStore.clearAssemble();
-    state.parentType = null;
-    state.loader = false;
-    return;
-  }
-  const { select_type, entity } = data;
-  assembleStore.clearAssemble();
-  state.parentType = {
-    parent_id: entity.id,
-    parent_type: select_type
-  };
-
-  state.loader = false;
-};
-
-const clearSelectedObject = () => {
-  selectedObjectRef.value.clear();
-};
-
 onMounted(async () => {
   await fetchComplects();
 });
 </script>
 
 <style scoped>
-.block {
-  padding: 5px;
-}
-.block .btn {
-  margin: 0px;
-}
-#operation > p {
-  font-size: small;
-  font-weight: bold;
-  margin: 0;
-}
-
-.complect-cbed {
-}
 .complect-cbed__content {
   display: grid;
   grid-template-areas: 'order filter' 'table table';
@@ -256,9 +192,6 @@ onMounted(async () => {
 .complect-cbed__chips {
   display: flex;
   gap: 10px;
-}
-
-.complect-cbed__chip {
 }
 
 .complect-cbed__table {

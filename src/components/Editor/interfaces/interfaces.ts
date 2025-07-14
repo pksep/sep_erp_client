@@ -50,6 +50,6 @@ export interface IModalHistoryActionName {
 
 export interface IModalHistoryActionProps extends IDataTestidProp, IYModal {
   type: ActionEntityTypes;
-  entityId: number;
+  entityId?: number;
   name: Array<IModalHistoryActionName> | string;
 }
