@@ -193,7 +193,6 @@ const state = reactive({
   entity: null,
   loader: false,
   openModal: false,
-
   cbedIdModal: null,
   productIdModal: null
 });
