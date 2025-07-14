@@ -43,13 +43,8 @@
           {{ detal.designation }}
         </td>
         <td :data-testid="`TableDetal-Name-TableCell${detal.id}`">
-          {{ detal.name
-          }}<span
-            data-testid="TableDetal-ExclaminationItem"
-            class="exclamation_item"
-            v-if="detal.attention"
-            >!</span
-          >
+          {{ detal.name }}
+          <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
           <DiscontinuedIcon v-if="detal.discontinued" />
         </td>
       </tr>
@@ -70,6 +65,7 @@ import { computed, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const detalStore = useDetalStore();
 

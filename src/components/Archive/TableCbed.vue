@@ -43,13 +43,9 @@
           {{ cb.designation }}
         </td>
         <td :data-testid="`TableCbed-Name-TableCell${cb.id}`">
-          {{ cb.name
-          }}<span
-            class="exclamation_item"
-            data-testid="TableCbed-ExclaminationItem"
-            v-if="cb.attention"
-            >!</span
-          >
+          {{ cb.name }}
+          <AlertTriangle v-if="cb?.attention" :text="cb?.description" />
+
           <DiscontinuedIcon v-if="cb.discontinued" />
         </td>
       </tr>
@@ -57,10 +53,10 @@
   </table>
   <Loader v-if="state.loader" data-testid="TableCbed-Loader" />
   <ModalCbed
-    v-if="state.open_cbed"
-    :id="state.open_cbed"
-    @unmount="state.open_cbed = false"
-    :data-testid="`TableCbed-Modal${state.open_cbed}`"
+    v-if="state.openCbed"
+    :id="state.openCbed"
+    @unmount="state.openCbed = false"
+    :data-testid="`TableCbed-Modal${state.openCbed}`"
   />
 </template>
 <script setup lang="ts">
@@ -70,6 +66,7 @@ import { computed, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const cbedStore = useCbedStore();
 
@@ -77,7 +74,7 @@ const state = reactive({
   selected: null,
   tr: null,
   loader: false,
-  open_cbed: null,
+  openCbed: null,
   cbedModalKey: null,
   allCbed: computed(() => cbedStore.allCbed)
 });
@@ -87,7 +84,7 @@ const setObject = (cbed, e) => {
   state.tr = eSelectSpan(state.tr, e);
 
   if (!cbed.id) return false;
-  state.open_cbed = cbed.id;
+  state.openCbed = cbed.id;
   state.cbedModalKey = random(1, 999);
 };
 

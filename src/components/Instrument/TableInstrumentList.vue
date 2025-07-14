@@ -63,8 +63,8 @@
     />
     <ModalInstrumentInformation
       :open="state.showInstrument"
-      :id="state.selectEntities?.itemId"
-      @unmount="state.showInstrument = false"
+      :id="state.getOneNameInstrument?.id"
+      @unmount-close="state.showInstrument = false"
     />
   </div>
 </template>

@@ -99,6 +99,10 @@
                   :data-testid="`${props.dataTestid}-Tbody-Name`"
                 >
                   {{ item.name }}
+                  <AlertTriangle
+                    v-if="item?.attention"
+                    :text="item?.description"
+                  />
                   <DiscontinuedIcon v-if="item.discontinued" />
                 </td>
                 <td
@@ -188,6 +192,7 @@ import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { toPascalCase } from '@/utils';
 import { baseModalboxTableItems } from './base-modal';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits([
   'unmount',
