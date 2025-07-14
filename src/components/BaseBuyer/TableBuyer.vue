@@ -51,13 +51,8 @@
             {{ buyer.inn }}
           </td>
           <td :data-testid="`TableBuyer-Tbody-TrBuyerName${buyer.id}`">
-            {{ buyer.name
-            }}<span
-              class="exclamation_item"
-              v-if="buyer.attention"
-              :data-testid="`TableBuyer-Tbody-TrNameExclamation${buyer.id}`"
-              >!</span
-            >
+            {{ buyer.name }}
+            <AlertTriangle v-if="buyer?.attention" :text="buyer?.description" />
           </td>
         </tr>
         <tr data-testid="TableBuyer-Tbody-EmptyTr">
@@ -74,6 +69,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
 import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companyStore = useCompanyStore();
 
@@ -117,6 +113,7 @@ const keySearch = async key => {
   state.loader = true;
   state.currentPage = 0;
   state.searchString = key;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
 };
@@ -155,6 +152,7 @@ const callPagination = event => {
 };
 onMounted(async () => {
   state.loader = true;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
 });

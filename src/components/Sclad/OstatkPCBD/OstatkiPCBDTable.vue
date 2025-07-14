@@ -66,7 +66,9 @@
             {{ item.designation }}
           </YTableTd>
           <YTableTd data-testid="OstatkiPCBDTable-Row-Name">
-            {{ item.name }} <DiscontinuedIcon v-if="item.discontinued" />
+            {{ item.name }}
+            <AlertTriangle v-if="item?.attention" :text="item?.description" />
+            <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
             data-testid="OstatkiPCBDTable-Row-Stock"
@@ -103,6 +105,7 @@ import type {
   IOstatkiPCBDTableEmits
 } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits<IOstatkiPCBDTableEmits>();
 

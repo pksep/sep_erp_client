@@ -159,16 +159,28 @@
         >
           <template v-if="item.detal">
             {{ item.detal?.name }}
+            <AlertTriangle
+              v-if="item.detal?.attention"
+              :text="item.detal?.description"
+            />
             <DiscontinuedIcon v-if="item.detal?.discontinued" />
           </template>
 
           <template v-else-if="item.product">
             {{ item.product?.name }}
+            <AlertTriangle
+              v-if="item.product?.attention"
+              :text="item.product?.description"
+            />
             <DiscontinuedIcon v-if="item.product?.discontinued" />
           </template>
 
           <template v-else-if="item.cbed">
             {{ item.cbed?.name }}
+            <AlertTriangle
+              v-if="item.cbed?.attention"
+              :text="item.cbed?.description"
+            />
             <DiscontinuedIcon v-if="item.cbed?.discontinued" />
           </template>
         </YTableTd>
@@ -214,6 +226,7 @@ import {
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { StatusStockOrderEnum } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 defineOptions({
   name: 'TableStockOrderItems'

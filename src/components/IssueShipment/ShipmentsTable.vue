@@ -283,18 +283,10 @@
                   :data-testid="`${props.dataTestid}-Product-Wrapper`"
                 >
                   {{ shipments.product ? shipments.product.name : 'Нет Изделия'
-                  }}<span
-                    class="warning-block"
-                    v-if="shipments.bron || !!shipments.product?.attention"
-                    :data-testid="`${props.dataTestid}-Product-WarningBlock`"
-                  >
-                    <YIcon
-                      name="alert-triangle"
-                      width="20"
-                      height="20"
-                      class="warning-block"
-                    />
-                  </span>
+                  }}<AlertTriangle
+                    v-if="shipments.product?.attention"
+                    :text="shipments.product?.description"
+                  />
                   <DiscontinuedIcon v-if="shipments.product?.discontinued" />
                 </div>
               </YTableTd>
@@ -533,6 +525,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

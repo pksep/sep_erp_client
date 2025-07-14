@@ -31,10 +31,8 @@
               @click="() => handleClick(mat)"
             >
               <td class="table-yui-kit__td">
-                {{ mat.name
-                }}<span class="warning-block" v-if="mat.attention">
-                  <YIcon name="alert-triangle" width="20" height="20" />
-                </span>
+                {{ mat.name }}
+                <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
               </td>
             </tr>
             <tr class="table-yui-kit__empty"></tr>
@@ -58,6 +56,7 @@ import { handleScroll } from '@/utils/pagination';
 import { ISelectFromTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { useMaterialStore } from '@/stores/material';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = withDefaults(defineProps<ISelectFromTableProps>(), {
   title: '',

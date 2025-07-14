@@ -91,6 +91,10 @@
                     data-testid="ModalAddWaybill-WaybillDetails-NameCell"
                   >
                     {{ state.ass?.cbed?.name }}
+                    <AlertTriangle
+                      v-if="state.ass?.cbed?.attention"
+                      :text="state.ass?.cbed?.description"
+                    />
                     <DiscontinuedIcon v-if="state.ass?.cbed?.discontinued" />
                   </YTableTd>
                   <!-- Наименование сборки -->
@@ -384,7 +388,11 @@
             data-testid="ModalAddWaybill-MainImgContainer"
           >
             <h3>Медиа</h3>
-            <MediaSlider :data="state.documents" style="width: 451px" />
+            <MediaSlider
+              :data="state.documents"
+              style="width: 451px"
+              data-testid="ModalAddWaybill-MediaSlider"
+            />
           </div>
         </div>
 
@@ -632,6 +640,10 @@
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                     >
                       {{ cbed.name }}
+                      <AlertTriangle
+                        v-if="cbed?.attention"
+                        :text="cbed?.description"
+                      />
                       <DiscontinuedIcon v-if="cbed.discontinued" />
                     </YTableTd>
                     <YTableTd
@@ -1010,6 +1022,10 @@
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                     >
                       {{ det.name }}
+                      <AlertTriangle
+                        v-if="det?.attention"
+                        :text="det?.description"
+                      />
                       <DiscontinuedIcon v-if="det.discontinued" />
                     </YTableTd>
                     <YTableTd
@@ -1813,7 +1829,7 @@
     <ModalWorker
       :stock-order-id="state.selectWorkerId"
       :open="state.isShowWorkerModal"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalWorker${state.selectWorkerId}`"
+      data-testid="ModalAddWaybill-ControlButtons-ModalWorker"
       @unmount-close="unmountCloseWorkerModal"
     />
     <ModalComing
@@ -1888,6 +1904,7 @@ import { useDetalStore } from '@/stores/detal';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import { useMaterialStore } from '@/stores/material';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();

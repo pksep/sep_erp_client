@@ -43,13 +43,9 @@
           {{ cb.designation }}
         </td>
         <td :data-testid="`TableCbed-Name-TableCell${cb.id}`">
-          {{ cb.name
-          }}<span
-            class="exclamation_item"
-            data-testid="TableCbed-ExclaminationItem"
-            v-if="cb.attention"
-            >!</span
-          >
+          {{ cb.name }}
+          <AlertTriangle v-if="cb?.attention" :text="cb?.description" />
+
           <DiscontinuedIcon v-if="cb.discontinued" />
         </td>
       </tr>
@@ -70,6 +66,7 @@ import { computed, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const cbedStore = useCbedStore();
 
