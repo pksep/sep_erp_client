@@ -129,10 +129,10 @@
               <YTableTd data-testid="ComplectationTable-Td-Percent">
                 <div class="center_block" style="gap: 10px">
                   <YCircularProgress
-                    :percent="Math.round(100 / state.production_ordered)"
+                    :percent="Math.round(100 / state.productionOrdered)"
                     :data-testid="`${props.dataTestid}-CircleProgress`"
                   />
-                  {{ Math.round(100 / state.production_ordered) + '%' }}
+                  {{ Math.round(100 / state.productionOrdered) + '%' }}
                 </div></YTableTd
               >
               <YTableTd
@@ -175,7 +175,7 @@
                 class="center"
                 data-testid="ComplectationTable-Td-Demand"
               >
-                {{ Number(state.production_ordered) * Number(komp.quantity) }}
+                {{ Number(state.productionOrdered) * Number(komp.quantity) }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -246,6 +246,9 @@
       />
 
       <ModalMaterialInformation
+        :open="
+          state.entityType === ActionEntityTypes.material && state.entityId
+        "
         v-if="state.entityType === ActionEntityTypes.material && state.entityId"
         @close="unmountModalInfo"
         :id="Number(state.entityId)"
@@ -292,7 +295,7 @@ const state = reactive({
   komplect: [],
   entityId: null,
   entityType: null,
-  production_ordered: 0,
+  productionOrdered: 0,
   openPopover: {},
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
@@ -308,17 +311,16 @@ const openModalInfo = (item: any): void => {
   switch (item.type) {
     case 'СБ':
       state.entityType = ActionEntityTypes.cbed;
-      state.entityId = item.id;
       break;
     case 'Д':
       state.entityType = ActionEntityTypes.detal;
-      state.entityId = item.id;
       break;
     default:
       state.entityType = ActionEntityTypes.material;
-      state.entityId = item.id;
       break;
   }
+
+  state.entityId = item.id;
 };
 
 const openOperationPath = async (item): Promise<void> => {
@@ -347,7 +349,7 @@ const openOperationPath = async (item): Promise<void> => {
   state.showOperationPathModal = true;
 };
 
-const unmountOperationPath = () => {
+const unmountOperationPath = (): void => {
   state.assembleId = null;
   state.metalloworkingId = null;
   state.keyOperationPathModal = null;
@@ -362,7 +364,7 @@ const openPopover = (id: number): void => {
 
 onMounted(async () => {
   if (!props.izdel) return false;
-  state.production_ordered = props.izdel.production_ordered;
+  state.productionOrdered = props.izdel.production_ordered;
 
   state.komplect.push({ tableLabel: 'Сборочная единица (Тип Сб)' });
   if (props.izdel.listCbed) {
@@ -396,7 +398,8 @@ onMounted(async () => {
       const det = props.izdel.listDetal;
       for (const iz of det) {
         const detal = await detalStore.getOneDetal({
-          id: iz.id
+          id: iz.id,
+          modelsInclude: []
         });
         if (!detal) continue;
 
