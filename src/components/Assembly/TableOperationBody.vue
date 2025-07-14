@@ -1,175 +1,85 @@
 <template>
-  <div data-testid="TableOperationBody-Select-Root">
+  <section :data-testid="props.dataTestid">
     <div
-      class="block header_block"
-      data-testid="TableOperationBody-Select-Header"
+      class="deficit-cbed__with-filters"
+      :data-testid="`${props.dataTestid}-WithFilters`"
     >
-      <p
-        class="p_select_header"
-        data-testid="TableOperationBody-Header-Paragraph"
+      <OrderFilter
+        class="deficit-cbed__order-filter"
+        data-testid="DeficitCbed-Filters-OrderFilter"
+        @unmount-select="orderFiltering"
+        @unmount-type="typeOrderFiltering"
+      />
+      <div
+        class="deficit-cbed-filters"
+        :data-testid="`${props.dataTestid}-Filters`"
       >
-        <label
-          for="statusOperation"
-          data-testid="TableOperationBody-StatusOperation-Label"
-          >Сортировать по Статусу</label
-        >
-        <select
-          class="select-small"
-          v-model="state.selectStatusOperation"
-          data-testid="TableOperationBody-Select-StatusOperation"
-        >
-          <option
-            v-for="stat of state.statusOperation"
-            :key="stat"
-            data-testid="TableOperationBody-StatusOperation-Option"
-          >
-            {{ stat }}
-          </option>
-        </select>
-      </p>
-      <p
-        class="select-responsible"
-        v-if="props.setResponsibleUsers"
-        data-testid="TableOperationBody-StatusOperation-Paragraph"
-      >
-        <multiselect
-          v-model="state.selectedUsers"
-          :options="state.getUsersForMultiselect"
-          mode="multiple"
-          :close-on-select="false"
-          placeholder="Выбрать исполнителей"
-          :searchable="true"
-          data-testid="TableOperationBody-Multiselect-ResponsibleUsers"
+        <ParentFilter />
+        <YFilterTag
+          data-testid="DeficitCbed-Filters-Status"
+          title="Статус: "
+          :multiply="false"
+          :options="state.statusOperation"
+          :selected-values="[state.selectStatusOperation]"
+          @change="value => selectFilter(value)"
         />
-      </p>
-      <SelectObject
-        @unmount="unmountSelectObject"
-        ref="selectObjectRef"
-        :is-show-detal="false"
-        data-testid="TableOperationBody-SelectObject-SelectObject"
-      />
-    </div>
-    <div
-      style="margin-top: 20px; display: flex; gap: 10px"
-      data-testid="TableOperationBody-OperationTable-Wrapper"
-    >
-      <button
-        style="width: 162px; font-size: 11px"
-        @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="TableOperationBody-BodyContainer-Root"
-      >
-        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-      </button>
-      <button
-        style="width: 162px; font-size: 11px"
-        @click="cleanSelectedShipments"
-        data-testid="TableOperationBody-BodyContainer-Root"
-      >
-        Сбросить все фильтры
-      </button>
-    </div>
-    <div
-      class="body_container"
-      data-testid="TableOperationBody-BodyContainer-ShipmentList"
-    >
-      <ShipmentList
-        v-if="state.isShowShipments"
-        ref="shipmentListRef"
-        :modelsInclude="[IzdType.cbed, IzdType.product]"
-        @unmount_set="toSetOrders"
-        @unmount_set_work="toSetOrdersWork"
-        @update_data="clearAllAssembly"
-        data-testid="TableOperationBody-ShipmentList-ShipmentList"
-      />
-      <div :style="{ flex: '66%' }">
+      </div>
+      <div>
         <TableOperation
-          @unmount_clear_filters="unmount_clear_filters"
-          ref="tableOperationRef"
-          :starting_print="state.starting_print"
-          :parentData="state.parentData"
-          :selectStatusOperation="state.selectStatusOperation"
-          :type_operation_id="props.type_operation_id"
-          :name_operaiton="props.name_operaiton"
-          :is-assembly="true"
+          :parent-data="state.parentData"
+          :select-status-operation="state.selectStatusOperation"
+          :operation-id="props.operationId"
+          :name-operation="props.operationName"
+          is-assembly
           data-testid="TableOperationBody-TableOperation-TableOperation"
         />
-        <div class="btn-control">
-          <button
-            class="btn-small"
-            v-if="props.setResponsibleUsers"
-            @click="emits('unmountResponsibleUsers', state.selectedUsers)"
-            data-testid="TableOperationBody-Button-SelectResponsibleUsers"
-          >
-            Выбрать исполнителей
-          </button>
-          <button
-            class="btn-small"
-            @click="shapeBid"
-            v-if="state.hasAcess"
-            data-testid="TableOperationBody-Button-ShapeBid"
-          >
-            Сформировать заявку
-          </button>
-          <button
-            class="btn-small"
-            v-if="!state.starting_print"
+        <!-- ref="tableOperationRef" -->
+        <!-- :starting_print="state.starting_print" -->
+        <!-- @unmount_clear_filters="unmount_clear_filters" -->
+        <div class="assembly-operation__buttons">
+          <YButton
             @click="selectTablecolum"
+            size="small"
             data-testid="TableOperationBody-Button-SelectTableColumns"
           >
-            Выбрать столбцы для печати
-          </button>
-          <button
-            class="btn-small"
-            v-else
-            @click="printPage"
-            data-testid="TableOperationBody-Button-Print"
-          >
-            Печать
-          </button>
-          <button
-            class="btn-small"
+            Столбцы для печати
+          </YButton>
+          <YButton
             @click="uploadToExcel"
+            size="small"
+            disabled
             data-testid="TableOperationBody-Button-ExportToExcel"
           >
             Экспорт в EXCEL
-          </button>
+          </YButton>
+          <YButton
+            @click="shapeBid"
+            :disabled="!state.hasAcess"
+            size="small"
+            data-testid="TableOperationBody-Button-ShapeBid"
+          >
+            Сформировать заявку
+          </YButton>
         </div>
       </div>
     </div>
-
-    <div
-      v-if="state.getAssembles.length == 0"
-      style="margin-top: 20px"
-      data-testid="TableOperationBody-NotFoundOperation"
-    >
-      Операций не найдено
-    </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-import print from 'print-js';
 import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import SelectObject from '@/UI/SelectObject';
 import { showMessage } from '@/utils/';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import {
-  onBeforeMount,
-  reactive,
-  computed,
-  nextTick,
-  ref,
-  onUnmounted
-} from 'vue';
+import { onBeforeMount, reactive, computed, ref, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
-import TableOperation from '@/components/Assembly/TableOperation';
+import TableOperation from '@/components/Assembly/TableOperation.vue';
 import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
-import { AssembleStatus, IzdType } from '@sep-erp-server/zod-shared';
+import { AssembleStatus } from '@sep-erp-server/zod-shared';
+import ParentFilter from '@/UI/ParentFilter.vue';
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -280,6 +190,7 @@ const shapeBid = async () => {
   window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
 };
 
+/*
 const printPage = async () => {
   state.css.tbody_header = '';
 
@@ -303,6 +214,7 @@ const printPage = async () => {
     }
   } as any);
 };
+*/
 
 const uploadToExcel = () => {
   let dt: any = new Date().toLocaleString('ru-RU').split(', ');
@@ -364,7 +276,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
 };
 
 onBeforeMount(async () => {
-  if (!props.type_operation_id) return router.back();
+  if (!props.operationId) return router.back();
   assembleStore.clearAssemble();
 });
 onUnmounted(async () => {

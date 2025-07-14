@@ -26,13 +26,14 @@ export interface ITableOperationProps extends IDataTestidProp {
   };
   isAssembly?: boolean;
   selectStatusOperation: AssembleStatus;
-  starting_print: boolean;
-  type_operation_id: string;
+  // starting_print: boolean;
+  operationId: number;
+  operationName: string;
 }
 
 export interface ITableOperationBodyProps extends IDataTestidProp {
-  type_operation_id: string;
-  name_operaiton: string;
+  operationId: number;
+  operationName: string;
   setResponsibleUsers?: boolean;
 }
 

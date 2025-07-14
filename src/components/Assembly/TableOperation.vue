@@ -1,31 +1,61 @@
 <template>
-  <div class="body_container" :data-testid="props.dataTestid">
-    <div
-      @scroll="callPagination"
-      class="scroll-table"
-      :style="{
-        height: 100 + state.getAssembles.length * 100 + 'px',
-        minHeight: 500 + 'px'
-      }"
-      data-testid="TableOperation-ScrollContainer-ScrollTalbe"
-    >
-      <table id="tablebody" data-testid="TableOperation-ScrollTable-Table">
-        <tbody
-          :class="state.css.tbody_header"
-          data-testid="TableOperation-TableHeader"
+  <YTable @unmount-scroll="callPagination" :data-testid="props.dataTestid">
+    <template #head>
+      <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow`">
+        <YTableTh
+          :data-testid="`${props.dataTestid}-TableHeader-Checkbox`"
+          class="table-operation__th-checkbox"
         >
-          <tr data-testid="TableOperation-TableHeaderRow">
-            <th id="th1" data-testid="TableOperation-Header-Number">
-              №
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th1')"
-                @change="thToggleShow('th1')"
-                data-testid="TableOperation-Header-Number-Checkbox"
-              />
-            </th>
+          <YCheckbox
+            size="small"
+            :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
+          />
+          <!--
+          @change="checkAll"
+          :modelValue="
+            state.checkDeficits.size === state.allCbed.length &&
+            state.checkDeficits.size !== 0
+          "
+          -->
+        </YTableTh>
+        <template v-for="item of operationTable.header" :key="item.label">
+          <YTableTh
+            :class="`table-operation__th-${item.label}`"
+            :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}`"
+          >
+            <template v-if="item.label === null"></template>
+            <template v-else>
+              {{ $tt(`tableOperation.${item.label}`) }}
+            </template>
+          </YTableTh>
+        </template>
+      </YHeadTableRow>
+      <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow2`">
+        <template v-for="item of operationTable.subHeader" :key="item.label">
+          <YTableTh
+            :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}`"
+          >
+            <template v-if="item.label === null"></template>
+            <YTooltip
+              v-else-if="item.tooltip?.label"
+              :position="item.tooltip?.position"
+              :hint="$tt(`tableOperation.${item.tooltip.label}`)"
+              :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}Tooltip`"
+            >
+              {{ $tt(`tableOperation.${item.label}`) }}
+            </YTooltip>
+            <template v-else>
+              {{ $tt(`tableOperation.${item.label}`) }}
+            </template>
+          </YTableTh>
+        </template>
+      </YHeadTableRow>
+    </template>
+    <template #search> </template>
+    <template #body> </template>
+  </YTable>
+
+  <!--
             <th id="th2" data-testid="TableOperation-Header-Image">
               Изображение
               <input
@@ -372,6 +402,7 @@
               {{ ass?.entity?.production_ordered }}
             </td>
             <!-- Кол-во, шт -->
+  <!--
             <td
               :rowspan="tdRowspan(ass)"
               id="th6"
@@ -389,6 +420,7 @@
               {{ returnDateShipments(ass) }}
             </td>
             <!-- Дата план. отгрузки -->
+  <!--
             <td
               :rowspan="tdRowspan(ass)"
               id="th7"
@@ -405,6 +437,7 @@
             </td>
 
             <!-- Заказ -->
+  <!--
             <td
               :rowspan="tdRowspan(ass)"
               id="th8"
@@ -423,6 +456,7 @@
               />
             </td>
             <!-- Операции -->
+  <!--
             <td
               :rowspan="tdRowspan(ass)"
               id="th9"
@@ -456,6 +490,7 @@
               {{ returnStatus(ass) }}
             </td>
             <!-- Статус -->
+  <!--
             <td
               :rowspan="tdRowspan(ass)"
               id="th10"
@@ -464,7 +499,9 @@
             >
               {{ ass.current.createCount }}
             </td>
-            <!-- Сделано шт. -->
+            -->
+  <!-- Сделано шт. -->
+  <!--
             <td
               :rowspan="tdRowspan(ass)"
               id="th11"
@@ -473,7 +510,9 @@
             >
               {{ leftToDoByMarks(ass.current, ass) }}
             </td>
-            <!-- Осталось шт. -->
+            -->
+  <!-- Осталось шт. -->
+  <!--
             <td
               :rowspan="tdRowspan(ass)"
               id="th12"
@@ -530,7 +569,9 @@
             >
               {{ dateToFormat(mark.date_build) }}
             </td>
-            <!-- Дата исполнения -->
+            -->
+  <!-- Дата исполнения -->
+  <!--
             <td
               class="center"
               id="th18"
@@ -538,7 +579,9 @@
             >
               {{ mark.kol }}
             </td>
-            <!-- Дата исполнения -->
+            -->
+  <!-- Дата исполнения -->
+  <!--
             <td
               class="center"
               id="th19"
@@ -546,7 +589,9 @@
             >
               {{ getUserById(mark.user_id) }}
             </td>
-            <!-- Дата исполнения -->
+            -->
+  <!-- Дата исполнения -->
+  <!--
             <td
               class="center"
               id="th20"
@@ -559,7 +604,9 @@
                 alt="Показать"
               />
             </td>
-            <!-- Дата исполнения -->
+            -->
+  <!-- Дата исполнения -->
+  <!--
             <td
               id="th16"
               class="center hover"
@@ -572,7 +619,9 @@
         </tbody>
       </table>
     </div>
+    -->
 
+  <Teleport to="body">
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
@@ -636,7 +685,7 @@
     />
 
     <Loader v-if="state.loader" data-testid="TableOperation-Loader" />
-  </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -651,7 +700,7 @@ import {
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { showMessage } from '@/utils/';
+import { showMessage, toPascalCase } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -663,6 +712,7 @@ import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
+import { useOperationTable } from './extenstions/use-operation-table';
 import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
 
 import {
@@ -678,6 +728,8 @@ const usersStore = useUsersStore();
 const router = useRouter();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
+
+const { operationTable } = useOperationTable();
 
 const emit = defineEmits(['unmount_clear_filters']);
 const props = withDefaults(defineProps<ITableOperationProps>(), {
