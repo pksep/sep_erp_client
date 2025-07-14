@@ -1,14 +1,14 @@
 <template>
-  <div class="accordion">
+  <div class="accordion" :data-testid="`${props.dataTestid}-Accordion`">
     <div
       class="accordion__summary"
       @click="opened = !opened"
-      :data-testid="`${props.dataTestid}-Summary`"
+      :data-testid="`${props.dataTestid}-Accordion-Summary`"
     >
       <AccordionButton
         class="accordion__summary__button"
         :is-open="opened"
-        :data-testid="`${props.dataTestid}`"
+        :data-testid="`${props.dataTestid}-Accordion-Button`"
       />
       <h3 :data-testid="`${props.dataTestid}-Title`">{{ props.title }}</h3>
     </div>
@@ -18,7 +18,7 @@
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
       >
-        <hr />
+        <hr :data-testid="`${props.dataTestid}-Accordion-Hr`" />
         <slot />
       </div>
     </transition>

@@ -510,6 +510,10 @@
                     :data-testid="`ModalAddOrder-ProductionTable-TableRowNameCell${entity.id}`"
                   >
                     {{ entity.name }}
+                    <AlertTriangle
+                      v-if="entity?.attention"
+                      :text="entity?.description"
+                    />
                     <DiscontinuedIcon v-if="entity.discontinued" />
                   </td>
                   <td
@@ -716,6 +720,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import { useDeliveriesStore } from '@/stores/deliveries';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companiesStore = useCompanyStore();
 const deliveriesStore = useDeliveriesStore();

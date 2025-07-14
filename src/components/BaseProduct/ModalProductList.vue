@@ -39,6 +39,10 @@
             </td>
             <td :data-testid="`ModalProductList-ProductTableName${product.id}`">
               {{ product.name }}
+              <AlertTriangle
+                v-if="product?.attention"
+                :text="product?.description"
+              />
               <DiscontinuedIcon v-if="product.discontinued" />
             </td>
             <td :data-testid="`ModalProductList-ProductTableUnit${product.id}`">
@@ -91,6 +95,10 @@
                 :data-testid="`ModalProductList-AssemblyUnitTableName${cbed.id}`"
               >
                 {{ cbed.name }}
+                <AlertTriangle
+                  v-if="cbed?.attention"
+                  :text="cbed?.description"
+                />
                 <DiscontinuedIcon v-if="cbed.discontinued" />
               </td>
               <td
@@ -122,6 +130,7 @@ import { onMounted, reactive } from 'vue';
 
 import { IModalProductListProps } from '@/components/BaseProduct/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits(['unmount']);
 

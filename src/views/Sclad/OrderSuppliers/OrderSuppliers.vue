@@ -444,7 +444,7 @@
       :stock-order-id="state.selectWorkerId"
       :acess="state.hasAcess"
       :open="state.showWorker"
-      :data-testid="`OrderSuppliers-ModalWorker-WorkerModal${state.selectWorkerId}`"
+      data-testid="OrderSuppliers-ModalWorker"
       @unmount-close="unmountCloseWorkerModal"
     />
     <Loader

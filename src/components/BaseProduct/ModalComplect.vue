@@ -314,6 +314,10 @@
                           :data-testid="`${props.dataTestid}-CbedsTbody${parentIndex}-Name${cbed.id}`"
                         >
                           {{ cbed.name }}
+                          <AlertTriangle
+                            v-if="cbed?.attention"
+                            :text="cbed?.description"
+                          />
                           <DiscontinuedIcon v-if="cbed.discontinued" />
                         </td>
 
@@ -564,6 +568,10 @@
                           :data-testid="`${props.dataTestid}-DetalsTableBody-Name${detal.id}`"
                         >
                           {{ detal.name }}
+                          <AlertTriangle
+                            v-if="detal?.attention"
+                            :text="detal?.description"
+                          />
                           <DiscontinuedIcon v-if="detal.discontinued" />
                         </td>
                         <td
@@ -949,6 +957,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import { printPage } from '@/utils/print';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1091,8 +1100,24 @@ onMounted(async () => {
   const incldes = {
     isAppendedMaterials: true,
     includesDetals: ['materials'],
-    attributes: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
-    attributesCbeds: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
+    attributes: [
+      'id',
+      'name',
+      'designation',
+      'ava_path',
+      'discontinued',
+      'attention',
+      'description'
+    ],
+    attributesCbeds: [
+      'id',
+      'name',
+      'designation',
+      'ava_path',
+      'discontinued',
+      'attention',
+      'description'
+    ],
     attributesDetals: [
       'id',
       'name',
@@ -1100,7 +1125,9 @@ onMounted(async () => {
       'ava_path',
       'mat_zag',
       'workpiece_characterization',
-      'discontinued'
+      'discontinued',
+      'attention',
+      'description'
     ],
     attributesMaterials: ['id', 'name', 'instance_type'],
     isAppendedParentAttr: true

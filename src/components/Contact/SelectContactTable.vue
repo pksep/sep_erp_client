@@ -68,10 +68,11 @@
               />
             </YTableTd>
             <YTableTd>
-              {{ contact.initial
-              }}<span class="warning-block small" v-if="contact.attention">
-                <YIcon name="alert-triangle" width="16" height="16" />
-              </span>
+              {{ contact.initial }}
+              <AlertTriangle
+                v-if="contact?.attention"
+                :text="contact?.description"
+              />
             </YTableTd>
             <YTableTd>
               <div class="badges">
@@ -133,6 +134,7 @@ import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
 import { Table } from 'sep-yui';
 import { useTemplateRef } from 'vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const contactStore = useContactsStore();
 

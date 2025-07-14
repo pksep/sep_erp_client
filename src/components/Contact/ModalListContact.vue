@@ -58,10 +58,11 @@
               class="table-yui-kit__td table-yui-kit__td-left"
               :data-testid="`${props.dataTestid}-TableCell-Initial`"
             >
-              {{ contact.initial
-              }}<span class="warning-block small" v-if="contact.attention">
-                <YIcon name="alert-triangle" width="16" height="16" />
-              </span>
+              {{ contact.initial }}
+              <AlertTriangle
+                v-if="contact?.attention"
+                :text="contact?.description"
+              />
             </td>
             <td
               class="table-yui-kit__td center"
@@ -117,6 +118,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import SelectContactTable from '@/components/Contact/SelectContactTable.vue';
 import { ModelContact } from '@sep-erp-server/zod-shared';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 type ModalListContact = {
   defaultContacts: ModelContact[];
