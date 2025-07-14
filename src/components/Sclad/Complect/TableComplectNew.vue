@@ -349,22 +349,7 @@
 
         <template v-else>
           <YTableRow class="table-complect__row table-complect__row_kit">
-            <!-- Примечание и др. -->
-            <YTableTd
-              class="table-complect__td center"
-              @click.stop="toggleKitPopover(item.id)"
-            >
-              <!-- <div class="table-complect__wrapper">
-                <YPopover
-                  class="table-complect__popover"
-                  :is-show="stateKitPopover.popoverOpen[item.id]"
-                  :options="kit.kitPopover"
-                  @close="closeKitPopover"
-                  @click.stop="toggleKitPopover(item.id)"
-                />
-              </div> -->
-            </YTableTd>
-            <YTableTd class="table-complect__td center" colspan="3">
+            <YTableTd class="table-complect__td center" colspan="4">
               Нет собранных наборов
             </YTableTd>
           </YTableRow>
@@ -408,12 +393,27 @@
           :name="[]"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalOperationPath
+          :open="state.isShowOperation"
+          :assembleId="state?.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalDeficitForObject
+          v-if="state.isShowDeficit"
+          :assemblyIdProps="state.selectedId"
+          :key="state.keyModal"
+          :prev-izd="[]"
+          @unmount="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
@@ -424,6 +424,7 @@ import {
   ITableComplectKitWithAction,
   ITableComplectNewProps
 } from '@/components/Sclad/Complect/interfaces/interfaces';
+import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalDescription from '@/UI/ModalDescription.vue';
@@ -464,6 +465,8 @@ const state = reactive<{
   isShowOrders: boolean;
   isShowDescription: boolean;
   isShowHistory: boolean;
+  isShowOperation: boolean;
+  isShowDeficit: boolean;
   items: ITableComplectItemWithAction[];
   selectedId: number | null;
   selectedDescription: string;
@@ -474,6 +477,8 @@ const state = reactive<{
   isShowOrders: false,
   isShowDescription: false,
   isShowHistory: false,
+  isShowOperation: false,
+  isShowDeficit: false,
   selectedDescription: '',
   items: [],
   selectedId: null,
@@ -484,11 +489,13 @@ const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 const unmountSearch = (value: string): void => emit('unmount-search', value);
 
 const unmountCloseModal = (): void => {
+  state.isShowOperation = false;
   state.isShowCbed = false;
   state.isShowProduct = false;
   state.isShowOrders = false;
   state.isShowDescription = false;
   state.isShowHistory = false;
+  state.isShowDeficit = false;
 };
 watch(
   () => props.items,
@@ -557,14 +564,16 @@ const getItemsWithAction = (
       {
         value: 'Операции',
         function: () => {
-          console.log('Операции', item.id);
+          state.isShowOperation = true;
+          state.selectedId = item.id;
         }
       },
 
       {
         value: 'Дефициты',
         function: () => {
-          console.log('Дефициты', item.id);
+          state.isShowDeficit = true;
+          state.selectedId = item.id;
         }
       }
     ],
