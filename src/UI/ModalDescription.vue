@@ -51,10 +51,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-dialog.modal-yui-kit.modal-description {
-  width: 30%;
-}
-
 .modal-description__title {
   font-size: 20px;
 

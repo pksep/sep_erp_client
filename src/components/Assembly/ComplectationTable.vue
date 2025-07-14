@@ -1,149 +1,258 @@
 <template>
-  <div :data-testid="props.dataTestid">
-    <h3 data-testid="ComplectationTable-Header-Complectation">Комплектация</h3>
-    <table
-      v-if="state.load"
-      style="width: 100%"
-      data-testid="ComplectationTable-Table-Root"
-    >
-      <thead data-testid="ComplectationTable-Thead-Header">
-        <tr class="fixed_table" data-testid="ComplectationTable-Tr-RowHeader">
-          <th data-testid="ComplectationTable-Th-image">Изображение</th>
-          <th data-testid="ComplectationTable-Th-Designation">Обозначение</th>
-          <th data-testid="ComplectationTable-Th-Name">Наименование</th>
-          <th data-testid="ComplectationTable-Th-Name">Операции</th>
-          <th data-testid="ComplectationTable-Th-Units">Ед.</th>
-          <th data-testid="ComplectationTable-Th-QuantityPerSB">
-            Кол-во на 1 СБ
-          </th>
-          <th data-testid="ComplectationTable-Th-Demand">Потребность</th>
-          <th data-testid="ComplectationTable-Th-TotalQuantity">
-            Кол-во всего, шт
-          </th>
-          <th data-testid="ComplectationTable-Th-TotalDeficit">
-            Дефицит всего, шт.
-          </th>
-        </tr>
-      </thead>
-
-      <tbody data-testid="ComplectationTable-Tbody-Body">
-        <tr
-          class="td-row"
-          v-for="komp of state.komplect"
-          :key="komp"
-          @dblclick="openModalInfo(komp)"
-          :data-testid="`ComplectationTable-Tr-RowItem${komp.id}`"
-        >
-          <td id="th2" class="center" data-testid="ComplectationTable-Images">
-            <img
-              v-if="komp?.avaPath"
-              width="100"
-              height="100"
-              :src="state.pathCDN + komp?.avaPath"
-              alt=""
-            />
-            <img
-              v-else
-              width="100"
-              height="100"
-              src="@/assets/img/not_fount_img.jpg"
-              alt=""
-            />
-          </td>
-          <td data-testid="ComplectationTable-Td-Designation">
-            {{ komp.designation }}
-          </td>
-          <td data-testid="ComplectationTable-Td-Name">{{ komp.name }}</td>
-          <td
-            class="center"
-            id="th12"
-            data-testid="ComplectationTable-PrintTableBody-OperationsCell"
+  <Accordion open title="Комплектация" data-testid="ComplectationTable">
+    <div :data-testid="props.dataTestid">
+      <YTable
+        v-if="state.load"
+        style="width: 100%"
+        data-testid="ComplectationTable-Table-Root"
+      >
+        <template #colspan>
+          <col style="width: 28px" />
+          <col style="width: 140px" />
+          <col style="width: 170px" />
+          <col style="width: 480px" />
+          <col style="width: 115px" />
+          <col style="width: 90px" />
+          <col style="width: 130px" />
+          <col style="width: 120px" />
+          <col style="width: 120px" />
+          <col style="width: 120px" />
+          <col style="width: 120px" />
+          <col style="width: 100px" />
+          <col style="width: 100px" />
+        </template>
+        <template #head>
+          <YHeadTableRow
+            style="height: 66px"
+            data-testid="ComplectationTable-Tr-RowHeader"
           >
-            <img
-              src="@/assets/img/link.jpg"
-              @click="openOperationPath(komp)"
-              class="link_img"
-              atl="Показать"
-            />
-          </td>
-          <td class="center" data-testid="ComplectationTable-Td-Units">
-            <span
-              v-if="komp.units == 1"
-              data-testid="ComplectationTable-Span-UnitsSh"
+            <YTableTh data-testid="ComplectationTable-Th-Popover" />
+            <YTableTh data-testid="ComplectationTable-Th-ImageAvaPath"
+              >Изображение</YTableTh
             >
-              шт</span
+            <YTableTh data-testid="ComplectationTable-Th-Designation"
+              >Обозначение</YTableTh
             >
-            <span
-              v-if="komp.units == 2"
-              data-testid="ComplectationTable-Span-UnitsL"
+            <YTableTh data-testid="ComplectationTable-Th-Name"
+              >Наименование</YTableTh
             >
-              л
-            </span>
-            <span
-              v-if="komp.units == 3"
-              data-testid="ComplectationTable-Span-UnitsKg"
+            <YTableTh data-testid="ComplectationTable-Th-Percent"
+              >Процент выполнения</YTableTh
             >
-              кг</span
+            <YTableTh data-testid="ComplectationTable-Th-Units">ЕИ</YTableTh>
+            <YTableTh data-testid="ComplectationTable-Th-QuantityPerSB">
+              Кол-во на 1 СБ
+            </YTableTh>
+            <YTableTh data-testid="ComplectationTable-Th-Demand"
+              >Потребность</YTableTh
             >
-            <span
-              v-if="komp.units == 4"
-              data-testid="ComplectationTable-Span-UnitsM"
+            <YTableTh
+              style="padding-inline: 15px"
+              data-testid="ComplectationTable-Th-Demand-Task"
+              >Потребность по ПЗ</YTableTh
             >
-              м
-            </span>
-            <span
-              v-if="komp.units == 5"
-              data-testid="ComplectationTable-Span-UnitsM3"
+            <YTableTh
+              style="padding-inline: 15px"
+              data-testid="ComplectationTable-Th-Deficit-Task"
+              >Дефицит по ПЗ</YTableTh
             >
-              м.куб</span
+            <YTableTh
+              style="padding-inline: 10px"
+              data-testid="ComplectationTable-Th-TotalQuantitySclad"
             >
-          </td>
-          <td class="center" data-testid="ComplectationTable-Td-Quantity">
-            {{ komp.quantity }}
-          </td>
-          <td class="center" data-testid="ComplectationTable-Td-Demand">
-            {{ Number(state.production_ordered) * Number(komp.quantity) }}
-          </td>
-          <td class="center" data-testid="ComplectationTable-Td-TotalQuantity">
-            {{ komp.quantityAll }}
-          </td>
-          <td class="center" data-testid="ComplectationTable-Td-TotalDeficit">
-            {{ komp.dificit }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <MiniLoader v-else data-testid="ComplectationTable-Component-MiniLoader" />
+              Общая потребность на склад
+            </YTableTh>
+            <YTableTh data-testid="ComplectationTable-Th-TotalQuantity">
+              Кол-во всего
+            </YTableTh>
+            <YTableTh data-testid="ComplectationTable-Th-TotalDeficit">
+              Дефицит всего
+            </YTableTh>
+          </YHeadTableRow>
+        </template>
 
-    <ModalOperationPath
-      :open="Boolean(state.showOperationPathModal && state.assembleId)"
-      :assemble-id="state.assembleId"
-      :data-testid="`ComplectationTable-PrintControls-ModalOperationPath${state.assembleId}`"
-      @unmount-close="unmountOperationPath"
-    />
+        <template #body>
+          <YTableRow
+            v-for="komp of state.komplect"
+            :key="komp"
+            :data-testid="`ComplectationTable-Tr-RowItem${komp.id}`"
+          >
+            <YTableTh
+              v-if="komp.tableLabel"
+              colspan="13"
+              class="table-label center"
+              :data-testid="`ComplectationTable-TableBody-TableLabel${komp.id}`"
+              >{{ komp.tableLabel }}</YTableTh
+            >
+            <template v-else>
+              <YTableTd
+                @click.stop="openPopover(komp.id)"
+                class="center"
+                style="padding: 0"
+                :data-testid="`ComplectationTable-Popover${komp.id}`"
+              >
+                <YPopover
+                  tooltip="Операции"
+                  :data-testid="`ComplectationTable-TableBody-Popover${komp.id}`"
+                  :is-show="state.openPopover[komp.id]"
+                  @close="() => (state.openPopover[komp.id] = false)"
+                  :options="[
+                    {
+                      value: 'Операции',
+                      function: () => openOperationPath(komp)
+                    }
+                  ]"
+                />
+              </YTableTd>
+              <YTableTd
+                data-testid="ComplectationTable-Td-ImageAvaPath"
+                class="center_block"
+              >
+                <img
+                  width="85"
+                  v-if="komp.avaPath"
+                  :src="PATH_TO_FILE_CDN + komp.avaPath"
+                  alt="Изображение"
+                  data-testid="ComplectationTable-ImageAvaPath"
+                />
+                <span v-else>-</span>
+              </YTableTd>
+              <YTableTd data-testid="ComplectationTable-Td-Designation">
+                {{ komp.designation }}
+              </YTableTd>
+              <YTableTd
+                class="link"
+                data-testid="ComplectationTable-Td-Name"
+                @click="openModalInfo(komp)"
+                >{{ komp.name }}</YTableTd
+              >
+              <YTableTd data-testid="ComplectationTable-Td-Percent">
+                <div class="center_block" style="gap: 10px">
+                  <YCircularProgress
+                    :percent="Math.round(100 / state.production_ordered)"
+                    :data-testid="`${props.dataTestid}-CircleProgress`"
+                  />
+                  {{ Math.round(100 / state.production_ordered) + '%' }}
+                </div></YTableTd
+              >
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Units"
+              >
+                <span
+                  v-if="komp.units == 1"
+                  data-testid="ComplectationTable-Span-UnitsSh"
+                  >шт</span
+                >
+                <span
+                  v-if="komp.units == 2"
+                  data-testid="ComplectationTable-Span-UnitsL"
+                  >л</span
+                >
+                <span
+                  v-if="komp.units == 3"
+                  data-testid="ComplectationTable-Span-UnitsKg"
+                  >кг</span
+                >
+                <span
+                  v-if="komp.units == 4"
+                  data-testid="ComplectationTable-Span-UnitsM"
+                  >м</span
+                >
+                <span
+                  v-if="komp.units == 5"
+                  data-testid="ComplectationTable-Span-UnitsM3"
+                  >м.куб</span
+                >
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Quantity"
+              >
+                {{ komp.quantity }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Demand"
+              >
+                {{ Number(state.production_ordered) * Number(komp.quantity) }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Quantity-Task"
+              >
+                {{ 0 }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Deficit-Task"
+              >
+                {{ 0 }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-TotalQuantitySclad"
+              >
+                {{ komp.shipmentsKolvo }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-TotalQuantity"
+              >
+                {{ komp.quantityAll }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-TotalDeficit"
+              >
+                {{ komp.dificit }}
+              </YTableTd>
+            </template>
+          </YTableRow>
+        </template>
+      </YTable>
+      <MiniLoader
+        v-else
+        data-testid="ComplectationTable-Component-MiniLoader"
+      />
 
-    <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPath"
-      :metaloworking-id="state.metalloworkingId"
-      v-if="state.showOperationPathModal && state.metalloworkingId"
-      :key="state.keyOperationPathModal"
-      :data-testid="`ComplectationTable-OperationPathMetal${state.keyOperationPathModal}`"
-    />
+      <ModalOperationPath
+        :open="Boolean(state.showOperationPathModal && state.assembleId)"
+        :assemble-id="state.assembleId"
+        :data-testid="`ComplectationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+        @unmount-close="unmountOperationPath"
+      />
 
-    <ModalCbed
-      :id="state.entityId"
-      @unmount="unmountModalInfo"
-      v-if="state.entityType === ActionEntityTypes.cbed && state.entityId"
-      :data-testid="`${props.dataTestid}-ModalCbed`"
-    />
+      <ModalOperationPathMetaloworking
+        @unmount="unmountOperationPath"
+        :metaloworking-id="state.metalloworkingId"
+        v-if="state.showOperationPathModal && state.metalloworkingId"
+        :key="state.keyOperationPathModal"
+        :data-testid="`ComplectationTable-OperationPathMetal${state.keyOperationPathModal}`"
+      />
 
-    <ModalDetal
-      :id="state.entityId"
-      @unmount="unmountModalInfo"
-      v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
-      :data-testid="`${props.dataTestid}-ModalDetal`"
-    />
-  </div>
+      <ModalCbed
+        :id="state.entityId"
+        @unmount="unmountModalInfo"
+        v-if="state.entityType === ActionEntityTypes.cbed && state.entityId"
+        :data-testid="`${props.dataTestid}-ModalCbed`"
+      />
+
+      <ModalDetal
+        :id="state.entityId"
+        @unmount="unmountModalInfo"
+        v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
+        :data-testid="`${props.dataTestid}-ModalDetal`"
+      />
+
+      <ModalMaterialInformation
+        v-if="state.entityType === ActionEntityTypes.material && state.entityId"
+        @close="unmountModalInfo"
+        :id="Number(state.entityId)"
+        :data-testid="`${props.dataTestid}-ModalMaterial`"
+      />
+    </div>
+  </Accordion>
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
@@ -161,6 +270,8 @@ import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPat
 import ModalCbed from '../CbEd/ModalCbed.vue';
 import ModalDetal from '../BaseDetal/ModalDetal.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -169,7 +280,7 @@ const assembleStore = useAssembleStore();
 const metalloworkingStore = useMetalworkingStore();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
-  dataTestid: 'ComplectationTable-Container-Root'
+  dataTestid: 'ComplectationTable-Accordion'
 });
 
 const state = reactive({
@@ -182,6 +293,7 @@ const state = reactive({
   entityId: null,
   entityType: null,
   production_ordered: 0,
+  openPopover: {},
   pathCDN: computed(() => PATH_TO_FILE_CDN)
 });
 
@@ -241,10 +353,18 @@ const unmountOperationPath = () => {
   state.keyOperationPathModal = null;
 };
 
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
 onMounted(async () => {
   if (!props.izdel) return false;
   state.production_ordered = props.izdel.production_ordered;
 
+  state.komplect.push({ tableLabel: 'Сборочная единица (Тип Сб)' });
   if (props.izdel.listCbed) {
     try {
       const cb = props.izdel.listCbed;
@@ -262,6 +382,7 @@ onMounted(async () => {
           units: iz.units,
           avaPath: cbed.ava_path,
           quantityAll: cbed.quantity,
+          shipmentsKolvo: cbed.shipments_kolvo,
           dificit: cbed.deficit
         });
       }
@@ -269,6 +390,7 @@ onMounted(async () => {
       console.error(e);
     }
   }
+  state.komplect.push({ tableLabel: 'Детали (Тип Д)' });
   if (props.izdel.listDetal) {
     try {
       const det = props.izdel.listDetal;
@@ -287,6 +409,7 @@ onMounted(async () => {
           quantity: iz.quantity,
           units: iz.units,
           quantityAll: detal.quantity,
+          shipmentsKolvo: detal.shipments_kolvo,
           dificit: detal.deficit
         });
       }
@@ -294,6 +417,9 @@ onMounted(async () => {
       console.error(e);
     }
   }
+  state.komplect.push({
+    tableLabel: 'Стандартные или покупные детали (Тип ПД)'
+  });
   if (props.izdel.listPokDet) {
     try {
       const pd = props.izdel.listPokDet;
@@ -304,6 +430,7 @@ onMounted(async () => {
         });
         if (!mat) continue;
         state.komplect.push({
+          id: iz.id,
           type: 'ПД',
           avaPath: '',
           designation: iz.designation,
@@ -311,6 +438,7 @@ onMounted(async () => {
           quantity: iz.quantity,
           units: iz.units,
           quantityAll: mat.quantity,
+          shipmentsKolvo: mat.shipments_kolvo,
           dificit: mat.quantity - mat.shipments_kolvo
         });
       }
@@ -318,6 +446,7 @@ onMounted(async () => {
       console.error(e);
     }
   }
+  state.komplect.push({ tableLabel: 'Расходные материалы (Тип РМ)' });
   if (props.izdel.materialList) {
     try {
       const ml = props.izdel.materialList;
@@ -330,6 +459,7 @@ onMounted(async () => {
         if (!mat) continue;
 
         state.komplect.push({
+          id: iz.id,
           type: 'РМ',
           designation: iz.designation,
           name: iz.name,
@@ -337,6 +467,7 @@ onMounted(async () => {
           quantity: iz.quantity,
           units: iz.units,
           quantityAll: mat.quantity,
+          shipmentsKolvo: mat.shipments_kolvo,
           dificit: mat.quantity - mat.shipments_kolvo
         });
       }
@@ -344,9 +475,31 @@ onMounted(async () => {
       console.error(e);
     }
   }
-  state.komplect = state.komplect.sort((a, b) =>
-    a.designation.localeCompare(b.designation, 'ru')
-  );
   state.load = true;
 });
 </script>
+<style scoped>
+h3 {
+  margin: 0 0 15px 0;
+}
+
+.table-th {
+  line-height: 18px !important;
+}
+
+.table-td {
+  word-wrap: break-word;
+}
+
+.table-label {
+  height: 50px;
+  background-color: var(--white) !important;
+  color: var(--text-blue);
+  font-size: 16px !important;
+}
+
+:deep(.accordion__summary h3) {
+  color: var(--black) !important;
+  font-weight: 400 !important;
+}
+</style>
