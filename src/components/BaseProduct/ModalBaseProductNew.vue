@@ -323,10 +323,8 @@ const watchList = (list: unknown[]): void => {
 const deleteList = (list: unknown[]): void => {
   if (props.list.length > 0) {
     state.isDisabledAdd = false;
-    console.log('enabled', state.isDisabledAdd);
   } else {
     state.isDisabledAdd = true;
-    console.log('disabled', state.isDisabledAdd);
   }
   watchList(list);
 };

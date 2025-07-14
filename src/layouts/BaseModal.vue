@@ -170,11 +170,7 @@
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
-        :disabled="
-          state.isDisabledAdd !== undefined
-            ? state.isDisabledAdd
-            : state.isDisabled && props.getOne
-        "
+        :disabled="state.isDisabledAdd"
       >
         {{ $tt('baseModal.add') }}
       </YButton>
@@ -238,13 +234,21 @@ watchEffect(() => {
   state.isDisabled = props.isDisabled;
 });
 
-watch([() => props.isDisabledAdd, () => props.openModal], () => {
-  state.isDisabledAdd = props.isDisabledAdd;
-});
+watch(
+  () => props.openModal,
+  () => {
+    state.isDisabledAdd = true;
+    state.isDisabled = true;
+    state.openModal = props.openModal;
+  }
+);
 
-watchEffect(() => {
-  state.openModal = props.openModal;
-});
+watch(
+  () => props.isDisabledAdd,
+  () => {
+    state.isDisabledAdd = props.isDisabledAdd;
+  }
+);
 
 watch(
   () => props.list,
@@ -274,16 +278,15 @@ const respons = (): void => {
     availableUnits,
     characteristics: selected.value.characteristics || null
   };
+  state.isDisabledAdd = false;
   if (add && !props.getOne) {
     state.list = [...state.list, defaultList];
-    state.isDisabledAdd = false;
     emits('response-add', state.list);
 
     setIgnoreIdsList();
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
-    state.isDisabledAdd = false;
     emits('response-add', state.list);
 
     setIgnoreIdsList();
@@ -322,7 +325,6 @@ const getUnits = <
 const returnList = (): void => {
   if (selected.value) {
     const add = !state.list.some(item => item.id === selected.value.id);
-
     if (add && props.getOne) state.list = [selected.value];
   }
 
@@ -358,6 +360,13 @@ const returnList = (): void => {
 };
 
 const deleteItem = id => {
+  if (props.list.length > 0) {
+    state.isDisabledAdd = false;
+    state.isDisabled = false;
+  } else {
+    state.isDisabledAdd = true;
+    state.isDisabled = true;
+  }
   state.list = state.list.filter(cb => cb.id != id);
   setIgnoreIdsList();
   state.isDelete = true;
