@@ -28,7 +28,6 @@
             <tr
               class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-TableRow-Search`"
-              v-if="props.showSearch"
             >
               <td
                 class="table-yui-kit__td table-yui-kit__td-search"
