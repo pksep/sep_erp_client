@@ -54,19 +54,8 @@
             class="table-yui-kit__td"
             :data-testid="`${props.dataTestid}-Tbody-Title`"
           >
-            {{ mat.name
-            }}<span
-              class="warning-block"
-              v-if="mat.attention"
-              :data-testid="`${props.dataTestid}-Tbody-Attention`"
-            >
-              <YIcon
-                name="alert-triangle"
-                width="20"
-                height="20"
-                :data-testid="`${props.dataTestid}-Tbody-Attention-Icon`"
-              />
-            </span>
+            {{ mat.name }}
+            <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
           </YTableTd>
         </YTableRowNew>
       </template>
@@ -86,6 +75,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import AlertTriangle from './AlertTriangle.vue';
 
 const emit = defineEmits([
   'unmountClearItems',

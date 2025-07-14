@@ -1,5 +1,6 @@
 <template>
   <YModal
+    :data-testid="`${props.dataTestid}-Modal`"
     class="modal-right right-menu-modal"
     v-bind="props"
     :data-testId="`${props.dataTestid}`"
@@ -56,9 +57,9 @@
 </template>
 
 <script setup lang="ts">
-import { IYModal } from '@/UI/interfaces/interfaces';
-import { IDataTestidProp } from '@/utils/types/types';
 import { computed, onMounted, onUnmounted, reactive, useSlots } from 'vue';
+import type { IYModal } from '@/UI/interfaces/interfaces';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 defineOptions({
   name: 'ModalRight'

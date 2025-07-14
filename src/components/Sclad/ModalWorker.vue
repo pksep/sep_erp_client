@@ -67,6 +67,7 @@
             :items="state.komplect"
             :number-order="state.numberOrder"
             :is-edit
+            data-testid="ModalWorker-TableStockOrderItems"
             class="modal-worker__table"
             :data-testId="`${props.dataTestid}-Content-BlockTable-Table`"
             @unmount-select="unmountSelectedItems"
@@ -107,6 +108,7 @@
 
           <YTextarea
             v-model="state.description"
+            :data-testid="`${props.dataTestid}-TextArea`"
             class="modal-worker__textarea"
             type="minor"
             :placeholder="textareaPlaceholder"
@@ -124,6 +126,7 @@
       >
         <template v-if="!isEdit">
           <YButton
+            :data-testid="`${props.dataTestid}-CancelButton`"
             class="modal-worker__button"
             type="outline"
             autofocus
@@ -146,6 +149,7 @@
           </YButton>
 
           <YButton
+            :data-testid="`${props.dataTestid}-EditButton`"
             class="modal-worker__button modal-worker__button_right"
             type="outline"
             :data-testId="`${props.dataTestid}-Buttons-ButtonEdit`"
@@ -161,6 +165,7 @@
 
         <template v-else>
           <YButton
+            :data-testid="`${props.dataTestid}-CancelEditButton`"
             class="modal-worker__button"
             type="outline"
             :data-testId="`${props.dataTestid}-Buttons-ButtonCancel`"
@@ -187,11 +192,16 @@
           :open="state.isShowConfirm"
           @unmount-close="hideConfirm"
           @unmount-confirm="state.confirmFunction"
+          data-testid="ModalConfirm"
         >
-          <template #title>Архив</template>
+          <template #title>
+            <div :data-testid="`${props.dataTestid}-ConfirmTitle`">Архив</div>
+          </template>
 
           <template #default>
-            {{ state.confirmLabel }}
+            <div :data-testid="`${props.dataTestid}-ConfirmContent`">
+              {{ state.confirmLabel }}
+            </div>
           </template>
         </ModalConfirm>
       </div>

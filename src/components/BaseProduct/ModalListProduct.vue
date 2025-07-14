@@ -83,10 +83,11 @@
                   {{ product.articl }}
                 </td>
                 <td class="table-yui-kit__td" width="398">
-                  {{ product.name
-                  }}<span class="warning-block" v-if="product.attention">
-                    <YIcon name="alert-triangle" width="17" height="17" />
-                  </span>
+                  {{ product.name }}
+                  <AlertTriangle
+                    v-if="product?.attention"
+                    :text="product?.description"
+                  />
                   <DiscontinuedIcon v-if="product.discontinued" />
                 </td>
               </tr>
@@ -121,6 +122,7 @@ import { handleScroll } from '@/utils/pagination';
 import { useProductStore } from '@/stores/product';
 import Filter from '@/UI/Filter.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 type ModalListProduct = {
   defaultProduct: ModelProduct;

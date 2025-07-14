@@ -201,6 +201,10 @@
                 data-testid="TableComplect-TableComplect-RowNameCell"
               >
                 {{ ass.cbed?.name }}
+                <AlertTriangle
+                  v-if="ass.cbed?.attention"
+                  :text="ass.cbed?.description"
+                />
                 <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
               </td>
               <td
@@ -437,7 +441,7 @@
         :type-open="state.typeOpen"
         :assemblyId="state.selectedAss?.id"
         @close="clearFetchAssemble"
-        :data-testid="`TableComplect-TableComplect-ModalAddWaybill${state.selectedAss?.id}`"
+        :data-testid="`TableComplect-ModalAddWaybill`"
       />
       <ModalOpenFile
         :parametrs="state.itemFiles"
@@ -541,6 +545,7 @@ import { handleScroll } from '@/utils/pagination';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

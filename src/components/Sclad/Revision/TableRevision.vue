@@ -56,7 +56,9 @@
             {{ item.articl || item.designation || '-' }}
           </td>
           <td data-testid="TableRevision-TableData-Name">
-            {{ item.name }} <DiscontinuedIcon v-if="item.discontinued" />
+            {{ item.name
+            }}<AlertTriangle v-if="item?.attention" :text="item?.description" />
+            <DiscontinuedIcon v-if="item.discontinued" />
           </td>
           <td class="center" data-testid="TableRevision-TableData-Responsible">
             {{ getUserLogin(item.user_id) }}
@@ -92,6 +94,7 @@ import { EntityTypes, getReversDate } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();

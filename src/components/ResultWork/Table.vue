@@ -162,7 +162,12 @@
               @click.stop="openModalEntity(mark)"
               @dblclick.stop="openModalEntity(mark)"
             >
-              {{ mark?.entity?.name }}
+              {{ mark?.entity?.name }} <br />
+              <AlertTriangle
+                v-if="mark.entity?.attention"
+                :text="mark.entity?.description"
+              />
+              <DiscontinuedIcon v-if="mark.entity?.discontinued" />
             </YTableTd>
             <YTableTd
               data-testid="ResultWork-TbodyRow-NumberOrder"
@@ -283,6 +288,8 @@ import type {
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const marksStore = useMarkStore();
 

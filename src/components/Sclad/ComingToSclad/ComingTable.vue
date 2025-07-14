@@ -133,18 +133,14 @@
           <div class="coming-table__label">
             {{ coming.name }}
 
-            <div
-              class="coming-table__icons"
-              v-if="coming.discontinued || coming.attention"
-            >
-              <DiscontinuedIcon v-if="coming.discontinued" />
+            <div class="coming-table__icons">
+              <DiscontinuedIcon
+                v-if="returnComintEntity(coming)?.discontinued"
+              />
 
-              <YIcon
-                class="coming-table__alert"
-                name="alert-triangle"
-                width="20"
-                height="20"
-                v-if="coming.attention"
+              <AlertTriangle
+                v-if="returnComintEntity(coming)?.attention"
+                :text="returnComintEntity(coming)?.description"
               />
             </div>
           </div>
@@ -268,11 +264,15 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   compareShipmentWorkingDate,
+  ModelCbed,
+  ModelDetal,
+  ModelProduct,
   PositionItemType,
   precentWorksAsOperation,
   WaybilTypeComingEnums
@@ -406,6 +406,10 @@ const handleClickOnParish = (coming: IComing): void => {
   } else {
     showMessage('', 'У сборки нет кол-ва на приход', 'i');
   }
+};
+
+const returnComintEntity = (entity): ModelProduct | ModelCbed | ModelDetal => {
+  return entity?.detal || entity?.cbed || entity?.product || null;
 };
 
 const handleChangeAllSelected = (isSelected: boolean): void => {
