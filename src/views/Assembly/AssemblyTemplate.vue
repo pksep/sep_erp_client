@@ -792,6 +792,9 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   }
   state.shipmentId = ids[0];
   const entity = await getShipments(state.shipmentId);
+  if (state.filteringType === OrderTypeEnum.sclad) {
+    state.shipmentId = null;
+  }
   state.cbedIds = entity.cbed;
   state.productIds = entity.product;
 };
