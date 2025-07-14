@@ -3,21 +3,30 @@ import {
   ITableComplitKit
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { useAssembleStore } from '@/stores/assemble';
+import { useShipmentStore } from '@/stores/shipments';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { useUsersStore } from '@/stores/users';
+import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  AssembleType,
+  ByParenType,
   compareShipmentWorkingDate,
   dateToFormat,
+  EntityTypes,
   IzdType,
   ModelAssemble,
-  moreMinusNum
+  moreMinusNum,
+  OrderTypeEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { nextTick, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const useAssembleComplectTable = (options?: IExtenstionOptions) => {
   const assembleStore = useAssembleStore();
+  const shipmentStore = useShipmentStore();
+  const stockStore = useStockOrderStore();
   const usersStore = useUsersStore();
 
   const { getAssembles, getAssemblesCount } = storeToRefs(assembleStore);
@@ -29,8 +38,13 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
     page: number;
     searchString: string;
     type: 'all' | 'changed';
+    typeEntity: OrderTypeEnum;
+    shipmentsIds: number[];
+    stockIds: number[];
     isShowDeactivate: boolean;
     countDisactiveKit: number;
+    parent: IParentItems | null;
+    isFetch: boolean;
   }>({
     items: [],
     isScrolling: false,
@@ -38,14 +52,29 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
     searchString: '',
     type: 'all',
     isShowDeactivate: false,
-    countDisactiveKit: 0
+    countDisactiveKit: 0,
+    typeEntity: OrderTypeEnum.buyer,
+    shipmentsIds: [],
+    stockIds: [],
+    parent: null,
+    isFetch: true
   });
 
-  watch([() => state.searchString, () => state.isShowDeactivate], async () => {
-    clearPagination();
-    await nextTick();
-    await fetchComplects();
-  });
+  watch(
+    [
+      () => state.searchString,
+      () => state.isShowDeactivate,
+      () => state.stockIds,
+      () => state.shipmentsIds,
+      () => state.parent
+    ],
+    async () => {
+      if (!state.isFetch) return;
+      clearPagination();
+      await nextTick();
+      await fetchComplects();
+    }
+  );
 
   watch(
     () => state.type,
@@ -54,13 +83,84 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
     }
   );
 
+  watch(
+    () => state.typeEntity,
+    async () => {
+      state.isFetch = false;
+      state.shipmentsIds = [];
+      state.stockIds = [];
+      clearPagination();
+      await fetchComplects();
+      state.isFetch = true;
+    }
+  );
+
   const fetchComplects = async (): Promise<void> => {
     const func = async (): Promise<void> => {
+      let cbedsIds = [];
+      let shipmentsIds = null;
+
+      if (state.typeEntity === OrderTypeEnum.buyer) {
+        cbedsIds = shipmentStore.getShipments.flatMap(shipment =>
+          state.shipmentsIds.includes(shipment.id) && shipment.cbeds
+            ? shipment.cbeds.map(cbed => cbed.id)
+            : []
+        );
+
+        shipmentsIds = state.shipmentsIds;
+
+        if (state.shipmentsIds.length && !cbedsIds.length) {
+          clearPagination();
+          return null;
+        }
+      } else if (state.typeEntity === OrderTypeEnum.sclad) {
+        cbedsIds = stockStore.getStockOrders
+          .filter(
+            stock =>
+              state.stockIds.includes(stock.id) &&
+              stock.items.some(item => item.cbed_id)
+          )
+          .flatMap(stock => stock.items.map(item => item.cbed_id));
+
+        cbedsIds = cbedsIds.flat();
+
+        if (state.stockIds.length && !cbedsIds.length) {
+          clearPagination();
+          return null;
+        }
+      }
+
+      const byWorkers = cbedsIds.length
+        ? {
+            cbed_ids: cbedsIds,
+            product_ids: []
+          }
+        : undefined;
+
+      let byParent: ByParenType | undefined = undefined;
+
+      if (state.parent) {
+        let parent_type: AssembleType;
+        if (state.parent?.type === EntityTypes.product) {
+          parent_type = IzdType.product;
+        } else {
+          parent_type = IzdType.cbed;
+        }
+
+        byParent = {
+          parent_id: state.parent.id,
+          parent_type: parent_type
+        };
+      }
+
       await assembleStore.fetchAssemblePlan({
         type: IzdType.cbed,
         isShowDeactivate: state.isShowDeactivate,
         page: state.page,
-        searchString: state.searchString
+        searchString: state.searchString,
+        byWorkers,
+        byParent,
+        shipmentId: shipmentsIds
       });
 
       state.items = getAssembles.value.map(getTableComplectItem);
@@ -129,7 +229,8 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
         id: kit.id,
         dataExecute: new Date(kit?.createdAt).toLocaleDateString('ru-RU'),
         executerId: kit.responsible_id,
-        executer: getInitalUser(kit.responsible_id) || '-'
+        executer: getInitalUser(kit.responsible_id) || '-',
+        isActualSpecification: kit.actual_spetificatoin
       }));
     }
 

@@ -55,6 +55,7 @@ export interface ITableComplitKit {
   count: number;
   executer: string;
   executerId: number;
+  isActualSpecification: boolean;
 }
 
 export interface ITableComplectItem {

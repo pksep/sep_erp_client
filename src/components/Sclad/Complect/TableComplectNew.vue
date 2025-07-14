@@ -301,23 +301,6 @@
           >
             {{ item.complited }}
           </YTableTd>
-
-          <!-- Примечание и др. -->
-          <YTableTd
-            class="table-complect__td center"
-            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            @click.stop="toggleKitPopover(item.id)"
-          >
-            <div class="table-complect__wrapper">
-              <YPopover
-                class="table-complect__popover"
-                :is-show="stateKitPopover.popoverOpen[item.id]"
-                :options="item.kitPopover"
-                @close="closeKitPopover"
-                @click.stop="toggleKitPopover(item.id)"
-              />
-            </div>
-          </YTableTd>
         </YTableRow>
 
         <!-- Наборы -->
@@ -326,7 +309,27 @@
             v-for="(kit, idx) in item.kits"
             :key="idx"
             class="table-complect__row table-complect__row_kit"
+            :class="{
+              'table-complect__row_danger': !kit.isActualSpecification
+            }"
           >
+            <!-- Примечание и др. -->
+            <YTableTd
+              class="table-complect__td center"
+              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+              @click.stop="toggleKitPopover(item.id)"
+            >
+              <div class="table-complect__wrapper">
+                <YPopover
+                  class="table-complect__popover"
+                  :is-show="stateKitPopover.popoverOpen[item.id]"
+                  :options="item.kitPopover"
+                  @close="closeKitPopover"
+                  @click.stop="toggleKitPopover(item.id)"
+                />
+              </div>
+            </YTableTd>
+
             <!-- Дата исполнения -->
             <YTableTd class="table-complect__td center">
               {{ kit.dataExecute }}
@@ -338,7 +341,7 @@
             </YTableTd>
 
             <!-- Исполнитель -->
-            <YTableTd class="table-complect__td link">
+            <YTableTd class="table-complect__td">
               {{ kit.executer }}
             </YTableTd>
           </YTableRow>
@@ -346,6 +349,21 @@
 
         <template v-else>
           <YTableRow class="table-complect__row table-complect__row_kit">
+            <!-- Примечание и др. -->
+            <YTableTd
+              class="table-complect__td center"
+              @click.stop="toggleKitPopover(item.id)"
+            >
+              <div class="table-complect__wrapper">
+                <YPopover
+                  class="table-complect__popover"
+                  :is-show="stateKitPopover.popoverOpen[item.id]"
+                  :options="item.kitPopover"
+                  @close="closeKitPopover"
+                  @click.stop="toggleKitPopover(item.id)"
+                />
+              </div>
+            </YTableTd>
             <YTableTd class="table-complect__td center" colspan="3">
               Нет собранных наборов
             </YTableTd>
@@ -528,8 +546,14 @@ onMounted(() => {
   border-left: 0.5px solid var(--border-grey);
 }
 
+.table-complect__head-row:nth-child(2) > * {
+  height: 50px;
+}
+
 th.table-complect__th {
   line-height: 120%;
+  --th-vertical-padding: 7px;
+  --th-horizontal-padding: 5px;
 }
 .table-complect__th_checkbox {
   width: 50px;
@@ -647,5 +671,9 @@ th.table-complect__th {
   width: 85px;
   height: 76px;
   border-radius: 5px;
+}
+
+.table-complect__row_danger > td {
+  background-color: var(--red3);
 }
 </style>

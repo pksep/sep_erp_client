@@ -4,7 +4,19 @@
 
     <template #default>
       <div class="complect-cbed__content">
-        <OrderFilter class="complect-cbed__order" />
+        <OrderFilter
+          class="complect-cbed__order"
+          :subtype-entity="[IzdType.cbed]"
+          @unmount-type="unmountChangeTypeOrderFilter"
+          @unmount-select="unmountSelectOrderFilter"
+        />
+
+        <ParentFilter
+          class="complect-cbed__filter"
+          :is-show-detal="false"
+          @unmount-select="unmountParent"
+        />
+
         <div class="complect-cbed__table-wrapper">
           <div class="complect-cbed__chips">
             <Chip
@@ -34,6 +46,7 @@
             :items="stateTable.items"
             :type="IzdType.cbed"
             @unmount-scroll="callPagination"
+            @unmount-search="unmountSearch"
           />
         </div>
       </div>
@@ -69,12 +82,14 @@ import SelectObject from '@/UI/SelectObject';
 import TableComplect from '@/components/Sclad/Complect/TableComplect';
 import { onMounted, reactive, ref } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import TableComplectNew from '@/components/Sclad/Complect/TableComplectNew.vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';
 import Chip from '@/UI/Chips/Chip.vue';
+import ParentFilter from '@/UI/ParentFilter.vue';
+import { IParentItems } from '@/UI/interfaces/parent-filter';
 
 const assembleStore = useAssembleStore();
 const {
@@ -100,6 +115,41 @@ const state = reactive({
   loader: false,
   parentType: null
 });
+
+// Ввод поиска
+const unmountSearch = async (value: string): Promise<void> => {
+  stateTable.searchString = value;
+};
+
+// Смена типа в фильтре заказов
+const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
+  stateTable.typeEntity = type;
+};
+
+// Получение id выбранных заказов в фильтре заказа
+const unmountSelectOrderFilter = (ids: number[]): void => {
+  switch (stateTable.typeEntity) {
+    case OrderTypeEnum.buyer:
+      stateTable.shipmentsIds = ids;
+      break;
+
+    case OrderTypeEnum.sclad:
+      stateTable.stockIds = ids;
+      break;
+  }
+};
+
+const unmountParent = (data: IParentItems | IParentItems[]): void => {
+  if (Array.isArray(data)) {
+    if (data.length) {
+      stateTable.parent = data[0];
+    } else {
+      stateTable.parent = null;
+    }
+  } else {
+    stateTable.parent = data;
+  }
+};
 
 const selectedObjectRef = ref(null);
 
@@ -149,7 +199,7 @@ onMounted(async () => {
   display: grid;
   grid-template-areas: 'order filter' 'table table';
   grid-template-columns: 380px auto;
-  gap: 15px;
+  gap: 15px 10px;
 }
 
 .complect-cbed__content:has(.order-filter_open) {
@@ -159,6 +209,14 @@ onMounted(async () => {
 .complect-cbed__order {
   grid-area: order;
   --order-filter-table-height: calc(100vh - 280px);
+}
+
+.complect-cbed :deep(.select-list-yui-kit__current) {
+  width: 400px;
+}
+
+:deep(.parent-filter) {
+  --width: 400px;
 }
 
 .complect-cbed__table-wrapper {
