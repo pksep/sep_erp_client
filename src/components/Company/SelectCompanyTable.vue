@@ -71,9 +71,11 @@
 
             <YTableTd class="select-company-table__td">
               {{ company.name }}
-              <span class="warning-block small" v-if="company.attention">
-                <YIcon name="alert-triangle" width="16" height="16" />
-              </span>
+
+              <AlertTriangle
+                v-if="company?.attention"
+                :text="company?.description"
+              />
             </YTableTd>
 
             <YTableTd class="select-company-table__td">
@@ -134,6 +136,7 @@ import { ISelectCompanyTableProps } from '@/components/Company/interfaces/interf
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
 import { ModelCompany, EnumCompanyType } from '@sep-erp-server/zod-shared';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companyStore = useCompanyStore();
 
@@ -152,6 +155,13 @@ const state = reactive({
   selectedCompanies: [],
   params: null
 });
+
+watch(
+  () => props.selectedCompanies,
+  () => {
+    state.selectedCompanies = props.selectedCompanies;
+  }
+);
 
 const filteredCompanies = computed(() =>
   state.allCompanies.filter(
@@ -255,13 +265,6 @@ onMounted(async () => {
   await updateData();
   state.loader = false;
 });
-
-watch(
-  () => props.selectedCompanies,
-  () => {
-    state.selectedCompanies = props.selectedCompanies;
-  }
-);
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');

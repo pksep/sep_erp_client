@@ -65,6 +65,10 @@
           </td>
           <td data-testid="OperationTable-tdName" class="center">
             {{ item.entity?.name }}
+            <AlertTriangle
+              v-if="item?.entity?.attention"
+              :text="item?.entity?.description"
+            />
             <DiscontinuedIcon v-if="item.entity?.discontinued" />
           </td>
           <td
@@ -209,6 +213,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = defineProps({
   items: {

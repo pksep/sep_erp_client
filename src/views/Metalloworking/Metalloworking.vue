@@ -377,6 +377,10 @@
                   data-testid="Metalloworking-TableData-Name"
                 >
                   {{ metalowork?.detal?.name || 'Нет детали' }}
+                  <AlertTriangle
+                    v-if="metalowork?.detal?.attention"
+                    :text="metalowork?.detal?.description"
+                  />
                   <DiscontinuedIcon v-if="metalowork?.detal?.discontinued" />
                 </td>
                 <!-- Наименование Детали -->
@@ -694,6 +698,7 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

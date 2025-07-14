@@ -125,6 +125,10 @@
             class="center"
           >
             {{ productionItem.entity?.name }}
+            <AlertTriangle
+              v-if="productionItem?.entity?.attention"
+              :text="productionItem?.entity?.description"
+            />
             <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
           </td>
           <td
@@ -310,6 +314,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emit = defineEmits(['unmount-dbclick']);
 

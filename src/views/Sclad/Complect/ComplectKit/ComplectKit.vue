@@ -280,6 +280,10 @@
                   @click="showInformIzdel(ass)"
                 >
                   {{ ass.cbed?.name }}
+                  <AlertTriangle
+                    v-if="ass?.cbed?.attention"
+                    :text="ass?.cbed?.description"
+                  />
                   <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
                 </td>
                 <!-- Name -->
@@ -553,6 +557,7 @@ import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
