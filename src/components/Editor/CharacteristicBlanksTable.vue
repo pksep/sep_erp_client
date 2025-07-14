@@ -249,7 +249,6 @@
     :open="state.openBanDialog"
     @unmount-confirm="clearMaterial"
     @unmount-close="state.openBanDialog = false"
-    :data-testid="`${props.dataTestid}-ModalConfirm`"
   >
     <template #title>Cбросить материал</template>
 

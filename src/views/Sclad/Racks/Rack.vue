@@ -55,7 +55,6 @@
         :open="state.banDialogOpen"
         @unmount-confirm="banned"
         @unmount-close="state.banDialogOpen = false"
-        data-testid="Rack-ModalConfirm"
       >
         <template #title>Архив</template>
 

@@ -423,7 +423,6 @@
       :open="state.banDialogOpen"
       @unmount-confirm="banned"
       @unmount-close="state.banDialogOpen = false"
-      :data-testid="`${props.dataTestid}-ModalConfirm`"
     >
       <template #title>Архив</template>
 

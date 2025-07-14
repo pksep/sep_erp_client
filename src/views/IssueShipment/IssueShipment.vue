@@ -82,7 +82,6 @@
       :open="state.banDialog"
       @unmount-confirm="archive"
       @unmount-close="state.banDialog = false"
-      data-testid="IssueShipment-ActionsButtons-ModalConfirm"
     >
       <template #title>Архив</template>
 

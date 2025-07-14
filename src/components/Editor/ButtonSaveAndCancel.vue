@@ -108,7 +108,6 @@
   </div>
   <ModalConfirm
     v-if="state.banDialogOpen"
-    :data-testid="`${props.dataTestid}-ModalConfirm`"
     :open="state.banDialogOpen"
     @unmount-close="() => (state.banDialogOpen = false)"
     @unmount-confirm="banned"

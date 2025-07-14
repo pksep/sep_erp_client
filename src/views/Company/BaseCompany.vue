@@ -57,7 +57,6 @@
         :open="state.banDialogOpen"
         @unmount-confirm="banCompanies"
         @unmount-close="state.banDialogOpen = false"
-        data-testid="BaseCompany-ModalConfirm"
       >
         <template #title>Архив</template>
 

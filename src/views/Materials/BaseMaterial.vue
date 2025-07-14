@@ -61,7 +61,6 @@
     :open="state.banDialogOpen"
     @unmount-confirm="banMaterial"
     @unmount-close="state.banDialogOpen = false"
-    data-testid="BaseEquipment-ModalConfirm"
   >
     <template #title>Архив</template>
 
