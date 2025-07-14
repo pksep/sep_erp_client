@@ -88,6 +88,7 @@
     v-if="state.banDialogOpen"
     :open="state.banDialogOpen"
     @unmount-confirm="banned"
+    data-testid="BaseDetals-ModalConfirm"
     @unmount-close="unmountCloseConfirm"
   >
     <template #title>Архив</template>
