@@ -568,7 +568,12 @@
                     :key="cbed.id"
                     class="td-row"
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
-                    @dblclick="handleDoubleClickToWaybill(cbed.assemble_id)"
+                    @dblclick="
+                      handleDoubleClickToWaybill(
+                        cbed.assemble_id,
+                        Boolean(cbed.production_ordered)
+                      )
+                    "
                   >
                     <YTableTd
                       class="p-5"
@@ -2233,9 +2238,13 @@ const watchCountsForComplit = () => {
   });
 };
 
-const handleDoubleClickToWaybill = (id: number): void => {
-  state.selectedAssembleId = id;
-  state.isShowAddWaybillModal = true;
+const handleDoubleClickToWaybill = (id: number, isOrder: boolean): void => {
+  if (isOrder) {
+    state.selectedAssembleId = id;
+    state.isShowAddWaybillModal = true;
+  } else {
+    showMessage('', 'Данная сборка не заказана', 'i');
+  }
 };
 
 const createWaybill = () => {
@@ -2261,6 +2270,7 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+  console.log(state.ass);
 
   if (ActionEntityTypes.product === state.ass?.type_izd) {
     const res = await productStore.fetchIncludesProduct({
