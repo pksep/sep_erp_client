@@ -112,7 +112,7 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
@@ -178,6 +178,13 @@ watch(
     }
   }
 );
+
+onMounted(async () => {
+  actionsStore.clearAllActions();
+  await fetchActions();
+
+  state.openModal = true;
+});
 </script>
 
 <style scoped>

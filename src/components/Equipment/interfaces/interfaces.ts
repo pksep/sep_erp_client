@@ -18,7 +18,7 @@ export interface IModalBaseEquipmentProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalInformationProps extends IDataTestidProp, IYModal {
-  id?: number;
+  id?: number | null;
 }
 
 export interface IModalEquipmentActionDto {

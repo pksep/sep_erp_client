@@ -1,0 +1,202 @@
+<template>
+  <div class="recources-represintation" :data-testId="`${props.dataTestid}`">
+    <YSwitch
+      class="recources-represintation__switch"
+      :items="switchTypesEntity"
+      :data-testId="`${props.dataTestid}-SwitchTypesEntity`"
+      @change="unmountSwitchEntity"
+    />
+
+    <YSwitch
+      v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
+      class="recources-represintation__switch"
+      :items="switchMaterialTypes"
+      :data-testId="`${props.dataTestid}-SwitchMaterialTypes`"
+      @change="unmountSwitchMaterialWithReset"
+    />
+
+    <YSwitch
+      v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
+      class="recources-represintation__switch"
+      :items="switchInstrumentTypes"
+      :data-testId="`${props.dataTestid}-SwitchInstrumentTypes`"
+      @change="unmountSwitchInstrumentWithReset"
+    />
+
+    <RecourcesTables
+      class="recources-represintation__table"
+      :type="stateRecourcesTable.type"
+      :instance
+      :type-items="stateType.items"
+      :subtype-items="stateSubtype.items"
+      :entity-items="stateEntity.items"
+      :hiden-ids
+      :data-testId="`${props.dataTestid}-RecourcesTables`"
+      @unmount-scroll="unmountScroll"
+      @unmount-search="unmountSearch"
+      @unmount-select="unmountSelect"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { EnumRecourceTable } from '@/components/Recources/enum/enum';
+import useRecourcesTables from '@/components/Recources/extensions/use-recources-tables';
+import {
+  IRecourcesRepresintationEmit,
+  IRecourcesRepresintationProps
+} from '@/components/Recources/interface/interface';
+import RecourcesTables from '@/components/Recources/RecourcesTables.vue';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import {
+  EnumEntityDeliveryItem,
+  InstansMaterial,
+  InstansTypeInstrument
+} from '@sep-erp-server/zod-shared';
+import { computed, onMounted } from 'vue';
+
+defineOptions({
+  name: 'RecourcesRepresintation'
+});
+const props = withDefaults(defineProps<IRecourcesRepresintationProps>(), {
+  dataTestid: 'RecourcesRepresintation'
+});
+const emit = defineEmits<IRecourcesRepresintationEmit>();
+
+const instance = computed(() => {
+  switch (stateRecourcesTable.type) {
+    case EnumEntityDeliveryItem.material:
+      return stateRecourcesTable.materialType;
+
+    case EnumEntityDeliveryItem.instrument:
+      return stateRecourcesTable.instumentType;
+
+    default:
+      return undefined;
+  }
+});
+
+const {
+  state: stateRecourcesTable,
+  stateSubtype,
+  stateType,
+  stateEntity,
+  switchTypesEntity,
+  switchMaterialTypes,
+  switchInstrumentTypes,
+  unmountSwitchEntity,
+  unmountSwitchInstrument,
+  unmountSwitchMaterial,
+  fetchTypeItems,
+  fetchSubtypeItems,
+  fetchRecourceEntity,
+  callPaginationSubtype,
+  callPaginationType,
+  callPaginationEntity,
+  unmountSearchSubtype,
+  unmountSearchType,
+  unmountSearchEntity
+} = useRecourcesTables();
+
+const unmountScroll = (type: EnumRecourceTable, event: Event): void => {
+  switch (type) {
+    case EnumRecourceTable.type:
+      callPaginationType(event);
+      break;
+
+    case EnumRecourceTable.subtype:
+      callPaginationSubtype(event);
+      break;
+
+    case EnumRecourceTable.entity:
+      callPaginationEntity(event);
+      break;
+
+    default:
+      break;
+  }
+};
+
+const unmountSearch = (type: EnumRecourceTable, value: string): void => {
+  switch (type) {
+    case EnumRecourceTable.type:
+      unmountSearchType(value);
+      break;
+
+    case EnumRecourceTable.subtype:
+      unmountSearchSubtype(value);
+      break;
+
+    case EnumRecourceTable.entity:
+      unmountSearchEntity(value);
+      break;
+
+    default:
+      break;
+  }
+};
+
+const unmountSelect = (type: EnumRecourceTable, id: number | null): void => {
+  switch (type) {
+    case EnumRecourceTable.type:
+      stateEntity.selectedTypeId = id;
+      stateSubtype.selectedTypeId = id;
+
+      stateEntity.selectedSubtypeId = null;
+      break;
+
+    case EnumRecourceTable.subtype:
+      stateEntity.selectedSubtypeId = id;
+      break;
+
+    case EnumRecourceTable.entity:
+      if (id) {
+        const item = stateEntity.items.find(item => item.id === id);
+        emit('unmount-select', item);
+      } else {
+        emit('unmount-select', null);
+      }
+
+      break;
+
+    default:
+      break;
+  }
+};
+
+const unmountSwitchMaterialWithReset = (
+  filter: ISwitchEmitItem<InstansMaterial>
+): void => {
+  emit('unmount-select', null);
+  unmountSwitchMaterial(filter);
+};
+
+const unmountSwitchInstrumentWithReset = (
+  filter: ISwitchEmitItem<InstansTypeInstrument>
+): void => {
+  emit('unmount-select', null);
+  unmountSwitchInstrument(filter);
+};
+
+onMounted(async () => {
+  await Promise.all([
+    fetchTypeItems(),
+    fetchSubtypeItems(),
+    fetchRecourceEntity()
+  ]);
+});
+</script>
+
+<style scoped>
+.recources-represintation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.recources-represintation .recources-represintation__switch {
+  width: max-content;
+}
+
+.recources-represintation__table {
+}
+</style>

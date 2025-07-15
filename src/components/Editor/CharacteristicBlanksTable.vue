@@ -239,11 +239,10 @@
   />
 
   <ModalMaterialInformation
-    v-if="state.selectedMaterialShow"
-    :open-modal="state.selectedMaterialShow"
+    :open="state.selectedMaterialShow"
     :id="state.selectedMaterialIdForInfo"
-    @close="closeMaterialInformation"
     :data-testid="`${props.dataTestid}-ModalBaseMaterialInformation`"
+    @unmount-close="closeMaterialInformation"
   />
   <BanDialog
     v-if="state.openBanDialog"

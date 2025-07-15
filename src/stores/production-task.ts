@@ -2,6 +2,7 @@ import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import {
+  ChangeDueDateDto,
   CreateProductionTaskDtoZodType,
   EnumSubdivision,
   GetProductionTaskByUserDtoZodType,
@@ -136,6 +137,27 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
       this.refreshStatusProductionTask(data);
+    },
+    /**
+     * Меняем дату готовности для ПЗ
+     * @param data
+     * @returns
+     */
+    async fetchUpdateDueDateProductionTask(
+      data: ChangeDueDateDto
+    ): Promise<ModelProductionTask> {
+      const result = await Reqi(`api/production-task/due-date`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (result) this.refreshDueDateProductionTask(data);
+
+      return result;
     },
     async fetchUpdateProductionTask(
       data: UpdateProductionTaskDtoZodType
@@ -278,6 +300,13 @@ export const useProductionTaskStore = defineStore('production_task', {
       );
       if (!findProductionTask) return;
       findProductionTask.status = result.status;
+    },
+    refreshDueDateProductionTask(result: any) {
+      const findProductionTask = this._productionTask.find(
+        el => el.id === result.productionTaskId
+      );
+      if (!findProductionTask) return;
+      findProductionTask.dueDate = result.dueDate;
     },
     setSelectedPlan(selectedPlan: any) {
       this._planSelected = selectedPlan;

@@ -384,13 +384,12 @@
     </div>
 
     <ModalInstrumentInformation
-      v-if="
-        !!state.showItemId &&
-        state.showItemType === ActionEntityTypes.instrument
+      :open="
+        state.showItemId && state.showItemType === ActionEntityTypes.instrument
       "
       :id="state.showItemId"
       :data-testid="`${props.dataTestid}-ModalInstrumentInformation`"
-      @unmount="closeItemModal"
+      @unmount-close="closeItemModal"
     />
 
     <ModalInformation

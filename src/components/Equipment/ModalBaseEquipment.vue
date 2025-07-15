@@ -119,10 +119,10 @@
       </div>
     </div>
     <ModalInformation
-      v-if="state.eq_modal_id"
+      :open="Boolean(state.eq_modal_id)"
       :id="state.eq_modal_id"
-      :key="state.keyModalInformation"
       :data-testid="`ModalBaseEquipment-modalInformation${state.eq_modal_id}`"
+      @unmount-close="unmountCloseModal"
     />
     <Loader v-if="state.loader" data-testid="ModalBaseEquipment-loader" />
   </div>
@@ -171,6 +171,10 @@ const state = reactive({
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
+
+const unmountCloseModal = (): void => {
+  state.eq_modal_id = null;
+};
 
 const clickEquipmentType = equipment => {
   state.equipmentT = equipment;

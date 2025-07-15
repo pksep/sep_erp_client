@@ -105,7 +105,7 @@
             data-testid="TableRevisionPagination-TableData-Name"
           >
             {{ item.name }}
-            <AttentionIcon v-if="item.attention" />
+            <AlertTriangle v-if="item?.attention" :text="item?.description" />
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
@@ -190,13 +190,12 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AttentionIcon from '@/UI/AttentionIcon.vue';
-
 import { EntityTypes, GetRemainsDtoZodType } from '@sep-erp-server/zod-shared';
 import type {
   ITableRevisionPaginationProps,
   IRevisionEmits
 } from '@/components/Sclad/Revision/interfaces/interfaces';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const route = useRoute();
 
