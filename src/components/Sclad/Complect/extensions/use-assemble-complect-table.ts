@@ -269,15 +269,17 @@ const useAssembleComplectTable = (
     let kits = null;
 
     if (assemble.assembly_kits && assemble.assembly_kits.length) {
-      kits = assemble.assembly_kits.map<ITableCompletKit>(kit => ({
-        count: kit.kolvo_collected,
-        id: kit.id,
-        dataExecute: new Date(kit?.createdAt).toLocaleDateString('ru-RU'),
-        executerId: kit.responsible_id,
-        executer: getInitalUser(kit.responsible_id) || '-',
-        isActualSpecification: kit.actual_spetificatoin,
-        description: kit.description
-      }));
+      kits = assemble.assembly_kits
+        .filter(kit => !kit.ban)
+        .map<ITableCompletKit>(kit => ({
+          count: kit.kolvo_collected,
+          id: kit.id,
+          dataExecute: new Date(kit?.createdAt).toLocaleDateString('ru-RU'),
+          executerId: kit.responsible_id,
+          executer: getInitalUser(kit.responsible_id) || '-',
+          isActualSpecification: kit.actual_spetificatoin,
+          description: kit.description
+        }));
     }
 
     return {

@@ -184,6 +184,7 @@
         <YTableRow
           class="table-complect__row table-complect__row_cbed"
           :data-testid="`${props.dataTestid}-TableRow${item.id}`"
+          @dblclick="handleDoubleClick(item.id)"
         >
           <!-- Заказы, операции и др. -->
           <YTableTd
@@ -306,9 +307,10 @@
 
           <!-- Операции -->
           <YTableTd
-            class="table-complect__td center"
+            class="table-complect__td center link"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Operations`"
+            @click="handleClickOperation(item.id)"
           >
             {{ item.operations }}
           </YTableTd>
@@ -406,11 +408,11 @@
                 <YPopover
                   class="table-complect__popover"
                   tooltip="Примечание и др."
-                  :is-show="stateKitPopover.popoverOpen[item.id]"
+                  :is-show="stateKitPopover.popoverOpen[kit.id]"
                   :options="kit.kitPopover"
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
                   @close="closeKitPopover"
-                  @click.stop="toggleKitPopover(item.id)"
+                  @click.stop="toggleKitPopover(kit.id)"
                 />
               </div>
             </YTableTd>
@@ -458,6 +460,14 @@
       </template>
 
       <Teleport to="body">
+        <ModalAddWaybill
+          :open="state.isShowAddWaybill"
+          type-open="add"
+          :assemblyId="state.selectedId"
+          :data-testid="`TableComplect-ModalAddWaybill`"
+          @close="unmountCloseModal"
+        />
+
         <ModalCbed
           v-if="state.isShowCbed"
           :id="state.selectedId"
@@ -531,6 +541,7 @@ import {
   ITableComplectKitWithAction,
   ITableComplectNewProps
 } from '@/components/Sclad/Complect/interfaces/interfaces';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
@@ -576,6 +587,7 @@ const state = reactive<{
   isShowHistory: boolean;
   isShowOperation: boolean;
   isShowDeficit: boolean;
+  isShowAddWaybill: boolean;
   items: ITableComplectItemWithAction[];
   selectedId: number | null;
   selectedDescription: string;
@@ -588,6 +600,7 @@ const state = reactive<{
   isShowHistory: false,
   isShowOperation: false,
   isShowDeficit: false,
+  isShowAddWaybill: false,
   selectedDescription: '',
   items: [],
   selectedId: null,
@@ -605,6 +618,8 @@ const unmountCloseModal = (): void => {
   state.isShowDescription = false;
   state.isShowHistory = false;
   state.isShowDeficit = false;
+  state.isShowAddWaybill = false;
+  state.selectedId = null;
 };
 watch(
   () => props.items,
@@ -628,6 +643,16 @@ const handleClickName = (id: number): void => {
       state.isShowProduct = true;
       break;
   }
+};
+
+const handleDoubleClick = (id: number): void => {
+  state.selectedId = id;
+  state.isShowAddWaybill = true;
+};
+
+const handleClickOperation = (id: number) => {
+  state.selectedId = id;
+  state.isShowOperation = true;
 };
 
 const getItemsWithAction = (
@@ -667,14 +692,6 @@ const getItemsWithAction = (
           state.keyModal++;
           state.isShowOrders = true;
           state.selectedId = item.entityId;
-        }
-      },
-
-      {
-        value: 'Операции',
-        function: () => {
-          state.isShowOperation = true;
-          state.selectedId = item.id;
         }
       },
 
