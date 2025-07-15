@@ -211,16 +211,18 @@
               data-testid="OperationTableProduction-tdType"
               v-if="props.workingType === StockOrderType.ass"
             >
-              <YBadges
-                :text="
-                  productionItem?.type_izd === ActionEntityTypes.cbed
-                    ? 'СБ'
-                    : 'ИЗД'
-                "
-                type="contrast-blue"
-                readonly
-                disabled
-              />
+              <div class="center_block">
+                <YBadges
+                  :text="
+                    productionItem?.type_izd === ActionEntityTypes.cbed
+                      ? 'СБ'
+                      : 'ИЗД'
+                  "
+                  type="contrast-blue"
+                  readonly
+                  disabled
+                />
+              </div>
             </YTableTd>
             <YTableTd
               :rowspan="1"

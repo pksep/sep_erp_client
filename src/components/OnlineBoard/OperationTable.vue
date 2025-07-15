@@ -141,23 +141,29 @@
         <YTableTd
           data-testid="OperationTable-tdType"
           v-if="props.workingType === StockOrderType.ass"
-          style="padding: 0 0 0 6.5px"
+          style="padding: 0"
         >
-          <YBadges
-            :text="item?.type_izd === ActionEntityTypes.cbed ? 'СБ' : 'ИЗД'"
-            type="contrast-blue"
-            readonly
-            disabled
-          />
+          <div class="center_block">
+            <YBadges
+              :text="item?.type_izd === ActionEntityTypes.cbed ? 'СБ' : 'ИЗД'"
+              type="contrast-blue"
+              readonly
+              disabled
+            />
+          </div>
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdUrgencyDate">
           {{ returnUrgencyDate(item) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdPlanDate">
-          {{ returnFirstDate(item) }}
+          {{
+            !!item.actualCountByProduction?.quantity
+              ? returnFirstDate(item)
+              : '-'
+          }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdOrdered" class="center">
-          {{ item.actualCount }}
+          {{ item.actualCountByProduction?.quantity || 0 }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdOrdered-2" class="center">
           {{ item.actualCount }}

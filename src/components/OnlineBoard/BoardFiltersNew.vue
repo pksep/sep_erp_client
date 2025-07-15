@@ -2,7 +2,7 @@
   <div data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
-        <YTooltip hint="Дата планируемой отгрузки" position="top-center">
+        <YTooltip hint="Дата по срочности" position="top-center">
           <YCalendar
             is-range
             @change="unmountDatepickerRange"

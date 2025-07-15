@@ -273,7 +273,7 @@ input[type='range'] {
 }
 
 .process_operation {
-  background-color: var(--blue11);
+  background-color: var(--blue10);
 }
 
 .delete_operation {
