@@ -539,7 +539,7 @@ const state = reactive<{
 });
 
 const unmountSearch = (value: string): void => {
-  emit('unmount-search', value);
+  emit('unmount-search', String(value));
 };
 
 const unmountScroll = (event: Event): void => {
