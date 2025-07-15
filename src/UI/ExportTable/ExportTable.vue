@@ -27,7 +27,10 @@
               class="export-table__table-th export-table__table-th_checkbox"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
-              <div class="export-table__wrapper">
+              <div
+                class="export-table__wrapper"
+                data-testid="TotalCheckbox-Wrapper"
+              >
                 <YCheckbox
                   @change="handleCheckAll"
                   :model-value="
@@ -67,7 +70,7 @@
               class="center"
               :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
             >
-              <div class="export-table__wrapper">
+              <div class="export-table__wrapper" data-testid="Checkbox-Wrapper">
                 <YCheckbox
                   :model-value="state.checkColumns.has(col.field)"
                   @update:model-value="() => handleSelect(col.field)"
