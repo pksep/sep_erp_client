@@ -2,10 +2,13 @@ export const useOperationTable = () => {
   const operationTable = {
     header: [
       {
-        label: null
+        label: 'popover1'
       },
       {
         label: 'number'
+      },
+      {
+        label: 'createMark'
       },
       {
         label: 'image'
@@ -26,22 +29,29 @@ export const useOperationTable = () => {
         label: 'datePlanOrdered'
       },
       {
+        label: 'operation'
+      },
+      {
         label: 'status'
       },
       {
         label: 'maked'
       },
       {
-        label: 'ostatok'
+        label: 'remainder'
       },
       {
-        label: null
+        label: 'popover2'
       },
       {
-        label: 'timeNorm'
+        label: 'timeNorm',
+        colspan: 3,
+        rowspan: 1
       },
       {
-        label: 'marks'
+        label: 'marks',
+        colspan: 3,
+        rowspan: 1
       }
     ],
     subHeader: [

@@ -7,9 +7,12 @@
       <OrderFilter
         class="deficit-cbed__order-filter"
         data-testid="DeficitCbed-Filters-OrderFilter"
-        @unmount-select="orderFiltering"
-        @unmount-type="typeOrderFiltering"
+        is-one
       />
+      <!--
+      @unmount-select="orderFiltering"
+      @unmount-type="typeOrderFiltering"
+      -->
       <div
         class="deficit-cbed-filters"
         :data-testid="`${props.dataTestid}-Filters`"
@@ -29,7 +32,7 @@
           :parent-data="state.parentData"
           :select-status-operation="state.selectStatusOperation"
           :operation-id="props.operationId"
-          :name-operation="props.operationName"
+          :operation-name="props.operationName"
           is-assembly
           data-testid="TableOperationBody-TableOperation-TableOperation"
         />
@@ -80,6 +83,7 @@ import TableOperation from '@/components/Assembly/TableOperation.vue';
 import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { AssembleStatus } from '@sep-erp-server/zod-shared';
 import ParentFilter from '@/UI/ParentFilter.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
 const usersStore = useUsersStore();
 const router = useRouter();

@@ -1,10 +1,15 @@
 <template>
-  <YTable @unmount-scroll="callPagination" :data-testid="props.dataTestid">
+  <YTable
+    @unmount-scroll="callPagination"
+    :data-testid="props.dataTestid"
+    class="assembly-table-operation"
+  >
     <template #head>
       <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow`">
         <YTableTh
           :data-testid="`${props.dataTestid}-TableHeader-Checkbox`"
           class="table-operation__th-checkbox"
+          rowspan="2"
         >
           <YCheckbox
             size="small"
@@ -20,10 +25,12 @@
         </YTableTh>
         <template v-for="item of operationTable.header" :key="item.label">
           <YTableTh
+            :colspan="item.colspan || 1"
+            :rowspan="item.rowspan || 2"
             :class="`table-operation__th-${item.label}`"
             :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}`"
           >
-            <template v-if="item.label === null"></template>
+            <template v-if="item.label.startsWith('popover')"></template>
             <template v-else>
               {{ $tt(`tableOperation.${item.label}`) }}
             </template>
@@ -35,9 +42,8 @@
           <YTableTh
             :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}`"
           >
-            <template v-if="item.label === null"></template>
             <YTooltip
-              v-else-if="item.tooltip?.label"
+              v-if="item.tooltip?.label"
               :position="item.tooltip?.position"
               :hint="$tt(`tableOperation.${item.tooltip.label}`)"
               :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}Tooltip`"
@@ -54,270 +60,7 @@
     <template #search> </template>
     <template #body> </template>
   </YTable>
-
   <!--
-            <th id="th2" data-testid="TableOperation-Header-Image">
-              Изображение
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th2')"
-                @change="thToggleShow('th2')"
-                data-testid="TableOperation-Header-Image-Checkbox"
-              />
-            </th>
-            <th id="th3" data-testid="TableOperation-Header-Article">
-              Артикул
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th3')"
-                @change="thToggleShow('th3')"
-                data-testid="TableOperation-Header-Article-Checkbox"
-              />
-            </th>
-            <th id="th4" data-testid="TableOperation-Header-Name">
-              Наименование
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th4')"
-                @change="thToggleShow('th4')"
-                data-testid="TableOperation-Header-NameCheckbox"
-              />
-            </th>
-            <th
-              id="th5"
-              class="tooltip"
-              data-testid="TableOperation-Header-Quantity"
-            >
-              Кол-во, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th5')"
-                @change="thToggleShow('th5')"
-                data-testid="TableOperation-Header-QuantityCheckbox"
-              />
-              <p
-                class="tooltiptext"
-                data-testid="TableOperation-Header-QuantityTooltip"
-              >
-                Нужно собрать | Собрано | Осталось | Передано | Осталось
-              </p>
-            </th>
-            <th id="th21" data-testid="TableOperation-Header-UrgencyDate">
-              Дата по срочности
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th21')"
-                @change="thToggleShow('th21')"
-                data-testid="TableOperation-Header-UrgencyDate-Checkbox"
-              />
-            </th>
-            <th id="th6" data-testid="TableOperation-Header-PlanDate">
-              Дата план. отгрузки
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th6')"
-                @change="thToggleShow('th6')"
-                data-testid="TableOperation-Header-PlanDate-Checkbox"
-              />
-            </th>
-            <th id="th7" data-testid="TableOperation-Header-Order">
-              Заказ
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th7')"
-                @change="thToggleShow('th7')"
-                data-testid="TableOperation-Header-Order-Checkbox"
-              />
-            </th>
-            <th id="th8" data-testid="TableOperation-Header-Operations">
-              Операции
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th8')"
-                @change="thToggleShow('th8')"
-                data-testid="TableOperation-Header-Operations-Checkbox"
-              />
-            </th>
-            <th id="th9" data-testid="TableOperation-Header-Status">
-              Статус
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th9')"
-                @change="thToggleShow('th9')"
-                data-testid="TableOperation-Header-Status-Checkbox"
-              />
-            </th>
-            <th id="th10" data-testid="TableOperation-Header-Done">
-              Сделано, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th10')"
-                @change="thToggleShow('th10')"
-                data-testid="TableOperation-Header-Done-Checkbox"
-              />
-            </th>
-            <th id="th11" data-testid="TableOperation-Header-Left">
-              Осталось, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th11')"
-                @change="thToggleShow('th11')"
-                data-testid="TableOperation-Header-Left-Checkbox"
-              />
-            </th>
-
-            <th
-              id="th12"
-              class="th_showZagParam"
-              v-if="!state.showNormTime"
-              @click="changeShowNormTyime"
-              data-testid="TableOperation-Header-NormTime-Show"
-            >
-              <p class="showZagParam tooltip">
-                <span
-                  class="tooltiptext"
-                  data-testid="TableOperation-Header-NormTime-Show-Tooltip"
-                >
-                  Показать Норма времени
-                </span>
-              </p>
-
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th12')"
-                @change="thToggleShow('th12')"
-                data-testid="TableOperation-Header-NormTime-Show-Checkbox"
-              />
-            </th>
-
-            <th
-              id="th13"
-              v-if="state.showNormTime"
-              @click="changeShowNormTyime"
-              data-testid="TableOperation-Header-NormTime-Preparation"
-            >
-              Норма времени (подготовительное), шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th13')"
-                @change="thToggleShow('th13')"
-                data-testid="TableOperation-Header-NormTime-Preparation-Checkbox"
-              />
-            </th>
-            <th
-              id="th14"
-              v-if="state.showNormTime"
-              @click="changeShowNormTyime"
-              data-testid="TableOperation-Header-NormTime-Assistance"
-            >
-              Норма времени (вспомогательное), шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th14')"
-                @change="thToggleShow('th14')"
-                data-testid="TableOperation-Header-NormTime-Assistance-Checkbox"
-              />
-            </th>
-            <th
-              id="th15"
-              v-if="state.showNormTime"
-              @click="changeShowNormTyime"
-              data-testid="TableOperation-Header-NormTime-Main"
-            >
-              Норма времени (основное), шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th15')"
-                @change="thToggleShow('th15')"
-                data-testid="TableOperation-Header-NormTime-Main-Checkbox"
-              />
-            </th>
-            <th id="th16" data-testid="TableOperation-Header-ExecutionDate">
-              Дата исполнения
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th16')"
-                @change="thToggleShow('th16')"
-                data-testid="TableOperation-Header-ExecutionDate-Checkbox"
-              />
-            </th>
-            <th id="th17" data-testid="TableOperation-Header-DoneCount">
-              Кол-во сделано
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th17')"
-                @change="thToggleShow('th17')"
-                data-testid="TableOperation-Header-DoneCount-Checkbox"
-              />
-            </th>
-            <th id="th18" data-testid="TableOperation-Header-Executor">
-              Исполнитель
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th18')"
-                @change="thToggleShow('th18')"
-                data-testid="TableOperation-Header-Executor-Checkbox"
-              />
-            </th>
-            <th id="th19" data-testid="TableOperation-Header-Note">
-              Примечание
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th19')"
-                @change="thToggleShow('th19')"
-                data-testid="TableOperation-Header-Note-Checkbox"
-              />
-            </th>
-            <th id="th20" data-testid="TableOperation-Header-Mark">
-              Отметка
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th20')"
-                @change="thToggleShow('th20')"
-                data-testid="TableOperation-Header-Mark-Checkbox"
-              />
-            </th>
-          </tr>
           <tr id="search_th" data-testid="TableOperation-SearchRow">
             <th colspan="7" data-testid="TableOperation-Thead-Search">
               <Search
@@ -1041,7 +784,7 @@ const callPagination = event => {
 };
 
 onBeforeMount(async () => {
-  if (!props.type_operation_id) return router.back();
+  if (!props.operationId) return router.back();
   state.loader = true;
   clearPaginationData();
   await usersStore.getAllUsers({
@@ -1062,72 +805,6 @@ defineExpose({
 </script>
 
 <style scoped>
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 67vh !important;
-  overflow-y: scroll;
-}
-th {
-  word-break: break-all;
-}
-
-.params_td {
-  padding: 0px;
-}
-
-.header_block > p {
-  margin: 5px;
-}
-
-.header_block label {
-  margin: 0px;
-  cursor: pointer;
-  user-select: none;
-}
-
-.last_column {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-}
-
-.last_column > span:last-child {
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-.last_column > span:first-child {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.p_select_header {
-  display: flex;
-  width: 400px;
-  align-items: center;
-}
-
-.p_select_header > select {
-  width: 100px;
-}
-
-.shipments_block {
-  width: min-content;
-  margin-right: 21px;
-}
-
-.body_container {
-  display: flex;
-}
-
-.select-responsible {
-  width: 200px;
-}
-.fixed_table_85 {
-  position: sticky;
-  top: 0px;
-  background: #b6b6b6;
+.assembly-table-operation {
 }
 </style>
