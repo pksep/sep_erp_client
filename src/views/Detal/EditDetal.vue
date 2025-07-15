@@ -103,12 +103,14 @@ const saveDetal = async (
     const res = await detalStore.createNewDetal(formData);
     console.error(res);
     if (res) {
-      router
-        .push({
-          path: `/detal/edit/false/${res.id}`
-        })
-        .then(() => window.location.reload());
       done();
+      setTimeout(() => {
+        router
+          .push({
+            path: `/detal/edit/false/${res.id}`
+          })
+          .then(() => window.location.reload());
+      }, 1000);
     }
   }
 };

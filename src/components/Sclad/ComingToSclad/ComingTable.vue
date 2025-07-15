@@ -33,15 +33,7 @@
         </YTableTh>
 
         <YTableTh class="coming-table__th coming-table__th_counts">
-          <div class="coming-table__wrapper">
-            <YTooltip
-              class="coming-table__tooltip"
-              hint="Заказано/Сделано (Для приёмки на склад)"
-              position="top-left"
-            >
-              Заказано/ Сделано...
-            </YTooltip>
-          </div>
+          Заказано
         </YTableTh>
 
         <YTableTh class="coming-table__th coming-table__th_count-parish">
@@ -141,18 +133,14 @@
           <div class="coming-table__label">
             {{ coming.name }}
 
-            <div
-              class="coming-table__icons"
-              v-if="coming.discontinued || coming.attention"
-            >
-              <DiscontinuedIcon v-if="coming.discontinued" />
+            <div class="coming-table__icons">
+              <DiscontinuedIcon
+                v-if="returnComintEntity(coming)?.discontinued"
+              />
 
-              <YIcon
-                class="coming-table__alert"
-                name="alert-triangle"
-                width="20"
-                height="20"
-                v-if="coming.attention"
+              <AlertTriangle
+                v-if="returnComintEntity(coming)?.attention"
+                :text="returnComintEntity(coming)?.description"
               />
             </div>
           </div>
@@ -167,9 +155,9 @@
           />
         </YTableTd>
 
-        <!-- Заказано/ Сделано/ Осталось -->
+        <!-- Заказано(все заказаны - сделанные) -->
         <YTableTd class="coming-table__td coming-table__td_center">
-          {{ coming.kolvo_shipments }} / {{ coming.kolvo_create }}
+          {{ coming.kolvo_shipments - coming.kolvo_create }}
         </YTableTd>
 
         <!-- Кол-во на приход -->
@@ -276,11 +264,15 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   compareShipmentWorkingDate,
+  ModelCbed,
+  ModelDetal,
+  ModelProduct,
   PositionItemType,
   precentWorksAsOperation,
   WaybilTypeComingEnums
@@ -416,6 +408,10 @@ const handleClickOnParish = (coming: IComing): void => {
   }
 };
 
+const returnComintEntity = (entity): ModelProduct | ModelCbed | ModelDetal => {
+  return entity?.detal || entity?.cbed || entity?.product || null;
+};
+
 const handleChangeAllSelected = (isSelected: boolean): void => {
   state.isAllSelected = isSelected;
 
@@ -446,11 +442,17 @@ const handleChangeSelected = (
 };
 
 const setAllSelected = (): void => {
-  if (state.comings.length === 0) {
+  const isEveryUnavailable = state.comings.every(
+    coming => !coming.maxCreateKol
+  );
+  if (state.comings.length === 0 || isEveryUnavailable) {
     state.isAllSelected = false;
     return;
   }
-  state.isAllSelected = state.comings.every(coming => coming.isSelected);
+
+  state.isAllSelected = state.comings.every(
+    coming => coming.isSelected || !coming.maxCreateKol
+  );
 };
 
 const getComings = (): IComingWithPopover[] => {

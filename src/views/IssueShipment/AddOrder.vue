@@ -150,10 +150,13 @@
               >
                 <span
                   v-if="!!state.selectedProduct"
-                  class="link"
+                  class="link break-all"
                   @click="openChangeProductModal"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   >{{ state.selectedProduct?.name }}
+                  <AlertTriangle
+                    v-if="state.selectedProduct?.attention"
+                    :text="state.selectedProduct?.description" />
                   <DiscontinuedIcon v-if="state.selectedProduct?.discontinued"
                 /></span>
                 <div
@@ -197,7 +200,7 @@
               >
                 <span
                   v-if="!!state.selectedCompany"
-                  class="link"
+                  class="link break-all"
                   :data-testid="`${props.dataTestid}-Buyer-SelectedCompany`"
                   @click="state.openModalBuyer = true"
                   >{{ state.selectedCompany?.name }}</span
@@ -235,7 +238,7 @@
               >
               <span
                 v-else
-                class="link"
+                class="link break-all"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-HandleOpenModalDocument`"
                 >{{ toShortText(state.base) }}</span
@@ -397,6 +400,7 @@ import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 import Loader from '@/UI/Loader.vue';
 import type { IDataTestidProp } from '@/utils/types/types';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -731,7 +735,7 @@ const saveOrder = async () => {
       } else {
         showMessage('', 'Произошла ошибка при создании заказа', 'e');
       }
-      setTimeout(() => window.location.reload(), 100);
+      setTimeout(() => window.location.reload(), 1000);
       return;
     }
 
@@ -746,18 +750,61 @@ const saveOrder = async () => {
     state.loader = false;
 
     if (res) {
-      showMessage('', 'Заказ успешно создан!', 's');
       state.loader = true;
-      setTimeout(() => router.replace(`/addorder/true/false/${res.id}`), 300);
+      showMessage('', 'Заказ успешно создан!', 's');
+      setTimeout(() => {
+        router
+          .push({
+            path: `/addorder/true/false/${res.id}`
+          })
+          .then(() => {
+            window.location.reload();
+          });
+      }, 1500);
       state.loader = false;
     } else {
-      showMessage('', 'Произошла ошибка при создании заказа', 'e');
+      if (Number(route.params.parent))
+        data['parent_id'] = state.shipIdForChildren;
+
+      state.formData.append('data', JSON.stringify(data));
+
+      state.loader = true;
+      const res = await shipmentsStore.fetchCreateShipments(state.formData);
+
+      state.loader = false;
+
+      if (res) {
+        state.loader = true;
+        showMessage('', 'Заказ успешно создан!', 's');
+        setTimeout(() => {
+          router
+            .push({
+              path: `/addorder/true/false/${res.id}`
+            })
+            .then(() => {
+              window.location.reload();
+            });
+        }, 1500);
+        state.loader = false;
+      } else {
+        showMessage('', 'Произошла ошибка при создании заказа', 'e');
+      }
     }
   } catch (err) {
     showMessage('', 'Произошла ошибка', 'e');
     console.error(err);
   }
 };
+
+watch(
+  () => route.params,
+  () => {
+    if (route.params?.edit === 'true') {
+      updateData();
+    }
+  },
+  { deep: true }
+);
 
 onMounted(async () => {
   const { parent: parent_id, edit, id: params_id } = route.params;
@@ -810,6 +857,8 @@ onMounted(async () => {
 
 <style scoped>
 .add-order-component {
+  padding-bottom: 110px;
+
   & h3 {
     margin: 10px 0 0;
     font-weight: 400;
@@ -859,7 +908,6 @@ onMounted(async () => {
 
         & .complectaion_block {
           width: 586px;
-          min-height: calc(100vh - 420px);
           padding: 15px;
           background-color: var(--white);
           border-radius: 10px;
@@ -1021,6 +1069,7 @@ onMounted(async () => {
   height: 137px;
 }
 .add-order__table-wrapper {
+  margin-bottom: 100px;
   padding: 15px;
   border-radius: 10px;
   background-color: var(--white);

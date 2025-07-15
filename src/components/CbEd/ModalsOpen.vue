@@ -12,10 +12,10 @@
     @unmount="state.parametrsDetal = null"
   />
   <ModalMaterialInformation
-    v-if="state.materialId"
-    data-testid="ModalsOpen-ModalMaterialInformation"
-    @close="state.materialId = null"
+    :open="Boolean(state.materialId)"
     :id="state.materialId"
+    data-testid="ModalsOpen-ModalMaterialInformation"
+    @unmount-close="state.materialId = null"
   />
   <ModalComplect
     v-if="state.showComplectModal && props.izd"
@@ -29,7 +29,7 @@
 import { random } from 'lodash';
 import { reactive, defineAsyncComponent } from 'vue';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 
 interface IModalsProps {
   typeIzd: string;

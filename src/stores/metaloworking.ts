@@ -8,7 +8,8 @@ import {
   GetMetaloworkingComingDtoZodType,
   GetMetaloworkingByOperationPaginationDtoZodType,
   ModelMetaloworking,
-  IPaginationReturnData
+  IPaginationReturnData,
+  sortProductionItems
 } from '@sep-erp-server/zod-shared';
 
 export const useMetalworkingStore = defineStore('metalworking', {
@@ -81,6 +82,12 @@ export const useMetalworkingStore = defineStore('metalworking', {
         body: JSON.stringify(data)
       });
       this.addMetallworkingPagination(res);
+
+      this._metaloworkings = sortProductionItems<ModelMetaloworking>({
+        itemToSort: this._metaloworkings,
+        shipmentPath: [['shipment']],
+        entityPath: [['detal']]
+      });
     },
     async fetchMetalloworkingDelete(id: number): Promise<ModelMetaloworking> {
       const res = await Req(`api/metaloworking/${id}`, {
@@ -112,6 +119,13 @@ export const useMetalworkingStore = defineStore('metalworking', {
         body: JSON.stringify(data)
       });
       if (result) this.addMetallworkingPagination(result);
+
+      this._metaloworkings = sortProductionItems<ModelMetaloworking>({
+        itemToSort: this._metaloworkings,
+        shipmentPath: [['shipment']],
+        entityPath: [['entity']]
+      });
+
       return result;
     },
 
@@ -130,6 +144,12 @@ export const useMetalworkingStore = defineStore('metalworking', {
 
       const result = await res.json();
       this.addMetallworkingPagination(result);
+
+      this._metaloworkings = sortProductionItems<ModelMetaloworking>({
+        itemToSort: this._metaloworkings,
+        shipmentPath: [['shipment']],
+        entityPath: [['detal']]
+      });
     },
 
     /**

@@ -1,6 +1,9 @@
 <template>
   <div class="attach-provider-component">
-    <table class="table-yui-kit" v-if="state.entity.providers.length > 0">
+    <YTableSimple
+      class="table-yui-kit"
+      v-if="state.entity.providers.length > 0"
+    >
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="192">ИНН</th>
@@ -28,7 +31,7 @@
           </td>
         </tr>
       </tbody>
-    </table>
+    </YTableSimple>
 
     <YButton
       v-if="state.isEdit"

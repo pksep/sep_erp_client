@@ -1,3 +1,4 @@
+import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
 import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
@@ -13,7 +14,7 @@ import {
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Единицы измерения',
+      unitsOfMeasurement: 'Единицы измерения (изменено)',
       technologicalProcessOperations: 'Операции технологического процесса',
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
@@ -55,6 +56,50 @@ export default {
     ostatkiPCBD: {
       title: 'Остатки продукции, сборок и деталей',
       additionToTitle: 'на складе'
+    },
+    movement: {
+      title: 'Движение продукции и компонентов'
+    }
+  },
+  movementObject: {
+    table: {
+      dateTime: 'Дата и время создания',
+      incoming: 'Приход',
+      outgoing: 'Расход',
+      balance: 'Остаток',
+      base: 'Основание'
+    }
+  },
+  revision: {
+    quantityShort: 'Кол-во:',
+    title: 'Ревизия на складе',
+    message:
+      'Для того чтобы изменения применились, введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"',
+    cbedTableTitle: '(Тип СБ)',
+    detalTableTitle: '(Тип Д)',
+    table: {
+      quantity: 'Количество',
+      type: 'Тип',
+      search: 'Поиск по обозначению, артиклу и наименованию',
+      searchNotProduct: 'Поиск по обозначению и наименованию',
+      searchMaterial: 'Поиск по наименованию',
+      factoryNumber: 'Артикул',
+      designation: 'Обозначение',
+      name: 'Наименование',
+      current: 'Текущее',
+      actual: 'Фактическое'
+    },
+    dialog: {
+      title: 'Изменение количества',
+      subtitle: 'Изменить количество на'
+    },
+    historyTable: {
+      title: 'История изменений',
+      responisble: 'Ответственный',
+      was: 'Было',
+      search: 'Поиск по наименованию',
+      became: 'Стало',
+      dateTime: 'Дата и время'
     }
   },
   tables: {
@@ -191,6 +236,17 @@ export default {
     followUp: 'Контроль выполнения',
     companyWideTasks: 'Общецеховые задачи'
   },
+  baseModal: {
+    add: 'Добавить',
+    cancel: 'Отменить',
+    boxTable: {
+      designation: 'Обозначение',
+      name: 'Наименование',
+      ez: 'ЕИ',
+      count: 'Количество',
+      remove: ''
+    }
+  },
   workStatus: {
     data: 'Дата задачи',
     daysLeft: 'Осталось дней',
@@ -235,8 +291,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
-    [ActionEntityTypes.product]: 'Изд.',
-    [ActionEntityTypes.cbed]: 'Сб.',
+    [ActionEntityTypes.product]: 'Изделие',
+    [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
     [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
@@ -244,7 +300,7 @@ export default {
     [ActionEntityTypes.equipment]: 'Оборудование',
     [ActionEntityTypes.provider]: 'Поставщик',
     [ActionEntityTypes.document]: 'Документ',
-    [ActionEntityTypes.material]: 'Материал',
+    [ActionEntityTypes.material]: 'Материалы',
     [ActionEntityTypes.instrument]: 'Инструмент',
     [ActionEntityTypes.tech_process]: 'Технологический процесс',
     [ActionEntityTypes.buyer]: 'Покупатель',
@@ -266,7 +322,14 @@ export default {
     [ActionEntityTypes.production_task]: 'Производственная задача',
     [ActionEntityTypes.type_operation]: 'Тип операции',
     [ActionEntityTypes.contact]: 'Контакт',
-    [ActionEntityTypes.company]: 'Компания'
+    [ActionEntityTypes.company]: 'Компания',
+    [ActionEntityTypes.revision]: 'Ревизия'
+  },
+  entityTypes: {
+    [EntityTypes.product]: 'Изделие',
+    [EntityTypes.cbed]: 'Сборки',
+    [EntityTypes.detal]: 'Детали',
+    [EntityTypes.material]: 'Материалы'
   },
   staff: {
     table: {
@@ -285,6 +348,10 @@ export default {
       [EnumRequisitesUserType.telegram]: 'Телеграм',
       [EnumRequisitesUserType.other]: 'Остальное'
     }
+  },
+  dialogButtons: {
+    approve: 'Да',
+    exit: 'Нет'
   },
   technologicalProcessOperations: {
     table: {
@@ -339,6 +406,22 @@ export default {
       inKits: 'В наборах'
     }
   },
+  parentFilter: {
+    buttons: {
+      chooseObject: 'Выбрать объект',
+      clear: 'Сбросить'
+    },
+    description: 'Ничего не выбрано. Нажмите «Выбрать объект», чтобы добавить.',
+    table: {
+      name: 'Наименование',
+      designation: 'Обозначение',
+      rowTitle: {
+        product: 'Изделие',
+        cbed: 'Сборка',
+        detal: 'Деталь'
+      }
+    }
+  },
   resultWork: {
     table: {
       tabelNumber: 'Табельный номер',
@@ -356,7 +439,7 @@ export default {
       quantity: 'Кол-во',
       preTime: 'Подг. вр., Н.Ч.',
       preTimeFull: 'Подготовительное время Н.Ч.',
-      auxTime: 'Всп. вр., Н.Ч.',
+      auxTime: 'Всп.\u00A0 вр., Н.Ч.',
       auxTimeFull: 'Вспомогательное время Н.Ч.',
       machTime: 'Маш. вр., Н.Ч.',
       machTimeFull: 'Машинное время Н.Ч.'
@@ -724,6 +807,16 @@ export default {
       [EnumSubdivision.Metaloworking]: 'Металлообработка',
       [EnumSubdivision.Assemble]: 'Сборка',
       [EnumSubdivision.Sclad]: 'Склад'
+    }
+  },
+  orderSuppliers: {
+    table: {
+      status: {
+        [EnumOrderSuppliersItemStatus.shipped]: 'Отгружено',
+        [EnumOrderSuppliersItemStatus.archive]: 'В архиве',
+        [EnumOrderSuppliersItemStatus.onTheWay]: 'В пути',
+        [EnumOrderSuppliersItemStatus.overdue]: 'Просрочено'
+      }
     }
   }
 };

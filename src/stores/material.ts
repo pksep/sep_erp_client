@@ -115,9 +115,21 @@ export const useMaterialStore = defineStore('material', {
      * @returns {count: Number, rows: Array}
      */
     async fetchAllTypeMaterialPagination(
-      data: GetMaterialsPaginateDtoZodType & {
-        subTypeId: number;
-        typeId: number;
+      data: Omit<
+        GetMaterialsPaginateDtoZodType,
+        | 'filterByTime'
+        | 'filterByAttention'
+        | 'typeMaterialId'
+        | 'subtypeMaterialId'
+        | 'searchString'
+      > & {
+        subTypeId?: number;
+        typeId?: number;
+        searchString?: string | null | undefined;
+        subtypeMaterialId?: number | null | undefined;
+        typeMaterialId?: number | null | undefined;
+        filterByAttention?: boolean | undefined;
+        filterByTime?: boolean | undefined;
       }
     ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
@@ -171,9 +183,21 @@ export const useMaterialStore = defineStore('material', {
      * @returns {count: Number, rows: Array}
      */
     async fetchAllSubtypeMaterialPagination(
-      data: GetMaterialsPaginateDtoZodType & {
-        subTypeId: number;
-        typeId: number;
+      data: Omit<
+        GetMaterialsPaginateDtoZodType,
+        | 'filterByTime'
+        | 'filterByAttention'
+        | 'typeMaterialId'
+        | 'subtypeMaterialId'
+        | 'searchString'
+      > & {
+        subTypeId?: number;
+        typeId?: number;
+        searchString?: string | null | undefined;
+        subtypeMaterialId?: number | null | undefined;
+        typeMaterialId?: number | null | undefined;
+        filterByAttention?: boolean | undefined;
+        filterByTime?: boolean | undefined;
       }
     ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
@@ -353,9 +377,21 @@ export const useMaterialStore = defineStore('material', {
      * @returns {count: Number, rows: Array}
      */
     async fetchGetAllMaterialsPagination(
-      data: GetMaterialsPaginateDtoZodType & {
-        subTypeId: number;
-        typeId: number;
+      data: Omit<
+        GetMaterialsPaginateDtoZodType,
+        | 'filterByTime'
+        | 'filterByAttention'
+        | 'typeMaterialId'
+        | 'subtypeMaterialId'
+        | 'searchString'
+      > & {
+        subTypeId?: number;
+        typeId?: number;
+        searchString?: string | null | undefined;
+        subtypeMaterialId?: number | null | undefined;
+        typeMaterialId?: number | null | undefined;
+        filterByAttention?: boolean | undefined;
+        filterByTime?: boolean | undefined;
       }
     ): Promise<IPaginationReturnData<ModelMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
@@ -609,11 +645,13 @@ export const useMaterialStore = defineStore('material', {
     },
     pushAllMaterialsPagination(data) {
       this._materials = this._materials.concat(data.rows);
+      this._materialsCount = data.count;
     },
 
     setAllMaterialsSubtypePagination(data) {
       this._subtypeMaterials = data.rows;
-      this._subtypeMaterialsCount = data.count;
+      this._subtypeMaterialsCount =
+        data.count === 0 ? data.rows.length : data.count;
     },
     setAllMaterialsTypePagination(data) {
       this._materialTypes = data.rows;

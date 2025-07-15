@@ -68,7 +68,10 @@
         data-testid="ProductionTask-TaskByUsersTableContainer"
       >
         <div
-          v-if="state.tOperationMetallList.length"
+          v-if="
+            state.tOperationMetallList.length &&
+            state.productionType !== StockOrderType.ass
+          "
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
         >
           <h3 data-testid="ProductionTask-MetalloworkingTOperation-H3">
@@ -83,7 +86,10 @@
         </div>
 
         <div
-          v-if="state.tOpeartionAssemblyList.length"
+          v-if="
+            state.tOpeartionAssemblyList.length &&
+            state.productionType !== StockOrderType.metall
+          "
           data-testid="ProductionTask-AssemblyTOperation-Container"
         >
           <h3 data-testid="ProductionTask-AssemblyTOperation-H3">
@@ -125,14 +131,14 @@
 </template>
 
 <script setup lang="ts">
-import TaskTable from '@/views/Production/ProductionTask/TaskTable';
-import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
+import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
+import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
 import { onMounted, reactive, computed } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
 import { v4 as uuidv4 } from 'uuid';
-import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
+import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import random from 'lodash';
 import {
   GetTOperationsListDtoZodType,
@@ -140,10 +146,10 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import TOperationList from '@/views/Production/ProductionTask/TOpearationList';
+import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import { useRouter } from 'vue-router';
-import MiniNavigation from '@/UI/MiniNavigation';
-import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType';
+import MiniNavigation from '@/UI/MiniNavigation.vue';
+import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType.vue';
 
 const router = useRouter();
 const usersStore = useUsersStore();

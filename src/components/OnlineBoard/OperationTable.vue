@@ -17,6 +17,8 @@
           <th data-testid="OperationTable-thPlanDate">Дата план. отгрузки</th>
           <th data-testid="OperationTable-thShipments">Заказы</th>
           <th data-testid="OperationTable-thOrdered">Заказано</th>
+          <th>Операции</th>
+          <th>Готовность в %</th>
           <th
             data-testid="OperationTable-thOperations"
             :colspan="getMaxLengthOperation"
@@ -63,6 +65,10 @@
           </td>
           <td data-testid="OperationTable-tdName" class="center">
             {{ item.entity?.name }}
+            <AlertTriangle
+              v-if="item?.entity?.attention"
+              :text="item?.entity?.description"
+            />
             <DiscontinuedIcon v-if="item.entity?.discontinued" />
           </td>
           <td
@@ -88,6 +94,29 @@
           </td>
           <td data-testid="OperationTable-tdOrdered" class="center">
             {{ item.actualCount }}
+          </td>
+          <td class="center" :data-testid="`OperationTable-OperationsCell`">
+            <p>{{ showOperationLength(item) }}</p>
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openOperationPath(item)"
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
+          <td
+            :data-testid="`OperationTable-CompletionPercentageCell`"
+            v-if="item.percentCreated >= 100"
+            :class="'success_operation center'"
+          >
+            <span>{{ item.percentCreated }}%</span>
+          </td>
+          <td
+            :data-testid="`OperationTable-CompletionPercentageCell`"
+            v-else
+            :class="'work_operation center'"
+          >
+            <span>{{ item.percentCreated }}%</span>
           </td>
           <td
             data-testid="OperationTable-tdOperations"
@@ -142,6 +171,21 @@
       :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
     />
 
+    <ModalOperationPathMetaloworking
+      @unmount="closeOperationModal"
+      :metaloworking-id="state.metaloworkingId"
+      v-if="state.showOperationPathModal && state.metaloworkingId"
+      :key="state.keyOperationPathModal"
+      :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
+    />
+
+    <ModalOperationPath
+      :open="Boolean(state.showOperationPathModal && state.assembleId)"
+      :assembleId="state.assembleId"
+      :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+      @unmount-close="closeOperationModal"
+    />
+
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -166,6 +210,10 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
+import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
+import { showMessage } from '@/utils';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = defineProps({
   items: {
@@ -185,9 +233,11 @@ const state = reactive({
   productModalKey: null,
   selectDetal: null,
   detalModalKey: null,
-
+  metaloworkingId: null,
+  keyOperationPathModal: random(1, 999),
+  showOperationPathModal: false,
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-
+  assembleId: null,
   tdSelect: null,
   openProduct: false,
   openDetal: false,
@@ -217,6 +267,13 @@ const drawOperations = ({ operations }) => {
   return operations;
 };
 
+const closeOperationModal = () => {
+  state.metaloworkingId = null;
+  state.assembleId = null;
+  state.keyOperationPathModal = null;
+  state.showOperationPathModal = false;
+};
+
 const calculateOperationStyle = (
   markCreated: number,
   actualCount: number
@@ -242,6 +299,24 @@ const returnUrgencyDate = productionEntity => {
   return productionEntity?.shipment
     ? dateToFormat(productionEntity?.shipment.date_by_urgency)
     : '-';
+};
+
+const showOperationLength = entity => {
+  return entity?.operations?.length || 0;
+};
+
+const openOperationPath = entity => {
+  if (!entity.operations || !entity.operations?.length)
+    return showMessage('', 'Нет Технологической операции!', 'w');
+
+  if (props.workingType === StockOrderType.ass) {
+    state.assembleId = entity?.id;
+  } else if (props.workingType === StockOrderType.metall) {
+    state.metaloworkingId = entity?.id;
+  }
+
+  state.keyOperationPathModal = random(1, 999);
+  state.showOperationPathModal = true;
 };
 
 const openModal = item => {

@@ -99,7 +99,7 @@
                         <tr
                           class="table-yui-kit__tr table-yui-kit__draggable"
                           :key="entity.id"
-                          @click="clickFn(idy, entity.id)"
+                          @click="clickFn(specification.type, entity.id)"
                           :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
                         >
                           <td
@@ -122,6 +122,10 @@
                             width="40%"
                           >
                             {{ entity.name }}
+                            <AlertTriangle
+                              v-if="entity?.attention"
+                              :text="entity?.description"
+                            />
                             <DiscontinuedIcon v-if="entity.discontinued" />
                           </td>
                           <td
@@ -180,10 +184,10 @@
     @unmount="state.parametrs.detalId = null"
   />
   <ModalMaterialInformation
-    :data-testid="`ModalMaterialInformation`"
-    v-if="!!state.parametrs.materialId"
+    v-if="Boolean(state.parametrs.materialId)"
     :id="state.parametrs.materialId"
-    @close="state.parametrs.materialId = null"
+    :data-testid="`ModalMaterialInformation`"
+    @unmount-close="state.parametrs.materialId = null"
   />
 </template>
 <script setup lang="ts">
@@ -193,13 +197,18 @@ import type {
   ISpecificationTableEmit
 } from '@/components/Specification/interfaces/interfaces';
 import Draggable from 'vuedraggable';
-import { specificationItemsType } from '@/extensions/interface/interface';
+import {
+  specificationItemsType,
+  TSpecificatuionItemsType
+} from '@/extensions/interface/interface';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useSpecificationStore } from '@/stores/specification';
 import { mergeAttributes } from '@/utils';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits<ISpecificationTableEmit>();
 const specificationStore = useSpecificationStore();
@@ -227,13 +236,19 @@ const state = reactive<{
 
 const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
 
-const clickFn = (inx: number, id: number): void => {
-  if (inx === 0) {
-    state.parametrs.cbedId = id;
-  } else if (inx === 1) {
-    state.parametrs.detalId = id;
-  } else {
-    state.parametrs.materialId = id;
+const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
+  switch (type) {
+    case ActionEntityTypes.cbed:
+      state.parametrs.cbedId = id;
+      break;
+
+    case ActionEntityTypes.detal:
+      state.parametrs.detalId = id;
+      break;
+
+    case ActionEntityTypes.material:
+      state.parametrs.materialId = id;
+      break;
   }
 };
 
@@ -254,7 +269,7 @@ watch(
       const attributes = await specificationStore.getAttributesFromIds({
         cbedIds,
         detalIds,
-        attributes: ['id', 'discontinued']
+        attributes: ['id', 'discontinued', 'attention', 'description']
       });
 
       state.tableSpecification[0].entities = mergeAttributes(
@@ -326,8 +341,16 @@ table.draggable-table {
   font-size: inherit;
 }
 
+.accessory {
+  position: relative;
+}
+
 td.draggable-table__td {
   padding: 0;
   border: 0;
+}
+
+td {
+  overflow-wrap: anywhere;
 }
 </style>

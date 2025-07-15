@@ -19,6 +19,7 @@ import {
   ModelAssembleKit,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
+  sortProductionItems,
   UpdateAssembleKitDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
@@ -77,7 +78,14 @@ export const useAssembleStore = defineStore('assemble', {
       if (!res.ok) return null;
 
       const result = await res.json();
+
       this.allAssemblePagination(result);
+
+      this._assembles = sortProductionItems<ModelAssemble>({
+        itemToSort: this._assembles,
+        shipmentPath: [['shipment']],
+        entityPath: []
+      });
     },
 
     async fetchAssemblePagination(
@@ -95,6 +103,12 @@ export const useAssembleStore = defineStore('assemble', {
 
       const result = await res.json();
       this.allAssemble(result, data.sortReadines);
+
+      this._assembles = sortProductionItems<ModelAssemble>({
+        itemToSort: this._assembles,
+        shipmentPath: [['shipment']],
+        entityPath: [['cbed'], ['product']]
+      });
     },
 
     async fetchAssembleScladPagination(
@@ -113,6 +127,12 @@ export const useAssembleStore = defineStore('assemble', {
       const result: Promise<IPaginationReturnData<ModelAssemble>> =
         await res.json();
       this.allAssemble(result);
+
+      this._assembles = sortProductionItems<ModelAssemble>({
+        itemToSort: this._assembles,
+        shipmentPath: [['shipment']],
+        entityPath: [['cbed'], ['product']]
+      });
     },
     async fetchAssemblePlan(
       data: AssemblyPaginateDtoZodType
@@ -130,6 +150,12 @@ export const useAssembleStore = defineStore('assemble', {
       const result: Promise<IPaginationReturnData<ModelAssemble>> =
         await res.json();
       this.allAssemble(result);
+
+      this._assembles = sortProductionItems<ModelAssemble>({
+        itemToSort: this._assembles,
+        shipmentPath: [['shipment']],
+        entityPath: [['cbed'], ['product']]
+      });
     },
 
     /**
@@ -174,6 +200,13 @@ export const useAssembleStore = defineStore('assemble', {
         body: JSON.stringify(data)
       });
       if (result) this.allAssemblePagination(result);
+
+      this._assembles = sortProductionItems<ModelAssemble>({
+        itemToSort: this._assembles,
+        shipmentPath: [['shipment']],
+        entityPath: [['entity']]
+      });
+
       return result;
     },
     async fetchAssembleWaybil(
@@ -253,6 +286,54 @@ export const useAssembleStore = defineStore('assemble', {
      * }
      * @returns
      */
+
+    /**
+     * @todo удалить. нигде не используется
+     * @date 17.05.2024
+     */
+    async countAssembleKit(
+      data = {
+        status: 'Собрано',
+        dateRange: {
+          start: new Date(),
+          end: new Date()
+        },
+        searchStr: null,
+        responsible_user: 0
+      }
+    ) {
+      const res = await Req(`api/assemble/count_kit/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      return result;
+    },
+    /**
+     * получает сборку с учетом фильтрации по родителю
+     */
+    async fetchAssemblyByParent(data: GetAssembleByRelativeDto) {
+      const res = await Req(`api/assemble/relative`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
+      this.setFIlterAssembly();
+      this.allAssemble(result);
+      return result;
+    },
 
     async fetchAssembleKitByAssId(
       assembly_id: number

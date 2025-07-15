@@ -1,5 +1,5 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, UnitsEnum } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface ICreatorProps extends IDataTestidProp {
@@ -14,17 +14,22 @@ export interface IListType {
   id: number;
   name: string;
   units: number;
+  availableUnits?: UnitsEnum[];
   designation: string;
   quantity: number;
   discontinued: boolean;
+  characteristics?: any | null;
 }
 
 export interface IBaseModalProps extends IDataTestidProp {
   openModal?: boolean;
+  enableDataCheck?: boolean;
   list?: IListType[];
   getOne?: boolean;
   isDisabled?: boolean;
+  isDisabledAdd?: boolean;
   relativeCbedId?: number;
+  boxFields?: string[];
   title: string;
   isDesignationPossibleToEdit?: boolean;
 }

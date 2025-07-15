@@ -71,9 +71,11 @@
 
             <YTableTd class="select-company-table__td">
               {{ company.name }}
-              <span class="warning-block small" v-if="company.attention">
-                <YIcon name="alert-triangle" width="16" height="16" />
-              </span>
+
+              <AlertTriangle
+                v-if="company?.attention"
+                :text="company?.description"
+              />
             </YTableTd>
 
             <YTableTd class="select-company-table__td">
@@ -134,6 +136,7 @@ import { ISelectCompanyTableProps } from '@/components/Company/interfaces/interf
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
 import { ModelCompany, EnumCompanyType } from '@sep-erp-server/zod-shared';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companyStore = useCompanyStore();
 
@@ -153,6 +156,13 @@ const state = reactive({
   params: null
 });
 
+watch(
+  () => props.selectedCompanies,
+  () => {
+    state.selectedCompanies = props.selectedCompanies;
+  }
+);
+
 const filteredCompanies = computed(() =>
   state.allCompanies.filter(
     p => !state.selectedCompanies.some(s => s.id === p.id)
@@ -164,6 +174,7 @@ const unmountFilterParams = async (params): Promise<void> => {
     ...state.params,
     ...params
   };
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -173,6 +184,7 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
     ...state.params,
     filterByTypes: types
   };
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -215,6 +227,7 @@ const setSelected = () => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
+  companyStore.clearCompanyPagination();
   await updateData();
 };
 
@@ -248,16 +261,10 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   state.selectedCompanies = props.selectedCompanies;
+  companyStore.clearCompanyPagination();
   await updateData();
   state.loader = false;
 });
-
-watch(
-  () => props.selectedCompanies,
-  () => {
-    state.selectedCompanies = props.selectedCompanies;
-  }
-);
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');

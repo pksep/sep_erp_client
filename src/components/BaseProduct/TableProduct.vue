@@ -47,13 +47,7 @@
           v-for="product in state.allProduct"
           :key="product.id"
           class="table-yui-kit__tr"
-          @click="
-            e =>
-              emit('unmount_set_product', {
-                product,
-                e: (e.target as HTMLElement).parentElement
-              })
-          "
+          @click="e => umountSetElements(product, e.target as HTMLElement)"
           @dblclick="
             () => {
               emit('unmount_db_set_product', product);
@@ -80,14 +74,12 @@
             width="55%"
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
-            {{ product.name
-            }}<span
-              class="warning-block"
-              v-if="product.attention"
-              :data-testid="`TableProduct-TableBody-Attention${product.id}`"
-            >
-              <YIcon name="alert-triangle" width="20" height="20" />
-            </span>
+            {{ product.name }}
+            <AlertTriangle
+              v-if="product?.attention"
+              :text="product?.description"
+            />
+
             <DiscontinuedIcon v-if="product.discontinued" />
           </td>
         </tr>
@@ -102,6 +94,7 @@ import { useProductStore } from '@/stores/product';
 import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 
@@ -133,6 +126,13 @@ watch(
 const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   state.unmountPaginationData = data;
   await updateDataFetch();
+};
+
+const umountSetElements = (product, e: HTMLElement) => {
+  emit('unmount_set_product', {
+    product,
+    e: e.parentElement
+  });
 };
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {

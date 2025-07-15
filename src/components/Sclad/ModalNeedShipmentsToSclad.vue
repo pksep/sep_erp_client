@@ -90,6 +90,7 @@
             </td>
             <td data-testid="ModalNeedShipmentsToSclad-Tbody-Td4">
               {{ item.name }}
+              <AlertTriangle v-if="item?.attention" :text="item?.description" />
               <DiscontinuedIcon v-if="item.discontinued" />
             </td>
             <td
@@ -184,6 +185,7 @@ import { useScladStore } from '@/stores/sclad';
 import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
 import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const scladStore = useScladStore();
 
@@ -249,6 +251,7 @@ onMounted(async () => {
 
   state.izd = data.izd;
   for (const item of data.products) {
+    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
     item.needs_for_izd = getCountForIzd(item);
     item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
@@ -259,6 +262,7 @@ onMounted(async () => {
   }
 
   for (const item of data.cbeds) {
+    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
     item.needs_for_izd = getCountForIzd(item);
     item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 

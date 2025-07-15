@@ -1,4 +1,5 @@
 export const getUTCDate = (date: Date): Date => {
+  if (!date) return;
   const dateObject = {
     year: date.getFullYear(),
     month: date.getMonth(),

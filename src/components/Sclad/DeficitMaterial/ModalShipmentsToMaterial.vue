@@ -104,7 +104,7 @@
     :stock-order-id="state.select_worker_id"
     :open="state.isShowWorkerModal"
     :acess="state.hasAcess"
-    :data-testid="`ModalShipmentsToMaterial-ModalWorker${state.select_worker_id}`"
+    data-testid="ModalShipmentsToMaterial-ModalWorker"
     @unmount-close="unmountCloseWorkerModal"
   />
 </template>

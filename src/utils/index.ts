@@ -1,6 +1,6 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
-import { getDefaultDate, areDatesEqual } from './date/default-date';
+import { areDatesEqual } from './date/default-date';
 import { sha256 } from 'js-sha256';
 import { keyBy } from 'lodash';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
@@ -127,8 +127,11 @@ const checkNameExistingHandleUtilit = async (
 };
 
 const mergeAttributes = (original: any[], updates: any[]): any[] => {
-  const updatesById = keyBy(updates, 'id');
   const existingIds = new Set(original.map(e => e.id));
+  const updatesById = keyBy(
+    updates.filter(e => !existingIds.has(e.id)),
+    'id'
+  );
 
   const merged = original.map(e =>
     updatesById[e.id] ? { ...e, ...updatesById[e.id] } : e

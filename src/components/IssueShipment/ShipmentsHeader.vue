@@ -60,7 +60,7 @@
             >Дата заказа:</span
           >
           <span :data-testid="`${props.dataTestid}-OneShipments-Date`">{{
-            dateToFormat(state.getOneShipments?.createdAt)
+            dateToFormat(state.getOneShipments?.date_order)
           }}</span>
         </div>
         <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">

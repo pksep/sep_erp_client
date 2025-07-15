@@ -202,11 +202,7 @@
       </YButton>
       <YButton
         class="upload-btn"
-        @click="
-          async () => {
-            await addFiles();
-          }
-        "
+        @click="addFiles"
         :data-testid="`${props.dataTestid}-Button-Upload`"
       >
         Загрузить все файлы
@@ -222,7 +218,7 @@
  * Кликнул на 'Перенесите сюда файлы или кликните для добавления с вашего компьютера'
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
 import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
@@ -334,14 +330,14 @@ const addFiles = async (getFormData = 'pushfile') => {
     message: 'Файлы переданы на сервер для обработки'
   });
   filesStore.addFileByParam(res);
+
   closeModal();
 };
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emit('close');
-  }, 100);
+  state.arrItemsFile = [];
+  emit('close');
 };
 
 const removeFile = (index: number): void => {
@@ -349,36 +345,47 @@ const removeFile = (index: number): void => {
   if (!state.arrItemsFile.length) closeModal();
 };
 
-onMounted(async () => {
+const mountAddFile = async (): Promise<void> => {
   if (props.parametrs.type == 'create') {
     return;
   }
-  state.openModal = true;
 
-  const arr = props.parametrs;
-  for (const doc of arr) {
-    const index = arr.indexOf(doc);
-    const oldProductId = await filesStore.checkNameUniq(doc.name);
-    arr[index].noUnique = oldProductId !== 0;
-    photoPreloadUrl(doc, res => {
-      arr[index].VersionDocument = 1;
-      arr[index].DescriptionDocument = '';
-      arr[index].typefile = res.type;
-      const name = doc.name;
-      const lastDotIndex = name.lastIndexOf('.');
-      arr[index].NameDocument = name.substring(0, lastDotIndex);
-      arr[index].extension = name.substring(lastDotIndex + 1);
-      arr[index].oldProductId = oldProductId;
-
-      if (res.type == 'img') {
-        arr[index].url = res.url;
-      } else {
-        arr[index].typename = res.typename;
-      }
-      state.arrItemsFile.push(...[arr[index]]);
-    });
+  if (props.open === undefined) {
+    state.openModal = true;
+  } else {
+    state.openModal = props.open;
   }
-});
+
+  if (state.openModal) {
+    const arr = props.parametrs;
+    for (const doc of arr) {
+      const index = arr.indexOf(doc);
+      const oldProductId = await filesStore.checkNameUniq(doc.name);
+      arr[index].noUnique = oldProductId !== 0;
+      photoPreloadUrl(doc, res => {
+        arr[index].VersionDocument = 1;
+        arr[index].DescriptionDocument = '';
+        arr[index].typefile = res.type;
+        const name = doc.name;
+        const lastDotIndex = name.lastIndexOf('.');
+        arr[index].NameDocument = name.substring(0, lastDotIndex);
+        arr[index].extension = name.substring(lastDotIndex + 1);
+        arr[index].oldProductId = oldProductId;
+
+        if (res.type == 'img') {
+          arr[index].url = res.url;
+        } else {
+          arr[index].typename = res.typename;
+        }
+        state.arrItemsFile.push(...[arr[index]]);
+      });
+    }
+  }
+};
+
+watch(() => props.open, mountAddFile);
+
+onMounted(mountAddFile);
 </script>
 
 <style scoped>

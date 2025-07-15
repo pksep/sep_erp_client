@@ -251,7 +251,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/issuetopull',
-    name: 'Склад Задачи на отгрузку',
+    name: 'Склад: Задачи на отгрузку',
     component: IssueToPull,
     meta: { parent: '/sclad' }
   },
@@ -269,7 +269,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/ordersuppliers',
-    name: 'Заказы у поставщиков ',
+    name: 'Заказаны у поставщиков ',
     component: OrderSuppliers,
     meta: { parent: '/sclad' }
   },
@@ -538,7 +538,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/movement-object',
-    name: 'Движение Изд, СБ, Д',
+    name: $tt('views.movement.title'),
     component: MovementObject,
     meta: { parent: '/sclad' }
   },

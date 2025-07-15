@@ -150,9 +150,9 @@
         />
 
         <ModalMaterialInformation
-          v-if="state.isShowMatertialModal"
+          :open="state.isShowMatertialModal"
           :id="state.selectedId"
-          @close="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -176,7 +176,9 @@ defineOptions({
   name: 'UpComingTable'
 });
 
-const props = defineProps<IUpComingTableProps>();
+const props = withDefaults(defineProps<IUpComingTableProps>(), {
+  type: WaybilTypeComingEnums.metal
+});
 
 const items = computed(() =>
   props.items.map(item => {

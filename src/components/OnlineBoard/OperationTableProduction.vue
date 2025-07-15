@@ -37,6 +37,8 @@
             Заказано по ПЗ
           </th>
           <th data-testid="OperationTableProduction-thOrdered">Заказано</th>
+          <th>Операции</th>
+          <th>Готовность в %</th>
           <th
             data-testid="OperationTableProduction-thOperations"
             :colspan="getMaxLengthOperation"
@@ -123,6 +125,10 @@
             class="center"
           >
             {{ productionItem.entity?.name }}
+            <AlertTriangle
+              v-if="productionItem?.entity?.attention"
+              :text="productionItem?.entity?.description"
+            />
             <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
           </td>
           <td
@@ -174,6 +180,32 @@
             class="center"
           >
             {{ productionItem.actualCount }}
+          </td>
+          <td
+            class="center"
+            :data-testid="`OperationTableProduction-OperationsCell`"
+          >
+            <p>{{ showOperationLength(productionItem) }}</p>
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openOperationPath(productionItem)"
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
+          <td
+            :data-testid="`OperationTable-CompletionPercentageCell`"
+            v-if="productionItem.percentCreated >= 100"
+            :class="'success_operation center'"
+          >
+            <span>{{ productionItem.percentCreated }}%</span>
+          </td>
+          <td
+            :data-testid="`OperationTable-CompletionPercentageCell`"
+            v-else
+            :class="'work_operation center'"
+          >
+            <span>{{ productionItem.percentCreated }}%</span>
           </td>
           <td
             :rowspan="1"
@@ -245,6 +277,21 @@
       :id="state.entityIdForShipment"
       :type="state.entityTypeForShipment"
     />
+
+    <ModalOperationPathMetaloworking
+      @unmount="closeOperationModal"
+      :metaloworking-id="state.metaloworkingId"
+      v-if="state.showOperationPathModal && state.metaloworkingId"
+      :key="state.keyOperationPathModal"
+      :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
+    />
+
+    <ModalOperationPath
+      :open="Boolean(state.showOperationPathModal && state.assembleId)"
+      :assembleId="state.assembleId"
+      :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+      @unmount-close="closeOperationModal"
+    />
   </div>
 </template>
 
@@ -264,6 +311,10 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { IOperationTableProduction } from './interfaces/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { showMessage } from '@/utils';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
+import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emit = defineEmits(['unmount-dbclick']);
 
@@ -279,6 +330,11 @@ const state = reactive({
   selectDetal: null,
   detalModalKey: null,
   pathCDN: computed(() => PATH_TO_FILE_CDN),
+
+  metaloworkingId: null,
+  keyOperationPathModal: random(1, 999),
+  showOperationPathModal: false,
+  assembleId: null,
 
   tdSelect: null,
   openProduct: false,
@@ -301,6 +357,13 @@ const getMaxLengthOperation = computed(() => {
   return maxSize;
 });
 
+const closeOperationModal = () => {
+  state.metaloworkingId = null;
+  state.assembleId = null;
+  state.keyOperationPathModal = null;
+  state.showOperationPathModal = false;
+};
+
 const dbClick = (item: any): void => {
   emit('unmount-dbclick', item);
 };
@@ -319,6 +382,24 @@ const returnUrgencyDate = productionEntity => {
   return productionEntity?.entity?.actual_shipment?.id
     ? dateToFormat(productionEntity.entity.actual_shipment.date_by_urgency)
     : '-';
+};
+
+const showOperationLength = entity => {
+  return entity?.operations?.length || 0;
+};
+
+const openOperationPath = entity => {
+  if (!entity.operations || !entity.operations?.length)
+    return showMessage('', 'Нет Технологической операции!', 'w');
+
+  if (props.workingType === StockOrderType.ass) {
+    state.assembleId = entity?.id;
+  } else if (props.workingType === StockOrderType.metall) {
+    state.metaloworkingId = entity?.id;
+  }
+
+  state.keyOperationPathModal = random(1, 999);
+  state.showOperationPathModal = true;
 };
 
 const calculateOperationStyle = (

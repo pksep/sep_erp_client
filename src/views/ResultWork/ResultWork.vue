@@ -76,11 +76,16 @@ import { useUsersStore } from '@/stores/users';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
+
+const dateRange = getDefaultDate();
+
+const { range, handleChange } = useCalendar({
+  defaultRange: dateRange
+});
 
 const state = reactive({
   entity: {
@@ -94,7 +99,6 @@ const state = reactive({
   noOpenModal: false,
   countUsers: 0,
   loader: true,
-  dateRange: getDefaultDate(),
   isClearDisabled: true,
   isClearFilter: false,
   openModal: false,
@@ -103,21 +107,13 @@ const state = reactive({
   keyModalUser: 0
 });
 
-const { range, handleChange } = useCalendar({
-  defaultRange: {
-    start: getUTCDate(state.dateRange.start),
-    end: state.dateRange.end
-  }
-});
-
 watch(
-  () => [state.selectTypeOperation, state.userInitials, state.dateRange],
+  () => [state.selectTypeOperation, state.userInitials, range.value],
   () => {
-    const date = getDefaultDate();
     if (
       state.selectTypeOperation === 'Все' &&
-      areDatesEqual(state.dateRange.start, date.start) &&
-      areDatesEqual(state.dateRange.end, date.end) &&
+      areDatesEqual(dateRange.start, range.value.start) &&
+      areDatesEqual(dateRange.end, range.value.end) &&
       state.userInitials.length === 0
     ) {
       state.isClearDisabled = true;
@@ -151,7 +147,7 @@ const clearResponsibleUser = (): void => {
   state.entity.userIds = null;
   state.choosenUsers = [];
   state.entity.typeOperation = null;
-  state.dateRange = getDefaultDate();
+  range.value = dateRange;
   state.isClearDisabled = true;
 };
 

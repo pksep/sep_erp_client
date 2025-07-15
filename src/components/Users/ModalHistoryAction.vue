@@ -42,7 +42,7 @@
             <td class="table-yui-kit__td">{{ action?.user?.login }}</td>
             <td
               class="table-yui-kit__td"
-              v-html="formatForTableHandle(action.action)"
+              v-html="formatForTableHandle(action.parsedActionsText)"
             ></td>
           </tr>
         </tbody>

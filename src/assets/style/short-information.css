@@ -25,13 +25,18 @@
   justify-content: start;
   gap: 10px;
   margin-top: -10px;
+
   & .short-information__information-text {
     display: block;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+
     & svg {
       vertical-align: middle;
       margin-left: 10px;
     }
   }
+
   & span {
     font-size: 18px;
   }
@@ -75,12 +80,15 @@
   display: grid;
   grid-template-columns: 0.5fr 0.5fr;
   align-items: center;
+
   &:first-child .short-information__characteristic-title {
     border-top-left-radius: 15px;
   }
+
   &:last-child .short-information__characteristic-title {
     border-bottom-left-radius: 15px;
   }
+
   & .short-information__characteristic-title {
     padding: 11.5px 8px;
     background: var(--blue9);
@@ -89,6 +97,7 @@
     font-weight: bold;
     color: #1d2433;
   }
+
   & .short-information__characteristic-items {
     justify-self: center;
   }
@@ -110,6 +119,7 @@
   grid-auto-flow: column;
   grid-auto-columns: auto auto min-content;
   gap: 10px;
+
   button.button-yui-kit {
     justify-content: center;
     padding-block: 7px;
@@ -137,6 +147,7 @@
 
 fieldset.input-yui-kit.readonly {
   --background: var(--blue15);
+
   & :deep(textarea.input-yui-kit__input) {
     border: 0;
     border-radius: 5px;

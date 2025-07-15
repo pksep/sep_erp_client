@@ -133,6 +133,10 @@
                   data-testid="ModalStartProduction-ComplectationTable-TypeName"
                 >
                   {{ izd.name }}
+                  <AlertTriangle
+                    v-if="izd?.attention"
+                    :text="izd?.description"
+                  />
                   <DiscontinuedIcon v-if="izd.discontinued" />
                 </YTableTd>
 
@@ -217,7 +221,7 @@
           class="modal-start-production__button"
           @click="start"
           :disabled="state.loader"
-          data-testid="ModalStartProduction-ComplectationTable-CancelButton"
+          data-testid="ModalStartProduction-ComplectationTable-InProduction"
         >
           {{ $t('startProduction.buttons.intoProduction') }}
         </YButton>
@@ -245,6 +249,7 @@ import { dateToTimestampFormat } from '@sep-erp-server/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const stockOrderStore = useStockOrderStore();
 const emit = defineEmits<IModalStartProductionEmit>();

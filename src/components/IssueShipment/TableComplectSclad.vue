@@ -101,6 +101,10 @@
           </td>
           <td :data-testid="`TableComplectSclad-CellName${shipments.id}`">
             {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+            <AlertTriangle
+              v-if="shipments.product?.product?.attention"
+              :text="shipments.product?.product?.description"
+            />
             <DiscontinuedIcon v-if="shipments.product.discontinued" />
           </td>
           <td
@@ -278,18 +282,11 @@
       :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
     <ModalAddWaybill
-      v-if="state.keyAddWaybill && state.selectedAss?.id"
-      :key="state.keyAddWaybill"
-      :type_open="'open'"
-      :assemblyId="state.selectedAss?.id"
-      @unmount="
-        async () => {
-          state.loader = true;
-          await keySearch('');
-          state.loader = false;
-        }
-      "
-      :data-testid="`TableComplectSclad-Modal-AddWaybill${state.selectedAss?.id}`"
+      :open="state.showWaybill"
+      :assembly-id="state.selectedAss?.id"
+      :type-open="'see'"
+      :data-testid="`${props.dataTestid}-ModalAddWaybill`"
+      @close="state.showWaybill = false"
     />
   </div>
 </template>
@@ -307,13 +304,14 @@ import {
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableComplectScladProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -345,7 +343,7 @@ const state = reactive({
   showModalShipments: false,
 
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
-  keyAddWaybill: random(1, 999),
+  showWaybill: false,
   selectedAss: null,
   getShipments: computed(() => shipmentsStore.getShipments)
 });

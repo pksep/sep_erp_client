@@ -28,7 +28,7 @@
         </thead>
         <tbody data-testid="ModalProductList-ProductTableBody">
           <tr
-            v-for="product of props.products"
+            v-for="product of state.products"
             :key="product.id"
             :data-testid="`ModalProductList-ProductTableRow${product.id}`"
           >
@@ -39,6 +39,10 @@
             </td>
             <td :data-testid="`ModalProductList-ProductTableName${product.id}`">
               {{ product.name }}
+              <AlertTriangle
+                v-if="product?.attention"
+                :text="product?.description"
+              />
               <DiscontinuedIcon v-if="product.discontinued" />
             </td>
             <td :data-testid="`ModalProductList-ProductTableUnit${product.id}`">
@@ -78,7 +82,7 @@
           </thead>
           <tbody data-testid="ModalProductList-AssemblyUnitTableBody">
             <tr
-              v-for="cbed of props.cbeds"
+              v-for="cbed of state.cbeds"
               :key="cbed.id"
               :data-testid="`ModalProductList-AssemblyUnitTableRow${cbed.id}`"
             >
@@ -91,6 +95,10 @@
                 :data-testid="`ModalProductList-AssemblyUnitTableName${cbed.id}`"
               >
                 {{ cbed.name }}
+                <AlertTriangle
+                  v-if="cbed?.attention"
+                  :text="cbed?.description"
+                />
                 <DiscontinuedIcon v-if="cbed.discontinued" />
               </td>
               <td
@@ -118,10 +126,11 @@
  * [DiscoveryConditions]:
  * Кликнул на ячейку в колонке Принадлежность "Иконка крестика"
  */
-import { reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 
 import { IModalProductListProps } from '@/components/BaseProduct/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const emits = defineEmits(['unmount']);
 
@@ -132,7 +141,9 @@ const props = withDefaults(defineProps<IModalProductListProps>(), {
 });
 
 const state = reactive({
-  openModal: true
+  openModal: true,
+  cbeds: [],
+  products: []
 });
 
 const closeModal = (): void => {
@@ -150,9 +161,14 @@ const parseIzd = cb => {
   else return 0;
 
   for (const izd of parsList) {
-    if (izd?.id == props.childId) return izd.kol;
+    if (izd?.id == props.childId) return izd.quantity;
   }
 };
+
+onMounted(() => {
+  state.products = props.products.filter(cbed => parseIzd(cbed) > 0);
+  state.cbeds = props.cbeds.filter(cbed => parseIzd(cbed) > 0);
+});
 </script>
 
 <style scoped>
