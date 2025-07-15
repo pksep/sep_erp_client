@@ -226,7 +226,7 @@ const useMetalloworkinTable = (options?: {
         shipmentId: shipmentsIds,
         childrenByProductionTaskIds: state.childrenByProductionTaskIds,
         detalIds: detalsIds,
-        searchString: state.searchString,
+        searchString: String(state.searchString),
         parentData: state.parentData || undefined,
 
         responsibleUserId: userId
@@ -351,7 +351,7 @@ const useMetalloworkinTable = (options?: {
   };
 
   const unmountSearch = (value: string): void => {
-    state.searchString = value;
+    state.searchString = String(value);
   };
 
   const unmountCloseSelectTablePrint = (): void => {
