@@ -57,10 +57,8 @@
             }}<DiscontinuedIcon
               class="parent-filter__table-td__name-discontuned"
               v-if="item.discontinued"
-            /><AttentionIcon
-              v-if="item.attention"
-              class="parent-filter__table-td__name-attention"
             />
+            <AlertTriangle v-if="item?.attention" :text="item?.description" />
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
             <YButton
@@ -88,7 +86,7 @@ import type {
   IParentFilterTableEmits
 } from './interfaces/parent-filter';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AttentionIcon from '@/UI/AttentionIcon.vue';
+import AlertTriangle from './AlertTriangle.vue';
 
 const props = withDefaults(defineProps<IParentTableItems>(), {
   dataTestid: 'ParentFilter-Table'

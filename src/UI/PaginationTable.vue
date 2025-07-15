@@ -28,7 +28,6 @@
             <tr
               class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-TableRow-Search`"
-              v-if="props.showSearch"
             >
               <td
                 class="table-yui-kit__td table-yui-kit__td-search"
@@ -67,18 +66,8 @@
                 :data-testid="`${props.dataTestid}-Tbody-Title`"
               >
                 {{ mat.name }}
-                <span
-                  class="warning-block"
-                  v-if="mat.attention"
-                  :data-testid="`${props.dataTestid}-Tbody-Attention`"
-                >
-                  <YIcon
-                    name="alert-triangle"
-                    width="20"
-                    height="20"
-                    :data-testid="`${props.dataTestid}-Attention-Icon`"
-                  />
-                </span>
+
+                <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
               </td>
             </tr>
             <tr
@@ -104,6 +93,7 @@ import {
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import AlertTriangle from './AlertTriangle.vue';
 
 const emit = defineEmits([
   'unmountClearItems',

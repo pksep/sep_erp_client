@@ -314,6 +314,10 @@
                           :data-testid="`${props.dataTestid}-CbedsTbody${parentIndex}-Name${cbed.id}`"
                         >
                           {{ cbed.name }}
+                          <AlertTriangle
+                            v-if="cbed?.attention"
+                            :text="cbed?.description"
+                          />
                           <DiscontinuedIcon v-if="cbed.discontinued" />
                         </td>
 
@@ -564,6 +568,10 @@
                           :data-testid="`${props.dataTestid}-DetalsTableBody-Name${detal.id}`"
                         >
                           {{ detal.name }}
+                          <AlertTriangle
+                            v-if="detal?.attention"
+                            :text="detal?.description"
+                          />
                           <DiscontinuedIcon v-if="detal.discontinued" />
                         </td>
                         <td
@@ -914,10 +922,10 @@
       :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
     />
     <ModalMaterialInformation
-      :key="state.materialKey"
-      v-if="state.materialId"
+      :open="Boolean(state.materialId)"
       :id="state.materialId"
       :data-testid="`${props.dataTestid}-ModalMaterialInformation${state.materialId}`"
+      @unmount-close="unmountCloseModal"
     />
     <Loader v-if="state.loader" />
   </YModal>
@@ -934,7 +942,7 @@ import { showMessage } from '@/utils';
 import _, { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -949,6 +957,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import { printPage } from '@/utils/print';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -977,6 +986,10 @@ const state = reactive({
 
   entity: null
 });
+
+const unmountCloseModal = (): void => {
+  state.materialId = null;
+};
 
 const handlePrint = (): void => {
   printPage('#modal_complect');
@@ -1091,8 +1104,24 @@ onMounted(async () => {
   const incldes = {
     isAppendedMaterials: true,
     includesDetals: ['materials'],
-    attributes: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
-    attributesCbeds: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
+    attributes: [
+      'id',
+      'name',
+      'designation',
+      'ava_path',
+      'discontinued',
+      'attention',
+      'description'
+    ],
+    attributesCbeds: [
+      'id',
+      'name',
+      'designation',
+      'ava_path',
+      'discontinued',
+      'attention',
+      'description'
+    ],
     attributesDetals: [
       'id',
       'name',
@@ -1100,7 +1129,9 @@ onMounted(async () => {
       'ava_path',
       'mat_zag',
       'workpiece_characterization',
-      'discontinued'
+      'discontinued',
+      'attention',
+      'description'
     ],
     attributesMaterials: ['id', 'name', 'instance_type'],
     isAppendedParentAttr: true

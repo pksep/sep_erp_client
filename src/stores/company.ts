@@ -31,7 +31,10 @@ export const useCompanyStore = defineStore('company', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          ...data,
+          searchString: data?.searchString ? data?.searchString.trim() : ''
+        })
       });
       if (!res.ok) return false;
 

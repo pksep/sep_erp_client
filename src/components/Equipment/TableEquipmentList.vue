@@ -47,8 +47,8 @@
     />
     <ModalInformation
       :open="state.showModal"
-      @unmount="state.showModal = false"
-      :id="state.selectEntities?.itemId"
+      @unmount-close="state.showModal = false"
+      :id="state.equipment?.id"
     />
   </div>
 </template>

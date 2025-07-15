@@ -51,13 +51,8 @@
           data-testid="DynamicComponentTable-item-row"
         >
           <td data-testid="DynamicComponentTable-item-td">
-            {{ mat.name
-            }}<span
-              class="exclamation_item"
-              v-if="mat.attention"
-              data-testid="DynamicComponentTable-item-exclamation"
-              >!</span
-            >
+            {{ mat.name }}
+            <AlertTriangle v-if="mat?.attention" :text="mat?.description" />
           </td>
         </tr>
         <tr class="td-row" data-testid="DynamicComponentTable-ellipsis-row">
@@ -71,6 +66,7 @@
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 import { IDynamicComponentTableProps } from '@/UI/interfaces/interfaces';
+import AlertTriangle from './AlertTriangle.vue';
 
 const emit = defineEmits([
   'search',

@@ -43,7 +43,7 @@
 <script setup lang="ts">
 import { onMounted, onUpdated, reactive, watch } from 'vue';
 import { IDatePicterRangeProps } from '@/UI/interfaces/interfaces';
-import { comparison, dateToFormat } from '@sep-erp-server/zod-shared';
+import { comparison, dataFormat } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
   fromTodayTime: false,
@@ -53,18 +53,11 @@ const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
 const emits = defineEmits(['unmount', 'unmount_handler']);
 const isCurrentDate = props.fromTodayTime
   ? new Date(new Date().setHours(0, 0, 0, 0))
-  : new Date(new Date().setFullYear(new Date().getFullYear() - 40)).setHours(
-      0,
-      0,
-      0,
-      0
-    );
-
+  : new Date(new Date().setFullYear(new Date().getFullYear() - 40));
 const state = reactive({
   masks: {
     input: 'DD.MM.YYYY'
   },
-
   range: {
     start: isCurrentDate,
     end: new Date(new Date().setHours(23, 59, 59, 999))
@@ -73,10 +66,30 @@ const state = reactive({
 
 watch(
   () => state.range,
-  async newVal => {
+  () => {
     const data = {
-      start: newVal.start,
-      end: newVal.end
+      start: new Date(
+        Date.UTC(
+          new Date(state.range.start).getUTCFullYear(),
+          new Date(state.range.start).getUTCMonth(),
+          new Date(state.range.start).getUTCDate(),
+          0,
+          0,
+          0,
+          0
+        )
+      ),
+      end: new Date(
+        Date.UTC(
+          new Date(state.range.end).getUTCFullYear(),
+          new Date(state.range.end).getUTCMonth(),
+          new Date(state.range.end).getUTCDate(),
+          23,
+          59,
+          59,
+          999
+        )
+      )
     };
     emits('unmount', data);
     emits('unmount_handler', data);
@@ -93,16 +106,12 @@ const clearDate = () => {
 onUpdated(() => {
   if (props.set_ranges) {
     // Сравниваем если пропс == с уже заданым - ничего не делаем.
-
     if (
       comparison(
-        dateToFormat(state.range.start),
-        dateToFormat(props.set_ranges.start)
+        dataFormat(state.range.start),
+        dataFormat(props.set_ranges.start)
       ) &&
-      comparison(
-        dateToFormat(state.range.end),
-        dateToFormat(props.set_ranges.end)
-      )
+      comparison(dataFormat(state.range.end), dataFormat(props.set_ranges.end))
     )
       return false;
 
@@ -110,9 +119,7 @@ onUpdated(() => {
   }
 });
 
-onMounted(() => {
-  emits('unmount', state.range);
-});
+onMounted(() => emits('unmount', state.range));
 </script>
 
 <style scoped>

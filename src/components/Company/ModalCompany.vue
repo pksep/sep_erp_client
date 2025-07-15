@@ -332,7 +332,7 @@
         <YButton
           @click="state.banDialogOpen = true"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
-          >Удалить</YButton
+          >Архив</YButton
         >
         <YButton
           @click="saveCompany"
