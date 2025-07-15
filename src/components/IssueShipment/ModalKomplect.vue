@@ -163,6 +163,7 @@ import { organiseListToFormat } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import print from 'print-js';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const authStore = useAuthStore();
 const shipmentStore = useShipmentStore();

@@ -300,10 +300,10 @@ th.workers-for-izd-table__th {
 }
 
 .workers-for-izd-table__th_order-number {
-  width: 200px;
+  width: 190px;
 }
 
-.workers-for-izd-table__th_date-shipment {
+.workers-for-izd-table__th_date-order {
   width: 100px;
 }
 

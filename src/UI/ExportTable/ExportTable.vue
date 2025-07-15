@@ -5,6 +5,7 @@
         {{ $tt(`${state.setInformationOfExport}.title`) }}
       </slot>
     </h4>
+
     <p
       class="export-table__description"
       :data-testid="`${props.dataTestid}-Description`"
@@ -14,6 +15,7 @@
         {{ $tt(`${state.setInformationOfExport}.description`) }}
       </slot>
     </p>
+
     <div class="export-table__table-wrapper">
       <YTable
         :data-testid="`${props.dataTestid}-Table`"
@@ -22,24 +24,30 @@
         <template #head>
           <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-Row`">
             <YTableTh
-              class="export-table__table-th__checkbox"
+              class="export-table__table-th export-table__table-th_checkbox"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
-              <YCheckbox
-                @change="handleCheckAll"
-                :model-value="state.checkColumns.size === props.columns.length"
-                size="small"
-                data-testid="Checkbox-AllItems"
-              />
+              <div class="export-table__wrapper">
+                <YCheckbox
+                  @change="handleCheckAll"
+                  :model-value="
+                    state.checkColumns.size === props.columns.length
+                  "
+                  size="small"
+                  data-testid="Checkbox-AllItems"
+                />
+              </div>
             </YTableTh>
+
             <YTableTh
-              class="export-table__table-th__name"
+              class="export-table__table-th export-table__table-th_name"
               :data-testid="`${props.dataTestid}-Thead-Name`"
             >
               {{ $tt('exportTable.headerName') }}
             </YTableTh>
           </YHeadTableRow>
         </template>
+
         <template #search>
           <YSearch
             v-model="state.searchString"
@@ -47,6 +55,7 @@
             :data-testid="`${props.dataTestid}-Search`"
           />
         </template>
+
         <template #body>
           <YTableRow
             v-for="(col, idx) of state.columns"
@@ -58,14 +67,17 @@
               class="center"
               :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
             >
-              <YCheckbox
-                :model-value="state.checkColumns.has(col.field)"
-                @update:model-value="() => handleSelect(col.field)"
-                @click.stop
-                size="small"
-                data-testid="Checkbox-Element"
-              />
+              <div class="export-table__wrapper">
+                <YCheckbox
+                  :model-value="state.checkColumns.has(col.field)"
+                  @update:model-value="() => handleSelect(col.field)"
+                  @click.stop
+                  size="small"
+                  data-testid="Checkbox-Element"
+                />
+              </div>
             </YTableTd>
+
             <YTableTd
               :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
             >
@@ -75,29 +87,32 @@
         </template>
       </YTable>
     </div>
+
     <div
       class="export-table__table-buttons"
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
-        class="export-table__table-buttons__cancel"
+        class="export-table__table-button export-table__table-button_cancel"
         :data-testid="`${props.dataTestid}-Buttons-Cancel`"
-        type="primary"
+        type="outline"
         size="medium"
         @click="handleCancel"
       >
         {{ $tt('exportTable.buttons.cancel') }}
       </YButton>
+
       <YButton
-        class="export-table__table-buttons__print"
-        :data-testid="`${props.dataTestid}-Buttons-Print`"
-        type="outline"
+        class="export-table__table-button export-table__table-button_print"
         size="medium"
+        :disabled="!isCanPrint"
+        :data-testid="`${props.dataTestid}-Buttons-Print`"
         @click="handlePrint"
       >
         <template #left-icon>
           <YIcon name="printer" width="16" height="16" />
         </template>
+
         {{ $tt('exportTable.buttons.print') }}
       </YButton>
     </div>
@@ -124,6 +139,8 @@ const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
 });
 
 const emits = defineEmits<IExportTableEmits>();
+
+const isCanPrint = computed(() => state.checkColumns.size !== 0);
 
 const state = reactive<{
   checkColumns: Set<number | string>;
@@ -232,7 +249,8 @@ watch(
 
 <style scoped>
 aside.export-table {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   padding: 15px;
   box-shadow: 0px 0px 22px 0px #00000008;
   background: var(--white);
@@ -258,6 +276,7 @@ p.export-table__description {
 }
 
 .export-table__table-buttons {
+  width: 100%;
   display: flex;
   gap: 10px;
   padding: 15px;
@@ -276,17 +295,18 @@ p.export-table__description {
 }
 
 .export-table__table {
-  --th-vertical-padding: 24px;
+  --th-vertical-padding: 25px;
   --th-horizontal-padding: 8px;
   & td,
   th {
+    --td-vertical-padding: 11px;
     line-height: 100%;
   }
-  & th.export-table__table-th__checkbox {
+  & th.export-table__table-th_checkbox {
     width: 50px;
   }
-  & th.export-table__table-th__name {
-    width: 232px;
+  & th.export-table__table-th_name {
+    width: 225px;
   }
 }
 
@@ -296,5 +316,14 @@ p.export-table__description {
   & th {
     background: var(--white);
   }
+}
+
+button.export-table__table-button {
+  gap: 10px;
+}
+
+.export-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

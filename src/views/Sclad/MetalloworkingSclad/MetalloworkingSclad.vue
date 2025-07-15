@@ -47,7 +47,7 @@
             <YBaseFilter
               v-model="stateMetalloworkinTable.usersId"
               class="metalloworking-sclad__executor"
-              title="Исполнтиель:"
+              title="Исполнитель:"
               default-option="Все"
               is-show-mini-options
               is-posible-to-clear
