@@ -103,13 +103,6 @@
                   id="assembly-table-popover"
                 />
                 <YTableTh
-                  class="assembly__table-th assemble__table-th__index"
-                  id="assemblyTable-index"
-                  :data-testid="`${props.dataTestid}-TableHead-Index`"
-                >
-                  №
-                </YTableTh>
-                <YTableTh
                   v-for="(item, inx) in state.assemblyTableHeaderItems"
                   :key="inx"
                   :id="`assembly-table-${item.label}`"
@@ -150,8 +143,8 @@
             </template>
             <template #body>
               <YTableRow
-                v-for="(assemble, inx) of state.assemblyBodyItems"
-                :key="inx"
+                v-for="assemble of state.assemblyBodyItems"
+                :key="assemble.inx"
                 @mousedown="getCheck(assemble)"
                 @dblclick="openIzd(assemble)"
                 :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
@@ -183,7 +176,7 @@
                   id="th1"
                   :data-testid="`${props.dataTestid}-TableBody-Index`"
                 >
-                  {{ inx + 1 }}
+                  {{ assemble.number }}
                 </YTableTd>
                 <YTableTd
                   class="center"
@@ -266,6 +259,7 @@
                 <YTableTd
                   v-if="assemble.orderDemand !== undefined"
                   class="center"
+                  @click.stop="openNeedShipmentsToSclad(assemble)"
                   :data-testid="`${props.dataTestid}-TableBody-TdOrderDemand`"
                   id="th8"
                 >
@@ -1007,6 +1001,36 @@ watch(
   }
 );
 
+const updateAssemblyItems = (): AssembleTableBodyItem[] => {
+  const existingIds = new Set();
+  if (state.currentPage !== 0) {
+    for (const item of state.assemblyBodyItems) {
+      existingIds.add(item.id);
+    }
+  }
+
+  const newItems = [];
+  for (const assembly of state.getAssembles) {
+    const newItem = assemblyTableBodyItem(assembly);
+
+    if (!existingIds.has(newItem.id)) {
+      newItems.push(newItem);
+      existingIds.add(newItem.id);
+    }
+  }
+
+  const updatedList =
+    state.currentPage === 0
+      ? newItems
+      : state.assemblyBodyItems.concat(newItems);
+
+  for (let i = 0; i < updatedList.length; i++) {
+    updatedList[i].number = i + 1;
+  }
+
+  return updatedList;
+};
+
 const updateData = async () => {
   state.loader = true;
   if (props.type === AssemblyTableTypeEnum.assembly) {
@@ -1034,30 +1058,9 @@ const updateData = async () => {
       searchString: state.searchString
     });
   }
-  if (state.currentPage === 0) {
-    state.getAssembles.forEach(
-      assembly =>
-        (state.assemblyBodyItems = [
-          ...state.assemblyBodyItems,
-          assemblyTableBodyItem(assembly)
-        ])
-    );
-  } else {
-    const existingIds = new Set(state.assemblyBodyItems.map(item => item.id));
 
-    state.assemblyBodyItems = [
-      ...state.assemblyBodyItems,
-      ...state.getAssembles.reduce((acc, assembly) => {
-        const newItem = assemblyTableBodyItem(assembly);
+  state.assemblyBodyItems = updateAssemblyItems();
 
-        if (!existingIds.has(newItem.id)) {
-          acc.push(newItem);
-          existingIds.add(newItem.id);
-        }
-        return acc;
-      }, [])
-    ];
-  }
   state.loader = false;
 };
 
@@ -1253,7 +1256,7 @@ td.assembly__td-type {
   th.assemble__table-th__popover {
     width: 28px;
   }
-  th.assemble__table-th__index {
+  th.assembly__table-number {
     width: 70px;
   }
   th.assembly__table-image {

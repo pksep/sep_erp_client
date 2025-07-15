@@ -249,6 +249,7 @@ export default {
     export: {
       title: 'Сборка'
     },
+    number: '№',
     image: 'Изображение',
     type: 'Тип',
     designation: 'Обозначение',

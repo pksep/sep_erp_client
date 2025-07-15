@@ -32,6 +32,7 @@ export const useAssembleTable = ({
   let assemblyTableHeaderItems = [];
 
   const assemblyTableHeaderDefaultItems = [
+    { label: 'number' },
     { label: 'image' },
     { label: 'type' },
     { label: 'designation' },
