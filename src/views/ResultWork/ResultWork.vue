@@ -76,6 +76,7 @@ import { useUsersStore } from '@/stores/users';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
+import { getUTCDate } from '@/utils/date/get-utc-date';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
@@ -84,7 +85,10 @@ const route = useRoute();
 const dateRange = getDefaultDate();
 
 const { range, handleChange } = useCalendar({
-  defaultRange: dateRange
+  defaultRange: {
+    start: getUTCDate(new Date()),
+    end: dateRange.end
+  }
 });
 
 const state = reactive({

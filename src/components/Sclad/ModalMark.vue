@@ -676,8 +676,8 @@ const openChangeEntityPage = (): void => {
   }
 };
 
-const changeDatePicter = (date): void => {
-  state.date = getUTCDate(date, { isTime: true });
+const changeDatePicter = (date: Date): void => {
+  state.date = date;
 };
 
 const historyActions = (): void => {
