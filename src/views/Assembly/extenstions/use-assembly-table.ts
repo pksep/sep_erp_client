@@ -109,7 +109,7 @@ export const useAssembleTable = ({
         ...defaultObject,
         collected: item?.collected,
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
-        timeComplete: item?.timeComplite || 0
+        timeComplete: item?.timeComplete || 0
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =

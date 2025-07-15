@@ -146,7 +146,6 @@
                 v-for="assemble of state.assemblyBodyItems"
                 :key="assemble.inx"
                 @mousedown="getCheck(assemble)"
-                @dblclick="openIzd(assemble)"
                 :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
               >
                 <YTableTd class="center">
@@ -259,14 +258,17 @@
                 <YTableTd
                   v-if="assemble.orderDemand !== undefined"
                   class="center"
-                  @click.stop="openNeedShipmentsToSclad(assemble)"
+                  @click.stop="
+                    assemble.type === ActionEntityTypes.cbed &&
+                      openNeedShipmentsToSclad(assemble)
+                  "
+                  @mousedown.stop
                   :data-testid="`${props.dataTestid}-TableBody-TdOrderDemand`"
                   id="th8"
                 >
                   <button
                     class="none link"
                     v-if="assemble.type === ActionEntityTypes.cbed"
-                    @mousedown.stop
                     @click="openNeedShipmentsToSclad(assemble)"
                     @keyup.enter="openNeedShipmentsToSclad(assemble)"
                     :data-testid="`${props.dataTestid}-TableBody-OrderDemand`"
@@ -296,6 +298,7 @@
                 <YTableTd
                   class="center"
                   id="th9"
+                  @mousedown.stop
                   @click.stop="openOperationPath(assemble)"
                   :data-testid="`${props.dataTestid}-TableBody-TdOperation`"
                 >
@@ -318,10 +321,10 @@
                     :data-testid="`${props.dataTestid}-TableBody-PrecentCreated`"
                   >
                     <YCircularProgress
-                      :percent="assemble.precentCreated || 0"
+                      :percent="assemble.completionPercent"
                       ::data-testid="`${props.dataTestid}-CircleProgress`"
                     />
-                    {{ assemble.precentCreated || 0 }}%
+                    {{ assemble.completionPercent }}%
                   </span>
                 </YTableTd>
                 <!-- Готовность -->
@@ -431,7 +434,7 @@
     </ModalConfirm>
     <ModalAttachFileComponent
       v-model="state.itemFiles"
-      v-if="state.showModalFiles"
+      :open="state.showModalFiles"
       :data-testid="`${props.dataTestid}-Modal-OpenFile`"
       @close="state.showModalFiles = false"
     />
@@ -465,17 +468,16 @@
       :open="state.modalShipmentsOpen"
       @close="state.modalShipmentsOpen = false"
       :acess="state.hasAcess"
-      :type="ActionEntityTypes.cbed"
+      :type="IzdType.cbed"
       :id="state.selectAssembly?.cbedId"
       :data-testid="`${props.dataTestid}-NeedShipmentsToScladModal${state.selectAssembly?.cbedId}`"
     />
 
     <ModalShipmentsToIzed
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
+      :open="state.showShipments"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
-      :data-testid="`${props.dataTestid}-Modal-ShipmentsToIzed${state.idForSchipment}`"
+      :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state.idForSchipment}`"
     />
 
     <ModalCbed
@@ -517,12 +519,11 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useStockOrderStore } from '@/stores/stock-order';
 
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalUsersList from '@/components/Users/ModalListUser';
-import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
@@ -534,13 +535,15 @@ import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 
 import {
   ActionEntityTypes,
   AssembleIzdEnum,
   OrderTypeEnum,
-  SortReadinesEnum
+  SortReadinesEnum,
+  EntityTypes,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -645,6 +648,7 @@ const state = reactive({
   checkColumns: new Set(),
 
   isShowShipments: false,
+  showShipments: false,
   banDialog: false,
   choosePrint: false,
   chooseExcel: false,
@@ -756,7 +760,7 @@ const returnShipmentsDateModal = ({
   state.typeForShipment =
     type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = cbedId;
-  state.shipmentKey = random(1, 999);
+  state.showShipments = true;
 };
 
 const openOperationPath = ({
@@ -803,12 +807,12 @@ const getOptionsPopover = computed(() => {
     return (assembly: AssembleTableBodyItem) => [
       orders(assembly),
       {
-        value: 'Примечание',
-        function: () => openDescription(assembly.description)
+        value: 'Документы',
+        function: () => openDocuments(assembly.cbedId, assembly.type)
       },
       {
-        value: 'Документы',
-        function: () => openDocuments(assembly.id, assembly.type)
+        value: 'Примечание',
+        function: () => openDescription(assembly.description)
       }
     ];
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {

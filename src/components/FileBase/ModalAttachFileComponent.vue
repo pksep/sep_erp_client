@@ -12,11 +12,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue';
-import { IAttachFileComponent } from '@/components/Contact/interfaces/interface';
+import { onMounted, reactive, watch } from 'vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import { IAttachFileComponentModal } from '@/components/Contact/interfaces/interface';
 
-const props = withDefaults(defineProps<IAttachFileComponent>(), {
+const props = withDefaults(defineProps<IAttachFileComponentModal>(), {
   editable: false
 });
 
@@ -34,8 +34,17 @@ const handleClose = () => {
   emit('close');
 };
 
+watch(
+  () => props.open,
+  () => {
+    state.openModal = props.open;
+  }
+);
+
 onMounted(() => {
-  state.openModal = true;
+  if (props.open === undefined) {
+    state.openModal = true;
+  }
 });
 </script>
 <style scoped>
