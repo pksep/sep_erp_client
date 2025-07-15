@@ -321,7 +321,7 @@ const useMetalloworkinScladTable = (options?: {
         : '-',
       discontinued: item?.detal?.discontinued || false,
       attention: item?.detal?.attention || false,
-      description: item?.description || '',
+      description: item?.detal?.description || '',
       demand: item?.detal?.deficit_by_sclad || 0,
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',

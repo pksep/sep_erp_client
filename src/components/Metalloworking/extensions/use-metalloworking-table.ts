@@ -335,7 +335,7 @@ const useMetalloworkinTable = (options?: {
       name: item?.detal?.name || '-',
       entityId: item?.detal_id,
       id: item?.id,
-      description: item.description,
+      description: item.detal?.description || '',
       documents: item?.detal?.documents || [],
       image: item?.detal?.ava_path || '',
       ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
