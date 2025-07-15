@@ -446,7 +446,7 @@ const useMetalloworkinTable = (options?: {
         displayName: $tt(`metalloworkingTable.${column.label}`)
       })),
       type: 'json',
-      documentTitle: 'Заказ склада на металлобработку',
+      documentTitle: 'Металлобработка',
       onPrintDialogClose: () => unmountCloseSelectTablePrint()
     });
   };
