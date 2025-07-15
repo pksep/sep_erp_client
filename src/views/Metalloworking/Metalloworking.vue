@@ -76,11 +76,13 @@
               v-if="isOpenSelectTablePrint"
               class="metalloworking__select-print"
               data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
+              translationPrefix="metalloworkingTable"
+              is-unmount-print
               :columns="stateMetalloworkinTable.optionsSelectColumn"
               :elements="stateMetalloworkinTable.items"
-              translationPrefix="metalloworkingTable"
               @unmount-cancel="unmountCloseSelectTablePrint"
               @unmount-select="unmountSelectColumn"
+              @unmount-print="handlePrint"
             />
           </ShiftTransition>
 
@@ -214,7 +216,8 @@ const {
   unmountArchive,
   callPagination: unmountScroll,
   clearPagination,
-  fetchOrderPagination
+  fetchOrderPagination,
+  handlePrint
 } = useMetalloworkinTable({
   decorators: {
     fetch: calle => {

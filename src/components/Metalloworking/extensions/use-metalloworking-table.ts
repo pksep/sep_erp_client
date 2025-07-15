@@ -26,6 +26,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
+import printJS from 'print-js';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -411,6 +412,33 @@ const useMetalloworkinTable = (options?: {
     await func();
   };
 
+  const handlePrint = (): void => {
+    let items: Partial<IMetalloworkingTableItem>[] = state.items;
+
+    if (state.selectColumns.has('number'))
+      items = items.map((item, idx) => ({
+        ...item,
+        number: idx + 1
+      }));
+
+    const availableColumn = state.optionsSelectColumn.filter(column =>
+      state.selectColumns.has(column.field)
+    );
+
+    console.log(availableColumn);
+
+    printJS({
+      printable: items,
+      properties: availableColumn.map(column => ({
+        field: column.field,
+        displayName: column.label
+      })),
+      type: 'json',
+      documentTitle: 'Заказ склада на металлобработку',
+      onPrintDialogClose: () => unmountCloseSelectTablePrint()
+    });
+  };
+
   return {
     state,
     isOpenSelectTablePrint,
@@ -424,7 +452,8 @@ const useMetalloworkinTable = (options?: {
     clearPagination,
     fetchOrderPagination,
     paginationFetch,
-    unmountArchive
+    unmountArchive,
+    handlePrint
   };
 };
 

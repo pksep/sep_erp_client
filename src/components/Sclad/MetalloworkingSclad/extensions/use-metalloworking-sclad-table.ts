@@ -26,6 +26,7 @@ import {
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
+import printJS from 'print-js';
 
 const useMetalloworkinScladTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -405,6 +406,30 @@ const useMetalloworkinScladTable = (options?: {
     await func();
   };
 
+  const handlePrint = (): void => {
+    let items: Partial<IMetalloworkingScladTableItem>[] = state.items;
+
+    if (state.selectColumns.has('number'))
+      items = items.map((item, idx) => ({
+        ...item,
+        number: idx + 1
+      }));
+
+    const availableColumn = state.optionsSelectColumn.filter(column =>
+      state.selectColumns.has(column.field)
+    );
+    printJS({
+      printable: items,
+      properties: availableColumn.map(column => ({
+        field: column.field,
+        displayName: column.label
+      })),
+      type: 'json',
+      documentTitle: 'Заказ склада на металлобработку',
+      onPrintDialogClose: () => unmountCloseSelectTablePrint()
+    });
+  };
+
   return {
     state,
     isOpenSelectTablePrint,
@@ -418,7 +443,8 @@ const useMetalloworkinScladTable = (options?: {
     clearPagination,
     fetchOrderPagination,
     paginationFetch,
-    unmountArchive
+    unmountArchive,
+    handlePrint
   };
 };
 

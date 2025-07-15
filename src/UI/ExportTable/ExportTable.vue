@@ -119,7 +119,8 @@ import { ExportTypesEnum } from './interface/interface';
 
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
   dataTestid: 'ExportTable',
-  type: ExportTypesEnum.pdf
+  type: ExportTypesEnum.pdf,
+  isUnmountPrint: false
 });
 
 const emits = defineEmits<IExportTableEmits>();
@@ -207,7 +208,7 @@ const handlePrint = (): void => {
       }
     })
     .filter(Boolean);
-  if (!props.onUnmountPrint) {
+  if (!props.isUnmountPrint) {
     printJS({
       printable: [...props.elements],
       properties: columns,

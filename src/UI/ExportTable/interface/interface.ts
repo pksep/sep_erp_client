@@ -16,7 +16,7 @@ export interface IExportTableProps<T extends string | number, ExportElements>
   elements?: ExportElements[];
   translationPrefix: string;
   type?: ExportTypesEnum;
-  onUnmountPrint?: () => void;
+  isUnmountPrint?: boolean;
 }
 
 export interface IExportTableEmits {
