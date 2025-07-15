@@ -127,6 +127,7 @@
             v-model="order.countShipments"
             class="workers-for-izd-table__input minor"
             size="small"
+            is-integer
             :min="order.countCreate"
             :data-testId="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
             @update:modelValue="value => unmountChange(order.id, value)"
