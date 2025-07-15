@@ -14,7 +14,6 @@ export interface ITemplateItemModalProps extends IDataTestidProp, IYModal {
   loader?: boolean;
 }
 
-
 export interface ITemplateRightModalProps extends IYModal, IDataTestidProp {
   actionLable?: string;
   isActiveAction?: boolean;
@@ -28,4 +27,9 @@ export interface ITemplateItemModalEmit extends IYModalEmit {
   (e: 'unmount-documents', documents: ModelDocuments[]): void;
   (e: 'unmount-save'): void;
   (e: 'unmount-print'): void;
+}
+
+export interface ITemplateRightModalEmit extends IYModalEmit {
+  (e: 'unmount-print'): void;
+  (e: 'unmount-action'): void;
 }
