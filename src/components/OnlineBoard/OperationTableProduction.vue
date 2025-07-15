@@ -48,7 +48,7 @@
             Обозначение
           </YTableTh>
           <YTableTh data-testid="OperationTableProduction-thName"
-            >Наименование</YTableTh
+          >Наименование</YTableTh
           >
           <YTableTh
             data-testid="OperationTableProduction-thType"
@@ -69,10 +69,10 @@
             Заказано по ПЗ
           </YTableTh>
           <YTableTh data-testid="OperationTableProduction-thOrdered"
-            >Заказано</YTableTh
+          >Заказано</YTableTh
           >
           <YTableTh data-testid="OperationTableProduction-thOperations-count"
-            >Операции</YTableTh
+          >Операции</YTableTh
           >
           <YTableTh
             data-testid="OperationTableProduction-thOperations"
@@ -286,7 +286,7 @@
                   {{ productionItem.operations?.[operInx]?.full_name }}
                 </p>
                 <span
-                  >({{ productionItem.operations?.[operInx]?.markCreated }}/{{
+                >({{ productionItem.operations?.[operInx]?.markCreated }}/{{
                     productionItem.operations?.[operInx]?.actualCount
                   }})</span
                 >
