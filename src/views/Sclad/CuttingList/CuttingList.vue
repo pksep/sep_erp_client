@@ -3,6 +3,7 @@
     <h3 data-testid="CuttingList-Title-ProductionAssemblySheetCutting">
       Комплектация производства - Заготовительная операция - Листовая Резка
     </h3>
+    <TableOperationNew :items="[]" />
     <TableOperationBody
       v-if="state.showTableOperation"
       :type_operation_id="state.type_operation_id"
@@ -39,6 +40,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
+import TableOperationNew from '@/components/Metalloworking/TableOperationNew.vue';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();

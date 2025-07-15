@@ -1,0 +1,520 @@
+<template>
+  <YTable class="table-operation-new" @unmount-scroll="unmountScroll">
+    <template #head>
+      <YHeadTableRow class="table-operation-new__head-row">
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_checkbox"
+        >
+          <div class="table-operation-new__wrapper">
+            <YCheckbox
+              v-model="state.isTotalSelect"
+              class="table-operation-new__checkbox"
+              size="small"
+              :disabled="isDisabledTotalCheckbox"
+              @change="handleTotalSelect"
+            />
+          </div>
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_popover"
+        />
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_number"
+        >
+          №
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_create-mark"
+        >
+          Создать отметку
+        </YTableTh>
+
+        <YTableTh class="table-operation-new__th table-operation-new__th_image">
+          Изображение
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_designation"
+        >
+          Обозначение
+        </YTableTh>
+
+        <YTableTh class="table-operation-new__th table-operation-new__th_name">
+          Наименование
+        </YTableTh>
+
+        <YTableTh class="table-operation-new__th table-operation-new__th_count">
+          Кол-во, шт
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_date-urgency"
+        >
+          Дата по срочности
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_date-shipment"
+        >
+          Дата плановой отгрузки
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_patametrs"
+        >
+          Параметры заготовки
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_workpiece"
+        >
+          Заготовка
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_operations"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_prev-operation"
+        >
+          Предыдущая операция
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_status"
+        >
+          Статус
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_complited"
+        >
+          Сделано, шт
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_remaining"
+        >
+          Осталось, шт
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_standart-time"
+        >
+          Норма времени
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_date-exexcution"
+        >
+          Дата исполнения
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_executer"
+        >
+          Исполнитель
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_worked"
+        >
+          Отработано, н.ч.
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_next-operation"
+        >
+          Следущая операция
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        class="table-operation-new__search"
+        placeholder="Поиск по обозначению, наименованию и заготовке"
+        @enter="unmounSerach"
+        @choosed="unmounSerach"
+      />
+    </template>
+
+    <template #body>
+      <YTableRow
+        v-for="(item, idx) in state.items"
+        :key="item.id"
+        class="table-operation-new__row"
+        @click="handleSelect(item, !item.isSelected)"
+      >
+        <!-- Checkbox -->
+        <YTableTd class="table-operation-new__td">
+          <div class="table-operation-new__wrapper">
+            <YCheckbox
+              v-model="item.isSelected"
+              class="table-operation-new__checkbox"
+              size="small"
+              @change="value => handleSelect(item, value)"
+              @click.stop
+            />
+          </div>
+        </YTableTd>
+
+        <!-- Выбор действий -->
+        <YTableTd
+          class="table-operation-new__td"
+          @click.stop="togglePopover(item.id)"
+        >
+          <div class="table-operation-new__wrapper">
+            <YPopover
+              class="table-operation-new__popover"
+              tooltip="Примечание и др."
+              :is-show="statePopover.popoverOpen[item.id]"
+              :options="item.popover"
+              @close="closePopover(item.id)"
+              @click.stop="togglePopover(item.id, $event)"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- № -->
+        <YTableTd class="table-operation-new__td">
+          {{ idx + 1 }}
+        </YTableTd>
+
+        <!-- Создать отметку -->
+        <YTableTd class="table-operation-new__td" @click.stop> {{}} </YTableTd>
+
+        <!-- Изображение -->
+        <YTableTd class="table-operation-new__td">
+          <div class="table-operation-new__wrapper">
+            <img
+              :src="PATH_TO_FILE_CDN + item.image"
+              :alt="item.name"
+              class="table-operation-new__image"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.designation }}
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd class="table-operation-new__td link">
+          {{ item.name }}
+        </YTableTd>
+
+        <!-- Кол-во, шт -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.complited }}
+        </YTableTd>
+
+        <!-- Дата по срочности -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.dateUrgency }}
+        </YTableTd>
+
+        <!-- Дата плановой отгрузки -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.dateShipment }}
+        </YTableTd>
+
+        <!-- Параметры заготовки -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.parametrs }}
+        </YTableTd>
+
+        <!-- Заготовка -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.workpiece }}
+        </YTableTd>
+
+        <!-- Операции -->
+        <YTableTd class="table-operation-new__td center link">
+          {{ item.operations }}
+        </YTableTd>
+
+        <!-- Предыдущая операция -->
+        <YTableTd
+          class="table-operation-new__td table-operation-new__td_prev-operation"
+        >
+          {{ item.prevOperation }}
+        </YTableTd>
+
+        <!-- Статус -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.status }}
+        </YTableTd>
+
+        <!-- Сделано, шт -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.complited }}
+        </YTableTd>
+
+        <!-- Осталось, шт -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.remaining }}
+        </YTableTd>
+
+        <!-- Норма времени -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.standartTime }}
+        </YTableTd>
+
+        <!-- Дата исполнения -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.dataExecution }}
+        </YTableTd>
+
+        <!-- Исполнитель -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.executer }}
+        </YTableTd>
+
+        <!-- Отработано, н.ч. -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.worked }}
+        </YTableTd>
+
+        <!-- Следущая операция -->
+        <YTableTd
+          class="table-operation-new__td table-operation-new__td_next-operation"
+        >
+          {{ item.nextOperation }}
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
+</template>
+
+<script setup lang="ts">
+import {
+  IMetalloworkingTableOperationItem,
+  IMetalloworkingTableOperationItemWithAction,
+  IMetalloworkinTableOperationEmit,
+  IMetalloworkinTableOperationProps
+} from '@/components/Metalloworking/interfaces/interfaces';
+import usePopover from '@/extensions/popover/use-popover';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { computed, onMounted, reactive, watch } from 'vue';
+
+defineOptions({
+  name: 'TableOperationNew'
+});
+
+const { closePopover, state: statePopover, togglePopover } = usePopover();
+
+const props = defineProps<IMetalloworkinTableOperationProps>();
+const emit = defineEmits<IMetalloworkinTableOperationEmit>();
+
+const selectedIds = computed(() =>
+  state.items.filter(item => item.isSelected).map(item => item.id)
+);
+
+const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
+
+const state = reactive<{
+  isTotalSelect: boolean;
+  items: IMetalloworkingTableOperationItemWithAction[];
+}>({
+  isTotalSelect: false,
+  items: []
+});
+
+const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
+
+const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
+
+const unmounSerach = (value: string): void => emit('unmount-search', value);
+
+watch(
+  () => props.items,
+  () => {
+    init();
+  }
+);
+
+const handleTotalSelect = (isSelected: boolean): void => {
+  state.isTotalSelect = isSelected;
+
+  state.items.forEach(item => {
+    item.isSelected = isSelected;
+  });
+
+  unmountSelect();
+};
+
+const handleSelect = (
+  item: IMetalloworkingTableOperationItemWithAction,
+  isSelected: boolean
+): void => {
+  item.isSelected = isSelected;
+
+  checkAndSetTotalCheckbox();
+
+  unmountSelect();
+};
+
+const checkAndSetTotalCheckbox = (): void => {
+  let isSelected = state.items.length === 0 ? false : true;
+
+  if (isSelected)
+    state.isTotalSelect = state.items.every(item => item.isSelected);
+};
+
+const getItemWithAction = (
+  item: IMetalloworkingTableOperationItem
+): IMetalloworkingTableOperationItemWithAction => {
+  return {
+    ...item,
+    isSelected: false,
+    popover: [
+      {
+        value: 'Заказ',
+        function: () => {
+          console.log('Заказ', item.id);
+        }
+      },
+
+      {
+        value: 'Принадлженость',
+        function: () => {
+          console.log('Принадлженость', item.id);
+        }
+      },
+
+      {
+        value: 'Документы',
+        function: () => {
+          console.log('Документы', item.id);
+        }
+      },
+
+      {
+        value: 'Примечание',
+        function: () => {
+          console.log('Примечание', item.id);
+        }
+      }
+    ]
+  };
+};
+
+const init = (): void => {
+  const oldSelectedIds: number[] = JSON.parse(
+    JSON.stringify(selectedIds.value)
+  );
+
+  state.items = props.items.map(item => getItemWithAction(item));
+
+  state.items.forEach(item => {
+    item.isSelected = oldSelectedIds.includes(item.id);
+  });
+
+  checkAndSetTotalCheckbox();
+};
+
+onMounted(() => {
+  init();
+});
+</script>
+
+<style scoped>
+.table-operation-new {
+  color: var(--black3);
+}
+
+th.table-operation-new__th {
+  --th-horizontal-padding: 3px;
+  line-height: 120%;
+  height: 80px;
+}
+.table-operation-new__th_checkbox {
+  width: 50px;
+}
+
+.table-operation-new__th_popover {
+  width: 28px;
+}
+
+.table-operation-new__th_number {
+  width: 68px;
+}
+
+.table-operation-new__th_create-mark {
+  width: 80px;
+}
+
+.table-operation-new__th_image,
+.table-operation-new__th_designation {
+  width: 140px;
+}
+
+.table-operation-new__th_name {
+  width: 300px;
+}
+
+.table-operation-new__th_count,
+.table-operation-new__th_date-urgency,
+.table-operation-new__th_date-shipment,
+.table-operation-new__th_complited,
+.table-operation-new__th_remaining,
+.table-operation-new__th_standart-time {
+  width: 100px;
+}
+
+.table-operation-new__th_patametrs {
+  width: 270px;
+}
+
+.table-operation-new__th_workpiece,
+.table-operation-new__th_executer,
+.table-operation-new__th_next-operation {
+  width: 150px;
+}
+
+.table-operation-new__th_operations {
+  width: 90px;
+}
+
+.table-operation-new__th_prev-operation {
+  width: 115px;
+}
+
+.table-operation-new__th_status {
+  width: 108px;
+}
+
+.table-operation-new__th_date-exexcution,
+.table-operation-new__th_worked {
+  width: 110px;
+}
+
+.table-operation-new__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.table-operation-new__search {
+  max-width: 580px;
+}
+
+.table-operation-new__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.table-operation-new__td_prev-operation {
+  background-color: var(--orange11);
+}
+
+.table-operation-new__td_next-operation {
+  background-color: var(--green1);
+}
+</style>

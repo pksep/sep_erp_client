@@ -34,8 +34,19 @@ export interface ITableEmit {
   (e: 'unmount-search', value: string): void;
 }
 
+export interface ITableSelectEmit {
+  (e: 'unmount-select', ids: number[]): void;
+}
+
 export interface ITableItemSelected {
   isSelected: boolean;
+}
+
+export interface ITableItemPopover {
+  popover: {
+    value: string;
+    function: () => void;
+  }[];
 }
 
 export interface IModalConfirm extends IYModal {
