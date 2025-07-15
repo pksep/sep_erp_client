@@ -1,6 +1,7 @@
 <template>
   <TemplateRightModal
     v-bind="props"
+    width="758px"
     class="modal-workers-for-izd"
     :data-testid="`${props.dataTestid}`"
     :is-active-action="isCanSave"
