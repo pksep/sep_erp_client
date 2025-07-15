@@ -91,6 +91,10 @@
                     data-testid="ModalAddWaybill-WaybillDetails-NameCell"
                   >
                     {{ state.ass?.cbed?.name }}
+                    <AlertTriangle
+                      v-if="state.ass?.cbed?.attention"
+                      :text="state.ass?.cbed?.description"
+                    />
                     <DiscontinuedIcon v-if="state.ass?.cbed?.discontinued" />
                   </YTableTd>
                   <!-- Наименование сборки -->
@@ -384,7 +388,11 @@
             data-testid="ModalAddWaybill-MainImgContainer"
           >
             <h3>Медиа</h3>
-            <MediaSlider :data="state.documents" style="width: 451px" />
+            <MediaSlider
+              :data="state.documents"
+              style="width: 451px"
+              data-testid="ModalAddWaybill-MediaSlider"
+            />
           </div>
         </div>
 
@@ -586,10 +594,6 @@
                           {
                             value: 'Заказы',
                             function: () => returnShipmentsDateModal(cbed)
-                          },
-                          {
-                            value: 'Накладная на комплектацию',
-                            function: () => openCbedWaybill(cbed)
                           }
                         ]"
                         tooltip="Документы, примечание и др."
@@ -632,6 +636,10 @@
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                     >
                       {{ cbed.name }}
+                      <AlertTriangle
+                        v-if="cbed?.attention"
+                        :text="cbed?.description"
+                      />
                       <DiscontinuedIcon v-if="cbed.discontinued" />
                     </YTableTd>
                     <YTableTd
@@ -1010,6 +1018,10 @@
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                     >
                       {{ det.name }}
+                      <AlertTriangle
+                        v-if="det?.attention"
+                        :text="det?.description"
+                      />
                       <DiscontinuedIcon v-if="det.discontinued" />
                     </YTableTd>
                     <YTableTd
@@ -1778,13 +1790,6 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
       @close="state.modalDescription = false"
     />
-    <ModalAddWaybill
-      :open="!!state.selectedAssemblyId"
-      :type-open="props.typeOpen"
-      :assemblyId="state.selectedAssemblyId"
-      @close="state.selectedAssemblyId = null"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalAddWaybill${state.selectedAssemblyId}`"
-    />
     <ModalDetal
       :open="!!state.modalDetalId"
       @unmount="state.modalDetalId = null"
@@ -1813,7 +1818,7 @@
     <ModalWorker
       :stock-order-id="state.selectWorkerId"
       :open="state.isShowWorkerModal"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalWorker${state.selectWorkerId}`"
+      data-testid="ModalAddWaybill-ControlButtons-ModalWorker"
       @unmount-close="unmountCloseWorkerModal"
     />
     <ModalComing
@@ -1888,6 +1893,7 @@ import { useDetalStore } from '@/stores/detal';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import { useMaterialStore } from '@/stores/material';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -2118,9 +2124,13 @@ const openDescription = (desc: string) => {
 
 const printInit = () => {
   const id_table = 'tablebody' + state.ass?.id;
+
+  const style = document.createElement('style');
+  style.textContent = `.link { color: black !important; }`;
+  document.head.appendChild(style);
+
   print({
     printable: id_table,
-    style: 'td { color: red; }',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Комплектация сборки',
@@ -2128,6 +2138,8 @@ const printInit = () => {
     maxWidth: '100%',
     ignoreElements: ['btnelement']
   } as any);
+
+  style.remove();
 };
 
 const createComplectKit = async () => {
@@ -2177,13 +2189,6 @@ const openScladShipments = work => {
 
 const unmountCloseWorkerModal = (): void => {
   state.isShowWorkerModal = false;
-};
-
-const openCbedWaybill = (cbed): void => {
-  state.selectedAssemblyId = cbed.assemble?.id;
-  if (!state.selectedAssemblyId) {
-    showMessage('', 'Комплектация не найдена.', 'e');
-  }
 };
 
 const watchCountsForComplit = () => {

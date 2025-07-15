@@ -57,10 +57,8 @@
             :data-testid="`TableDetal-TableBody-Name${detal.id}`"
           >
             {{ detal.name }}
-            <AttentionIcon
-              v-if="detal.attention"
-              :data-testid="`TableDetal-TableBody-Attention${detal.id}`"
-            />
+
+            <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
             <DiscontinuedIcon v-if="detal.discontinued" />
           </td>
         </tr>
@@ -79,7 +77,7 @@ import type { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfa
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ModelDetal } from '@sep-erp-server/zod-shared';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
-import AttentionIcon from '@/UI/AttentionIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const detalStore = useDetalStore();
 

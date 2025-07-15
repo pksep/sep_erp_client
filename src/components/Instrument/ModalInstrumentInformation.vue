@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="short-information__modal"
-  >
+  <YModal v-bind="props" @close="closeModal" class="short-information__modal">
     <section
       class="short-information"
       v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
@@ -118,12 +114,12 @@ import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
-import { watch } from 'vue';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<IYModalEmit>();
 
 const props = withDefaults(defineProps<IModalInformationProps>(), {});
 const instrumentStore = useInstrumentStore();
@@ -131,7 +127,6 @@ const instrumentStore = useInstrumentStore();
 const state = reactive({
   inputs: '',
   itemFiles: null,
-  openModal: false,
   showFile: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
@@ -145,42 +140,24 @@ const changeSlide = (id: number): void => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
-  emits('unmount');
+  emits('unmount-close');
 };
 
 watch(
   () => props.open,
   async () => {
-    if (!props.id) {
-      closeModal();
-      return;
-    }
-    state.openModal = props.open;
+    if (!props.id) return closeModal();
+
     await instrumentStore.fetchOneNameInstrument(props.id);
-    state.getOneNameInstrument.documents = state.getOneNameInstrument.documents
-      .length
+    state.getOneNameInstrument.documents = state.getOneNameInstrument?.documents
+      ?.length
       ? state.getOneNameInstrument.documents
       : [];
+  },
+  {
+    immediate: true
   }
 );
-
-onMounted(async () => {
-  if (!props.id) {
-    closeModal();
-    return;
-  }
-  if (props.open === undefined) {
-    state.openModal = true;
-  } else {
-    state.openModal = props.open;
-  }
-  await instrumentStore.fetchOneNameInstrument(props.id);
-  state.getOneNameInstrument.documents = state.getOneNameInstrument.documents
-    .length
-    ? state.getOneNameInstrument.documents
-    : [];
-});
 </script>
 <style scoped>
 @import url('@/assets/style/short-information.css');

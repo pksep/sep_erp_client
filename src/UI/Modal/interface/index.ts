@@ -1,7 +1,19 @@
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 export interface IBaseModalEmit extends IYModalEmit {}
+
+export interface ITemplateItemModalProps extends IDataTestidProp, IYModal {
+  description: string;
+  documents: ModelDocuments[];
+  isEdit?: boolean;
+  isActionDisabled?: boolean;
+  isPrint?: boolean;
+  actionLabel?: string;
+  loader?: boolean;
+}
+
 
 export interface ITemplateRightModalProps extends IYModal, IDataTestidProp {
   actionLable?: string;
@@ -11,7 +23,9 @@ export interface ITemplateRightModalProps extends IYModal, IDataTestidProp {
   loader?: boolean;
 }
 
-export interface ITemplateRightModalEmit extends IYModalEmit {
+export interface ITemplateItemModalEmit extends IYModalEmit {
+  (e: 'unmount-description', value: string): void;
+  (e: 'unmount-documents', documents: ModelDocuments[]): void;
+  (e: 'unmount-save'): void;
   (e: 'unmount-print'): void;
-  (e: 'unmount-action'): void;
 }
