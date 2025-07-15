@@ -47,6 +47,7 @@
             title="Готовность к сборке: "
             class="assembly__readines"
             :multiply="false"
+            show-clear-button
             :options="state.sortReadinesTypes"
             :selected-values="[state.sortReadiness]"
             @change="value => selectTypeFilter('selectReadines', value)"
@@ -1317,6 +1318,12 @@ td.assembly__td-type {
     & :deep(.popover-yui-kit) {
       margin-top: 3px;
     }
+  }
+}
+
+.filter-yui-kit.assembly__readines {
+  & :deep(.filter-yui-kit__wrapper.active-yui-kit) {
+    border-color: #e7e7e7;
   }
 }
 

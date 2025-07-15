@@ -27,11 +27,7 @@
             >
               <YCheckbox
                 @change="handleCheckAll"
-                :disabled="state.columns.length === 0"
-                :model-value="
-                  state.columns.length > 0 &&
-                  state.checkColumns.size === state.columns.length
-                "
+                :model-value="state.checkColumns.size === props.columns.length"
                 size="small"
                 data-testid="Checkbox-AllItems"
               />
@@ -145,9 +141,9 @@ const unmountSelect = (): void => {
 };
 
 const handleCheckAll = (isSelected: boolean | null): void => {
-  if (isSelected === null || state.columns.length === 0) return;
+  if (isSelected === null) return;
   if (isSelected) {
-    state.columns.forEach(item => state.checkColumns.add(item.label));
+    props.columns.forEach(item => state.checkColumns.add(item.label));
   } else state.checkColumns.clear();
   unmountSelect();
 };
@@ -162,12 +158,10 @@ const handleSelect = (id: string | number): void => {
 };
 
 const initColumns = (cols: unknown[]): void => {
-  state.checkColumns.clear();
   state.columns = JSON.parse(JSON.stringify(cols));
 };
 
 const handleSearch = (key: string): void => {
-  state.checkColumns.clear();
   if (key !== '') {
     state.columns = JSON.parse(
       JSON.stringify(
@@ -191,11 +185,6 @@ const handleSearch = (key: string): void => {
 watch(
   () => state.searchString,
   () => {
-    console.log(
-      '',
-      state.columns.length > 0 &&
-        state.checkColumns.size === state.columns.length
-    );
     handleSearch(state.searchString);
   }
 );

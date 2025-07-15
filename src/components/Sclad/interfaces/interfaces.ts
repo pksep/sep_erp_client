@@ -73,8 +73,8 @@ export interface IModalShComplitList extends IDataTestidProp, IYModal {
 }
 
 export interface IModalShipmentsToIzedProps extends IDataTestidProp {
-  id: number;
-  type: PositionItemType;
+  id: number | null;
+  type: PositionItemType | null;
   only_byer_order?: boolean;
   acess?: boolean;
 }
