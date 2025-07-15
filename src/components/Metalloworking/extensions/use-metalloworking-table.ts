@@ -56,7 +56,7 @@ const useMetalloworkinTable = (options?: {
     childrenByProductionTaskIds: number[];
     stockIds: number[];
     searchString: string;
-    selectColumns: Set<string>;
+    selectColumns: Set<keyof IMetalloworkingTableItem>;
     typeEntity: OrderTypeEnum | null;
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
@@ -116,6 +116,11 @@ const useMetalloworkinTable = (options?: {
         label: 'material',
         field: 'material'
       },
+
+      {
+        label: 'readness',
+        field: 'readness'
+      },
       {
         label: 'timeToProduction',
         field: 'timeToProduction'
@@ -123,10 +128,6 @@ const useMetalloworkinTable = (options?: {
       {
         label: 'waste',
         field: 'waste'
-      },
-      {
-        label: 'readness',
-        field: 'readness'
       }
     ],
     isCanWatch: true,
@@ -321,6 +322,8 @@ const useMetalloworkinTable = (options?: {
       material,
       timeToProduction,
       waste,
+      attention: item.detal?.attention || false,
+      discontinued: item?.detal?.discontinued || false,
       workpieceParameters: workpieceParameters,
       dateByUrgency: item?.shipment?.date_by_urgency
         ? dateToFormat(item?.shipment.date_by_urgency)
@@ -341,8 +344,10 @@ const useMetalloworkinTable = (options?: {
     };
   };
 
-  const unmountSelectColumn = (cols: Set<string | number>): void => {
-    state.selectColumns = cols as Set<string>;
+  const unmountSelectColumn = (
+    cols: Set<keyof IMetalloworkingTableItem>
+  ): void => {
+    state.selectColumns = cols;
   };
 
   const unmountSearch = (value: string): void => {

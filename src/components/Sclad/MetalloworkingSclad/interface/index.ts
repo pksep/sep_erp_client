@@ -20,6 +20,9 @@ export interface IMetalloworkingScladExtensionTableItem
   extends Omit<IMetalloworkingScladTableItem, 'number'> {
   id: number;
   entityId: number;
+  description: string;
+  attention: boolean;
+  discontinued: boolean;
 }
 
 export interface IMetalloworkinScladTableItemWithActions

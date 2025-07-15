@@ -234,7 +234,17 @@
           class="metalloworking-sclad-table__td link"
           @click.stop="handleClickName(item.entityId)"
         >
-          {{ item.name }}
+          <div class="metalloworking-sclad-table__name-wrapper">
+            <div class="metalloworking-sclad-table__name">
+              {{ item.name }}
+            </div>
+
+            <div class="metalloworking-sclad-table__icons">
+              <DiscontinuedIcon v-if="item.discontinued" />
+
+              <AlertTriangle v-if="item?.attention" :text="item?.description" />
+            </div>
+          </div>
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
@@ -358,6 +368,8 @@ import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { IzdType, PositionItemType } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 defineOptions({
   name: 'MetalloworkingScladTable'
@@ -647,5 +659,15 @@ th.metalloworking-sclad-table__th_selected {
   width: calc(16px + 4.5ch);
   display: flex;
   justify-content: flex-start;
+}
+
+.metalloworking-sclad-table__name-wrapper {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.metalloworking-sclad-table__icons {
+  display: flex;
 }
 </style>

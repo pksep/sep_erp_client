@@ -125,8 +125,9 @@
         <YTableTh
           class="metalloworking-table__th metalloworking-table__th_workpieces"
           :class="{
-            'metalloworking-table__th_selected':
-              props.selectedColumns.has('readness')
+            'metalloworking-table__th_selected': props.selectedColumns.has(
+              'workpieceParameters'
+            )
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Workpieces`"
         >
@@ -137,7 +138,7 @@
           class="metalloworking-table__th metalloworking-table__th_material"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.has('readness')
+              props.selectedColumns.has('material')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Material`"
         >
@@ -159,7 +160,7 @@
           class="metalloworking-table__th metalloworking-table__th_time"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.has('readness')
+              props.selectedColumns.has('timeToProduction')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Time`"
         >
@@ -170,7 +171,7 @@
           class="metalloworking-table__th metalloworking-table__th_waste"
           :class="{
             'metalloworking-table__th_selected':
-              props.selectedColumns.has('readness')
+              props.selectedColumns.has('waste')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Waste`"
         >
@@ -275,7 +276,34 @@
           :data-testid="`${props.dataTestid}-Row${idx}-Name`"
           @click.stop="handleClickName(item.entityId)"
         >
-          {{ item.name }}
+          <div
+            class="metalloworking-table__name-wrapper"
+            :date-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper`"
+          >
+            <div
+              class="metalloworking-table__name"
+              :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Name`"
+            >
+              {{ item.name }}
+            </div>
+
+            <div
+              class="metalloworking-table__icons"
+              :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons`"
+            >
+              <DiscontinuedIcon
+                v-if="item.discontinued"
+                class="parent-filter__table-td__name-discontuned"
+                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
+              />
+
+              <AlertTriangle
+                v-if="item?.attention"
+                :text="item?.description"
+                :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
+              />
+            </div>
+          </div>
         </YTableTd>
 
         <!-- Заказано по ПЗ -->
@@ -433,6 +461,8 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
@@ -746,6 +776,13 @@ th.metalloworking-table__th_selected {
   justify-content: flex-start;
 }
 
-.metalloworking-table__popover {
+.metalloworking-table__name-wrapper {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.metalloworking-table__icons {
+  display: flex;
 }
 </style>

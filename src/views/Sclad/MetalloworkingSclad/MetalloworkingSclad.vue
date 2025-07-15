@@ -171,7 +171,7 @@
       <ModalConfirm
         :open="state.isShowConfirm"
         @unmount-close="unmountCloseModal"
-        @unmount-confirm="unmountArchive(state.selectedMetalloworkingIds)"
+        @unmount-confirm="handleArchive(state.selectedMetalloworkingIds)"
       >
         <template #title> Архивировать </template>
 
@@ -214,6 +214,7 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import { showMessage } from '@/utils';
 
 const authStore = useAuthStore();
 
@@ -339,6 +340,15 @@ const unmountSelectExecuters = (value: TCroppedUser): void => {
 const handleClickDetalByOperation = (): void => {
   state.isShowDetalByOperation = true;
   state.keyModal++;
+};
+
+const handleArchive = async (ids: number[]): Promise<void> => {
+  try {
+    await unmountArchive(ids);
+    state.selectedMetalloworkingIds = [];
+  } catch (error) {
+    showMessage('', 'Не удалось переместить в архив', 'e');
+  }
 };
 
 const handleClickArchive = (): void => {

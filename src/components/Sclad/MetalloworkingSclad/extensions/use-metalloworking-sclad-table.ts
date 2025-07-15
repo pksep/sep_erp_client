@@ -62,7 +62,7 @@ const useMetalloworkinScladTable = (options?: {
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
     usersId: string[];
-    selectColumns: Set<string>;
+    selectColumns: Set<keyof IMetalloworkingScladTableItem>;
     parentData: {
       parentId: number;
       parentType: ParentType;
@@ -319,6 +319,9 @@ const useMetalloworkinScladTable = (options?: {
       dateShipment: item?.shipment?.date_shipments
         ? dateToFormat(item?.shipment.date_shipments)
         : '-',
+      discontinued: item?.detal?.discontinued || false,
+      attention: item?.detal?.attention || false,
+      description: item?.description || '',
       demand: item?.detal?.deficit_by_sclad || 0,
       designation: item?.detal?.designation || '-',
       name: item?.detal?.name || '-',
@@ -335,7 +338,9 @@ const useMetalloworkinScladTable = (options?: {
     };
   };
 
-  function unmountSelectColumn(items: Set<string>): void {
+  function unmountSelectColumn(
+    items: Set<keyof IMetalloworkingScladTableItem>
+  ): void {
     state.selectColumns = items;
   }
 

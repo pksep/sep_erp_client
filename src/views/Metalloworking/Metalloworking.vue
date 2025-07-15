@@ -131,7 +131,7 @@
               class="metalloworking__button"
               size="small"
               data-testid="Metalloworking-Content-WithFilters-Buttons-ArchiveButton"
-              @click="handleArchive"
+              @click="handleClickArchive"
             >
               <template #left-icon>
                 <YIcon
@@ -169,7 +169,7 @@
       <ModalConfirm
         :open="state.isShowConfirm"
         @unmount-close="unmountCloseModal"
-        @unmount-confirm="unmountArchive(state.selectedMetalloworkingIds)"
+        @unmount-confirm="handleArchive(state.selectedMetalloworkingIds)"
       >
         <template #title> Архивировать </template>
 
@@ -200,6 +200,7 @@ import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import MetalloworkingTable from '@/components/Metalloworking/MetalloworkingTable.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import { showMessage } from '@/utils';
 
 const authStore = useAuthStore();
 
@@ -321,7 +322,16 @@ const handleClickDetalByOperation = (): void => {
   state.keyModal++;
 };
 
-const handleArchive = (): void => {
+const handleArchive = async (ids: number[]): Promise<void> => {
+  try {
+    await unmountArchive(ids);
+    state.selectedMetalloworkingIds = [];
+  } catch (error) {
+    showMessage('', 'Не удалось переместить в архив', 'e');
+  }
+};
+
+const handleClickArchive = (): void => {
   state.isShowConfirm = true;
 };
 
@@ -335,11 +345,6 @@ onBeforeUnmount(async () => {
 });
 </script>
 <style scoped>
-.metalloworking {
-}
-
-.metalloworking {
-}
 .metalloworking__main,
 .metalloworking__content {
   display: grid;
@@ -352,12 +357,6 @@ onBeforeUnmount(async () => {
 
 .metalloworking__content {
   gap: 10px;
-}
-
-.metalloworking__row {
-}
-
-.metalloworking__button {
 }
 
 .metalloworking__with-filters {

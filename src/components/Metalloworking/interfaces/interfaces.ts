@@ -52,6 +52,8 @@ export interface IMetalloworkingTableItem {
 export interface IMetalloworkingExtensionTableItem
   extends Omit<IMetalloworkingTableItem, 'number'> {
   id: number;
+  attention: boolean;
+  discontinued: boolean;
   entityId: number;
   description: string;
   documents: ModelDocuments[];
@@ -64,7 +66,7 @@ export interface IMetalloworkingTableItemWithActions
 }
 
 export interface IMetalloworkingTableProps
-  extends ITableProps<string>,
+  extends ITableProps<keyof IMetalloworkingTableItem>,
     IDataTestidProp {
   items: IMetalloworkingExtensionTableItem[];
 }
