@@ -110,7 +110,7 @@
           <YTooltip
             class="metalloworking-sclad-table__tooltip"
             hint="Потребность по заказам склада"
-            position="top-left"
+            position="top-right"
           >
             Потребность...
           </YTooltip>
@@ -126,7 +126,7 @@
           <YTooltip
             class="metalloworking-sclad-table__tooltip"
             hint="Дефицит с учетом минимального остатка"
-            position="top-left"
+            position="top-right"
             >Дефицит с учетом...</YTooltip
           >
         </YTableTh>
