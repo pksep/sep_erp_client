@@ -65,6 +65,8 @@ export interface ITableComplectItem {
   entityId: number;
   image: string;
   discontinued: boolean;
+  description?: string;
+  attention: boolean;
   designation: string;
   name: string;
   ordred: number;
@@ -72,7 +74,6 @@ export interface ITableComplectItem {
   dataShipment: string;
   operations: number;
   status: number;
-  deficits: number;
   readness: number;
   complited: number;
   remaining: number;

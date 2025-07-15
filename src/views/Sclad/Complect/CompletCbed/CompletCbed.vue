@@ -1,6 +1,6 @@
 <template>
   <BasePage class="complect-cbed" data-testid="CompletCbed">
-    <template #title> Комплктация сборок на план </template>
+    <template #title> Комплектация сборок на план </template>
 
     <template #default>
       <div class="complect-cbed__content" data-testid="CompletCbed-Content">
@@ -179,14 +179,7 @@ onMounted(async () => {
   border-radius: 10px;
 
   background-color: var(--white);
-}
-
-.complect-cbed__table-wrapper:has(.scroll-wrapper__track_vertical) {
-  padding: 10px 1px 10px 10px;
-}
-
-.complect-cbed__content:has(.order-filter_open) .complect-cbed__table-wrapper {
-  padding: 10px;
+  scrollbar-width: none;
 }
 
 .complect-cbed__chips {

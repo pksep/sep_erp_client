@@ -283,7 +283,8 @@ const useAssembleComplectTable = (
     return {
       image: assemble?.cbed?.ava_path || '',
       designation: assemble.cbed?.designation,
-      name: assemble.cbed?.name,
+      description: assemble.cbed?.description,
+      name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,
       dateUrgency: dateToFormat(assemble?.shipment?.date_by_urgency),
@@ -297,7 +298,7 @@ const useAssembleComplectTable = (
         assemble.kolvo_shipments - assemble.kolvo_create - assemble.collected
       ),
       id: assemble.id,
-      deficits: assemble.cbed.deficit,
+      attention: assemble?.cbed?.attention || false,
       kits
     };
   };

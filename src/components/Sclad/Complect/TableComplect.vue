@@ -28,7 +28,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Image`"
         >
-          Изображениу
+          Изображение
         </YTableTh>
 
         <YTableTh
@@ -88,14 +88,6 @@
         </YTableTh>
 
         <YTableTh
-          class="table-complect__th table-complect__th_deficit"
-          rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-Deficit`"
-        >
-          Дефициты
-        </YTableTh>
-
-        <YTableTh
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
@@ -114,7 +106,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Complited`"
         >
-          Сдеално, шт
+          Сделано, шт
         </YTableTh>
 
         <YTableTh
@@ -141,7 +133,7 @@
       </YHeadTableRow>
 
       <YHeadTableRow
-        class="table-complect__head-row"
+        class="table-complect__head-row table-complect__head-row_kits"
         :data-testid="`${props.dataTestid}-Thead-TableRow`"
       >
         <YTableTh
@@ -171,7 +163,7 @@
         :data-testid="`${props.dataTestid}-Thead-TableRow`"
       >
         <YTableTh
-          colspan="18"
+          colspan="17"
           class="table-complect__th table-complect__th_search"
           :data-testid="`${props.dataTestid}-Thead-Search`"
         >
@@ -206,6 +198,7 @@
             >
               <YPopover
                 class="table-complect__popover"
+                tooltip="Заказы и др."
                 :is-show="stateShipmentPopover.popoverOpen[item.id]"
                 :options="item.shipmentPopover"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
@@ -267,7 +260,21 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Name`"
             @click.stop="handleClickName(item.entityId)"
           >
-            {{ item.name }}
+            <div class="table-complect__name-wrapper">
+              {{ item.name }}
+
+              <div class="table-complect__icons">
+                <DiscontinuedIcon
+                  v-if="item.discontinued"
+                  class="parent-filter__table-td__name-discontuned"
+                />
+
+                <AlertTriangle
+                  v-if="item?.attention"
+                  :text="item?.description"
+                />
+              </div>
+            </div>
           </YTableTd>
 
           <!-- Заказано -->
@@ -331,15 +338,6 @@
             </div>
           </YTableTd>
 
-          <!-- Дефициты -->
-          <YTableTd
-            class="table-complect__td center"
-            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
-          >
-            {{ item.deficits }}
-          </YTableTd>
-
           <!-- Уровень готовности к комплектации -->
           <YTableTd
             class="table-complect__td center"
@@ -380,7 +378,7 @@
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Left`"
           >
-            {{ item.complited }}
+            {{ item.remaining }}
           </YTableTd>
         </YTableRow>
 
@@ -398,7 +396,6 @@
             <!-- Примечание и др. -->
             <YTableTd
               class="table-complect__td center"
-              :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
               :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit`"
               @click.stop="toggleKitPopover(item.id)"
             >
@@ -408,6 +405,7 @@
               >
                 <YPopover
                   class="table-complect__popover"
+                  tooltip="Примечание и др."
                   :is-show="stateKitPopover.popoverOpen[item.id]"
                   :options="kit.kitPopover"
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
@@ -482,6 +480,7 @@
           :id="state.selectedId"
           :type="PositionItemType[props.type]"
           :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state.keyModal}`"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDescription
@@ -535,6 +534,8 @@ import {
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
@@ -822,6 +823,17 @@ th.table-complect__th {
 }
 
 .table-complect__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.table-complect__name-wrapper {
+  display: flex;
+  justify-content: space-between;
+}
+
+.table-complect__icons {
+  display: flex;
 }
 
 .table-complect__popover {
@@ -846,5 +858,9 @@ th.table-complect__th {
 
 .table-complect__row_danger > td {
   background-color: var(--red3);
+}
+
+.table-complect__head-row_kits {
+  color: var(--blue1);
 }
 </style>

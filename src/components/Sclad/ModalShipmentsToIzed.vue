@@ -496,6 +496,7 @@ import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOnePr
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useAuthStore } from '@/stores/auth';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -503,6 +504,7 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
+const emit = defineEmits<IYModalEmit>();
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -536,6 +538,7 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
 
 const destroyModalF = (): void => {
   state.openModal = false;
+  emit('unmount-close');
 };
 
 const unmountDeleteStockOrder = (stockOrderId: number): void => {
