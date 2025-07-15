@@ -7,7 +7,7 @@ export enum ExportTypesEnum {
 
 export interface IExportTableItems<T extends string | number> {
   label: string;
-  field?: T;
+  field: T;
 }
 
 export interface IExportTableProps<T extends string | number, ExportElements>
@@ -16,7 +16,7 @@ export interface IExportTableProps<T extends string | number, ExportElements>
   elements?: ExportElements[];
   translationPrefix: string;
   type?: ExportTypesEnum;
-  isUnmountPrint?: boolean;
+  onUnmountPrint?: () => void;
 }
 
 export interface IExportTableEmits {

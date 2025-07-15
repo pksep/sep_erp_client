@@ -27,6 +27,7 @@ import {
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import printJS from 'print-js';
+import { $tt } from '@/utils/translate';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -76,43 +77,56 @@ const useMetalloworkinTable = (options?: {
     selectColumns: new Set(),
     optionsSelectColumn: [
       {
-        label: 'number'
+        label: 'number',
+        field: 'number'
       },
       {
-        label: 'image'
+        label: 'image',
+        field: 'image'
       },
       {
-        label: 'designation'
+        label: 'designation',
+        field: 'designation'
       },
       {
-        label: 'name'
+        label: 'name',
+        field: 'name'
       },
       {
-        label: 'orderedByProduction'
+        label: 'orderedByProduction',
+        field: 'orderedByProduction'
       },
       {
-        label: 'ordered'
+        label: 'ordered',
+        field: 'ordered'
       },
       {
-        label: 'dateByUrgency'
+        label: 'dateByUrgency',
+        field: 'dateByUrgency'
       },
       {
-        label: 'dateShipment'
+        label: 'dateShipment',
+        field: 'dateShipment'
       },
       {
-        label: 'workpieceParameters'
+        label: 'workpieceParameters',
+        field: 'workpieceParameters'
       },
       {
-        label: 'material'
+        label: 'material',
+        field: 'material'
       },
       {
-        label: 'timeToProduction'
+        label: 'timeToProduction',
+        field: 'timeToProduction'
       },
       {
-        label: 'waste'
+        label: 'waste',
+        field: 'waste'
       },
       {
-        label: 'readness'
+        label: 'readness',
+        field: 'readness'
       }
     ],
     isCanWatch: true,
@@ -425,13 +439,11 @@ const useMetalloworkinTable = (options?: {
       state.selectColumns.has(column.field)
     );
 
-    console.log(availableColumn);
-
     printJS({
       printable: items,
       properties: availableColumn.map(column => ({
         field: column.field,
-        displayName: column.label
+        displayName: $tt(`metalloworkingTable.${column.label}`)
       })),
       type: 'json',
       documentTitle: 'Заказ склада на металлобработку',

@@ -52,15 +52,15 @@
             v-for="(col, idx) of state.columns"
             :key="idx"
             :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
-            @click="handleSelect(col.label)"
+            @click="handleSelect(col.field)"
           >
             <YTableTd
               class="center"
               :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
             >
               <YCheckbox
-                :model-value="state.checkColumns.has(col.label)"
-                @update:model-value="() => handleSelect(col.label)"
+                :model-value="state.checkColumns.has(col.field)"
+                @update:model-value="() => handleSelect(col.field)"
                 @click.stop
                 size="small"
                 data-testid="Checkbox-Element"
@@ -69,7 +69,7 @@
             <YTableTd
               :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
             >
-              {{ $tt(`${props.translationPrefix}.${col.label}`) }}
+              {{ $tt(`${props.translationPrefix}.${col.field}`) }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -146,7 +146,7 @@ const unmountSelect = (): void => {
 const handleCheckAll = (isSelected: boolean | null): void => {
   if (isSelected === null) return;
   if (isSelected) {
-    props.columns.forEach(item => state.checkColumns.add(item.label));
+    props.columns.forEach(item => state.checkColumns.add(item.field));
   } else state.checkColumns.clear();
   unmountSelect();
 };
@@ -173,7 +173,7 @@ const handleSearch = (key: string): void => {
             .toLowerCase()
             .split(' ')
             .every(val =>
-              $tt(`${props.translationPrefix}.${col.label}`)
+              $tt(`${props.translationPrefix}.${col.field}`)
                 .toLowerCase()
                 .includes(val)
             )
@@ -200,15 +200,15 @@ const handleCancel = (): void => {
 const handlePrint = (): void => {
   const columns = state.columns
     .map(column => {
-      if (state.checkColumns.has(column.label)) {
+      if (state.checkColumns.has(column.field)) {
         return {
-          field: column.label,
-          displayName: $tt(`${props.translationPrefix}.${column.label}`)
+          field: column.field,
+          displayName: $tt(`${props.translationPrefix}.${column.field}`)
         };
       }
     })
     .filter(Boolean);
-  if (!props.isUnmountPrint) {
+  if (!props.onUnmountPrint) {
     printJS({
       printable: [...props.elements],
       properties: columns,

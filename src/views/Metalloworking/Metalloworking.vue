@@ -77,7 +77,6 @@
               class="metalloworking__select-print"
               data-testid="Metalloworking-Content-WithFilters-Table-SelectTablePrint"
               translationPrefix="metalloworkingTable"
-              is-unmount-print
               :columns="stateMetalloworkinTable.optionsSelectColumn"
               :elements="stateMetalloworkinTable.items"
               @unmount-cancel="unmountCloseSelectTablePrint"

@@ -80,10 +80,12 @@
               class="metalloworking-sclad__select-print"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
               translation-prefix="metalloworkingTable"
+              is-unmount-print
               :elements="stateMetalloworkinTable.items"
               :columns="stateMetalloworkinTable.optionsSelectColumn"
               @unmount-cancel="unmountCloseSelectTablePrint"
               @unmount-select="unmountSelectColumn"
+              @unmount-print="handlePrint"
             />
           </ShiftTransition>
 
@@ -227,7 +229,8 @@ const {
   unmountArchive,
   callPagination: unmountScroll,
   fetchOrderPagination,
-  clearPagination
+  clearPagination,
+  handlePrint
 } = useMetalloworkinScladTable({
   decorators: {
     fetch: calle => {

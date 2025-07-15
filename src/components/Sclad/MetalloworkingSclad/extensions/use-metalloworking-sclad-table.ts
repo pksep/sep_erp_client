@@ -27,6 +27,7 @@ import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import printJS from 'print-js';
+import { $tt } from '@/utils/translate';
 
 const useMetalloworkinScladTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -78,52 +79,65 @@ const useMetalloworkinScladTable = (options?: {
     selectColumns: new Set(),
     optionsSelectColumn: [
       {
-        label: 'number'
+        label: 'number',
+        field: 'number'
       },
 
       {
-        label: 'image'
+        label: 'image',
+        field: 'image'
       },
 
       {
-        label: 'designation'
+        label: 'designation',
+        field: 'designation'
       },
 
       {
-        label: 'name'
+        label: 'name',
+        field: 'name'
       },
       {
-        label: 'orderedByProduction'
+        label: 'orderedByProduction',
+        field: 'orderedByProduction'
       },
       {
-        label: 'ordered'
+        label: 'ordered',
+        field: 'ordered'
       },
       {
-        label: 'dateByUrgency'
-      },
-
-      {
-        label: 'dateShipment'
-      },
-
-      {
-        label: 'demand'
+        label: 'dateByUrgency',
+        field: 'dateByUrgency'
       },
 
       {
-        label: 'minRemainingDeficit'
+        label: 'dateShipment',
+        field: 'dateShipment'
       },
 
       {
-        label: 'countOnWarehouse'
+        label: 'demand',
+        field: 'demand'
       },
 
       {
-        label: 'operations'
+        label: 'minRemainingDeficit',
+        field: 'minRemainingDeficit'
       },
 
       {
-        label: 'readness'
+        label: 'countOnWarehouse',
+        field: 'countOnWarehouse'
+      },
+
+      {
+        label: 'operations',
+        field: 'operations'
+      },
+
+      {
+        label: 'readness',
+        field: 'readness'
       }
     ],
     isCanWatch: true,
@@ -415,14 +429,14 @@ const useMetalloworkinScladTable = (options?: {
         number: idx + 1
       }));
 
-    const availableColumn = state.optionsSelectColumn.filter(column =>
-      state.selectColumns.has(column.field)
-    );
+    const availableColumn = state.optionsSelectColumn.filter(column => {
+      return state.selectColumns.has(column.field);
+    });
     printJS({
       printable: items,
       properties: availableColumn.map(column => ({
         field: column.field,
-        displayName: column.label
+        displayName: $tt(`metalloworkingTable.${column.label}`)
       })),
       type: 'json',
       documentTitle: 'Заказ склада на металлобработку',
