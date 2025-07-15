@@ -64,7 +64,6 @@
 import { IzdType, OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive } from 'vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';
-import { IParentItems } from '@/UI/interfaces/parent-filter';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableComplect from '@/components/Sclad/Complect/TableComplect.vue';
