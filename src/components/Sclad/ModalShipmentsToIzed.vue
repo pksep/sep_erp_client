@@ -483,7 +483,7 @@
 import { random } from 'lodash';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import { reactive, onBeforeMount, onMounted, computed } from 'vue';
+import { reactive, onBeforeMount, onMounted, computed, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -496,6 +496,7 @@ import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOnePr
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useAuthStore } from '@/stores/auth';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -503,6 +504,7 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
+const emits = defineEmits<IYModalEmit>();
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -536,6 +538,7 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
 
 const destroyModalF = (): void => {
   state.openModal = false;
+  emits('unmount-close');
 };
 
 const unmountDeleteStockOrder = (stockOrderId: number): void => {
@@ -630,8 +633,17 @@ const openProductionTask = (taskId: number): void => {
   state.modalProductionTaskKey = random(1, 999);
 };
 
+watch(
+  () => props.open,
+  () => {
+    state.openModal = props.open;
+  }
+);
+
 onMounted(() => {
-  state.openModal = true;
+  if (props.open === undefined) {
+    state.openModal = true;
+  }
 });
 
 onBeforeMount(async () => {

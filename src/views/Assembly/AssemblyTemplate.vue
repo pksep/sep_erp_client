@@ -476,6 +476,7 @@
 
     <ModalShipmentsToIzed
       :open="state.showShipments"
+      @unmount-close="state.showShipments = false"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state.idForSchipment}`"
@@ -737,8 +738,14 @@ const closePopover = (id: number): void => {
 const banned = async (): Promise<void> => {
   if (!state.selectAssembly)
     return showMessage('', 'Выберите объект для удаления', 'w');
+  state.loader = true;
   await assembleStore.fetchAssemblyDelete(state.selectAssembly.id);
 
+  state.checkColumns.clear();
+  clearPaginationData();
+  await updateData();
+
+  state.loader = false;
   return showMessage('', 'Статус Сборки изменен', 's');
 };
 
