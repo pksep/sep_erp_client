@@ -7,7 +7,6 @@
         data-testid="ComplectationTable-Table-Root"
       >
         <template #colspan>
-          <col style="width: 28px" />
           <col style="width: 120px" />
           <col style="width: 170px" />
           <col style="width: 280px" />
@@ -27,7 +26,6 @@
             style="height: 66px"
             data-testid="ComplectationTable-Tr-RowHeader"
           >
-            <YTableTh data-testid="ComplectationTable-Th-Popover" />
             <YTableTh data-testid="ComplectationTable-Th-ImageAvaPath"
               >Изображение</YTableTh
             >
@@ -89,25 +87,6 @@
               >{{ komp.tableLabel }}</YTableTh
             >
             <template v-else>
-              <YTableTd
-                @click.stop="openPopover(komp.id)"
-                class="center"
-                style="padding: 0"
-                :data-testid="`ComplectationTable-Popover${komp.id}`"
-              >
-                <YPopover
-                  tooltip="Операции"
-                  :data-testid="`ComplectationTable-TableBody-Popover${komp.id}`"
-                  :is-show="state.openPopover[komp.id]"
-                  @close="() => (state.openPopover[komp.id] = false)"
-                  :options="[
-                    {
-                      value: 'Операции',
-                      function: () => openOperationPath(komp)
-                    }
-                  ]"
-                />
-              </YTableTd>
               <YTableTd
                 data-testid="ComplectationTable-Td-ImageAvaPath"
                 class="center_block"
@@ -176,10 +155,12 @@
                 >
               </YTableTd>
               <YTableTd
-                class="link center"
+                class="center"
+                :class="{ link: !!komp.operationCount }"
                 data-testid="ComplectationTable-Td-Operations"
+                @click="openOperationPath(komp)"
               >
-                {{ '??' }}
+                {{ komp.operationCount || '-' }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -279,11 +260,7 @@ import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import {
-  ActionEntityTypes,
-  IzdType,
-  ModuleInclude
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { showMessage } from '@/utils';
@@ -316,8 +293,8 @@ const state = reactive({
   entityId: null,
   entityType: null,
   productionOrdered: 0,
-  openPopover: {},
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  selectedAssembleId: null
 });
 
 const unmountModalInfo = (): void => {
@@ -375,13 +352,6 @@ const unmountOperationPath = (): void => {
   state.keyOperationPathModal = null;
 };
 
-const openPopover = (id: number): void => {
-  if (!state.openPopover[id]) {
-    state.openPopover = {};
-  }
-  state.openPopover[id] = !state.openPopover[id];
-};
-
 onMounted(async () => {
   if (!props.izdel) return false;
   state.productionOrdered = props.izdel.production_ordered;
@@ -396,6 +366,10 @@ onMounted(async () => {
             id: iz.id
           });
           if (!cbed) continue;
+
+          const { techProcesses } = await cbedStore.getOneCbedTechProcess(
+            cbed.id
+          );
           state.komplect.push({
             id: iz.id,
             type: 'СБ',
@@ -407,7 +381,8 @@ onMounted(async () => {
             quantityAll: cbed.quantity,
             shipmentsKolvo: cbed.shipments_kolvo,
             dificit: cbed.deficit,
-            productionOrdered: cbed.production_ordered
+            productionOrdered: cbed.production_ordered,
+            operationCount: techProcesses.operations.length
           });
         }
       } catch (e) {
@@ -425,6 +400,10 @@ onMounted(async () => {
           });
           if (!detal) continue;
 
+          const { techProcesses } = await detalStore.getOneDetalTechProcess(
+            detal.id
+          );
+
           state.komplect.push({
             id: iz.id,
             type: 'Д',
@@ -436,7 +415,8 @@ onMounted(async () => {
             quantityAll: detal.quantity,
             shipmentsKolvo: detal.shipments_kolvo,
             dificit: detal.deficit,
-            productionOrdered: detal.production_ordered
+            productionOrdered: detal.production_ordered,
+            operationCount: techProcesses.operations.length
           });
         }
       } catch (e) {
