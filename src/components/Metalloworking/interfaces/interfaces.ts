@@ -1,7 +1,4 @@
-import {
-  MetalloworkingStatus,
-  StatusScladWorking
-} from '@sep-erp-server/zod-shared';
+import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ITableEmit,
@@ -37,8 +34,15 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   setResponsibleUsers?: boolean;
 }
 
-export interface IMetalloworkingTableOperationItem {
+export interface IShortOperationItem {
   id: number;
+  name: string;
+  total?: number;
+  complited?: number;
+}
+
+export interface IMetalloworkingTableOperationItem {
+  number: number;
   image: string;
   designation: string;
   name: string;
@@ -48,24 +52,30 @@ export interface IMetalloworkingTableOperationItem {
   parametrs: any;
   workpiece: string;
   operations: number;
-  prevOperation?: string;
-  status: StatusScladWorking;
+  prevOperation?: IShortOperationItem | null;
+  status: string;
   complited: number;
   remaining: number;
   standartTime: number | string;
   dataExecution: string;
   executer: string;
   worked: number;
-  nextOperation?: string;
+  nextOperation?: IShortOperationItem | null;
+}
+
+export interface IMetalloworkingTableOperationItemExtenasion
+  extends Omit<IMetalloworkingTableOperationItem, 'number'> {
+  id: number;
+  statusBadgesType: 'blue' | 'orange' | 'green';
 }
 
 export interface IMetalloworkingTableOperationItemWithAction
-  extends IMetalloworkingTableOperationItem,
+  extends IMetalloworkingTableOperationItemExtenasion,
     ITableItemSelected,
     ITableItemPopover {}
 
 export interface IMetalloworkinTableOperationProps {
-  items: IMetalloworkingTableOperationItem[];
+  items: IMetalloworkingTableOperationItemExtenasion[];
 }
 
 export interface IMetalloworkinTableOperationEmit

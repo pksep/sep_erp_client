@@ -245,12 +245,28 @@
         <YTableTd
           class="table-operation-new__td table-operation-new__td_prev-operation"
         >
-          {{ item.prevOperation }}
+          <div v-if="item.prevOperation" class="table-operation-new__operation">
+            <div class="table-operation-new__label link">
+              {{ item.prevOperation.name }}
+            </div>
+
+            <div class="table-operation-new__operation-count">
+              {{ item.prevOperation.complited }} /
+              {{ item.prevOperation.total }}
+            </div>
+          </div>
+
+          <template v-else> Нет </template>
         </YTableTd>
 
         <!-- Статус -->
         <YTableTd class="table-operation-new__td">
-          {{ item.status }}
+          <YBadges
+            class="table-operation-new__budges"
+            disabled
+            :text="item.status"
+            :type="item.statusBadgesType"
+          />
         </YTableTd>
 
         <!-- Сделано, шт -->
@@ -287,7 +303,18 @@
         <YTableTd
           class="table-operation-new__td table-operation-new__td_next-operation"
         >
-          {{ item.nextOperation }}
+          <div v-if="item.nextOperation" class="table-operation-new__operation">
+            <div class="table-operation-new__label link">
+              {{ item.nextOperation.name }}
+            </div>
+
+            <div class="table-operation-new__operation-count">
+              {{ item.nextOperation.complited }} /
+              {{ item.nextOperation.total }}
+            </div>
+          </div>
+
+          <template v-else> Нет </template>
         </YTableTd>
       </YTableRow>
     </template>
@@ -296,7 +323,7 @@
 
 <script setup lang="ts">
 import {
-  IMetalloworkingTableOperationItem,
+  IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
   IMetalloworkinTableOperationEmit,
   IMetalloworkinTableOperationProps
@@ -370,7 +397,7 @@ const checkAndSetTotalCheckbox = (): void => {
 };
 
 const getItemWithAction = (
-  item: IMetalloworkingTableOperationItem
+  item: IMetalloworkingTableOperationItemExtenasion
 ): IMetalloworkingTableOperationItemWithAction => {
   return {
     ...item,
@@ -489,7 +516,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_status {
-  width: 108px;
+  width: 110px;
 }
 
 .table-operation-new__th_date-exexcution,
@@ -510,6 +537,11 @@ th.table-operation-new__th {
   hyphens: auto;
   overflow-wrap: anywhere;
 }
+
+.table-operation-new__td_next-operation,
+.table-operation-new__td_prev-operation {
+  text-align: center;
+}
 .table-operation-new__td_prev-operation {
   background-color: var(--orange11);
 }
@@ -521,5 +553,12 @@ th.table-operation-new__th {
 .table-operation-new__image {
   width: 85px;
   height: 76px;
+}
+
+.table-operation-new__operation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
 }
 </style>

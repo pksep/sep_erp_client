@@ -1,4 +1,7 @@
-import { IMetalloworkingTableOperationItem } from '@/components/Metalloworking/interfaces/interfaces';
+import {
+  IMetalloworkingTableOperationItemExtenasion,
+  IShortOperationItem
+} from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -8,8 +11,10 @@ import {
   MetalloworkingStatus,
   ModelMarks,
   ModelMetaloworkingByOperation,
+  ModelOperation,
   moreMinusNum,
-  ParentType
+  ParentType,
+  workingForMarks
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, toValue, watch } from 'vue';
@@ -25,7 +30,7 @@ const useMetalloworkingTableOperation = (
 
   const state = reactive<{
     isScrolling: boolean;
-    items: IMetalloworkingTableOperationItem[];
+    items: IMetalloworkingTableOperationItemExtenasion[];
     page: number;
     searchString: string;
     status: MetalloworkingStatus;
@@ -131,7 +136,8 @@ const useMetalloworkingTableOperation = (
 
   const getOperationItems = (
     item: ModelMetaloworkingByOperation
-  ): IMetalloworkingTableOperationItem => {
+  ): IMetalloworkingTableOperationItemExtenasion => {
+    const [status, statusBadgesType] = getStatus(item);
     return {
       id: item.id,
       complited: item.current.createCount,
@@ -144,18 +150,55 @@ const useMetalloworkingTableOperation = (
         ? dateToFormat(item.shipment.date_by_urgency)
         : '-',
       designation: item.entity.designation,
-      executer: 'executer',
+      executer: getUser(item),
       image: item.entity.ava_path || '',
       name: item.entity.name,
       operations: item?.entity?.techProcesses?.operations?.length || 0,
       parametrs: 'parametrs',
       remaining: leftToDoByMarks(item.current, item),
-      standartTime: 'standartTime',
-      status: item.status,
-      worked: 1,
+      standartTime: Number(item.current?.mainTime) || 0,
+      status,
+      worked: workingForMarks(item.current, item.current.marks),
       workpiece: item.entity?.mat_za_obj?.name || 'Нет заготовки',
-      prevOperation: 'prevOperation',
-      nextOperation: 'nextOperation'
+      prevOperation: item.before ? getShortOperation(item, item.before) : null,
+      nextOperation: item.after ? getShortOperation(item, item.after) : null,
+      statusBadgesType
+    };
+  };
+
+  const getStatus = (
+    item: ModelMetaloworkingByOperation
+  ): [string, 'blue' | 'orange' | 'green'] => {
+    const countShipment = item.kolvo_shipments - item.kolvo_create;
+
+    const countCreate = item.current.createCount;
+
+    if (countShipment - countCreate <= 0) return ['Готово', 'green'];
+    else if (countCreate) return ['Выполняется', 'blue'];
+    else return ['В очереди', 'orange'];
+  };
+
+  const getUser = (item: ModelMetaloworkingByOperation): string =>
+    item?.current?.typeOperation?.users?.[0].login || '';
+
+  const getShortOperation = (
+    item: ModelMetaloworkingByOperation,
+    operation: ModelOperation
+  ): IShortOperationItem => {
+    const total = item.entity.production_ordered;
+    let complited = 0;
+
+    if (operation.marks) {
+      for (const mark of operation.marks) {
+        if (mark.ban !== false && !mark.ban !== false) complited += mark.kol;
+      }
+    }
+
+    return {
+      id: operation.id,
+      name: operation.full_name,
+      total,
+      complited
     };
   };
 
