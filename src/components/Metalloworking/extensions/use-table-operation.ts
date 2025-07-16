@@ -6,7 +6,10 @@ import { MetalloworkingStatus, ParentType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 
-const useTableOperation = (typeOperationId: number,options?: IExtenstionOptions) => {
+const useTableOperation = (
+  typeOperationId: number,
+  options?: IExtenstionOptions
+) => {
   const metalloworkinStore = useMetalworkingStore();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
@@ -17,12 +20,12 @@ const useTableOperation = (typeOperationId: number,options?: IExtenstionOptions)
     items: IMetalloworkingTableOperationItem[];
     page: number;
     searchString: string;
-    status: MetalloworkingStatus,
+    status: MetalloworkingStatus;
     isCanWatch: boolean;
     parentData: {
       parentId: number | null;
-      parentType: ParentType
-    } | null,
+      parentType: ParentType;
+    } | null;
   }>({
     isScrolling: false,
     page: 0,
@@ -43,7 +46,6 @@ const useTableOperation = (typeOperationId: number,options?: IExtenstionOptions)
   const fetchOperations = async (): Promise<any | null> => {
     // функция запроса данных
     const func = async (): Promise<any | null> => {
-
       await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
         page: state.page,
         parentData: state.parentData,
@@ -104,7 +106,7 @@ const useTableOperation = (typeOperationId: number,options?: IExtenstionOptions)
     state.searchString = '';
   };
 
-  const getOperationItems = ()
+  // const getOperationItems = (item:)
 
   return {
     state,

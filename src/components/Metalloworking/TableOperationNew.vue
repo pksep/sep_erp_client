@@ -363,7 +363,7 @@ const handleSelect = (
 };
 
 const checkAndSetTotalCheckbox = (): void => {
-  let isSelected = state.items.length === 0 ? false : true;
+  const isSelected = state.items.length === 0 ? false : true;
 
   if (isSelected)
     state.isTotalSelect = state.items.every(item => item.isSelected);
