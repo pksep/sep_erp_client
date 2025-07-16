@@ -364,6 +364,7 @@ const addMark = operation => {
   state.operationId = operation.id;
   state.objOperationId = operation.tOperationId;
   state.mark_data = entity;
+  state.selectedOperationId = null;
 };
 
 const deleteMarkChild = async (markId: number): Promise<void> => {
@@ -463,6 +464,7 @@ onMounted(async () => {
 });
 
 defineExpose({
+  setOperation,
   deleteMarkChild,
   addMark
 });

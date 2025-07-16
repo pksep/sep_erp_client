@@ -8,17 +8,17 @@
       >
         <template #colspan>
           <col style="width: 28px" />
-          <col style="width: 140px" />
+          <col style="width: 120px" />
           <col style="width: 170px" />
-          <col style="width: 480px" />
+          <col style="width: 280px" />
           <col style="width: 115px" />
-          <col style="width: 90px" />
-          <col style="width: 130px" />
-          <col style="width: 120px" />
-          <col style="width: 120px" />
-          <col style="width: 120px" />
-          <col style="width: 120px" />
+          <col style="width: 45px" />
+          <col style="width: 70px" />
           <col style="width: 100px" />
+          <col style="width: 120px" />
+          <col style="width: 90px" />
+          <col style="width: 120px" />
+          <col style="width: 70px" />
           <col style="width: 100px" />
         </template>
         <template #head>
@@ -115,7 +115,13 @@
                   alt="Изображение"
                   data-testid="ComplectationTable-ImageAvaPath"
                 />
-                <span v-else>-</span>
+                <img
+                  v-else
+                  width="85"
+                  src="@/assets/img/no-content-middle.png"
+                  alt="Изображение"
+                  data-testid="ComplectationTable-ImageAvaPath"
+                />
               </YTableTd>
               <YTableTd data-testid="ComplectationTable-Td-Designation">
                 {{ komp.designation }}
@@ -366,87 +372,89 @@ onMounted(async () => {
   if (!props.izdel) return false;
   state.productionOrdered = props.izdel.production_ordered;
 
-  state.komplect.push({ tableLabel: 'Сборочная единица (Тип Сб)' });
-  if (props.izdel.listCbed) {
-    try {
-      const cb = props.izdel.listCbed;
-      for (const iz of cb) {
-        const cbed = await cbedStore.getOneCbEdById({
-          id: iz.id
-        });
-        if (!cbed) continue;
-        state.komplect.push({
-          id: iz.id,
-          type: 'СБ',
-          designation: iz.designation,
-          name: iz.name,
-          quantity: iz.quantity,
-          units: iz.units,
-          avaPath: cbed.ava_path,
-          quantityAll: cbed.quantity,
-          shipmentsKolvo: cbed.shipments_kolvo,
-          dificit: cbed.deficit
-        });
+  if (!props.isDetal) {
+    state.komplect.push({ tableLabel: 'Сборочная единица (Тип Сб)' });
+    if (props.izdel.listCbed) {
+      try {
+        const cb = props.izdel.listCbed;
+        for (const iz of cb) {
+          const cbed = await cbedStore.getOneCbEdById({
+            id: iz.id
+          });
+          if (!cbed) continue;
+          state.komplect.push({
+            id: iz.id,
+            type: 'СБ',
+            designation: iz.designation,
+            name: iz.name,
+            quantity: iz.quantity,
+            units: iz.units,
+            avaPath: cbed.ava_path,
+            quantityAll: cbed.quantity,
+            shipmentsKolvo: cbed.shipments_kolvo,
+            dificit: cbed.deficit
+          });
+        }
+      } catch (e) {
+        console.error(e);
       }
-    } catch (e) {
-      console.error(e);
     }
-  }
-  state.komplect.push({ tableLabel: 'Детали (Тип Д)' });
-  if (props.izdel.listDetal) {
-    try {
-      const det = props.izdel.listDetal;
-      for (const iz of det) {
-        const detal = await detalStore.getOneDetal({
-          id: iz.id,
-          modelsInclude: []
-        });
-        if (!detal) continue;
+    state.komplect.push({ tableLabel: 'Детали (Тип Д)' });
+    if (props.izdel.listDetal) {
+      try {
+        const det = props.izdel.listDetal;
+        for (const iz of det) {
+          const detal = await detalStore.getOneDetal({
+            id: iz.id,
+            modelsInclude: []
+          });
+          if (!detal) continue;
 
-        state.komplect.push({
-          id: iz.id,
-          type: 'Д',
-          avaPath: detal.ava_path,
-          designation: iz.designation,
-          name: iz.name,
-          quantity: iz.quantity,
-          units: iz.units,
-          quantityAll: detal.quantity,
-          shipmentsKolvo: detal.shipments_kolvo,
-          dificit: detal.deficit
-        });
+          state.komplect.push({
+            id: iz.id,
+            type: 'Д',
+            avaPath: detal.ava_path,
+            designation: iz.designation,
+            name: iz.name,
+            quantity: iz.quantity,
+            units: iz.units,
+            quantityAll: detal.quantity,
+            shipmentsKolvo: detal.shipments_kolvo,
+            dificit: detal.deficit
+          });
+        }
+      } catch (e) {
+        console.error(e);
       }
-    } catch (e) {
-      console.error(e);
     }
-  }
-  state.komplect.push({
-    tableLabel: 'Стандартные или покупные детали (Тип ПД)'
-  });
-  if (props.izdel.listPokDet) {
-    try {
-      const pd = props.izdel.listPokDet;
-      for (const iz of pd) {
-        const mat = await materialStore.fetchGetOneMaterial({
-          id: iz.id,
-          light: true
-        });
-        if (!mat) continue;
-        state.komplect.push({
-          id: iz.id,
-          type: 'ПД',
-          avaPath: '',
-          designation: iz.designation,
-          name: iz.name,
-          quantity: iz.quantity,
-          units: iz.units,
-          quantityAll: mat.quantity,
-          shipmentsKolvo: mat.shipments_kolvo,
-          dificit: mat.quantity - mat.shipments_kolvo
-        });
+    state.komplect.push({
+      tableLabel: 'Стандартные или покупные детали (Тип ПД)'
+    });
+    if (props.izdel.listPokDet) {
+      try {
+        const pd = props.izdel.listPokDet;
+        for (const iz of pd) {
+          const mat = await materialStore.fetchGetOneMaterial({
+            id: iz.id,
+            light: true
+          });
+          if (!mat) continue;
+          state.komplect.push({
+            id: iz.id,
+            type: 'ПД',
+            avaPath: '',
+            designation: iz.designation,
+            name: iz.name,
+            quantity: iz.quantity,
+            units: iz.units,
+            quantityAll: mat.quantity,
+            shipmentsKolvo: mat.shipments_kolvo,
+            dificit: mat.quantity - mat.shipments_kolvo
+          });
+        }
+      } catch (e) {
+        console.error(e);
       }
-    } catch (e) {
-      console.error(e);
     }
   }
   state.komplect.push({ tableLabel: 'Расходные материалы (Тип РМ)' });

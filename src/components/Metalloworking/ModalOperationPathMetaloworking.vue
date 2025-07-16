@@ -40,6 +40,7 @@
         </h3>
       </div>
       <ComplectationTable
+        is-detal
         style="margin-bottom: 100px"
         v-if="!!state.fetchedMetaloworking?.detal"
         :izdel="state.fetchedMetaloworking?.detal"
