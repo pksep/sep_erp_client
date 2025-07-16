@@ -3,10 +3,10 @@
     :open="state.openModal"
     @close="closeModal"
     :data-testid="props.dataTestid"
-    width="1536px"
+    width="1666px"
   >
     <template #title>Производственный путь</template>
-    <div v-if="!state.loader">
+    <div v-if="!state.loader" id="spec_table">
       <Information
         style="margin-bottom: 100px"
         v-if="state.fetchedAssemble?.cbed"
@@ -176,15 +176,29 @@ const addMarkChild = () => {
 };
 
 const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `.link { color: black !important; }`;
+  document.head.appendChild(style);
   print({
     printable: 'spec_table',
     type: 'html',
     targetStyles: ['*'],
-    ignoreElements: ['button_control'],
-    documentTitle: 'Производственный путь сборки',
+    documentTitle: 'Производственный путь',
     font_size: '10pt',
-    maxWidth: '100%'
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
   } as any);
+  style.remove();
 };
 
 const initialize = async () => {
@@ -299,7 +313,7 @@ h4 {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1476px;
+  width: 1606px;
   height: 80px;
   border-radius: 10px;
   display: flex;
