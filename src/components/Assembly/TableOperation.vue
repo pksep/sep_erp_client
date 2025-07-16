@@ -56,8 +56,17 @@
           </YTableTh>
         </template>
       </YHeadTableRow>
+      <YHeadTableRow>
+        <YTableTh class="search" colspan="21">
+          <YSearch
+            :placeholder="$tt('tableOperation.placeholder')"
+            v-model="state.searchString"
+            show-history
+            @enter="handleSearch"
+          />
+        </YTableTh>
+      </YHeadTableRow>
     </template>
-    <template #search> </template>
     <template #body> </template>
   </YTable>
   <!--
@@ -604,7 +613,7 @@ const setObject = ass => {
   state.assemblySet = ass;
 };
 
-const keySearch = async str => {
+const handleSearch = async str => {
   state.loader = true;
   emit('unmount_clear_filters');
   assembleStore.clearAssemble();
@@ -806,5 +815,45 @@ defineExpose({
 
 <style scoped>
 .assembly-table-operation {
+  height: calc(100vh - 358px);
+  overflow: hidden;
+  & th {
+    line-height: 100%;
+  }
+  & th.table-operation__th-checkbox {
+    width: 50px;
+  }
+  & th.table-operation__th-popover1,
+  & th.table-operation__th-popover2 {
+    width: 28px;
+  }
+  & th.table-operation__th-number {
+    width: 68px;
+  }
+  & th.table-operation__th-createMark {
+    width: 80px;
+  }
+  & th.table-operation__th-image,
+  th.table-operation__th-articl {
+    width: 140px;
+  }
+  & th.table-operation__th-name {
+    width: 300px;
+  }
+  & th.table-operation__th-count,
+  th.table-operation__th-datePlanOrdered,
+  th.table-operation__th-dateByUrgency,
+  th.table-operation__th-operation,
+  th.table-operation__th-status,
+  th.table-operation__th-maked,
+  th.table-operation__th-remainder {
+    width: 100px;
+  }
+  th.table-operation__th-timeNorm {
+    width: 210px;
+  }
+  th.table-operation__th-marks {
+    width: 350px;
+  }
 }
 </style>

@@ -236,6 +236,7 @@ export default {
     companyWideTasks: 'Общецеховые задачи'
   },
   tableOperation: {
+    placeholder: 'Поиск по обозначению, наименованию и заготовке',
     number: '№',
     createMark: 'Создать отметку',
     image: 'Изображение',

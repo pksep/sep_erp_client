@@ -1,11 +1,11 @@
 <template>
-  <section :data-testid="props.dataTestid">
+  <section :data-testid="props.dataTestid" class="assembly-operation">
     <div
-      class="deficit-cbed__with-filters"
+      class="order-filter__with-filters"
       :data-testid="`${props.dataTestid}-WithFilters`"
     >
       <OrderFilter
-        class="deficit-cbed__order-filter"
+        class="order-filter"
         data-testid="DeficitCbed-Filters-OrderFilter"
         is-one
       />
@@ -14,7 +14,7 @@
       @unmount-type="typeOrderFiltering"
       -->
       <div
-        class="deficit-cbed-filters"
+        class="order-filter-wrapper__filters"
         :data-testid="`${props.dataTestid}-Filters`"
       >
         <ParentFilter />
@@ -27,7 +27,7 @@
           @change="value => selectFilter(value)"
         />
       </div>
-      <div>
+      <div class="order-filter__section">
         <TableOperation
           :parent-data="state.parentData"
           :select-status-operation="state.selectStatusOperation"
@@ -36,35 +36,35 @@
           is-assembly
           data-testid="TableOperationBody-TableOperation-TableOperation"
         />
-        <!-- ref="tableOperationRef" -->
-        <!-- :starting_print="state.starting_print" -->
-        <!-- @unmount_clear_filters="unmount_clear_filters" -->
-        <div class="assembly-operation__buttons">
-          <YButton
-            @click="selectTablecolum"
-            size="small"
-            data-testid="TableOperationBody-Button-SelectTableColumns"
-          >
-            Столбцы для печати
-          </YButton>
-          <YButton
-            @click="uploadToExcel"
-            size="small"
-            disabled
-            data-testid="TableOperationBody-Button-ExportToExcel"
-          >
-            Экспорт в EXCEL
-          </YButton>
-          <YButton
-            @click="shapeBid"
-            :disabled="!state.hasAcess"
-            size="small"
-            data-testid="TableOperationBody-Button-ShapeBid"
-          >
-            Сформировать заявку
-          </YButton>
-        </div>
       </div>
+      <!-- ref="tableOperationRef" -->
+      <!-- :starting_print="state.starting_print" -->
+      <!-- @unmount_clear_filters="unmount_clear_filters" -->
+    </div>
+    <div class="assembly-operation__buttons">
+      <YButton
+        @click="selectTablecolum"
+        size="small"
+        data-testid="TableOperationBody-Button-SelectTableColumns"
+      >
+        Столбцы для печати
+      </YButton>
+      <YButton
+        @click="uploadToExcel"
+        size="small"
+        disabled
+        data-testid="TableOperationBody-Button-ExportToExcel"
+      >
+        Экспорт в EXCEL
+      </YButton>
+      <YButton
+        @click="shapeBid"
+        :disabled="!state.hasAcess"
+        size="small"
+        data-testid="TableOperationBody-Button-ShapeBid"
+      >
+        Сформировать заявку
+      </YButton>
     </div>
   </section>
 </template>
@@ -113,9 +113,6 @@ const state = reactive({
   assembly_set: null,
   starting_print: false,
 
-  css: {
-    tbody_header: 'fixed_table_85'
-  },
   getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
@@ -289,61 +286,15 @@ onUnmounted(async () => {
 </script>
 
 <style scoped>
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 65vh !important;
-  overflow-y: scroll;
-}
-th {
-  word-break: break-all;
+@import '@/assets/style/order-filters.css';
+
+.assembly-operation {
+  display: grid;
 }
 
-.params_td {
-  padding: 0px;
-}
-.header_block > p {
-  margin: 5px;
-}
-.header_block label {
-  margin: 0px;
-  cursor: pointer;
-  user-select: none;
-}
-.last_column {
+.assembly-operation__buttons {
+  justify-self: end;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-}
-.last_column > span:last-child {
-  font-size: 12px;
-  margin-top: 5px;
-}
-.last_column > span:first-child {
-  font-size: 14px;
-  font-weight: bold;
-}
-.p_select_header {
-  display: flex;
-  align-items: center;
-}
-.p_select_header > select {
-  width: 100px;
-}
-.shipments_block {
-  flex: 33%;
-
-  margin-right: 3px;
-}
-.body_container {
-  position: relative;
-  display: flex;
-}
-.select-responsible {
-  width: 200px;
-}
-.fixed_table_85 {
-  top: 0px;
+  gap: 10px;
 }
 </style>
