@@ -299,6 +299,7 @@ const useAssembleComplectTable = (
       remaining: moreMinusNum(
         assemble.kolvo_shipments - assemble.kolvo_create - assemble.collected
       ),
+      deficits: assemble?.cbed?.deficit || undefined,
       id: assemble.id,
       attention: assemble?.cbed?.attention || false,
       kits

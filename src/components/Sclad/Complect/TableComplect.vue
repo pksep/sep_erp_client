@@ -88,6 +88,15 @@
         </YTableTh>
 
         <YTableTh
+          v-if="props.type === IzdType.cbed"
+          class="table-complect__th table-complect__th_deficit"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Deficit`"
+        >
+          Дефициты
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_readness"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
@@ -340,6 +349,16 @@
             </div>
           </YTableTd>
 
+          <!-- Дефициты -->
+          <YTableTd
+            v-if="props.type === IzdType.cbed"
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Deficits`"
+          >
+            {{ item.deficits }}
+          </YTableTd>
+
           <!-- Уровень готовности к комплектации -->
           <YTableTd
             class="table-complect__td center"
@@ -408,6 +427,7 @@
                 <YPopover
                   class="table-complect__popover"
                   tooltip="Примечание и др."
+                  position="top-right"
                   :is-show="stateKitPopover.popoverOpen[kit.id]"
                   :options="kit.kitPopover"
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"

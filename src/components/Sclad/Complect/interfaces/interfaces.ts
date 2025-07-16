@@ -73,6 +73,7 @@ export interface ITableComplectItem {
   dateUrgency: string;
   dataShipment: string;
   operations: number;
+  deficits?: number;
   status: number;
   readness: number;
   complited: number;
