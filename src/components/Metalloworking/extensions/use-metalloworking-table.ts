@@ -301,7 +301,7 @@ const useMetalloworkinTable = (options?: {
 
     const orderedByProduction = productionOperationTas?.quantity || 0;
 
-    const timeToProduction = item.tech_process?.operations.length
+    const timeToProduction = item.tech_process?.operations?.length
       ? timeComplitedForOperations(item.tech_process.operations)
       : 0;
 
