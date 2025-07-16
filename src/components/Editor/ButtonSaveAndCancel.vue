@@ -108,7 +108,6 @@
   </div>
   <ModalConfirm
     v-if="state.banDialogOpen"
-    :data-testid="`${props.dataTestid}-ModalConfirm`"
     :open="state.banDialogOpen"
     @unmount-close="() => (state.banDialogOpen = false)"
     @unmount-confirm="banned"
@@ -132,7 +131,9 @@ import { useBanItem } from '@/extensions/use-ban-item';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 
-const props = defineProps<IButtonSaveAndCancelProps>();
+const props = withDefaults(defineProps<IButtonSaveAndCancelProps>(), {
+  dataTestid: 'ButtonSaveAndCancel'
+});
 
 const state = reactive({
   banDialogOpen: false
