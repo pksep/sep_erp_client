@@ -1,10 +1,12 @@
+import { IMetalloworkingTableOperationItem } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import { MetalloworkingStatus, ParentType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 
-const useTableOperation = (options?: IExtenstionOptions) => {
+const useTableOperation = (typeOperationId: number,options?: IExtenstionOptions) => {
   const metalloworkinStore = useMetalworkingStore();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
@@ -12,14 +14,23 @@ const useTableOperation = (options?: IExtenstionOptions) => {
 
   const state = reactive<{
     isScrolling: boolean;
+    items: IMetalloworkingTableOperationItem[];
     page: number;
     searchString: string;
+    status: MetalloworkingStatus,
     isCanWatch: boolean;
+    parentData: {
+      parentId: number | null;
+      parentType: ParentType
+    } | null,
   }>({
     isScrolling: false,
     page: 0,
     searchString: '',
-    isCanWatch: true
+    isCanWatch: true,
+    items: [],
+    status: MetalloworkingStatus.all,
+    parentData: null
   });
 
   watch([() => state.searchString], async () => {
@@ -31,7 +42,18 @@ const useTableOperation = (options?: IExtenstionOptions) => {
 
   const fetchOperations = async (): Promise<any | null> => {
     // функция запроса данных
-    const func = async (): Promise<any | null> => {};
+    const func = async (): Promise<any | null> => {
+
+      await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
+        page: state.page,
+        parentData: state.parentData,
+        detalIds: [],
+        shipmentId: 1,
+        searchString: state.searchString,
+        operationId: typeOperationId,
+        status: state.status
+      });
+    };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
     // в основном для loader
@@ -81,6 +103,8 @@ const useTableOperation = (options?: IExtenstionOptions) => {
     clearPagination();
     state.searchString = '';
   };
+
+  const getOperationItems = ()
 
   return {
     state,
