@@ -224,6 +224,10 @@
                   >
                     {{ assemble.name }}
                   </button>
+                  <AlertTriangle
+                    v-if="assemble.attention"
+                    :text="assemble.description"
+                  />
                   <DiscontinuedIcon v-if="assemble.discontinued" />
                 </YTableTd>
 
@@ -416,7 +420,7 @@
     </div>
     <ModalConfirm
       :open="state.banDialog"
-      @unmount-confirm="banned"
+      @unmount-confirm="handleBan"
       @unmount-close="state.banDialog = false"
       :data-testid="`${props.dataTestid}-BanModal`"
     >
@@ -538,6 +542,7 @@ import ExportTable from '@/UI/ExportTable/ExportTable.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 import {
   ActionEntityTypes,
@@ -656,6 +661,7 @@ const state = reactive({
   chooseExcel: false,
   openPopover: {},
   checkAss: new Set(),
+  assemblyIds: [],
   parentData: null,
 
   getAssembles: computed(() => assembleStore.getAssembles),
@@ -712,7 +718,6 @@ const openBuildOperation = (): void => {
 
 const handleSearch = async (str: string): Promise<void> => {
   state.loader = true;
-  state.checkAss.clear();
   clearPaginationData();
   state.searchString = str;
   await updateData();
@@ -735,13 +740,13 @@ const closePopover = (id: number): void => {
   state.openPopover[id] = false;
 };
 
-const banned = async (): Promise<void> => {
+const handleBan = async (): Promise<void> => {
   if (!state.selectAssembly)
     return showMessage('', 'Выберите объект для удаления', 'w');
   state.loader = true;
   await assembleStore.fetchAssemblyDelete(state.selectAssembly.id);
 
-  state.checkColumns.clear();
+  state.checkAss.clear();
   clearPaginationData();
   await updateData();
 
@@ -1107,7 +1112,7 @@ const callPagination = (event: Event): void => {
 
 const checkAll = (val: boolean | null): void => {
   if (val === null) return;
-  if (val) state.getAssembles.forEach(user => state.checkAss.add(user.id));
+  if (val) state.assemblyIds.forEach(entity => state.checkAss.add(entity));
   else state.checkAss.clear();
 };
 
@@ -1125,6 +1130,7 @@ onMounted(async () => {
   state.searchString = '';
   clearPaginationData();
   await updateData();
+  state.getAssembles.forEach(entity => state.assemblyIds.push(entity.id));
   state.loader = false;
 });
 
@@ -1262,10 +1268,6 @@ td.assembly__td-type {
 
 .assembly-table {
   font-size: 14px;
-  & td {
-    overflow-wrap: anywhere;
-    hyphens: auto;
-  }
   th.assemble__table-th__checkbox {
     width: 50px;
   }

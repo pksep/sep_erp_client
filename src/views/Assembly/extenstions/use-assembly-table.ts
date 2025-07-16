@@ -91,10 +91,11 @@ export const useAssembleTable = ({
       id: item?.id,
       cbedId: item?.cbed?.id,
       discontinued: item?.cbed.discontinued,
+      attention: item?.cbed.attention,
       image: item?.cbed?.ava_path || '',
       type: item?.type_izd,
       designation: item?.cbed?.designation || '-',
-      description: item?.description,
+      description: item?.cbed?.description,
       name: item?.cbed?.name,
       ordered: item?.cbed.production_ordered,
       dateByUrgency: item?.shipment?.date_by_urgency

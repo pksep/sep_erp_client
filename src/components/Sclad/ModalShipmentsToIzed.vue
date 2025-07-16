@@ -635,8 +635,11 @@ const openProductionTask = (taskId: number): void => {
 
 watch(
   () => props.open,
-  () => {
+  async () => {
     state.openModal = props.open;
+    state.loader = true;
+    await computedShipments();
+    state.loader = false;
   }
 );
 
