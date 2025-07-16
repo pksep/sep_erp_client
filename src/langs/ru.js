@@ -258,7 +258,7 @@ export default {
     ordered: 'Заказано',
     dateByUrgency: 'Дата по срочности',
     datePlanOrered: 'Дата плановой отгрузки',
-    orderDemand: 'Потреб-ность...',
+    orderDemand: 'Потребность...',
     orderDemandTooltip: 'Потребность по заказам склада или покупателя',
     deficit: 'Дефицит с учетом...',
     deficitTooltip: 'Дефицит с учётом минимального остатка',

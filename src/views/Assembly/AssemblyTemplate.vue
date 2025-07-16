@@ -1262,6 +1262,10 @@ td.assembly__td-type {
 
 .assembly-table {
   font-size: 14px;
+  & td {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
   th.assemble__table-th__checkbox {
     width: 50px;
   }
@@ -1304,15 +1308,9 @@ td.assembly__td-type {
   th.assembly__table-th {
     --th-vertical-padding: 7.5px;
     --th-horizontal-padding: 7px;
-    word-wrap: break-word;
-    overflow: hidden;
     line-height: 17px;
     & :deep(div.tooltip-yui-kit) {
       width: initial;
-      & .tooltip-yui-kit__hint {
-        word-wrap: break-word;
-        overflow: hidden;
-      }
     }
   }
 

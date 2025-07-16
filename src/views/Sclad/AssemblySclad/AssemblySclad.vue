@@ -16,13 +16,11 @@ import { AssemblyTableTypeEnum } from '@/views/Assembly/interfaces/interfaces';
     width: 100px;
   }
   & th.assembly__table-orderDemand {
-    width: 90px;
-    word-break: break-all;
-    overflow: hidden;
-    line-height: 100%;
-    & :deep(.tooltip-yui-kit) {
-      display: block;
-      hyphens: auto;
+    width: 88px;
+    hyphens: auto;
+    & :deep(div.tooltip-yui-kit) {
+      word-break: break-all;
+      overflow-wrap: anywhere;
       text-wrap: balance;
     }
   }
