@@ -1,9 +1,23 @@
 <template>
+  <BasePage class="cutting-list" data-testid="CuttingList">
+    <template #title>
+      Комплектация производства - Заготовительная операция - Листовая Резка
+    </template>
+
+    <template #default>
+      <div class="cutting-list__content">
+        <TableOperationNew
+          class="cutting-list__table"
+          :items="stateOperations.items"
+        />
+      </div>
+    </template>
+  </BasePage>
+
   <div data-testid="CuttingList">
     <h3 data-testid="CuttingList-Title-ProductionAssemblySheetCutting">
       Комплектация производства - Заготовительная операция - Листовая Резка
     </h3>
-    <TableOperationNew :items="[]" />
     <TableOperationBody
       v-if="state.showTableOperation"
       :type_operation_id="state.type_operation_id"
@@ -41,9 +55,28 @@ import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 import TableOperationNew from '@/components/Metalloworking/TableOperationNew.vue';
+import useMetalloworkingTableOperation from '@/components/Metalloworking/extensions/use-metalloworking-table-operation';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
+
+const { fetchOperations, state: stateOperations } =
+  useMetalloworkingTableOperation(() => state.type_operation_id, {
+    decorators: {
+      fetch: calle => {
+        return async () => {
+          try {
+            state.loader = true;
+            return await calle();
+          } finally {
+            state.loader = false;
+          }
+        };
+      }
+    }
+  });
+
 const state = reactive({
   name_operation: '',
   type_operation_id: null,
@@ -68,5 +101,18 @@ onMounted(async () => {
     }
   }
   state.loader = false;
+
+  await fetchOperations();
 });
 </script>
+
+<style lang="css" scoped>
+.cutting-list {
+}
+.cutting-list__content {
+}
+
+.cutting-list__table {
+  max-height: calc(100vh - 300px);
+}
+</style>

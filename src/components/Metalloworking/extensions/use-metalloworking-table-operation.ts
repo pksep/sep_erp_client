@@ -2,12 +2,16 @@ import { IMetalloworkingTableOperationItem } from '@/components/Metalloworking/i
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { MetalloworkingStatus, ParentType } from '@sep-erp-server/zod-shared';
+import {
+  MetalloworkingStatus,
+  ModelMetaloworking,
+  ParentType
+} from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { reactive, toValue, watch } from 'vue';
 
-const useTableOperation = (
-  typeOperationId: number,
+const useMetalloworkingTableOperation = (
+  typeOperationId: () => number,
   options?: IExtenstionOptions
 ) => {
   const metalloworkinStore = useMetalworkingStore();
@@ -24,8 +28,8 @@ const useTableOperation = (
     isCanWatch: boolean;
     parentData: {
       parentId: number | null;
-      parentType: ParentType;
-    } | null;
+      parentType: ParentType | null;
+    };
   }>({
     isScrolling: false,
     page: 0,
@@ -33,7 +37,10 @@ const useTableOperation = (
     isCanWatch: true,
     items: [],
     status: MetalloworkingStatus.all,
-    parentData: null
+    parentData: {
+      parentId: null,
+      parentType: null
+    }
   });
 
   watch([() => state.searchString], async () => {
@@ -46,15 +53,25 @@ const useTableOperation = (
   const fetchOperations = async (): Promise<any | null> => {
     // функция запроса данных
     const func = async (): Promise<any | null> => {
-      await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
-        page: state.page,
-        parentData: state.parentData,
-        detalIds: [],
-        shipmentId: 1,
-        searchString: state.searchString,
-        operationId: typeOperationId,
-        status: state.status
-      });
+      const res =
+        await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
+          page: state.page,
+          parentData: state.parentData,
+          detalIds: [],
+          shipmentId: null,
+          searchString: state.searchString,
+          operationId: toValue(typeOperationId),
+          status: state.status
+        });
+
+      if (res) {
+        state.items = state.items.concat(
+          res.rows.map(item => getOperationItems(item))
+        );
+        return res;
+      }
+
+      console.log(state.items);
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -90,6 +107,7 @@ const useTableOperation = (
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
+      metalloworkinStore.clearMetallworking();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -102,11 +120,36 @@ const useTableOperation = (
   };
 
   const resetFilters = (): void => {
-    clearPagination();
+    state.isCanWatch = false;
     state.searchString = '';
+    state.isCanWatch = true;
   };
 
-  // const getOperationItems = (item:)
+  const getOperationItems = (
+    item: ModelMetaloworking
+  ): IMetalloworkingTableOperationItem => {
+    return {
+      id: item.id,
+      complited: item.kolvo_create,
+      count: item.kolvo_shipments,
+      dataExecution: '2',
+      dateShipment: '2',
+      dateUrgency: '2',
+      designation: 'designation',
+      executer: 'executer',
+      image: item.entity.ava_path || '',
+      name: item.entity.name,
+      operations: item?.entity?.techProcesses?.operations?.length || 0,
+      parametrs: 'parametrs',
+      remaining: item.kolvo_shipments - item.kolvo_create,
+      standartTime: 'standartTime',
+      status: 'working',
+      worked: 1,
+      workpiece: 'workpiece',
+      prevOperation: 'prevOperation',
+      nextOperation: 'nextOperation'
+    };
+  };
 
   return {
     state,
@@ -118,4 +161,4 @@ const useTableOperation = (
   };
 };
 
-export default useTableOperation;
+export default useMetalloworkingTableOperation;

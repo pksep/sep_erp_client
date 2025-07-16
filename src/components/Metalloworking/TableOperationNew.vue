@@ -517,4 +517,9 @@ th.table-operation-new__th {
 .table-operation-new__td_next-operation {
   background-color: var(--green1);
 }
+
+.table-operation-new__image {
+  width: 85px;
+  height: 76px;
+}
 </style>
