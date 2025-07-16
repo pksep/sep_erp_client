@@ -1,4 +1,7 @@
-import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
+import {
+  MetalloworkingStatus,
+  StatusScladWorking
+} from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ITableEmit,
@@ -46,7 +49,7 @@ export interface IMetalloworkingTableOperationItem {
   workpiece: string;
   operations: number;
   prevOperation?: string;
-  status: 'working' | 'in line';
+  status: StatusScladWorking;
   complited: number;
   remaining: number;
   standartTime: number | string;

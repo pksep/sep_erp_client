@@ -213,7 +213,7 @@
 
         <!-- Кол-во, шт -->
         <YTableTd class="table-operation-new__td center">
-          {{ item.complited }}
+          {{ item.count }}
         </YTableTd>
 
         <!-- Дата по срочности -->
