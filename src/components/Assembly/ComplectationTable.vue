@@ -81,7 +81,7 @@
           >
             <YTableTh
               v-if="komp.tableLabel"
-              colspan="14"
+              colspan="13"
               class="table-label center"
               :data-testid="`ComplectationTable-TableBody-TableLabel${komp.id}`"
               >{{ komp.tableLabel }}</YTableTh
