@@ -13,9 +13,11 @@ import {
   ParentTypeEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { nextTick, reactive, watch } from 'vue';
+import { reactive, toValue, watch } from 'vue';
 
-const useComingAssembleTable = (options?: IExtenstionOptions) => {
+const useComingAssembleTable = (
+  options: IExtenstionOptions & { isCanWach: () => boolean }
+) => {
   const assembleStore = useAssembleStore();
   const userStore = useUsersStore();
   const { getAssembles, getAssemblesCount } = storeToRefs(assembleStore);
@@ -37,9 +39,10 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
   });
 
   watch([() => state.searchString, () => state.filters], async () => {
-    await nextTick();
-    clearPagination();
-    await fetchAssembleComing();
+    if (toValue(options.isCanWach)) {
+      clearPagination();
+      await fetchAssembleComing();
+    }
   });
 
   const fetchAssembleComing = async (): Promise<void> => {
