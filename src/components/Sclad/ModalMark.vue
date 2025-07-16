@@ -541,7 +541,6 @@ import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -554,6 +553,7 @@ import {
 import Loader from '@/UI/Loader.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { getFirstTime } from 'sep-yui';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -697,7 +697,7 @@ const save = async (): Promise<void> => {
   const data = {
     kol: +state.actualKol,
     brak: state.brak,
-    date_build: state.date,
+    date_build: getFirstTime(state.date),
     user_id: state.userId,
     oper_id: state.operationId,
     assemble_id: state.assembleId,
@@ -721,7 +721,7 @@ const fethUpdate = async (): Promise<void> => {
   const res = await marksStore.fetchUpdateMarks({
     id: props.markId,
     kol: +state.actualKol,
-    date_build: state.date,
+    date_build: getFirstTime(state.date).toISOString(),
     description: state.description,
     user_id: state.userId,
     brak: state.brak,
@@ -871,9 +871,6 @@ onBeforeMount(async () => {
   state.loader = false;
 });
 
-onMounted(() => {
-  state.openModal = true;
-});
 const updateObjMaxKolvo = () => {
   if (state.brak) {
     state.objMaxDet = state.objKolvoAll;
@@ -915,6 +912,10 @@ const updateObjMaxKolvo = () => {
     console.log(state.actualKol);
   }
 };
+
+onMounted(() => {
+  state.openModal = true;
+});
 </script>
 
 <style scoped>

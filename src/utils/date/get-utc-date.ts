@@ -1,12 +1,6 @@
-export const getUTCDate = (date: Date): Date => {
-  if (!date) return;
-  const dateObject = {
-    year: date.getFullYear(),
-    month: date.getMonth(),
-    day: date.getDate()
-  };
-  return new Date(Date.UTC(dateObject.year, dateObject.month, dateObject.day));
-};
+import { getFirstTime } from 'sep-yui';
+
+export const getUTCDate = getFirstTime;
 
 export const convertUTCToLocal = utcDateString => {
   const date = new Date(utcDateString);

@@ -35,7 +35,6 @@
  * Кликнул на  "График потребления"
  */
 
-import DatePicterRange from '@/UI/DatePicterRange.vue';
 import { useModal } from '@/extensions/use-modal';
 import type { IDataTestidProp } from '@/utils/types/types';
 

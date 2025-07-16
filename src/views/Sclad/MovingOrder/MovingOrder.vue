@@ -170,7 +170,6 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddMoving from '@/components/Sclad/MovingOrder/ModalAddMoving';
-import DatePicterRange from '@/UI/DatePicterRange';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeliveriesStore } from '@/stores/deliveries';
