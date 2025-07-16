@@ -384,9 +384,7 @@
     </div>
 
     <ModalInstrumentInformation
-      :open="
-        state.showItemId && state.showItemType === ActionEntityTypes.instrument
-      "
+      :open="state.isShowInstrumentInformation"
       :id="state.showItemId"
       :data-testid="`${props.dataTestid}-ModalInstrumentInformation`"
       @unmount-close="closeItemModal"
@@ -474,6 +472,7 @@ const state = reactive({
   historyShow: false,
   banDialogOpen: false,
   openModal: false,
+  isShowInstrumentInformation: false,
   showItemId: null,
   showItemType: null as typeOfItem,
   formData: null,
@@ -491,9 +490,13 @@ const state = reactive({
 const openItemModal = (id: number, type: ActionEntityTypes) => {
   state.showItemId = id;
   state.showItemType = type;
+
+  if (state.showItemType === ActionEntityTypes.instrument)
+    state.isShowInstrumentInformation = true;
 };
 
 const closeItemModal = () => {
+  state.isShowInstrumentInformation = false;
   state.showItemId = null;
   state.showItemType = null;
 };
