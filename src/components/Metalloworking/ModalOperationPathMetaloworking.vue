@@ -3,12 +3,13 @@
     :open="state.openModal"
     @close="closeModal"
     :data-testid="props.dataTestid"
-    width="1536px"
+    width="1636px"
   >
     <template #title>Производственный путь</template>
     <div
       v-if="!state.loader"
       data-testid="ModalOperationPathMetaloworking-LoadingBlock"
+      id="spec_table"
     >
       <Information
         is-detal
@@ -168,6 +169,9 @@ const addMarkChild = () => {
 };
 
 const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `.link { color: black !important; }`;
+  document.head.appendChild(style);
   print({
     printable: 'spec_table',
     type: 'html',
@@ -175,8 +179,20 @@ const printPage = (): void => {
     ignoreElements: ['button_control'],
     documentTitle: 'Производственный путь детали',
     font_size: '10pt',
-    maxWidth: '100%'
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
   } as any);
+  style.remove();
 };
 
 // const deleteMarkChild = () => {
@@ -333,7 +349,7 @@ table th {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1476px;
+  width: 1606px;
   height: 80px;
   border-radius: 10px;
   display: flex;

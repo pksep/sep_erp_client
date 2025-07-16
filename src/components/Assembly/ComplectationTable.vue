@@ -13,13 +13,14 @@
           <col style="width: 280px" />
           <col style="width: 115px" />
           <col style="width: 45px" />
-          <col style="width: 70px" />
           <col style="width: 100px" />
-          <col style="width: 120px" />
-          <col style="width: 90px" />
-          <col style="width: 120px" />
+          <col style="width: 60px" />
           <col style="width: 70px" />
+          <col style="width: 110px" />
           <col style="width: 100px" />
+          <col style="width: 100px" />
+          <col style="width: 80px" />
+          <col style="width: 120px" />
         </template>
         <template #head>
           <YHeadTableRow
@@ -40,12 +41,15 @@
               >Процент выполнения</YTableTh
             >
             <YTableTh data-testid="ComplectationTable-Th-Units">ЕИ</YTableTh>
+            <YTableTh data-testid="ComplectationTable-Th-Operations"
+              >Операции</YTableTh
+            >
             <YTableTh data-testid="ComplectationTable-Th-QuantityPerSB">
               Кол-во на 1 СБ
             </YTableTh>
-            <YTableTh data-testid="ComplectationTable-Th-Demand"
-              >Потребность</YTableTh
-            >
+            <YTableTh data-testid="ComplectationTable-Th-TotalQuantity">
+              Кол-во всего
+            </YTableTh>
             <YTableTh
               style="padding-inline: 15px"
               data-testid="ComplectationTable-Th-Demand-Task"
@@ -56,17 +60,17 @@
               data-testid="ComplectationTable-Th-Deficit-Task"
               >Дефицит по ПЗ</YTableTh
             >
+            <YTableTh data-testid="ComplectationTable-Th-Demand"
+              >Потребность</YTableTh
+            >
+            <YTableTh data-testid="ComplectationTable-Th-TotalDeficit">
+              Дефицит всего
+            </YTableTh>
             <YTableTh
               style="padding-inline: 10px"
               data-testid="ComplectationTable-Th-TotalQuantitySclad"
             >
               Общая потребность на склад
-            </YTableTh>
-            <YTableTh data-testid="ComplectationTable-Th-TotalQuantity">
-              Кол-во всего
-            </YTableTh>
-            <YTableTh data-testid="ComplectationTable-Th-TotalDeficit">
-              Дефицит всего
             </YTableTh>
           </YHeadTableRow>
         </template>
@@ -79,7 +83,7 @@
           >
             <YTableTh
               v-if="komp.tableLabel"
-              colspan="13"
+              colspan="14"
               class="table-label center"
               :data-testid="`ComplectationTable-TableBody-TableLabel${komp.id}`"
               >{{ komp.tableLabel }}</YTableTh
@@ -172,34 +176,16 @@
                 >
               </YTableTd>
               <YTableTd
+                class="link center"
+                data-testid="ComplectationTable-Td-Operations"
+              >
+                {{ '??' }}
+              </YTableTd>
+              <YTableTd
                 class="center"
                 data-testid="ComplectationTable-Td-Quantity"
               >
                 {{ komp.quantity }}
-              </YTableTd>
-              <YTableTd
-                class="center"
-                data-testid="ComplectationTable-Td-Demand"
-              >
-                {{ Number(state.productionOrdered) * Number(komp.quantity) }}
-              </YTableTd>
-              <YTableTd
-                class="center"
-                data-testid="ComplectationTable-Td-Quantity-Task"
-              >
-                {{ 0 }}
-              </YTableTd>
-              <YTableTd
-                class="center"
-                data-testid="ComplectationTable-Td-Deficit-Task"
-              >
-                {{ 0 }}
-              </YTableTd>
-              <YTableTd
-                class="center"
-                data-testid="ComplectationTable-Td-TotalQuantitySclad"
-              >
-                {{ komp.shipmentsKolvo }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -209,9 +195,33 @@
               </YTableTd>
               <YTableTd
                 class="center"
+                data-testid="ComplectationTable-Td-Quantity-Task"
+              >
+                {{ komp.productionOrdered }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Deficit-Task"
+              >
+                {{ Math.min(komp.productionOrdered - komp.quantityAll, 0) }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-Demand"
+              >
+                {{ Number(state.productionOrdered) * Number(komp.quantity) }}
+              </YTableTd>
+              <YTableTd
+                class="center"
                 data-testid="ComplectationTable-Td-TotalDeficit"
               >
                 {{ komp.dificit }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ComplectationTable-Td-TotalQuantitySclad"
+              >
+                {{ komp.shipmentsKolvo }}
               </YTableTd>
             </template>
           </YTableRow>
@@ -269,7 +279,11 @@ import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModuleInclude
+} from '@sep-erp-server/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { showMessage } from '@/utils';
@@ -392,7 +406,8 @@ onMounted(async () => {
             avaPath: cbed.ava_path,
             quantityAll: cbed.quantity,
             shipmentsKolvo: cbed.shipments_kolvo,
-            dificit: cbed.deficit
+            dificit: cbed.deficit,
+            productionOrdered: cbed.production_ordered
           });
         }
       } catch (e) {
@@ -420,7 +435,8 @@ onMounted(async () => {
             units: iz.units,
             quantityAll: detal.quantity,
             shipmentsKolvo: detal.shipments_kolvo,
-            dificit: detal.deficit
+            dificit: detal.deficit,
+            productionOrdered: detal.production_ordered
           });
         }
       } catch (e) {
@@ -449,7 +465,8 @@ onMounted(async () => {
             units: iz.units,
             quantityAll: mat.quantity,
             shipmentsKolvo: mat.shipments_kolvo,
-            dificit: mat.quantity - mat.shipments_kolvo
+            dificit: mat.quantity - mat.shipments_kolvo,
+            productionOrdered: 0
           });
         }
       } catch (e) {
@@ -479,7 +496,8 @@ onMounted(async () => {
           units: iz.units,
           quantityAll: mat.quantity,
           shipmentsKolvo: mat.shipments_kolvo,
-          dificit: mat.quantity - mat.shipments_kolvo
+          dificit: mat.quantity - mat.shipments_kolvo,
+          productionOrdered: 0
         });
       }
     } catch (e) {

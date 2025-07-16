@@ -1,4 +1,13 @@
 <template>
+  <div style="margin-bottom: 15px">
+    <YButton
+      @click="state.historyShow = true"
+      type="outline"
+      size="small"
+      :data-testid="`${props.dataTestid}-ButtonHistory`"
+      >История изменений</YButton
+    >
+  </div>
   <MiniLoader v-if="state.loadingShipments" />
   <div
     class="header-waybill"
@@ -9,7 +18,7 @@
       <h3>Информация по {{ state.title }}</h3>
       <YTable
         data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
-        style="width: 520px; max-height: 500px"
+        style="width: 520px"
       >
         <template #colspan>
           <col style="width: 100px" />
@@ -293,9 +302,19 @@
     :data-testid="`ModalShipmentsToIzed-ModalWorker${state.showedScladOrderId}`"
     @unmount-close="state.showedScladOrderId = null"
   />
+
+  <ModalHistoryAction
+    v-if="state.historyShow"
+    :open="state.historyShow"
+    :entity-id="state.izd?.id"
+    @close="state.historyShow = false"
+    :type="state.entityType"
+    :name="state.historyActionName"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+  />
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
 import { ActionEntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
@@ -310,6 +329,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 
 const techProcessStore = useTechProcess();
 const assembleStore = useAssembleStore();
@@ -339,24 +359,14 @@ const state = reactive({
   stockOrders: [],
   showedModalShipmentId: null,
   showedScladOrderId: null,
-  loadingShipments: true
-});
-
-onMounted(async () => {
-  if (props.isDetal) {
-    state.ass = await metalworkingStore.fetchMetaloworkingById(props.izdel.id);
-    state.shipments = state.ass.detal?.shipments || [];
-    state.stockOrders = state.ass.detal?.stock_orders_items || [];
-  } else {
-    state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
-    state.shipments = state.ass.shipments || [];
-    state.stockOrders = state.ass?.stockOrders || [];
-  }
-
-  state.allKolvo = state.ass?.kolvo_shipments || 0;
-  state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
-  state.loadingShipments = false;
-  if (!props.izdel) return;
+  loadingShipments: true,
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: getTypeObject(state.entityType)
+    }
+  ])
 });
 
 watch(
@@ -384,6 +394,34 @@ watch(
   },
   { immediate: true }
 );
+
+const getTypeObject = (is: string): string => {
+  switch (is) {
+    case ActionEntityTypes.product:
+      return 'Продукт';
+    case ActionEntityTypes.cbed:
+      return 'Сборочная единица';
+    case ActionEntityTypes.detal:
+      return 'Деталь';
+  }
+};
+
+onMounted(async () => {
+  if (props.isDetal) {
+    state.ass = await metalworkingStore.fetchMetaloworkingById(props.izdel.id);
+    state.shipments = state.ass.detal?.shipments || [];
+    state.stockOrders = state.ass.detal?.stock_orders_items || [];
+  } else {
+    state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
+    state.shipments = state.ass.shipments || [];
+    state.stockOrders = state.ass?.stockOrders || [];
+  }
+
+  state.allKolvo = state.ass?.kolvo_shipments || 0;
+  state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
+  state.loadingShipments = false;
+  if (!props.izdel) return;
+});
 </script>
 <style scoped>
 h3 {
