@@ -13,7 +13,7 @@ import {
   ParentTypeEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 
 const useComingAssembleTable = (options?: IExtenstionOptions) => {
   const assembleStore = useAssembleStore();
@@ -37,6 +37,7 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
   });
 
   watch([() => state.searchString, () => state.filters], async () => {
+    await nextTick();
     clearPagination();
     await fetchAssembleComing();
   });

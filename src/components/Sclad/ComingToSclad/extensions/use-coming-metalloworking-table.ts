@@ -8,7 +8,7 @@ import {
   ParentTypeEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 
 const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
   const metalWorkingStore = useMetalworkingStore();
@@ -32,6 +32,7 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
   });
 
   watch([() => state.searchString, () => state.filters], async () => {
+    await nextTick();
     clearPagination();
     await fetchMetaloworkingComing();
   });
