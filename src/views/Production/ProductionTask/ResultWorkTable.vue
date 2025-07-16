@@ -4,10 +4,12 @@
       <span class="bold" data-testid="Production-ResultWork-Title"
         >Результаты работ</span
       >
-      <DatePicterRange
-        @unmount="changeDatePicterRange"
-        :set_ranges="state.dateRange"
-        :from-today-time="true"
+      <YCalendar
+        is-range
+        from-today-time
+        to-last-time
+        :range="state.dateRange"
+        @change="changeDatePicterRange"
         data-testid="ResultWork-DatePicterRange-dateRange"
       />
 

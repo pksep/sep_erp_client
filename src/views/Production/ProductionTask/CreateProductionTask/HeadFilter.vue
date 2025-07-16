@@ -18,10 +18,11 @@
           data-testid="HeadFilter-Filter-MiniNavigation"
         />
         <div class="filter-search-date">
-          <DatePicterRange
-            @unmount_handler="unmountDatepicterRange"
+          <YCalendar
             v-if="state.keyDataPickter"
-            :set_ranges="state.filterObject.range"
+            is-range
+            @change="unmountDatepicterRange"
+            :range="state.filterObject.range"
             data-testid="ShipmentsTableBlock-DatePickerRange"
           />
         </div>

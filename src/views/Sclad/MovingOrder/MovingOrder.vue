@@ -8,7 +8,10 @@
         class="block header_block"
         data-testid="MovingOrder-HeaderBlock-Wrapper"
       >
-        <DatePicterRange data-testid="MovingOrder-DatePicterRange-DateRange" />
+        <YCalendar
+          is-range
+          data-testid="MovingOrder-DatePicterRange-DateRange"
+        />
       </div>
     </div>
 

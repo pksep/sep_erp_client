@@ -20,7 +20,7 @@
           class="block header_block"
           data-testid="ModalGraph-block-header_block"
         >
-          <DatePicterRange data-testid="ModalGraph-DatePicterRange" />
+          <YCalendar is-range data-testid="ModalGraph-DatePicterRange" />
         </div>
       </div>
     </div>
