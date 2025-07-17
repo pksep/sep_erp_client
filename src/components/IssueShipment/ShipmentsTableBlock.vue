@@ -101,8 +101,11 @@ const state = reactive({
   selectShipments: null,
   isClearDisabled: true,
   loader: false,
-  status: defaultStatus,
-  rangeToTable: defaultRange
+  rangeToTable: {
+    start: null,
+    end: null
+  },
+  status: defaultStatus
 });
 
 const shipmentsTableRef = ref(null);
@@ -171,7 +174,10 @@ const shipmentComplit = async (result = false) => {
 
 const clearAllFilters = async () => {
   state.selectedBuyer = null;
-  state.rangeToTable = defaultRange;
+  state.rangeToTable = {
+    start: null,
+    end: null
+  };
   state.status = [statusShipment.order, statusShipment.overbue];
   state.isClearDisabled = true;
 };

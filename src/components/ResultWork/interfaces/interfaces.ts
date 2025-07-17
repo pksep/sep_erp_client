@@ -11,7 +11,7 @@ export interface IResultWorkModel {
 
 export interface IResultWorkTableProps {
   modelValue: IResultWorkModel;
-  dateRange: IRangeForDatePicker;
+  range: IRangeForDatePicker;
 }
 
 export interface IAbbrevitedTextProps extends IDataTestidProp {
