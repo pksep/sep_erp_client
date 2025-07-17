@@ -200,7 +200,7 @@
             class="table-complect__td"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover`"
-            @click.stop="toggleShipmentPopover(item.id)"
+            @click.stop="toggleShipmentPopover(item.id, $event)"
           >
             <div
               class="table-complect__wrapper"
@@ -212,8 +212,8 @@
                 :is-show="stateShipmentPopover.popoverOpen[item.id]"
                 :options="item.shipmentPopover"
                 :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover-wrapper-Popover`"
-                @close="closeShipmentPopover"
-                @click.stop="toggleShipmentPopover(item.id)"
+                @close="closeShipmentPopover(item.id)"
+                @click.stop="toggleShipmentPopover(item.id, $event)"
               />
             </div>
           </YTableTd>
@@ -418,7 +418,7 @@
             <YTableTd
               class="table-complect__td center"
               :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit`"
-              @click.stop="toggleKitPopover(item.id)"
+              @click.stop="toggleKitPopover(kit.id, $event)"
             >
               <div
                 class="table-complect__wrapper"
@@ -431,8 +431,8 @@
                   :is-show="stateKitPopover.popoverOpen[kit.id]"
                   :options="kit.kitPopover"
                   :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit-wrapper-Popover`"
-                  @close="closeKitPopover"
-                  @click.stop="toggleKitPopover(kit.id)"
+                  @close="closeKitPopover(kit.id)"
+                  @click.stop="toggleKitPopover(kit.id, $event)"
                 />
               </div>
             </YTableTd>
