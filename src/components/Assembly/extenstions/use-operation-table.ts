@@ -1,3 +1,25 @@
+import {
+  compareShipmentWorkingDate,
+  dateToFormat,
+  leftToDoByMarks
+} from '@sep-erp-server/zod-shared';
+
+const returnStatus = ass => {
+  const countShipments = ass.kolvo_shipments - ass.kolvo_create;
+  const countCreate = ass.current.createCount;
+
+  if (countShipments - countCreate <= 0) return 'Готово';
+  else if (countCreate) return 'Выполняется';
+  else return 'В работе';
+};
+
+const getUserById = (userId: number, users): string => {
+  for (const user of users) {
+    if (user.id == userId) return user.login;
+  }
+  return '-';
+};
+
 export const useOperationTable = () => {
   const operationTable = {
     header: [
@@ -88,5 +110,32 @@ export const useOperationTable = () => {
     ]
   };
 
-  return { operationTable };
+  const assemblyTableOperationBodyItem = (item, users) => ({
+    id: item?.id,
+    ban: item.entity?.ban,
+    image: item?.entity?.ava_path,
+    name: item?.entity?.name,
+    discontinued: item?.entity?.discontinued,
+    attention: item?.entity?.attention,
+    articl: item?.entity?.designation,
+    count: item?.entity?.production_ordered,
+    dateByUrgency: dateToFormat(item?.shipment?.date_by_urgency),
+    datePlanOrdered: compareShipmentWorkingDate(item),
+    operations: item?.entity?.tech_process?.operations?.length || 0,
+    status: returnStatus(item),
+    maked: item?.current?.createCount,
+    remainder: leftToDoByMarks(item?.current, item),
+    preTime: item?.current?.preTime,
+    auxTime: item?.current?.helperTime,
+    mainTime: item?.current?.mainTime,
+    dateExecution: dateToFormat(item?.marks?.map(mark => mark.date_build)),
+    countOfComplete: item?.marks?.map(mark => mark.kol),
+    executor: getUserById(
+      item?.marks?.map(mark => mark.user_id),
+      users
+    ),
+    description: item?.entity?.description
+  });
+
+  return { operationTable, assemblyTableOperationBodyItem };
 };
