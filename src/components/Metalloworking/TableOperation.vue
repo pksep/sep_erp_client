@@ -861,7 +861,7 @@ import {
   OperationTime,
   workingForMarks
 } from '@sep-erp-server/zod-shared';
-import ModalMark from '@/components/Sclad/ModalMark';
+import ModalMark from '@/components/Sclad/ModalMark.vue';
 import { handleScroll } from '@/utils/pagination';
 import {
   EntityTypes,

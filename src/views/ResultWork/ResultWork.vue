@@ -43,11 +43,7 @@
         Сбросить
       </YButton>
     </div>
-    <TableResultWorkers
-      v-if="!state.loader"
-      v-model="state.entity"
-      :date-range="range"
-    />
+    <TableResultWorkers v-if="!state.loader" v-model="state.entity" :range />
     <ModalUsersList
       v-show="state.openModal"
       :open-modal="state.openModal"
@@ -64,8 +60,8 @@
 import { random, isEqual } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 
-import TableResultWorkers from '@/components/ResultWork/Table';
-import ModalUsersList from '@/components/Users/ModalListUser';
+import TableResultWorkers from '@/components/ResultWork/Table.vue';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
 
@@ -75,15 +71,20 @@ import { useUsersStore } from '@/stores/users';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
+import { getFirstTime } from 'sep-yui';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
 
 const dateRange = getDefaultDate();
+const startDate = getFirstTime(new Date());
 
 const { range, handleChange } = useCalendar({
-  defaultRange: dateRange
+  defaultRange: {
+    start: startDate,
+    end: dateRange.end
+  }
 });
 
 const state = reactive({
@@ -111,8 +112,8 @@ watch(
   () => {
     if (
       state.selectTypeOperation === 'Все' &&
-      areDatesEqual(range.value.start, dateRange.start) &&
-      areDatesEqual(range.value.end, dateRange.end) &&
+      areDatesEqual(startDate, range.value.start) &&
+      areDatesEqual(dateRange.end, range.value.end) &&
       state.userInitials.length === 0
     ) {
       state.isClearDisabled = true;
@@ -146,7 +147,10 @@ const clearResponsibleUser = (): void => {
   state.entity.userIds = null;
   state.choosenUsers = [];
   state.entity.typeOperation = null;
-  range.value = dateRange;
+  range.value = {
+    start: startDate,
+    end: dateRange.end
+  };
   state.isClearDisabled = true;
 };
 

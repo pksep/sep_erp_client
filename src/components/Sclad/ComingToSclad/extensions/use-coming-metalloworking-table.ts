@@ -8,9 +8,11 @@ import {
   ParentTypeEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { reactive, toValue, watch } from 'vue';
 
-const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
+const useComingMetalloworkingTable = (
+  options: IExtenstionOptions & { isCanWatch: () => boolean }
+) => {
   const metalWorkingStore = useMetalworkingStore();
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalWorkingStore);
@@ -32,8 +34,10 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
   });
 
   watch([() => state.searchString, () => state.filters], async () => {
-    clearPagination();
-    await fetchMetaloworkingComing();
+    if (toValue(options.isCanWatch)) {
+      clearPagination();
+      await fetchMetaloworkingComing();
+    }
   });
 
   const fetchMetaloworkingComing = async (): Promise<void> => {
