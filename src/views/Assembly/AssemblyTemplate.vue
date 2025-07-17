@@ -93,8 +93,10 @@
                     class="assembly-table__checkbox"
                     @change="checkAll"
                     :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
-                    :modelValue="
-                      state.checkAss.size === state.assemblyIds.length
+                    :disabled="state.assemblyBodyItems.length === 0"
+                    :model-value="
+                      state.checkAss.size === state.assemblyBodyItems.length &&
+                      state.assemblyBodyItems.length > 0
                     "
                   />
                 </YTableTh>
@@ -660,7 +662,6 @@ const state = reactive({
   chooseExcel: false,
   openPopover: {},
   checkAss: new Set(),
-  assemblyIds: [],
   parentData: null,
 
   getAssembles: computed(() => assembleStore.getAssembles),
@@ -1084,6 +1085,7 @@ const clearPaginationData = () => {
   assembleStore.clearAssemble();
   state.currentPage = 0;
   state.isArchive = false;
+  state.checkAss.clear();
   state.assemblyBodyItems = [];
 };
 
@@ -1112,7 +1114,8 @@ const callPagination = (event: Event): void => {
 
 const checkAll = (val: boolean | null): void => {
   if (val === null) return;
-  if (val) state.assemblyIds.forEach(entity => state.checkAss.add(entity));
+  if (val)
+    state.assemblyBodyItems.forEach(entity => state.checkAss.add(entity.id));
   else state.checkAss.clear();
 };
 
@@ -1130,14 +1133,12 @@ onMounted(async () => {
   state.searchString = '';
   clearPaginationData();
   await updateData();
-  state.assemblyBodyItems.map(entity => state.assemblyIds.push(entity.id));
   state.loader = false;
 });
 
 onBeforeUnmount(async () => {
   state.loader = true;
   state.searchString = '';
-  state.assemblyIds = [];
   clearPaginationData();
   state.loader = false;
 });
