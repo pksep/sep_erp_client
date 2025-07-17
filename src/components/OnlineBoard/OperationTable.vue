@@ -61,7 +61,7 @@
           Операции
         </YTableTh>
         <YTableTh data-testid="OperationTable-thExecutionTime">
-          Время выполнения ч.
+          Время выполнения, ч
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -156,11 +156,7 @@
           {{ returnUrgencyDate(item) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdPlanDate">
-          {{
-            !!item.actualCountByProduction?.quantity
-              ? returnFirstDate(item)
-              : '-'
-          }}
+          {{ returnFirstDate(item) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdOrdered" class="center">
           {{ item.actualCountByProduction?.quantity || 0 }}
