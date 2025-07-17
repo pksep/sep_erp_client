@@ -108,4 +108,8 @@ const click = (item: any): void => {
   padding-inline: 0;
   --th-font-size: 12px;
 }
+
+.table-td {
+  word-break: break-word !important;
+}
 </style>
