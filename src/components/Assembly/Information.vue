@@ -208,7 +208,7 @@
         </template>
         <template #body>
           <YTableRow
-            v-if="state.ass"
+            v-if="state.izd"
             data-testid="ModalAddWaybill-WaybillDetails-AssemblyTableRow"
           >
             <YTableTd
@@ -322,7 +322,6 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useTechProcess } from '@/stores/techprocess';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import { useAssembleStore } from '@/stores/assemble';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -330,10 +329,15 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import { useProductStore } from '@/stores/product';
+import { useCbedStore } from '@/stores/cbed';
+import { useDetalStore } from '@/stores/detal';
 
 const techProcessStore = useTechProcess();
-const assembleStore = useAssembleStore();
 const metalworkingStore = useMetalworkingStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
@@ -407,23 +411,38 @@ const getTypeObject = (is: string): string => {
 };
 
 onMounted(async () => {
-  if (props.isDetal) {
-    state.ass = await metalworkingStore.fetchMetaloworkingById(props.izdel.id);
-    state.shipments = state.ass.detal?.shipments || [];
-    state.stockOrders = state.ass.detal?.stock_orders_items || [];
-  } else {
-    state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
-    state.shipments = state.ass.shipments || [];
-    state.stockOrders = state.ass?.stockOrders || [];
+  if (!props.izdel) return;
+  let result;
+
+  switch (props.typeIzd) {
+    case ActionEntityTypes.detal:
+      state.ass = await metalworkingStore.fetchMetaloworkingById(
+        props.izdel.id
+      );
+      result = await detalStore.fetchGetShipmentsAndOrders(props.izdel?.id);
+      break;
+    case ActionEntityTypes.product:
+      result = await productStore.fetchIncludesProduct({
+        id: props.izdel?.id,
+        includes: ['shipments', 'stock_orders_items']
+      });
+      break;
+    case ActionEntityTypes.cbed:
+      result = await cbedStore.fetchIncludesCbed({
+        id: props.izdel?.id,
+        includes: ['shipments', 'stock_orders_items']
+      });
+      break;
   }
 
-  state.shipments = state.shipments.filter(item => !item.ban);
-  state.stockOrders = state.stockOrders.filter(item => !item.ban);
+  if (result) {
+    state.shipments = result.shipments || [];
+    state.stockOrders = result.stock_orders_items || [];
+  }
 
   state.allKolvo = state.ass?.kolvo_shipments || 0;
   state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
   state.loadingShipments = false;
-  if (!props.izdel) return;
 });
 </script>
 <style scoped>
