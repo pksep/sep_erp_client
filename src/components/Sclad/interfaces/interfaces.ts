@@ -27,6 +27,7 @@ export interface IModalEditTreatmentProps extends IDataTestidProp {
 }
 
 export interface IModalMarkProps extends IDataTestidProp {
+  open?: boolean;
   maxByComplect?: number;
   isHideComplet?: boolean;
   operationId?: number;

@@ -4,10 +4,12 @@
       <span class="bold" data-testid="Production-ResultWork-Title"
         >Результаты работ</span
       >
-      <DatePicterRange
-        @unmount="changeDatePicterRange"
-        :set_ranges="state.dateRange"
-        :from-today-time="true"
+      <YCalendar
+        is-range
+        from-today-time
+        to-last-time
+        :range="state.dateRange"
+        @change="changeDatePicterRange"
         data-testid="ResultWork-DatePicterRange-dateRange"
       />
 
@@ -111,7 +113,6 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { nextTick, onBeforeMount, reactive } from 'vue';
-import DatePicterRange from '@/UI/DatePicterRange';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { EnumSubdivision, ModelUser } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
