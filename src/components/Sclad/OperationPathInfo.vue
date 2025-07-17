@@ -4,12 +4,7 @@
       v-if="state.loader"
       data-testid="OperationPathInfo-MiniLoader"
     />
-    <YTable
-      table-id="spec_table"
-      style="width: auto"
-      v-else
-      data-testid="OperationPathInfo-Table"
-    >
+    <YTable style="width: auto" v-else data-testid="OperationPathInfo-Table">
       <template #colspan>
         <col style="width: 66px" />
         <col style="width: 415px" />
@@ -49,16 +44,16 @@
             >Операции</YTableTh
           >
           <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">
-            Норма вр., на 1 шт, час
+            Норма вр., на 1 шт, ч/мин
           </YTableTh>
           <YTableTh data-testid="OperationPathInfo-Thead-TimeNorm">
-            Норма вр., Итого
+            Норма вр., Итого ч/мин
           </YTableTh>
           <YTableTh
             style="padding-inline: 10px"
             data-testid="OperationPathInfo-Thead-Complete"
           >
-            Выполнено в н/ч
+            Выполнено в нормо ч/мин
           </YTableTh>
           <YTableTh
             style="padding-inline: 10px"
@@ -136,7 +131,9 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-worksHorsHandle"
             >
-              {{ worksHorsHandle(obj) }}
+              {{ Number((worksHorsHandle(obj) / 60).toFixed(2)) }}/{{
+                worksHorsHandle(obj)
+              }}
             </YTableTd>
             <!-- Норма времени на 1 шт.,час -->
             <YTableTd
@@ -144,7 +141,13 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-Izdeles"
             >
-              {{ worksHorsHandle(obj, props.izdeles.shipments_kolvo) }}
+              {{
+                Number(
+                  (
+                    worksHorsHandle(obj, props.izdeles.shipments_kolvo) / 60
+                  ).toFixed(2)
+                )
+              }}/{{ worksHorsHandle(obj, props.izdeles.shipments_kolvo) }}
             </YTableTd>
             <!-- Норма времени, итого -->
             <YTableTd
@@ -152,7 +155,11 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-Marks"
             >
-              {{ Number(workingForMarksHandle(obj, obj.marks).toFixed(2)) }}
+              {{
+                Number(
+                  Number(workingForMarksHandle(obj, obj.marks) / 60).toFixed(2)
+                )
+              }}/{{ Number(workingForMarksHandle(obj, obj.marks).toFixed(2)) }}
             </YTableTd>
             <!-- Статус -->
             <YTableTd
@@ -364,6 +371,7 @@ const addMark = operation => {
   state.operationId = operation.id;
   state.objOperationId = operation.tOperationId;
   state.mark_data = entity;
+  state.selectedOperationId = null;
 };
 
 const deleteMarkChild = async (markId: number): Promise<void> => {
@@ -463,6 +471,7 @@ onMounted(async () => {
 });
 
 defineExpose({
+  setOperation,
   deleteMarkChild,
   addMark
 });

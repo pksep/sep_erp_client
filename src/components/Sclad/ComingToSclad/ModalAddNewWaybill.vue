@@ -358,7 +358,8 @@ const {
 } = useComingMetalloworkingTable({
   decorators: {
     fetch: fetchDecorator
-  }
+  },
+  isCanWatch: () => props.open
 });
 
 const {
@@ -374,7 +375,8 @@ const {
   decorators: {
     fetch: fetchDecorator,
     clearPagination: clearDecorator
-  }
+  },
+  isCanWach: () => props.open
 });
 
 const {
@@ -847,6 +849,7 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
  * Инициализаруем состояние модального окна при открытие
  */
 const init = async (): Promise<void> => {
+  // clearPagination();
   state.isSclad = props.type !== WaybilTypeComingEnums.provider;
 
   if (props.parentData) {
@@ -923,7 +926,7 @@ const clearPagination = (): void => {
 
 watch(
   () => props.open,
-  () => {
+  async () => {
     if (props.open) {
       init();
     } else {
