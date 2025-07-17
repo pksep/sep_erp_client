@@ -417,6 +417,9 @@ onMounted(async () => {
     state.stockOrders = state.ass?.stockOrders || [];
   }
 
+  state.shipments = state.shipments.filter(item => !item.ban);
+  state.stockOrders = state.stockOrders.filter(item => !item.ban);
+
   state.allKolvo = state.ass?.kolvo_shipments || 0;
   state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
   state.loadingShipments = false;
