@@ -84,7 +84,7 @@ onMounted(async () => {
 .table-operation-body__content {
   display: grid;
   gap: 15px;
-  grid-template-columns: 380px auto auto;
+  grid-template-columns: 383px auto auto;
   grid-template-areas:
     'order filter filter'
     'table table table';
@@ -101,7 +101,7 @@ onMounted(async () => {
 .table-operation-body__order-filter {
   --order-filter-table-height: var(
     --operation-order-filter-table-height,
-    calc(100vh - 350px)
+    calc(100vh - 390px)
   );
   grid-area: order;
 }
@@ -111,7 +111,7 @@ onMounted(async () => {
 }
 
 .table-operation-body__table-wrapper {
-  height: calc(100vh - 240px);
+  height: calc(100vh - 280px);
   padding: 10px;
   border-radius: 5px;
   overflow: auto;
@@ -125,7 +125,7 @@ onMounted(async () => {
 }
 
 .table-operation-body__table {
-  max-height: calc(100vh - 270px);
+  max-height: calc(100vh - 310px);
 }
 
 .table-operation-body__select-сolumn {
