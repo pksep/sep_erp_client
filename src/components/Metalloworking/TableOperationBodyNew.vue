@@ -3,7 +3,9 @@
     <div class="table-operation-body__content">
       <OrderFilter class="table-operation-body__order-filter" />
 
-      <div class="table-operation-body__filters"></div>
+      <div class="table-operation-body__filters">
+        <ParentFilter class="table-operation-body__parent-filter" />
+      </div>
 
       <div class="table-operation-body__table-wrapper">
         <TableOperationNew
@@ -36,6 +38,7 @@ import useMetalloworkingTableOperation from '@/components/Metalloworking/extensi
 import { IMetalloworkingTableOperationBodyProps } from '@/components/Metalloworking/interfaces/interfaces';
 import TableOperationNew from '@/components/Metalloworking/TableOperationNew.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import ParentFilter from '@/UI/ParentFilter.vue';
 import { onMounted, watch } from 'vue';
 
 defineOptions({
@@ -85,6 +88,7 @@ onMounted(async () => {
   display: grid;
   gap: 15px;
   grid-template-columns: 383px auto auto;
+  grid-template-rows: minmax(44px, auto) auto;
   grid-template-areas:
     'order filter filter'
     'table table table';
@@ -138,5 +142,9 @@ onMounted(async () => {
 }
 
 .table-operation-body__button {
+}
+
+:deep(.parent-filter) {
+  --width: 400px;
 }
 </style>
