@@ -19,7 +19,7 @@
         :type-izd="ActionEntityTypes.detal"
         style="margin-bottom: 100px"
         v-if="state.fetchedMetaloworking?.detal"
-        :izdel="state.fetchedMetaloworking"
+        :izdel="state.fetchedMetaloworking.detal"
         data-testid="ModalOperationPath-InformationCbed"
         :tech-process-id="state.fetchedMetaloworkingProcess?.id"
       />
