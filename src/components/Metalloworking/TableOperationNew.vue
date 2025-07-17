@@ -168,7 +168,7 @@
         <!-- Выбор действий -->
         <YTableTd
           class="table-operation-new__td"
-          @click.stop="togglePopover(item.id)"
+          @click.stop="togglePopover(item.id, $event)"
         >
           <div class="table-operation-new__wrapper">
             <YPopover
@@ -183,7 +183,7 @@
         </YTableTd>
 
         <!-- № -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd class="table-operation-new__td center">
           {{ idx + 1 }}
         </YTableTd>
 
@@ -194,7 +194,15 @@
         <YTableTd class="table-operation-new__td">
           <div class="table-operation-new__wrapper">
             <img
+              v-if="item.image"
               :src="PATH_TO_FILE_CDN + item.image"
+              :alt="item.name"
+              class="table-operation-new__image"
+            />
+
+            <img
+              v-else
+              src="@/assets/img/not_fount_img.jpg"
               :alt="item.name"
               class="table-operation-new__image"
             />
@@ -207,7 +215,10 @@
         </YTableTd>
 
         <!-- Наименование -->
-        <YTableTd class="table-operation-new__td link">
+        <YTableTd
+          class="table-operation-new__td link"
+          @click.stop="handleClickName(item.detalId)"
+        >
           {{ item.name }}
         </YTableTd>
 
@@ -237,7 +248,10 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd class="table-operation-new__td center link">
+        <YTableTd
+          class="table-operation-new__td center link"
+          @click.stop="handleClickOperation(item.id)"
+        >
           {{ item.operations }}
         </YTableTd>
 
@@ -246,7 +260,10 @@
           class="table-operation-new__td table-operation-new__td_prev-operation"
         >
           <div v-if="item.prevOperation" class="table-operation-new__operation">
-            <div class="table-operation-new__label link">
+            <div
+              class="table-operation-new__label link"
+              @click.stop="handleClickNewOperation(item.prevOperation)"
+            >
               {{ item.prevOperation.name }}
             </div>
 
@@ -304,7 +321,10 @@
           class="table-operation-new__td table-operation-new__td_next-operation"
         >
           <div v-if="item.nextOperation" class="table-operation-new__operation">
-            <div class="table-operation-new__label link">
+            <div
+              class="table-operation-new__label link"
+              @click.stop="handleClickNewOperation(item.nextOperation)"
+            >
               {{ item.nextOperation.name }}
             </div>
 
@@ -317,17 +337,35 @@
           <template v-else> Нет </template>
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalDetal
+          v-if="state.isShowDetalModal"
+          :id="state.selectedDetalId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          v-if="state.isShowOperationPathModal"
+          :metaloworkingId="state.selectedMetalloworkingId"
+          :key="state.keyModal"
+          @unmount="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
   IMetalloworkinTableOperationEmit,
-  IMetalloworkinTableOperationProps
+  IMetalloworkinTableOperationProps,
+  IShortOperationItem
 } from '@/components/Metalloworking/interfaces/interfaces';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -348,11 +386,21 @@ const selectedIds = computed(() =>
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
 
 const state = reactive<{
+  isShowDetalModal: boolean;
+  isShowOperationPathModal: boolean;
   isTotalSelect: boolean;
   items: IMetalloworkingTableOperationItemWithAction[];
+  keyModal: number;
+  selectedDetalId: number | null;
+  selectedMetalloworkingId: number | null;
 }>({
+  isShowDetalModal: false,
+  isShowOperationPathModal: false,
   isTotalSelect: false,
-  items: []
+  items: [],
+  keyModal: 0,
+  selectedDetalId: null,
+  selectedMetalloworkingId: null
 });
 
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
@@ -360,6 +408,12 @@ const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
 const unmounSerach = (value: string): void => emit('unmount-search', value);
+
+const unmountCloseModal = (): void => {
+  state.isShowDetalModal = false;
+  state.isShowOperationPathModal = false;
+  state.selectedDetalId = null;
+};
 
 watch(
   () => props.items,
@@ -387,6 +441,26 @@ const handleSelect = (
   checkAndSetTotalCheckbox();
 
   unmountSelect();
+};
+
+const handleClickName = (detalId: number): void => {
+  state.selectedDetalId = detalId;
+  state.isShowDetalModal = true;
+};
+
+const handleClickOperation = (metalloworkingId: number): void => {
+  state.selectedMetalloworkingId = metalloworkingId;
+  state.isShowOperationPathModal = true;
+  state.keyModal++;
+};
+
+/**
+ * Обрабатывает клик на предыдущию и следующую операцию
+ */
+const handleClickNewOperation = (operation: IShortOperationItem): void => {
+  window.open(
+    `${window.location.origin}/metalloworking/operation-metall/${operation.id}/${operation.name}`
+  );
 };
 
 const checkAndSetTotalCheckbox = (): void => {

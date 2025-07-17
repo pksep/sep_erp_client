@@ -66,6 +66,7 @@ export interface IMetalloworkingTableOperationItem {
 export interface IMetalloworkingTableOperationItemExtenasion
   extends Omit<IMetalloworkingTableOperationItem, 'number'> {
   id: number;
+  detalId: number;
   statusBadgesType: 'blue' | 'orange' | 'green';
 }
 

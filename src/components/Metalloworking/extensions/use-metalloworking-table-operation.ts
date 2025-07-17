@@ -17,7 +17,7 @@ import {
   workingForMarks
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, toValue, watch } from 'vue';
+import { onMounted, reactive, toValue, watch } from 'vue';
 
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
@@ -158,6 +158,7 @@ const useMetalloworkingTableOperation = (
       remaining: leftToDoByMarks(item.current, item),
       standartTime: Number(item.current?.mainTime) || 0,
       status,
+      detalId: item.detal_id,
       worked: workingForMarks(item.current, item.current.marks),
       workpiece: item.entity?.mat_za_obj?.name || 'Нет заготовки',
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
@@ -217,6 +218,10 @@ const useMetalloworkingTableOperation = (
 
     return dateToFormat(mark.date_build);
   };
+
+  onMounted(() => {
+    clearPagination();
+  });
 
   return {
     state,
