@@ -160,12 +160,6 @@ export interface ISelectObjectProps extends IDataTestidProp {
   isShowDetal?: boolean;
 }
 
-export interface IBanDialogProps extends IDataTestidProp {
-  dialogOpen: boolean;
-  name?: string;
-  actionWord?: string;
-}
-
 export interface IFilterProps extends IDataTestidProp {
   disableSortByOwn?: boolean;
   label?: string;
