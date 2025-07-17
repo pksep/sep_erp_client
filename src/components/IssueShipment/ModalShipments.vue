@@ -151,7 +151,7 @@
           <YButton
             class="history-btn"
             type="outline"
-            @click="historyAction()"
+            @click="historyAction"
             :data-testid="`${props.dataTestid}-HistoryAction`"
             >История изменений</YButton
           >
@@ -478,7 +478,6 @@ const childrenSord = async (id): Promise<void> => {
     if (childrens) {
       state.shComplits = childrens?.sh_complits || [];
       state.childrens = [childrens, ...childrens.childrens];
-      console.log(state.childrens);
     } else {
       state.childrens = [result];
     }
