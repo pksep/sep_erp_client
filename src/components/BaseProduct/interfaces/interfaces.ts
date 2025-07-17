@@ -7,6 +7,7 @@ export interface IModalBaseProductAllProps extends IDataTestidProp {
   isShowDetal?: boolean;
   isOne?: boolean;
   list?: Array<any>;
+  enum: string;
   open?: boolean;
 }
 
