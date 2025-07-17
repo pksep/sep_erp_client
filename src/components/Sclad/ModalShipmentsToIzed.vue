@@ -284,7 +284,7 @@
                     class="modal-shipments-to-ized__td"
                     data-testid="ModalShipmentsToIzed-TbodySclad-Number"
                   >
-                    {{ work?.stock_order?.number_order + '_' + work.id }}
+                    {{ work?.stock_order?.number_order }}
                   </YTableTd>
 
                   <YTableTd

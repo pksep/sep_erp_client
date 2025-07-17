@@ -1,141 +1,89 @@
 <template>
-  <ModalRight v-bind="props" width="1600px" @unmount-close="unmountClose">
-    <template #title> Производственный путь сборки </template>
-
-    <template #default>
-      <div v-if="!state.loader">
-        <div class="block">
-          <table data-testid="ModalOperationPath-table">
-            <thead data-testid="ModalOperationPath-thead">
-              <tr data-testid="ModalOperationPath-tr">
-                <th data-testid="ModalOperationPath-Th-numberOrder">
-                  № Заказа
-                </th>
-                <th data-testid="ModalOperationPath-Th-dateShipments">
-                  Дата план. отгрузки
-                </th>
-                <th data-testid="ModalOperationPath-Th-Kol">Кол-во, шт</th>
-                <th data-testid="ModalOperationPath-Th-ReadinessPercentage">
-                  Готовность %
-                </th>
-                <th data-testid="ModalOperationPath-Th-ReadinessForAssembly">
-                  Готовность к сборке
-                </th>
-              </tr>
-            </thead>
-            <tbody data-testid="ModalOperationPath-tbody">
-              <tr
-                v-for="ship of state.shipments || []"
-                :key="ship.id"
-                :data-testid="`ModalOperationPath-tr-shipment${ship.id}`"
-              >
-                <td
-                  :data-testid="`ModalOperationPath-td-NumberOrder${ship.id}`"
-                >
-                  {{ ship?.number_order }}
-                </td>
-                <td
-                  :data-testid="`ModalOperationPath-td-DateShipments${ship.id}`"
-                >
-                  {{ dateToFormat(ship?.date_shipments) }}
-                </td>
-                <td
-                  class="center"
-                  :data-testid="`ModalOperationPath-td-kol${ship.id}`"
-                >
-                  {{ ship?.kol }}
-                </td>
-                <td
-                  class="center"
-                  :data-testid="`ModalOperationPath-Td-readinessPercentage${ship.id}`"
-                >
-                  {{ 0 }}
-                </td>
-                <td
-                  class="center"
-                  :data-testid="`ModalOperationPath-Td-readinessForAssembly${ship.id}`"
-                >
-                  {{ 0 }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <ComplectationCbed
-          v-if="state.fetchedAssemble?.cbed"
-          :izdel="state.fetchedAssemble?.cbed"
-          data-testid="ModalOperationPath-ComplectationCbed"
+  <ModalRight
+    :open="state.openModal"
+    @close="closeModal"
+    :data-testid="props.dataTestid"
+    width="1666px"
+  >
+    <template #title>Производственный путь</template>
+    <div v-if="!state.loader" id="spec_table">
+      <Information
+        :entity-type="state.typeIzd"
+        style="margin-bottom: 100px"
+        v-if="!!state.fetchedAssemble?.cbed"
+        :entity="state.fetchedAssemble.cbed"
+        data-testid="ModalOperationPath-InformationCbed"
+        :tech-process-id="state.fetchedAssembleTechProcess?.id"
+      />
+      <div
+        style="margin: 20px 0"
+        data-testid="ModalOperationPath-OperationTable-Wrapper"
+      >
+        <OperationTable
+          ref="refsOperationTable"
+          @unmount_mark="unmountSelectMark"
+          @unmount_operation="unmountSelectOperation"
+          :is-assembly="true"
+          :tp="state.fetchedAssembleTechProcess"
+          :izdeles="state.fetchedAssemble"
+          v-if="state.fetchedAssembleTechProcess"
+          data-testid="ModalOperationPath-OperationTable"
         />
-
-        <div class="pb_100" data-testid="ModalOperationPath-pb_100">
-          <OperationTable
-            ref="refsOperationTable"
-            @unmount_mark="unmountSelectMark"
-            @unmount_operation="unmountSelectOperation"
-            :is-assembly="true"
-            :tp="state.fetchedAssembleTechProcess"
-            :izdeles="state.fetchedAssemble"
-            v-if="state.fetchedAssembleTechProcess"
-            data-testid="ModalOperationPath-OperationTable"
-          />
-          <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
-            У данной сборки нет активного тех процесса
-          </h3>
-        </div>
-        <div
-          class="container__out-btn-control"
-          id="button_control"
-          data-testid="ModalOperationPath-ContainerOutBtnControl"
-        >
-          <div
-            class="btn-control out-btn-control"
-            style="position: fixed; bottom: 10px; width: 58%"
-            data-testid="ModalOperationPath-btn-control"
-          >
-            <button
-              class="btn-status"
-              @click="initialize()"
-              data-testid="ModalOperationPath-btn-StatusInitialize"
-            >
-              Актуализировать
-            </button>
-            <button
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="printPage"
-              data-testid="ModalOperationPath-btn-StatusPrint"
-            >
-              Печать
-            </button>
-
-            <button
-              v-if="state.markSelected?.id"
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="deleteMarkChild"
-              data-testid="ModalOperationPath-btn-StatusArchive"
-            >
-              В архив
-            </button>
-
-            <button
-              v-if="
-                state.selectedOperation?.id &&
-                state.selectedOperation?.idx !== 1
-              "
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="addMarkChild"
-              data-testid="ModalOperationPath-btn-StatusAddMark"
-            >
-              Добавить Отметку
-            </button>
-          </div>
-        </div>
+        <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
+          У данной сборки нет активного тех процесса
+        </h3>
       </div>
+      <ComplectationTable
+        style="margin-bottom: 100px"
+        v-if="state.fetchedAssemble?.cbed"
+        :entity="state.fetchedAssemble?.cbed"
+        data-testid="ModalOperationPath-ComplectationTable"
+      />
+      <div
+        class="action-buttons"
+        id="button_control"
+        data-testid="ModalOperationPath-ContainerOutBtnControl"
+      >
+        <YButton
+          type="outline"
+          @click="initialize()"
+          data-testid="ModalOperationPath-btn-Update"
+        >
+          Обновить
+        </YButton>
+        <YButton
+          type="outline"
+          @click="printPage"
+          data-testid="ModalOperationPath-btn-StatusPrint"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
 
-      <Loader v-if="state.loader" data-testid="ModalOperationPath-Loader" />
-    </template>
+        <YTooltip
+          position="top-right"
+          :is-can-show="
+            !state.selectedOperation?.id || state.selectedOperation?.idx === 1
+          "
+          hint="Сначала выберите операцию"
+          hint-class="button-tooltip"
+        >
+          <YButton
+            type="outline"
+            :disabled="
+              !state.selectedOperation?.id || state.selectedOperation?.idx === 1
+            "
+            @click="addMarkChild"
+            data-testid="ModalOperationPath-btn-StatusAddMark"
+          >
+            Добавить отметку
+          </YButton>
+        </YTooltip>
+      </div>
+    </div>
+    <Loader v-if="state.loader" data-testid="ModalOperationPath-Loader" />
   </ModalRight>
 </template>
 
@@ -147,31 +95,26 @@
  * Кликнул на ячейку в колонке Операции "Иконка крестика"
  */
 
-import ComplectationCbed from '@/components/Assembly/ComplectationTable';
-import OperationTable from '@/components/Sclad/OperationPathInfo';
+import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
+import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
-import { useShipmentStore } from '@/stores/shipments';
-import { showMessage } from '@/utils';
 import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
-import {
-  IModalOperationPathEmit,
-  IModalOperationPathProps
-} from '@/components/Assembly/interfaces/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
+import Information from '@/components/Assembly/Information.vue';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
-const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
-const emits = defineEmits<IModalOperationPathEmit>();
+const emits = defineEmits(['unmount']);
 
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
 
 const refsOperationTable = ref(null);
 
 const state = reactive({
-  shipments: [],
+  openModal: false,
   tp: null,
 
   loader: false,
@@ -181,18 +124,9 @@ const state = reactive({
   typeOperation: null,
 
   markSelected: null,
-  selectedOperation: null
+  selectedOperation: null,
+  typeIzd: ActionEntityTypes.cbed
 });
-
-watch(
-  () => props.open,
-  async () => {
-    if (props.open) {
-      if (!props.assembleId) return unmountClose();
-      await initialize();
-    }
-  }
-);
 
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
@@ -208,47 +142,36 @@ const unmountSelectMark = mark => {
   state.markSelected = mark;
 };
 
-const unmountClose = (): void => {
-  unmountSave();
-  emits('unmount-close');
-};
-
-const unmountSave = (): void => {
-  emits('unmount-save', state.fetchedAssemble);
-};
-
-const deleteMarkChild = () => {
-  if (!state.markSelected?.id)
-    return showMessage('', 'Отметка выполнения не выбрана', 'w');
-
-  refsOperationTable.value.deleteMarkChild(state.markSelected.id);
-
-  if (state.markSelected?.oper_id && state.fetchedAssembleTechProcess) {
-    const parentOperation = state.fetchedAssembleTechProcess?.operations.find(
-      oper => oper.id === state.markSelected.oper_id
-    );
-    if (parentOperation?.marks)
-      parentOperation.marks = parentOperation.marks?.filter(
-        mark => mark.id !== state.markSelected.id
-      );
-  }
-};
-
 const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
   refsOperationTable.value.addMark(state.selectedOperation);
+  state.selectedOperation = null;
 };
 
 const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `.link { color: black !important; }`;
+  document.head.appendChild(style);
   print({
     printable: 'spec_table',
     type: 'html',
     targetStyles: ['*'],
-    ignoreElements: ['button_control'],
-    documentTitle: 'Производственный путь сборки',
+    documentTitle: 'Производственный путь',
     font_size: '10pt',
-    maxWidth: '100%'
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
   } as any);
+  style.remove();
 };
 
 const initialize = async () => {
@@ -256,23 +179,35 @@ const initialize = async () => {
 
   const assemble = await assembleStore.fetchAssembleById(props.assembleId);
 
-  assemble.tech_process = assemble?.cbed?.techProcesses
-    ? assemble.cbed.techProcesses
-    : null;
+  if (!assemble) {
+    state.loader = false;
+    return;
+  }
+  state.typeIzd = assemble.type_izd as ActionEntityTypes;
 
-  state.fetchedAssembleTechProcess = assemble.tech_process;
+  state.fetchedAssembleTechProcess = assemble?.cbed?.techProcesses || null;
   state.fetchedAssemble = assemble;
 
-  for (const item of assemble?.cbed?.shipments || []) {
-    const ships = await shipmentsStore.fetchAllShipmentsById({
-      id: item.id,
-      light: true
-    });
-
-    if (ships) state.shipments.push(ships);
-  }
   state.loader = false;
 };
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (!props.open) {
+      state.openModal = false;
+      return;
+    }
+    if (!props.assembleId) return closeModal();
+    state.openModal = true;
+    await initialize();
+  }
+);
 </script>
 
 <style scoped>
@@ -341,110 +276,32 @@ h4 {
   width: 100%;
   height: 300px;
 }
-.out-btn-control {
-  margin-top: 10px;
-}
-table {
-  width: 100%;
-}
-table th {
-  text-align: start;
-}
-.span-type-files {
-  width: 100%;
+
+.action-buttons {
+  position: sticky;
+  z-index: 9;
+  width: 1606px;
+  height: 80px;
+  border-radius: 10px;
   display: flex;
-  height: 100%;
-  justify-content: center;
+  justify-content: end;
   align-items: center;
-  font-size: 70px;
-  color: #606060;
-  background: #a4a4a4;
+  gap: 15px;
+  padding: 15px;
+  bottom: 30px;
+  box-shadow: 0 0 22px 0 #00000012;
+  background-color: var(--white);
 }
-.imgShow-modal {
-  height: 100%;
-  max-width: 100%;
+
+:deep(.button-tooltip) {
+  position: fixed !important;
+  --hint-width: 235px;
+  left: auto !important;
+  transform: none !important;
+  right: 100px;
 }
-.imgShow-modal-div {
-  display: flex;
-  justify-content: center;
-  widows: 100%;
-  height: 100%;
-}
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  width: 80%;
-}
-.left-block-modal {
-  width: 40%;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1vw;
-  }
-  to {
-    width: 80%;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 60%;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 40%;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 40%;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
+
+.medium {
+  height: 50px;
 }
 </style>

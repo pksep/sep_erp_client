@@ -24,6 +24,11 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
+export interface IModalActionEmit {
+  (e: 'unmount-print'): void;
+  (e: 'unmount-save'): void;
+}
+
 export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
@@ -142,12 +147,6 @@ export interface ISearchProps extends IDataTestidProp {
 export interface ISelectObjectProps extends IDataTestidProp {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
-}
-
-export interface IBanDialogProps extends IDataTestidProp {
-  dialogOpen: boolean;
-  name?: string;
-  actionWord?: string;
 }
 
 export interface IFilterProps extends IDataTestidProp {

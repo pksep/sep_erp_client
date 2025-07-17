@@ -3,7 +3,8 @@
     <h3 data-testid="OstatkiMat-Heading-Title">Остатки материалов на складе</h3>
     <div data-testid="OstatkiMat-Div-HeaderContainer">
       <div class="block header_block" data-testid="OstatkiMat-Div-HeaderBlock">
-        <DatePicterRange
+        <YCalendar
+          is-range
           data-testid="OstatkiMat-DatePicterRange-DatePicterRange"
         />
       </div>
@@ -189,7 +190,6 @@
 </template>
 <script setup lang="ts">
 import TableItems from '@/components/Sclad/OstatkiMat/TableItems';
-import DatePicterRange from '@/UI/DatePicterRange';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';

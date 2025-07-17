@@ -280,7 +280,7 @@ import {
   isImage,
   OperationTime
 } from '@sep-erp-server/zod-shared';
-import type { IRangeForDatePicker } from 'sep-yui';
+import { getLastTime, type IRangeForDatePicker } from 'sep-yui';
 import type {
   IResultWorkModel,
   IResultWorkTableProps
@@ -327,22 +327,19 @@ watch(
   { deep: true }
 );
 
-watch(
-  [() => props.dateRange.start, () => props.dateRange.end],
-  async newValue => {
-    state.loader = true;
-    state.dateRange = wrapDate({
-      start: newValue[0],
-      end: newValue[1]
-    });
-    clearPaginationData();
-    await updateData(entity.value);
+watch([() => props.range.start, () => props.range.end], async newValue => {
+  state.loader = true;
+  state.dateRange = wrapDate({
+    start: newValue[0],
+    end: newValue[1]
+  });
+  clearPaginationData();
+  await updateData(entity.value);
 
-    state.loader = false;
-  }
-);
+  state.loader = false;
+});
 
-const openDescription = description => {
+const openDescription = (description: string): void => {
   state.openModal = true;
   state.description = description;
 };
@@ -358,12 +355,10 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-const wrapDate = (
-  dateRange: IRangeForDatePicker
-): { start: Date; end: Date } => {
+const wrapDate = (dateRange: IRangeForDatePicker): IRangeForDatePicker => {
   return {
-    start: dateRange?.start ? getUTCDate(dateRange?.start) : new Date(0),
-    end: dateRange?.end ? dateRange.end : new Date(8.64e15)
+    start: getUTCDate(dateRange?.start || new Date(0)),
+    end: getLastTime(dateRange?.end || new Date(8.64e15))
   };
 };
 
@@ -437,7 +432,7 @@ onMounted(async () => {
   marksStore.clearMarksData();
   clearPaginationData();
 
-  state.dateRange = wrapDate(props.dateRange);
+  state.dateRange = wrapDate(props.range);
 
   if (entity.value?.searchValue) state.searchData = entity.value.searchValue;
 

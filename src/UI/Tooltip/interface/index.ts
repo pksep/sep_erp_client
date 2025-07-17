@@ -1,4 +1,6 @@
-export interface IBaseTooltipProps {
+import { IDataTestidProp } from '@/utils/types/types';
+
+export interface IBaseTooltipProps extends IDataTestidProp {
   isTeleport?: boolean;
   translateCss?: {
     x?: string;

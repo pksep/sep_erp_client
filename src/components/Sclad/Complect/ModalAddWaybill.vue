@@ -388,7 +388,11 @@
             data-testid="ModalAddWaybill-MainImgContainer"
           >
             <h3>Медиа</h3>
-            <MediaSlider :data="state.documents" style="width: 451px" />
+            <MediaSlider
+              :data="state.documents"
+              style="width: 451px"
+              data-testid="ModalAddWaybill-MediaSlider"
+            />
           </div>
         </div>
 
@@ -564,6 +568,7 @@
                     :key="cbed.id"
                     class="td-row"
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
+                    @dblclick="handleDoubleClickToWaybill(cbed.assemble_id)"
                   >
                     <YTableTd
                       class="p-5"
@@ -590,10 +595,6 @@
                           {
                             value: 'Заказы',
                             function: () => returnShipmentsDateModal(cbed)
-                          },
-                          {
-                            value: 'Накладная на комплектацию',
-                            function: () => openCbedWaybill(cbed)
                           }
                         ]"
                         tooltip="Документы, примечание и др."
@@ -1790,13 +1791,6 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
       @close="state.modalDescription = false"
     />
-    <ModalAddWaybill
-      :open="!!state.selectedAssemblyId"
-      :type-open="props.typeOpen"
-      :assemblyId="state.selectedAssemblyId"
-      @close="state.selectedAssemblyId = null"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalAddWaybill${state.selectedAssemblyId}`"
-    />
     <ModalDetal
       :open="!!state.modalDetalId"
       @unmount="state.modalDetalId = null"
@@ -1843,6 +1837,13 @@
       :acess="state.hasAcess"
       v-if="state.modalNeedShipKey && state.selectIzd"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
+    />
+
+    <ModalAddWaybill
+      type-open="add"
+      :open="state.isShowAddWaybillModal"
+      :assembly-id="state.selectedAssembleId"
+      @close="unmountCloseModal"
     />
   </ModalRight>
 </template>
@@ -1955,6 +1956,8 @@ const state = reactive({
   modalMaterialId: null,
   isShowShipmentModal: false,
   shipmentsId: null,
+  isShowAddWaybillModal: false,
+  selectedAssembleId: null,
 
   selectWorkerId: null,
   isShowWorkerModal: false,
@@ -2012,6 +2015,10 @@ watch(
     state.miniLoader = false;
   }
 );
+
+const unmountCloseModal = (): void => {
+  state.isShowAddWaybillModal = false;
+};
 
 const unmountOperationPathMo = async metall => {
   if (metall?.id) {
@@ -2131,9 +2138,13 @@ const openDescription = (desc: string) => {
 
 const printInit = () => {
   const id_table = 'tablebody' + state.ass?.id;
+
+  const style = document.createElement('style');
+  style.textContent = `.link { color: black !important; }`;
+  document.head.appendChild(style);
+
   print({
     printable: id_table,
-    style: 'td { color: red; }',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Комплектация сборки',
@@ -2141,6 +2152,8 @@ const printInit = () => {
     maxWidth: '100%',
     ignoreElements: ['btnelement']
   } as any);
+
+  style.remove();
 };
 
 const createComplectKit = async () => {
@@ -2192,13 +2205,6 @@ const unmountCloseWorkerModal = (): void => {
   state.isShowWorkerModal = false;
 };
 
-const openCbedWaybill = (cbed): void => {
-  state.selectedAssemblyId = cbed.assemble?.id;
-  if (!state.selectedAssemblyId) {
-    showMessage('', 'Комплектация не найдена.', 'e');
-  }
-};
-
 const watchCountsForComplit = () => {
   state.isCanCompletations = true;
 
@@ -2227,6 +2233,11 @@ const watchCountsForComplit = () => {
   });
 };
 
+const handleDoubleClickToWaybill = (id: number): void => {
+  state.selectedAssembleId = id;
+  state.isShowAddWaybillModal = true;
+};
+
 const createWaybill = () => {
   state.comingModal = true;
 };
@@ -2250,6 +2261,7 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+
   if (ActionEntityTypes.product === state.ass?.type_izd) {
     const res = await productStore.fetchIncludesProduct({
       id: state.ass.cbed_id,

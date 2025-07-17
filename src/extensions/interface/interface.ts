@@ -35,3 +35,8 @@ export type specificationItemsType = {
   entities: any[];
   title: string;
 };
+
+export interface ISwitchEmitItem<T> {
+  index: number;
+  value: T;
+}

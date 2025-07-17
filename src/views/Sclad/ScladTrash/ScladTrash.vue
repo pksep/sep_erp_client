@@ -3,7 +3,7 @@
     <h3 data-testid="ScladTrash-Heading-Title">Склад отходов</h3>
     <div data-testid="ScladTrash-Div-DatePicterContainer">
       <div class="block header_block" data-testid="ScladTrash-Div-HeaderBlock">
-        <DatePicterRange data-testid="ScladTrash-DatePicterRange" />
+        <YCalendar is-range data-testid="ScladTrash-DatePicterRange" />
       </div>
     </div>
 
@@ -68,7 +68,6 @@
 </template>
 
 <script setup lang="ts">
-import DatePicterRange from '@/UI/DatePicterRange';
 import { onMounted } from 'vue';
 
 onMounted(async () => {});

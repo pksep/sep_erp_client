@@ -1,3 +1,4 @@
+import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
 import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
@@ -832,6 +833,16 @@ export default {
       [EnumSubdivision.Metaloworking]: 'Металлообработка',
       [EnumSubdivision.Assemble]: 'Сборка',
       [EnumSubdivision.Sclad]: 'Склад'
+    }
+  },
+  orderSuppliers: {
+    table: {
+      status: {
+        [EnumOrderSuppliersItemStatus.shipped]: 'Отгружено',
+        [EnumOrderSuppliersItemStatus.archive]: 'В архиве',
+        [EnumOrderSuppliersItemStatus.onTheWay]: 'В пути',
+        [EnumOrderSuppliersItemStatus.overdue]: 'Просрочено'
+      }
     }
   }
 };
