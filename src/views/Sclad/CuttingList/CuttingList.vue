@@ -6,10 +6,7 @@
 
     <template #default>
       <div class="cutting-list__content">
-        <TableOperationNew
-          class="cutting-list__table"
-          :items="stateOperations.items"
-        />
+        <TableOperationBodyNew :type-operation-id="state.type_operation_id" />
       </div>
     </template>
   </BasePage>
@@ -54,28 +51,11 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
-import TableOperationNew from '@/components/Metalloworking/TableOperationNew.vue';
-import useMetalloworkingTableOperation from '@/components/Metalloworking/extensions/use-metalloworking-table-operation';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TableOperationBodyNew from '@/components/Metalloworking/TableOperationBodyNew.vue';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
-
-const { fetchOperations, state: stateOperations } =
-  useMetalloworkingTableOperation(() => state.type_operation_id, {
-    decorators: {
-      fetch: calle => {
-        return async () => {
-          try {
-            state.loader = true;
-            return await calle();
-          } finally {
-            state.loader = false;
-          }
-        };
-      }
-    }
-  });
 
 const state = reactive({
   name_operation: '',
@@ -101,8 +81,6 @@ onMounted(async () => {
     }
   }
   state.loader = false;
-
-  await fetchOperations();
 });
 </script>
 

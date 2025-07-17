@@ -159,7 +159,7 @@ const useMetalloworkingTableOperation = (
       name: item.entity.name,
       descriptions: item.entity.description,
       operations: item?.entity?.techProcesses?.operations?.length || 0,
-      parametrs: 'parametrs',
+      parametrs: item.entity.workpiece_characterization,
       remaining: leftToDoByMarks(item.current, item),
       standartTime: Number(item.current?.mainTime) || 0,
       status,

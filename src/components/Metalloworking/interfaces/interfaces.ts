@@ -1,4 +1,5 @@
 import {
+  DetalWorkpieceCharacteristics,
   MetalloworkingStatus,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
@@ -7,6 +8,7 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
+  ITableProps,
   ITableSelectEmit
 } from '@/UI/interfaces/interfaces';
 
@@ -52,7 +54,7 @@ export interface IMetalloworkingTableOperationItem {
   count: number;
   dateUrgency: string;
   dateShipment: string;
-  parametrs: any;
+  parametrs: DetalWorkpieceCharacteristics;
   workpiece: string;
   operations: number;
   prevOperation?: IShortOperationItem | null;
@@ -78,12 +80,17 @@ export interface IMetalloworkingTableOperationItemExtenasion
   statusBadgesType: 'blue' | 'orange' | 'green';
 }
 
+export interface IMetalloworkingTableOperationBodyProps {
+  typeOperationId: number;
+}
+
 export interface IMetalloworkingTableOperationItemWithAction
   extends IMetalloworkingTableOperationItemExtenasion,
     ITableItemSelected,
     ITableItemPopover {}
 
-export interface IMetalloworkinTableOperationProps {
+export interface IMetalloworkinTableOperationProps
+  extends ITableProps<keyof IMetalloworkingTableOperationItem> {
   items: IMetalloworkingTableOperationItemExtenasion[];
 }
 

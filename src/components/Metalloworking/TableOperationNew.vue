@@ -22,6 +22,9 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_number"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('number')
+          }"
         >
           №
         </YTableTh>
@@ -32,104 +35,172 @@
           Создать отметку
         </YTableTh>
 
-        <YTableTh class="table-operation-new__th table-operation-new__th_image">
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_image"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('image')
+          }"
+        >
           Изображение
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_designation"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('designation')
+          }"
         >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="table-operation-new__th table-operation-new__th_name">
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_name"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('name')
+          }"
+        >
           Наименование
         </YTableTh>
 
-        <YTableTh class="table-operation-new__th table-operation-new__th_count">
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_count"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('count')
+          }"
+        >
           Кол-во, шт
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_date-urgency"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('dateUrgency')
+          }"
         >
           Дата по срочности
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_date-shipment"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('dateShipment')
+          }"
         >
           Дата плановой отгрузки
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_patametrs"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('parametrs')
+          }"
         >
           Параметры заготовки
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_workpiece"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('workpiece')
+          }"
         >
           Заготовка
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_operations"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('operations')
+          }"
         >
           Операции
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_prev-operation"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('prevOperation')
+          }"
         >
           Предыдущая операция
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_status"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('status')
+          }"
         >
           Статус
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_complited"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('complited')
+          }"
         >
           Сделано, шт
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_remaining"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('remaining')
+          }"
         >
           Осталось, шт
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_standart-time"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('standartTime')
+          }"
         >
           Норма времени
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_date-exexcution"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('dataExecution')
+          }"
         >
           Дата исполнения
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_executer"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('executer')
+          }"
         >
           Исполнитель
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_worked"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('worked')
+          }"
         >
           Отработано, н.ч.
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_next-operation"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('nextOperation')
+          }"
         >
           Следущая операция
         </YTableTh>
@@ -248,7 +319,7 @@
 
         <!-- Параметры заготовки -->
         <YTableTd class="table-operation-new__td">
-          {{ item.parametrs }}
+          <TableZag :characteristics="item.parametrs" />
         </YTableTd>
 
         <!-- Заготовка -->
@@ -405,6 +476,7 @@ import {
   IShortOperationItem
 } from '@/components/Metalloworking/interfaces/interfaces';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
@@ -427,7 +499,9 @@ defineOptions({
 const authStore = useAuthStore();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
-const props = defineProps<IMetalloworkinTableOperationProps>();
+const props = withDefaults(defineProps<IMetalloworkinTableOperationProps>(), {
+  selectedColumns: () => new Set()
+});
 const emit = defineEmits<IMetalloworkinTableOperationEmit>();
 
 const selectedIds = computed(() =>
@@ -540,10 +614,11 @@ const handleClickNewOperation = (operation: IShortOperationItem): void => {
 };
 
 const checkAndSetTotalCheckbox = (): void => {
-  const isSelected = state.items.length === 0 ? false : true;
+  let isSelected = state.items.length === 0 ? false : true;
 
-  if (isSelected)
-    state.isTotalSelect = state.items.every(item => item.isSelected);
+  if (isSelected) isSelected = state.items.every(item => item.isSelected);
+
+  state.isTotalSelect = isSelected;
 };
 
 const getItemWithAction = (
@@ -726,5 +801,9 @@ th.table-operation-new__th {
 
 .table-operation-new__icons {
   display: flex;
+}
+
+th.table-operation-new__th_selected {
+  background-color: var(--blue21);
 }
 </style>
