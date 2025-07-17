@@ -218,6 +218,11 @@ const initialize = async () => {
     props.metaloworkingId
   );
 
+  if (!work) {
+    state.loader = false;
+    return;
+  }
+
   if (work.number_order.split('_').length > 1)
     work.number_order = work.number_order.split('_')[0];
 
@@ -265,9 +270,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.modal-yui-kit {
-}
-
 .operation_table {
   margin-bottom: 100px;
 }
