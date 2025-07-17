@@ -206,6 +206,10 @@ const initialize = async () => {
 
   const assemble = await assembleStore.fetchAssembleById(props.assembleId);
 
+  if (!assemble) {
+    state.loader = false;
+    return;
+  }
   assemble.tech_process = assemble?.cbed?.techProcesses
     ? assemble.cbed.techProcesses
     : null;
