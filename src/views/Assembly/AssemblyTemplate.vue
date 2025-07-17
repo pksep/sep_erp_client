@@ -94,8 +94,7 @@
                     @change="checkAll"
                     :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
                     :modelValue="
-                      state.checkAss.size === state.getAssembles.length &&
-                      state.checkAss.size !== 0
+                      state.checkAss.size === state.assemblyIds.length
                     "
                   />
                 </YTableTh>
@@ -1095,6 +1094,7 @@ const selectUser = (): void => {
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;
+  state.assemblyBodyItems.map(entity => state.assemblyIds.push(entity.id));
   await updateData();
   state.loader = false;
 };
@@ -1130,13 +1130,14 @@ onMounted(async () => {
   state.searchString = '';
   clearPaginationData();
   await updateData();
-  state.getAssembles.forEach(entity => state.assemblyIds.push(entity.id));
+  state.assemblyBodyItems.map(entity => state.assemblyIds.push(entity.id));
   state.loader = false;
 });
 
 onBeforeUnmount(async () => {
   state.loader = true;
   state.searchString = '';
+  state.assemblyIds = [];
   clearPaginationData();
   state.loader = false;
 });
