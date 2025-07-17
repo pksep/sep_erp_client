@@ -11,8 +11,9 @@
     >
       <p class="p_flex">
         <span data-testid="PrintComplect-DateOrder-Label">Дата заказа:</span>
-        <DatePicterCustom
-          :dateStart="dateToFormat(state.getOneShipments?.date_order)"
+        <YCalendar
+          is-small
+          :model-value="dateToFormat(state.getOneShipments?.date_order)"
           data-testid="PrintComplect-DateOrder-Picker"
         />
         <span data-testid="PrintComplect-SelectedProduct-Label"
@@ -46,9 +47,9 @@
         <span data-testid="PrintComplect-PlannedShipping-DateLabel"
           >Дата план. отгрузки:</span
         >
-        <DatePicterCustom
-          :key="state.getOneShipments?.date_shipments"
-          :dateStart="dateToFormat(state.getOneShipments?.date_shipments)"
+        <YCalendar
+          is-small
+          :model-value="dateToFormat(state.getOneShipments?.date_shipments)"
           data-testid="PrintComplect-planned-shipping-DatePicker"
         />
         <label for="bran" data-testid="PrintComplect-Reservation-Label"
