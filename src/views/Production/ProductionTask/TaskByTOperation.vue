@@ -76,9 +76,6 @@ const printPage = async (): Promise<void> => {
 
 const goBackRoute = async () => {
   await router.back();
-  setTimeout(() => {
-    window.location.reload();
-  }, 1000);
 };
 
 onMounted(async () => {

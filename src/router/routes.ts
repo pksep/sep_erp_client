@@ -584,8 +584,9 @@ export const routes: RouteRecordRaw[] = [
     path: '/task-by-toperation',
     name: 'Производственные задания по операции',
     component: ProductionTaskByTOperation,
-    meta: { parent: '/production-task' },
-    beforeEnter: changeMeta
+    meta: {
+      parent: '/production-task'
+    }
   },
   {
     path: '/solidworks-oidc',

@@ -64,9 +64,8 @@ const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
 
   const routeItem = routes.find(r => r.name === route.name);
 
-  if (routeItem && routeItem.meta?.parent) {
+  if (routeItem?.meta?.parent) {
     const parentRoute = routes.find(r => r.path === routeItem.meta.parent);
-
     if (parentRoute) {
       const location = router.resolve(parentRoute);
       return getBreadCrumbs(location, answer);
