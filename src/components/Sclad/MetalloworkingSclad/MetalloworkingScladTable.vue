@@ -205,7 +205,7 @@
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
               @close="closePopover(item.id)"
-              @click.stop
+              @click.stop="togglePopover(item.id, $event)"
             />
           </div>
         </YTableTd>

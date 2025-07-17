@@ -17,10 +17,11 @@
             :data-testId="`${props.dataTestid}-HeadRow-TotalCheckbox-Wrapper`"
           >
             <YCheckbox
-              size="small"
               v-model="state.isTotalSelect"
-              @change="handleTotalSelect"
+              size="small"
               :data-testId="`${props.dataTestid}-Checkbox`"
+              :disabled="isDisabledTotalSelect"
+              @change="handleTotalSelect"
             />
           </div>
         </YTableTh>
@@ -160,6 +161,8 @@ const selectedIds = computed(() =>
   state.orders.filter(order => order.isSelected).map(order => order.id)
 );
 
+const isDisabledTotalSelect = computed(() => state.orders.length === 0);
+
 const state = reactive<{
   isTotalSelect: boolean;
   orders: IWorkersForIzdTableWithAction[];
@@ -191,6 +194,9 @@ watch(
   () => props.orders,
   () => {
     init();
+  },
+  {
+    deep: true
   }
 );
 
@@ -230,7 +236,7 @@ const handleChangeSelect = (
 const checkAndSetTotalSelect = (): void => {
   let isSelected = state.orders.length === 0 ? false : true;
 
-  isSelected = state.orders.every(order => order.isSelected);
+  if (isSelected) isSelected = state.orders.every(order => order.isSelected);
 
   state.isTotalSelect = isSelected;
 };
