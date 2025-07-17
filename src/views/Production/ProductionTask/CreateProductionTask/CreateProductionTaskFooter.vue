@@ -4,10 +4,11 @@
       <span data-testid="CreateProductionTaskFooter-DateLabel"
         >Дата выполнения ПЗ:
       </span>
-      <DatePicterCustom
-        @unmount="changeDatePicter"
-        :no-format="true"
-        :date-start="dateToFormat(dateToTimestampFormat(`${new Date()}`))"
+      <YCalendar
+        @change="changeDatePicter"
+        from-today-time
+        is-small
+        v-model="state.dueDate"
         data-testid="CreateProductionTaskFooter-DatePicter"
       />
     </div>
@@ -22,11 +23,6 @@
 </template>
 
 <script setup lang="ts">
-import DatePicterCustom from '@/UI/DatePicter';
-import {
-  dateToFormat,
-  dateToTimestampFormat
-} from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 const emits = defineEmits(['unmountSaveEvent']);
