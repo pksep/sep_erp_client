@@ -272,7 +272,7 @@ const createProductionTask = async (
         'e'
       );
 
-  // window.location.reload();
+  setTimeout(() => window.location.reload(), 1000);
   state.loader = false;
 };
 
