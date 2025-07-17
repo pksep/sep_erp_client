@@ -63,12 +63,12 @@ export const useOperationTable = () => {
         label: 'remainder'
       },
       {
-        label: 'popover2'
-      },
-      {
         label: 'timeNorm',
         colspan: 3,
         rowspan: 1
+      },
+      {
+        label: 'popover2'
       },
       {
         label: 'marks',
@@ -128,12 +128,15 @@ export const useOperationTable = () => {
     preTime: item?.current?.preTime,
     auxTime: item?.current?.helperTime,
     mainTime: item?.current?.mainTime,
-    dateExecution: dateToFormat(item?.marks?.map(mark => mark.date_build)),
-    countOfComplete: item?.marks?.map(mark => mark.kol),
-    executor: getUserById(
-      item?.marks?.map(mark => mark.user_id),
-      users
-    ),
+    marks: item?.marks?.map(mark => ({
+      dateExecution: dateToFormat(mark),
+      countOfComplete: mark.kol,
+      executor: getUserById(
+        item?.marks?.map(mark => mark.user_id),
+        users
+      ),
+      description: mark.description
+    })),
     description: item?.entity?.description
   });
 

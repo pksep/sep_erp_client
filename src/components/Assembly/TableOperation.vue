@@ -75,6 +75,7 @@
       >
         <!-- @mousedown="getCheck(assemble)" -->
         <YTableTd> <YCheckbox /> </YTableTd>
+        <!--
         <YTableTd @click="openPopover(assemble.id, 1)" @click.stop>
           <YPopover
             :data-testid="`${props.dataTestid}-Popover1-${assemble.id}`"
@@ -88,8 +89,14 @@
             ]"
           />
         </YTableTd>
+                        -->
+        <YTableTd />
         <YTableTd class="center"> {{ assemble.number }} </YTableTd>
-        <YTableTd> <YButton /> </YTableTd>
+        <YTableTd>
+          <YButton type="ghost">
+            <YIcon name="fileText" />
+          </YButton>
+        </YTableTd>
         <YTableTd class="center">
           <TableImage :ava-path="assemble.image" :ava-alt="assemble.name" />
         </YTableTd>
@@ -109,6 +116,11 @@
         <YTableTd class="center"> {{ assemble.status }} </YTableTd>
         <YTableTd class="center"> {{ assemble.maked }} </YTableTd>
         <YTableTd class="center"> {{ assemble.remainder }} </YTableTd>
+        <YTableTd class="center"> {{ assemble.preTime }} </YTableTd>
+        <YTableTd class="center"> {{ assemble.auxTime }} </YTableTd>
+        <YTableTd class="center"> {{ assemble.mainTime }} </YTableTd>
+        <YTableTd />
+        <!--
         <YTableTd @click="openPopover(assemble.id, 2)" @click.stop>
           <YPopover
             :data-testid="`${props.dataTestid}-Popover2-${assemble.id}`"
@@ -122,9 +134,8 @@
             ]"
           />
         </YTableTd>
-        <YTableTd class="center"> {{ assemble.preTime }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.auxTime }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.mainTime }} </YTableTd>
+                    -->
+
         <YTableTd class="center"> {{ assemble.dateExuction }} </YTableTd>
         <YTableTd class="center"> {{ assemble.countOfComplete }} </YTableTd>
         <YTableTd class="center"> {{ assemble.executor }} </YTableTd>
