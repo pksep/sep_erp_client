@@ -14,7 +14,7 @@
     <div class="btn-control" data-testid="TaskByUser-ButtonControl">
       <button
         class="btn-small"
-        @click="router.go(-1)"
+        @click="goBackRoute"
         data-testid="TaskByUser-Button-Back"
       >
         Назад
@@ -72,6 +72,13 @@ const printPage = async (): Promise<void> => {
     documentTitle: title,
     font_size: '10pt'
   });
+};
+
+const goBackRoute = async () => {
+  await router.back();
+  setTimeout(() => {
+    window.location.reload();
+  }, 1000);
 };
 
 onMounted(async () => {
