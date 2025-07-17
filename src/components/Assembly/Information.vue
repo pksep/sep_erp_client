@@ -239,11 +239,11 @@
             >
               <div class="center_block" style="gap: 10px">
                 <YCircularProgress
-                  :percent="+props.izdel.precentCreated || 0"
+                  :percent="+props.entity.precentCreated || 0"
                 />
 
                 <div class="coming-table__percent">
-                  {{ props.izdel.precentCreated || 0 }}%
+                  {{ props.entity.precentCreated || 0 }}%
                 </div>
               </div>
             </YTableTd>
@@ -344,7 +344,7 @@ const props = withDefaults(defineProps<IComplectationTableProps>(), {
 });
 
 const state = reactive({
-  ass: props.izdel,
+  ass: props.entity,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   assembleId: null,
@@ -411,25 +411,25 @@ const getTypeObject = (is: string): string => {
 };
 
 onMounted(async () => {
-  if (!props.izdel) return;
+  if (!props.entity) return;
   let result;
 
-  switch (props.typeIzd) {
+  switch (props.entityType) {
     case ActionEntityTypes.detal:
       state.ass = await metalworkingStore.fetchMetaloworkingById(
-        props.izdel.id
+        props.entity.id
       );
-      result = await detalStore.fetchGetShipmentsAndOrders(props.izdel?.id);
+      result = await detalStore.fetchGetShipmentsAndOrders(props.entity?.id);
       break;
     case ActionEntityTypes.product:
       result = await productStore.fetchIncludesProduct({
-        id: props.izdel?.id,
+        id: props.entity?.id,
         includes: ['shipments', 'stock_orders_items']
       });
       break;
     case ActionEntityTypes.cbed:
       result = await cbedStore.fetchIncludesCbed({
-        id: props.izdel?.id,
+        id: props.entity?.id,
         includes: ['shipments', 'stock_orders_items']
       });
       break;

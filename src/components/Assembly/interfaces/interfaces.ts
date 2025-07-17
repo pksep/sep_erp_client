@@ -8,9 +8,9 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IComplectationTableProps extends IDataTestidProp {
-  izdel: any;
+  entity: any;
   techProcessId?: number;
-  typeIzd?: ActionEntityTypes;
+  entityType?: ActionEntityTypes;
 }
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {

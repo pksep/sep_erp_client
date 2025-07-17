@@ -16,10 +16,10 @@
       id="spec_table"
     >
       <Information
-        :type-izd="ActionEntityTypes.detal"
+        :entity-type="ActionEntityTypes.detal"
         style="margin-bottom: 100px"
         v-if="state.fetchedMetaloworking?.detal"
-        :izdel="state.fetchedMetaloworking"
+        :entity="state.fetchedMetaloworking.detal"
         data-testid="ModalOperationPath-InformationCbed"
         :tech-process-id="state.fetchedMetaloworkingProcess?.id"
       />
@@ -45,10 +45,10 @@
         </h3>
       </div>
       <ComplectationTable
-        is-detal
+        :entity-type="ActionEntityTypes.detal"
         style="margin-bottom: 100px"
         v-if="!!state.fetchedMetaloworking?.detal"
-        :izdel="state.fetchedMetaloworking?.detal"
+        :entity="state.fetchedMetaloworking?.detal"
         data-testid="ModalOperationPath-ComplectationTable"
       />
       <div

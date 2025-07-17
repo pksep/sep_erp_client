@@ -8,10 +8,10 @@
     <template #title>Производственный путь</template>
     <div v-if="!state.loader" id="spec_table">
       <Information
-        :type-izd="state.typeIzd"
+        :entity-type="state.typeIzd"
         style="margin-bottom: 100px"
         v-if="!!state.fetchedAssemble?.cbed"
-        :izdel="state.fetchedAssemble.cbed"
+        :entity="state.fetchedAssemble.cbed"
         data-testid="ModalOperationPath-InformationCbed"
         :tech-process-id="state.fetchedAssembleTechProcess?.id"
       />
@@ -36,7 +36,7 @@
       <ComplectationTable
         style="margin-bottom: 100px"
         v-if="state.fetchedAssemble?.cbed"
-        :izdel="state.fetchedAssemble?.cbed"
+        :entity="state.fetchedAssemble?.cbed"
         data-testid="ModalOperationPath-ComplectationTable"
       />
       <div
