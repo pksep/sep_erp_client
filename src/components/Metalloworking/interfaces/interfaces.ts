@@ -1,4 +1,7 @@
-import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
+import {
+  MetalloworkingStatus,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ITableEmit,
@@ -67,6 +70,11 @@ export interface IMetalloworkingTableOperationItemExtenasion
   extends Omit<IMetalloworkingTableOperationItem, 'number'> {
   id: number;
   detalId: number;
+  shipmentId: number;
+  descriptions: string;
+  attention: boolean;
+  discontinued: boolean;
+  documents: ModelDocuments[];
   statusBadgesType: 'blue' | 'orange' | 'green';
 }
 

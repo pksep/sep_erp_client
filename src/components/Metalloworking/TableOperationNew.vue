@@ -219,7 +219,16 @@
           class="table-operation-new__td link"
           @click.stop="handleClickName(item.detalId)"
         >
-          {{ item.name }}
+          <div class="table-operation-new__name-wrapper">
+            <div class="table-operation-new__name">
+              {{ item.name }}
+            </div>
+
+            <div class="table-operation-new__icons">
+              <AlertTriangle v-if="item.attention" :text="item.descriptions" />
+              <DiscontinuedIcon v-if="item.discontinued" />
+            </div>
+          </div>
         </YTableTd>
 
         <!-- Кол-во, шт -->
@@ -351,6 +360,35 @@
           :key="state.keyModal"
           @unmount="unmountCloseModal"
         />
+
+        <ModalAttachFileComponent
+          v-if="state.isShowDocumentModal"
+          v-model="state.selectedDocuments"
+          @close="unmountCloseModal"
+        />
+
+        <ModalDescription
+          :open="state.isShowDescription"
+          :parametrs="state.selectedDescription"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalShipmentsToIzed
+          v-if="state.isShowOrderModal"
+          :key="state.keyModal"
+          :id="state.selectedShipmentId"
+          :type="PositionItemType.detal"
+          @vue:unmounted="unmountCloseModal"
+        />
+
+        <ModalNeedShipmentsToSclad
+          v-if="state.isShowBelongingModal"
+          :id="state.selectedDetalId"
+          :key="state.keyModal"
+          :type="IzdType.detal"
+          :acess="hasAcess"
+          @unmount="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -358,6 +396,7 @@
 
 <script setup lang="ts">
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import {
   IMetalloworkingTableOperationItemExtenasion,
   IMetalloworkingTableOperationItemWithAction,
@@ -366,14 +405,26 @@ import {
   IShortOperationItem
 } from '@/components/Metalloworking/interfaces/interfaces';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import { useAuthStore } from '@/stores/auth';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import {
+  IzdType,
+  ModelDocuments,
+  PositionItemType
+} from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'TableOperationNew'
 });
 
+const authStore = useAuthStore();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
 const props = defineProps<IMetalloworkinTableOperationProps>();
@@ -385,22 +436,40 @@ const selectedIds = computed(() =>
 
 const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
 
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess('metalloworking', 'changeEverything')
+);
+
 const state = reactive<{
   isShowDetalModal: boolean;
   isShowOperationPathModal: boolean;
+  isShowDocumentModal: boolean;
+  isShowBelongingModal: boolean;
+  isShowOrderModal: boolean;
+  isShowDescription: boolean;
   isTotalSelect: boolean;
   items: IMetalloworkingTableOperationItemWithAction[];
   keyModal: number;
   selectedDetalId: number | null;
   selectedMetalloworkingId: number | null;
+  selectedDescription: string;
+  selectedDocuments: ModelDocuments[];
+  selectedShipmentId: number | null;
 }>({
   isShowDetalModal: false,
   isShowOperationPathModal: false,
+  isShowDocumentModal: false,
+  isShowBelongingModal: false,
+  isShowOrderModal: false,
+  isShowDescription: false,
   isTotalSelect: false,
   items: [],
   keyModal: 0,
   selectedDetalId: null,
-  selectedMetalloworkingId: null
+  selectedShipmentId: null,
+  selectedDocuments: [],
+  selectedMetalloworkingId: null,
+  selectedDescription: ''
 });
 
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
@@ -412,7 +481,14 @@ const unmounSerach = (value: string): void => emit('unmount-search', value);
 const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowOperationPathModal = false;
+  state.isShowDocumentModal = false;
+  state.isShowBelongingModal = false;
+  state.isShowOrderModal = false;
+  state.isShowDescription = false;
   state.selectedDetalId = null;
+  state.selectedMetalloworkingId = null;
+  state.selectedShipmentId = null;
+  state.selectedDocuments = [];
 };
 
 watch(
@@ -480,28 +556,35 @@ const getItemWithAction = (
       {
         value: 'Заказ',
         function: () => {
-          console.log('Заказ', item.id);
+          state.selectedShipmentId = item.detalId;
+          state.keyModal++;
+          state.isShowOrderModal = true;
         }
       },
 
       {
         value: 'Принадлженость',
         function: () => {
-          console.log('Принадлженость', item.id);
+          state.selectedDetalId = item.detalId;
+          state.isShowBelongingModal = true;
+          state.keyModal++;
         }
       },
 
       {
         value: 'Документы',
         function: () => {
-          console.log('Документы', item.id);
+          state.selectedDocuments = item.documents;
+          state.isShowDocumentModal = true;
+          state.keyModal++;
         }
       },
 
       {
         value: 'Примечание',
         function: () => {
-          console.log('Примечание', item.id);
+          state.selectedDescription = item.descriptions;
+          state.isShowDescription = true;
         }
       }
     ]
@@ -634,5 +717,14 @@ th.table-operation-new__th {
   flex-direction: column;
   align-items: center;
   gap: 5px;
+}
+
+.table-operation-new__name-wrapper {
+  display: flex;
+  gap: 5px;
+}
+
+.table-operation-new__icons {
+  display: flex;
 }
 </style>

@@ -819,15 +819,6 @@
       :type="state.typeForShipment"
       :data-testid="`TableOperation-shipmentsToIzed${state.idForSchipment}`"
     />
-    <ModalProductList
-      v-if="state.selectDetal"
-      :key="state.keyParentsModal"
-      :cbeds="state.selectDetal.cbed"
-      :products="state.selectDetal.products"
-      :typeInSpetifications="'det'"
-      :childId="state.selectDetal.id"
-      :data-testid="`TableOperation-Products${state.keyParentsModal}`"
-    />
     <ModalDetal
       v-if="state.parametrs_detal"
       @unmount="state.parametrs_detal = null"
@@ -873,7 +864,6 @@ import { showMessage } from '@/utils/';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalProductList from '@/components/BaseProduct/ModalProductList.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { useRouter } from 'vue-router';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';

@@ -140,6 +140,9 @@ const useMetalloworkingTableOperation = (
     const [status, statusBadgesType] = getStatus(item);
     return {
       id: item.id,
+      shipmentId: item.shipment_id,
+      attention: item.entity.attention,
+      discontinued: item.entity.discontinued,
       complited: item.current.createCount,
       count: moreMinusNum(item.kolvo_shipments - item.kolvo_create),
       dataExecution: getDateExecuter(item),
@@ -151,8 +154,10 @@ const useMetalloworkingTableOperation = (
         : '-',
       designation: item.entity.designation,
       executer: getUser(item),
+      documents: item.entity?.documents || [],
       image: item.entity.ava_path || '',
       name: item.entity.name,
+      descriptions: item.entity.description,
       operations: item?.entity?.techProcesses?.operations?.length || 0,
       parametrs: 'parametrs',
       remaining: leftToDoByMarks(item.current, item),
