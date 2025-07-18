@@ -68,7 +68,7 @@
               style="padding-inline: 10px"
               data-testid="ComplectationTable-Th-TotalQuantitySclad"
             >
-              Общая потребность на склад
+              Потребность по заказам покупателя
             </YTableTh>
           </YHeadTableRow>
         </template>
@@ -184,7 +184,7 @@
                 class="center"
                 data-testid="ComplectationTable-Td-Deficit-Task"
               >
-                {{ Math.min(komp.productionOrdered - komp.quantityAll, 0) }}
+                {{ Math.min(komp.quantityAll - komp.productionOrdered, 0) }}
               </YTableTd>
               <YTableTd
                 class="center"

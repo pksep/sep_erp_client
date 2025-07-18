@@ -145,14 +145,14 @@
                 Number(
                   (
                     (worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
-                      (returnKolvoCreateMark(obj, false) +
+                      (returnKolvoCreateMark(obj, true) +
                         leftToDoByMarks(obj, props.izdeles))) /
                     60
                   ).toFixed(2)
                 )
               }}/{{
                 worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
-                (returnKolvoCreateMark(obj, false) +
+                (returnKolvoCreateMark(obj, true) +
                   leftToDoByMarks(obj, props.izdeles))
               }}
             </YTableTd>
@@ -164,9 +164,14 @@
             >
               {{
                 Number(
-                  Number(workingForMarksHandle(obj, obj.marks) / 60).toFixed(2)
+                  (
+                    returnKolvoCreateMark(obj, false) *
+                    (worksHorsHandle(obj) / 60)
+                  ).toFixed(2)
                 )
-              }}/{{ Number(workingForMarksHandle(obj, obj.marks).toFixed(2)) }}
+              }}/{{
+                worksHorsHandle(obj) * Number(returnKolvoCreateMark(obj, true))
+              }}
             </YTableTd>
             <!-- Статус -->
             <YTableTd
@@ -417,10 +422,6 @@ const openDescription = (des: string) => {
 
 const worksHorsHandle = (operation, kolvo_all = 1) => {
   return worksHors(operation, kolvo_all);
-};
-
-const workingForMarksHandle = (operation, marks) => {
-  return workingForMarks(operation, marks);
 };
 
 const setOperation = (operation: ModelOperation): void => {
