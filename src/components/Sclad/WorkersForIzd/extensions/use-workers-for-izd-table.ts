@@ -99,7 +99,7 @@ const useWorkersForIzdTable = (options?: {
       try {
         for (const item of state.items) {
           if (item.countShipments === 0) {
-            throw new Error('Кол-во заказанных не может быть равно 0');
+            throw new Error('Кол-во в задание не может быть равно 0');
           }
         }
 
