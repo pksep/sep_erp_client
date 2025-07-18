@@ -1,16 +1,28 @@
+import { TableHeaderConfig } from '@/utils/types/types';
 import {
+  AssembleStatus,
   compareShipmentWorkingDate,
   dateToFormat,
-  leftToDoByMarks
+  leftToDoByMarks,
+  ModelUser
 } from '@sep-erp-server/zod-shared';
 
-const returnStatus = ass => {
+const returnStatus = (
+  ass
+): { status: AssembleStatus; statusBadgesType: 'orange' | 'blue' } => {
   const countShipments = ass.kolvo_shipments - ass.kolvo_create;
   const countCreate = ass.current.createCount;
 
-  if (countShipments - countCreate <= 0) return 'Готово';
-  else if (countCreate) return 'Выполняется';
-  else return 'В работе';
+  if (countCreate && countShipments - countCreate >= 0)
+    return {
+      status: AssembleStatus.processing,
+      statusBadgesType: 'blue'
+    };
+
+  return {
+    status: AssembleStatus.calculating,
+    statusBadgesType: 'orange'
+  };
 };
 
 const getUserById = (userId: number, users): string => {
@@ -21,7 +33,7 @@ const getUserById = (userId: number, users): string => {
 };
 
 export const useOperationTable = () => {
-  const operationTable = {
+  const operationTableHead: TableHeaderConfig = {
     header: [
       {
         label: 'popover1'
@@ -110,7 +122,10 @@ export const useOperationTable = () => {
     ]
   };
 
-  const assemblyTableOperationBodyItem = (item, users) => ({
+  const assemblyTableOperationBodyItem = (
+    item,
+    users: Pick<ModelUser, 'login'>
+  ) => ({
     id: item?.id,
     entityId: item?.entity?.id,
     entityType: item?.entity?.type_izd,
@@ -124,7 +139,7 @@ export const useOperationTable = () => {
     dateByUrgency: dateToFormat(item?.shipment?.date_by_urgency),
     datePlanOrdered: compareShipmentWorkingDate(item),
     operations: item?.tech_process?.operations?.length || 0,
-    status: returnStatus(item),
+    ...returnStatus(item),
     maked: item?.current?.createCount,
     remainder: leftToDoByMarks(item?.current, item),
     preTime: item?.current?.preTime,
@@ -145,5 +160,5 @@ export const useOperationTable = () => {
     }
   });
 
-  return { operationTable, assemblyTableOperationBodyItem };
+  return { operationTableHead, assemblyTableOperationBodyItem };
 };

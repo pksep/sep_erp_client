@@ -1,6 +1,6 @@
 <template>
   <YTable
-    @unmount-scroll="callPagination"
+    @unmount-scroll="handlePagination"
     :data-testid="props.dataTestid"
     class="assembly-table-operation"
   >
@@ -17,13 +17,12 @@
             :disable="state.checkOperations.size === 0"
             @change="handleCheckAll"
             :modelValue="
-              state.checkOperations.size ===
-                state.assemblyOperationBodyItems.length &&
+              state.checkOperations.size === props.tableBody.length &&
               state.checkOperations.size !== 0
             "
           />
         </YTableTh>
-        <template v-for="item of operationTable.header" :key="item.label">
+        <template v-for="item of props.tableHeader.header" :key="item.label">
           <YTableTh
             :colspan="item.colspan || 1"
             :rowspan="item.rowspan || 2"
@@ -38,7 +37,7 @@
         </template>
       </YHeadTableRow>
       <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow2`">
-        <template v-for="item of operationTable.subHeader" :key="item.label">
+        <template v-for="item of props.tableHeader.subHeader" :key="item.label">
           <YTableTh
             :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}`"
           >
@@ -70,7 +69,7 @@
     </template>
     <template #body>
       <YTableRow
-        v-for="assemble of state.assemblyOperationBodyItems"
+        v-for="assemble of props.tableBody"
         :key="assemble.number"
         :data-testid="`${props.dataTestid}-TableBody-TableRow${assemble.id}`"
         @mousedown="handleCheck(assemble)"
@@ -114,7 +113,10 @@
           />
         </YTableTd>
         <YTableTd> {{ assemble.articl }} </YTableTd>
-        <YTableTd @mousedown.stop>
+        <YTableTd
+          @mousedown.stop
+          @click.stop="openObject(assemble.entityId, assemble.entityType)"
+        >
           <button
             class="none link"
             @click="openObject(assemble.entityId, assemble.entityType)"
@@ -130,14 +132,25 @@
         <YTableTd class="center"> {{ assemble.count }} </YTableTd>
         <YTableTd class="center"> {{ assemble.dateByUrgency }} </YTableTd>
         <YTableTd class="center"> {{ assemble.datePlanOrdered }} </YTableTd>
-        <YTableTd class="center" @mousedown.stop>
-          <button class="none link" @click="openOperationPath(assemble)">
+        <YTableTd
+          class="center"
+          @click.stop="assemble.operations > 0 && openOperationPath(assemble)"
+          @mousedown.stop
+        >
+          <button
+            v-if="assemble.operations > 0"
+            class="none link"
+            @click="openOperationPath(assemble)"
+          >
             {{ assemble.operations }}
           </button>
+          <template v-else>
+            {{ assemble.operations }}
+          </template>
         </YTableTd>
-        <YTableTd class="center">
+        <YTableTd class="center table-operation__td-badges">
           <YBadges
-            class="table-operation__budges"
+            class="table-operation__badges"
             disabled
             :text="assemble.status"
             :type="assemble.statusBadgesType"
@@ -160,11 +173,11 @@
               <YTableRow
                 v-for="(mark, inx) of assemble.marks"
                 :key="inx"
-                @mousedown="openUpdateMark(assemble, mark.id)"
+                @dbclik="openUpdateMark(assemble, mark.id)"
               >
                 <YTableTd
                   @click="openPopover(state, 'openMarkPopover', mark.id)"
-                  @click.stop
+                  @dbclick.stop
                 >
                   <YPopover
                     :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
@@ -253,68 +266,53 @@
       :open="state.isShowAssembleOperation"
       :assemble-id="state.assembleProps?.id"
       :data-testid="`TableOperation-ModalOperationPath${state.assembleProps?.id}`"
-      @unmount-save="unmount_operation_path"
+      @unmount-save="unmountOperationPath"
       @unmount-close="unmountCloseModal"
     />
-
-    <Loader v-if="state.loader" data-testid="TableOperation-Loader" />
   </Teleport>
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { handleScroll } from '@/utils/pagination';
 import { showMessage, toPascalCase } from '@/utils/';
-import { onBeforeMount, reactive, computed, watch } from 'vue';
+import { onBeforeMount, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
-import { useAuthStore } from '@/stores/auth';
-import { useUsersStore } from '@/stores/users';
-import { useOperationTable } from './extenstions/use-operation-table';
 import {
   EntityTypes,
   ModelMarks,
   ProductionOperationType,
-  AssembleStatus,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 
 import TableImage from '@/UI/TableImage.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 import ModalMark from '@/components/Sclad/ModalMark.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 
-import type { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
+import type {
+  ITableOperationProps,
+  ITableOperationEmits
+} from '@/components/Assembly/interfaces/interfaces';
 
-const usersStore = useUsersStore();
 const router = useRouter();
-const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 
-const { assemblyTableOperationBodyItem, operationTable } = useOperationTable();
-
-const emit = defineEmits(['unmount_clear_filters']);
+const emits = defineEmits<ITableOperationEmits>();
 const props = withDefaults(defineProps<ITableOperationProps>(), {
-  parentData: () => ({
-    parentType: null,
-    isAssembly: false,
-    parentId: null
-  }),
-  dataTestid: 'TableOperation-BodyContainer',
-  selectStatusOperation: () => AssembleStatus.all
+  dataTestid: 'TableOperation-BodyContainer'
 });
 
 const state = reactive({
   selectMarkId: null,
   markUpdateKey: null,
-  loader: true,
   maxByComplect: null,
   operationId: null,
   assembleId: null,
@@ -333,76 +331,19 @@ const state = reactive({
 
   idForSchipment: null,
   typeForShipment: null,
-  selectStatusOperationFromProps: AssembleStatus.all,
-  isScrolling: false,
-  currentPage: 0,
-  parentDataFromProps: {
-    parentType: null,
-    parentId: null
-  },
-  cbedIds: [],
-  shipmentId: null,
-  productIds: [],
   searchString: '',
 
   assemblyWorkings: [],
   assemblySet: null,
 
-  modalCbedKey: null,
-  modalProductKey: null,
   parametrsObj: null,
 
   checkOperations: new Set(),
   openPopover: {},
   openMarkPopover: {},
   assembleProps: null,
-  isShowAssembleOperation: false,
-
-  assemblyOperationBodyItems: [],
-  getAssembles: computed(() => assembleStore.getAssembles),
-  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
-  getUsers: computed(() => usersStore.getUsers),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
-  )
+  isShowAssembleOperation: false
 });
-
-watch(
-  () => props.parentData,
-  async newVal => {
-    state.loader = true;
-    state.cbedIds = [];
-    state.shipmentId = null;
-    state.productIds = [];
-    assembleStore.clearAssemble();
-    clearPaginationData();
-    state.parentDataFromProps = newVal;
-    await initialAssembleTypeOperation();
-    state.loader = false;
-  }
-);
-
-watch(
-  () => props.selectStatusOperation,
-  async newVal => {
-    assembleStore.clearAssemble();
-    state.selectStatusOperationFromProps = newVal;
-    state.currentPage = 0;
-    state.searchString = '';
-    await initialAssembleTypeOperation();
-  }
-);
-
-/*
-const tdRowspan = (ass): number =>
-  ass?.current?.marks?.length ? ass?.current?.marks?.length + 2 : 1;
-  */
-
-const unmount_operation_path = async assemble => {
-  if (assemble?.id) {
-    assembleStore.updateProcessAssemble(assemble);
-  }
-};
 
 const unmountMarksUpdate = (res): void => {
   if (res?.id) {
@@ -421,12 +362,19 @@ const unmountMarks = (res): void | boolean => {
   }
 };
 
+const unmountOperationPath = async assemble => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
+};
+
+const handlePagination = (event: Event): void => {
+  emits('unmount-pagination', event);
+};
+
 const handleCheckAll = (val: boolean | null): void => {
   if (val === null) return;
-  if (val)
-    state.assemblyOperationBodyItems.forEach(user =>
-      state.checkOperations.add(user.id)
-    );
+  if (val) props.tableBody.forEach(item => state.checkOperations.add(item.id));
   else state.checkOperations.clear();
 };
 
@@ -443,23 +391,29 @@ const openPopover = <T extends Record<string, any>>(
   stateObj[id] = !stateObj[id];
 };
 
-const closePopover = (id: number, obj: { id: boolean }): void => {
+const closePopover = (id: number): void => {
   state.openPopover[id] = false;
 };
 
+/*
 const setObject = ass => {
   state.assemblySet = ass;
 };
+*/
 
-const handleSearch = async str => {
-  state.loader = true;
-  emit('unmount_clear_filters');
+const handleSearch = (str: string): void => {
   state.checkOperations.clear();
-  assembleStore.clearAssemble();
-  clearPaginationData();
   state.searchString = str;
-  await initialAssembleTypeOperation();
-  state.loader = false;
+  emits('unmount-search', str);
+};
+
+const handleCheck = (entity): void => {
+  // state.selectIzd = entity;
+  if (state.checkOperations.has(entity.id)) {
+    state.checkOperations.delete(entity.id);
+  } else {
+    state.checkOperations.add(entity.id);
+  }
 };
 
 const openObject = (entityId: number, type: EntityTypes) => {
@@ -531,15 +485,7 @@ const openOperationPath = assemble => {
   state.isShowAssembleOperation = true;
 };
 
-const handleCheck = (entity): void => {
-  // state.selectIzd = entity;
-  if (state.checkOperations.has(entity.id)) {
-    state.checkOperations.delete(entity.id);
-  } else {
-    state.checkOperations.add(entity.id);
-  }
-};
-
+/*
 const clearAllAssembly = async (data?: {
   cbedIds?: number[];
   productIds?: number[];
@@ -558,103 +504,10 @@ const clearAllAssembly = async (data?: {
   await initialAssembleTypeOperation();
   state.loader = false;
 };
-
-const changeNormTime = parametr => {
-  state.showNormTime = parametr;
-};
-
-const changeCss = parametr => {
-  state.css.tbody_header = parametr;
-};
-
-const updateAssemblyItems = (): any => {
-  const existingIds = new Set();
-  if (state.currentPage !== 0) {
-    for (const item of state.assemblyOperationBodyItems) {
-      existingIds.add(item.id);
-    }
-  }
-
-  const newItems = [];
-  for (const assembly of state.getAssembles) {
-    const newItem = assemblyTableOperationBodyItem(assembly, state.getUsers);
-
-    if (!existingIds.has(newItem.id)) {
-      newItems.push(newItem);
-      existingIds.add(newItem.id);
-    }
-  }
-
-  const updatedList =
-    state.currentPage === 0
-      ? newItems
-      : state.assemblyOperationBodyItems.concat(newItems);
-
-  for (let i = 0; i < updatedList.length; i++) {
-    updatedList[i].number = i + 1;
-  }
-
-  return updatedList;
-};
-
-const initialAssembleTypeOperation = async () => {
-  state.loader = true;
-  await assembleStore.fetchAllAssembleTypeOperationPagination({
-    page: state.currentPage,
-    parentData: state.parentDataFromProps,
-    cbedIds: state.cbedIds,
-    shipmentId: state.shipmentId,
-    productIds: state.productIds,
-    searchString: state.searchString,
-    operationId: Number(props.operationId),
-    status: state.selectStatusOperationFromProps
-  });
-
-  state.assemblyOperationBodyItems = updateAssemblyItems();
-
-  state.loader = false;
-};
-
-const clearPaginationData = () => {
-  state.selectStatusOperationFromProps = AssembleStatus.all;
-  state.currentPage = 0;
-  state.searchString = '';
-};
-
-const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await initialAssembleTypeOperation();
-  state.loader = false;
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getAssemblesCount,
-    itemsLength: state.getAssembles.length,
-    state: state,
-    scrollElement: '.scroll-table'
-  });
-};
+*/
 
 onBeforeMount(async () => {
-  if (!props.operationId) return router.back();
-  state.loader = true;
-  clearPaginationData();
-  await usersStore.getAllUsers({
-    light: true,
-    checkedCache: false,
-    includeRole: false
-  });
-  await initialAssembleTypeOperation();
-  state.loader = false;
-});
-
-defineExpose({
-  clearAllAssembly,
-  changeNormTime
+  if (!props.tableBody) return router.back();
 });
 </script>
 
@@ -705,6 +558,11 @@ defineExpose({
 td.table-operation__td-table {
   padding: 0;
   vertical-align: top;
+}
+
+td.table-operation__td-badges {
+  padding: 0;
+  padding-left: 8px;
 }
 
 table.simple-table-yui-kit.in-table {

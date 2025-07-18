@@ -4,7 +4,7 @@ import {
   ModelAssemble
 } from '@sep-erp-server/zod-shared';
 
-import type { IDataTestidProp } from '@/utils/types/types';
+import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IComplectationTableProps extends IDataTestidProp {
@@ -22,15 +22,9 @@ export interface IModalOperationPathEmit extends IYModalEmit {
 }
 
 export interface ITableOperationProps extends IDataTestidProp {
-  parentData?: {
-    parentType: string | null;
-    parentId: number | null;
-  };
+  tableHeader: TableHeaderConfig;
+  tableBody: any;
   isAssembly?: boolean;
-  selectStatusOperation: AssembleStatus;
-  // starting_print: boolean;
-  operationId: number;
-  operationName: string;
 }
 
 export interface ITableOperationBodyProps extends IDataTestidProp {
@@ -42,4 +36,8 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
 export interface IAssemblyKitByParent extends IDataTestidProp {
   entityId: number;
   entityType: ActionEntityTypes;
+}
+export interface ITableOperationEmits {
+  (e: 'unmount-search', str: string): void;
+  (e: 'unmount-pagination', event: Event): void;
 }

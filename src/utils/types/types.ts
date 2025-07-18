@@ -26,3 +26,20 @@ export interface IPagination<T> {
   count: number;
   rows: T[];
 }
+
+export interface TooltipConfig {
+  label: string;
+  position: string;
+}
+
+export interface TableHeaderItem {
+  label: string;
+  colspan?: number;
+  rowspan?: number;
+  tooltip?: TooltipConfig;
+}
+
+export type TableHeaderConfig = Record<
+  'header' | 'subHeader',
+  TableHeaderItem[]
+>;

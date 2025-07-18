@@ -24,15 +24,15 @@
           :multiply="false"
           :options="state.statusOperation"
           :selected-values="[state.selectStatusOperation]"
-          @change="value => selectFilter(value)"
+          @change="handleFilterTag"
         />
       </div>
       <div class="order-filter__section">
         <TableOperation
-          :parent-data="state.parentData"
-          :select-status-operation="state.selectStatusOperation"
-          :operation-id="props.operationId"
-          :operation-name="props.operationName"
+          :table-header="operationTableHead"
+          :table-body="state.assemblyOperationBodyItems"
+          @unmount-search="handleSearch"
+          @unmount-pagination="callPagination"
           is-assembly
           data-testid="TableOperationBody-TableOperation-TableOperation"
         />
@@ -84,6 +84,12 @@ import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/inter
 import { AssembleStatus } from '@sep-erp-server/zod-shared';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import { handleScroll } from '@/utils/pagination';
+import { useOperationTable } from './extenstions/use-operation-table';
+import { watch } from 'vue';
+
+const { assemblyTableOperationBodyItem, operationTableHead } =
+  useOperationTable();
 
 const usersStore = useUsersStore();
 const router = useRouter();
@@ -91,28 +97,42 @@ const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 
-const emits = defineEmits(['unmountResponsibleUsers']);
+// const emits = defineEmits(['unmountResponsibleUsers']);
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
 
 const state = reactive({
   loader: true,
 
+  currentPage: 0,
+  isScrolling: false,
+
+  shipmentId: null,
+  cbedIds: [],
+  productIds: [],
+
   statusOperation: [
-    AssembleStatus.all,
-    AssembleStatus.calculating,
-    AssembleStatus.processing
+    {
+      label: AssembleStatus.calculating,
+      value: AssembleStatus.calculating,
+      type: 'orange'
+    },
+    {
+      label: AssembleStatus.processing,
+      value: AssembleStatus.processing,
+      type: 'blue'
+    }
   ],
   selectStatusOperation: AssembleStatus.all,
   parentData: {
     parentType: null,
     parentId: null
   },
-  cbedIds: [],
-  shipmentId: null,
+
+  searchString: '',
 
   assembly_set: null,
-  starting_print: false,
 
+  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
   getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => usersStore.getUsers),
   getUsersForMultiselect: computed(() =>
@@ -122,13 +142,11 @@ const state = reactive({
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
   selectedUsers: [],
+  assemblyOperationBodyItems: [],
   isShowShipments: false
 });
 
-const selectObjectRef = ref(null);
-const shipmentListRef = ref(null);
-const tableOperationRef = ref(null);
-
+/*
 const unmountSelectObject = async data => {
   if (!data?.entity?.id) {
     await tableOperationRef.value.clearAllAssembly();
@@ -144,32 +162,83 @@ const unmountSelectObject = async data => {
   };
   state.loader = false;
 };
-const unmount_clear_filters = async () => {
+*/
+
+watch(
+  () => state.selectStatusOperation,
+  async () => {
+    clearPaginationData();
+    await updateAssembleTypeOperation();
+  }
+);
+
+const updateAssembleTypeOperation = async () => {
   state.loader = true;
-  await shipmentListRef.value?.clearFilter();
-  await selectObjectRef.value.clearObject();
+  await assembleStore.fetchAllAssembleTypeOperationPagination({
+    page: state.currentPage,
+    parentData: state.parentData,
+    cbedIds: state.cbedIds,
+    shipmentId: state.shipmentId,
+    productIds: state.productIds,
+    searchString: state.searchString,
+    operationId: Number(props.operationId),
+    status: state.selectStatusOperation
+  });
+
+  state.assemblyOperationBodyItems = updateAssemblyItems();
+
   state.loader = false;
 };
 
-const toSetOrders = async shipments => {
-  state.loader = true;
-  await selectObjectRef.value.clearObject();
-  await tableOperationRef.value.clearAllAssembly({
-    shipmentId: shipments.id,
-    cbedIds: shipments.cbed_ids,
-    productIds: [shipments.productId]
-  });
-  state.loader = false;
+const handleFilterTag = (value: AssembleStatus[]): void => {
+  state.selectStatusOperation = value[0];
 };
 
-const toSetOrdersWork = async work => {
-  state.loader = true;
-  await selectObjectRef.value.clearObject();
-  await tableOperationRef.value.clearAllAssembly({
-    cbedIds: work.cbed_ids,
-    productIds: work.product_ids
+const handleSearch = async (str: string): Promise<void> => {
+  state.searchString = str;
+  clearPaginationData();
+  await updateAssembleTypeOperation();
+};
+
+const updateAssemblyItems = (): any => {
+  const existingIds = new Set();
+  if (state.currentPage !== 0) {
+    for (const item of state.assemblyOperationBodyItems) {
+      existingIds.add(item.id);
+    }
+  }
+
+  const newItems = [];
+  for (const assembly of state.getAssembles) {
+    const newItem = assemblyTableOperationBodyItem(assembly, state.getUsers);
+
+    if (!existingIds.has(newItem.id)) {
+      newItems.push(newItem);
+      existingIds.add(newItem.id);
+    }
+  }
+
+  const updatedList =
+    state.currentPage === 0
+      ? newItems
+      : state.assemblyOperationBodyItems.concat(newItems);
+
+  for (let i = 0; i < updatedList.length; i++) {
+    updatedList[i].number = i + 1;
+  }
+
+  return updatedList;
+};
+
+const callPagination = (event: Event): void => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.getAssemblesCount,
+    itemsLength: state.getAssembles.length,
+    state: state,
+    scrollElement: '.scroll-table'
   });
-  state.loader = false;
 };
 
 // Формируем заявку в архиве
@@ -222,7 +291,7 @@ const uploadToExcel = () => {
   dt = dt.join('_');
 
   const tablebody = document.getElementById('tablebody');
-  const formatName = `Операция "${props.name_operaiton}" от ${dt}`;
+  const formatName = `Операция "${props.operationName}" от ${dt}`;
 
   const workbook = XLSX.utils.table_to_book(tablebody, {
     sheet: 'sheet'
@@ -259,26 +328,35 @@ const uploadToExcel = () => {
   window.location.href = mediaType;
 };
 
-const selectTablecolum = () => {
-  tableOperationRef.value.changeNormTime(true);
-  state.starting_print = true;
-};
-
-const clearAllAssembly = async () => {
-  state.loader = true;
-  await tableOperationRef.value.clearAllAssembly();
-  state.loader = false;
-};
-
+/*
 const cleanSelectedShipments = async (): Promise<void> => {
   await shipmentListRef.value?.clearFilter();
   await clearAllAssembly();
   await unmount_clear_filters();
 };
+*/
+
+const clearPaginationData = () => {
+  // state.selectStatusOperationFromProps = AssembleStatus.all;
+  assembleStore.clearAssemble();
+  state.currentPage = 0;
+};
+
+const paginationFetch = async () => {
+  state.loader = true;
+  state.currentPage += 1;
+  await updateAssembleTypeOperation();
+  state.loader = false;
+};
 
 onBeforeMount(async () => {
   if (!props.operationId) return router.back();
-  assembleStore.clearAssemble();
+  await updateAssembleTypeOperation();
+  await usersStore.getAllUsers({
+    light: true,
+    checkedCache: false,
+    includeRole: false
+  });
 });
 onUnmounted(async () => {
   assembleStore.clearAssemble();
