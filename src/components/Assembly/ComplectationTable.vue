@@ -353,14 +353,14 @@ const unmountOperationPath = (): void => {
 };
 
 onMounted(async () => {
-  if (!props.izdel) return false;
-  state.productionOrdered = props.izdel.production_ordered;
+  if (!props.entity) return false;
+  state.productionOrdered = props.entity.production_ordered;
 
-  if (!props.isDetal) {
+  if (props.entityType !== ActionEntityTypes.detal) {
     state.komplect.push({ tableLabel: 'Сборочная единица (Тип Сб)' });
-    if (props.izdel.listCbed) {
+    if (props.entity.listCbed) {
       try {
-        const cb = props.izdel.listCbed;
+        const cb = props.entity.listCbed;
         for (const iz of cb) {
           const cbed = await cbedStore.getOneCbEdById({
             id: iz.id
@@ -390,9 +390,9 @@ onMounted(async () => {
       }
     }
     state.komplect.push({ tableLabel: 'Детали (Тип Д)' });
-    if (props.izdel.listDetal) {
+    if (props.entity.listDetal) {
       try {
-        const det = props.izdel.listDetal;
+        const det = props.entity.listDetal;
         for (const iz of det) {
           const detal = await detalStore.getOneDetal({
             id: iz.id,
@@ -426,9 +426,9 @@ onMounted(async () => {
     state.komplect.push({
       tableLabel: 'Стандартные или покупные детали (Тип ПД)'
     });
-    if (props.izdel.listPokDet) {
+    if (props.entity.listPokDet) {
       try {
-        const pd = props.izdel.listPokDet;
+        const pd = props.entity.listPokDet;
         for (const iz of pd) {
           const mat = await materialStore.fetchGetOneMaterial({
             id: iz.id,
@@ -455,9 +455,9 @@ onMounted(async () => {
     }
   }
   state.komplect.push({ tableLabel: 'Расходные материалы (Тип РМ)' });
-  if (props.izdel.materialList) {
+  if (props.entity.materialList) {
     try {
-      const ml = props.izdel.materialList;
+      const ml = props.entity.materialList;
 
       for (const iz of ml) {
         const mat = await materialStore.fetchGetOneMaterial({

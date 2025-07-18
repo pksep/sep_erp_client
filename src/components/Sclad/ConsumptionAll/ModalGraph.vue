@@ -20,7 +20,7 @@
           class="block header_block"
           data-testid="ModalGraph-block-header_block"
         >
-          <DatePicterRange data-testid="ModalGraph-DatePicterRange" />
+          <YCalendar is-range data-testid="ModalGraph-DatePicterRange" />
         </div>
       </div>
     </div>
@@ -35,7 +35,6 @@
  * Кликнул на  "График потребления"
  */
 
-import DatePicterRange from '@/UI/DatePicterRange.vue';
 import { useModal } from '@/extensions/use-modal';
 import type { IDataTestidProp } from '@/utils/types/types';
 

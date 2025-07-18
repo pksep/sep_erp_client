@@ -144,10 +144,17 @@
               {{
                 Number(
                   (
-                    worksHorsHandle(obj, props.izdeles.shipments_kolvo) / 60
+                    (worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                      (returnKolvoCreateMark(obj, false) +
+                        leftToDoByMarks(obj, props.izdeles))) /
+                    60
                   ).toFixed(2)
                 )
-              }}/{{ worksHorsHandle(obj, props.izdeles.shipments_kolvo) }}
+              }}/{{
+                worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                (returnKolvoCreateMark(obj, false) +
+                  leftToDoByMarks(obj, props.izdeles))
+              }}
             </YTableTd>
             <!-- Норма времени, итого -->
             <YTableTd

@@ -8,6 +8,7 @@
           <YCalendar
             class="actions__calendar"
             is-range
+            last-date
             :range
             @change="handleChange"
           />
@@ -75,13 +76,13 @@ import {
 } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
 import { isEqual } from 'lodash';
-import { getDefaultDate } from '@/utils';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
+import TableAction from '@/components/Actions/TableAction.vue';
+import { getDefaultDate } from '@/utils';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import type { IRangeForDatePicker, OptionsObject } from 'sep-yui';
-import TableAction from '@/components/Actions/TableAction.vue';
 
-const defaultDate: IRangeForDatePicker = getDefaultDate();
+const defaultDate: IRangeForDatePicker = getDefaultDate(2000);
 
 const startNowDate: Date = new Date(new Date().setHours(0, 0, 0, 0));
 
