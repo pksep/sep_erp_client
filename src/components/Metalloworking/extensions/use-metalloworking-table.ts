@@ -121,6 +121,11 @@ const useMetalloworkinTable = (options?: {
         label: 'readness',
         field: 'readness'
       },
+
+      {
+        label: 'operations',
+        field: 'operations'
+      },
       {
         label: 'timeToProduction',
         field: 'timeToProduction'
@@ -328,6 +333,7 @@ const useMetalloworkinTable = (options?: {
       dateByUrgency: item?.shipment?.date_by_urgency
         ? dateToFormat(item?.shipment.date_by_urgency)
         : '-',
+      operations: item?.tech_process?.operations?.length || 0,
       dateShipment: item?.shipment?.date_shipments
         ? dateToFormat(item?.shipment.date_shipments)
         : '-',

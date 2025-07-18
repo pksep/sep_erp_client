@@ -45,6 +45,7 @@ export interface IMetalloworkingTableItem {
   workpieceParameters: DetalWorkpieceCharacteristics;
   material: string;
   readness: number;
+  operations: number;
   timeToProduction: number;
   waste: number;
 }

@@ -146,6 +146,17 @@
         </YTableTh>
 
         <YTableTh
+          class="metalloworking-table__th metalloworking-table__th_operation"
+          :class="{
+            'metalloworking-table__th_selected':
+              props.selectedColumns.has('operations')
+          }"
+          :data-testid="`${props.dataTestid}-HeadRow-Operation`"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
           class="metalloworking-table__th metalloworking-table__th_readness"
           :class="{
             'metalloworking-table__th_selected':
@@ -231,7 +242,7 @@
           >
             <YPopover
               class="metalloworking-table__popover"
-              tooltip="Заказы, операции и др."
+              tooltip="Заказы и др."
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
@@ -356,6 +367,15 @@
           {{ item.material }}
         </YTableTd>
 
+        <!-- Операции -->
+        <YTableTd
+          class="metalloworking-table__td center link"
+          :data-testid="`${props.dataTestid}-Row${idx}-Operation`"
+          @click.stop="handleClickOperation(item)"
+        >
+          {{ item.operations }}
+        </YTableTd>
+
         <!-- Готовность в % -->
         <YTableTd
           class="metalloworking-table__td"
@@ -467,6 +487,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { showMessage } from '@/utils';
 import {
   IzdType,
   ModelDocuments,
@@ -600,6 +621,15 @@ const handleSelect = (
   emit('unmount-select', selectedIds.value);
 };
 
+const handleClickOperation = (
+  item: IMetalloworkingTableItemWithActions
+): void => {
+  if (item.operations === 0)
+    return showMessage('', 'Нет технологических операций', 'w');
+  state.selectedMetalloworkingId = item.id;
+  state.isShowOperations = true;
+};
+
 const checkAndSetTotalSelect = (): void => {
   let isSelect = state.items.length === 0 ? false : true;
 
@@ -642,14 +672,6 @@ const getItemsWithActions = (
           function: () => {
             state.selectedDetalId = item.entityId;
             state.isShowOrders = true;
-          }
-        },
-
-        {
-          value: 'Операции',
-          function: () => {
-            state.selectedMetalloworkingId = item.id;
-            state.isShowOperations = true;
           }
         },
 
@@ -718,7 +740,8 @@ th.metalloworking-table__th {
 .metalloworking-table__th_ordered-by-production,
 .metalloworking-table__th_orderd,
 .metalloworking-table__th_data-urgency,
-.metalloworking-table__th_data-shipment {
+.metalloworking-table__th_data-shipment,
+.metalloworking-table__th_operation {
   width: 100px;
 }
 
