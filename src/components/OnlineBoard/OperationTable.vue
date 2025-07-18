@@ -13,7 +13,7 @@
       <col style="width: 60px" />
       <col style="width: 145px" />
       <col style="width: 110px" />
-      <col style="width: 185px" />
+      <col style="min-width: 185px" />
       <col
         v-if="props.workingType === StockOrderType.ass"
         style="width: 50px"

@@ -48,6 +48,7 @@ export interface IRange {
 export interface IBoardFilterProps {
   modelsInclude?: ModuleInclude[];
   type: OnlineBoardEnum;
+  workingType: StockOrderType;
 }
 
 export interface IOperationTableProduction {

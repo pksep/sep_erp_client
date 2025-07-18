@@ -50,16 +50,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
-import { IStateBoardFilter } from '@/components/OnlineBoard/interfaces/interface';
+import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  IStateBoardFilter,
+  IBoardFilterProps
+} from '@/components/OnlineBoard/interfaces/interface';
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
   DateMethods,
   EntityTypes,
-  ModelOperation,
-  StockOrderType
+  ModelOperation
 } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -73,13 +75,15 @@ const userStore = useUsersStore();
 const operationStore = useOperationStore();
 const dateMethods = new DateMethods();
 
+const props = defineProps<IBoardFilterProps>();
+
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
   filterObject: {
     range: { start: null, end: null },
-    productionWorkType: StockOrderType.metall,
+    productionWorkType: props.workingType,
     typeOperationId: null,
     employeId: null,
     searchStr: '',
@@ -105,6 +109,25 @@ const state = reactive<IStateBoardFilter>({
 });
 
 const getUsers = computed(() => userStore.getUsers);
+
+const fetchOperations = async (): Promise<void> => {
+  const operationResult = await operationStore.getAllTypeOperationsStatic({
+    forWorking: props.workingType
+  });
+  state.operations = operationResult.map(operation => ({
+    key: operation.name,
+    value: operation.name,
+    id: operation.id
+  }));
+};
+
+watch(
+  () => props.workingType,
+  async () => {
+    fetchOperations();
+  },
+  { immediate: true }
+);
 
 const unmountWorkingOperation = (oper: ModelOperation) => {
   state.filterObject.typeOperationId =
@@ -187,14 +210,7 @@ onMounted(async () => {
 
   await userStore.getAllUsers({ light: true, checkedCache: false });
 
-  const operationResult = await operationStore.getAllTypeOperationsStatic({
-    forWorking: state.filterObject.productionWorkType
-  });
-  state.operations = operationResult.map(operation => ({
-    key: operation.name,
-    value: operation.name,
-    id: operation.id
-  }));
+  await fetchOperations();
   emit('unmount', state.filterObject);
 });
 </script>

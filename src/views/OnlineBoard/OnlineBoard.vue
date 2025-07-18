@@ -5,6 +5,7 @@
       <BoardFiltersNew
         data-testid="OnlineBoard-boardFilters"
         :type="OnlineBoardEnum.onlineBoard"
+        :working-type="state.workingType"
         @unmount="unmountRefreshFilter"
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />
