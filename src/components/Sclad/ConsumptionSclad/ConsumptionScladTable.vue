@@ -379,7 +379,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { Table } from 'sep-yui';
-import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 
 defineOptions({
@@ -573,7 +572,7 @@ const getTableOrders = (
 ): IConsumptionTableOrder[] =>
   orders.map(order => {
     const items = order.items.map<
-      IConsumptionItem & { popover: IPopoverOption[] }
+      IConsumptionItem & { popover: { value: string; function: () => void }[] }
     >(item => ({
       ...item,
       popover: [
