@@ -295,12 +295,14 @@
                 v-if="item.discontinued"
                 class="parent-filter__table-td__name-discontuned"
                 :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
+                @click.stop
               />
 
               <AlertTriangle
                 v-if="item?.attention"
                 :text="item?.description"
                 :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
+                @click.stop
               />
             </div>
           </div>

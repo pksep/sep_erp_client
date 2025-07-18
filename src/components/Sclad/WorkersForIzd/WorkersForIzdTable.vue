@@ -129,7 +129,7 @@
             class="workers-for-izd-table__input minor"
             size="small"
             is-integer
-            :min="order.countCreate"
+            :min="order.countCreate || 1"
             :data-testId="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
             @update:modelValue="value => unmountChange(order.id, value)"
             @mousedown.stop

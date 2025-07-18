@@ -242,7 +242,7 @@
           >
             <YPopover
               class="metalloworking-sclad-table__popover"
-              tooltip="Заказы, операции и др."
+              tooltip="Заказы и др."
               :is-show="statePopovers.popoverOpen[item.id]"
               :options="item.popovers"
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
@@ -305,12 +305,14 @@
               <DiscontinuedIcon
                 v-if="item.discontinued"
                 :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
+                @click.stop
               />
 
               <AlertTriangle
                 v-if="item?.attention"
                 :text="item?.description"
                 :data-testid="`${props.dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
+                @click.stop
               />
             </div>
           </div>

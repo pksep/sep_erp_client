@@ -112,13 +112,6 @@
           :data-testid="`${props.dataTestid}-Content-Block`"
         >
           <div
-            class="modal-workers-for-izd__block-title"
-            :data-testid="`${props.dataTestid}-Content-Block-Title`"
-          >
-            Сборки
-          </div>
-
-          <div
             class="modal-workers-for-izd__warning"
             :data-testid="`${props.dataTestid}-Content-Block-Warning`"
           >
@@ -175,7 +168,6 @@
  * [DiscoveryConditions]:
  * Кликнул на "иконку плюс в колонке Редактировать" => "сборки"
  */
-import {} from '@sep-erp-server/zod-shared';
 import { reactive, onMounted, watch, computed } from 'vue';
 import {
   IModalWorkersForIzdEmit,
