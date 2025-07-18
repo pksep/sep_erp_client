@@ -142,8 +142,19 @@
               data-testid="OperationPathInfo-Tbody-Izdeles"
             >
               {{
-                Number(Number(workingForMarks(obj, obj.marks) / 60).toFixed(2))
-              }}/{{ Number(workingForMarks(obj, obj.marks).toFixed(2)) }}
+                Number(
+                  (
+                    (worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                      (returnKolvoCreateMark(obj, false) +
+                        leftToDoByMarks(obj, props.izdeles))) /
+                    60
+                  ).toFixed(2)
+                )
+              }}/{{
+                worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                (returnKolvoCreateMark(obj, false) +
+                  leftToDoByMarks(obj, props.izdeles))
+              }}
             </YTableTd>
             <!-- Норма времени, итого -->
             <YTableTd
@@ -159,7 +170,11 @@
                   ).toFixed(2)
                 )
               }}/{{
-                worksHorsHandle(obj) * Number(returnKolvoCreateMark(obj, true))
+                Number(
+                  (
+                    returnKolvoCreateMark(obj, false) * worksHorsHandle(obj)
+                  ).toFixed(2)
+                )
               }}
             </YTableTd>
             <!-- Статус -->
