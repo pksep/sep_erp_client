@@ -23,6 +23,8 @@ import { onMounted, reactive, watch } from 'vue';
 import { IDatePicterProps } from '@/UI/interfaces/interfaces';
 import { toFormatString } from '@sep-erp-server/zod-shared';
 
+console.warn(`[DEPRECATED] Use YCalendar instead of DatePicter.`);
+
 const props = withDefaults(defineProps<IDatePicterProps>(), {
   isDisabled: false
 });

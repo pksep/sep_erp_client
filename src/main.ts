@@ -12,8 +12,6 @@ import FileLoader from '@/UI/DragDropFile.vue';
 import QuickFilter from '@/UI/QuickFilter.vue';
 import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
-import { Calendar, DatePicker } from 'v-calendar';
-import setupCalendar from 'v-calendar';
 import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
 import Ylibrary from 'sep-yui';
@@ -40,7 +38,6 @@ app
   .use(piniaStore)
   .use(i18n)
   .use(router)
-  .use(setupCalendar, {})
   .use(Ylibrary)
   // @ts-ignore
   .use(Unicon, {
@@ -53,9 +50,6 @@ app
   .component('Search', Search)
   // @ts-ignore
   .component('MiniLoader', MiniLoader)
-  // @ts-ignore
-  .component('Calendar', Calendar)
-  .component('DatePicker', DatePicker)
   // @ts-ignore
   .component('FileLoader', FileLoader)
   // @ts-ignore

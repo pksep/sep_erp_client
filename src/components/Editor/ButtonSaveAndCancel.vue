@@ -27,7 +27,10 @@
       </div>
       <div
         class="editor-button__right"
-        v-if="props.type === ActionEntityTypes.shipment"
+        v-if="
+          props.type === ActionEntityTypes.shipment ||
+          props.type === ActionEntityTypes.rack
+        "
         :data-testid="`${props.dataTestid}-ButtonsRight`"
       >
         <YButton
@@ -74,6 +77,7 @@
         class="editor-button__right"
         v-if="
           props.action === ActionsEnum.update &&
+          props.type !== ActionEntityTypes.shipment &&
           props.type !== ActionEntityTypes.rack
         "
         :data-testid="`${props.dataTestid}-ButtonsRight`"
@@ -108,7 +112,6 @@
   </div>
   <ModalConfirm
     v-if="state.banDialogOpen"
-    :data-testid="`${props.dataTestid}-ModalConfirm`"
     :open="state.banDialogOpen"
     @unmount-close="() => (state.banDialogOpen = false)"
     @unmount-confirm="banned"
@@ -132,7 +135,9 @@ import { useBanItem } from '@/extensions/use-ban-item';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 
-const props = defineProps<IButtonSaveAndCancelProps>();
+const props = withDefaults(defineProps<IButtonSaveAndCancelProps>(), {
+  dataTestid: 'ButtonSaveAndCancel'
+});
 
 const state = reactive({
   banDialogOpen: false

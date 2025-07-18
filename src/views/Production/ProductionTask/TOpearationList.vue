@@ -37,7 +37,7 @@ const selectTypeOperation = (tOperationId: number) => {
     query.productionOperationType = props.productionType;
 
   router.push({
-    path: 'task-by-toperation',
+    path: '/task-by-toperation',
     query
   });
 

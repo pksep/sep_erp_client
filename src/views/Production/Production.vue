@@ -137,7 +137,7 @@
 <script setup lang="ts">
 import EmploymentTable from '@/views/Production/EmploymentTable';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
-import ResultWorkTable from '@/views/Production/ProductionTask/ResultWorkTable';
+import ResultWorkTable from '@/views/Production/ProductionTask/ResultWorkTable.vue';
 import { computed, reactive, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';

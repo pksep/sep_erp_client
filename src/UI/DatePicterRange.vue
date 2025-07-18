@@ -45,6 +45,10 @@ import { onMounted, onUpdated, reactive, watch } from 'vue';
 import { IDatePicterRangeProps } from '@/UI/interfaces/interfaces';
 import { comparison, dataFormat } from '@sep-erp-server/zod-shared';
 
+console.warn(
+  `[DEPRECATED] Use YCalendar with rangs prop instead of DatePicterRange.`
+);
+
 const props = withDefaults(defineProps<IDatePicterRangeProps>(), {
   fromTodayTime: false,
   set_ranges: null

@@ -568,6 +568,7 @@
                     :key="cbed.id"
                     class="td-row"
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
+                    @dblclick="handleDoubleClickToWaybill(cbed.assemble_id)"
                   >
                     <YTableTd
                       class="p-5"
@@ -1837,6 +1838,13 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
       @unmount-close="unmountCloseModal"
     />
+
+    <ModalAddWaybill
+      type-open="add"
+      :open="state.isShowAddWaybillModal"
+      :assembly-id="state.selectedAssembleId"
+      @close="unmountCloseModal"
+    />
   </ModalRight>
 </template>
 
@@ -1948,6 +1956,8 @@ const state = reactive({
   modalMaterialId: null,
   isShowShipmentModal: false,
   shipmentsId: null,
+  isShowAddWaybillModal: false,
+  selectedAssembleId: null,
 
   selectWorkerId: null,
   isShowWorkerModal: false,
@@ -2012,6 +2022,10 @@ watch(
     state.miniLoader = false;
   }
 );
+
+const unmountCloseModal = (): void => {
+  state.isShowAddWaybillModal = false;
+};
 
 const unmountOperationPathMo = async metall => {
   if (metall?.id) {
@@ -2226,6 +2240,11 @@ const watchCountsForComplit = () => {
   });
 };
 
+const handleDoubleClickToWaybill = (id: number): void => {
+  state.selectedAssembleId = id;
+  state.isShowAddWaybillModal = true;
+};
+
 const createWaybill = () => {
   state.comingModal = true;
 };
@@ -2249,6 +2268,7 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+
   if (ActionEntityTypes.product === state.ass?.type_izd) {
     const res = await productStore.fetchIncludesProduct({
       id: state.ass.cbed_id,

@@ -3,14 +3,15 @@
     :open="state.openModal"
     @close="closeModal"
     :data-testid="props.dataTestid"
-    width="1536px"
+    width="1666px"
   >
     <template #title>Производственный путь</template>
-    <div v-if="!state.loader">
+    <div v-if="!state.loader" id="spec_table">
       <Information
+        :entity-type="state.typeIzd"
         style="margin-bottom: 100px"
-        v-if="state.fetchedAssemble?.cbed"
-        :izdel="state.fetchedAssemble"
+        v-if="!!state.fetchedAssemble?.cbed"
+        :entity="state.fetchedAssemble.cbed"
         data-testid="ModalOperationPath-InformationCbed"
         :tech-process-id="state.fetchedAssembleTechProcess?.id"
       />
@@ -35,7 +36,7 @@
       <ComplectationTable
         style="margin-bottom: 100px"
         v-if="state.fetchedAssemble?.cbed"
-        :izdel="state.fetchedAssemble?.cbed"
+        :entity="state.fetchedAssemble?.cbed"
         data-testid="ModalOperationPath-ComplectationTable"
       />
       <div
@@ -97,14 +98,13 @@
 import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
 import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
-import { useShipmentStore } from '@/stores/shipments';
 import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
 import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
-const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
 const emits = defineEmits(['unmount']);
@@ -115,7 +115,6 @@ const refsOperationTable = ref(null);
 
 const state = reactive({
   openModal: false,
-  shipments: [],
   tp: null,
 
   loader: false,
@@ -125,18 +124,9 @@ const state = reactive({
   typeOperation: null,
 
   markSelected: null,
-  selectedOperation: null
+  selectedOperation: null,
+  typeIzd: ActionEntityTypes.cbed
 });
-
-watch(
-  () => props.open,
-  async () => {
-    if (props.open) {
-      if (!props.assembleId) return;
-      await initialize();
-    }
-  }
-);
 
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
@@ -152,23 +142,6 @@ const unmountSelectMark = mark => {
   state.markSelected = mark;
 };
 
-// const deleteMarkChild = () => {
-//   if (!state.markSelected?.id)
-//     return showMessage('', 'Отметка выполнения не выбрана', 'w');
-//
-//   refsOperationTable.value.deleteMarkChild(state.markSelected.id);
-//
-//   if (state.markSelected?.oper_id && state.fetchedAssembleTechProcess) {
-//     const parentOperation = state.fetchedAssembleTechProcess?.operations.find(
-//       oper => oper.id === state.markSelected.oper_id
-//     );
-//     if (parentOperation?.marks)
-//       parentOperation.marks = parentOperation.marks?.filter(
-//         mark => mark.id !== state.markSelected.id
-//       );
-//   }
-// };
-
 const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
   refsOperationTable.value.addMark(state.selectedOperation);
@@ -176,15 +149,29 @@ const addMarkChild = () => {
 };
 
 const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `.link { color: black !important; }`;
+  document.head.appendChild(style);
   print({
     printable: 'spec_table',
     type: 'html',
     targetStyles: ['*'],
-    ignoreElements: ['button_control'],
-    documentTitle: 'Производственный путь сборки',
+    documentTitle: 'Производственный путь',
     font_size: '10pt',
-    maxWidth: '100%'
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
   } as any);
+  style.remove();
 };
 
 const initialize = async () => {
@@ -192,21 +179,15 @@ const initialize = async () => {
 
   const assemble = await assembleStore.fetchAssembleById(props.assembleId);
 
-  assemble.tech_process = assemble?.cbed?.techProcesses
-    ? assemble.cbed.techProcesses
-    : null;
+  if (!assemble) {
+    state.loader = false;
+    return;
+  }
+  state.typeIzd = assemble.type_izd as ActionEntityTypes;
 
-  state.fetchedAssembleTechProcess = assemble.tech_process;
+  state.fetchedAssembleTechProcess = assemble?.cbed?.techProcesses || null;
   state.fetchedAssemble = assemble;
 
-  for (const item of assemble?.cbed?.shipments || []) {
-    const ships = await shipmentsStore.fetchAllShipmentsById({
-      id: item.id,
-      light: true
-    });
-
-    if (ships) state.shipments.push(ships);
-  }
   state.loader = false;
 };
 
@@ -299,7 +280,7 @@ h4 {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1476px;
+  width: 1606px;
   height: 80px;
   border-radius: 10px;
   display: flex;

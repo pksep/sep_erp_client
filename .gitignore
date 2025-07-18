@@ -23,5 +23,6 @@ pnpm-debug.log*
 *.sln
 *.sw?
 .qodo
-.git-hooks/* 
+.git-hooks/*
 .env
+!.example.env
