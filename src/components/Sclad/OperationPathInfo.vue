@@ -142,19 +142,8 @@
               data-testid="OperationPathInfo-Tbody-Izdeles"
             >
               {{
-                Number(
-                  (
-                    (worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
-                      (returnKolvoCreateMark(obj, true) +
-                        leftToDoByMarks(obj, props.izdeles))) /
-                    60
-                  ).toFixed(2)
-                )
-              }}/{{
-                worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
-                (returnKolvoCreateMark(obj, true) +
-                  leftToDoByMarks(obj, props.izdeles))
-              }}
+                Number(Number(workingForMarks(obj, obj.marks) / 60).toFixed(2))
+              }}/{{ Number(workingForMarks(obj, obj.marks).toFixed(2)) }}
             </YTableTd>
             <!-- Норма времени, итого -->
             <YTableTd
@@ -291,7 +280,8 @@ import {
   leftToDoByMarks,
   dateToFormat,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  workingForMarks
 } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';

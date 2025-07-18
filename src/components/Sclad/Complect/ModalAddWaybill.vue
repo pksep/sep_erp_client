@@ -14,7 +14,11 @@
       {{ dataReturn() }}
     </template>
 
-    <div :id="`tablebody${state.ass?.id}`">
+    <MiniLoader
+      v-if="state.loader"
+      data-testid="ModalAddWaybill-ControlButtons-Loader"
+    />
+    <div :id="`tablebody${state.ass?.id}`" v-else>
       <div
         v-if="state.ass"
         class="row1"
@@ -1753,11 +1757,6 @@
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
-    <Loader
-      v-if="state.loader"
-      data-testid="ModalAddWaybill-ControlButtons-Loader"
-    />
 
     <!-- Modals -->
     <ModalOperationPathMetaloworking
@@ -1902,6 +1901,7 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import { useMaterialStore } from '@/stores/material';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import MiniLoader from '@/UI/MiniLoader.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
