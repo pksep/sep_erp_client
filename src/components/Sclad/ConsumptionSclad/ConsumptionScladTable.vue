@@ -137,7 +137,10 @@
       <YSearch
         placeholder="Поиск по обозначению и наименованию"
         class="consumption-sclad-table__search"
+        show-history
         :data-testid="`${props.dataTestid}-Search`"
+        @enter="unmountSearch"
+        @choosed="unmountSearch"
       />
     </template>
 
@@ -161,7 +164,7 @@
           <!-- Дата -->
           <YTableTd
             :rowspan="order.items.length + 1 || 1"
-            class="consumption-sclad-table__td center"
+            class="consumption-sclad-table__td"
             :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdDate`"
           >
             {{ order.date }}
@@ -222,7 +225,13 @@
             class="consumption-sclad-table__td center"
             :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdType`"
           >
-            {{ item.typeLabel }}
+            <div class="consumption-sclad-table__wrapper">
+              <YBadges
+                class="consumption-sclad-table__badges"
+                type="contrast-blue"
+                :text="item.typeLabel"
+              />
+            </div>
           </YTableTd>
 
           <!-- Наименование -->
@@ -244,7 +253,7 @@
 
           <!-- Заказчик -->
           <YTableTd
-            class="consumption-sclad-table__td center"
+            class="consumption-sclad-table__td"
             :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdConsumator`"
           >
             {{ item.consumator }}
@@ -465,6 +474,8 @@ const unmountSaveWaybill = (waybill: ModelWaybill): void => {
       waybill
     });
 };
+
+const unmountSearch = (value: string): void => emit('unmount-search', value);
 
 watch(
   () => props.orders,

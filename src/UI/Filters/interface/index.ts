@@ -20,7 +20,7 @@ export interface IFilterTypeProps<T> {
   placeholder?: string;
   selectedValues?: T[];
   maxShowCount?: number;
-  multipy?: boolean;
+  multiply?: boolean;
   showClearButton?: boolean;
   options: IFilterTypeOption<T>[];
 }

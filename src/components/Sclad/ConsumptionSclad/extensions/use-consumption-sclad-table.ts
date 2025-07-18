@@ -67,7 +67,6 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   watch(
     () => state.searchString,
     async () => {
-      state.page = 0;
       clearPagination();
       await fetchConsumptions();
     }
@@ -76,7 +75,6 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   watch(
     [range, () => state.type],
     async () => {
-      state.page = 0;
       clearPagination();
       await fetchConsumptions();
     },
@@ -103,7 +101,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
       const res = await useExpentiture.fetchGetExpenditures({
         page: state.page,
         customer,
-        dateRange: date
+        dateRange: date,
+        searchString: state.searchString
       });
 
       if (!res) return null;
@@ -217,7 +216,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     for (const shipment of shComplit.shipments) {
       let consumator = 'Склад';
       let consumatorId = null;
-      const typeLabel = 'П';
+      const typeLabel = 'ИЗД';
 
       if (shipment.company_id) {
         consumator = shipment.company.name;
@@ -338,6 +337,10 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     }
   };
 
+  const unmountSearch = (value: string): void => {
+    state.searchString = value;
+  };
+
   return {
     state,
     handleRange,
@@ -347,7 +350,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     resetFilters,
     clearPagination,
     getOneConsumptionOrder,
-    unmountChangeWaybill
+    unmountChangeWaybill,
+    unmountSearch
   };
 };
 

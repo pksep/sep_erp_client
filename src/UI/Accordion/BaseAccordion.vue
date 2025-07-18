@@ -67,9 +67,11 @@ const handleToggle = (): void => {
 }
 
 .base-accordion__accordion-button {
+  --size: 45px;
 }
 
 .base-accordion__label {
+  font-size: 18px;
 }
 
 .base-accordion__delimetr {

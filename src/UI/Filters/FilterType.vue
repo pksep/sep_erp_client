@@ -5,7 +5,7 @@
       :options
       :title
       :selected-values="model"
-      :multipy
+      :multiply
       :max-show-count
       :show-clear-button
       @change="handleChange"

@@ -21,7 +21,7 @@
 
           <FilterType
             v-model="stateTable.type"
-            title="Заказчик"
+            title="Заказчик:"
             class="consumption-sclad__customer"
             show-clear-button
             :options="stateTable.optionsType"
@@ -40,6 +40,7 @@
             data-testid="ConsumptionSclad-Content-Table"
             @unmount-scroll="callPagination"
             @unmount-save-waybill="unmountChangeWaybill"
+            @unmount-search="unmountSearch"
           />
         </div>
 
@@ -81,6 +82,7 @@ const {
   callPagination,
   fetchConsumptions,
   unmountChangeWaybill,
+  unmountSearch,
   resetFilters
 } = useConsumptionScladTable({
   decorators: {
