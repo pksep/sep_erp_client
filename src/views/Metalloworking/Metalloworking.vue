@@ -609,6 +609,7 @@
     <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
+      :detal="state.metaloworking_props.detal"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
       :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
