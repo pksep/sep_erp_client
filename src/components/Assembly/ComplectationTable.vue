@@ -271,6 +271,9 @@ import { IComplectationTableProps } from '@/components/Assembly/interfaces/inter
 import {
   ActionEntityTypes,
   IzdType,
+  ModelCbed,
+  ModelDetal,
+  ModelTechProcess,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
@@ -364,6 +367,23 @@ const unmountOperationPath = (): void => {
   state.keyOperationPathModal = null;
 };
 
+const getPercentComplect = (
+  techProcesses: ModelTechProcess,
+  entity: ModelCbed | ModelDetal
+): number => {
+  const finishedOperationCount = techProcesses.operations.reduce(
+    (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
+    0
+  );
+
+  return (
+    Math.round(
+      (finishedOperationCount * 100) /
+        (entity.production_ordered * techProcesses.operations.length)
+    ) || 0
+  );
+};
+
 onMounted(async () => {
   if (!props.entity) return false;
   state.productionOrdered = props.entity.production_ordered;
@@ -382,17 +402,7 @@ onMounted(async () => {
           const { techProcesses } = await cbedStore.getOneCbedTechProcess(
             cbed.id
           );
-          const finishedOperationCount = techProcesses.operations.reduce(
-            (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
-            0
-          );
-          const percent =
-            finishedOperationCount === 0
-              ? 0
-              : Math.round(
-                  (finishedOperationCount * 100) /
-                    (cbed.production_ordered * techProcesses.operations.length)
-                );
+          const percent = getPercentComplect(techProcesses, cbed);
 
           state.komplect.push({
             id: iz.id,
@@ -429,17 +439,7 @@ onMounted(async () => {
             detal.id
           );
 
-          const finishedOperationCount = techProcesses.operations.reduce(
-            (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
-            0
-          );
-          const percent =
-            finishedOperationCount === 0
-              ? 0
-              : Math.round(
-                  (finishedOperationCount * 100) /
-                    (detal.production_ordered * techProcesses.operations.length)
-                );
+          const percent = getPercentComplect(techProcesses, detal);
 
           state.komplect.push({
             id: iz.id,
