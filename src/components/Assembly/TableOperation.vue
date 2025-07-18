@@ -100,9 +100,18 @@
           />
         </YTableTd>
         <YTableTd class="center"> {{ assemble.number }} </YTableTd>
-        <YTableTd class="center" @mousedown.stop>
-          <YButton type="ghost" size="small" @click="openAddMark(assemble)">
-            <YIcon name="fileText" width="16" height="16" />
+        <YTableTd
+          class="center"
+          @mousedown.stop
+          @click.stop="openAddMark(assemble)"
+        >
+          <YButton
+            class="table-operation__create-mark"
+            type="ghost"
+            size="little"
+            @click="openAddMark(assemble)"
+          >
+            <YIcon name="open-document" width="16" height="16" />
           </YButton>
         </YTableTd>
         <YTableTd class="center">
@@ -173,11 +182,11 @@
               <YTableRow
                 v-for="(mark, inx) of assemble.marks"
                 :key="inx"
-                @dbclik="openUpdateMark(assemble, mark.id)"
+                @dblclick="openUpdateMark(assemble, mark.id)"
               >
                 <YTableTd
                   @click="openPopover(state, 'openMarkPopover', mark.id)"
-                  @dbclick.stop
+                  @dblclick.stop
                 >
                   <YPopover
                     :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
@@ -572,6 +581,13 @@ table.simple-table-yui-kit.in-table {
     .table-row:last-child > * {
       /* border-bottom: 0; */
     }
+  }
+}
+
+button.table-operation__create-mark.ghost-yui-kit {
+  background-color: var(--blue15);
+  & .icon-yui-kit {
+    color: var(--blue1);
   }
 }
 

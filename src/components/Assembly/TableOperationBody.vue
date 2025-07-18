@@ -11,10 +11,6 @@
         @unmount-select="orderFiltering"
         @unmount-type="typeOrderFiltering"
       />
-      <!--
-      @unmount-select="orderFiltering"
-      @unmount-type="typeOrderFiltering"
-      -->
       <div
         class="order-filter-wrapper__filters"
         :data-testid="`${props.dataTestid}-Filters`"
@@ -44,16 +40,12 @@
           data-testid="TableOperationBody-TableOperation-TableOperation"
         />
       </div>
-      <!-- ref="tableOperationRef" -->
-      <!-- :starting_print="state.starting_print" -->
-      <!-- @unmount_clear_filters="unmount_clear_filters" -->
     </div>
     <div class="assembly-operation__buttons">
       <YButton
         size="small"
         data-testid="TableOperationBody-Button-SelectTableColumns"
       >
-        <!-- @click="selectTablecolum" -->
         Столбцы для печати
       </YButton>
       <YButton
@@ -73,7 +65,7 @@
         Сформировать заявку
       </YButton>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </section>
 </template>
 
@@ -330,7 +322,7 @@ const callPagination = (event: Event): void => {
     itemsCount: state.getAssemblesCount,
     itemsLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.scroll-table'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
@@ -425,18 +417,11 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   state.filteringType = filter;
 };
 
-/*
-const cleanSelectedShipments = async (): Promise<void> => {
-  await shipmentListRef.value?.clearFilter();
-  await clearAllAssembly();
-  await unmount_clear_filters();
-};
-*/
-
 const clearPaginationData = () => {
   // state.selectStatusOperationFromProps = AssembleStatus.all;
   assembleStore.clearAssemble();
   state.currentPage = 0;
+  state.assemblyOperationBodyItems = [];
 };
 
 const paginationFetch = async () => {
