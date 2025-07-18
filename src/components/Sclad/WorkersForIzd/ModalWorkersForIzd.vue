@@ -322,11 +322,11 @@ onMounted(async () => {
 
 .modal-workers-for-izd__label-title {
   color: var(--blue1);
-  hyphens: auto;
-  overflow-wrap: anywhere;
 }
 
 .modal-workers-for-izd__label-value {
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .modal-workers-for-izd__tooltip {

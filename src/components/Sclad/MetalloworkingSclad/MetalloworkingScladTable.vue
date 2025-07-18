@@ -379,7 +379,7 @@
         <YTableTd
           class="metalloworking-sclad-table__td center link"
           :data-testid="`${props.dataTestid}-Row${idx}-Operations`"
-          @click.stop="handleClickOperation(item.id)"
+          @click.stop="handleClickOperation(item)"
         >
           {{ item.operations }}
         </YTableTd>
@@ -476,6 +476,7 @@ import { IzdType, PositionItemType } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { showMessage } from '@/utils';
 
 defineOptions({
   name: 'MetalloworkingScladTable'
@@ -599,8 +600,12 @@ const handleClickBelongin = (detalId: number): void => {
   state.isShowBelongin = true;
 };
 
-const handleClickOperation = (metalloworkingId: number): void => {
-  state.selectedMetalloworkingId = metalloworkingId;
+const handleClickOperation = (
+  item: IMetalloworkinScladTableItemWithActions
+): void => {
+  if (item.operations === 0)
+    return showMessage('', 'Нет технологических операций', 'w');
+  state.selectedMetalloworkingId = item.id;
   state.isShowOperations = true;
 };
 

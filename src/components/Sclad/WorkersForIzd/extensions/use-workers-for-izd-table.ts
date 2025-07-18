@@ -1,5 +1,6 @@
 import { IWorkersForIzdTableItem } from '@/components/Sclad/WorkersForIzd/interface';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { IzdType, ModelStockOrderItem } from '@sep-erp-server/zod-shared';
 import { isEqual } from 'lodash';
@@ -72,6 +73,7 @@ const useWorkersForIzdTable = (options?: {
     if (isEqual(state.items, state.oldItems)) return;
 
     const promises = [];
+
     for (const item of state.items) {
       const oldItem = state.oldItems.find(i => i.id === item.id);
 
@@ -96,11 +98,17 @@ const useWorkersForIzdTable = (options?: {
   const handleSave = async (): Promise<void> => {
     const func = async (): Promise<void> => {
       try {
+        for (const item of state.items) {
+          if (item.countShipments === 0) {
+            throw new Error('Кол-во заказанных не может быть равно 0');
+          }
+        }
+
         await fetchDeletedItems();
 
         await fetchUpdateItems();
       } catch (error) {
-        throw new Error('Произошла ошибка');
+        throw new Error(error.message);
       }
     };
 
