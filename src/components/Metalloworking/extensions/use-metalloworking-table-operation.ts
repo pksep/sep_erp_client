@@ -3,6 +3,10 @@ import {
   IShortOperationItem
 } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
+import { useShipmentStore } from '@/stores/shipments';
+import { useStockOrderStore } from '@/stores/stock-order';
+import { IFilterTypeOption } from '@/UI/Filters/interface';
+import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -13,7 +17,9 @@ import {
   ModelMetaloworkingByOperation,
   ModelOperation,
   moreMinusNum,
+  OrderTypeEnum,
   ParentType,
+  ParentTypeEnum,
   workingForMarks
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -24,6 +30,8 @@ const useMetalloworkingTableOperation = (
   options?: IExtenstionOptions
 ) => {
   const metalloworkinStore = useMetalworkingStore();
+  const stockStore = useStockOrderStore();
+  const shipmentStore = useShipmentStore();
 
   const { getMetaloworkings, getMetaloworkingsCount } =
     storeToRefs(metalloworkinStore);
@@ -33,44 +41,125 @@ const useMetalloworkingTableOperation = (
     items: IMetalloworkingTableOperationItemExtenasion[];
     page: number;
     searchString: string;
-    status: MetalloworkingStatus;
+    status: MetalloworkingStatus[];
     isCanWatch: boolean;
     parentData: {
       parentId: number | null;
       parentType: ParentType | null;
     };
+    typeOptions: IFilterTypeOption<MetalloworkingStatus>[];
+    orderTypeEntity: OrderTypeEnum;
+    shipmentsIds: number[];
+    stockIds: number[];
   }>({
     isScrolling: false,
     page: 0,
     searchString: '',
     isCanWatch: true,
     items: [],
-    status: MetalloworkingStatus.all,
+    status: [MetalloworkingStatus.all],
     parentData: {
       parentId: null,
       parentType: null
-    }
+    },
+    shipmentsIds: [],
+    stockIds: [],
+    orderTypeEntity: OrderTypeEnum.buyer,
+    typeOptions: [
+      {
+        label: 'В очереди',
+        type: 'orange',
+        value: MetalloworkingStatus.calculating
+      },
+      {
+        label: 'Выполняется',
+        type: 'blue',
+        value: MetalloworkingStatus.calculating
+      }
+    ]
   });
 
-  watch([() => state.searchString], async () => {
-    if (state.isCanWatch) {
-      clearPagination();
-      await fetchOperations();
+  watch(
+    [() => state.searchString, () => state.shipmentsIds, () => state.stockIds],
+    async () => {
+      if (state.isCanWatch) {
+        clearPagination();
+        await fetchOperations();
+      }
     }
-  });
+  );
+
+  watch(
+    () => state.parentData,
+    async () => {
+      if (state.isCanWatch) {
+        clearPagination();
+        await fetchOperations();
+      }
+    },
+    { deep: true }
+  );
+
+  watch(
+    () => state.orderTypeEntity,
+    async () => {
+      try {
+        state.isCanWatch = false;
+        clearPagination();
+        state.stockIds = [];
+        state.shipmentsIds = [];
+        await fetchOperations();
+      } finally {
+        state.isCanWatch = true;
+      }
+    }
+  );
 
   const fetchOperations = async (): Promise<any | null> => {
+    let detalIds = [];
+    let shipmentsIds = null;
+
+    if (state.orderTypeEntity === OrderTypeEnum.buyer) {
+      detalIds = shipmentStore.getShipments.flatMap(shipment =>
+        state.shipmentsIds.includes(shipment.id) && shipment.detals
+          ? shipment.detals.map(detal => detal.id)
+          : []
+      );
+
+      shipmentsIds = state.shipmentsIds;
+
+      if (state.shipmentsIds.length && !detalIds.length) {
+        clearPagination();
+        return null;
+      }
+    } else if (state.orderTypeEntity === OrderTypeEnum.sclad) {
+      detalIds = stockStore.getStockOrders
+        .filter(
+          stock =>
+            state.stockIds.includes(stock.id) &&
+            stock.items.some(item => item.detal_id)
+        )
+        .flatMap(stock => stock.items.map(item => item.detal_id));
+
+      detalIds = detalIds.flat();
+
+      if (state.stockIds.length && !detalIds.length) {
+        clearPagination();
+        return null;
+      }
+    }
+
     // функция запроса данных
     const func = async (): Promise<any | null> => {
       const res =
         await metalloworkinStore.fetchAllMetalloworkingOperationPagination({
           page: state.page,
           parentData: state.parentData,
-          detalIds: [],
-          shipmentId: null,
+          detalIds: detalIds,
+          shipmentId: shipmentsIds,
           searchString: state.searchString,
           operationId: toValue(typeOperationId),
-          status: state.status
+          status: state.status[0]
         });
 
       if (res) {
@@ -116,6 +205,7 @@ const useMetalloworkingTableOperation = (
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
+      state.items = [];
       metalloworkinStore.clearMetallworking();
     };
 
@@ -224,6 +314,46 @@ const useMetalloworkingTableOperation = (
     return dateToFormat(mark.date_build);
   };
 
+  const unmountChangePrantData = (
+    value: IParentItems | IParentItems[]
+  ): void => {
+    if (Array.isArray(value)) {
+      if (value.length === 0) {
+        state.parentData = {
+          parentId: null,
+          parentType: null
+        };
+      } else {
+        state.parentData = {
+          parentId: value[0].id,
+          parentType: ParentTypeEnum[value[0].type]
+        };
+      }
+    } else {
+      state.parentData = {
+        parentId: value.id,
+        parentType: ParentTypeEnum[value.type]
+      };
+    }
+  };
+
+  // Получение id выбранных заказов в фильтре заказа
+  const unmountSelectOrderFilter = (ids: number[]): void => {
+    switch (state.orderTypeEntity) {
+      case OrderTypeEnum.buyer:
+        state.shipmentsIds = ids;
+        break;
+
+      case OrderTypeEnum.sclad:
+        state.stockIds = ids;
+        break;
+    }
+  };
+  // Смена типа в фильтре заказов
+  const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
+    state.orderTypeEntity = type;
+  };
+
   onMounted(() => {
     clearPagination();
   });
@@ -234,7 +364,10 @@ const useMetalloworkingTableOperation = (
     clearPagination,
     callPagination,
     fetchOperations,
-    paginationFetch
+    paginationFetch,
+    unmountChangePrantData,
+    unmountChangeTypeOrderFilter,
+    unmountSelectOrderFilter
   };
 };
 

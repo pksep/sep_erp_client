@@ -1,10 +1,26 @@
 <template>
   <div class="table-operation-body">
     <div class="table-operation-body__content">
-      <OrderFilter class="table-operation-body__order-filter" />
+      <OrderFilter
+        class="table-operation-body__order-filter"
+        :subtype-entity="[IzdType.detal]"
+        @unmount-type="unmountChangeTypeOrderFilter"
+        @unmount-select="unmountSelectOrderFilter"
+      />
 
       <div class="table-operation-body__filters">
-        <ParentFilter class="table-operation-body__parent-filter" />
+        <ParentFilter
+          class="table-operation-body__parent-filter"
+          @unmount-select="unmountChangePrantData"
+        />
+
+        <FilterType
+          v-model="stateOperations.status"
+          :multiply="false"
+          :options="stateOperations.typeOptions"
+          title="Статус:"
+          class="table-operation-body__filter-type"
+        />
       </div>
 
       <div class="table-operation-body__table-wrapper">
@@ -26,10 +42,12 @@
         Экспорт в EXCEL
       </YButton>
 
-      <YButton size="small" class="table-operation-body__button">
+      <YButton size="small" class="table-operation-body__button" disabled>
         Сформировать заявку
       </YButton>
     </div>
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
@@ -37,9 +55,12 @@
 import useMetalloworkingTableOperation from '@/components/Metalloworking/extensions/use-metalloworking-table-operation';
 import { IMetalloworkingTableOperationBodyProps } from '@/components/Metalloworking/interfaces/interfaces';
 import TableOperationNew from '@/components/Metalloworking/TableOperationNew.vue';
+import FilterType from '@/UI/Filters/FilterType.vue';
+import Loader from '@/UI/Loader.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
-import { onMounted, watch } from 'vue';
+import { IzdType } from '@sep-erp-server/zod-shared';
+import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'TableOperationBody'
@@ -50,15 +71,29 @@ const props = defineProps<IMetalloworkingTableOperationBodyProps>();
 const {
   fetchOperations,
   state: stateOperations,
-  clearPagination
+  clearPagination,
+  unmountChangePrantData,
+  unmountChangeTypeOrderFilter,
+  unmountSelectOrderFilter
 } = useMetalloworkingTableOperation(() => props.typeOperationId, {
   decorators: {
     fetch: calle => {
       return async () => {
-        return await calle();
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
       };
     }
   }
+});
+
+const state = reactive<{
+  loader: boolean;
+}>({
+  loader: false
 });
 
 watch(
@@ -111,6 +146,8 @@ onMounted(async () => {
 }
 
 .table-operation-body__filters {
+  display: flex;
+  gap: 10px;
   grid-area: filter;
 }
 

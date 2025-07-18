@@ -569,6 +569,9 @@ watch(
   () => props.items,
   () => {
     init();
+  },
+  {
+    deep: true
   }
 );
 
