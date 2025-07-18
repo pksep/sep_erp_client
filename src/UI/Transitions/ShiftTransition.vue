@@ -16,24 +16,7 @@ const props = withDefaults(defineProps<IShiftTransitionProps>(), {
 });
 defineEmits<TransitionHooks>();
 
-const transitionName = computed(() => {
-  switch (props.typeShift) {
-    case 'left':
-      return 'shift-left';
-
-    case 'right':
-      return 'shift-right';
-
-    case 'top':
-      return 'shift-top';
-
-    case 'bottom':
-      return 'shift-bottom';
-
-    default:
-      return 'shift-left';
-  }
-});
+const transitionName = computed(() => `shift-${props.typeShift}`);
 </script>
 
 <style>
