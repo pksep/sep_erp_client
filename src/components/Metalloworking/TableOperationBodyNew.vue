@@ -16,9 +16,10 @@
 
         <FilterType
           v-model="stateOperations.status"
-          :multiply="false"
-          :options="stateOperations.typeOptions"
           title="Статус:"
+          show-clear-button
+          :options="stateOperations.typeOptions"
+          :multiply="false"
           class="table-operation-body__filter-type"
         />
       </div>

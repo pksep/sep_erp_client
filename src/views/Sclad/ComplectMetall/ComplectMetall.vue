@@ -1,4 +1,14 @@
 <template>
+  <BasePage class="complect-metall" data-testid="CuttingMetall">
+    <template #title> Комплектация Металлообработки </template>
+
+    <template #default>
+      <div class="complect-metall__content">
+        <TableOperationBodyNew :type-operation-id="state.type_operation_id" />
+      </div>
+    </template>
+  </BasePage>
+
   <div data-testid="ComplectMetall-MetalworkComplectation-Container">
     <h3 data-testid="ComplectMetall-MetalworkComplectation-Heading">
       Комплектация Металлообработки
@@ -46,6 +56,8 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
+import TableOperationBodyNew from '@/components/Metalloworking/TableOperationBodyNew.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();

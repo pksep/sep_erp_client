@@ -259,7 +259,21 @@
         </YTableTd>
 
         <!-- Создать отметку -->
-        <YTableTd class="table-operation-new__td" @click.stop> {{}} </YTableTd>
+        <YTableTd
+          class="table-operation-new__td"
+          @click.stop="handleClickCreateMark(item)"
+        >
+          <div class="table-operation-new__wrapper">
+            <YButton class="table-operation-new__button" type="ghost">
+              <YIcon
+                class="table-operation-new__icon"
+                name="document"
+                width="16"
+                height="16"
+              />
+            </YButton>
+          </div>
+        </YTableTd>
 
         <!-- Изображение -->
         <YTableTd class="table-operation-new__td">
@@ -460,6 +474,16 @@
           :acess="hasAcess"
           @unmount="unmountCloseModal"
         />
+
+        <ModalMark
+          v-if="state.isShowMarkModal"
+          :id="state.selectedMetalloworkingId"
+          :operation-id="state.selecteOperationId"
+          :t-operation-id="state.selecteTypeOperationId"
+          :key="state.keyModal"
+          :type-izd="ProductionOperationType.metalworking"
+          @close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -477,6 +501,7 @@ import {
 } from '@/components/Metalloworking/interfaces/interfaces';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
+import ModalMark from '@/components/Sclad/ModalMark.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
@@ -488,7 +513,8 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   IzdType,
   ModelDocuments,
-  PositionItemType
+  PositionItemType,
+  ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
@@ -521,6 +547,7 @@ const state = reactive<{
   isShowBelongingModal: boolean;
   isShowOrderModal: boolean;
   isShowDescription: boolean;
+  isShowMarkModal: boolean;
   isTotalSelect: boolean;
   items: IMetalloworkingTableOperationItemWithAction[];
   keyModal: number;
@@ -529,6 +556,8 @@ const state = reactive<{
   selectedDescription: string;
   selectedDocuments: ModelDocuments[];
   selectedShipmentId: number | null;
+  selecteOperationId: number | null;
+  selecteTypeOperationId: number | null;
 }>({
   isShowDetalModal: false,
   isShowOperationPathModal: false,
@@ -536,6 +565,7 @@ const state = reactive<{
   isShowBelongingModal: false,
   isShowOrderModal: false,
   isShowDescription: false,
+  isShowMarkModal: false,
   isTotalSelect: false,
   items: [],
   keyModal: 0,
@@ -543,7 +573,9 @@ const state = reactive<{
   selectedShipmentId: null,
   selectedDocuments: [],
   selectedMetalloworkingId: null,
-  selectedDescription: ''
+  selectedDescription: '',
+  selecteOperationId: null,
+  selecteTypeOperationId: null
 });
 
 const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
@@ -559,10 +591,15 @@ const unmountCloseModal = (): void => {
   state.isShowBelongingModal = false;
   state.isShowOrderModal = false;
   state.isShowDescription = false;
+  state.isShowMarkModal = false;
   state.selectedDetalId = null;
   state.selectedMetalloworkingId = null;
   state.selectedShipmentId = null;
   state.selectedDocuments = [];
+  state.selectedDescription = '';
+  state.selecteOperationId = null;
+  state.selecteTypeOperationId = null;
+  state.keyModal = 0;
 };
 
 watch(
@@ -616,6 +653,16 @@ const handleClickNewOperation = (operation: IShortOperationItem): void => {
   );
 };
 
+const handleClickCreateMark = (
+  item: IMetalloworkingTableOperationItemWithAction
+): void => {
+  state.selectedMetalloworkingId = item.id;
+  state.selecteOperationId = item.currentId;
+  state.selecteTypeOperationId = item.currentTypeId;
+  state.keyModal++;
+  state.isShowMarkModal = true;
+};
+
 const checkAndSetTotalCheckbox = (): void => {
   let isSelected = state.items.length === 0 ? false : true;
 
@@ -635,8 +682,8 @@ const getItemWithAction = (
         value: 'Заказ',
         function: () => {
           state.selectedShipmentId = item.detalId;
-          state.keyModal++;
           state.isShowOrderModal = true;
+          state.keyModal++;
         }
       },
 
@@ -799,6 +846,7 @@ th.table-operation-new__th {
 
 .table-operation-new__name-wrapper {
   display: flex;
+  justify-content: space-between;
   gap: 5px;
 }
 
@@ -808,5 +856,17 @@ th.table-operation-new__th {
 
 th.table-operation-new__th_selected {
   background-color: var(--blue21);
+}
+
+button.table-operation-new__button {
+  min-height: auto;
+  display: flex;
+  padding: 7px 8px;
+
+  background-color: var(--blue15);
+}
+
+.table-operation-new__icon {
+  color: var(--blue1);
 }
 </style>

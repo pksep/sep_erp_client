@@ -74,7 +74,7 @@ const useMetalloworkingTableOperation = (
       {
         label: 'Выполняется',
         type: 'blue',
-        value: MetalloworkingStatus.calculating
+        value: MetalloworkingStatus.processing
       }
     ]
   });
@@ -90,7 +90,7 @@ const useMetalloworkingTableOperation = (
   );
 
   watch(
-    () => state.parentData,
+    [() => state.parentData, () => state.status],
     async () => {
       if (state.isCanWatch) {
         clearPagination();
@@ -159,8 +159,10 @@ const useMetalloworkingTableOperation = (
           shipmentId: shipmentsIds,
           searchString: state.searchString,
           operationId: toValue(typeOperationId),
-          status: state.status[0]
+          status: state.status[0] || MetalloworkingStatus.all
         });
+
+      console.log(res);
 
       if (res) {
         state.items = state.items.concat(
@@ -236,6 +238,8 @@ const useMetalloworkingTableOperation = (
       complited: item.current.createCount,
       count: moreMinusNum(item.kolvo_shipments - item.kolvo_create),
       dataExecution: getDateExecuter(item),
+      currentId: item.current.id,
+      currentTypeId: item.current.tOperationId,
       dateShipment: item?.shipment?.date_shipments
         ? dateToFormat(item.shipment.date_shipments)
         : '-',
@@ -275,7 +279,7 @@ const useMetalloworkingTableOperation = (
   };
 
   const getUser = (item: ModelMetaloworkingByOperation): string =>
-    item?.current?.typeOperation?.users?.[0].login || '';
+    item?.current?.typeOperation?.users?.[0]?.login || '-';
 
   const getShortOperation = (
     item: ModelMetaloworkingByOperation,

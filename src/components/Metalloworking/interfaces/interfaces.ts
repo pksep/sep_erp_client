@@ -73,6 +73,8 @@ export interface IMetalloworkingTableOperationItemExtenasion
   id: number;
   detalId: number;
   shipmentId: number;
+  currentId: number;
+  currentTypeId: number;
   descriptions: string;
   attention: boolean;
   discontinued: boolean;

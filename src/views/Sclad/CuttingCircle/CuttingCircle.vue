@@ -1,4 +1,17 @@
 <template>
+  <BasePage class="cutting-circle" data-testid="CuttingCircle">
+    <template #title>
+      Комплектация производства - Заготовительная операция - Резка круга /
+      профиля
+    </template>
+
+    <template #default>
+      <div class="cutting-circle__content">
+        <TableOperationBodyNew :type-operation-id="state.type_operation_id" />
+      </div>
+    </template>
+  </BasePage>
+
   <div data-testid="CuttingCircle">
     <h3 data-testid="CuttingCircle-Title">
       Комплектация производства - Заготовительная операция - Резка круга /
@@ -40,6 +53,8 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody';
+import TableOperationBodyNew from '@/components/Metalloworking/TableOperationBodyNew.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const operationStore = useOperationStore();

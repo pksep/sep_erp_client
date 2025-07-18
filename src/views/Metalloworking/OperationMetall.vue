@@ -1,4 +1,14 @@
 <template>
+  <BasePage class="operation-metall" data-testid="OperationMetall">
+    <template #title> Операция: {{ state.name_operaiton }} </template>
+
+    <template #default>
+      <div class="operation-metall__content">
+        <TableOperationBodyNew :type-operation-id="state.type_operation_id" />
+      </div>
+    </template>
+  </BasePage>
+
   <div
     data-testid="OperationMetall-Container-RelativePosition"
     :style="{ position: 'relative' }"
@@ -19,6 +29,8 @@
 import { useRoute, useRouter } from 'vue-router';
 import { onMounted, reactive } from 'vue';
 import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
+import TableOperationBodyNew from '@/components/Metalloworking/TableOperationBodyNew.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -28,7 +40,7 @@ const state = reactive({
   type_operation_id: null
 });
 onMounted(async () => {
-  state.type_operation_id = route.params.operation;
+  state.type_operation_id = Number(route.params.operation);
   state.name_operaiton = route.params.name_operation;
   if (!state.type_operation_id || !state.name_operaiton) return router.back();
 });
