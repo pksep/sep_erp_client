@@ -287,7 +287,6 @@ import {
   ProductionOperationType,
   moreMinusNum,
   worksHors,
-  workingForMarks,
   returnKolvoCreateWorking,
   leftToDoByMarks,
   dateToFormat,
