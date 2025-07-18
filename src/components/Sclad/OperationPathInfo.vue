@@ -295,8 +295,7 @@ import {
   leftToDoByMarks,
   dateToFormat,
   ModelOperation,
-  ModelMarks,
-  workingForMarks
+  ModelMarks
 } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
