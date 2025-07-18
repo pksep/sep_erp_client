@@ -452,10 +452,11 @@ onMounted(async () => {
       0
     );
 
-    state.perecentCreated = Math.round(
-      (state.finishedOperationCount * 100) /
-        (state.operationsLength * state.allKolvo)
-    );
+    state.perecentCreated =
+      Math.round(
+        (state.finishedOperationCount * 100) /
+          (state.operationsLength * state.allKolvo)
+      ) || 0;
   }
 
   state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
