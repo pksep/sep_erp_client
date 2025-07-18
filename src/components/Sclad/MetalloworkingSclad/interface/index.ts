@@ -1,4 +1,5 @@
 import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 
 export interface IMetalloworkingScladTableItem {
   number: number;
@@ -31,7 +32,9 @@ export interface IMetalloworkinScladTableItemWithActions
   popovers: { value: string; function: () => void }[];
 }
 
-export interface IMetalloworkingScladTableProps extends ITableProps<string> {
+export interface IMetalloworkingScladTableProps
+  extends ITableProps<string>,
+    IDataTestidProp {
   items: IMetalloworkingScladExtensionTableItem[];
 }
 

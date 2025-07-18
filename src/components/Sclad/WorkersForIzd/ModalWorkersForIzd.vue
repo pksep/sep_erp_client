@@ -299,33 +299,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-table {
-  width: 100%;
-  margin-bottom: 50px;
-}
-.block * {
-  margin: 3px;
-}
-input[type='number'] {
-  width: 100px;
-}
-.block {
-  display: flex;
-  flex-direction: column;
-}
-.block p {
-  display: flex;
-  align-items: center;
-  font-size: 13px;
-}
-.description {
-  padding: 0px;
-  margin: 0px;
-  font-size: 14px;
-}
-
-/* ///////////////////////////////////////// */
-
 .modal-workers-for-izd {
   color: var(--black3);
 }
@@ -357,6 +330,8 @@ input[type='number'] {
 
 .modal-workers-for-izd__label-title {
   color: var(--blue1);
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .modal-workers-for-izd__label-value {
