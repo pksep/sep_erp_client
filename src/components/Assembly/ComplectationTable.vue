@@ -59,7 +59,7 @@
               >Дефицит по ПЗ</YTableTh
             >
             <YTableTh data-testid="ComplectationTable-Th-Demand"
-              >Потребность</YTableTh
+              >Потребность по заказам склада</YTableTh
             >
             <YTableTh data-testid="ComplectationTable-Th-TotalDeficit">
               Дефицит всего
