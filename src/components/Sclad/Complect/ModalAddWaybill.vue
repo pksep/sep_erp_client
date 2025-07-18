@@ -1803,8 +1803,7 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.modalCbedId}`"
     />
     <ModalMaterialInformation
-      v-if="!!state.modalMaterialId"
-      :open-modal="!!state.modalMaterialId"
+      :open="!!state.modalMaterialId"
       @close="state.modalMaterialId = null"
       :id="state.modalMaterialId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalMaterial${state.modalMaterialId}`"
