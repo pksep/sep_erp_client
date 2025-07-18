@@ -17,7 +17,12 @@
         class="order-filter-wrapper__filters"
         :data-testid="`${props.dataTestid}-Filters`"
       >
-        <ParentFilter />
+        <ParentFilter
+          is-one
+          :is-show-detal="false"
+          :data-testid="`${props.dataTestid}-ParentFilter`"
+          @unmount-select="unmountParentFilter"
+        />
         <YFilterTag
           data-testid="DeficitCbed-Filters-Status"
           title="Статус: "
@@ -43,10 +48,10 @@
     </div>
     <div class="assembly-operation__buttons">
       <YButton
-        @click="selectTablecolum"
         size="small"
         data-testid="TableOperationBody-Button-SelectTableColumns"
       >
+        <!-- @click="selectTablecolum" -->
         Столбцы для печати
       </YButton>
       <YButton
@@ -59,7 +64,7 @@
       </YButton>
       <YButton
         @click="shapeBid"
-        :disabled="!state.hasAcess"
+        disabled
         size="small"
         data-testid="TableOperationBody-Button-ShapeBid"
       >
@@ -73,20 +78,23 @@
 import * as XLSX from 'xlsx';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils/';
-import { onBeforeMount, reactive, computed, ref, onUnmounted } from 'vue';
+import { onBeforeMount, reactive, computed, onUnmounted, watch } from 'vue';
+import { handleScroll } from '@/utils/pagination';
+import { useOperationTable } from './extenstions/use-operation-table';
 import { useRouter } from 'vue-router';
+
 import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
+
 import TableOperation from '@/components/Assembly/TableOperation.vue';
-import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
-import { AssembleStatus } from '@sep-erp-server/zod-shared';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import { handleScroll } from '@/utils/pagination';
-import { useOperationTable } from './extenstions/use-operation-table';
-import { watch } from 'vue';
+
+import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
+import { AssembleStatus } from '@sep-erp-server/zod-shared';
+import { IParentItems } from '@/UI/interfaces/parent-filter';
 
 const { assemblyTableOperationBodyItem, operationTableHead } =
   useOperationTable();
@@ -164,13 +172,12 @@ const unmountSelectObject = async data => {
 };
 */
 
-watch(
-  () => state.selectStatusOperation,
-  async () => {
-    clearPaginationData();
-    await updateAssembleTypeOperation();
-  }
-);
+watch([() => state.selectStatusOperation, () => state.parentData], async () => {
+  state.loader = true;
+  clearPaginationData();
+  await updateAssembleTypeOperation();
+  state.loader = false;
+});
 
 const updateAssembleTypeOperation = async () => {
   state.loader = true;
@@ -198,6 +205,14 @@ const handleSearch = async (str: string): Promise<void> => {
   state.searchString = str;
   clearPaginationData();
   await updateAssembleTypeOperation();
+};
+
+const unmountParentFilter = (data: IParentItems): void => {
+  if (!data) {
+    state.parentData = null;
+    return;
+  }
+  state.parentData = { parentId: data.id, parentType: data.type };
 };
 
 const updateAssemblyItems = (): any => {

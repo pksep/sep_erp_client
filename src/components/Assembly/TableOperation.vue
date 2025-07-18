@@ -14,11 +14,11 @@
           <YCheckbox
             size="small"
             :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
-            :disable="state.checkOperations.size === 0"
+            :disabled="props.tableBody.length === 0"
             @change="handleCheckAll"
             :modelValue="
               state.checkOperations.size === props.tableBody.length &&
-              state.checkOperations.size !== 0
+              props.tableBody.length !== 0
             "
           />
         </YTableTh>
