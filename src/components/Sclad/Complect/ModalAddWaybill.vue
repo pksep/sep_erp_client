@@ -1805,7 +1805,7 @@
     />
     <ModalMaterialInformation
       v-if="!!state.modalMaterialId"
-      :open-modal="!!state.modalMaterialId"
+      :open="!!state.modalMaterialId"
       @close="state.modalMaterialId = null"
       :id="state.modalMaterialId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalMaterial${state.modalMaterialId}`"
@@ -1955,17 +1955,18 @@ const state = reactive({
   modalDetalId: null,
   modalMaterialId: null,
   isShowShipmentModal: false,
+  isShowAssembleModal: false,
   shipmentsId: null,
   isShowAddWaybillModal: false,
   selectedAssembleId: null,
+  isShowBelongin: false,
+  isShowModalComing: false,
 
   selectWorkerId: null,
   isShowWorkerModal: false,
   selectedAssemblyId: null,
   isCanCompletations: true,
   activeShipmentId: null,
-  keyComing: null,
-  isShowBelongin: false,
   comingModal: false,
   modalNeedShipKey: 0,
   selectIzd: null,
@@ -2007,11 +2008,6 @@ watch(
   }
 );
 
-const unmountCloseModal = (): void => {
-  state.isShowModalComing = false;
-  state.isShowAssembleModal = false;
-  state.isShowBelongin = false;
-};
 watch(
   () => state.myCount,
   async () => {
@@ -2024,6 +2020,9 @@ watch(
 );
 
 const unmountCloseModal = (): void => {
+  state.isShowModalComing = false;
+  state.isShowAssembleModal = false;
+  state.isShowBelongin = false;
   state.isShowAddWaybillModal = false;
 };
 
@@ -2045,7 +2044,7 @@ const openNeedsShipmentsToSclad = (izd, type) => {
   state.selectIzd = izd;
   if (!state.selectIzd?.id) return showMessage('', 'Деталь не выбрана', 'w');
 
-  state.isShowBelongin = true;
+  state.modalNeedShipKey = random(1, 999);
   state.typeSelectIzd = type;
 };
 
@@ -2241,6 +2240,8 @@ const watchCountsForComplit = () => {
 };
 
 const handleDoubleClickToWaybill = (id: number): void => {
+  console.log(id);
+
   state.selectedAssembleId = id;
   state.isShowAddWaybillModal = true;
 };
