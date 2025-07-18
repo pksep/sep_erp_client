@@ -228,8 +228,9 @@
                     ...(obj.idx !== 1 || !props.isAssembly
                       ? [
                           {
-                            value: 'Архив',
-                            function: () => deleteMarkChild(obj.id)
+                            value: 'Перенести в архив',
+                            function: () => (state.confirmBunId = obj.id),
+                            style: 'color: var(--red6)'
                           }
                         ]
                       : [])
@@ -286,6 +287,18 @@
       :data-testid="`OperationPathInfo-ModalMark-Create${state.objId}`"
     />
   </div>
+
+  <ModalConfirm
+    :open="!!state.confirmBunId"
+    @unmount-confirm="deleteMarkChild"
+    @unmount-close="state.confirmBunId = null"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы уверены, что хотите перенести отметку в архив?
+    </template>
+  </ModalConfirm>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -307,6 +320,7 @@ import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interfaces';
 import { useTechProcess } from '@/stores/techprocess';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
@@ -340,6 +354,7 @@ const state = reactive({
 
   loader: false,
   openPopover: {},
+  confirmBunId: null,
   maxByComplect: computed(() =>
     state.complectOperation?.marks?.reduce((prev, current) => {
       prev += moreMinusNum(current.kol - current.quantity_shipped);
@@ -392,9 +407,9 @@ const addMark = operation => {
   state.selectedOperationId = null;
 };
 
-const deleteMarkChild = async (markId: number): Promise<void> => {
+const deleteMarkChild = async (): Promise<void> => {
   state.loader = true;
-  const res = await markStore.fetchBanMarks(markId);
+  const res = await markStore.fetchBanMarks(state.confirmBunId);
   state.loader = false;
   if (!res) {
     return showMessage('', 'Не получилось перенести отметку в архив', 'e');
