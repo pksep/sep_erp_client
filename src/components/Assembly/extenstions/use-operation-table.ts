@@ -112,6 +112,8 @@ export const useOperationTable = () => {
 
   const assemblyTableOperationBodyItem = (item, users) => ({
     id: item?.id,
+    entityId: item?.entity?.id,
+    entityType: item?.entity?.type_izd,
     ban: item.entity?.ban,
     image: item?.entity?.ava_path,
     name: item?.entity?.name,
@@ -121,23 +123,26 @@ export const useOperationTable = () => {
     count: item?.entity?.production_ordered,
     dateByUrgency: dateToFormat(item?.shipment?.date_by_urgency),
     datePlanOrdered: compareShipmentWorkingDate(item),
-    operations: item?.entity?.tech_process?.operations?.length || 0,
+    operations: item?.tech_process?.operations?.length || 0,
     status: returnStatus(item),
     maked: item?.current?.createCount,
     remainder: leftToDoByMarks(item?.current, item),
     preTime: item?.current?.preTime,
     auxTime: item?.current?.helperTime,
     mainTime: item?.current?.mainTime,
-    marks: item?.marks?.map(mark => ({
-      dateExecution: dateToFormat(mark),
-      countOfComplete: mark.kol,
-      executor: getUserById(
-        item?.marks?.map(mark => mark.user_id),
-        users
-      ),
-      description: mark.description
+    marks: item?.current?.marks?.map(mark => ({
+      id: mark.id,
+      dateExecution: dateToFormat(mark.date_build),
+      countOfComplete: mark?.kol,
+      executor: getUserById(mark?.user_id, users),
+      description: mark?.description
     })),
-    description: item?.entity?.description
+    description: item?.entity?.description,
+    current: {
+      id: item?.current?.id,
+      inx: item?.current.idx,
+      maxCreateByComplect: item?.maxCreateByComplect
+    }
   });
 
   return { operationTable, assemblyTableOperationBodyItem };

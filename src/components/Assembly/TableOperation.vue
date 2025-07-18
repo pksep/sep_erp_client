@@ -14,14 +14,14 @@
           <YCheckbox
             size="small"
             :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
+            :disable="state.checkOperations.size === 0"
+            @change="handleCheckAll"
+            :modelValue="
+              state.checkOperations.size ===
+                state.assemblyOperationBodyItems.length &&
+              state.checkOperations.size !== 0
+            "
           />
-          <!--
-          @change="checkAll"
-          :modelValue="
-            state.checkDeficits.size === state.allCbed.length &&
-            state.checkDeficits.size !== 0
-          "
-          -->
         </YTableTh>
         <template v-for="item of operationTable.header" :key="item.label">
           <YTableTh
@@ -60,6 +60,7 @@
         <YTableTh class="search" colspan="21">
           <YSearch
             :placeholder="$tt('tableOperation.placeholder')"
+            class="large-table__search"
             v-model="state.searchString"
             show-history
             @enter="handleSearch"
@@ -72,37 +73,54 @@
         v-for="assemble of state.assemblyOperationBodyItems"
         :key="assemble.number"
         :data-testid="`${props.dataTestid}-TableBody-TableRow${assemble.id}`"
+        @mousedown="handleCheck(assemble)"
       >
-        <!-- @mousedown="getCheck(assemble)" -->
-        <YTableTd> <YCheckbox /> </YTableTd>
-        <!--
-        <YTableTd @click="openPopover(assemble.id, 1)" @click.stop>
+        <YTableTd>
+          <YCheckbox
+            size="small"
+            :data-testid="`${props.dataTestid}-TableBody-CheckboxSelect`"
+            :model-value="state.checkOperations.has(assemble.id)"
+            @update:model-value="() => handleCheck(assemble)"
+            @mousedown.stop
+          />
+        </YTableTd>
+        <YTableTd
+          @click="openPopover(state, 'openPopover', assemble.id)"
+          @click.stop
+        >
           <YPopover
-            :data-testid="`${props.dataTestid}-Popover1-${assemble.id}`"
-            :is-show="state.openPopover1[mark.id]"
-            @close="() => (state.openPopover1[mark.id] = false)"
+            :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
+            :is-show="state.openPopover[assemble.id]"
+            @close="closePopover"
             :options="[
               {
                 value: 'Заказы',
-                function: () => returnShipmentsDateModal(assemble.id)
+                function: () => openShipmentsModal(assemble.id)
               }
             ]"
           />
         </YTableTd>
-                        -->
-        <YTableTd />
         <YTableTd class="center"> {{ assemble.number }} </YTableTd>
-        <YTableTd>
-          <YButton type="ghost">
-            <YIcon name="fileText" />
+        <YTableTd class="center" @mousedown.stop>
+          <YButton type="ghost" size="small" @click="openAddMark(assemble)">
+            <YIcon name="fileText" width="16" height="16" />
           </YButton>
         </YTableTd>
         <YTableTd class="center">
-          <TableImage :ava-path="assemble.image" :ava-alt="assemble.name" />
+          <TableImage
+            class="assembly__table-image"
+            :ava-path="assemble.image"
+            :ava-alt="assemble.name"
+          />
         </YTableTd>
         <YTableTd> {{ assemble.articl }} </YTableTd>
-        <YTableTd>
-          {{ assemble.name }}
+        <YTableTd @mousedown.stop>
+          <button
+            class="none link"
+            @click="openObject(assemble.entityId, assemble.entityType)"
+          >
+            {{ assemble.name }}
+          </button>
           <AlertTriangle
             v-if="assemble.attention"
             :description="assemble.description"
@@ -112,33 +130,67 @@
         <YTableTd class="center"> {{ assemble.count }} </YTableTd>
         <YTableTd class="center"> {{ assemble.dateByUrgency }} </YTableTd>
         <YTableTd class="center"> {{ assemble.datePlanOrdered }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.operations }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.status }} </YTableTd>
+        <YTableTd class="center" @mousedown.stop>
+          <button class="none link" @click="openOperationPath(assemble)">
+            {{ assemble.operations }}
+          </button>
+        </YTableTd>
+        <YTableTd class="center">
+          <YBadges
+            class="table-operation__budges"
+            disabled
+            :text="assemble.status"
+            :type="assemble.statusBadgesType"
+          />
+        </YTableTd>
         <YTableTd class="center"> {{ assemble.maked }} </YTableTd>
         <YTableTd class="center"> {{ assemble.remainder }} </YTableTd>
         <YTableTd class="center"> {{ assemble.preTime }} </YTableTd>
         <YTableTd class="center"> {{ assemble.auxTime }} </YTableTd>
         <YTableTd class="center"> {{ assemble.mainTime }} </YTableTd>
-        <YTableTd />
-        <!--
-        <YTableTd @click="openPopover(assemble.id, 2)" @click.stop>
-          <YPopover
-            :data-testid="`${props.dataTestid}-Popover2-${assemble.id}`"
-            :is-show="state.openPopover2[assemble.id]"
-            @close="() => (state.openPopover2[assemble.id] = false)"
-            :options="[
-              {
-                value: 'Примечание',
-                function: () => openDescription(assemble.description)
-              }
-            ]"
-          />
+        <YTableTd colspan="4" class="table-operation__td-table">
+          <YTableSimple class="in-table">
+            <template #colspan>
+              <col class="table-operation__th-popover2" />
+              <col class="table-operation__th-dateExecution" />
+              <col class="table-operation__th-countOfComplete" />
+              <col class="table-operation__th-executor" />
+            </template>
+            <template #body>
+              <YTableRow
+                v-for="(mark, inx) of assemble.marks"
+                :key="inx"
+                @mousedown="openUpdateMark(assemble, mark.id)"
+              >
+                <YTableTd
+                  @click="openPopover(state, 'openMarkPopover', mark.id)"
+                  @click.stop
+                >
+                  <YPopover
+                    :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
+                    :is-show="state.openMarkPopover[mark.id]"
+                    @close="() => (state.openMarkPopover[mark.id] = false)"
+                    :options="[
+                      {
+                        value: 'Примечание',
+                        function: () => openDescription(mark.description)
+                      }
+                    ]"
+                  />
+                </YTableTd>
+                <YTableTd class="center">
+                  <span class="max-content">
+                    {{ mark.dateExecution }}
+                  </span>
+                </YTableTd>
+                <YTableTd class="center">
+                  {{ mark.countOfComplete }}
+                </YTableTd>
+                <YTableTd class="center"> {{ mark.executor }} </YTableTd>
+              </YTableRow>
+            </template>
+          </YTableSimple>
         </YTableTd>
-                    -->
-
-        <YTableTd class="center"> {{ assemble.dateExuction }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.countOfComplete }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.executor }} </YTableTd>
       </YTableRow>
     </template>
   </YTable>
@@ -187,14 +239,14 @@
     />
     <ModalProduct
       :id="state.parametrsObj"
-      v-if="state.showProduct"
+      :open="state.showProduct"
       @unmount="state.showProduct = false"
       :data-testid="`TableOperation-ModalProduct${state.parametrsObj}`"
     />
     <ModalCbed
       :id="state.parametrsObj"
       @unmount="state.showCbed = false"
-      v-if="state.showCbed"
+      :open="state.showCbed"
       :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
     />
     <ModalOperationPath
@@ -226,7 +278,7 @@ import {
   AssembleStatus,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 
 import TableImage from '@/UI/TableImage.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -300,6 +352,9 @@ const state = reactive({
   modalProductKey: null,
   parametrsObj: null,
 
+  checkOperations: new Set(),
+  openPopover: {},
+  openMarkPopover: {},
   assembleProps: null,
   isShowAssembleOperation: false,
 
@@ -366,6 +421,32 @@ const unmountMarks = (res): void | boolean => {
   }
 };
 
+const handleCheckAll = (val: boolean | null): void => {
+  if (val === null) return;
+  if (val)
+    state.assemblyOperationBodyItems.forEach(user =>
+      state.checkOperations.add(user.id)
+    );
+  else state.checkOperations.clear();
+};
+
+const openPopover = <T extends Record<string, any>>(
+  state: T,
+  key: keyof T,
+  id: number
+): void => {
+  if (typeof state[key] !== 'object' || state[key] === null) {
+    state[key] = {} as T[keyof T];
+  }
+
+  const stateObj = state[key] as Record<number, boolean>;
+  stateObj[id] = !stateObj[id];
+};
+
+const closePopover = (id: number, obj: { id: boolean }): void => {
+  state.openPopover[id] = false;
+};
+
 const setObject = ass => {
   state.assemblySet = ass;
 };
@@ -373,6 +454,7 @@ const setObject = ass => {
 const handleSearch = async str => {
   state.loader = true;
   emit('unmount_clear_filters');
+  state.checkOperations.clear();
   assembleStore.clearAssemble();
   clearPaginationData();
   state.searchString = str;
@@ -380,11 +462,11 @@ const handleSearch = async str => {
   state.loader = false;
 };
 
-const openObject = (cbed, type) => {
-  if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
+const openObject = (entityId: number, type: EntityTypes) => {
+  if (!entityId) return showMessage('', 'Нет детали!', 'w');
 
-  state.parametrsObj = cbed.id;
-  if (type === 'cbed') {
+  state.parametrsObj = entityId;
+  if (type === EntityTypes.cbed) {
     state.showCbed = true;
   } else {
     state.showProduct = true;
@@ -396,7 +478,7 @@ const openDescription = (description: string) => {
   state.description = description;
 };
 
-const returnShipmentsDateModal = ass => {
+const openShipmentsModal = ass => {
   if (!ass?.entity?.id) return showMessage('', 'Ошибка', 'e');
 
   state.shipmentKey = random(1, 999);
@@ -406,28 +488,28 @@ const returnShipmentsDateModal = ass => {
   state.idForSchipment = ass.entity.id;
 };
 
-const addMark = (ass): void => {
-  if (props.isAssembly && ass.current.idx === 1)
+const openAddMark = (ass): void => {
+  if (props.isAssembly && ass.current?.inx === 1)
     return showMessage(
       '',
       'Вы не можете обновить вручную данную операцию',
       'w'
     );
 
-  const createdCount = ass.current.marks.reduce((prev, current) => {
+  const createdCount = ass.marks.reduce((prev, current) => {
     prev += moreMinusNum(current.kol - current.quantity_shipped);
   }, 0);
 
-  if (createdCount >= ass.maxCreateByComplect)
+  if (createdCount >= ass.current.maxCreateByComplect)
     return showMessage('', 'Вы не можете добавить отметки о выполнении', 'w');
 
   state.operationId = ass.current.id;
-  state.maxByComplect = ass.maxCreateByComplect;
+  state.maxByComplect = ass.current.maxCreateByComplect;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);
 };
 
-const updateMark = (ass, mark: ModelMarks): void => {
+const openUpdateMark = (ass, markId: Pick<ModelMarks, 'id'>): void => {
   if (props.isAssembly && ass.current.idx === 1)
     return showMessage(
       '',
@@ -437,16 +519,25 @@ const updateMark = (ass, mark: ModelMarks): void => {
 
   state.operationId = ass.current.id;
   state.maxByComplect = ass.maxCreateByComplect;
-  state.selectMarkId = mark.id;
+  state.selectMarkId = markId;
   state.markUpdateKey = random(1, 999);
 };
 
 const openOperationPath = assemble => {
-  if (!assemble?.tech_process?.operations)
+  if (assemble?.operations === 0)
     return showMessage('', 'Нет Технологической операции! ', 'w');
 
   state.assembleProps = assemble;
   state.isShowAssembleOperation = true;
+};
+
+const handleCheck = (entity): void => {
+  // state.selectIzd = entity;
+  if (state.checkOperations.has(entity.id)) {
+    state.checkOperations.delete(entity.id);
+  } else {
+    state.checkOperations.add(entity.id);
+  }
 };
 
 const clearAllAssembly = async (data?: {
@@ -578,7 +669,7 @@ defineExpose({
     width: 50px;
   }
   & th.table-operation__th-popover1,
-  & th.table-operation__th-popover2 {
+  & .table-operation__th-popover2 {
     width: 28px;
   }
   & th.table-operation__th-number {
@@ -608,6 +699,35 @@ defineExpose({
   }
   th.table-operation__th-marks {
     width: 350px;
+  }
+}
+
+td.table-operation__td-table {
+  padding: 0;
+  vertical-align: top;
+}
+
+table.simple-table-yui-kit.in-table {
+  border: 0;
+  border-radius: 0;
+  & :deep(tbody.simple-table-yui-kit__body:has(.table-row:last-child)) {
+    .table-row:last-child > * {
+      /* border-bottom: 0; */
+    }
+  }
+}
+
+th.table-th.search {
+  --th-vertical-padding: 4px;
+  --th-horizontal-padding: 5px;
+  background-color: var(--white);
+}
+
+.assembly__table-image {
+  --width: 85px;
+  --height: 76px;
+  & :deep(img) {
+    border-radius: 5px;
   }
 }
 </style>
