@@ -7,7 +7,9 @@
       <OrderFilter
         class="order-filter"
         data-testid="DeficitCbed-Filters-OrderFilter"
-        is-one
+        is-single
+        @unmount-select="orderFiltering"
+        @unmount-type="typeOrderFiltering"
       />
       <!--
       @unmount-select="orderFiltering"
@@ -71,6 +73,7 @@
         Сформировать заявку
       </YButton>
     </div>
+    <Loader v-if="state.loader" />
   </section>
 </template>
 
@@ -87,18 +90,23 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
+import { useStockOrderStore } from '@/stores/stock-order';
+import { useShipmentStore } from '@/stores/shipments';
 
 import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
-import { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { AssembleStatus } from '@sep-erp-server/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
+import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
+import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 
 const { assemblyTableOperationBodyItem, operationTableHead } =
   useOperationTable();
 
+const shipmentStore = useShipmentStore();
+const stockStore = useStockOrderStore();
 const usersStore = useUsersStore();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -114,6 +122,7 @@ const state = reactive({
   currentPage: 0,
   isScrolling: false,
 
+  filteringType: OrderTypeEnum.buyer,
   shipmentId: null,
   cbedIds: [],
   productIds: [],
@@ -172,12 +181,27 @@ const unmountSelectObject = async data => {
 };
 */
 
-watch([() => state.selectStatusOperation, () => state.parentData], async () => {
-  state.loader = true;
-  clearPaginationData();
-  await updateAssembleTypeOperation();
-  state.loader = false;
-});
+watch(
+  [
+    () => state.selectStatusOperation,
+    () => state.parentData,
+    () => state.shipmentId,
+    () => state.cbedIds,
+    () => state.productIds
+  ],
+  async () => {
+    if (
+      state.shipmentId &&
+      !(state.cbedIds.length || state.productIds.length)
+    ) {
+      return;
+    }
+    state.loader = true;
+    clearPaginationData();
+    await updateAssembleTypeOperation();
+    state.loader = false;
+  }
+);
 
 const updateAssembleTypeOperation = async () => {
   state.loader = true;
@@ -213,6 +237,60 @@ const unmountParentFilter = (data: IParentItems): void => {
     return;
   }
   state.parentData = { parentId: data.id, parentType: data.type };
+};
+
+const orderFiltering = async (ids: number[]): Promise<void> => {
+  if (!ids[0]) {
+    state.shipmentId = null;
+    state.cbedIds = [];
+    state.productIds = [];
+    return;
+  }
+  state.shipmentId = ids[0];
+  const entity = await getShipments(state.shipmentId);
+  if (state.filteringType === OrderTypeEnum.sclad) {
+    state.shipmentId = null;
+  }
+  state.cbedIds = entity.cbed;
+  state.productIds = entity.product;
+};
+
+const getShipments = async (shipmentsId: number) => {
+  const entityIds = {
+    cbed: [],
+    product: []
+  };
+
+  if (state.filteringType === OrderTypeEnum.buyer) {
+    state.loader = true;
+    const res = await shipmentStore.fetchAllIzdToShipments(shipmentsId);
+    state.loader = false;
+
+    const cbedIds =
+      res.cbeds?.map((cbed: any) => cbed?.id).filter(Boolean) || [];
+    const productIds = res.product ? [res.product.id] : [];
+
+    entityIds.cbed = cbedIds;
+    entityIds.product = productIds;
+  } else if (state.filteringType === OrderTypeEnum.sclad) {
+    stockStore.getStockOrders
+      .filter(stock => shipmentsId === stock.id)
+      .flatMap(stock =>
+        stock.items
+          .map(item => {
+            const cbedId = item.cbed_id !== null ? item.cbed_id : undefined;
+            const productId =
+              item.product_id !== null ? item.product_id : undefined;
+            return { cbedId, productId };
+          })
+          .filter(Boolean)
+          .map(item => {
+            if (item.cbedId) entityIds.cbed.push(item.cbedId);
+            if (item.productId) entityIds.product.push(item.productId);
+          })
+      );
+  }
+  return entityIds;
 };
 
 const updateAssemblyItems = (): any => {
@@ -341,6 +419,10 @@ const uploadToExcel = () => {
     'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
     wbout;
   window.location.href = mediaType;
+};
+
+const typeOrderFiltering = (filter: OrderTypeEnum): void => {
+  state.filteringType = filter;
 };
 
 /*
