@@ -68,152 +68,206 @@
       </YHeadTableRow>
     </template>
     <template #body>
-      <YTableRow
-        v-for="assemble of props.tableBody"
-        :key="assemble.number"
-        :data-testid="`${props.dataTestid}-TableBody-TableRow${assemble.id}`"
-        @mousedown="handleCheck(assemble)"
-      >
-        <YTableTd>
-          <YCheckbox
-            size="small"
-            :data-testid="`${props.dataTestid}-TableBody-CheckboxSelect`"
-            :model-value="state.checkOperations.has(assemble.id)"
-            @update:model-value="() => handleCheck(assemble)"
+      <template v-for="assemble of props.tableBody" :key="assemble.number">
+        <YTableRow
+          :data-testid="`${props.dataTestid}-TableBody-TableRow${assemble.id}`"
+          @mousedown="handleCheck(assemble)"
+        >
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+          >
+            <YCheckbox
+              size="small"
+              :data-testid="`${props.dataTestid}-TableBody-CheckboxSelect`"
+              :model-value="state.checkOperations.has(assemble.id)"
+              @update:model-value="() => handleCheck(assemble)"
+              @mousedown.stop
+            />
+          </YTableTd>
+          <YTableTd
+            @click="openPopover(state, 'openPopover', assemble.id)"
+            @click.stop
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+          >
+            <YPopover
+              :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
+              :is-show="state.openPopover[assemble.id]"
+              @close="closePopover"
+              :options="[
+                {
+                  value: 'Заказы',
+                  function: () => openShipmentsModal(assemble.id)
+                }
+              ]"
+            />
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.number }}
+          </YTableTd>
+          <YTableTd
+            class="center"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             @mousedown.stop
-          />
-        </YTableTd>
-        <YTableTd
-          @click="openPopover(state, 'openPopover', assemble.id)"
-          @click.stop
-        >
-          <YPopover
-            :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
-            :is-show="state.openPopover[assemble.id]"
-            @close="closePopover"
-            :options="[
-              {
-                value: 'Заказы',
-                function: () => openShipmentsModal(assemble.id)
-              }
-            ]"
-          />
-        </YTableTd>
-        <YTableTd class="center"> {{ assemble.number }} </YTableTd>
-        <YTableTd
-          class="center"
-          @mousedown.stop
-          @click.stop="openAddMark(assemble)"
-        >
-          <YButton
-            class="table-operation__create-mark"
-            type="ghost"
-            size="little"
-            @click="openAddMark(assemble)"
+            @click.stop="openAddMark(assemble)"
           >
-            <YIcon name="open-document" width="16" height="16" />
-          </YButton>
-        </YTableTd>
-        <YTableTd class="center">
-          <TableImage
-            class="assembly__table-image"
-            :ava-path="assemble.image"
-            :ava-alt="assemble.name"
-          />
-        </YTableTd>
-        <YTableTd> {{ assemble.articl }} </YTableTd>
-        <YTableTd
-          @mousedown.stop
-          @click.stop="openObject(assemble.entityId, assemble.entityType)"
-        >
-          <button
-            class="none link"
-            @click="openObject(assemble.entityId, assemble.entityType)"
+            <YButton
+              class="table-operation__create-mark"
+              type="ghost"
+              size="little"
+              @click="openAddMark(assemble)"
+            >
+              <YIcon name="open-document" width="16" height="16" />
+            </YButton>
+          </YTableTd>
+          <YTableTd
+            class="center"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
-            {{ assemble.name }}
-          </button>
-          <AlertTriangle
-            v-if="assemble.attention"
-            :description="assemble.description"
-          />
-          <DiscontinuedIcon v-if="assemble.discontinued" />
-        </YTableTd>
-        <YTableTd class="center"> {{ assemble.count }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.dateByUrgency }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.datePlanOrdered }} </YTableTd>
-        <YTableTd
-          class="center"
-          @click.stop="assemble.operations > 0 && openOperationPath(assemble)"
-          @mousedown.stop
-        >
-          <button
-            v-if="assemble.operations > 0"
-            class="none link"
-            @click="openOperationPath(assemble)"
+            <TableImage
+              class="assembly__table-image"
+              :ava-path="assemble.image"
+              :ava-alt="assemble.name"
+            />
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
-            {{ assemble.operations }}
-          </button>
-          <template v-else>
-            {{ assemble.operations }}
-          </template>
-        </YTableTd>
-        <YTableTd class="center table-operation__td-badges">
-          <YBadges
-            class="table-operation__badges"
-            disabled
-            :text="assemble.status"
-            :type="assemble.statusBadgesType"
-          />
-        </YTableTd>
-        <YTableTd class="center"> {{ assemble.maked }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.remainder }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.preTime }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.auxTime }} </YTableTd>
-        <YTableTd class="center"> {{ assemble.mainTime }} </YTableTd>
-        <YTableTd colspan="4" class="table-operation__td-table">
-          <YTableSimple class="in-table">
-            <template #colspan>
-              <col class="table-operation__th-popover2" />
-              <col class="table-operation__th-dateExecution" />
-              <col class="table-operation__th-countOfComplete" />
-              <col class="table-operation__th-executor" />
+            {{ assemble.articl }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            @mousedown.stop
+            @click.stop="openObject(assemble.entityId, assemble.entityType)"
+          >
+            <button
+              class="none link"
+              @click="openObject(assemble.entityId, assemble.entityType)"
+            >
+              {{ assemble.name }}
+            </button>
+            <AlertTriangle
+              v-if="assemble.attention"
+              :description="assemble.description"
+            />
+            <DiscontinuedIcon v-if="assemble.discontinued" />
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.count }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.dateByUrgency }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.datePlanOrdered }}
+          </YTableTd>
+          <YTableTd
+            class="center"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            @click.stop="assemble.operations > 0 && openOperationPath(assemble)"
+            @mousedown.stop
+          >
+            <button
+              v-if="assemble.operations > 0"
+              class="none link"
+              @click="openOperationPath(assemble)"
+            >
+              {{ assemble.operations }}
+            </button>
+            <template v-else>
+              {{ assemble.operations }}
             </template>
-            <template #body>
-              <YTableRow
-                v-for="(mark, inx) of assemble.marks"
-                :key="inx"
-                @dblclick="openUpdateMark(assemble, mark.id)"
-              >
-                <YTableTd
-                  @click="openPopover(state, 'openMarkPopover', mark.id)"
-                  @dblclick.stop
-                >
-                  <YPopover
-                    :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
-                    :is-show="state.openMarkPopover[mark.id]"
-                    @close="() => (state.openMarkPopover[mark.id] = false)"
-                    :options="[
-                      {
-                        value: 'Примечание',
-                        function: () => openDescription(mark.description)
-                      }
-                    ]"
-                  />
-                </YTableTd>
-                <YTableTd class="center">
-                  <span class="max-content">
-                    {{ mark.dateExecution }}
-                  </span>
-                </YTableTd>
-                <YTableTd class="center">
-                  {{ mark.countOfComplete }}
-                </YTableTd>
-                <YTableTd class="center"> {{ mark.executor }} </YTableTd>
-              </YTableRow>
-            </template>
-          </YTableSimple>
-        </YTableTd>
-      </YTableRow>
+          </YTableTd>
+          <YTableTd
+            class="center table-operation__td-badges"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+          >
+            <YBadges
+              class="table-operation__badges"
+              disabled
+              :text="assemble.status"
+              :type="assemble.statusBadgesType"
+            />
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.maked }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.remainder }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.preTime }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.auxTime }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+          >
+            {{ assemble.mainTime }}
+          </YTableTd>
+        </YTableRow>
+        <template v-if="assemble.marks.length">
+          <YTableRow
+            v-for="(mark, inx) of assemble.marks"
+            :key="inx"
+            @dblclick="openUpdateMark(assemble, mark.id)"
+          >
+            <YTableTd
+              @click="openPopover(state, 'openMarkPopover', mark.id)"
+              @dblclick.stop
+            >
+              <YPopover
+                :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
+                :is-show="state.openMarkPopover[mark.id]"
+                @close="() => (state.openMarkPopover[mark.id] = false)"
+                :options="[
+                  {
+                    value: 'Примечание',
+                    function: () => openDescription(mark.description)
+                  }
+                ]"
+              />
+            </YTableTd>
+            <YTableTd class="center">
+              <span class="max-content">
+                {{ mark.dateExecution }}
+              </span>
+            </YTableTd>
+            <YTableTd class="center">
+              {{ mark.countOfComplete }}
+            </YTableTd>
+            <YTableTd class="center"> {{ mark.executor }} </YTableTd>
+          </YTableRow>
+        </template>
+        <YTableRow v-else>
+          <YTableTd colspan="4" />
+        </YTableRow>
+      </template>
     </template>
   </YTable>
   <Teleport to="body">
@@ -564,24 +618,9 @@ onBeforeMount(async () => {
   }
 }
 
-td.table-operation__td-table {
-  padding: 0;
-  vertical-align: top;
-}
-
 td.table-operation__td-badges {
   padding: 0;
   padding-left: 8px;
-}
-
-table.simple-table-yui-kit.in-table {
-  border: 0;
-  border-radius: 0;
-  & :deep(tbody.simple-table-yui-kit__body:has(.table-row:last-child)) {
-    .table-row:last-child > * {
-      /* border-bottom: 0; */
-    }
-  }
 }
 
 button.table-operation__create-mark.ghost-yui-kit {
