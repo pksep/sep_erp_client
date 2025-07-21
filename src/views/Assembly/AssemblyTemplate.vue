@@ -18,6 +18,7 @@
           is-single
           class="order-filter"
           :data-testid="`${props.dataTestid}-Filters-OrderFilter`"
+          :subtype-entity="[IzdType.cbed, IzdType.product]"
           @unmount-select="orderFiltering"
           @unmount-type="typeOrderFiltering"
         />

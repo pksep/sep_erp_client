@@ -12,6 +12,12 @@ import { AssemblyTableTypeEnum } from '@/views/Assembly/interfaces/interfaces';
 
 <style scoped>
 :deep(.assembly-table) {
+  & th.assembly__table-deficit {
+    width: 95px;
+  }
+  & th.assembly__table-countOfSclad {
+    width: 100px;
+  }
   & th.assembly__table-orderedByPz {
     width: 100px;
   }
