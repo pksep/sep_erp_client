@@ -234,7 +234,7 @@ const useMetalloworkinScladTable = (options?: {
       const res = await metalWorkingStore.fetchMetaloworkingPagination({
         page: state.page,
         isBan: false,
-        shipmentId: shipmentsIds,
+        shipmentIds: shipmentsIds,
         childrenByProductionTaskIds: state.childrenByProductionTaskIds,
         detalIds: detalsIds,
         searchString: state.searchString,
