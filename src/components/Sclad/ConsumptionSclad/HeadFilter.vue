@@ -1,6 +1,6 @@
 <template>
   <div class="block header_block" :data-testid="props.dataTestid">
-    <DatePicterRange data-testid="HeadFilter-DatePicterRange" />
+    <YCalendar is-range data-testid="HeadFilter-DatePicterRange" />
     <span data-testid="HeadFilter-Title">Заказчик: </span>
     <div>
       <select
@@ -23,7 +23,6 @@
 <script setup lang="ts">
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
-import DatePicterRange from '@/UI/DatePicterRange.vue';
 import { IHeadFilter } from '@/views/Sclad/ConsumptionSclad/interfaces/filter';
 import type { IDataTestidProp } from '@/utils/types/types';
 

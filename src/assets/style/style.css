@@ -1401,9 +1401,8 @@ input.input-yui-kit {
   margin-right: 2px !important;
 }
 
-.date-picker-yui-kit__wrapper button {
-  height: auto;
-}
+/*
+
 
 .date-picker-yui-kit .vc-title::after {
   line-height: 14px;
@@ -1422,6 +1421,7 @@ input.input-yui-kit {
   background: var(--blue10);
   color: var(--blue1);
 }
+*/
 
 fieldset {
   margin: 0;
@@ -1456,6 +1456,10 @@ table.table-yui-kit td {
   .no-print {
     display: none !important;
   }
+}
+
+.date-picker-yui-kit__wrapper button {
+  height: auto;
 }
 
 .tooltip-table {

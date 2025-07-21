@@ -18,10 +18,9 @@
               >Дата фактический отгрузки:
             </span>
 
-            <DatePicterCustom
-              @unmount="changeDatePicter"
-              :key="state.date_shipments_fakt"
-              :dateStart="state.date_shipments_fakt"
+            <YCalendar
+              @change="changeDatePicter"
+              v-model="state.date_shipments_fakt"
               data-testid="ModalShComlitUpdate-DatePicterCustom"
             />
           </span>
@@ -303,7 +302,6 @@
 
 import { random } from 'lodash';
 import { showMessage, toShortText } from '@/utils/';
-import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { reactive, computed, watch } from 'vue';

@@ -3,19 +3,24 @@
     :open="state.openModal"
     @close="closeModal"
     :data-testid="props.dataTestid"
-    width="1536px"
+    width="1636px"
   >
     <template #title>Производственный путь</template>
+    <MiniLoader
+      v-if="state.loader"
+      data-testid="ModalOperationPathMetaloworking-Loader"
+    />
     <div
       v-if="!state.loader"
       data-testid="ModalOperationPathMetaloworking-LoadingBlock"
+      id="spec_table"
     >
       <Information
-        is-detal
+        :entity-type="ActionEntityTypes.detal"
         style="margin-bottom: 100px"
         v-if="state.fetchedMetaloworking?.detal"
-        :izdel="state.fetchedMetaloworking"
-        data-testid="ModalOperationPath-InformationCbed"
+        :entity="state.fetchedMetaloworking.detal"
+        data-testid="ModalOperationPath-InformationDetal"
         :tech-process-id="state.fetchedMetaloworkingProcess?.id"
       />
       <div
@@ -40,9 +45,10 @@
         </h3>
       </div>
       <ComplectationTable
+        :entity-type="ActionEntityTypes.detal"
         style="margin-bottom: 100px"
         v-if="!!state.fetchedMetaloworking?.detal"
-        :izdel="state.fetchedMetaloworking?.detal"
+        :entity="state.fetchedMetaloworking?.detal"
         data-testid="ModalOperationPath-ComplectationTable"
       />
       <div
@@ -67,15 +73,6 @@
           </template>
           Печать
         </YButton>
-        <!--        <button-->
-        <!--          v-if="state.markSelected?.id"-->
-        <!--          class="btn-status btn-black"-->
-        <!--          style="height: 0px"-->
-        <!--          @click="deleteMarkChild"-->
-        <!--          data-testid="ModalOperationPathMetaloworking-Button-Archive"-->
-        <!--        >-->
-        <!--          В архив-->
-        <!--        </button>-->
         <YTooltip
           position="top-right"
           :is-can-show="!state.selectedOperation?.id"
@@ -93,10 +90,6 @@
         </YTooltip>
       </div>
     </div>
-    <Loader
-      v-if="state.loader"
-      data-testid="ModalOperationPathMetaloworking-Loader"
-    />
   </ModalRight>
 </template>
 <script setup lang="ts">
@@ -107,7 +100,6 @@
  * Кликнул на "Операции"
  */
 import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
-// import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalOperationPathMetaloworkingProps } from '@/components/Metalloworking/interfaces/interfaces';
@@ -115,6 +107,8 @@ import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import MiniLoader from '@/UI/MiniLoader.vue';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);
@@ -167,6 +161,9 @@ const addMarkChild = () => {
 };
 
 const printPage = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `.link { color: black !important; }`;
+  document.head.appendChild(style);
   print({
     printable: 'spec_table',
     type: 'html',
@@ -174,46 +171,48 @@ const printPage = (): void => {
     ignoreElements: ['button_control'],
     documentTitle: 'Производственный путь детали',
     font_size: '10pt',
-    maxWidth: '100%'
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
   } as any);
+  style.remove();
 };
-
-// const deleteMarkChild = () => {
-//   if (!state.markSelected?.id)
-//     return showMessage('', 'Отметка выполнения не выбрана', 'w');
-//
-//   operationTable.value.deleteMarkChild(state.markSelected.id);
-//
-//   if (state.markSelected?.oper_id && state.fetchedMetaloworkingProcess) {
-//     const parentOperation = state.fetchedMetaloworkingProcess?.operations.find(
-//       oper => oper.id === state.markSelected.oper_id
-//     );
-//     if (parentOperation?.marks)
-//       parentOperation.marks = parentOperation.marks?.filter(
-//         mark => mark.id !== state.markSelected.id
-//       );
-//   }
-// };
 
 const initialize = async () => {
   state.loader = true;
-  const work = await metalworkingStore.fetchMetaloworkingById(
-    props.metaloworkingId
-  );
 
-  if (work.number_order.split('_').length > 1)
-    work.number_order = work.number_order.split('_')[0];
+  if (!props.detal) {
+    const work = await metalworkingStore.fetchMetaloworkingById(
+      props.metaloworkingId
+    );
 
-  work.tech_process = work?.detal?.techProcesses
-    ? work.detal.techProcesses
-    : null;
+    if (work) {
+      if (work.number_order.split('_').length > 1)
+        work.number_order = work.number_order.split('_')[0];
 
-  state.fetchedMetaloworkingProcess = work.tech_process;
-  state.fetchedMetaloworking = work;
+      state.fetchedMetaloworkingProcess = work?.detal?.techProcesses || null;
+      state.fetchedMetaloworking = work;
+
+      if (work.number_order.split('_').length > 1)
+        work.number_order = work.number_order.split('_')[0];
+    }
+  } else {
+    state.fetchedMetaloworkingProcess = props.detal?.techProcesses || null;
+    state.fetchedMetaloworking = { detal: props.detal };
+  }
 
   try {
-    if (work?.detal) {
-      const izd = work.detal;
+    if (props.detal) {
+      const izd = props.detal;
       state.mass_detal = izd.characteristic[0].znach;
 
       if (izd.materialList) {
@@ -248,9 +247,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.modal-yui-kit {
-}
-
 .operation_table {
   margin-bottom: 100px;
 }
@@ -332,7 +328,7 @@ table th {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1476px;
+  width: 1606px;
   height: 80px;
   border-radius: 10px;
   display: flex;
