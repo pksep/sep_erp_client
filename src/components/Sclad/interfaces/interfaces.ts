@@ -103,6 +103,7 @@ export interface IOperationPathInfoProps extends IDataTestidProp {
   isAssembly?: boolean;
   tp: any;
   izdeles: any;
+  metaloworkingId?: number;
 }
 
 export interface ISelectTypeComingProps extends IDataTestidProp {

@@ -302,6 +302,7 @@
   />
 
   <ModalHistoryAction
+    v-if="!!state.entityType"
     :open="state.historyShow"
     :entity-id="state.izd?.id"
     @close="state.historyShow = false"
