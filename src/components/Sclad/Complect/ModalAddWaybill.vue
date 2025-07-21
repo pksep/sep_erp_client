@@ -2047,8 +2047,8 @@ const openNeedsShipmentsToSclad = (izd, type) => {
   state.selectIzd = izd;
   if (!state.selectIzd?.id) return showMessage('', 'Деталь не выбрана', 'w');
 
-  state.modalNeedShipKey = random(1, 999);
   state.typeSelectIzd = type;
+  state.isShowBelongin = true;
 };
 
 const dataReturn = () => {
