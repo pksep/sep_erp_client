@@ -193,7 +193,7 @@
           <YTableTd
             class="consumption-sclad-table__td"
             :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopover`"
-            @click.stop="openPopover(`${item.entityId}-${order.id}`)"
+            @click.stop="togglePopover(`${item.entityId}-${order.id}`, $event)"
           >
             <div
               class="consumption-sclad-table__wrapper"
@@ -208,6 +208,9 @@
                 "
                 :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopoverPopover`"
                 @close="closePopover(`${item.entityId}-${order.id}`)"
+                @click.stop="
+                  togglePopover(`${item.entityId}-${order.id}`, $event)
+                "
               />
             </div>
           </YTableTd>
@@ -385,7 +388,12 @@ defineOptions({
   name: 'ConsumptionScladTable'
 });
 
-const { closePopover, openPopover, state: statePopover } = usePopover();
+const {
+  closePopover,
+  openPopover,
+  state: statePopover,
+  togglePopover
+} = usePopover();
 
 const props = defineProps<IConsumptionScladTableProps>();
 const emit = defineEmits<IConsumptionScladTableEmit>();
