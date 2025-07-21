@@ -56,6 +56,7 @@
             v-model="state.searchString"
             :placeholder="$tt('exportTable.searchPlaceholder')"
             :data-testid="`${props.dataTestid}-Search`"
+            @input="handleSearch"
           />
         </template>
 
@@ -204,13 +205,6 @@ const handleSearch = (key: string): void => {
   }
   initColumns(props.columns);
 };
-
-watch(
-  () => state.searchString,
-  () => {
-    handleSearch(state.searchString);
-  }
-);
 
 const handleCancel = (): void => {
   state.checkColumns.clear();

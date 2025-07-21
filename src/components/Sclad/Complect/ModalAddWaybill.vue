@@ -572,7 +572,7 @@
                     :key="cbed.id"
                     class="td-row"
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
-                    @dblclick="handleDoubleClickToWaybill(cbed.assemble_id)"
+                    @dblclick="handleDoubleClickToWaybill(cbed)"
                   >
                     <YTableTd
                       class="p-5"
@@ -2242,11 +2242,17 @@ const watchCountsForComplit = () => {
   });
 };
 
-const handleDoubleClickToWaybill = (id: number): void => {
-  console.log(id);
-
-  state.selectedAssembleId = id;
-  state.isShowAddWaybillModal = true;
+const handleDoubleClickToWaybill = <
+  T extends { production_ordered: number; assemble_id: number }
+>(
+  cbed: T
+): void => {
+  if (cbed.production_ordered) {
+    state.selectedAssembleId = cbed.assemble_id;
+    state.isShowAddWaybillModal = true;
+  } else {
+    showMessage('', 'Сборка не заказана', 'w');
+  }
 };
 
 const createWaybill = () => {
