@@ -172,7 +172,7 @@
         :data-testid="`${props.dataTestid}-Thead-TableRow`"
       >
         <YTableTh
-          colspan="17"
+          :colspan="countCol"
           class="table-complect__th table-complect__th_search"
           :data-testid="`${props.dataTestid}-Thead-Search`"
         >
@@ -599,6 +599,8 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
+const countCol = computed(() => (props.type === IzdType.cbed ? 18 : 17));
+
 const state = reactive<{
   isShowCbed: boolean;
   isShowProduct: boolean;
@@ -894,7 +896,13 @@ th.table-complect__th {
 }
 
 .table-complect__row_danger > td {
-  background-color: var(--red3);
+  background-color: #ffd3ca;
+  border-left: 0.5px solid var(--grey3);
+  border-top: 0.5px solid var(--grey3);
+}
+
+.table-complect__row.table-complect__row_danger:last-child > * {
+  border-bottom: 0.5px solid transparent;
 }
 
 .table-complect__head-row_kits {

@@ -47,7 +47,15 @@ const model = defineModel();
   font-size: 14px;
 }
 
+.chip:hover {
+  border: 1px solid var(--border-blue);
+}
+
 .chip_danger {
+  border: 1px solid var(--red5);
+}
+.chip_danger:hover {
+  color: var(--red5);
   border: 1px solid var(--red5);
 }
 
