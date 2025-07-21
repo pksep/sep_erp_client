@@ -243,7 +243,33 @@
             :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName`"
             @click="handleClickName(item.entityId, item.entityType)"
           >
-            {{ item.name }}
+            <div
+              class="consumtion-sclad-table__name-wrapper"
+              :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameWrapper`"
+            >
+              <div
+                class="consumtion-sclad-table__name"
+                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameName`"
+              >
+                {{ item.name }}
+              </div>
+
+              <div
+                class="consumtion-sclad-table__icons"
+                :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameIcons`"
+              >
+                <DiscontinuedIcon
+                  v-if="item.discontinued"
+                  :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameIconsDiscontinued`"
+                />
+
+                <AlertTriangle
+                  v-if="item?.attention"
+                  :text="item?.description"
+                  :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdNameIconsAttention`"
+                />
+              </div>
+            </div>
           </YTableTd>
 
           <!-- Кол-во -->
@@ -368,6 +394,8 @@ import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
   IConsumptionItem,
   IConsumptionOrder,
@@ -595,6 +623,7 @@ const getTableOrders = (
       items
     };
   });
+
 onMounted(() => {
   init();
 });
@@ -680,5 +709,16 @@ onMounted(() => {
 }
 
 .consumption-sclad-table__popover {
+}
+
+.consumtion-sclad-table__name-wrapper {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.consumtion-sclad-table__icons {
+  display: flex;
 }
 </style>

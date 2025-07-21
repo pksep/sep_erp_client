@@ -231,6 +231,9 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
         entityType: PositionItemType.product,
         name: shipment.product.name,
         numberOrder: shipment.number_order,
+        attention: shipment.product.attention || false,
+        discontinued: shipment.product.discontinued || false,
+        description: shipment.product.description,
         typeLabel
       };
 
@@ -307,6 +310,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
         entityType: product.entity_type,
         name: entity.name,
         numberOrder: waybill.name,
+        discontinued: entity?.discontinued || false,
+        attention: entity?.attention || false,
         typeLabel
       };
 

@@ -16,6 +16,9 @@ export interface IConsumptionItem {
   count: number;
   consumator: string;
   consumatorId: number | null;
+  discontinued: boolean;
+  attention: boolean;
+  description?: string;
 }
 
 export interface IConsumptionOrder {
