@@ -408,17 +408,19 @@
           </YButton>
         </div>
       </div>
-      <ExportTable
-        v-if="state.choosePrint"
-        :type="ExportTypesEnum.pdf"
-        class="assembly__print-choose"
-        :data-testid="`${props.dataTestid}`"
-        translation-prefix="assembleTable"
-        @unmount-cancel="state.choosePrint = false"
-        @unmount-select="unmountChooseColumns"
-        :columns="state.assemblyTableHeaderItems"
-        :elements="state.assemblyBodyItems"
-      />
+      <ShiftTransition>
+        <ExportTable
+          v-if="state.choosePrint"
+          :type="ExportTypesEnum.pdf"
+          class="assembly__print-choose"
+          :data-testid="`${props.dataTestid}`"
+          translation-prefix="assembleTable"
+          @unmount-cancel="state.choosePrint = false"
+          @unmount-select="unmountChooseColumns"
+          :columns="tableHeadersFiled"
+          :elements="state.assemblyBodyItems"
+        />
+      </ShiftTransition>
     </div>
     <ModalConfirm
       :open="state.banDialog"
@@ -562,6 +564,7 @@ import {
   type AssembleTableBodyItem,
   type IAssemblyTemplateProps
 } from './interfaces/interfaces';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -673,6 +676,13 @@ const state = reactive({
   assemblyTableHeaderItems,
   assemblyBodyItems: []
 });
+
+const tableHeadersFiled = computed(() =>
+  state.assemblyTableHeaderItems.map(item => ({
+    field: item.label,
+    label: item.label
+  }))
+);
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
