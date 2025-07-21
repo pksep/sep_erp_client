@@ -26,7 +26,12 @@
           <YTableTh
             :colspan="item.colspan || 1"
             :rowspan="item.rowspan || 2"
-            :class="`table-operation__th-${item.label}`"
+            :class="[
+              `table-operation__th-${item.label}`,
+              {
+                'table-operation__th-checked': props.selected.has(item.label)
+              }
+            ]"
             :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}`"
           >
             <template v-if="item.label.startsWith('popover')"></template>
@@ -530,7 +535,7 @@ const openAddMark = (ass: IAssemblyTableOperationBodyItem): void => {
   state.markKey = random(1, 999);
 };
 
-const openUpdateMark = (ass, markId: Pick<ModelMarks, 'id'>): void => {
+const openUpdateMark = (ass, markId: number): void => {
   if (props.isAssembly && ass.current.idx === 1)
     return showMessage(
       '',
@@ -611,6 +616,9 @@ onBeforeMount(async () => {
 }
 
 .assembly-table-operation {
+  & th.table-operation__th-checked {
+    background-color: #d1e3ff;
+  }
   & th.table-operation__th_2 {
     color: var(--text-blue);
   }

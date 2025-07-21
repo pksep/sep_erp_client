@@ -34,39 +34,62 @@
         <TableOperation
           :table-header="operationTableHead"
           :table-body="state.assemblyOperationBodyItems"
+          :selected="state.checkColumns"
           @unmount-search="handleSearch"
           @unmount-pagination="callPagination"
           is-assembly
           data-testid="TableOperationBody-TableOperation-TableOperation"
         />
       </div>
+      <div class="assembly-operation__buttons">
+        <YTooltip
+          position="top-center"
+          hint="Сначала закончите настройку столбцов"
+          :is-can-show="state.openPrint"
+        >
+          <YButton
+            class="assembly__button"
+            @click="handlePrint"
+            size="small"
+            data-testid="TableOperationBody-Button-SelectTableColumns"
+            :disabled="state.openPrint"
+          >
+            <YIcon width="16" height="16" name="printer" />
+            Столбцы для печати
+          </YButton>
+        </YTooltip>
+        <YButton
+          @click="uploadToExcel"
+          size="small"
+          disabled
+          data-testid="TableOperationBody-Button-ExportToExcel"
+        >
+          Экспорт в EXCEL
+        </YButton>
+        <YButton
+          @click="shapeBid"
+          disabled
+          size="small"
+          data-testid="TableOperationBody-Button-ShapeBid"
+        >
+          Сформировать заявку
+        </YButton>
+      </div>
     </div>
-    <div class="assembly-operation__buttons">
-      <YButton
-        size="small"
-        data-testid="TableOperationBody-Button-SelectTableColumns"
-      >
-        Столбцы для печати
-      </YButton>
-      <YButton
-        @click="uploadToExcel"
-        size="small"
-        disabled
-        data-testid="TableOperationBody-Button-ExportToExcel"
-      >
-        Экспорт в EXCEL
-      </YButton>
-      <YButton
-        @click="shapeBid"
-        disabled
-        size="small"
-        data-testid="TableOperationBody-Button-ShapeBid"
-      >
-        Сформировать заявку
-      </YButton>
-    </div>
-    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
+    <ShiftTransition>
+      <ExportTable
+        v-if="state.openPrint"
+        translation-prefix="tableOperation"
+        class="assembly__print-choose"
+        :data-testid="`${props.dataTestid}`"
+        :columns="assemblyOperationHeader"
+        @unmount-cancel="state.openPrint = false"
+        @unmount-select="unmountChooseColumns"
+        :elements="state.assemblyOperationBodyItems"
+      />
+    </ShiftTransition>
   </section>
+  <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
 </template>
 
 <script setup lang="ts">
@@ -93,6 +116,8 @@ import { AssembleStatus } from '@sep-erp-server/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 
 const { assemblyTableOperationBodyItem, operationTableHead } =
   useOperationTable();
@@ -137,6 +162,8 @@ const state = reactive({
   },
 
   searchString: '',
+  openPrint: false,
+  checkColumns: new Set() as Set<string | number>,
 
   assembly_set: null,
 
@@ -153,6 +180,13 @@ const state = reactive({
   assemblyOperationBodyItems: [],
   isShowShipments: false
 });
+
+const assemblyOperationHeader = operationTableHead.header
+  .filter(item => !item.label.startsWith('popover'))
+  .map(item => ({
+    field: item.label,
+    label: item.label
+  }));
 
 watch(
   [
@@ -176,6 +210,10 @@ watch(
   }
 );
 
+const handlePrint = (): void => {
+  state.openPrint = true;
+};
+
 const updateAssembleTypeOperation = async (): Promise<void> => {
   state.loader = true;
   await assembleStore.fetchAllAssembleTypeOperationPagination({
@@ -192,6 +230,10 @@ const updateAssembleTypeOperation = async (): Promise<void> => {
   state.assemblyOperationBodyItems = updateAssemblyItems();
 
   state.loader = false;
+};
+
+const unmountChooseColumns = (columns: Set<string | number>): void => {
+  state.checkColumns = columns;
 };
 
 const handleFilterTag = (value: AssembleStatus[]): void => {
@@ -408,9 +450,13 @@ onUnmounted(async () => {
 
 .assembly-operation {
   display: grid;
+  gap: 10px;
+  margin-top: 0px;
+  align-items: start;
 }
 
 .assembly-operation__buttons {
+  grid-column: footer;
   justify-self: end;
   display: flex;
   gap: 10px;
@@ -418,5 +464,14 @@ onUnmounted(async () => {
 
 .order-filter__section {
   padding: 10px;
+}
+
+.assembly-operation:has(aside.export-table.assembly__print-choose) {
+  grid-template-columns: auto 312px;
+  --export-table-offset: 360px;
+  overflow-x: hidden;
+  :deep(.order-filter__section) {
+    --offset: 312px;
+  }
 }
 </style>

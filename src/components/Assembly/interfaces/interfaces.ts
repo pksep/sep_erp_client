@@ -23,7 +23,8 @@ export interface IModalOperationPathEmit extends IYModalEmit {
 
 export interface ITableOperationProps extends IDataTestidProp {
   tableHeader: TableHeaderConfig;
-  tableBody: any;
+  tableBody: IAssemblyTableOperationBodyItem[];
+  selected?: Set<number | string>;
   isAssembly?: boolean;
 }
 
@@ -44,6 +45,7 @@ export interface ITableOperationEmits {
 
 export interface IAssemblyTableOperationBodyItem {
   id?: number;
+  number?: number;
   entityId?: number;
   entityType?: string;
   ban?: boolean;
