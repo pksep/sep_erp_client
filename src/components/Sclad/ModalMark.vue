@@ -532,7 +532,6 @@
  * Кликнул на ячейку "Иконка ручки"
  */
 import * as _ from 'lodash';
-import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
