@@ -425,7 +425,7 @@ const handlePaginate = () => {
 
 <style scoped>
 .operation-table {
-  max-height: calc(100vh - 403px);
+  height: calc(100vh - 403px);
 }
 
 .founded-operation {
