@@ -348,12 +348,7 @@ const openOperationPath = async (item): Promise<void> => {
       await metalloworkingStore.fetchMetalloworkingByDetalIdLight(item.id);
   }
 
-  if (!productionItem?.id)
-    return showMessage(
-      '',
-      'У данной сущности отсутствует производственная сущность.',
-      'w'
-    );
+  if (!productionItem?.id) return showMessage('', 'Сущность не заказана!', 'w');
 
   state.assembleId = item.type === 'СБ' ? productionItem.id : null;
   state.metalloworkingId = item.type === 'СБ' ? null : productionItem.id;
