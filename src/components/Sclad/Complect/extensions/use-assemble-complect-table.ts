@@ -170,15 +170,15 @@ const useAssembleComplectTable = (
         }
       }
 
-      const byWorkers = cbedsIds.length
+      const byShipments = cbedsIds.length
         ? {
             cbed_ids: cbedsIds,
-            product_ids: []
+            product_id: []
           }
         : productIds.length
           ? {
               cbed_ids: [],
-              product_ids: productIds
+              product_id: productIds
             }
           : undefined;
 
@@ -203,7 +203,7 @@ const useAssembleComplectTable = (
         isShowDeactivate: state.isShowDeactivate,
         page: state.page,
         searchString: state.searchString,
-        byWorkers,
+        byShipments,
         byParent,
         shipmentIds: shipmentsIds
       });
