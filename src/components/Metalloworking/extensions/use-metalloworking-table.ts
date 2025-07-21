@@ -191,7 +191,7 @@ const useMetalloworkinTable = (options?: {
   const fetchOrderPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
       let detalsIds = [];
-      let shipmentsIds = null;
+      let shipmentsIds = undefined;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
         detalsIds = shipmentStore.getShipments
