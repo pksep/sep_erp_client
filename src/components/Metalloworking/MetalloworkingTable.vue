@@ -247,7 +247,7 @@
               :options="item.popovers"
               :data-testid="`${props.dataTestid}-Row${idx}-Popover-Wrapper-Popover`"
               @close="closePopover(item.id)"
-              @click.stop
+              @click.stop="togglePopover(item.id, $event)"
             />
           </div>
         </YTableTd>

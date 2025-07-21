@@ -16,6 +16,7 @@ import numword from '@/utils/word/numword';
 import {
   dateToFormat,
   ModelMetaloworking,
+  ModelOperation,
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
@@ -306,9 +307,9 @@ const useMetalloworkinTable = (options?: {
 
     const orderedByProduction = productionOperationTas?.quantity || 0;
 
-    const timeToProduction = item.tech_process?.operations?.length
-      ? timeComplitedForOperations(item.tech_process.operations)
-      : 0;
+    const timeToProduction = getHoursTimeToPoduction(
+      item.tech_process?.operations
+    );
 
     const waste = item.detal?.workpiece_characterization?.trash
       ? Number(
@@ -348,6 +349,18 @@ const useMetalloworkinTable = (options?: {
       orderedByProduction,
       readness: Number(item?.precentCreated)
     };
+  };
+
+  const getHoursTimeToPoduction = (
+    operations: ModelOperation[] | undefined
+  ): number => {
+    const timeToProduction = operations?.length
+      ? timeComplitedForOperations(operations)
+      : 0;
+
+    const hourTime = Number((timeToProduction / 60).toFixed(2));
+
+    return hourTime;
   };
 
   const unmountSelectColumn = (
