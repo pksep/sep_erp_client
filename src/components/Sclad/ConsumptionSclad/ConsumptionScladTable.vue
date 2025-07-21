@@ -388,12 +388,7 @@ defineOptions({
   name: 'ConsumptionScladTable'
 });
 
-const {
-  closePopover,
-  openPopover,
-  state: statePopover,
-  togglePopover
-} = usePopover();
+const { closePopover, state: statePopover, togglePopover } = usePopover();
 
 const props = defineProps<IConsumptionScladTableProps>();
 const emit = defineEmits<IConsumptionScladTableEmit>();
