@@ -514,9 +514,8 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalHistoryAction
-      :open="state.actionModalKey"
-      v-if="state.actionModalKey"
-      :key="state.actionModalKey"
+      :open="state.actionModalOpen"
+      @close="state.actionModalOpen = false"
       :type="ActionEntityTypes.mark"
       :entity-id="props.markId"
       :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
@@ -610,7 +609,7 @@ const state = reactive({
     (): number => _.round(state.executionTime / state.kol, 2) || 0
   ),
 
-  actionModalKey: null,
+  actionModalOpen: false,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
@@ -681,7 +680,7 @@ const changeDatePicter = (date: Date): void => {
 };
 
 const historyActions = (): void => {
-  state.actionModalKey = random(1, 999);
+  state.actionModalOpen = true;
 };
 
 const save = async (): Promise<void> => {
