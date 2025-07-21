@@ -210,7 +210,7 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-MakeSh"
             >
-              {{ leftToDoByMarks(obj, props.izdeles) }}
+              {{ returnLeftToDoByMarks(obj, props.izdeles) }}
             </YTableTd>
           </template>
           <template v-else>
@@ -279,7 +279,7 @@
       :key="state.mark_key"
       :max-by-complect="state.complectOperation ? state.maxByComplect : null"
       :operation-id="state.operationId"
-      :id="state.objId"
+      :id="props.izdeles.id || props.metaloworkingId"
       :tOperationId="state.objOperationId"
       :typeIzd="state.typeIzd"
       @unmount="unmount_marks_create"
@@ -408,11 +408,29 @@ const returnKolvoCreateMark = (oper, brak = true) => {
   return returnKolvoCreateWorking(oper.marks, brak);
 };
 
+const returnLeftToDoByMarks = (oper, izdeles) => {
+  if (props.isAssembly) {
+    return leftToDoByMarks(oper, izdeles);
+  } else {
+    return (
+      props.izdeles.detal.production_ordered -
+      returnKolvoCreateMark(oper, false)
+    );
+  }
+};
+
 const returnStatus = oper => {
-  const { kolvo_shipments, kolvo_create } = props.izdeles;
-  const created = returnKolvoCreateMark(oper, false);
-  const left = kolvo_shipments - kolvo_create;
-  return Math.round((created / left) * 100) || 0;
+  if (props.isAssembly) {
+    const { kolvo_shipments, kolvo_create } = props.izdeles;
+    const created = returnKolvoCreateMark(oper, false);
+    const left = kolvo_shipments - kolvo_create;
+    return Math.round((created / left) * 100) || 0;
+  } else {
+    return Math.round(
+      (returnKolvoCreateMark(oper, false) * 100) /
+        props.izdeles.detal.production_ordered
+    );
+  }
 };
 
 const openMark = markId => {

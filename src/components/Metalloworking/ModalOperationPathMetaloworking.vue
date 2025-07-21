@@ -35,6 +35,7 @@
           :tp="state.fetchedMetaloworkingProcess"
           :izdeles="state.fetchedMetaloworking"
           v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
+          :metaloworking-id="props.metaloworkingId"
           data-testid="ModalOperationPathMetaloworking-OperationTable"
         />
         <h3
