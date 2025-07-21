@@ -131,9 +131,8 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-worksHorsHandle"
             >
-              {{ Number((worksHorsHandle(obj) / 60).toFixed(2)) }}/{{
-                worksHorsHandle(obj)
-              }}
+              {{ Number((worksHorsHandle(obj) / 60).toFixed(2)) }} /
+              {{ worksHorsHandle(obj) }}
             </YTableTd>
             <!-- Норма времени на 1 шт.,час -->
             <YTableTd
@@ -150,7 +149,9 @@
                     60
                   ).toFixed(2)
                 )
-              }}/{{
+              }}
+              /
+              {{
                 worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
                 (returnKolvoCreateMark(obj, false) +
                   leftToDoByMarks(obj, props.izdeles))
@@ -164,9 +165,20 @@
             >
               {{
                 Number(
-                  Number(workingForMarksHandle(obj, obj.marks) / 60).toFixed(2)
+                  (
+                    returnKolvoCreateMark(obj, false) *
+                    (worksHorsHandle(obj) / 60)
+                  ).toFixed(2)
                 )
-              }}/{{ Number(workingForMarksHandle(obj, obj.marks).toFixed(2)) }}
+              }}
+              /
+              {{
+                Number(
+                  (
+                    returnKolvoCreateMark(obj, false) * worksHorsHandle(obj)
+                  ).toFixed(2)
+                )
+              }}
             </YTableTd>
             <!-- Статус -->
             <YTableTd
@@ -282,7 +294,6 @@ import {
   ProductionOperationType,
   moreMinusNum,
   worksHors,
-  workingForMarks,
   returnKolvoCreateWorking,
   leftToDoByMarks,
   dateToFormat,
@@ -419,10 +430,6 @@ const worksHorsHandle = (operation, kolvo_all = 1) => {
   return worksHors(operation, kolvo_all);
 };
 
-const workingForMarksHandle = (operation, marks) => {
-  return workingForMarks(operation, marks);
-};
-
 const setOperation = (operation: ModelOperation): void => {
   emit('unmount_operation', operation);
   state.selectedOperationId = operation.id;
@@ -514,6 +521,7 @@ defineExpose({
 
 .table-td {
   border: 0.5px solid var(--border-grey);
+  word-break: break-word;
 }
 
 .border-right-none {

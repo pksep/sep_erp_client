@@ -188,7 +188,9 @@ onMounted(async () => {
   actionsStore.clearAllActions();
   await fetchActions();
 
-  state.openModal = true;
+  if (props.open === undefined) {
+    state.openModal = true;
+  }
 });
 </script>
 
