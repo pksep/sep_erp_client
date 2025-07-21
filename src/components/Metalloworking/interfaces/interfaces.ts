@@ -48,7 +48,7 @@ export interface IMetalloworkingTableItem {
   material: string;
   readness: number;
   operations: number;
-  timeToProduction: number;
+  timeToProduction: string;
   waste: number;
 }
 

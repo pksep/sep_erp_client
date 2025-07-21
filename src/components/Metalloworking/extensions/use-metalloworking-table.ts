@@ -306,16 +306,20 @@ const useMetalloworkinTable = (options?: {
       );
 
     const orderedByProduction = productionOperationTas?.quantity || 0;
+    const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
 
-    const timeToProduction = getHoursTimeToPoduction(
+    const [minutsTime, hoursTime] = getTimeToPoduction(
       item.tech_process?.operations
     );
 
-    const waste = item.detal?.workpiece_characterization?.trash
-      ? Number(
-          Number(item.detal?.workpiece_characterization?.trash).toFixed(3)
-        ) || 0
+    const labelMinutsTime = minutsTime * ordered;
+    const labelHoursTime = Number((hoursTime * ordered).toFixed(2));
+
+    const wasteFormated = item.detal?.workpiece_characterization?.trash
+      ? Number(item.detal?.workpiece_characterization?.trash) || 0
       : 0;
+
+    const waste = Number((wasteFormated * ordered).toFixed(3));
 
     const material =
       item.detal && item.detal.mat_za_obj
@@ -326,7 +330,7 @@ const useMetalloworkinTable = (options?: {
 
     return {
       material,
-      timeToProduction,
+      timeToProduction: ` ${labelHoursTime}/${labelMinutsTime}`,
       waste,
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
@@ -345,22 +349,22 @@ const useMetalloworkinTable = (options?: {
       description: item.detal?.description || '',
       documents: item?.detal?.documents || [],
       image: item?.detal?.ava_path || '',
-      ordered: moreMinusNum(item?.kolvo_shipments - item?.kolvo_create),
+      ordered,
       orderedByProduction,
       readness: Number(item?.precentCreated)
     };
   };
 
-  const getHoursTimeToPoduction = (
+  const getTimeToPoduction = (
     operations: ModelOperation[] | undefined
-  ): number => {
+  ): [number, number] => {
     const timeToProduction = operations?.length
       ? timeComplitedForOperations(operations)
       : 0;
 
     const hourTime = Number((timeToProduction / 60).toFixed(2));
 
-    return hourTime;
+    return [timeToProduction, hourTime];
   };
 
   const unmountSelectColumn = (

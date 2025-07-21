@@ -175,7 +175,7 @@
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Time`"
         >
-          Время на изготовление, ч
+          Время на изготовление, ч/мин
         </YTableTh>
 
         <YTableTh
