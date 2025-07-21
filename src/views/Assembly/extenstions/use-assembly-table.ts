@@ -14,6 +14,7 @@ import {
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
+  timeComplite: number;
 };
 
 const transmittedMinusAccepted = ({
@@ -29,7 +30,10 @@ export const useAssembleTable = ({
   assemblyTableHeaderItems: TableHeaderItems;
   assemblyTableBodyItem: (item: ModifiedAssemble) => AssembleTableBodyItem;
 } => {
-  let assemblyTableHeaderItems = [];
+  let assemblyTableHeaderItems: {
+    label: string;
+    labelTooltip?: string;
+  }[] = [];
 
   const assemblyTableHeaderDefaultItems = [
     { label: 'number' },
@@ -83,7 +87,7 @@ export const useAssembleTable = ({
       ];
       break;
     default:
-      return;
+      break;
   }
 
   const assemblyTableBodyItem = (item: ModifiedAssemble) => {
@@ -110,7 +114,7 @@ export const useAssembleTable = ({
         ...defaultObject,
         collected: item?.collected,
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
-        timeComplete: item?.timeComplete || 0
+        timeComplete: item?.timeComplite
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =
