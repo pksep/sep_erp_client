@@ -3,7 +3,7 @@
     :open="state.openModal"
     @close="closeModal"
     :data-testid="props.dataTestid"
-    width="1666px"
+    width="1663px"
   >
     <template #title>Производственный путь</template>
     <div v-if="!state.loader" id="spec_table">
@@ -280,7 +280,7 @@ h4 {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1606px;
+  width: 1603px;
   height: 80px;
   border-radius: 10px;
   display: flex;
