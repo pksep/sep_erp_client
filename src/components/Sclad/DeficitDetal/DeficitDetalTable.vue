@@ -246,7 +246,7 @@
               :options="detal.popoverOptions"
               data-testid="DeficitIzdTable-Row-Actions-Popover"
               @close="closePopover(detal.id)"
-              @click.stop
+              @click.stop="togglePopover(detal.id, $event)"
             />
           </div>
         </YTableTd>
@@ -442,14 +442,14 @@
           :data-testid="`DeficitIzd-ModalDescription`"
         />
         <ModalDetal
-          v-if="state.parametrs_detal"
-          @unmount="state.parametrs_detal = null"
-          :id="state.parametrs_detal"
-          :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
+          v-if="state.parametrsDetal"
+          @unmount="state.parametrsDetal = null"
+          :id="state.parametrsDetal"
+          :data-testid="`DeficitDetal-ModalDetal${state.parametrsDetal}`"
         />
         <ModalShipmentsToIzed
           :id="state.idForSchipment"
-          :type="state.typeForShipment"
+          :type="PositionItemType[state.typeForShipment]"
           v-if="state.shipmentKey"
           :key="state.shipmentKey"
           :acess="hasAcess"
@@ -458,7 +458,7 @@
         <ModalTechProcess
           v-if="state.techProcessID"
           :key="state.techProcessKey"
-          :entity-id="state.select_izd?.id"
+          :entity-id="state.selectIzd?.id"
           :entity-type="IzdType.detal"
           :documents="state.detalDocuments"
           @unmount="unmountTechProcess"
@@ -466,12 +466,12 @@
           :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
         />
         <ModalNeedShipmentsToSclad
-          :id="state.select_izd.id"
-          :key="state.modalNeedShipKey"
+          :id="state.selectIzd?.id"
+          :open="state.isShowBelongin"
           :type="IzdType.detal"
           :acess="hasAcess"
-          v-if="state.modalNeedShipKey && state.select_izd"
-          :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
+          :data-testid="`DeficitDetal-ModalTechProcess${state.selectIzd?.id}`"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -503,6 +503,7 @@ import {
   lessPlusNum,
   ModelDetalDeficit,
   ModelDocuments,
+  PositionItemType,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
@@ -532,16 +533,16 @@ const state = reactive<{
   isAllSelect: boolean;
   showDescriptionModal: boolean;
   parametrs: null | any;
-  parametrs_detal: number | null;
+  parametrsDetal: number | null;
   detalModalKey: number | null;
   description: string;
   idForSchipment: number | null;
   typeForShipment: EntityTypes | null;
   shipmentKey: number | null;
-  modalNeedShipKey: number | null;
+  isShowBelongin: boolean;
   techProcessKey: number | null;
   techProcessID: number | null;
-  select_izd: ModelDetalDeficit | null;
+  selectIzd: ModelDetalDeficit | null;
   detalDocuments: ModelDocuments[];
 }>({
   seartchString: '',
@@ -551,15 +552,15 @@ const state = reactive<{
   showDescriptionModal: false,
   parametrs: null,
   detalModalKey: null,
-  parametrs_detal: null,
+  parametrsDetal: null,
   description: '',
   idForSchipment: null,
   typeForShipment: EntityTypes.detal,
   shipmentKey: null,
-  modalNeedShipKey: null,
+  isShowBelongin: false,
   techProcessKey: random(1, 999),
   techProcessID: null,
-  select_izd: null,
+  selectIzd: null,
   detalDocuments: []
 });
 const unmountScroll = (event: Event): void => {
@@ -569,6 +570,10 @@ const unmountScroll = (event: Event): void => {
 // Закрытие модального окна "Технологического процесса"
 const unmountTechProcess = (): void => {
   state.techProcessID = null;
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowBelongin = false;
 };
 
 watch(
@@ -624,12 +629,13 @@ const handleChangeAllSelect = (isSelect: boolean): void => {
 };
 
 const handleClickOnDemand = (detal: IDetalDeficitWithProps): void => {
-  state.select_izd = detal;
-  state.modalNeedShipKey = random(1, 999);
+  state.selectIzd = detal;
+
+  state.isShowBelongin = true;
 };
 
 const handleClickOnName = (id: number): void => {
-  state.parametrs_detal = id;
+  state.parametrsDetal = id;
   state.detalModalKey = random(1, 999);
 
   emit('unmount-open-detal', id);
@@ -689,7 +695,7 @@ const getPopoverOption = (detal: ModelDetalDeficit) => {
         if (!detal.techProcesses)
           return showMessage('', 'Нет Технологического процесса', 'w');
 
-        state.select_izd = detal.id;
+        state.selectIzd = detal;
         state.detalDocuments = detal.documents;
         state.techProcessID = detal.techProcesses.id;
         state.techProcessKey = random(1, 999);

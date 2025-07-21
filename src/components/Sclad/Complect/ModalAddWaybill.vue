@@ -572,7 +572,7 @@
                     :key="cbed.id"
                     class="td-row"
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
-                    @dblclick="handleDoubleClickToWaybill(cbed.assemble_id)"
+                    @dblclick="handleDoubleClickToWaybill(cbed)"
                   >
                     <YTableTd
                       class="p-5"
@@ -1829,12 +1829,12 @@
       }"
     />
     <ModalNeedShipmentsToSclad
+      :open="state.isShowBelongin"
       :id="state.selectIzd?.id"
-      :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
       :acess="state.hasAcess"
-      v-if="state.modalNeedShipKey && state.selectIzd"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalAddWaybill
@@ -1954,9 +1954,12 @@ const state = reactive({
   modalDetalId: null,
   modalMaterialId: null,
   isShowShipmentModal: false,
+  isShowAssembleModal: false,
   shipmentsId: null,
   isShowAddWaybillModal: false,
   selectedAssembleId: null,
+  isShowBelongin: false,
+  isShowModalComing: false,
 
   selectWorkerId: null,
   isShowWorkerModal: false,
@@ -2020,6 +2023,9 @@ watch(
 );
 
 const unmountCloseModal = (): void => {
+  state.isShowModalComing = false;
+  state.isShowAssembleModal = false;
+  state.isShowBelongin = false;
   state.isShowAddWaybillModal = false;
 };
 
@@ -2041,8 +2047,8 @@ const openNeedsShipmentsToSclad = (izd, type) => {
   state.selectIzd = izd;
   if (!state.selectIzd?.id) return showMessage('', 'Деталь не выбрана', 'w');
 
-  state.modalNeedShipKey = random(1, 999);
   state.typeSelectIzd = type;
+  state.isShowBelongin = true;
 };
 
 const dataReturn = () => {
@@ -2236,9 +2242,17 @@ const watchCountsForComplit = () => {
   });
 };
 
-const handleDoubleClickToWaybill = (id: number): void => {
-  state.selectedAssembleId = id;
-  state.isShowAddWaybillModal = true;
+const handleDoubleClickToWaybill = <
+  T extends { production_ordered: number; assemble_id: number }
+>(
+  cbed: T
+): void => {
+  if (cbed.production_ordered) {
+    state.selectedAssembleId = cbed.assemble_id;
+    state.isShowAddWaybillModal = true;
+  } else {
+    showMessage('', 'Сборка не заказана', 'w');
+  }
 };
 
 const createWaybill = () => {

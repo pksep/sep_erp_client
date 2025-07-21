@@ -7,7 +7,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
 
 export enum TypeComing {
@@ -39,10 +39,28 @@ export interface IModalMarkProps extends IDataTestidProp {
   productionTaksId?: number;
 }
 
-export interface IModalNeedShipmentsToScladProps extends IDataTestidProp {
-  type: string;
-  id: number;
+export interface IModalNeedShipmentsToScladProps
+  extends IDataTestidProp,
+    IYModal {
+  type: IzdType;
+  id: number | null | undefined;
   acess?: boolean;
+}
+
+export interface IBelonginItem {
+  id: number;
+  name: string;
+  designation: string;
+  type: IzdType;
+  typeLabel: string;
+  shipmentsCount: number;
+  productionOrdered: number;
+  needsForIzd: number;
+  needsForIzdSclad: number;
+  popovers: {
+    value: string;
+    function: () => void;
+  }[];
 }
 
 export interface IModalNormTimeOperationProps extends IDataTestidProp {
@@ -88,10 +106,14 @@ export interface IModalStockOrderEmit {
   (e: 'unmount-delete-stock-order', id: number): void;
 }
 
-export interface IModalWorkersForIzdProps extends IDataTestidProp {
-  metall?: any;
-  ass?: any;
-  izd?: any | null;
+export interface IModalWorkersForIzdProps extends IDataTestidProp, IYModal {
+  type: IzdType;
+  izd?: { id: number; name: string; designation?: string } | null;
+  access?: boolean;
+}
+
+export interface IModalWorkersForIzdEmit extends IYModalEmit {
+  (e: 'unmount-update', izdId: number): void;
 }
 
 export interface IModalWorkingsOperationsProps extends IDataTestidProp {

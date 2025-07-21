@@ -53,6 +53,7 @@ export default {
       actualStockTooltip:
         'Реальный остаток с учетом планируемых отгрузок и планируемого производства'
     },
+
     ostatkiPCBD: {
       title: 'Остатки продукции, сборок и деталей',
       additionToTitle: 'на складе'
@@ -228,6 +229,28 @@ export default {
   production: {
     metalworking: 'Металлообработка',
     assembly: 'Сборка'
+  },
+  metalloworkingTable: {
+    export: {
+      title: 'Металлообработка'
+    },
+    number: '№',
+    name: 'Наименование',
+    designation: 'Обозначение',
+    image: 'Изображение',
+    timeToProduction: 'Время на изготовление, ч',
+    material: 'Материал',
+    workpieceParameters: 'Параметры заготовки',
+    dateShipment: 'Дата плановой отгрузки',
+    dateByUrgency: 'Дата по срочности',
+    ordered: 'Заказано',
+    demand: 'Потребность...',
+    minRemainingDeficit: 'Дефицит с учетом...',
+    countOnWarehouse: 'Кол-во на складе',
+    operations: 'Операции',
+    orderedByProduction: 'Заказано по ПЗ',
+    waste: 'Отходы (стружка), кг',
+    readness: 'Готовность в %'
   },
   workType: {
     objectives: 'Задачи',
@@ -649,6 +672,18 @@ export default {
     empty: {
       order: 'Заказов нет',
       tasks: 'Производственных заданий нет'
+    }
+  },
+  exportTable: {
+    pdf: {
+      title: 'Выбор столбцов',
+      description: 'Укажите какие столбцы будут видны при печати'
+    },
+    headerName: 'Наименование столбцов',
+    searchPlaceholder: 'Поиск по наименованию',
+    buttons: {
+      cancel: 'Отменить',
+      print: 'Печать'
     }
   },
   deficit: {
