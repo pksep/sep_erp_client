@@ -239,6 +239,7 @@
         </YTableRow>
         <template v-if="assemble.marks.length">
           <YTableRow
+            class="table-operation__row-marks"
             v-for="(mark, inx) of assemble.marks"
             :key="inx"
             @dblclick="openUpdateMark(assemble, mark.id)"
@@ -349,6 +350,7 @@ import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   EntityTypes,
+  ModelAssemble,
   ModelMarks,
   ProductionOperationType,
   moreMinusNum
@@ -659,5 +661,17 @@ th.table-th.search {
   & :deep(img) {
     border-radius: 5px;
   }
+}
+
+.table-operation__row-marks:nth-child(2) > * {
+  border-top: 0;
+}
+
+tr.table-row:last-child > * {
+  border-bottom-color: var(--border-grey);
+}
+
+tr.table-row:nth-last-child(2) > * {
+  border-bottom-color: var(--border-grey);
 }
 </style>

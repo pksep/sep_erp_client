@@ -4,6 +4,7 @@ import {
   compareShipmentWorkingDate,
   dateToFormat,
   leftToDoByMarks,
+  ModelAssembleKit,
   ModelUser
 } from '@sep-erp-server/zod-shared';
 

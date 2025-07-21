@@ -195,6 +195,10 @@ const updateAssembleTypeOperation = async (): Promise<void> => {
 };
 
 const handleFilterTag = (value: AssembleStatus[]): void => {
+  if (value.length === 0) {
+    state.selectStatusOperation = AssembleStatus.all;
+    return;
+  }
   state.selectStatusOperation = value[0];
 };
 
@@ -205,7 +209,7 @@ const handleSearch = async (str: string): Promise<void> => {
 };
 
 const unmountParentFilter = (data: IParentItems): void => {
-  if (!data) {
+  if (!data.id) {
     state.parentData = null;
     return;
   }
@@ -374,7 +378,6 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
 
 const clearPaginationData = () => {
   assembleStore.clearAssemble();
-  state.selectStatusOperation = AssembleStatus.all;
   state.currentPage = 0;
   state.assemblyOperationBodyItems = [];
 };
