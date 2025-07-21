@@ -92,7 +92,7 @@
           </YTableTd>
 
           <YTableTd class="modal-history-action__td">
-            {{ action?.parsedActionsText.join(', \n') }}
+            {{ action?.parsedActionsText?.join(', \n') }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -188,7 +188,9 @@ onMounted(async () => {
   actionsStore.clearAllActions();
   await fetchActions();
 
-  state.openModal = true;
+  if (props.open === undefined) {
+    state.openModal = true;
+  }
 });
 </script>
 

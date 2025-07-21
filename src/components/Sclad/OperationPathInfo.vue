@@ -4,12 +4,7 @@
       v-if="state.loader"
       data-testid="OperationPathInfo-MiniLoader"
     />
-    <YTable
-      table-id="spec_table"
-      style="width: auto"
-      v-else
-      data-testid="OperationPathInfo-Table"
-    >
+    <YTable style="width: auto" v-else data-testid="OperationPathInfo-Table">
       <template #colspan>
         <col style="width: 66px" />
         <col style="width: 415px" />
@@ -49,16 +44,16 @@
             >Операции</YTableTh
           >
           <YTableTh data-testid="OperationPathInfo-Thead-TimeForm1">
-            Норма вр., на 1 шт, час
+            Норма вр., на 1 шт, ч/мин
           </YTableTh>
           <YTableTh data-testid="OperationPathInfo-Thead-TimeNorm">
-            Норма вр., Итого
+            Норма вр., Итого ч/мин
           </YTableTh>
           <YTableTh
             style="padding-inline: 10px"
             data-testid="OperationPathInfo-Thead-Complete"
           >
-            Выполнено в н/ч
+            Выполнено в нормо ч/мин
           </YTableTh>
           <YTableTh
             style="padding-inline: 10px"
@@ -136,6 +131,7 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-worksHorsHandle"
             >
+              {{ Number((worksHorsHandle(obj) / 60).toFixed(2)) }} /
               {{ worksHorsHandle(obj) }}
             </YTableTd>
             <!-- Норма времени на 1 шт.,час -->
@@ -144,7 +140,22 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-Izdeles"
             >
-              {{ worksHorsHandle(obj, props.izdeles.shipments_kolvo) }}
+              {{
+                Number(
+                  (
+                    (worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                      (returnKolvoCreateMark(obj, false) +
+                        leftToDoByMarks(obj, props.izdeles))) /
+                    60
+                  ).toFixed(2)
+                )
+              }}
+              /
+              {{
+                worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                (returnKolvoCreateMark(obj, false) +
+                  leftToDoByMarks(obj, props.izdeles))
+              }}
             </YTableTd>
             <!-- Норма времени, итого -->
             <YTableTd
@@ -152,7 +163,22 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-Marks"
             >
-              {{ Number(workingForMarksHandle(obj, obj.marks).toFixed(2)) }}
+              {{
+                Number(
+                  (
+                    returnKolvoCreateMark(obj, false) *
+                    (worksHorsHandle(obj) / 60)
+                  ).toFixed(2)
+                )
+              }}
+              /
+              {{
+                Number(
+                  (
+                    returnKolvoCreateMark(obj, false) * worksHorsHandle(obj)
+                  ).toFixed(2)
+                )
+              }}
             </YTableTd>
             <!-- Статус -->
             <YTableTd
@@ -268,7 +294,6 @@ import {
   ProductionOperationType,
   moreMinusNum,
   worksHors,
-  workingForMarks,
   returnKolvoCreateWorking,
   leftToDoByMarks,
   dateToFormat,
@@ -364,6 +389,7 @@ const addMark = operation => {
   state.operationId = operation.id;
   state.objOperationId = operation.tOperationId;
   state.mark_data = entity;
+  state.selectedOperationId = null;
 };
 
 const deleteMarkChild = async (markId: number): Promise<void> => {
@@ -402,10 +428,6 @@ const openDescription = (des: string) => {
 
 const worksHorsHandle = (operation, kolvo_all = 1) => {
   return worksHors(operation, kolvo_all);
-};
-
-const workingForMarksHandle = (operation, marks) => {
-  return workingForMarks(operation, marks);
 };
 
 const setOperation = (operation: ModelOperation): void => {
@@ -463,6 +485,7 @@ onMounted(async () => {
 });
 
 defineExpose({
+  setOperation,
   deleteMarkChild,
   addMark
 });
@@ -498,6 +521,7 @@ defineExpose({
 
 .table-td {
   border: 0.5px solid var(--border-grey);
+  word-break: break-word;
 }
 
 .border-right-none {
