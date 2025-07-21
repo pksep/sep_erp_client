@@ -287,9 +287,6 @@ th.workers-for-izd-table__th {
 
 .minor {
 }
-<<<<<<< HEAD
-=======
-
 .workers-for-izd-table {
 }
 .workers-for-izd-table__head-row {
@@ -332,5 +329,4 @@ th.workers-for-izd-table__th {
 
 .workers-for-izd-table__input {
 }
->>>>>>> canary
 </style>
