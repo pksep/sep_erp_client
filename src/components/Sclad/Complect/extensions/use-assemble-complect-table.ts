@@ -205,7 +205,7 @@ const useAssembleComplectTable = (
         searchString: state.searchString,
         byWorkers,
         byParent,
-        shipmentId: shipmentsIds
+        shipmentIds: shipmentsIds
       });
 
       state.items = getAssembles.value.map(getTableComplectItem);
