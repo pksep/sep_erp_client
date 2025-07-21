@@ -3,7 +3,7 @@
     :open="state.openModal"
     @close="closeModal"
     :data-testid="props.dataTestid"
-    width="1636px"
+    width="1633px"
   >
     <template #title>Производственный путь</template>
     <MiniLoader
@@ -329,7 +329,7 @@ table th {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1606px;
+  width: 1573px;
   height: 80px;
   border-radius: 10px;
   display: flex;
