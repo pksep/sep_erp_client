@@ -81,12 +81,14 @@ import { $tt } from '@/utils/translate';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
+  const prevIndex = routes.findIndex(route => route.name === from.name);
+
   if (from.path !== '/' && routes[index]) {
     if (!routes[index].meta) {
       routes[index].meta = {};
     }
-
-    routes[index].meta.parent = from.path;
+    if (routes[prevIndex]?.meta?.parent !== routes[index].path)
+      routes[index].meta.parent = from.path;
   } else {
     routes[index].meta = { parent: to?.meta?.parent || null };
   }
@@ -373,11 +375,7 @@ export const routes: RouteRecordRaw[] = [
     component: CreateCbEd,
     meta: { parent: '/basedetals' }
   },
-  {
-    path: '/sclad',
-    name: 'Склад',
-    component: Sclad
-  },
+
   {
     path: '/detal/edit/:copy/:id',
     name: 'Редактирование детали',
@@ -549,10 +547,21 @@ export const routes: RouteRecordRaw[] = [
     component: Production
   },
   {
-    path: '/board/production',
+    path: '/sclad',
+    name: 'Склад',
+    component: Sclad
+  },
+  {
+    path: '/board-production',
     name: 'Онлайн Табло по ПЗ',
     component: OnlineBoardProduction,
-    meta: { parent: '/sclad' },
+    beforeEnter: changeMeta
+  },
+  {
+    path: '/task-by-toperation',
+    meta: { parent: '/production-task' },
+    name: 'Производственные задания по операции',
+    component: ProductionTaskByTOperation,
     beforeEnter: changeMeta
   },
   {
@@ -580,13 +589,7 @@ export const routes: RouteRecordRaw[] = [
     component: ProductionTaskByUser,
     props: true
   },
-  {
-    path: '/task-by-toperation',
-    name: 'Производственные задания по операции',
-    component: ProductionTaskByTOperation,
-    meta: { parent: '/production-task' },
-    beforeEnter: changeMeta
-  },
+
   {
     path: '/solidworks-oidc',
     name: 'SolidWorks Синхронизация',
