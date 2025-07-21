@@ -105,7 +105,6 @@ const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 
-// const emits = defineEmits(['unmountResponsibleUsers']);
 const props = withDefaults(defineProps<ITableOperationBodyProps>(), {});
 
 const state = reactive({
@@ -155,24 +154,6 @@ const state = reactive({
   isShowShipments: false
 });
 
-/*
-const unmountSelectObject = async data => {
-  if (!data?.entity?.id) {
-    await tableOperationRef.value.clearAllAssembly();
-    return null;
-  }
-  const { select_type, entity } = data;
-
-  state.loader = true;
-  shipmentListRef.value?.clearFilter();
-  state.parentData = {
-    parentType: select_type,
-    parentId: entity.id
-  };
-  state.loader = false;
-};
-*/
-
 watch(
   [
     () => state.selectStatusOperation,
@@ -195,7 +176,7 @@ watch(
   }
 );
 
-const updateAssembleTypeOperation = async () => {
+const updateAssembleTypeOperation = async (): Promise<void> => {
   state.loader = true;
   await assembleStore.fetchAllAssembleTypeOperationPagination({
     page: state.currentPage,
@@ -327,7 +308,7 @@ const callPagination = (event: Event): void => {
 };
 
 // Формируем заявку в архиве
-const shapeBid = async () => {
+const shapeBid = async (): Promise<void> => {
   const data = state.getAssembles.map(el => {
     return {
       name: el?.entity?.name || null,
@@ -345,33 +326,7 @@ const shapeBid = async () => {
   window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
 };
 
-/*
-const printPage = async () => {
-  state.css.tbody_header = '';
-
-  await nextTick();
-
-  print({
-    printable: 'tablebody',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [
-      ...tableOperationRef.value.hideThisTh(),
-      'checbox_th',
-      'search_th'
-    ],
-    font_size: '10pt',
-    maxWidth: '10%',
-    onLoadingEnd: () => {
-      state.css.tbody_header = 'fixed_table_85';
-      state.starting_print = false;
-    }
-  } as any);
-};
-*/
-
-const uploadToExcel = () => {
+const uploadToExcel = (): void => {
   let dt: any = new Date().toLocaleString('ru-RU').split(', ');
   dt = dt.join('_');
 
@@ -418,8 +373,8 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
 };
 
 const clearPaginationData = () => {
-  // state.selectStatusOperationFromProps = AssembleStatus.all;
   assembleStore.clearAssemble();
+  state.selectStatusOperation = AssembleStatus.all;
   state.currentPage = 0;
   state.assemblyOperationBodyItems = [];
 };
@@ -456,5 +411,9 @@ onUnmounted(async () => {
   justify-self: end;
   display: flex;
   gap: 10px;
+}
+
+.order-filter__section {
+  padding: 10px;
 }
 </style>

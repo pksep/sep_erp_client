@@ -40,6 +40,7 @@
         <template v-for="item of props.tableHeader.subHeader" :key="item.label">
           <YTableTh
             :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}`"
+            :class="`table-operation__th_2 table-operation__th_2-${item.label}`"
           >
             <YTooltip
               v-if="item.tooltip?.label"
@@ -74,6 +75,7 @@
           @mousedown="handleCheck(assemble)"
         >
           <YTableTd
+            class="center table-operation__td-checkbox"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             <YCheckbox
@@ -85,8 +87,9 @@
             />
           </YTableTd>
           <YTableTd
-            @click="openPopover(state, 'openPopover', assemble.id)"
-            @click.stop
+            class="table-operation__td-popover td-popover"
+            @click.stop="openPopover(state, 'openPopover', assemble.id)"
+            @mousedown.stop
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             <YPopover
@@ -96,7 +99,7 @@
               :options="[
                 {
                   value: 'Заказы',
-                  function: () => openShipmentsModal(assemble.id)
+                  function: () => openShipmentsModal(assemble)
                 }
               ]"
             />
@@ -108,19 +111,21 @@
             {{ assemble.number }}
           </YTableTd>
           <YTableTd
-            class="center"
+            class="table-operation__td-create-mark center"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             @mousedown.stop
             @click.stop="openAddMark(assemble)"
           >
-            <YButton
-              class="table-operation__create-mark"
-              type="ghost"
-              size="little"
-              @click="openAddMark(assemble)"
-            >
-              <YIcon name="open-document" width="16" height="16" />
-            </YButton>
+            <div class="table-operation__create-mark-wrapper">
+              <YButton
+                class="table-operation__create-mark"
+                type="ghost"
+                size="little"
+                @click="openAddMark(assemble)"
+              >
+                <YIcon name="open-document" width="16" height="16" />
+              </YButton>
+            </div>
           </YTableTd>
           <YTableTd
             class="center"
@@ -193,12 +198,13 @@
             class="center table-operation__td-badges"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
-            <YBadges
-              class="table-operation__badges"
-              disabled
-              :text="assemble.status"
-              :type="assemble.statusBadgesType"
-            />
+            <div class="table-operation__badges">
+              <YBadges
+                disabled
+                :text="assemble.status"
+                :type="assemble.statusBadgesType"
+              />
+            </div>
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
@@ -226,7 +232,7 @@
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            class="center"
+            class="center table-operation__td-main-time"
           >
             {{ assemble.mainTime }}
           </YTableTd>
@@ -307,11 +313,11 @@
     />
 
     <ModalShipmentsToIzed
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
+      :open="state.openShipment"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :data-testid="`TableOperation-ModalShipmentsToIzed${state.idForSchipment}`"
+      @unmount-close="state.openShipment = false"
     />
     <ModalProduct
       :id="state.parametrsObj"
@@ -388,10 +394,10 @@ const state = reactive({
   showDescription: false,
 
   markKey: random(1, 999),
-  shipmentKey: null,
 
   showNormTime: false,
 
+  openShipment: false,
   idForSchipment: null,
   typeForShipment: null,
   searchString: '',
@@ -425,7 +431,7 @@ const unmountMarks = (res): void | boolean => {
   }
 };
 
-const unmountOperationPath = async assemble => {
+const unmountOperationPath = async (assemble): Promise<void> => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
   }
@@ -458,12 +464,6 @@ const closePopover = (id: number): void => {
   state.openPopover[id] = false;
 };
 
-/*
-const setObject = ass => {
-  state.assemblySet = ass;
-};
-*/
-
 const handleSearch = (str: string): void => {
   state.checkOperations.clear();
   state.searchString = str;
@@ -471,7 +471,6 @@ const handleSearch = (str: string): void => {
 };
 
 const handleCheck = (entity): void => {
-  // state.selectIzd = entity;
   if (state.checkOperations.has(entity.id)) {
     state.checkOperations.delete(entity.id);
   } else {
@@ -495,14 +494,13 @@ const openDescription = (description: string) => {
   state.description = description;
 };
 
-const openShipmentsModal = ass => {
-  if (!ass?.entity?.id) return showMessage('', 'Ошибка', 'e');
-
-  state.shipmentKey = random(1, 999);
+const openShipmentsModal = (ass): void => {
+  if (!ass?.entityId) return showMessage('', 'Ошибка', 'e');
 
   state.typeForShipment =
-    ass.type_izd === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
-  state.idForSchipment = ass.entity.id;
+    ass.entityType === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
+  state.idForSchipment = ass.entityId;
+  state.openShipment = true;
 };
 
 const openAddMark = (ass): void => {
@@ -548,27 +546,6 @@ const openOperationPath = assemble => {
   state.isShowAssembleOperation = true;
 };
 
-/*
-const clearAllAssembly = async (data?: {
-  cbedIds?: number[];
-  productIds?: number[];
-  shipmentId?: number;
-}) => {
-  assembleStore.clearAssemble();
-  state.loader = true;
-  state.parentDataFromProps = {
-    parentType: null,
-    parentId: null
-  };
-  state.shipmentId = data?.shipmentId ? data.shipmentId : null;
-  state.productIds = data?.productIds?.length ? data.productIds : [];
-  state.cbedIds = data?.cbedIds?.length ? data.cbedIds : [];
-  clearPaginationData();
-  await initialAssembleTypeOperation();
-  state.loader = false;
-};
-*/
-
 onBeforeMount(async () => {
   if (!props.tableBody) return router.back();
 });
@@ -579,10 +556,15 @@ onBeforeMount(async () => {
   height: calc(100vh - 358px);
   overflow: hidden;
   & th {
-    line-height: 100%;
+    --th-vertical-padding: 7.75px;
+    --th-horizontal-padding: 8px;
+    line-height: 1rem;
   }
   & th.table-operation__th-checkbox {
     width: 50px;
+    & input.checkbox-yui-kit {
+      margin-top: 1px;
+    }
   }
   & th.table-operation__th-popover1,
   & .table-operation__th-popover2 {
@@ -601,26 +583,61 @@ onBeforeMount(async () => {
   & th.table-operation__th-name {
     width: 300px;
   }
-  & th.table-operation__th-count,
-  th.table-operation__th-datePlanOrdered,
+  & th.table-operation__th-count {
+    width: 90px;
+  }
+  & th.table-operation__th-datePlanOrdered,
   th.table-operation__th-dateByUrgency,
   th.table-operation__th-operation,
-  th.table-operation__th-status,
   th.table-operation__th-maked,
   th.table-operation__th-remainder {
     width: 100px;
   }
-  th.table-operation__th-timeNorm {
+  & th.table-operation__th-status {
+    width: 110px;
+  }
+  & th.table-operation__th-timeNorm {
     width: 210px;
   }
-  th.table-operation__th-marks {
+  & th.table-operation__th-marks {
     width: 350px;
   }
 }
 
-td.table-operation__td-badges {
-  padding: 0;
-  padding-left: 8px;
+.assembly-table-operation {
+  & th.table-operation__th_2 {
+    color: var(--text-blue);
+  }
+  & th.table-th.table-operation__th_2-preTime {
+    border-left: 0.5px solid var(--border-grey);
+  }
+  & td.table-operation__td-checkbox {
+    input.checkbox-yui-kit {
+      margin-top: 3px;
+    }
+  }
+  & td.table-operation__td-popover {
+    & :deep(div.popover-yui-kit) {
+      margin-top: 3px;
+    }
+  }
+  & td.table-operation__td-create-mark {
+    & .table-operation__create-mark-wrapper {
+      display: grid;
+    }
+    & button.table-operation__create-mark {
+      justify-self: center;
+    }
+  }
+  & td.table-operation__td-badges {
+    & .table-operation__badges {
+      display: grid;
+      justify-content: start;
+    }
+  }
+  & td.table-operation__td-main-time {
+    border-right: 0.5px solid var(--border-grey);
+  }
 }
 
 button.table-operation__create-mark.ghost-yui-kit {

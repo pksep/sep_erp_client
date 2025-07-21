@@ -124,11 +124,11 @@ export const useOperationTable = () => {
 
   const assemblyTableOperationBodyItem = (
     item,
-    users: Pick<ModelUser, 'login'>
+    users: Pick<ModelUser, 'login'>[]
   ) => ({
     id: item?.id,
     entityId: item?.entity?.id,
-    entityType: item?.entity?.type_izd,
+    entityType: item?.type_izd,
     ban: item.entity?.ban,
     image: item?.entity?.ava_path,
     name: item?.entity?.name,

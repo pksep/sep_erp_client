@@ -483,14 +483,18 @@
 import { random } from 'lodash';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import { reactive, onBeforeMount, onMounted, computed } from 'vue';
+import { reactive, onBeforeMount, onMounted, computed, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
-import { PositionItemType, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  PositionItemType,
+  dateToFormat
+} from '@sep-erp-server/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -575,7 +579,7 @@ const computedShipments = async (): Promise<void> => {
   state.loader = true;
   let WI = [];
   switch (props.type) {
-    case PositionItemType.detal:
+    case EntityTypes.detal:
       {
         state.izdels = await detalStore.getOneDetal({ id: props.id });
         const { shipments, stock_orders_items } =
@@ -584,7 +588,7 @@ const computedShipments = async (): Promise<void> => {
         state.shipmentsList = shipments || [];
       }
       break;
-    case PositionItemType.cbed:
+    case EntityTypes.cbed:
       {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
         const { shipments, stock_orders_items } =
@@ -593,7 +597,7 @@ const computedShipments = async (): Promise<void> => {
         state.shipmentsList = shipments || [];
       }
       break;
-    case PositionItemType.product:
+    case EntityTypes.product:
       {
         state.izdels = await productStore.getAllProductById({
           id: props.id
@@ -630,14 +634,28 @@ const openProductionTask = (taskId: number): void => {
   state.modalProductionTaskKey = random(1, 999);
 };
 
+watch(
+  () => props.open,
+  async () => {
+    state.openModal = props.open;
+    if (props.id && props.open) {
+      await computedShipments();
+    }
+  }
+);
+
 onMounted(() => {
-  state.openModal = true;
+  if (props.open === undefined) {
+    state.openModal = true;
+  }
 });
 
 onBeforeMount(async () => {
-  state.loader = true;
-  await computedShipments();
-  state.loader = false;
+  if (props.open === undefined) {
+    state.loader = true;
+    await computedShipments();
+    state.loader = false;
+  }
 });
 </script>
 
