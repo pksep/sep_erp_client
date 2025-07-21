@@ -754,7 +754,8 @@ th.metalloworking-table__th {
   width: 120px;
 }
 
-.metalloworking-table__th_time {
+th.metalloworking-table__th_time {
+  --th-horizontal-padding: 20px;
   width: 130px;
 }
 
