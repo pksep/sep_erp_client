@@ -1096,7 +1096,6 @@ const selectUser = (): void => {
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage += 1;
-  state.assemblyBodyItems.map(entity => state.assemblyIds.push(entity.id));
   await updateData();
   state.loader = false;
 };
