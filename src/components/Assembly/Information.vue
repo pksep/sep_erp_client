@@ -22,7 +22,7 @@
       >
         <template #colspan>
           <col style="width: 100px" />
-          <col style="width: 90px" />
+          <col style="width: 100px" />
           <col style="width: 100px" />
           <col style="width: 170px" />
           <col />
@@ -101,7 +101,7 @@
               colspan="5"
               data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetLabel"
             >
-              Набор на склад
+              Заказы покупателей
             </YTableTd>
           </YTableRow>
           <YTableRow
@@ -238,12 +238,10 @@
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
             >
               <div class="center_block" style="gap: 10px">
-                <YCircularProgress
-                  :percent="+props.entity.precentCreated || 0"
-                />
+                <YCircularProgress :percent="state.perecentCreated" />
 
                 <div class="coming-table__percent">
-                  {{ props.entity.precentCreated || 0 }}%
+                  {{ state.perecentCreated }}%
                 </div>
               </div>
             </YTableTd>
@@ -304,7 +302,7 @@
   />
 
   <ModalHistoryAction
-    v-if="state.historyShow"
+    v-if="!!state.entityType"
     :open="state.historyShow"
     :entity-id="state.izd?.id"
     @close="state.historyShow = false"
@@ -314,9 +312,13 @@
   />
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  dateToFormat,
+  returnKolvoCreateWorking
+} from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
@@ -365,6 +367,9 @@ const state = reactive({
   showedScladOrderId: null,
   loadingShipments: true,
   historyShow: false,
+  finishedOperationCount: 0,
+  perecentCreated: 0,
+  operationsLength: 1,
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',
@@ -372,32 +377,6 @@ const state = reactive({
     }
   ])
 });
-
-watch(
-  () => props.techProcessId,
-  async () => {
-    if (props.techProcessId) {
-      const techprocess = await techProcessStore.fetchTechProcess(
-        props.techProcessId
-      );
-      if (techprocess.cbed) {
-        state.entityType = ActionEntityTypes.cbed;
-        state.izd = techprocess.cbed;
-        state.title = 'сборочной единице';
-      } else if (techprocess.product) {
-        state.entityType = ActionEntityTypes.product;
-        state.izd = techprocess.product;
-        state.title = 'изделию';
-      } else if (techprocess.detal) {
-        state.entityType = ActionEntityTypes.detal;
-        state.izd = techprocess.detal;
-        state.title = 'детали';
-      }
-      state.shipmentsKolvo = state.izd.shipments_kolvo;
-    }
-  },
-  { immediate: true }
-);
 
 const getTypeObject = (is: string): string => {
   switch (is) {
@@ -413,6 +392,31 @@ const getTypeObject = (is: string): string => {
 onMounted(async () => {
   if (!props.entity) return;
   let result;
+
+  if (props.techProcessId) {
+    const techprocess = await techProcessStore.fetchTechProcess(
+      props.techProcessId
+    );
+    if (techprocess.cbed) {
+      state.entityType = ActionEntityTypes.cbed;
+      state.izd = techprocess.cbed;
+      state.title = 'сборочной единице';
+    } else if (techprocess.product) {
+      state.entityType = ActionEntityTypes.product;
+      state.izd = techprocess.product;
+      state.title = 'изделию';
+    } else if (techprocess.detal) {
+      state.entityType = ActionEntityTypes.detal;
+      state.izd = techprocess.detal;
+      state.title = 'детали';
+    }
+
+    state.operationsLength = techprocess.operations.length || 1;
+    state.finishedOperationCount = techprocess.operations.reduce(
+      (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
+      0
+    );
+  }
 
   switch (props.entityType) {
     case ActionEntityTypes.detal:
@@ -438,9 +442,24 @@ onMounted(async () => {
   if (result) {
     state.shipments = result.shipments || [];
     state.stockOrders = result.stock_orders_items || [];
+
+    state.shipmentsKolvo = result.shipments.reduce(
+      (sum, shipment) => sum + shipment.kol,
+      0
+    );
+    state.allKolvo = result.stock_orders_items.reduce(
+      (sum, stockOrders) =>
+        sum + stockOrders.count_shipments - stockOrders.count_create,
+      0
+    );
+
+    state.perecentCreated =
+      Math.round(
+        (state.finishedOperationCount * 100) /
+          (state.operationsLength * state.allKolvo)
+      ) || 0;
   }
 
-  state.allKolvo = state.ass?.kolvo_shipments || 0;
   state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
   state.loadingShipments = false;
 });

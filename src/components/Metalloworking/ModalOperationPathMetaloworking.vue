@@ -3,7 +3,7 @@
     :open="state.openModal"
     @close="closeModal"
     :data-testid="props.dataTestid"
-    width="1636px"
+    width="1633px"
   >
     <template #title>Производственный путь</template>
     <MiniLoader
@@ -20,7 +20,7 @@
         style="margin-bottom: 100px"
         v-if="state.fetchedMetaloworking?.detal"
         :entity="state.fetchedMetaloworking.detal"
-        data-testid="ModalOperationPath-InformationCbed"
+        data-testid="ModalOperationPath-InformationDetal"
         :tech-process-id="state.fetchedMetaloworkingProcess?.id"
       />
       <div
@@ -35,6 +35,7 @@
           :tp="state.fetchedMetaloworkingProcess"
           :izdeles="state.fetchedMetaloworking"
           v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
+          :metaloworking-id="props.metaloworkingId"
           data-testid="ModalOperationPathMetaloworking-OperationTable"
         />
         <h3
@@ -73,15 +74,6 @@
           </template>
           Печать
         </YButton>
-        <!--        <button-->
-        <!--          v-if="state.markSelected?.id"-->
-        <!--          class="btn-status btn-black"-->
-        <!--          style="height: 0px"-->
-        <!--          @click="deleteMarkChild"-->
-        <!--          data-testid="ModalOperationPathMetaloworking-Button-Archive"-->
-        <!--        >-->
-        <!--          В архив-->
-        <!--        </button>-->
         <YTooltip
           position="top-right"
           :is-can-show="!state.selectedOperation?.id"
@@ -198,24 +190,30 @@ const printPage = (): void => {
 
 const initialize = async () => {
   state.loader = true;
-  const work = await metalworkingStore.fetchMetaloworkingById(
-    props.metaloworkingId
-  );
 
-  if (!work) {
-    state.loader = false;
-    return;
+  if (!props.detal) {
+    const work = await metalworkingStore.fetchMetaloworkingById(
+      props.metaloworkingId
+    );
+
+    if (work) {
+      if (work.number_order.split('_').length > 1)
+        work.number_order = work.number_order.split('_')[0];
+
+      state.fetchedMetaloworkingProcess = work?.detal?.techProcesses || null;
+      state.fetchedMetaloworking = work;
+
+      if (work.number_order.split('_').length > 1)
+        work.number_order = work.number_order.split('_')[0];
+    }
+  } else {
+    state.fetchedMetaloworkingProcess = props.detal?.techProcesses || null;
+    state.fetchedMetaloworking = { detal: props.detal };
   }
 
-  if (work.number_order.split('_').length > 1)
-    work.number_order = work.number_order.split('_')[0];
-
-  state.fetchedMetaloworkingProcess = work?.detal?.techProcesses || null;
-  state.fetchedMetaloworking = work;
-
   try {
-    if (work?.detal) {
-      const izd = work.detal;
+    if (props.detal) {
+      const izd = props.detal;
       state.mass_detal = izd.characteristic[0].znach;
 
       if (izd.materialList) {
@@ -331,7 +329,7 @@ table th {
 .action-buttons {
   position: sticky;
   z-index: 9;
-  width: 1606px;
+  width: 1573px;
   height: 80px;
   border-radius: 10px;
   display: flex;
