@@ -9,7 +9,7 @@
         :data-testId="`${props.dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_checkbox"
           :data-testId="`${props.dataTestid}-HeadRow-TotalCheckbox`"
         >
           <div
@@ -17,47 +17,48 @@
             :data-testId="`${props.dataTestid}-HeadRow-TotalCheckbox-Wrapper`"
           >
             <YCheckbox
-              size="small"
               v-model="state.isTotalSelect"
-              @change="handleTotalSelect"
+              size="small"
               :data-testId="`${props.dataTestid}-Checkbox`"
+              :disabled="isDisabledTotalSelect"
+              @change="handleTotalSelect"
             />
           </div>
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_number"
           :data-testId="`${props.dataTestid}-HeadRow-Number`"
         >
           №
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_order-number"
           :data-testId="`${props.dataTestid}-HeadRow-OrderNumber`"
         >
           № заказа
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_date-order"
           :data-testId="`${props.dataTestid}-HeadRow-DateOrder`"
         >
           Дата заказа
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_count-made"
           :data-testId="`${props.dataTestid}-HeadRow-CountMade`"
         >
-          Сделано
+          Кол-во сделанных по заказам
         </YTableTh>
 
         <YTableTh
-          class="workers-for-izd-table__th"
+          class="workers-for-izd-table__th workers-for-izd-table__th_count-shipment"
           :data-testId="`${props.dataTestid}-HeadRow-CountShipment`"
         >
-          Кол-во на отгрузку
+          Кол-во в задании
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -127,6 +128,7 @@
             v-model="order.countShipments"
             class="workers-for-izd-table__input minor"
             size="small"
+            is-integer
             :min="order.countCreate"
             :data-testId="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
             @update:modelValue="value => unmountChange(order.id, value)"
@@ -159,6 +161,8 @@ const selectedIds = computed(() =>
   state.orders.filter(order => order.isSelected).map(order => order.id)
 );
 
+const isDisabledTotalSelect = computed(() => state.orders.length === 0);
+
 const state = reactive<{
   isTotalSelect: boolean;
   orders: IWorkersForIzdTableWithAction[];
@@ -190,6 +194,9 @@ watch(
   () => props.orders,
   () => {
     init();
+  },
+  {
+    deep: true
   }
 );
 
@@ -229,7 +236,7 @@ const handleChangeSelect = (
 const checkAndSetTotalSelect = (): void => {
   let isSelected = state.orders.length === 0 ? false : true;
 
-  isSelected = state.orders.every(order => order.isSelected);
+  if (isSelected) isSelected = state.orders.every(order => order.isSelected);
 
   state.isTotalSelect = isSelected;
 };
@@ -280,4 +287,50 @@ th.workers-for-izd-table__th {
 
 .minor {
 }
+<<<<<<< HEAD
+=======
+
+.workers-for-izd-table {
+}
+.workers-for-izd-table__head-row {
+}
+
+th.workers-for-izd-table__th {
+  --th-horizontal-padding: 2px;
+  line-height: 120%;
+}
+
+.workers-for-izd-table__th_checkbox {
+  width: 50px;
+}
+
+.workers-for-izd-table__th_number {
+  width: 70px;
+}
+
+.workers-for-izd-table__th_order-number {
+  width: 190px;
+}
+
+.workers-for-izd-table__th_date-order {
+  width: 100px;
+}
+
+.workers-for-izd-table__th_count-made {
+  width: 150px;
+}
+
+.workers-for-izd-table__th_count-shipment {
+  width: 125px;
+}
+
+.workers-for-izd-table__wrapper {
+}
+
+.workers-for-izd-table__td {
+}
+
+.workers-for-izd-table__input {
+}
+>>>>>>> canary
 </style>

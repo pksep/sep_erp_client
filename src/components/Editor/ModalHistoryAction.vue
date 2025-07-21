@@ -1,6 +1,6 @@
 <template>
   <YModal
-    :open="state.openModal"
+    :open="props.open"
     @close="handleClose"
     class="modal-history-action"
     :data-testid="props.dataTestid"

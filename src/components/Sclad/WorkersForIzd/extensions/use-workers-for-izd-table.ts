@@ -50,21 +50,11 @@ const useWorkersForIzdTable = (options?: {
     return await func();
   };
 
-  const archiveWorkersForIzd = async (ids: number[]) => {
-    const func = async (): Promise<void> => {
-      for (const id of ids) {
-        state.items = state.items.filter(item => item.id !== id);
-        state.deletedIds = state.deletedIds.concat(ids);
-      }
-    };
-
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
-
-      return res;
+  const archiveWorkersForIzd = (ids: number[]): void => {
+    for (const id of ids) {
+      state.items = state.items.filter(item => item.id !== id);
+      state.deletedIds = state.deletedIds.concat(ids);
     }
-
-    return await func();
   };
 
   const fetchDeletedItems = async (): Promise<void> => {
@@ -106,11 +96,17 @@ const useWorkersForIzdTable = (options?: {
   const handleSave = async (): Promise<void> => {
     const func = async (): Promise<void> => {
       try {
+        for (const item of state.items) {
+          if (item.countShipments === 0) {
+            throw new Error('Кол-во в задание не может быть равно 0');
+          }
+        }
+
         await fetchDeletedItems();
 
         await fetchUpdateItems();
       } catch (error) {
-        throw new Error('Произошла ошибка');
+        throw new Error(error.message);
       }
     };
 

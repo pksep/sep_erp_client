@@ -24,11 +24,5 @@ import { AssemblyTableTypeEnum } from '@/views/Assembly/interfaces/interfaces';
       text-wrap: balance;
     }
   }
-  & th.assembly__table-deficit {
-    width: 95px;
-  }
-  & th.assembly__table-countOfSclad {
-    width: 100px;
-  }
 }
 </style>

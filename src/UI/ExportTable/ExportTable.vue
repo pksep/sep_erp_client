@@ -22,22 +22,26 @@
         <template #head>
           <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-Row`">
             <YTableTh
-              class="export-table__table-th__checkbox"
+              class="export-table__table-th export-table__table-th_checkbox"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
-              <YCheckbox
-                @change="handleCheckAll"
-                :disabled="state.columns.length === 0"
-                :model-value="
-                  state.checkColumns.size === state.columns.length &&
-                  state.columns.length > 0
-                "
-                size="small"
-                data-testid="Checkbox-AllItems"
-              />
+              <div
+                class="export-table__wrapper"
+                data-testid="TotalCheckbox-Wrapper"
+              >
+                <YCheckbox
+                  @change="handleCheckAll"
+                  :model-value="
+                    state.checkColumns.size === props.columns.length
+                  "
+                  size="small"
+                  data-testid="Checkbox-AllItems"
+                />
+              </div>
             </YTableTh>
+
             <YTableTh
-              class="export-table__table-th__name"
+              class="export-table__table-th export-table__table-th_name"
               :data-testid="`${props.dataTestid}-Thead-Name`"
             >
               {{ $tt('exportTable.headerName') }}
@@ -56,24 +60,27 @@
             v-for="(col, idx) of state.columns"
             :key="idx"
             :data-testid="`${props.dataTestid}-TbodyRow${idx}`"
-            @click="handleSelect(col.label)"
+            @click="handleSelect(col.field)"
           >
             <YTableTd
               class="center"
               :data-testid="`${props.dataTestid}-Tbody-Checkbox${toPascalCase(col.label)}`"
             >
-              <YCheckbox
-                :model-value="state.checkColumns.has(col.label)"
-                @update:model-value="() => handleSelect(col.label)"
-                @click.stop
-                size="small"
-                data-testid="Checkbox-Element"
-              />
+              <div class="export-table__wrapper" data-testid="Checkbox-Wrapper">
+                <YCheckbox
+                  :model-value="state.checkColumns.has(col.field)"
+                  @update:model-value="() => handleSelect(col.field)"
+                  @click.stop
+                  size="small"
+                  data-testid="Checkbox-Element"
+                />
+              </div>
             </YTableTd>
+
             <YTableTd
               :data-testid="`${props.dataTestid}-Tbody-Name${toPascalCase(col.label)}`"
             >
-              {{ $tt(`${props.translationPrefix}.${col.label}`) }}
+              {{ $tt(`${props.translationPrefix}.${col.field}`) }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -84,22 +91,26 @@
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
-        class="export-table__table-buttons__cancel"
-        type="outline"
+        class="export-table__table-button export-table__table-button_cancel"
         :data-testid="`${props.dataTestid}-Buttons-Cancel`"
+        type="outline"
         size="medium"
         @click="handleCancel"
       >
         {{ $tt('exportTable.buttons.cancel') }}
       </YButton>
+
       <YButton
-        class="export-table__table-buttons__print"
-        :data-testid="`${props.dataTestid}-Buttons-Print`"
-        type="primary"
+        class="export-table__table-button export-table__table-button_print"
         size="medium"
+        :disabled="!isCanPrint"
+        :data-testid="`${props.dataTestid}-Buttons-Print`"
         @click="handlePrint"
       >
-        <YIcon name="printer" width="16" height="16" />
+        <template #left-icon>
+          <YIcon name="printer" width="16" height="16" />
+        </template>
+
         {{ $tt('exportTable.buttons.print') }}
       </YButton>
     </div>
@@ -126,6 +137,8 @@ const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
 
 const emits = defineEmits<IExportTableEmits>();
 
+const isCanPrint = computed(() => state.checkColumns.size !== 0);
+
 const state = reactive<{
   checkColumns: Set<number | string>;
   setInformationOfExport: ComputedRef<string>;
@@ -147,7 +160,7 @@ const unmountSelect = (): void => {
 const handleCheckAll = (isSelected: boolean | null): void => {
   if (isSelected === null) return;
   if (isSelected) {
-    state.columns.forEach(item => state.checkColumns.add(item.label));
+    state.columns.forEach(item => state.checkColumns.add(item.field));
   } else state.checkColumns.clear();
   unmountSelect();
 };
@@ -175,7 +188,7 @@ const handleSearch = (key: string): void => {
             .toLowerCase()
             .split(' ')
             .every(val =>
-              $tt(`${props.translationPrefix}.${col.label}`)
+              $tt(`${props.translationPrefix}.${col.field}`)
                 .toLowerCase()
                 .includes(val)
             )
@@ -202,22 +215,25 @@ const handleCancel = (): void => {
 const handlePrint = (): void => {
   const columns = state.columns
     .map(column => {
-      if (state.checkColumns.has(column.label)) {
+      if (state.checkColumns.has(column.field)) {
         return {
-          field: column.label,
-          displayName: $tt(`${props.translationPrefix}.${column.label}`)
+          field: column.field,
+          displayName: $tt(`${props.translationPrefix}.${column.field}`)
         };
       }
     })
     .filter(Boolean);
-  printJS({
-    printable: [...props.elements],
-    properties: columns,
-    type: 'json',
-    documentTitle: $tt(`${props.translationPrefix}.export.title`),
-    onPrintDialogClose: () => handleCancel()
-  });
-  emits('unmount-print');
+  if (!props.onUnmountPrint) {
+    printJS({
+      printable: [...props.elements],
+      properties: columns,
+      type: 'json',
+      documentTitle: $tt(`${props.translationPrefix}.export.title`),
+      onPrintDialogClose: () => handleCancel()
+    });
+  } else {
+    emits('unmount-print');
+  }
 };
 
 watch(
@@ -232,6 +248,7 @@ watch(
 <style scoped>
 aside.export-table {
   display: grid;
+  align-content: start;
   padding: 15px;
   box-shadow: 0px 0px 22px 0px #00000008;
   background: var(--white);
@@ -257,6 +274,7 @@ p.export-table__description {
 }
 
 .export-table__table-buttons {
+  width: 100%;
   display: flex;
   gap: 10px;
   padding: 15px;
@@ -264,31 +282,29 @@ p.export-table__description {
   background-color: var(--white);
   border-radius: 10px;
   box-shadow: 0px 0px 22px 0px #00000012;
-  & button {
-    gap: 10px;
-  }
 }
 
 .export-table__table-wrapper {
   background: transparent;
-  height: calc(100vh - 350px);
+  height: calc(100vh - var(--export-table-offset, 350px));
   & .export-table__table {
-    max-height: calc(100vh - 350px);
+    max-height: calc(100vh - var(--export-table-offset, 350px));
   }
 }
 
 .export-table__table {
-  --th-vertical-padding: 24px;
+  --th-vertical-padding: 25px;
   --th-horizontal-padding: 8px;
   & td,
   th {
+    --td-vertical-padding: 11px;
     line-height: 100%;
   }
-  & th.export-table__table-th__checkbox {
+  & th.export-table__table-th_checkbox {
     width: 50px;
   }
-  & th.export-table__table-th__name {
-    width: 232px;
+  & th.export-table__table-th_name {
+    width: 225px;
   }
 }
 
@@ -298,5 +314,14 @@ p.export-table__description {
   & th {
     background: var(--white);
   }
+}
+
+button.export-table__table-button {
+  gap: 10px;
+}
+
+.export-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

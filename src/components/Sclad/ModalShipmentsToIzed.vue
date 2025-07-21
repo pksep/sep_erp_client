@@ -32,13 +32,15 @@
               {{ state.izdels?.name }}
             </span>
 
-            <YIcon
-              class="modal-shipments-to-ized__copy"
-              name="copy"
-              width="24"
-              height="24"
-              @click="copyToClipboard(state.izdels?.name)"
-            />
+            <YTooltip hint="Копировать" position="top-right">
+              <YIcon
+                class="modal-shipments-to-ized__copy"
+                name="copy"
+                width="24"
+                height="24"
+                @click="copyToClipboard(state.izdels?.name)"
+              />
+            </YTooltip>
           </div>
 
           <p class="modal-shipments-to-ized__info">
@@ -53,14 +55,16 @@
               {{ state.izdels?.designation }}
             </span>
 
-            <YIcon
-              v-if="state.izdels?.designation"
-              class="modal-shipments-to-ized__copy"
-              name="copy"
-              width="24"
-              height="24"
-              @click="copyToClipboard(state.izdels?.designation)"
-            />
+            <YTooltip hint="Копировать" position="top-right">
+              <YIcon
+                v-if="state.izdels?.designation"
+                class="modal-shipments-to-ized__copy"
+                name="copy"
+                width="24"
+                height="24"
+                @click="copyToClipboard(state.izdels?.designation)"
+              />
+            </YTooltip>
           </p>
 
           <div
@@ -456,12 +460,12 @@
         @unmount-delete-stock-order="unmountDeleteStockOrder"
       />
       <ModalNeedShipmentsToSclad
-        :id="props.id"
-        :key="state.modalNeedShipKey"
-        :type="props.type"
+        :open="state.isShowBelongin"
+        :id="props?.id"
+        :type="IzdType[props.type]"
         :acess="hasAcess"
         :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
-        v-if="state.modalNeedShipKey && props.id"
+        @unmount-close="unmountCloseModal"
       />
       <ModalOneProductionTask
         :production-task-id="state.selectProductionTaskId"
@@ -490,7 +494,11 @@ import { useProductStore } from '@/stores/product';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
-import { PositionItemType, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  IzdType,
+  PositionItemType,
+  dateToFormat
+} from '@sep-erp-server/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -504,7 +512,7 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
-const emits = defineEmits<IYModalEmit>();
+const emit = defineEmits<IYModalEmit>();
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -528,7 +536,7 @@ const state = reactive({
   loader: true,
 
   izdels: null,
-  modalNeedShipKey: null,
+  isShowBelongin: false,
   productionTasks: [],
   selectProductionTaskId: null,
   modalProductionTaskKey: null
@@ -538,7 +546,7 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
 
 const destroyModalF = (): void => {
   state.openModal = false;
-  emits('unmount-close');
+  emit('unmount-close');
 };
 
 const unmountDeleteStockOrder = (stockOrderId: number): void => {
@@ -551,7 +559,7 @@ const unmountDeleteStockOrder = (stockOrderId: number): void => {
 };
 
 const openNeedsShipmentsToSclad = (): void => {
-  state.modalNeedShipKey = random(1, 999);
+  state.isShowBelongin = true;
 };
 
 const openShipments = (id: number): void => {
@@ -572,6 +580,10 @@ const openScladShipments = (work: any): void => {
 
 const unmountCloseScladShipments = (): void => {
   state.isShowModalScladOrder = false;
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowBelongin = false;
 };
 
 const computedShipments = async (): Promise<void> => {

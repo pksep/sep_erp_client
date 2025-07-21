@@ -440,8 +440,18 @@ watch(
   color: var(--blue1);
 }
 
+<<<<<<< HEAD
 th.modal-need-shipments-to-sclad__th {
   height: 33px;
+=======
+.modal-need-shipments-to-sclad__head-row:nth-child(2)
+  th.modal-need-shipments-to-sclad__th {
+  height: 50px;
+}
+
+th.modal-need-shipments-to-sclad__th {
+  height: 30px;
+>>>>>>> canary
   line-height: 100%;
 }
 .modal-need-shipments-to-sclad__th_number,
@@ -492,5 +502,12 @@ th.modal-need-shipments-to-sclad__th {
 .modal-need-shipments-to-sclad__info {
   color: var(--blue1);
   font-weight: 700;
+<<<<<<< HEAD
+=======
+}
+
+.modal-need-shipments-to-sclad .modal-need-shipments-to-sclad__tooltip {
+  display: flex;
+>>>>>>> canary
 }
 </style>

@@ -292,20 +292,20 @@
         :data-testid="`DeficitCbed-CbedModal${state.parametrsCbed}`"
       />
       <ModalShipmentsToIzed
+        v-if="state.shipmentKey"
         :id="state.idForSchipment"
         :type="state.typeForShipment"
-        v-if="state.shipmentKey"
         :key="state.shipmentKey"
         :acess="state.hasAcess"
         :data-testid="`DeficitCbed-ShipmentsToIzedModal${state.idForSchipment}`"
       />
       <ModalNeedShipmentsToSclad
+        :open="state.isShowBelongin"
         :id="state.selectIzd?.id"
         :acess="state.hasAcess"
-        :key="state.modalNeedShipKey"
-        :type="ActionEntityTypes.cbed"
-        v-if="state.modalNeedShipKey && state.selectIzd"
+        :type="IzdType.cbed"
         :data-testid="`DeficitCbed-NeedShipmentsToScladModal${state.selectIzd?.id}`"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalNormTimeOperation
@@ -346,7 +346,7 @@ import { deficitTableItems } from './deficit-table-items';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
@@ -375,6 +375,8 @@ const state = reactive({
 
   parametrs: null,
   isShowStartModal: false,
+
+  isShowBelongin: false,
 
   showDescriptionModal: false,
   description: '',
@@ -418,6 +420,10 @@ const tableRef = useTemplateRef('table');
 
 const unmountCloseStartModal = (): void => {
   state.isShowStartModal = false;
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowBelongin = false;
 };
 
 const searchStr = async (str: string): Promise<void> => {
@@ -644,6 +650,8 @@ const formulaOfOrdered = (cbed: ModelCbed): boolean => {
 const openNeedsShipmentsToSclad = izd => {
   state.selectIzd = izd;
   if (!state.selectIzd?.id) return showMessage('', 'Сборка не выбрана', 'w');
+
+  state.isShowBelongin = true;
 
   state.modalNeedShipKey = random(1, 999);
 };
