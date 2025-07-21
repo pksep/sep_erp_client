@@ -4,7 +4,6 @@ import {
   compareShipmentWorkingDate,
   dateToFormat,
   leftToDoByMarks,
-  ModelAssembleKit,
   ModelUser
 } from '@sep-erp-server/zod-shared';
 
@@ -26,7 +25,10 @@ const returnStatus = (
   };
 };
 
-const getUserById = (userId: number, users): string => {
+const getUserById = (
+  userId: number,
+  users: Pick<ModelUser, 'login' | 'id'>[]
+): string => {
   for (const user of users) {
     if (user.id == userId) return user.login;
   }
@@ -125,7 +127,7 @@ export const useOperationTable = () => {
 
   const assemblyTableOperationBodyItem = (
     item,
-    users: Pick<ModelUser, 'login'>[]
+    users: Pick<ModelUser, 'login' | 'id'>[]
   ) => ({
     id: item?.id,
     entityId: item?.entity?.id,
@@ -148,6 +150,8 @@ export const useOperationTable = () => {
     mainTime: item?.current?.mainTime,
     marks: item?.current?.marks?.map(mark => ({
       id: mark.id,
+      kol: mark.kol,
+      quantityShipped: mark.quantity_shipped,
       dateExecution: dateToFormat(mark.date_build),
       countOfComplete: mark?.kol,
       executor: getUserById(mark?.user_id, users),

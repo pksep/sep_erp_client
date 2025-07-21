@@ -1,4 +1,8 @@
-import { ActionEntityTypes, ModelAssemble } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  AssembleStatus,
+  ModelAssemble
+} from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -36,4 +40,42 @@ export interface IAssemblyKitByParent extends IDataTestidProp {
 export interface ITableOperationEmits {
   (e: 'unmount-search', str: string): void;
   (e: 'unmount-pagination', event: Event): void;
+}
+
+export interface IAssemblyTableOperationBodyItem {
+  id?: number;
+  entityId?: number;
+  entityType?: string;
+  ban?: boolean;
+  image?: string;
+  name?: string;
+  discontinued?: boolean;
+  attention?: boolean;
+  articl?: string;
+  count?: number;
+  dateByUrgency?: string;
+  datePlanOrdered?: string;
+  operations?: number;
+  status: AssembleStatus;
+  statusBadgesType: 'orange' | 'blue';
+  maked?: number;
+  remainder?: number;
+  preTime?: number;
+  auxTime?: number;
+  mainTime?: number;
+  marks?: {
+    id: number;
+    dateExecution: string;
+    countOfComplete?: number;
+    executor: string;
+    description?: string;
+    kol?: number;
+    quantityShipped?: number;
+  }[];
+  description?: string;
+  current?: {
+    id?: number;
+    inx?: number;
+    maxCreateByComplect: number;
+  };
 }

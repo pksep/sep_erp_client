@@ -350,7 +350,6 @@ import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   EntityTypes,
-  ModelAssemble,
   ModelMarks,
   ProductionOperationType,
   moreMinusNum
@@ -370,7 +369,8 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 
 import type {
   ITableOperationProps,
-  ITableOperationEmits
+  ITableOperationEmits,
+  IAssemblyTableOperationBodyItem
 } from '@/components/Assembly/interfaces/interfaces';
 
 const router = useRouter();
@@ -472,7 +472,9 @@ const handleSearch = (str: string): void => {
   emits('unmount-search', str);
 };
 
-const handleCheck = (entity): void => {
+const handleCheck = (
+  entity: Pick<IAssemblyTableOperationBodyItem, 'id'>
+): void => {
   if (state.checkOperations.has(entity.id)) {
     state.checkOperations.delete(entity.id);
   } else {
@@ -480,7 +482,7 @@ const handleCheck = (entity): void => {
   }
 };
 
-const openObject = (entityId: number, type: EntityTypes) => {
+const openObject = (entityId: number, type: EntityTypes): void => {
   if (!entityId) return showMessage('', 'Нет детали!', 'w');
 
   state.parametrsObj = entityId;
@@ -491,12 +493,12 @@ const openObject = (entityId: number, type: EntityTypes) => {
   }
 };
 
-const openDescription = (description: string) => {
+const openDescription = (description: string): void => {
   state.showDescription = true;
   state.description = description;
 };
 
-const openShipmentsModal = (ass): void => {
+const openShipmentsModal = (ass: IAssemblyTableOperationBodyItem): void => {
   if (!ass?.entityId) return showMessage('', 'Ошибка', 'e');
 
   state.typeForShipment =
@@ -505,7 +507,7 @@ const openShipmentsModal = (ass): void => {
   state.openShipment = true;
 };
 
-const openAddMark = (ass): void => {
+const openAddMark = (ass: IAssemblyTableOperationBodyItem): void => {
   if (props.isAssembly && ass.current?.inx === 1)
     return showMessage(
       '',
@@ -513,9 +515,11 @@ const openAddMark = (ass): void => {
       'w'
     );
 
-  const createdCount = ass.marks.reduce((prev, current) => {
-    prev += moreMinusNum(current.kol - current.quantity_shipped);
-  }, 0);
+  const createdCount = ass.marks.reduce(
+    (acc, { kol, quantityShipped }) =>
+      acc + moreMinusNum(kol - quantityShipped),
+    0
+  );
 
   if (createdCount >= ass.current.maxCreateByComplect)
     return showMessage('', 'Вы не можете добавить отметки о выполнении', 'w');
@@ -540,7 +544,7 @@ const openUpdateMark = (ass, markId: Pick<ModelMarks, 'id'>): void => {
   state.markUpdateKey = random(1, 999);
 };
 
-const openOperationPath = assemble => {
+const openOperationPath = (assemble: IAssemblyTableOperationBodyItem): void => {
   if (assemble?.operations === 0)
     return showMessage('', 'Нет Технологической операции! ', 'w');
 
