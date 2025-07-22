@@ -11,10 +11,12 @@ import {
   type AssembleTableBodyItem,
   type TableHeaderItems
 } from '../interfaces/interfaces';
+import { useTimeOperations } from '../../../extensions/use-time-operations';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
   timeComplite: number;
+  precentCreated?: number;
 };
 
 const transmittedMinusAccepted = ({
@@ -94,14 +96,14 @@ export const useAssembleTable = ({
     const defaultObject = {
       id: item?.id,
       cbedId: item?.cbed?.id,
-      discontinued: item?.cbed.discontinued,
-      attention: item?.cbed.attention,
+      discontinued: item?.cbed?.discontinued,
+      attention: item?.cbed?.attention,
       image: item?.cbed?.ava_path || '',
       type: item?.type_izd,
       designation: item?.cbed?.designation || '-',
       description: item?.cbed?.description,
       name: item?.cbed?.name,
-      ordered: item?.cbed.production_ordered,
+      ordered: item?.cbed?.production_ordered,
       dateByUrgency: item?.shipment?.date_by_urgency
         ? dateToFormat(item?.shipment.date_by_urgency)
         : '-',
@@ -114,19 +116,22 @@ export const useAssembleTable = ({
         ...defaultObject,
         collected: item?.collected,
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
-        timeComplete: item?.timeComplite
+        timeComplete: useTimeOperations({
+          operations: item?.cbed?.techProcesses?.operations,
+          ordered: item?.cbed?.production_ordered
+        })
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =
         item.type_izd === ActionEntityTypes.cbed
-          ? item.cbed.deficit_by_sclad
-          : item.cbed.shipments_kolvo;
+          ? item.cbed?.deficit_by_sclad
+          : item.cbed?.shipments_kolvo;
       return {
         ...defaultObject,
         orderedByPz: item?.cbed?.orderedByPz || 0,
         orderDemand: getNeeds,
         deficit: getNeeds || 0,
-        countOfSclad: item?.cbed.quantity
+        countOfSclad: item?.cbed?.quantity
       };
     }
   };

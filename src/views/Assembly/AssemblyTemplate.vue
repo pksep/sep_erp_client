@@ -454,11 +454,12 @@
     />
     <ModalWorkersForIzd
       :open="state.showModalWorkers"
-      :acess="state.hasAcess"
+      :access="state.hasAcess"
       :type="state.workersForIzd?.type"
       :izd="state.workersForIzd"
       :data-testid="`${props.dataTestid}-PrintControls-ModalWorkersForIzd`"
       @unmount-close="state.showModalWorkers = false"
+      @unmount-update="unmountUpdate"
     />
     <ModalOperationPath
       :open="state.isShowAsembleOperationModal"
@@ -475,7 +476,7 @@
     />
     <ModalNeedShipmentsToSclad
       :open="state.modalShipmentsOpen"
-      @close="state.modalShipmentsOpen = false"
+      @unmout-close="state.modalShipmentsOpen = false"
       :acess="state.hasAcess"
       :type="IzdType.cbed"
       :id="state.selectAssembly?.cbedId"
@@ -554,7 +555,9 @@ import {
   OrderTypeEnum,
   SortReadinesEnum,
   EntityTypes,
-  IzdType
+  IzdType,
+  precentWorksAsOperation,
+  ModelAssemble
 } from '@sep-erp-server/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -775,6 +778,27 @@ const openIzd = (ass: AssembleTableBodyItem): void => {
     state.productId = id;
     state.modalProduct = true;
   }
+};
+
+const unmountUpdate = async (entityId: number): Promise<void> => {
+  const item = state.getAssembles.find(item => item.cbed?.id === entityId);
+
+  const newEntity = (await assembleStore.fetchAssembleByIdLight(
+    entityId
+  )) as ModelAssemble;
+
+  const newItemWithAdditionalData = {
+    ...newEntity,
+    precentCreated: Number(precentWorksAsOperation(newEntity)),
+    tech_process: newEntity.cbed?.techProcesses
+  };
+
+  const formtedItem = assemblyTableBodyItem(newItemWithAdditionalData);
+
+  Object.assign(item, formtedItem);
+
+  clearPaginationData();
+  await updateData();
 };
 
 const returnShipmentsDateModal = ({

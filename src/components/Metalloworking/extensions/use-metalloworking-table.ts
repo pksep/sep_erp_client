@@ -330,7 +330,7 @@ const useMetalloworkinTable = (options?: {
 
     return {
       material,
-      timeToProduction: ` ${labelHoursTime}/${labelMinutsTime}`,
+      timeToProduction: `${labelHoursTime}/${labelMinutsTime}`,
       waste,
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
