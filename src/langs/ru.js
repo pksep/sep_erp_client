@@ -260,11 +260,12 @@ export default {
     companyWideTasks: 'Общецеховые задачи'
   },
   tableOperation: {
-    placeholder: 'Поиск по обозначению, наименованию и заготовке',
+    placeholder: 'Поиск по обозначению и наименованию',
     number: '№',
     createMark: 'Создать отметку',
     image: 'Изображение',
-    articl: 'Артикул',
+    articl: 'Обозначение',
+    type: 'Тип',
     name: 'Наименование',
     count: 'Кол-во, шт',
     dateByUrgency: 'Дата по срочности',

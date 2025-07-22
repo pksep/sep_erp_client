@@ -140,7 +140,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/assembly/operation-assemble/:operationId/:operationName',
-    name: 'Операции сборки',
+    name: 'Операция сборки',
     component: OperationAssembly,
     props: true,
     beforeEnter: changeMeta

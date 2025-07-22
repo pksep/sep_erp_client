@@ -1,6 +1,7 @@
 import {
   ActionEntityTypes,
   AssembleStatus,
+  EntityTypes,
   ModelAssemble
 } from '@sep-erp-server/zod-shared';
 
@@ -47,7 +48,7 @@ export interface IAssemblyTableOperationBodyItem {
   id?: number;
   number?: number;
   entityId?: number;
-  entityType?: string;
+  type?: EntityTypes;
   ban?: boolean;
   image?: string;
   name?: string;

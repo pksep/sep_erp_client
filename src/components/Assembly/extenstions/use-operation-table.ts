@@ -51,6 +51,9 @@ export const useOperationTable = () => {
         label: 'image'
       },
       {
+        label: 'type'
+      },
+      {
         label: 'articl'
       },
       {
@@ -103,14 +106,14 @@ export const useOperationTable = () => {
         label: 'auxTime',
         tooltip: {
           label: 'auxTimeTooltip',
-          position: 'bottom-left'
+          position: 'bottom-right'
         }
       },
       {
         label: 'mainTime',
         tooltip: {
           label: 'mainTimeTooltip',
-          position: 'bottom-left'
+          position: 'bottom-right'
         }
       },
       {
@@ -131,7 +134,7 @@ export const useOperationTable = () => {
   ) => ({
     id: item?.id,
     entityId: item?.entity?.id,
-    entityType: item?.type_izd,
+    type: item?.type_izd,
     ban: item.entity?.ban,
     image: item?.entity?.ava_path,
     name: item?.entity?.name,

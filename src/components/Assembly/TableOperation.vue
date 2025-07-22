@@ -10,6 +10,7 @@
           :data-testid="`${props.dataTestid}-TableHeader-Checkbox`"
           class="table-operation__th-checkbox"
           rowspan="2"
+          v-if="false"
         >
           <YCheckbox
             size="small"
@@ -81,6 +82,7 @@
         >
           <YTableTd
             class="center table-operation__td-checkbox"
+            v-if="false"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             <YCheckbox
@@ -100,10 +102,11 @@
             <YPopover
               :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
               :is-show="state.openPopover[assemble.id]"
+              tooltip="Заказы"
               @close="closePopover"
               :options="[
                 {
-                  value: 'Заказы',
+                  value: 'Заказ',
                   function: () => openShipmentsModal(assemble)
                 }
               ]"
@@ -143,18 +146,31 @@
             />
           </YTableTd>
           <YTableTd
+            class="assembly__td-type center"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+          >
+            <div class="assembly__type">
+              <YBadges
+                type="contrast-blue"
+                disable
+                :text="assemble.type == EntityTypes.product ? 'ИЗД' : 'СБ'"
+              />
+            </div>
+          </YTableTd>
+          <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             {{ assemble.articl }}
           </YTableTd>
+
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             @mousedown.stop
-            @click.stop="openObject(assemble.entityId, assemble.entityType)"
+            @click.stop="openObject(assemble.entityId, assemble.type)"
           >
             <button
               class="none link"
-              @click="openObject(assemble.entityId, assemble.entityType)"
+              @click="openObject(assemble.entityId, assemble.type)"
             >
               {{ assemble.name }}
             </button>
@@ -250,12 +266,14 @@
             @dblclick="openUpdateMark(assemble, mark.id)"
           >
             <YTableTd
+              class="table-operation__td-popover td-popover"
               @click="openPopover(state, 'openMarkPopover', mark.id)"
               @dblclick.stop
             >
               <YPopover
                 :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
                 :is-show="state.openMarkPopover[mark.id]"
+                tooltip="Примечание"
                 @close="() => (state.openMarkPopover[mark.id] = false)"
                 :options="[
                   {
@@ -506,7 +524,7 @@ const openShipmentsModal = (ass: IAssemblyTableOperationBodyItem): void => {
   if (!ass?.entityId) return showMessage('', 'Ошибка', 'e');
 
   state.typeForShipment =
-    ass.entityType === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
+    ass.type === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = ass.entityId;
   state.openShipment = true;
 };
@@ -526,7 +544,11 @@ const openAddMark = (ass: IAssemblyTableOperationBodyItem): void => {
   );
 
   if (createdCount >= ass.current.maxCreateByComplect)
-    return showMessage('', 'Вы не можете добавить отметки о выполнении', 'w');
+    return showMessage(
+      '',
+      'Вы не можете создать большее количество отметок, чем в комплектации',
+      'w'
+    );
 
   state.operationId = ass.current.id;
   state.maxByComplect = ass.current.maxCreateByComplect;
@@ -593,6 +615,9 @@ onBeforeMount(async () => {
   & th.table-operation__th-name {
     width: 300px;
   }
+  & th.table-operation__th-type {
+    width: 50px;
+  }
   & th.table-operation__th-count {
     width: 90px;
   }
@@ -632,6 +657,7 @@ onBeforeMount(async () => {
   & td.table-operation__td-popover {
     & :deep(div.popover-yui-kit) {
       margin-top: 3px;
+      margin-left: 1px;
     }
   }
   & td.table-operation__td-create-mark {
@@ -684,5 +710,12 @@ tr.table-row:last-child > * {
 
 tr.table-row:nth-last-child(2) > * {
   border-bottom-color: var(--border-grey);
+}
+
+td.assembly__td-type {
+  div.assembly__type {
+    justify-content: center;
+    display: grid;
+  }
 }
 </style>
