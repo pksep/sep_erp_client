@@ -109,7 +109,10 @@ const useAssembleComplectTable = (
     const func = async (): Promise<void> => {
       let cbedsIds = [];
       let productIds = [];
-      let shipmentsIds = null;
+      let shipmentsIds = undefined;
+
+      let byWorkers = undefined;
+      let byShipments = undefined;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
         if (assembleType === IzdType.cbed)
@@ -137,6 +140,18 @@ const useAssembleComplectTable = (
           clearPagination();
           return null;
         }
+
+        byShipments = cbedsIds.length
+          ? {
+              cbed_ids: cbedsIds,
+              product_ids: []
+            }
+          : productIds.length
+            ? {
+                cbed_ids: [],
+                product_ids: productIds
+              }
+            : undefined;
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
         if (assembleType === IzdType.cbed) {
           cbedsIds = stockStore.getStockOrders
@@ -168,19 +183,19 @@ const useAssembleComplectTable = (
           clearPagination();
           return null;
         }
-      }
 
-      const byShipments = cbedsIds.length
-        ? {
-            cbed_ids: cbedsIds,
-            product_ids: []
-          }
-        : productIds.length
+        byWorkers = cbedsIds.length
           ? {
-              cbed_ids: [],
-              product_ids: productIds
+              cbed_ids: cbedsIds,
+              product_ids: []
             }
-          : undefined;
+          : productIds.length
+            ? {
+                cbed_ids: [],
+                product_ids: productIds
+              }
+            : undefined;
+      }
 
       let byParent: ByParenType | undefined = undefined;
 
@@ -204,6 +219,7 @@ const useAssembleComplectTable = (
         page: state.page,
         searchString: state.searchString,
         byShipments,
+        byWorkers,
         byParent,
         shipmentIds: shipmentsIds
       });
