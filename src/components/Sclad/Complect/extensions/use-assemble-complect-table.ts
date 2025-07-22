@@ -332,6 +332,8 @@ const useAssembleComplectTable = (
   };
 
   onMounted(async () => {
+    assembleStore.clearAssemble();
+
     await Promise.all([
       getDisactiveCount(),
       usersStore.getAllUsers({ light: true, checkedCache: false })
@@ -340,6 +342,7 @@ const useAssembleComplectTable = (
 
   onUnmounted(() => {
     resetTable();
+    assembleStore.clearAssemble();
   });
 
   return {
