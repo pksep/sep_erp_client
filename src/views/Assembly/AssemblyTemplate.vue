@@ -15,7 +15,6 @@
           Сборка по операциям
         </YButton>
         <OrderFilter
-          is-single
           class="order-filter"
           :data-testid="`${props.dataTestid}-Filters-OrderFilter`"
           :subtype-entity="[IzdType.cbed, IzdType.product]"
@@ -619,7 +618,7 @@ const state = reactive({
   sortTypeValue: AssembleIzdEnum.all,
 
   filteringType: OrderTypeEnum.buyer,
-  shipmentId: null,
+  shipmentIds: null,
   cbedIds: [],
   productIds: [],
 
@@ -830,19 +829,22 @@ const openPopover = (id: number): void => {
 };
 
 const orderFiltering = async (ids: number[]): Promise<void> => {
-  if (!ids[0]) {
-    state.shipmentId = null;
-    state.cbedIds = [];
-    state.productIds = [];
-    return;
+  state.shipmentIds = null;
+  state.cbedIds = [];
+  state.productIds = [];
+
+  state.shipmentIds = ids;
+  state.loader = true;
+  for (const id of ids) {
+    const entity = await getShipments(id);
+    state.cbedIds = [...state.cbedIds, ...entity.cbed];
+    state.productIds = [...state.productIds, ...entity.product];
   }
-  state.shipmentId = ids[0];
-  const entity = await getShipments(state.shipmentId);
+  state.loader = false;
+
   if (state.filteringType === OrderTypeEnum.sclad) {
-    state.shipmentId = null;
+    state.shipmentIds = null;
   }
-  state.cbedIds = entity.cbed;
-  state.productIds = entity.product;
 };
 
 const getOptionsPopover = computed(() => {
@@ -1033,7 +1035,7 @@ watch(
   [
     () => state.sortTypeValue,
     () => state.userIds,
-    () => state.shipmentId,
+    () => state.shipmentIds,
     () => state.cbedIds,
     () => state.productIds,
     () => state.sortReadiness,
@@ -1041,7 +1043,7 @@ watch(
   ],
   async () => {
     if (
-      state.shipmentId &&
+      state.shipmentIds &&
       !(state.cbedIds.length || state.productIds.length)
     ) {
       return;
@@ -1091,7 +1093,7 @@ const updateData = async () => {
       isBan: state.isArchive,
       productIds: state.productIds,
       cbedIds: state.cbedIds,
-      shipmentId: state.shipmentId,
+      shipmentIds: state.shipmentIds,
       searchString: state.searchString,
       type: state.sortTypeValue,
       parentData: state.parentData,
@@ -1104,7 +1106,7 @@ const updateData = async () => {
       parentData: state.parentData,
       productIds: state.productIds,
       cbedIds: state.cbedIds,
-      shipmentId: state.shipmentId,
+      shipmentIds: state.shipmentIds,
       type: state.sortTypeValue,
       responsibleUserId: state.userIds,
       searchString: state.searchString
