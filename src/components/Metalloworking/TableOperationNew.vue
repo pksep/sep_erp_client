@@ -4,6 +4,7 @@
       <YHeadTableRow class="table-operation-new__head-row">
         <YTableTh
           class="table-operation-new__th table-operation-new__th_checkbox"
+          style="display: none"
         >
           <div class="table-operation-new__wrapper">
             <YCheckbox
@@ -224,7 +225,7 @@
         @click="handleSelect(item, !item.isSelected)"
       >
         <!-- Checkbox -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd class="table-operation-new__td" style="display: none">
           <div class="table-operation-new__wrapper">
             <YCheckbox
               v-model="item.isSelected"
@@ -467,12 +468,11 @@
         />
 
         <ModalNeedShipmentsToSclad
-          v-if="state.isShowBelongingModal"
+          :open="state.isShowBelongingModal"
           :id="state.selectedDetalId"
-          :key="state.keyModal"
           :type="IzdType.detal"
           :acess="hasAcess"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalMark
@@ -692,7 +692,6 @@ const getItemWithAction = (
         function: () => {
           state.selectedDetalId = item.detalId;
           state.isShowBelongingModal = true;
-          state.keyModal++;
         }
       },
 
@@ -701,7 +700,6 @@ const getItemWithAction = (
         function: () => {
           state.selectedDocuments = item.documents;
           state.isShowDocumentModal = true;
-          state.keyModal++;
         }
       },
 

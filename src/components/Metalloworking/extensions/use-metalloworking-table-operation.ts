@@ -1,10 +1,12 @@
 import {
+  IMetalloworkingTableOperationItem,
   IMetalloworkingTableOperationItemExtenasion,
   IShortOperationItem
 } from '@/components/Metalloworking/interfaces/interfaces';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -23,7 +25,8 @@ import {
   workingForMarks
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { onMounted, reactive, toValue, watch } from 'vue';
+import printJS from 'print-js';
+import { onMounted, onUnmounted, reactive, toValue, watch } from 'vue';
 
 const useMetalloworkingTableOperation = (
   typeOperationId: () => number,
@@ -51,6 +54,10 @@ const useMetalloworkingTableOperation = (
     orderTypeEntity: OrderTypeEnum;
     shipmentsIds: number[];
     stockIds: number[];
+    optionsSelectedColumns: IExportTableItems<
+      keyof IMetalloworkingTableOperationItem
+    >[];
+    selectedColumns: Set<keyof IMetalloworkingTableOperationItem>;
   }>({
     isScrolling: false,
     page: 0,
@@ -75,6 +82,85 @@ const useMetalloworkingTableOperation = (
         label: 'Выполняется',
         type: 'blue',
         value: MetalloworkingStatus.processing
+      }
+    ],
+    selectedColumns: new Set(),
+    optionsSelectedColumns: [
+      {
+        label: '№',
+        field: 'number'
+      },
+      {
+        label: 'Изображение',
+        field: 'image'
+      },
+      {
+        label: 'Обозначение',
+        field: 'designation'
+      },
+      {
+        label: 'Наименование',
+        field: 'name'
+      },
+      {
+        label: 'Кол-во, шт',
+        field: 'count'
+      },
+      {
+        label: 'Дата по срочности',
+        field: 'dateUrgency'
+      },
+      {
+        label: 'Дата плановой отгрузки',
+        field: 'dateShipment'
+      },
+      {
+        label: 'Параметры заготовки',
+        field: 'parametrs'
+      },
+      {
+        label: 'Заготовка',
+        field: 'workpiece'
+      },
+      {
+        label: 'Операции',
+        field: 'operations'
+      },
+      {
+        label: 'Предыдущая операция',
+        field: 'prevOperation'
+      },
+      {
+        label: 'Статус',
+        field: 'status'
+      },
+      {
+        label: 'Сделано, шт',
+        field: 'complited'
+      },
+      {
+        label: 'Осталось, шт',
+        field: 'remaining'
+      },
+      {
+        label: 'Норма времени',
+        field: 'standartTime'
+      },
+      {
+        label: 'Дата исполнения',
+        field: 'dataExecution'
+      },
+      {
+        label: 'Исполнитель',
+        field: 'executer'
+      },
+      {
+        label: 'Отработано, н.ч.',
+        field: 'worked'
+      },
+      {
+        label: 'Следущая операция',
+        field: 'nextOperation'
       }
     ]
   });
@@ -162,16 +248,12 @@ const useMetalloworkingTableOperation = (
           status: state.status[0] || MetalloworkingStatus.all
         });
 
-      console.log(res);
-
       if (res) {
         state.items = state.items.concat(
           res.rows.map(item => getOperationItems(item))
         );
         return res;
       }
-
-      console.log(state.items);
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -358,7 +440,42 @@ const useMetalloworkingTableOperation = (
     state.orderTypeEntity = type;
   };
 
+  const unmountSelectColumns = (
+    columns: Set<keyof IMetalloworkingTableOperationItem>
+  ): void => {
+    state.selectedColumns = columns;
+  };
+
+  const unmountPrint = (): void => {
+    let items: Partial<IMetalloworkingTableOperationItem>[] = state.items;
+
+    if (state.selectedColumns.has('number'))
+      items = items.map((item, idx) => ({
+        ...item,
+        number: idx + 1
+      }));
+
+    const availableColumn = state.optionsSelectedColumns.filter(column =>
+      state.selectedColumns.has(column.field)
+    );
+
+    const properties = availableColumn.map(column => ({
+      field: column.field,
+      displayName: column.label
+    }));
+
+    printJS({
+      printable: items,
+      properties,
+      type: 'json'
+    });
+  };
+
   onMounted(() => {
+    clearPagination();
+  });
+
+  onUnmounted(() => {
     clearPagination();
   });
 
@@ -371,7 +488,9 @@ const useMetalloworkingTableOperation = (
     paginationFetch,
     unmountChangePrantData,
     unmountChangeTypeOrderFilter,
-    unmountSelectOrderFilter
+    unmountSelectOrderFilter,
+    unmountSelectColumns,
+    unmountPrint
   };
 };
 

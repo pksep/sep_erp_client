@@ -101,3 +101,42 @@ export interface IMetalloworkinTableOperationProps
 export interface IMetalloworkinTableOperationEmit
   extends ITableEmit,
     ITableSelectEmit {}
+export interface IMetalloworkingTableItem {
+  orderedByProduction: number;
+  ordered: number;
+  dateByUrgency: string;
+  dateShipment: string;
+  workpieceParameters: DetalWorkpieceCharacteristics;
+  material: string;
+  readness: number;
+  operations: number;
+  timeToProduction: string;
+  waste: number;
+}
+
+export interface IMetalloworkingExtensionTableItem
+  extends Omit<IMetalloworkingTableItem, 'number'> {
+  id: number;
+  attention: boolean;
+  discontinued: boolean;
+  entityId: number;
+  description: string;
+  documents: ModelDocuments[];
+}
+
+export interface IMetalloworkingTableItemWithActions
+  extends IMetalloworkingExtensionTableItem {
+  isSelected: boolean;
+  popovers: { value: string; function: () => void }[];
+}
+
+export interface IMetalloworkingTableProps
+  extends ITableProps<keyof IMetalloworkingTableItem>,
+    IDataTestidProp {
+  items: IMetalloworkingExtensionTableItem[];
+}
+
+export interface IMetalloworkingTableEmit extends ITableEmit {
+  (e: 'unmount-select', ids: number[]): void;
+  (e: 'unmount-update', detalId: number): void;
+}
