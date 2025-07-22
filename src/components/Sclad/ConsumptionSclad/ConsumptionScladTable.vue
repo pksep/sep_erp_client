@@ -685,7 +685,6 @@ onMounted(() => {
 }
 
 .consumption-sclad-table__row:nth-last-child(2) .consumption-sclad-table__td {
-  border-bottom: 0.5px solid var(--border-grey);
 }
 
 .consumption-sclad-table__row_waybill .consumption-sclad-table__td:last-child {
