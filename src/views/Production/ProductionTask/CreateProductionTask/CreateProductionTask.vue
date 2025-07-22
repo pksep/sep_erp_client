@@ -132,7 +132,7 @@ import {
   IDescriptionFilters
 } from './interfaces/interface';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable';
-import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
+import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter.vue';
 import { showMessage } from '@/utils/';
 import {
   CreateProductionTaskDtoZodType,
@@ -272,7 +272,7 @@ const createProductionTask = async (
         'e'
       );
 
-  window.location.reload();
+  setTimeout(() => window.location.reload(), 1000);
   state.loader = false;
 };
 

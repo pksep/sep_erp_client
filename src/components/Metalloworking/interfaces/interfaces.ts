@@ -1,6 +1,7 @@
 import {
   DetalWorkpieceCharacteristics,
   MetalloworkingStatus,
+  ModelDetal,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -14,6 +15,7 @@ import {
 
 export interface IModalOperationPathMetaloworkingProps extends IDataTestidProp {
   metaloworkingId: number;
+  detal?: ModelDetal;
 }
 
 export interface ITableOperationProps extends IDataTestidProp {

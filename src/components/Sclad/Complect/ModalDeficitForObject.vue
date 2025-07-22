@@ -1024,10 +1024,11 @@
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
-      :key="state.modalNeedShipKey"
+      :open="state.isShowBelongin"
       :type="state.typeSelectIzd"
-      v-if="state.modalNeedShipKey && state.selectIzd"
+      v-if="state.isShowBelongin && state.selectIzd"
       :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalNeedShipmentsToSclad${state.selectIzd?.id}`"
+      @unmount-close="unmountCloseModal"
     />
     <Loader
       v-if="state.loader"
@@ -1066,7 +1067,7 @@ import {
   lessPlusNum,
   copyObject
 } from '@sep-erp-server/zod-shared';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 
 const productStore = useProductStore();
@@ -1120,7 +1121,7 @@ const state = reactive({
   kitsModalKey: null,
 
   selectIzd: null,
-  modalNeedShipKey: null,
+  isShowBelongin: false,
   typeSelectIzd: ''
 });
 
@@ -1132,6 +1133,7 @@ const unmountOperationPath = async assemble => {
 
 const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
+  state.isShowBelongin = false;
 };
 
 const unmountOperationPathMetal = async metall => {
@@ -1481,7 +1483,7 @@ const initFetch = async () => {
 const openNeedsShipmentsToSclad = (izd: any, type: ActionEntityTypes): void => {
   state.selectIzd = izd;
   state.typeSelectIzd = type;
-  state.modalNeedShipKey = random(1, 999);
+  state.isShowBelongin = true;
 };
 
 onMounted(async () => {

@@ -357,8 +357,8 @@ const clearPaginationData = () => {
 
 const wrapDate = (dateRange: IRangeForDatePicker): IRangeForDatePicker => {
   return {
-    start: getUTCDate(dateRange?.start) || null,
-    end: getLastTime(dateRange?.end || null)
+    start: getUTCDate(dateRange?.start || new Date(0)),
+    end: getLastTime(dateRange?.end || new Date(8.64e15))
   };
 };
 

@@ -520,9 +520,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/metalloworkingsclad',
-    name: 'Металлообработка склад',
+    name: 'metalloworkingsclad',
     component: MetalloworkingSclad,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Заказ склада на металлообработку' }
   },
   {
     path: '/assemblysclad',

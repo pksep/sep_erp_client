@@ -24,6 +24,10 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
+export interface ITableProps<T extends string | number> {
+  selectedColumns?: Set<T>;
+}
+
 export interface IModalActionEmit {
   (e: 'unmount-print'): void;
   (e: 'unmount-save'): void;

@@ -1,6 +1,6 @@
 <template>
   <YModal
-    :open="state.openModal"
+    :open="props.open"
     @close="handleClose"
     class="modal-history-action"
     :data-testid="props.dataTestid"
@@ -188,7 +188,9 @@ onMounted(async () => {
   actionsStore.clearAllActions();
   await fetchActions();
 
-  state.openModal = true;
+  if (props.open === undefined) {
+    state.openModal = true;
+  }
 });
 </script>
 

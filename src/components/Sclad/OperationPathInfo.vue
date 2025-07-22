@@ -131,9 +131,8 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-worksHorsHandle"
             >
-              {{ Number((worksHorsHandle(obj) / 60).toFixed(2)) }}/{{
-                worksHorsHandle(obj)
-              }}
+              {{ Number((worksHorsHandle(obj) / 60).toFixed(2)) }} /
+              {{ worksHorsHandle(obj) }}
             </YTableTd>
             <!-- Норма времени на 1 шт.,час -->
             <YTableTd
@@ -144,10 +143,19 @@
               {{
                 Number(
                   (
-                    worksHorsHandle(obj, props.izdeles.shipments_kolvo) / 60
+                    (worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                      (returnKolvoCreateMark(obj, false) +
+                        leftToDoByMarks(obj, props.izdeles))) /
+                    60
                   ).toFixed(2)
                 )
-              }}/{{ worksHorsHandle(obj, props.izdeles.shipments_kolvo) }}
+              }}
+              /
+              {{
+                worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                (returnKolvoCreateMark(obj, false) +
+                  leftToDoByMarks(obj, props.izdeles))
+              }}
             </YTableTd>
             <!-- Норма времени, итого -->
             <YTableTd
@@ -157,9 +165,20 @@
             >
               {{
                 Number(
-                  Number(workingForMarksHandle(obj, obj.marks) / 60).toFixed(2)
+                  (
+                    returnKolvoCreateMark(obj, false) *
+                    (worksHorsHandle(obj) / 60)
+                  ).toFixed(2)
                 )
-              }}/{{ Number(workingForMarksHandle(obj, obj.marks).toFixed(2)) }}
+              }}
+              /
+              {{
+                Number(
+                  (
+                    returnKolvoCreateMark(obj, false) * worksHorsHandle(obj)
+                  ).toFixed(2)
+                )
+              }}
             </YTableTd>
             <!-- Статус -->
             <YTableTd
@@ -191,7 +210,7 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-MakeSh"
             >
-              {{ leftToDoByMarks(obj, props.izdeles) }}
+              {{ returnLeftToDoByMarks(obj, props.izdeles) }}
             </YTableTd>
           </template>
           <template v-else>
@@ -209,8 +228,9 @@
                     ...(obj.idx !== 1 || !props.isAssembly
                       ? [
                           {
-                            value: 'Архив',
-                            function: () => deleteMarkChild(obj.id)
+                            value: 'Перенести в архив',
+                            function: () => (state.confirmBunId = obj.id),
+                            style: 'color: var(--red6)'
                           }
                         ]
                       : [])
@@ -260,13 +280,25 @@
       :key="state.mark_key"
       :max-by-complect="state.complectOperation ? state.maxByComplect : null"
       :operation-id="state.operationId"
-      :id="state.objId"
+      :id="props.izdeles.id || props.metaloworkingId"
       :tOperationId="state.objOperationId"
       :typeIzd="state.typeIzd"
       @unmount="unmount_marks_create"
       :data-testid="`OperationPathInfo-ModalMark-Create${state.objId}`"
     />
   </div>
+
+  <ModalConfirm
+    :open="!!state.confirmBunId"
+    @unmount-confirm="deleteMarkChild"
+    @unmount-close="state.confirmBunId = null"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы уверены, что хотите перенести отметку в архив?
+    </template>
+  </ModalConfirm>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -275,7 +307,6 @@ import {
   ProductionOperationType,
   moreMinusNum,
   worksHors,
-  workingForMarks,
   returnKolvoCreateWorking,
   leftToDoByMarks,
   dateToFormat,
@@ -289,6 +320,7 @@ import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interfaces';
 import { useTechProcess } from '@/stores/techprocess';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
@@ -322,6 +354,7 @@ const state = reactive({
 
   loader: false,
   openPopover: {},
+  confirmBunId: null,
   maxByComplect: computed(() =>
     state.complectOperation?.marks?.reduce((prev, current) => {
       prev += moreMinusNum(current.kol - current.quantity_shipped);
@@ -374,9 +407,9 @@ const addMark = operation => {
   state.selectedOperationId = null;
 };
 
-const deleteMarkChild = async (markId: number): Promise<void> => {
+const deleteMarkChild = async (): Promise<void> => {
   state.loader = true;
-  const res = await markStore.fetchBanMarks(markId);
+  const res = await markStore.fetchBanMarks(state.confirmBunId);
   state.loader = false;
   if (!res) {
     return showMessage('', 'Не получилось перенести отметку в архив', 'e');
@@ -390,11 +423,29 @@ const returnKolvoCreateMark = (oper, brak = true) => {
   return returnKolvoCreateWorking(oper.marks, brak);
 };
 
+const returnLeftToDoByMarks = (oper, izdeles) => {
+  if (props.isAssembly) {
+    return leftToDoByMarks(oper, izdeles);
+  } else {
+    return (
+      props.izdeles.detal.production_ordered -
+      returnKolvoCreateMark(oper, false)
+    );
+  }
+};
+
 const returnStatus = oper => {
-  const { kolvo_shipments, kolvo_create } = props.izdeles;
-  const created = returnKolvoCreateMark(oper, false);
-  const left = kolvo_shipments - kolvo_create;
-  return Math.round((created / left) * 100) || 0;
+  if (props.isAssembly) {
+    const { kolvo_shipments, kolvo_create } = props.izdeles;
+    const created = returnKolvoCreateMark(oper, false);
+    const left = kolvo_shipments - kolvo_create;
+    return Math.round((created / left) * 100) || 0;
+  } else {
+    return Math.round(
+      (returnKolvoCreateMark(oper, false) * 100) /
+        props.izdeles.detal.production_ordered
+    );
+  }
 };
 
 const openMark = markId => {
@@ -410,10 +461,6 @@ const openDescription = (des: string) => {
 
 const worksHorsHandle = (operation, kolvo_all = 1) => {
   return worksHors(operation, kolvo_all);
-};
-
-const workingForMarksHandle = (operation, marks) => {
-  return workingForMarks(operation, marks);
 };
 
 const setOperation = (operation: ModelOperation): void => {
@@ -507,6 +554,7 @@ defineExpose({
 
 .table-td {
   border: 0.5px solid var(--border-grey);
+  word-break: break-word;
 }
 
 .border-right-none {

@@ -14,7 +14,11 @@
       {{ dataReturn() }}
     </template>
 
-    <div :id="`tablebody${state.ass?.id}`">
+    <MiniLoader
+      v-if="state.loader"
+      data-testid="ModalAddWaybill-ControlButtons-Loader"
+    />
+    <div :id="`tablebody${state.ass?.id}`" v-else>
       <div
         v-if="state.ass"
         class="row1"
@@ -494,7 +498,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-ScladNeedColumn"
                     >
-                      Общая потребность<br />на склад
+                      Потребность по<br />заказам покупателя
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -568,7 +572,7 @@
                     :key="cbed.id"
                     class="td-row"
                     :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
-                    @dblclick="handleDoubleClickToWaybill(cbed.assemble_id)"
+                    @dblclick="handleDoubleClickToWaybill(cbed)"
                   >
                     <YTableTd
                       class="p-5"
@@ -693,7 +697,7 @@
                         >{{ cbed.deficit_by_sclad }}</span
                       >
                     </YTableTd>
-                    <!-- Общая потребность на склад -->
+                    <!-- Потребность по заказам покупателя -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-TotalDeficitCell`"
@@ -878,7 +882,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-ScladNeedColumn"
                     >
-                      Общая потребность<br />на склад
+                      Потребность по<br />заказам покупателя
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1075,7 +1079,7 @@
                     >
                       {{ det.deficit_by_sclad }}
                     </YTableTd>
-                    <!-- Общая потребность на склад -->
+                    <!-- Потребность по заказам покупателя -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-TotalDeficitCell`"
@@ -1227,7 +1231,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-ScladNeedColumn"
                     >
-                      Общая потребность<br />на склад
+                      Потребность по<br />заказам покупателя
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1495,7 +1499,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-ScladNeedColumn"
                     >
-                      Общая потребность<br />на склад
+                      Потребность по<br />заказам покупателя
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1623,7 +1627,7 @@
                     >
                       {{ mat.shipments_kolvo }}
                     </YTableTd>
-                    <!-- <>Общая потребность на склад</> -->
+                    <!-- Потребность по заказам покупателя -->
                     <YTableTd
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-TotalDeficitCell`"
@@ -1753,11 +1757,6 @@
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
-    <Loader
-      v-if="state.loader"
-      data-testid="ModalAddWaybill-ControlButtons-Loader"
-    />
 
     <!-- Modals -->
     <ModalOperationPathMetaloworking
@@ -1804,8 +1803,7 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.modalCbedId}`"
     />
     <ModalMaterialInformation
-      v-if="!!state.modalMaterialId"
-      :open-modal="!!state.modalMaterialId"
+      :open="!!state.modalMaterialId"
       @close="state.modalMaterialId = null"
       :id="state.modalMaterialId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalMaterial${state.modalMaterialId}`"
@@ -1831,12 +1829,12 @@
       }"
     />
     <ModalNeedShipmentsToSclad
+      :open="state.isShowBelongin"
       :id="state.selectIzd?.id"
-      :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
       :acess="state.hasAcess"
-      v-if="state.modalNeedShipKey && state.selectIzd"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalAddWaybill
@@ -1902,6 +1900,7 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import { useMaterialStore } from '@/stores/material';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import MiniLoader from '@/UI/MiniLoader.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -1955,9 +1954,12 @@ const state = reactive({
   modalDetalId: null,
   modalMaterialId: null,
   isShowShipmentModal: false,
+  isShowAssembleModal: false,
   shipmentsId: null,
   isShowAddWaybillModal: false,
   selectedAssembleId: null,
+  isShowBelongin: false,
+  isShowModalComing: false,
 
   selectWorkerId: null,
   isShowWorkerModal: false,
@@ -2001,6 +2003,10 @@ watch(
       state.shipmentKey = null;
       state.assemblyProps = null;
       state.metalProps = null;
+      state.cbed = [];
+      state.detal = [];
+      state.material = [];
+      state.materialPok = [];
     }
   }
 );
@@ -2017,6 +2023,9 @@ watch(
 );
 
 const unmountCloseModal = (): void => {
+  state.isShowModalComing = false;
+  state.isShowAssembleModal = false;
+  state.isShowBelongin = false;
   state.isShowAddWaybillModal = false;
 };
 
@@ -2038,8 +2047,8 @@ const openNeedsShipmentsToSclad = (izd, type) => {
   state.selectIzd = izd;
   if (!state.selectIzd?.id) return showMessage('', 'Деталь не выбрана', 'w');
 
-  state.modalNeedShipKey = random(1, 999);
   state.typeSelectIzd = type;
+  state.isShowBelongin = true;
 };
 
 const dataReturn = () => {
@@ -2233,9 +2242,17 @@ const watchCountsForComplit = () => {
   });
 };
 
-const handleDoubleClickToWaybill = (id: number): void => {
-  state.selectedAssembleId = id;
-  state.isShowAddWaybillModal = true;
+const handleDoubleClickToWaybill = <
+  T extends { production_ordered: number; assemble_id: number }
+>(
+  cbed: T
+): void => {
+  if (cbed.production_ordered) {
+    state.selectedAssembleId = cbed.assemble_id;
+    state.isShowAddWaybillModal = true;
+  } else {
+    showMessage('', 'Сборка не заказана', 'w');
+  }
 };
 
 const createWaybill = () => {
@@ -2261,6 +2278,11 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+  if (!state.ass) {
+    state.loader = false;
+    closeModal();
+    return;
+  }
 
   if (ActionEntityTypes.product === state.ass?.type_izd) {
     const res = await productStore.fetchIncludesProduct({

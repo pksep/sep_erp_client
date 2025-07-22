@@ -59,7 +59,7 @@
               >Дефицит по ПЗ</YTableTh
             >
             <YTableTh data-testid="ComplectationTable-Th-Demand"
-              >Потребность</YTableTh
+              >Потребность по заказам склада</YTableTh
             >
             <YTableTh data-testid="ComplectationTable-Th-TotalDeficit">
               Дефицит всего
@@ -68,7 +68,7 @@
               style="padding-inline: 10px"
               data-testid="ComplectationTable-Th-TotalQuantitySclad"
             >
-              Общая потребность на склад
+              Потребность по заказам покупателя
             </YTableTh>
           </YHeadTableRow>
         </template>
@@ -115,14 +115,22 @@
                 @click="openModalInfo(komp)"
                 >{{ komp.name }}</YTableTd
               >
-              <YTableTd data-testid="ComplectationTable-Td-Percent">
-                <div class="center_block" style="gap: 10px">
+              <YTableTd
+                data-testid="ComplectationTable-Td-Percent"
+                class="center"
+              >
+                <div
+                  class="center_block"
+                  style="gap: 10px"
+                  v-if="komp.operationCount"
+                >
                   <YCircularProgress
-                    :percent="Math.round(100 / state.productionOrdered)"
+                    :percent="komp.percent"
                     :data-testid="`${props.dataTestid}-CircleProgress`"
                   />
-                  {{ Math.round(100 / state.productionOrdered) + '%' }}
-                </div></YTableTd
+                  {{ komp.percent + '%' }}
+                </div>
+                <span v-else>-</span></YTableTd
               >
               <YTableTd
                 class="center"
@@ -184,7 +192,7 @@
                 class="center"
                 data-testid="ComplectationTable-Td-Deficit-Task"
               >
-                {{ Math.min(komp.productionOrdered - komp.quantityAll, 0) }}
+                {{ Math.min(komp.quantityAll - komp.productionOrdered, 0) }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -260,7 +268,14 @@ import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModelCbed,
+  ModelDetal,
+  ModelTechProcess,
+  returnKolvoCreateWorking
+} from '@sep-erp-server/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { showMessage } from '@/utils';
@@ -333,12 +348,7 @@ const openOperationPath = async (item): Promise<void> => {
       await metalloworkingStore.fetchMetalloworkingByDetalIdLight(item.id);
   }
 
-  if (!productionItem?.id)
-    return showMessage(
-      '',
-      'У данной сущности отсутствует производственная сущность.',
-      'w'
-    );
+  if (!productionItem?.id) return showMessage('', 'Сущность не заказана!', 'w');
 
   state.assembleId = item.type === 'СБ' ? productionItem.id : null;
   state.metalloworkingId = item.type === 'СБ' ? null : productionItem.id;
@@ -352,15 +362,32 @@ const unmountOperationPath = (): void => {
   state.keyOperationPathModal = null;
 };
 
-onMounted(async () => {
-  if (!props.izdel) return false;
-  state.productionOrdered = props.izdel.production_ordered;
+const getPercentComplect = (
+  techProcesses: ModelTechProcess,
+  entity: ModelCbed | ModelDetal
+): number => {
+  const finishedOperationCount = techProcesses.operations.reduce(
+    (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
+    0
+  );
 
-  if (!props.isDetal) {
+  return (
+    Math.round(
+      (finishedOperationCount * 100) /
+        (entity.production_ordered * techProcesses.operations.length)
+    ) || 0
+  );
+};
+
+onMounted(async () => {
+  if (!props.entity) return false;
+  state.productionOrdered = props.entity.production_ordered;
+
+  if (props.entityType !== ActionEntityTypes.detal) {
     state.komplect.push({ tableLabel: 'Сборочная единица (Тип Сб)' });
-    if (props.izdel.listCbed) {
+    if (props.entity.listCbed) {
       try {
-        const cb = props.izdel.listCbed;
+        const cb = props.entity.listCbed;
         for (const iz of cb) {
           const cbed = await cbedStore.getOneCbEdById({
             id: iz.id
@@ -370,6 +397,8 @@ onMounted(async () => {
           const { techProcesses } = await cbedStore.getOneCbedTechProcess(
             cbed.id
           );
+          const percent = getPercentComplect(techProcesses, cbed);
+
           state.komplect.push({
             id: iz.id,
             type: 'СБ',
@@ -382,7 +411,8 @@ onMounted(async () => {
             shipmentsKolvo: cbed.shipments_kolvo,
             dificit: cbed.deficit,
             productionOrdered: cbed.production_ordered,
-            operationCount: techProcesses.operations.length
+            operationCount: techProcesses.operations.length,
+            percent
           });
         }
       } catch (e) {
@@ -390,9 +420,9 @@ onMounted(async () => {
       }
     }
     state.komplect.push({ tableLabel: 'Детали (Тип Д)' });
-    if (props.izdel.listDetal) {
+    if (props.entity.listDetal) {
       try {
-        const det = props.izdel.listDetal;
+        const det = props.entity.listDetal;
         for (const iz of det) {
           const detal = await detalStore.getOneDetal({
             id: iz.id,
@@ -403,6 +433,8 @@ onMounted(async () => {
           const { techProcesses } = await detalStore.getOneDetalTechProcess(
             detal.id
           );
+
+          const percent = getPercentComplect(techProcesses, detal);
 
           state.komplect.push({
             id: iz.id,
@@ -416,7 +448,8 @@ onMounted(async () => {
             shipmentsKolvo: detal.shipments_kolvo,
             dificit: detal.deficit,
             productionOrdered: detal.production_ordered,
-            operationCount: techProcesses.operations.length
+            operationCount: techProcesses.operations.length,
+            percent
           });
         }
       } catch (e) {
@@ -426,9 +459,9 @@ onMounted(async () => {
     state.komplect.push({
       tableLabel: 'Стандартные или покупные детали (Тип ПД)'
     });
-    if (props.izdel.listPokDet) {
+    if (props.entity.listPokDet) {
       try {
-        const pd = props.izdel.listPokDet;
+        const pd = props.entity.listPokDet;
         for (const iz of pd) {
           const mat = await materialStore.fetchGetOneMaterial({
             id: iz.id,
@@ -455,9 +488,9 @@ onMounted(async () => {
     }
   }
   state.komplect.push({ tableLabel: 'Расходные материалы (Тип РМ)' });
-  if (props.izdel.materialList) {
+  if (props.entity.materialList) {
     try {
-      const ml = props.izdel.materialList;
+      const ml = props.entity.materialList;
 
       for (const iz of ml) {
         const mat = await materialStore.fetchGetOneMaterial({

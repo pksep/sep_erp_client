@@ -22,8 +22,8 @@
       >
         <template #colspan>
           <col style="width: 100px" />
-          <col style="width: 90px" />
-          <col style="width: 90px" />
+          <col style="width: 100px" />
+          <col style="width: 100px" />
           <col style="width: 170px" />
           <col />
         </template>
@@ -101,7 +101,7 @@
               colspan="5"
               data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetLabel"
             >
-              Набор на склад
+              Заказы покупателей
             </YTableTd>
           </YTableRow>
           <YTableRow
@@ -208,7 +208,7 @@
         </template>
         <template #body>
           <YTableRow
-            v-if="state.ass"
+            v-if="state.izd"
             data-testid="ModalAddWaybill-WaybillDetails-AssemblyTableRow"
           >
             <YTableTd
@@ -238,12 +238,10 @@
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
             >
               <div class="center_block" style="gap: 10px">
-                <YCircularProgress
-                  :percent="+props.izdel.precentCreated || 0"
-                />
+                <YCircularProgress :percent="state.perecentCreated" />
 
                 <div class="coming-table__percent">
-                  {{ props.izdel.precentCreated || 0 }}%
+                  {{ state.perecentCreated }}%
                 </div>
               </div>
             </YTableTd>
@@ -304,7 +302,7 @@
   />
 
   <ModalHistoryAction
-    v-if="state.historyShow"
+    v-if="!!state.entityType"
     :open="state.historyShow"
     :entity-id="state.izd?.id"
     @close="state.historyShow = false"
@@ -314,15 +312,18 @@
   />
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import { ActionEntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  dateToFormat,
+  returnKolvoCreateWorking
+} from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { useTechProcess } from '@/stores/techprocess';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import { useAssembleStore } from '@/stores/assemble';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -330,17 +331,22 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import { useProductStore } from '@/stores/product';
+import { useCbedStore } from '@/stores/cbed';
+import { useDetalStore } from '@/stores/detal';
 
 const techProcessStore = useTechProcess();
-const assembleStore = useAssembleStore();
 const metalworkingStore = useMetalworkingStore();
+const productStore = useProductStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
 });
 
 const state = reactive({
-  ass: props.izdel,
+  ass: props.entity,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   assembleId: null,
@@ -361,6 +367,9 @@ const state = reactive({
   showedScladOrderId: null,
   loadingShipments: true,
   historyShow: false,
+  finishedOperationCount: 0,
+  perecentCreated: 0,
+  operationsLength: 1,
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',
@@ -368,32 +377,6 @@ const state = reactive({
     }
   ])
 });
-
-watch(
-  () => props.techProcessId,
-  async () => {
-    if (props.techProcessId) {
-      const techprocess = await techProcessStore.fetchTechProcess(
-        props.techProcessId
-      );
-      if (techprocess.cbed) {
-        state.entityType = ActionEntityTypes.cbed;
-        state.izd = techprocess.cbed;
-        state.title = 'сборочной единице';
-      } else if (techprocess.product) {
-        state.entityType = ActionEntityTypes.product;
-        state.izd = techprocess.product;
-        state.title = 'изделию';
-      } else if (techprocess.detal) {
-        state.entityType = ActionEntityTypes.detal;
-        state.izd = techprocess.detal;
-        state.title = 'детали';
-      }
-      state.shipmentsKolvo = state.izd.shipments_kolvo;
-    }
-  },
-  { immediate: true }
-);
 
 const getTypeObject = (is: string): string => {
   switch (is) {
@@ -407,20 +390,78 @@ const getTypeObject = (is: string): string => {
 };
 
 onMounted(async () => {
-  if (props.isDetal) {
-    state.ass = await metalworkingStore.fetchMetaloworkingById(props.izdel.id);
-    state.shipments = state.ass.detal?.shipments || [];
-    state.stockOrders = state.ass.detal?.stock_orders_items || [];
-  } else {
-    state.ass = await assembleStore.fetchAssembleWaybil(props.izdel.id);
-    state.shipments = state.ass.shipments || [];
-    state.stockOrders = state.ass?.stockOrders || [];
+  if (!props.entity) return;
+  let result;
+
+  if (props.techProcessId) {
+    const techprocess = await techProcessStore.fetchTechProcess(
+      props.techProcessId
+    );
+    if (techprocess.cbed) {
+      state.entityType = ActionEntityTypes.cbed;
+      state.izd = techprocess.cbed;
+      state.title = 'сборочной единице';
+    } else if (techprocess.product) {
+      state.entityType = ActionEntityTypes.product;
+      state.izd = techprocess.product;
+      state.title = 'изделию';
+    } else if (techprocess.detal) {
+      state.entityType = ActionEntityTypes.detal;
+      state.izd = techprocess.detal;
+      state.title = 'детали';
+    }
+
+    state.operationsLength = techprocess.operations.length || 1;
+    state.finishedOperationCount = techprocess.operations.reduce(
+      (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
+      0
+    );
   }
 
-  state.allKolvo = state.ass?.kolvo_shipments || 0;
+  switch (props.entityType) {
+    case ActionEntityTypes.detal:
+      state.ass = await metalworkingStore.fetchMetaloworkingById(
+        props.entity.id
+      );
+      result = await detalStore.fetchGetShipmentsAndOrders(props.entity?.id);
+      break;
+    case ActionEntityTypes.product:
+      result = await productStore.fetchIncludesProduct({
+        id: props.entity?.id,
+        includes: ['shipments', 'stock_orders_items']
+      });
+      break;
+    case ActionEntityTypes.cbed:
+      result = await cbedStore.fetchIncludesCbed({
+        id: props.entity?.id,
+        includes: ['shipments', 'stock_orders_items']
+      });
+      break;
+  }
+
+  if (result) {
+    state.shipments = result.shipments || [];
+    state.stockOrders = result.stock_orders_items || [];
+
+    state.shipmentsKolvo = result.shipments.reduce(
+      (sum, shipment) => sum + shipment.kol,
+      0
+    );
+    state.allKolvo = result.stock_orders_items.reduce(
+      (sum, stockOrders) =>
+        sum + stockOrders.count_shipments - stockOrders.count_create,
+      0
+    );
+
+    state.perecentCreated =
+      Math.round(
+        (state.finishedOperationCount * 100) /
+          (state.operationsLength * state.allKolvo)
+      ) || 0;
+  }
+
   state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
   state.loadingShipments = false;
-  if (!props.izdel) return;
 });
 </script>
 <style scoped>
