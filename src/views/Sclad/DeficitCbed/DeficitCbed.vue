@@ -347,7 +347,7 @@ import { deficitTableItems } from './deficit-table-items';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { useAuthStore } from '@/stores/auth';

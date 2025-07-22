@@ -272,7 +272,7 @@
           :id="state.selectedId"
           :key="state.keyOrders"
           :data-testId="`${props.dataTestid}-Modal-ShipmentsToIzed`"
-          :type="PositionItemType[props.type]"
+          :type="EntityTypes[props.type]"
         />
       </Teleport>
     </template>
@@ -291,7 +291,7 @@ import {
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { EntityTypes, PositionItemType } from '@sep-erp-server/zod-shared';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 
