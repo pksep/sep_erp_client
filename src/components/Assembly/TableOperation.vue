@@ -355,7 +355,6 @@ import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
 import {
   EntityTypes,
-  ModelMarks,
   ProductionOperationType,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
