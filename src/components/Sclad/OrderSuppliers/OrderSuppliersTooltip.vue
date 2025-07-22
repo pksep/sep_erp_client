@@ -2,7 +2,7 @@
   <BaseTooltip
     :isTeleport="isHideTooltip"
     class="order-suppliers-tooltip"
-    :data-testId="`${props.dataTestid}`"
+    :data-testid="`${props.dataTestid}`"
   >
     <template #default="{ handleMouseLeave, handleMouseEnter }">
       <slot :handle-mouse-enter :handle-mouse-leave />
@@ -11,15 +11,15 @@
     <template #hint>
       <table
         class="order-suppliers-tooltip__table tooltip-table"
-        :data-testId="`${props.dataTestid}-Table`"
+        :data-testid="`${props.dataTestid}-Table`"
       >
         <thead
           class="order-suppliers-tooltip__head tooltip-table__head"
-          :data-testId="`${props.dataTestid}-Table-Head`"
+          :data-testid="`${props.dataTestid}-Table-Head`"
         >
           <tr
             class="order-suppliers-tooltip__head-row"
-            :data-testId="`${props.dataTestid}-Table-Head-Row`"
+            :data-testid="`${props.dataTestid}-Table-Head-Row`"
           >
             <th class="order-suppliers-tooltip__th tooltip-table__th">
               Обозначение
@@ -27,21 +27,21 @@
 
             <th
               class="order-suppliers-tooltip__th tooltip-table__th"
-              :data-testId="`${props.dataTestid}-Table-Head-Row-ThName`"
+              :data-testid="`${props.dataTestid}-Table-Head-Row-ThName`"
             >
               Наименование
             </th>
 
             <th
               class="order-suppliers-tooltip__th order-suppliers-tooltip__th_count tooltip-table__th"
-              :data-testId="`${props.dataTestid}-Table-Head-Row-ThCount`"
+              :data-testid="`${props.dataTestid}-Table-Head-Row-ThCount`"
             >
               Кол-во
             </th>
 
             <th
               class="order-suppliers-tooltip__th tooltip-table__th"
-              :data-testId="`${props.dataTestid}-Table-Head-Row-ThNote`"
+              :data-testid="`${props.dataTestid}-Table-Head-Row-ThNote`"
             >
               Примечание
             </th>
@@ -50,38 +50,38 @@
 
         <tbody
           class="order-suppliers-tooltip__body"
-          :data-testId="`${props.dataTestid}-Table-Body`"
+          :data-testid="`${props.dataTestid}-Table-Body`"
         >
           <tr
             v-for="(item, idx) in items"
             :key="idx"
             class="order-suppliers-tooltip__row tooltip-table__tr"
-            :data-testId="`${props.dataTestid}-Row${idx}`"
+            :data-testid="`${props.dataTestid}-Row${idx}`"
           >
             <td
               class="order-suppliers-tooltip__td tooltip-table__td"
-              :data-testId="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
+              :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
               {{ item.designation || '-' }}
             </td>
 
             <td
               class="order-suppliers-tooltip__td tooltip-table__td"
-              :data-testId="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
+              :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
               {{ item.name || '-' }}
             </td>
 
             <td
               class="order-suppliers-tooltip__td tooltip-table__td center"
-              :data-testId="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
+              :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
               {{ item.quantity || 0 }}
             </td>
 
             <td
               class="order-suppliers-tooltip__td tooltip-table__td"
-              :data-testId="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
+              :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
               {{ item.note || '-' }}
             </td>

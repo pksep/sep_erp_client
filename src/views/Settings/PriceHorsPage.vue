@@ -3,14 +3,14 @@
     <template #title>{{ $tt('views.settings.priceHors') }}</template>
 
     <template #default>
-      <div class="price-hors-page__content" data-testId="diffSclad-Content">
+      <div class="price-hors-page__content" data-testid="diffSclad-Content">
         <div
           class="price-hors-page__column"
-          data-testId="diffSclad-Content-Column"
+          data-testid="diffSclad-Content-Column"
         >
           <div
             class="price-hors-page__main"
-            data-testId="diffSclad-Content-Column-Main"
+            data-testid="diffSclad-Content-Column-Main"
           >
             <PriceHorsTable
               v-model="horsElement"
@@ -21,7 +21,7 @@
           <YButton
             :disabled="isOldValue || !hasAcess"
             class="price-hors-page__button"
-            data-testId="diffSclad-Content-Column-Main-Button"
+            data-testid="diffSclad-Content-Column-Main-Button"
             @click="unmountsUpdate"
           >
             Сохранить

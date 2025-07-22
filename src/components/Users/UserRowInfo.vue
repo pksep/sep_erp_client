@@ -2,19 +2,19 @@
   <tr
     class="user-row-info"
     :class="state.classRow"
-    :data-testId="`UserInfoRow-${state.id}`"
+    :data-testid="`UserInfoRow-${state.id}`"
   >
     <td
       class="user-row-info__title"
       ref="title"
-      :data-testId="`UserInfoRow-${state.id}-title`"
+      :data-testid="`UserInfoRow-${state.id}-title`"
     >
       <slot name="title" />
     </td>
 
     <td
       class="user-row-info__main"
-      :data-testId="`UserInfoRow-${state.id}-main`"
+      :data-testid="`UserInfoRow-${state.id}-main`"
     >
       <slot></slot>
     </td>
@@ -23,7 +23,7 @@
       v-if="canEdit && isShowDelete"
       class="user-row-info__del"
       :class="state.classDelete"
-      :data-testId="`UserInfoRow-${state.id}-del`"
+      :data-testid="`UserInfoRow-${state.id}-del`"
     >
       <div class="user-row-info__wrapper">
         <YTooltip

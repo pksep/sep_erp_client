@@ -2,7 +2,7 @@
   <YModal
     class="modal-right right-menu-modal"
     v-bind="props"
-    :data-testId="`${props.dataTestid}`"
+    :data-testid="`${props.dataTestid}`"
     @close="$emit('unmount-close')"
     @unmounted="$emit('unmount-unmounted')"
     @end-animation="$emit('unmount-end-animation')"
@@ -10,15 +10,15 @@
     <div
       v-if="loader"
       class="modal-right__loader-wrapper"
-      :data-testId="`${props.dataTestid}-LoaderWrapper`"
+      :data-testid="`${props.dataTestid}-LoaderWrapper`"
     >
       <div
         class="modal-right__loader-background"
-        :data-testId="`${props.dataTestid}-LoaderWrapper-LoaderBackground`"
+        :data-testid="`${props.dataTestid}-LoaderWrapper-LoaderBackground`"
       >
         <YLoader
           class="modal-right__loader"
-          :data-testId="`${props.dataTestid}-LoaderWrapper-LoaderBackground-Loader`"
+          :data-testid="`${props.dataTestid}-LoaderWrapper-LoaderBackground-Loader`"
         />
       </div>
     </div>
@@ -26,17 +26,17 @@
     <div
       class="modal-right__content"
       :class="classContent"
-      :data-testId="`${props.dataTestid}-Content`"
+      :data-testid="`${props.dataTestid}-Content`"
     >
       <div
         class="modal-right__main"
         :class="classMain"
-        :data-testId="`${props.dataTestid}-Main`"
+        :data-testid="`${props.dataTestid}-Main`"
       >
         <h4
           v-if="$slots['title']"
           class="modal-right__title"
-          :data-testId="`${props.dataTestid}-Main-Title`"
+          :data-testid="`${props.dataTestid}-Main-Title`"
         >
           <slot name="title"></slot>
         </h4>
@@ -47,7 +47,7 @@
       <div
         v-if="$slots['bottom']"
         class="modal-right__bottom"
-        :data-testId="`${props.dataTestid}-Bottom`"
+        :data-testid="`${props.dataTestid}-Bottom`"
       >
         <slot name="bottom"></slot>
       </div>
