@@ -290,7 +290,7 @@ export default {
     completionPercent: 'Готовность в %',
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
-    timeComplete: 'Время на сборку, ч'
+    timeComplete: 'Время на сборку,\u00A0\u00A0\u00A0 ч/мин'
   },
   baseModal: {
     add: 'Добавить',
