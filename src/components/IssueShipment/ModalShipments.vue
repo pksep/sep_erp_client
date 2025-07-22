@@ -478,7 +478,6 @@ const childrenSord = async (id): Promise<void> => {
     if (childrens) {
       state.shComplits = childrens?.sh_complits || [];
       state.childrens = [childrens, ...childrens.childrens];
-      console.log(state.childrens);
     } else {
       state.childrens = [result];
     }
