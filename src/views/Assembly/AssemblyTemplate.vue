@@ -354,7 +354,7 @@
                 <!-- Готовность к сборке -->
                 <YTableTd
                   v-if="assemble.timeComplete !== undefined"
-                  class="hover center"
+                  class="center"
                   id="th13"
                   :data-testid="`${props.dataTestid}-TableBody-TimeComplite`"
                 >
@@ -476,11 +476,11 @@
     />
     <ModalNeedShipmentsToSclad
       :open="state.modalShipmentsOpen"
-      @unmout-close="state.modalShipmentsOpen = false"
       :acess="state.hasAcess"
       :type="IzdType.cbed"
       :id="state.selectAssembly?.cbedId"
       :data-testid="`${props.dataTestid}-NeedShipmentsToScladModal${state.selectAssembly?.cbedId}`"
+      @unmount-close="state.modalShipmentsOpen = false"
     />
 
     <ModalShipmentsToIzed
@@ -1263,11 +1263,12 @@ td.assembly__td-type {
   background: var(--white);
   overflow-x: hidden;
   max-width: calc(100vw - 265px - var(--offset));
+  height: calc(100vh - 330px);
   border-radius: 10px;
 }
 
 .assembly-table {
-  height: calc(100vh - 358px);
+  max-height: calc(100vh - 360px);
 }
 
 .assembly__circular-progress {

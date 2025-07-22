@@ -21,7 +21,7 @@ export interface AssembleTableBodyItem {
   timeComplete?: number;
   orderedByPz?: number;
   orderDemand?: number;
-  deficit?: number;
+  deficit?: number | string;
   countOfSclad: number;
 }
 

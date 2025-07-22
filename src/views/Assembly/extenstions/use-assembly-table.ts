@@ -81,8 +81,7 @@ export const useAssembleTable = ({
           labelTooltip: 'orderDemandTooltip'
         },
         {
-          label: 'deficit',
-          labelTooltip: 'deficitTooltip'
+          label: 'deficit'
         },
         { label: 'countOfSclad' },
         ...assemblyTableEndItems
@@ -130,7 +129,7 @@ export const useAssembleTable = ({
         ...defaultObject,
         orderedByPz: item?.cbed?.orderedByPz || 0,
         orderDemand: getNeeds,
-        deficit: getNeeds || 0,
+        deficit: getNeeds > 0 ? `-${getNeeds}` : 0,
         countOfSclad: item?.cbed?.quantity
       };
     }

@@ -31,8 +31,10 @@
               >
                 <YCheckbox
                   @change="handleCheckAll"
+                  :disabled="state.columns.length === 0"
                   :model-value="
-                    state.checkColumns.size === props.columns.length
+                    state.checkColumns.size === state.columns.length &&
+                    state.columns.length > 0
                   "
                   size="small"
                   data-testid="Checkbox-AllItems"

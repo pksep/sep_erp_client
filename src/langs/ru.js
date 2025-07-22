@@ -283,7 +283,7 @@ export default {
     datePlanOrered: 'Дата плановой отгрузки',
     orderDemand: 'Потребность...',
     orderDemandTooltip: 'Потребность по заказам склада или покупателя',
-    deficit: 'Дефицит с учетом...',
+    deficit: 'Дефицит',
     deficitTooltip: 'Дефицит с учётом минимального остатка',
     countOfSclad: 'Кол-во на складе',
     operation: 'Операции',
