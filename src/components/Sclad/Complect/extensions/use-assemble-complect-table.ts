@@ -173,12 +173,12 @@ const useAssembleComplectTable = (
       const byShipments = cbedsIds.length
         ? {
             cbed_ids: cbedsIds,
-            product_id: []
+            product_ids: []
           }
         : productIds.length
           ? {
               cbed_ids: [],
-              product_id: productIds
+              product_ids: productIds
             }
           : undefined;
 
