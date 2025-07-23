@@ -7,7 +7,7 @@ export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
   selectKit?: any;
 }
 
-export interface IModalUncomplectKitProps extends IDataTestidProp {
+export interface IModalUncomplectKitProps extends IDataTestidProp, IYModal {
   selectKit?: any;
 }
 

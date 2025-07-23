@@ -264,11 +264,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IModalComplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import {
-  EntityTypes,
-  ModelUser,
-  openInNewTab
-} from '@sep-erp-server/zod-shared';
+import { ModelUser, openInNewTab } from '@sep-erp-server/zod-shared';
 import { ModelAssembleKit } from '@sep-erp-server/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 
@@ -418,6 +414,10 @@ watch(
 .table-th {
   line-height: 18px !important;
   height: 66px;
+}
+
+.table-td {
+  padding-block: 4px;
 }
 
 .select-button,

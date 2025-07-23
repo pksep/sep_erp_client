@@ -11,6 +11,7 @@
           is-single
           :access-type-entity="[]"
           @unmount-open="open => (state.openOrderFilter = open)"
+          :selected-ids="state.shipmentId ? [state.shipmentId] : []"
         />
 
         <FilterSelect
@@ -81,6 +82,7 @@
             data-testid="ComplectKit-Table-Main"
             class="complect-table"
             :column-count="19"
+            @unmount-scroll="callPaginationAssmeble"
           >
             <template #colspan>
               <col style="width: 50px" />
@@ -295,9 +297,16 @@
                     :rowspan="kitsLength(ass) + 1"
                     class="center"
                   >
-                    {{
-                      ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.'
-                    }}
+                    <div class="center_block">
+                      <YBadges
+                        type="contrast-blue"
+                        :text="
+                          ass.type_izd === AssemblyTypeIzdEnum.cbed
+                            ? 'СБ'
+                            : 'ИЗД'
+                        "
+                      />
+                    </div>
                   </YTableTd>
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Designation"
@@ -531,10 +540,9 @@
         data-testid="ComplectKit-Modal-UsersList"
       />
       <ModalUncomplectKit
-        v-if="state.keyModalUncomplect && state.selectedAssembly"
-        :key="state.keyModalUncomplect"
+        :open="state.showModalUncomplect"
         :select-kit="state.selectedAssembly"
-        :data-testid="`ComplectKit-Modal-UncomplectKit${state.keyModalUncomplect}`"
+        :data-testid="`ComplectKit-Modal-UncomplectKit`"
         @unmount="unmountUncomplect"
       />
       <ModalListWaybillForStock
@@ -653,7 +661,7 @@ const state = reactive({
   sortKitCount: 'all',
 
   responsible_user: null,
-  keyModalUncomplect: null,
+  showModalUncomplect: false,
 
   listWaybillKey: null,
   getAssembles: computed(() => assembleStore.getAssembles),
@@ -751,11 +759,13 @@ const toSetOrders = async (ids: number[]): Promise<void> => {
   state.loader = false;
 };
 
-const unmountUncomplect = async (): Promise<void> => {
+const unmountUncomplect = async (haveChange: boolean): Promise<void> => {
   state.selectedAssembly = null;
-  state.keyModalUncomplect = null;
+  state.showModalUncomplect = false;
 
-  await clearAllKomplect();
+  if (haveChange) {
+    await clearAllKomplect();
+  }
 };
 
 const unmountComplect = async (haveChange: boolean): Promise<void> => {
@@ -888,7 +898,7 @@ const uncomplect = async () => {
   const activeKits = state.selectedAssembly.assembly_kits.filter(
     assembleKit => assembleKit.actual_spetificatoin
   );
-  if (activeKits.length) state.keyModalUncomplect = random(1, 999);
+  if (activeKits.length) state.showModalUncomplect = true;
   else showMessage('', 'Невозможно раскомплектовать выбрнанный набор', 'w');
 };
 
@@ -908,6 +918,7 @@ const routerAssemblyId = () => {
 };
 
 const updateData = async () => {
+  state.selectedAssembly = null;
   state.loader = true;
 
   await assembleStore.fetchGetAssembleKit({
@@ -1030,20 +1041,6 @@ onMounted(async () => {
 
   state.loader = false;
   scrollRef.value = document.querySelector('.table-scroll__listener');
-
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPaginationAssmeble);
-    }
-  });
-});
-
-onBeforeUnmount(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPaginationAssmeble);
-    }
-  });
 });
 </script>
 <style scoped>
@@ -1136,6 +1133,6 @@ onBeforeUnmount(() => {
 }
 
 :deep(.filter-yui-kit__select-wrapper) {
-  width: 218px !important;
+  width: 237px !important;
 }
 </style>
