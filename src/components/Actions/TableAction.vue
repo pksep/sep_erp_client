@@ -3,43 +3,43 @@
     <YTableNew
       class="table-action__table"
       is-show-vertical-scroll
-      :data-testId="`TableAction-${state.id}`"
+      :data-testid="`TableAction-${state.id}`"
       @unmount-scroll="unmountScroll"
     >
       <template #head>
         <YHeadTableRowNew
           class="table-action__head-row"
-          :data-testId="`TableAction-${state.id}-head-row`"
+          :data-testid="`TableAction-${state.id}-head-row`"
         >
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-1`"
+            :data-testid="`TableAction-${state.id}-th-1`"
           />
 
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-2`"
+            :data-testid="`TableAction-${state.id}-th-2`"
           >
             Дата и время
           </YTableTh>
 
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-1`"
+            :data-testid="`TableAction-${state.id}-th-1`"
           >
             Инициатор
           </YTableTh>
 
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-1`"
+            :data-testid="`TableAction-${state.id}-th-1`"
           >
             Тип объекта
           </YTableTh>
 
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-1`"
+            :data-testid="`TableAction-${state.id}-th-1`"
           >
             Действие
           </YTableTh>
@@ -51,16 +51,16 @@
           v-for="(action, idx) in actions"
           :key="action.id"
           class="table-action__row"
-          :data-testId="`TableAction-${state.id}-row-${idx}`"
+          :data-testid="`TableAction-${state.id}-row-${idx}`"
         >
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-1`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-1`"
             @click="openPopover(action.id)"
             @click.stop
           >
             <YPopover
-              :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
               :options="getPopoverOptions(action)"
               :is-show="state.openPopover[action.id]"
               @close="() => (state.openPopover[action.id] = false)"
@@ -72,27 +72,27 @@
 
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-2`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-2`"
           >
             {{ getLocalDate(action.createdAt) }}
           </YTableTd>
 
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-3`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-3`"
             >{{ action?.user?.login }}</YTableTd
           >
 
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-4`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-4`"
           >
             {{ $tt('entityNames', action?.type_object) }}
           </YTableTd>
 
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-5`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
           >
             {{ action?.parsedActionsText?.join(', \n') }}
           </YTableTd>

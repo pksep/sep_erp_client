@@ -2,26 +2,26 @@
   <YModal
     v-bind="props"
     class="modal-cropped-avatar"
-    :data-testId="`ModalCroppedAvatar-${id}`"
+    :data-testid="`ModalCroppedAvatar-${id}`"
     @close="closeModal"
   >
     <div
       class="modal-cropped-avatar__content"
-      :data-testId="`ModalCroppedAvatar-${id}-content`"
+      :data-testid="`ModalCroppedAvatar-${id}-content`"
     >
       <div
         class="modal-cropped-avatar__title"
-        :data-testId="`ModalCroppedAvatar-${id}-title`"
+        :data-testid="`ModalCroppedAvatar-${id}-title`"
       >
         Изменение фото профиля
       </div>
       <div
         class="modal-cropped-avatar__main"
-        :data-testId="`ModalCroppedAvatar-${id}-content-main`"
+        :data-testid="`ModalCroppedAvatar-${id}-content-main`"
       >
         <div
           class="modal-cropped-avatar__cropped"
-          :data-testId="`ModalCroppedAvatar-${id}-content-main-cropped`"
+          :data-testid="`ModalCroppedAvatar-${id}-content-main-cropped`"
         >
           <BaseCropper
             ref="cropper"
@@ -35,12 +35,12 @@
 
           <div
             class="modal-cropped-avatar__tools"
-            :data-testId="`ModalCroppedAvatar-${id}-content-tools`"
+            :data-testid="`ModalCroppedAvatar-${id}-content-tools`"
           >
             <YIcon
               name="minus"
               class="modal-cropped-avatar__icon"
-              :data-testId="`ModalCroppedAvatar-${id}-content-iconMinus`"
+              :data-testid="`ModalCroppedAvatar-${id}-content-iconMinus`"
               @click="handleMinusScale"
             />
 
@@ -49,13 +49,13 @@
               :min="minScale"
               :step="stepScale"
               v-model="scale"
-              :data-testId="`ModalCroppedAvatar-${id}-content-Range`"
+              :data-testid="`ModalCroppedAvatar-${id}-content-Range`"
             />
 
             <YIcon
               name="plus"
               class="modal-cropped-avatar__icon"
-              :data-testId="`ModalCroppedAvatar-${id}-content-IconPlus`"
+              :data-testid="`ModalCroppedAvatar-${id}-content-IconPlus`"
               @click="handlePlusScale"
             />
           </div>
@@ -63,12 +63,12 @@
 
         <div
           class="modal-cropped-avatar__buttons"
-          :data-testId="`ModalCroppedAvatar-${id}-content-buttons`"
+          :data-testid="`ModalCroppedAvatar-${id}-content-buttons`"
         >
           <YButton
             type="outline"
             class="modal-cropped-avatar__button"
-            :data-testId="`ModalCroppedAvatar-${id}-content-ButtonCancel`"
+            :data-testid="`ModalCroppedAvatar-${id}-content-ButtonCancel`"
             @click="closeModal"
           >
             Отменить
@@ -76,7 +76,7 @@
 
           <YButton
             class="modal-cropped-avatar__button"
-            :data-testId="`ModalCroppedAvatar-${id}-content-buttonSave`"
+            :data-testid="`ModalCroppedAvatar-${id}-content-buttonSave`"
             @click="croppedImage"
           >
             Сохранить

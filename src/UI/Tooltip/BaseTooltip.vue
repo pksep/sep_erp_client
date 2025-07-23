@@ -11,14 +11,14 @@
         v-if="state.isShow"
         ref="hint"
         class="base-tooltip__hint"
-        :data-testId="`${props.dataTestid}`"
+        :data-testid="`${props.dataTestid}`"
         @mouseenter="handleHintMouseEnter"
         @mouseleave="handleHintMouseLeave"
         @mousedown="handleHintMouseDown"
       >
         <div
           class="base-tooltip__content"
-          :data-testId="`${props.dataTestid}-Content`"
+          :data-testid="`${props.dataTestid}-Content`"
         >
           <slot name="hint" />
         </div>

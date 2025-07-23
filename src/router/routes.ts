@@ -259,13 +259,13 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/completcbed',
-    name: 'Комплектация сборок ',
+    name: 'Комплектация сборок на план',
     component: CompletCbed,
     meta: { parent: '/sclad' }
   },
   {
     path: '/complectizd',
-    name: 'Комплектация изделий ',
+    name: 'Комплектация изделий на план',
     component: CompletIzd,
     meta: { parent: '/sclad' }
   },
