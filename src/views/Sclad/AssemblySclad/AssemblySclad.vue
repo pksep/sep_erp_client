@@ -528,12 +528,12 @@
       :data-testid="`AssemblySclad-PrintControls-ModalProduct${state.parametrsProduct}`"
     />
     <ModalWorkersForIzd
-      v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
+      :open="state.isShowEdit"
       :acess="state.hasAcess"
-      :ass="state.WorkersForIzdArr"
-      :key="state.WorkersForIzdKey"
+      :type="state.WorkersForIzdArr?.type_izd"
       :izd="state.WorkersForIzdIzd"
       :data-testid="`AssemblySclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
+      @unmount-close="unmountCloseModal"
     />
 
     <ModalPromptMini
@@ -562,7 +562,6 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalPromptMini from '@/UI/ModalPromptMini';
@@ -587,6 +586,7 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import AvaTable from '@/UI/AvaTable';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersForIzd.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const authStore = useAuthStore();
@@ -618,9 +618,12 @@ const state = reactive({
   parametrsProduct: null,
   productModalKey: null,
 
-  WorkersForIzdArr: [],
+  isShowEdit: false,
+
+  WorkersForIzdArr: null,
   WorkersForIzdKey: 0,
   WorkersForIzdIzd: null,
+  workersForIzdType: null,
 
   selecitonTr: [],
   promtKeys: 0,
@@ -660,6 +663,7 @@ const unmountOperationPath = async (assemble: any): Promise<void> => {
 
 const unmountCloseModal = (): void => {
   state.showOperationPathModal = false;
+  state.isShowEdit = false;
 };
 
 const returnUrgencyDate = metall =>
@@ -730,6 +734,7 @@ const OpenWorkersForIzd = (ass: any): void => {
   state.WorkersForIzdArr = ass;
   state.WorkersForIzdKey = random(1, 999);
   state.WorkersForIzdIzd = ass?.cbed;
+  state.isShowEdit = true;
 };
 
 const getNeeds = (assembly: any): number => {
