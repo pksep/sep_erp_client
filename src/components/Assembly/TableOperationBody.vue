@@ -7,7 +7,7 @@
       <OrderFilter
         class="order-filter"
         data-testid="DeficitCbed-Filters-OrderFilter"
-        is-single
+        :subtype-entity="[IzdType.cbed, IzdType.product]"
         @unmount-select="orderFiltering"
         @unmount-type="typeOrderFiltering"
       />
@@ -113,7 +113,7 @@ import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
-import { AssembleStatus } from '@sep-erp-server/zod-shared';
+import { AssembleStatus, IzdType } from '@sep-erp-server/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
@@ -140,7 +140,7 @@ const state = reactive({
   isScrolling: false,
 
   filteringType: OrderTypeEnum.buyer,
-  shipmentId: null,
+  shipmentIds: null,
   cbedIds: [],
   productIds: [],
 
@@ -189,27 +189,12 @@ const assemblyOperationHeader = operationTableHead.header
     label: item.label
   }));
 
-watch(
-  [
-    () => state.selectStatusOperation,
-    () => state.parentData,
-    () => state.shipmentId,
-    () => state.cbedIds,
-    () => state.productIds
-  ],
-  async () => {
-    if (
-      state.shipmentId &&
-      !(state.cbedIds.length || state.productIds.length)
-    ) {
-      return;
-    }
-    state.loader = true;
-    clearPaginationData();
-    await updateAssembleTypeOperation();
-    state.loader = false;
-  }
-);
+watch([() => state.selectStatusOperation, () => state.parentData], async () => {
+  state.loader = true;
+  clearPaginationData();
+  await updateAssembleTypeOperation();
+  state.loader = false;
+});
 
 const handlePrint = (): void => {
   state.openPrint = true;
@@ -221,7 +206,7 @@ const updateAssembleTypeOperation = async (): Promise<void> => {
     page: state.currentPage,
     parentData: state.parentData,
     cbedIds: state.cbedIds,
-    shipmentId: state.shipmentId,
+    shipmentIds: state.shipmentIds,
     productIds: state.productIds,
     searchString: state.searchString,
     operationId: Number(props.operationId),
@@ -260,19 +245,22 @@ const unmountParentFilter = (data: IParentItems): void => {
 };
 
 const orderFiltering = async (ids: number[]): Promise<void> => {
-  if (!ids[0]) {
-    state.shipmentId = null;
-    state.cbedIds = [];
-    state.productIds = [];
-    return;
+  state.shipmentIds = null;
+  state.cbedIds = [];
+  state.productIds = [];
+  if (state.filteringType === OrderTypeEnum.buyer) {
+    state.shipmentIds = ids;
   }
-  state.shipmentId = ids[0];
-  const entity = await getShipments(state.shipmentId);
-  if (state.filteringType === OrderTypeEnum.sclad) {
-    state.shipmentId = null;
+
+  state.loader = true;
+  for (const id of ids) {
+    const entity = await getShipments(id);
+    state.cbedIds = [...state.cbedIds, ...entity.cbed];
+    state.productIds = [...state.productIds, ...entity.product];
   }
-  state.cbedIds = entity.cbed;
-  state.productIds = entity.product;
+  clearPaginationData();
+  await updateAssembleTypeOperation();
+  state.loader = false;
 };
 
 const getShipments = async (shipmentsId: number) => {
