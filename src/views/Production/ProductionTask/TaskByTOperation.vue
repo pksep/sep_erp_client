@@ -17,7 +17,7 @@
         @click="router.go(-1)"
         data-testid="TaskByUser-Button-Back"
       >
-        Назад 11
+        Назад
       </button>
       <button
         class="btn-small btn-add"
