@@ -127,13 +127,15 @@ export const useAssembleTable = ({
           ? item.cbed?.deficit_by_sclad
           : item.cbed?.shipments_kolvo;
 
-      const calcaulateDeficit = returnDificit(item.cbed, item.cbed.quantity);
+      const calculateDeficit = item?.cbed
+        ? returnDificit(item.cbed, item?.cbed?.quantity)
+        : 0;
 
       return {
         ...defaultObject,
         orderedByPz: item?.cbed?.orderedByPz || 0,
         orderDemand: getNeeds,
-        deficit: getNeeds > 0 ? calcaulateDeficit : 0,
+        deficit: calculateDeficit,
         countOfSclad: item?.cbed?.quantity
       };
     }
