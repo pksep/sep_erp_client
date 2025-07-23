@@ -1,88 +1,133 @@
 <template>
-  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalComplectKit-LeftClose"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalComplectKit-RightContent">
-      <div :style="hiddens" data-testid="ModalComplectKit-Hiddens">
-        <div data-testid="ModalComplectKit-ContentWrapper">
-          <p data-testid="ModalComplectKit-AssemblyName">
-            <strong>Наименование: </strong>
-            <span npo-copy>{{ state.assembly?.cbed?.name }}</span>
-          </p>
-          <p data-testid="ModalComplectKit-AssemblyDesignation">
-            <strong>Обозначение: </strong>
-            <span npo-copy>{{ state.assembly?.cbed?.designation }}</span>
+  <ModalRight
+    v-bind="props"
+    :data-testid="props.dataTestid"
+    @unmount-close="closeModal"
+    width="758px"
+  >
+    <template #title>Передача на сборку</template>
+
+    <template #default>
+      <h3
+        data-testid="ModalComplectKit-FillInfoTitle"
+        style="margin-block: 0; font-size: 18px"
+      >
+        Информация о сущности
+      </h3>
+      <div data-testid="ModalComplectKit-RightContent">
+        <div data-testid="ModalComplectKit-Hiddens">
+          <div class="head-block" data-testid="ModalComplectKit-ContentWrapper">
+            <div data-testid="ModalComplectKit-AssemblyName">
+              <span data-testid="ModalComplectKit-Cbed-Name-Label" class="title"
+                >Наименование:
+              </span>
+              <span data-testid="ModalComplectKit-Cbed-Name">{{
+                state.assembly?.cbed?.name
+              }}</span>
+              <YCopyIcon
+                :content="state.assembly?.cbed?.name"
+                data-testid="ModalComplectKit-Cbed-Name-CopyIcon"
+              />
+            </div>
+            <div data-testid="ModalComplectKit-AssemblyDesignation">
+              <span
+                class="title"
+                data-testid="ModalComplectKit-Cbed-Designation-Label"
+                >Обозначение:
+              </span>
+              <span data-testid="ModalComplectKit-Cbed-Designation">{{
+                state.assembly?.cbed?.designation
+              }}</span>
+              <YCopyIcon
+                :content="state.assembly?.cbed?.designation"
+                data-testid="ModalComplectKit-Cbed-Designation-CopyIcon"
+              />
+            </div>
+            <div data-testid="ModalComplectKit-AssemblyRequired">
+              <span class="title" data-testid="ModalComplectKit-Collected-Label"
+                >Необходимо:
+              </span>
+              <span data-testid="ModalComplectKit-Collected">{{
+                state.assembly?.collected
+              }}</span>
+            </div>
+            <div data-testid="ModalComplectKit-AssemblyTransferred">
+              <span class="title" data-testid="ModalComplectKit-Submitted-Label"
+                >Передано:
+              </span>
+              <span data-testid="ModalComplectKit-Submitted">{{
+                state.assembly?.submitted
+              }}</span>
+            </div>
+            <div data-testid="ModalComplectKit-AssemblyRemaining">
+              <span class="title" data-testid="ModalComplectKit-Remaining-Label"
+                >Осталось:
+              </span>
+              <span data-testid="ModalComplectKit-Remaining">{{
+                state.assembly?.collected - state.assembly?.submitted
+              }}</span>
+            </div>
+          </div>
+          <p
+            data-testid="ModalComplectKit-AssemblyKitQuantityInfo"
+            style="width: 610px; font-size: 14px; margin-block: 20px"
+          >
+            <span
+              style="color: red; font-size: 18px"
+              data-testid="ModalDeepDeficitForObject-DeficitExplanation-RedAsterisk"
+              >*</span
+            >Кол-во наборов для передачи (не более, чем скомплектовано, по
+            умолчанию кол-во, равное кол-ву наборов)
           </p>
 
-          <p data-testid="ModalComplectKit-AssemblyRequired">
-            <strong>Необходимо: </strong>
-            <span>{{ state.assembly?.collected }}</span>
-          </p>
-          <p data-testid="ModalComplectKit-AssemblyTransferred">
-            <strong>Передано: </strong>
-            <span>{{ state.assembly?.collected }}</span>
-          </p>
-          <p data-testid="ModalComplectKit-AssemblyRemaining">
-            <strong>Осталось: </strong>
-            <span>{{
-              state.assembly?.collected - state.assembly?.collected
-            }}</span>
-          </p>
-          <p data-testid="ModalComplectKit-AssemblyKitQuantityInfo">
-            кол-во наборов для передачи (не более, чем скомплектовано, по
-            умолчанию кол-во, равное кол-ву наборов):
-          </p>
-          <h3 data-testid="ModalComplectKit-FillFieldsTitle">
-            Поля для заполнения
-          </h3>
-          <div
-            v-for="(kit, inxKit) of state.assemblyKit"
-            :key="kit.id"
-            class="block"
-            :data-testid="`ModalComplectKit-AssemblyBlock${kit.id}`"
-          >
-            <table :data-testid="`ModalComplectKit-AssemblyTable${kit.id}`">
-              <thead
-                :data-testid="`ModalComplectKit-AssemblyTableHead${kit.id}`"
-              >
-                <tr
-                  :data-testid="`ModalComplectKit-AssemblyTableHeader${kit.id}`"
+          <div :data-testid="`ModalComplectKit-AssemblyBlock`">
+            <YTable :data-testid="`ModalComplectKit-AssemblyTable`">
+              <template #colspan>
+                <col style="width: 150px" />
+                <col style="width: 100px" />
+                <col style="width: 108px" />
+                <col />
+                <col style="width: 90px" />
+              </template>
+              <template #head>
+                <YTableRow
+                  :data-testid="`ModalComplectKit-AssemblyTableHeader`"
                 >
-                  <td
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitNumber${kit.id}`"
+                  <YTableTh
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitNumber`"
                   >
                     № Набора
-                  </td>
-                  <td
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitQuantity${kit.id}`"
+                  </YTableTh>
+                  <YTableTh
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitQuantity`"
                   >
-                    Кол-во в наборе
-                  </td>
-                  <td
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitTransferred${kit.id}`"
+                    Кол-во <br />
+                    в наборе
+                  </YTableTh>
+                  <YTableTh
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitTransferred`"
                   >
                     Передано на сборку
-                  </td>
-                  <td
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderReceiver${kit.id}`"
+                  </YTableTh>
+                  <YTableTh
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderReceiver`"
                   >
                     Получатель
-                  </td>
-                  <td
-                    :data-testid="`ModalComplectKit-AssemblyTableHeaderSelect${kit.id}`"
+                  </YTableTh>
+                  <YTableTh
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderSelect`"
                   >
                     Выделить
-                  </td>
-                </tr>
-              </thead>
-              <tbody
-                :data-testid="`ModalComplectKit-AssemblyTableBody${kit.id}`"
-              >
-                <tr :data-testid="`ModalComplectKit-AssemblyTableRow${kit.id}`">
-                  <td
+                  </YTableTh>
+                </YTableRow>
+              </template>
+              <template #body>
+                <YTableRow
+                  :data-testid="`ModalComplectKit-AssemblyTableRow${kit.id}`"
+                  v-for="kit of state.assemblyKit"
+                  :key="kit.id"
+                >
+                  <YTableTd
                     class="cetner"
                     :data-testid="`ModalComplectKit-AssemblyTableKitOrder${kit.id}`"
                   >
@@ -90,68 +135,113 @@
                       kit?.number_order ||
                       new Date(kit?.createdAt).toLocaleDateString('ru-RU')
                     }}
-                  </td>
-                  <td
+                  </YTableTd>
+                  <YTableTd
                     class="center"
                     :data-testid="`ModalComplectKit-AssemblyTableKitCollected${kit.id}`"
                   >
                     {{ kit.kolvo_collected }}
-                  </td>
-                  <td
+                  </YTableTd>
+                  <YTableTd
                     class="center"
                     :data-testid="`ModalComplectKit-AssemblyTableKitSubmitted${kit.id}`"
                   >
                     {{ kit.kolvo_submitted }}
-                  </td>
-                  <td
-                    class="center hover href"
-                    @click="selectUser(kit)"
+                  </YTableTd>
+                  <YTableTd
+                    class="center"
                     :data-testid="`ModalComplectKit-AssemblyTableKitReceiver${kit.id}`"
                   >
-                    {{ showReceivingInitial(kit) }}
-                  </td>
-                  <td
+                    <div class="center_block">
+                      <span
+                        class="link left"
+                        v-if="!!kit?.receiving_user_id"
+                        @click="
+                          openInNewTab(`/profile/${kit?.receiving_user_id}`)
+                        "
+                      >
+                        {{ showReceivingInitial(kit) }}
+                      </span>
+                      <YButton
+                        v-else
+                        type="secondary"
+                        size="small"
+                        class="select-button"
+                        @click="selectUser(kit)"
+                      >
+                        Выбрать
+                      </YButton>
+
+                      <YButton
+                        size="small"
+                        class="reset-button"
+                        type="secondary"
+                        v-if="!!kit?.receiving_user_id"
+                        @click.stop="kit.receiving_user_id = null"
+                      >
+                        <YIcon name="reset" width="18" height="18" />
+                      </YButton>
+                    </div>
+                  </YTableTd>
+                  <YTableTd
                     class="center"
                     :data-testid="`ModalComplectKit-AssemblyTableKitInput${kit.id}`"
                   >
-                    <input
-                      type="number"
+                    <YInputNumber
+                      size="small"
+                      class="minor"
+                      style="width: 45px"
                       :max="kit.kolvo_collected - kit.kolvo_submitted"
-                      min="0"
+                      :min="0"
                       :disabled="kit.kolvo_collected - kit.kolvo_submitted <= 0"
                       v-model="kit.setValue"
                     />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div
-              class="btn-control"
-              v-if="state.hasAcess"
-              :data-testid="`ModalComplectKit-StartButtonContainer${kit.id}`"
-            >
-              <button
-                class="btn-small btn-add"
-                @click="startToWokring(inxKit)"
-                :data-testid="`ModalComplectKit-StartButton${kit.id}`"
-              >
-                ПРОВЕСТИ
-              </button>
-            </div>
-            <hr data-testid="`ModalComplectKit-HorizontalRule${kit.id}`" />
+                  </YTableTd>
+                </YTableRow>
+              </template>
+            </YTable>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+    <template #bottom>
+      <div
+        class="template-item-modal__bottom"
+        :data-testid="`${props.dataTestid}-Bottom`"
+      >
+        <div
+          class="center_block"
+          :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter`"
+        >
+          <YButton
+            class="template-item-modal__button"
+            type="outline"
+            autofocus
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
+            @click="closeModal"
+          >
+            Отменить
+          </YButton>
+
+          <YButton
+            class="template-item-modal__button"
+            :disabled="!state.hasAcess"
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
+            @click="startToWokring()"
+          >
+            Провести
+          </YButton>
+        </div>
+      </div>
+    </template>
+  </ModalRight>
 
   <ModalUsersList
     v-if="state.showModalUser"
     :open-modal="state.showModalUser"
     @close="state.showModalUser = false"
     :get-one="true"
-    :users-list="[state.selectKit.receiving_user_id]"
+    :users-list="[state.selectKit?.receiving_user_id]"
     @unmount="unmountUser"
     :data-testid="`ModalComplectKit-ModalUsersList${state.keyModalUser}`"
   />
@@ -168,24 +258,25 @@
 
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import { useModal } from '@/extensions/use-modal';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IModalComplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { ModelUser } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  ModelUser,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
 import { ModelAssembleKit } from '@sep-erp-server/zod-shared';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalComplectKitProps>(), {});
-
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 
 const state = reactive({
   loader: false,
@@ -202,6 +293,10 @@ const state = reactive({
   ),
   getUsers: computed(() => usersStore.getUsers)
 });
+
+const closeModal = (haveChange = false): void => {
+  emit('unmount', haveChange);
+};
 
 const unmountUser = (user: ModelUser): void => {
   if (user) state.selectKit.receiving_user_id = user.id;
@@ -226,57 +321,115 @@ const showReceivingInitial = (kit: ModelAssembleKit): string => {
   return 'Не выбран';
 };
 
-const startToWokring = async (inx: number): Promise<void> => {
-  const assembly_kit = state.assemblyKit[inx];
-  const formData = new FormData();
-  const { description, receiving_user_id, setValue, id } = assembly_kit;
+const startToWokring = async (): Promise<void> => {
+  const updatePromises = state.assemblyKit
+    .filter(assemblyKit => assemblyKit.setValue)
+    .map(async assemblyKit => {
+      const formData = new FormData();
+      const { description, receiving_user_id, setValue, id } = assemblyKit;
 
-  if (!setValue) {
-    showMessage('', 'Не выбрано значение', 'w');
-    return destroyModalF('unmount');
+      formData.append('description', description || '');
+      formData.append('receivingUserId', receiving_user_id || 0);
+      formData.append('idKit', id);
+      formData.append('addedQuantity', setValue);
+
+      state.loader = true;
+      const res = await assembleStore.fetchUpdateAssembleKit(formData);
+      state.loader = false;
+
+      if (res) {
+        showMessage('', 'Сборочный набор изменен', 's');
+      } else {
+        showMessage('', 'Произошла ошибка при обновлении', 'e');
+      }
+
+      return res;
+    });
+
+  const results = await Promise.all(updatePromises);
+  if (results.every(Boolean)) {
+    closeModal(true);
+  } else {
+    closeModal(false);
   }
-
-  formData.append('description', description || '');
-  formData.append('receivingUserId', receiving_user_id || 0);
-  formData.append('idKit', id);
-  formData.append('addedQuantity', assembly_kit.setValue);
-
-  state.loader = true;
-  const res = await assembleStore.fetchUpdateAssembleKit(formData);
-  state.loader = false;
-
-  if (res) showMessage('', 'Сборочный набор изменен', 's');
-  else showMessage('', 'Произошла ошибка при обновлении', 'e');
-  return destroyModalF('unmount');
 };
 
-onMounted(async () => {
-  state.loader = true;
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      state.loader = true;
 
-  state.assembly = {
-    ...props.selectKit,
-    assembly_kits: props.selectKit.assembly_kits.map(kit => {
-      kit.setValue = 0;
-      return kit;
-    })
-  };
-  state.assemblyKit = state.assembly.assembly_kits;
-  await usersStore.getAllUsers({ light: true, checkedCache: false });
+      state.assembly = {
+        ...props.selectKit,
+        assembly_kits: props.selectKit.assembly_kits.map(kit => {
+          kit.setValue = 0;
+          return kit;
+        })
+      };
+      state.assemblyKit = state.assembly.assembly_kits;
+      await usersStore.getAllUsers({ light: true, checkedCache: false });
 
-  state.loader = false;
-});
+      state.loader = false;
+    } else {
+      closeModal();
+    }
+  }
+);
 </script>
 
 <style scoped>
-.block {
-  margin-top: 10px;
+.head-block {
+  border-radius: 10px;
+  padding: 20px;
+  background-color: var(--blue15);
+  display: grid;
+  gap: 15px;
+
+  & > div {
+    display: flex;
+  }
+
+  & span:not(.title) {
+    hyphens: auto;
+    word-break: break-word;
+    margin-right: 13px;
+  }
+
+  & .title {
+    color: var(--blue1);
+    margin-right: 10px;
+  }
+
+  & .operations {
+    display: flex;
+    min-height: 28px;
+
+    & .title {
+      padding-top: 4px;
+    }
+  }
 }
 
-.flex {
-  flex-direction: column;
+.template-item-modal__bottom .center_block {
+  gap: 20px;
 }
-label {
-  text-align: center;
-  padding: 10px;
+
+.table-th {
+  line-height: 18px !important;
+  height: 66px;
+}
+
+.select-button,
+.reset-button {
+  justify-content: center;
+  margin: 0 5px;
+  min-height: 30px !important;
+  padding: 6.5px 13px !important;
+}
+
+.reset-button {
+  width: 32px !important;
+  padding: 0 !important;
 }
 </style>

@@ -3,7 +3,7 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import { IYModal } from '@/UI/interfaces/interfaces';
 
-export interface IModalComplectKitProps extends IDataTestidProp {
+export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
   selectKit?: any;
 }
 

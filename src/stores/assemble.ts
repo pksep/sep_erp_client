@@ -360,7 +360,7 @@ export const useAssembleStore = defineStore('assemble', {
     ): Promise<boolean> {
       const res = await Req(`api/assemble/complectkit/update`, {
         method: 'put',
-        body: JSON.stringify(data)
+        body: data
       });
       if (!res.ok) return false;
       const result: ModelAssembleKit = await res.json();
