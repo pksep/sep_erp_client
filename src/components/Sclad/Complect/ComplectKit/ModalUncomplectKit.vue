@@ -29,6 +29,7 @@
                 state.assembly?.cbed?.name
               }}</span>
               <YCopyIcon
+                style="min-width: 24px"
                 :content="state.assembly?.cbed?.name"
                 data-testid="ModalUncomplectKit-Cbed-Name-CopyIcon"
               />
@@ -43,6 +44,7 @@
                 state.assembly?.cbed?.designation
               }}</span>
               <YCopyIcon
+                style="min-width: 24px"
                 :content="state.assembly?.cbed?.designation"
                 data-testid="ModalUncomplectKit-Cbed-Designation-CopyIcon"
               />
@@ -66,7 +68,7 @@
                   <YTableTh
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber`"
                   >
-                    № Набора
+                    № набора
                   </YTableTh>
                   <YTableTh
                     :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity`"
@@ -120,6 +122,7 @@
                     <YInputNumber
                       size="small"
                       class="minor"
+                      is-integer
                       style="width: 140px"
                       :max="item.kolvo_collected"
                       :min="0"

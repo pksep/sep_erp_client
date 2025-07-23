@@ -16,7 +16,7 @@
 
         <FilterSelect
           title="Сборщик: "
-          :selected-label="state.responsible_user?.initial"
+          :selected-label="state.responsible_user?.login"
           @click="selectUser('filter_responsible')"
           @clear="unmount_user(null)"
           data-testid="ComplectKit-Filters-FilterResponsible"
@@ -157,7 +157,7 @@
                   data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
                   rowspan="3"
                 >
-                  Дата план. отгрузки
+                  Дата плановой отгрузки
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-Assembled"
@@ -222,7 +222,7 @@
                 <YTableTh
                   data-testid="ComplectKit-MovementTable-OrderNumberColumn"
                 >
-                  № Заказа
+                  № заказа
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-MovementTable-KitNumberColumn"
@@ -239,7 +239,7 @@
             <template #search>
               <YSearch
                 class="complect-table__search"
-                placeholder="Поиск по артиклу и наименованию"
+                placeholder="Поиск по обозначению и наименованию"
                 show-history
                 @enter="keySearch"
                 @choosed="keySearch"
@@ -251,11 +251,11 @@
                 <YTableRow
                   :data-testid="`ComplectKit-TableBody-Row${ass.id}`"
                   class="td-row"
+                  @click="toProduction(ass)"
                 >
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Checkbox"
                     :rowspan="kitsLength(ass) + 1"
-                    @click="toProduction(ass)"
                   >
                     <div class="center_block" @click.stop>
                       <YCheckbox
@@ -279,15 +279,15 @@
                   >
                     <img
                       v-if="ass?.cbed?.ava_path"
-                      width="100"
-                      height="100"
+                      width="86"
+                      height="86"
                       :src="state.pathCDN + ass?.cbed?.ava_path"
                       alt=""
                     />
                     <img
                       v-else
-                      width="100"
-                      height="100"
+                      width="86"
+                      height="86"
                       src="@/assets/img/not_fount_img.jpg"
                       alt=""
                     />
@@ -319,7 +319,7 @@
                     data-testid="ComplectKit-TableCell-Name"
                     :rowspan="kitsLength(ass) + 1"
                     class="link"
-                    @click="showInformIzdel(ass)"
+                    @click.stop="showInformIzdel(ass)"
                   >
                     {{ ass.cbed?.name }}
                     <AlertTriangle
@@ -365,6 +365,7 @@
                     red_back: !kit.actual_spetificatoin,
                     'td-row': true
                   }"
+                  style="height: 57px"
                   v-for="(kit, inx) of ass.assembly_kits"
                   :key="kit.id"
                   :data-testid="`ComplectKit-TableRow-Kit${kit.id}`"
@@ -375,30 +376,32 @@
                     @click.stop="openPopover(kit.id)"
                     class="border-left"
                   >
-                    <YPopover
-                      tooltip="Примечание и др."
-                      :is-show="state.openPopover[kit.id]"
-                      @close="closePopover(kit.id)"
-                      :options="[
-                        {
-                          value: 'Примечание',
-                          function: () => openDescription(ass?.description)
-                        },
-                        {
-                          value: 'Информация об отгрузке',
-                          function: () => openListWaybillForStock(ass)
-                        },
-                        ...(!kit.actual_spetificatoin
-                          ? [
-                              {
-                                value: 'Перенести в архив',
-                                function: () => (state.banId = kit.id),
-                                style: 'color: var(--red6)'
-                              }
-                            ]
-                          : [])
-                      ]"
-                    />
+                    <div class="center_block">
+                      <YPopover
+                        tooltip="Примечание и др."
+                        :is-show="state.openPopover[kit.id]"
+                        @close="closePopover(kit.id)"
+                        :options="[
+                          {
+                            value: 'Примечание',
+                            function: () => openDescription(ass?.description)
+                          },
+                          {
+                            value: 'Информация об отгрузке',
+                            function: () => openListWaybillForStock(ass)
+                          },
+                          ...(!kit.actual_spetificatoin
+                            ? [
+                                {
+                                  value: 'Перенести в архив',
+                                  function: () => (state.banId = kit.id),
+                                  style: 'color: var(--red6)'
+                                }
+                              ]
+                            : [])
+                        ]"
+                      />
+                    </div>
                   </YTableTd>
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Quantity"
@@ -968,14 +971,14 @@ const paginationAssembleFetch = async () => {
   }
 };
 
-const callPaginationAssmeble = event => {
+const callPaginationAssmeble = (event: Event) => {
   handleScroll({
     event,
     fetchFunction: paginationAssembleFetch,
     itemsCount: state.getAssemblesCount,
     itemsLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.table-scroll__listener'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
@@ -1061,11 +1064,10 @@ onMounted(async () => {
 }
 
 .complect-kit__content {
-  height: calc(100vh - 266px);
+  height: calc(100vh - 274px);
   background-color: var(--white);
   padding: 10px;
-  margin-top: 10px;
-  margin-bottom: 15px;
+  margin-block: 15px;
   border-radius: 10px;
 }
 
@@ -1082,6 +1084,7 @@ onMounted(async () => {
   & th {
     line-height: 18px;
     height: 30px;
+    color: var(--black3);
   }
 
   & td {

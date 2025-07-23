@@ -490,7 +490,9 @@ export const useAssembleStore = defineStore('assemble', {
     },
     allAssemble(result, sortReadiness?: string) {
       const arr = [];
-      this._assembleCount = result?.count || 0;
+      this._assembleCount = result.rows.length
+        ? result.count
+        : this._assembles.length;
 
       for (const ass of result?.rows ? result.rows : result) {
         ass.tech_process = [];
@@ -502,6 +504,7 @@ export const useAssembleStore = defineStore('assemble', {
          */
         if (sortReadiness === 'yes' && ass.collected < 0) continue;
         if (sortReadiness === 'no' && ass.collected > 0) continue;
+        if (this._assembles.some(assemble => assemble.id === ass.id)) continue;
         arr.push(ass);
       }
 
