@@ -33,6 +33,7 @@ export interface TooltipConfig {
 }
 
 export interface TableHeaderItem {
+  parentLabel?: string;
   label: string;
   colspan?: number;
   rowspan?: number;

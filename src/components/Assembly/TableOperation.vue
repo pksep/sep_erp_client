@@ -46,7 +46,14 @@
         <template v-for="item of props.tableHeader.subHeader" :key="item.label">
           <YTableTh
             :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}`"
-            :class="`table-operation__th_2 table-operation__th_2-${item.label}`"
+            :class="[
+              `table-operation__th_2 table-operation__th_2-${item.label}`,
+              {
+                'table-operation__th-checked': props.selected.has(
+                  item.parentLabel
+                )
+              }
+            ]"
           >
             <YTooltip
               v-if="item.tooltip?.label"
@@ -561,16 +568,19 @@ const openAddMark = (ass: IAssemblyTableOperationBodyItem): void => {
   state.markKey = random(1, 999);
 };
 
-const openUpdateMark = (ass, markId: number): void => {
-  if (props.isAssembly && ass.current.idx === 1)
+const openUpdateMark = (
+  ass: IAssemblyTableOperationBodyItem,
+  markId: number
+): void => {
+  if (props.isAssembly && ass.current?.inx === 1)
     return showMessage(
       '',
-      'Вы не можете обновить вручную данную операцию',
+      'Вы не можете вносить изменения в операцию Комплектации, так как она выставляется автоматически',
       'w'
     );
 
   state.operationId = ass.current.id;
-  state.maxByComplect = ass.maxCreateByComplect;
+  state.maxByComplect = ass.current.maxCreateByComplect;
   state.selectMarkId = markId;
   state.markUpdateKey = random(1, 999);
 };

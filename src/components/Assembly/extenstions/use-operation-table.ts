@@ -97,6 +97,7 @@ export const useOperationTable = () => {
     ],
     subHeader: [
       {
+        parentLabel: 'timeNorm',
         label: 'preTime',
         tooltip: {
           label: 'preTimeTooltip',
@@ -104,6 +105,7 @@ export const useOperationTable = () => {
         }
       },
       {
+        parentLabel: 'timeNorm',
         label: 'auxTime',
         tooltip: {
           label: 'auxTimeTooltip',
@@ -111,6 +113,7 @@ export const useOperationTable = () => {
         }
       },
       {
+        parentLabel: 'timeNorm',
         label: 'mainTime',
         tooltip: {
           label: 'mainTimeTooltip',
@@ -118,12 +121,15 @@ export const useOperationTable = () => {
         }
       },
       {
+        parentLabel: 'marks',
         label: 'dateExecution'
       },
       {
+        parentLabel: 'marks',
         label: 'countOfComplete'
       },
       {
+        parentLabel: 'marks',
         label: 'executor'
       }
     ]
