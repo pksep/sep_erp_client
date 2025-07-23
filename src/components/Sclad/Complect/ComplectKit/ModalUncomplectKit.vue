@@ -158,7 +158,10 @@
 
           <YButton
             class="template-item-modal__button"
-            :disabled="!state.hasAcess"
+            :disabled="
+              !state.hasAcess ||
+              state.assemblyKits.every(ass => !Number(ass.uncomplectQuntity))
+            "
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             @click="startToWokring()"
           >
@@ -235,7 +238,7 @@ watch(
       state.assembly = {
         ...props.selectKit,
         assembly_kits: props.selectKit.assembly_kits.map(kit => {
-          kit.uncomplectQuntity = kit.kolvo_collected;
+          kit.uncomplectQuntity = 0;
           return kit;
         })
       };

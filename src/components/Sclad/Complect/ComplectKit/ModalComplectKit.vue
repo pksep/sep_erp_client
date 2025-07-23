@@ -169,6 +169,7 @@
                         type="secondary"
                         size="small"
                         class="select-button"
+                        :disabled="!Number(kit.setValue)"
                         @click="selectUser(kit)"
                       >
                         Выбрать
@@ -178,7 +179,9 @@
                         size="small"
                         class="reset-button"
                         type="secondary"
-                        v-if="!!kit?.receiving_user_id"
+                        v-if="
+                          !!kit?.receiving_user_id && !!Number(kit.setValue)
+                        "
                         @click.stop="kit.receiving_user_id = null"
                       >
                         <YIcon name="reset" width="18" height="18" />
@@ -198,6 +201,13 @@
                       :min="0"
                       :disabled="kit.kolvo_collected - kit.kolvo_submitted <= 0"
                       v-model="kit.setValue"
+                      @update:model-value="
+                        newVal => {
+                          if (!Number(newVal)) {
+                            kit.receiving_user_id = kit.oldReceivingUserId;
+                          }
+                        }
+                      "
                     />
                   </YTableTd>
                 </YTableRow>
@@ -228,7 +238,10 @@
 
           <YButton
             class="template-item-modal__button"
-            :disabled="!state.hasAcess"
+            :disabled="
+              !state.hasAcess ||
+              state.assemblyKit.every(ass => !Number(ass.setValue))
+            "
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             @click="startToWokring()"
           >
@@ -363,6 +376,7 @@ watch(
         ...props.selectKit,
         assembly_kits: props.selectKit.assembly_kits.map(kit => {
           kit.setValue = 0;
+          kit.oldReceivingUserId = kit.receiving_user_id;
           return kit;
         })
       };
