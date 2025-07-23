@@ -176,6 +176,7 @@
             class="consumption-sclad-table__td link"
             :data-testid="`${props.dataTestid}-RowWaybill${order.id}-TdBase`"
             @click="handleClickBase(order?.baseId)"
+            @dblclick.stop
           >
             {{ order.base }}
           </YTableTd>
@@ -194,6 +195,7 @@
             class="consumption-sclad-table__td"
             :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdPopover`"
             @click.stop="togglePopover(`${item.entityId}-${order.id}`, $event)"
+            @dblclick.stop
           >
             <div
               class="consumption-sclad-table__wrapper"
@@ -242,6 +244,7 @@
             class="consumption-sclad-table__td link"
             :data-testid="`${props.dataTestid}-RowItem${item.entityId}-TdName`"
             @click="handleClickName(item.entityId, item.entityType)"
+            @dblclick.stop
           >
             <div
               class="consumtion-sclad-table__name-wrapper"
