@@ -32,6 +32,7 @@
       </div>
       <div class="order-filter__section">
         <TableOperation
+          class="order-filter__table"
           :table-header="operationTableHead"
           :table-body="state.assemblyOperationBodyItems"
           :selected="state.checkColumns"
@@ -459,19 +460,24 @@ onUnmounted(async () => {
   grid-column: footer;
   justify-self: end;
   display: flex;
+  justify-content: start;
   gap: 10px;
 }
 
 .order-filter__section {
+  --height: calc(100vh - 275px);
   padding: 10px;
+  height: var(--height);
+  scrollbar-width: none;
+}
+
+:deep(.assembly-table-operation) {
+  max-height: calc(var(--height) - 30px);
 }
 
 .assembly-operation:has(aside.export-table.assembly__print-choose) {
   grid-template-columns: auto 312px;
   --export-table-offset: 360px;
   overflow-x: hidden;
-  :deep(.order-filter__section) {
-    --offset: 312px;
-  }
 }
 </style>

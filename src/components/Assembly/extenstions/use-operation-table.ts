@@ -1,3 +1,4 @@
+import { useNormTime } from '@/extensions/use-time-operations';
 import { TableHeaderConfig } from '@/utils/types/types';
 import {
   AssembleStatus,
@@ -148,15 +149,25 @@ export const useOperationTable = () => {
     ...returnStatus(item),
     maked: item?.current?.createCount,
     remainder: leftToDoByMarks(item?.current, item),
-    preTime: item?.current?.preTime,
-    auxTime: item?.current?.helperTime,
-    mainTime: item?.current?.mainTime,
+    preTime: useNormTime({
+      minutsTime: item?.current?.preTime,
+      ordered: item?.entity?.production_ordered
+    }),
+    auxTime: useNormTime({
+      minutsTime: item?.current?.helperTime,
+      ordered: item?.entity?.production_ordered
+    }),
+    mainTime: useNormTime({
+      minutsTime: item?.current?.mainTime,
+      ordered: item?.entity?.production_ordered
+    }),
     marks: item?.current?.marks?.map(mark => ({
       id: mark.id,
       kol: mark.kol,
       quantityShipped: mark.quantity_shipped,
       dateExecution: dateToFormat(mark.date_build),
       countOfComplete: mark?.kol,
+      brak: mark?.brak,
       executor: getUserById(mark?.user_id, users),
       description: mark?.description
     })),

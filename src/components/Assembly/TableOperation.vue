@@ -260,8 +260,13 @@
         </YTableRow>
         <template v-if="assemble.marks.length">
           <YTableRow
-            class="table-operation__row-marks"
             v-for="(mark, inx) of assemble.marks"
+            :class="[
+              'table-operation__row-marks',
+              {
+                'table-operation__brak': mark.brak
+              }
+            ]"
             :key="inx"
             @dblclick="openUpdateMark(assemble, mark.id)"
           >
@@ -585,8 +590,6 @@ onBeforeMount(async () => {
 
 <style scoped>
 .assembly-table-operation {
-  height: calc(100vh - 358px);
-  overflow: hidden;
   & th {
     --th-vertical-padding: 7.75px;
     --th-horizontal-padding: 8px;
@@ -716,6 +719,16 @@ td.assembly__td-type {
   div.assembly__type {
     justify-content: center;
     display: grid;
+  }
+}
+
+tr.table-row.table-operation__brak {
+  --red7: #ffefee;
+  --red8: #ffd3ca;
+  background-color: var(--red7);
+  &:hover,
+  &.active {
+    background-color: var(--red8);
   }
 }
 </style>

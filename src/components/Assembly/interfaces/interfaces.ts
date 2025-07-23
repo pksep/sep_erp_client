@@ -73,6 +73,7 @@ export interface IAssemblyTableOperationBodyItem {
     executor: string;
     description?: string;
     kol?: number;
+    brak?: boolean;
     quantityShipped?: number;
   }[];
   description?: string;
