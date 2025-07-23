@@ -143,13 +143,13 @@ const useAssembleComplectTable = (
 
         byShipments = cbedsIds.length
           ? {
-              cbed_ids: cbedsIds,
-              product_ids: []
+              cbedIds: cbedsIds,
+              productIds: []
             }
           : productIds.length
             ? {
-                cbed_ids: [],
-                product_ids: productIds
+                cbedIds: [],
+                productIds: productIds
               }
             : undefined;
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
@@ -186,13 +186,13 @@ const useAssembleComplectTable = (
 
         byWorkers = cbedsIds.length
           ? {
-              cbed_ids: cbedsIds,
-              product_ids: []
+              cbedIds: cbedsIds,
+              productIds: []
             }
           : productIds.length
             ? {
-                cbed_ids: [],
-                product_ids: productIds
+                cbedIds: [],
+                productIds: productIds
               }
             : undefined;
       }
@@ -200,16 +200,16 @@ const useAssembleComplectTable = (
       let byParent: ByParenType | undefined = undefined;
 
       if (state.parent) {
-        let parent_type: AssembleType;
+        let parentType: AssembleType;
         if (state.parent?.type === EntityTypes.product) {
-          parent_type = IzdType.product;
+          parentType = IzdType.product;
         } else {
-          parent_type = IzdType.cbed;
+          parentType = IzdType.cbed;
         }
 
         byParent = {
-          parent_id: state.parent.id,
-          parent_type: parent_type
+          parentId: state.parent.id,
+          parentType
         };
       }
 
