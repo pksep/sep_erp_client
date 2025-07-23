@@ -205,13 +205,14 @@
                 </YTableTd>
 
                 <YTableTd
+                  class="assembly__td--long-names"
                   id="th4"
                   :data-testid="`${props.dataTestid}-TableBody-TdDesignation`"
                 >
                   {{ assemble?.designation }}
                 </YTableTd>
                 <YTableTd
-                  class="assembly__td-name"
+                  class="assembly__td--long-names assembly__td-name"
                   id="th5"
                   @click.stop="openIzd(assemble)"
                   @mousedown.stop
@@ -833,18 +834,18 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   state.cbedIds = [];
   state.productIds = [];
 
-  state.shipmentIds = ids;
+  if (state.filteringType === OrderTypeEnum.buyer) {
+    state.shipmentIds = ids;
+  }
   state.loader = true;
   for (const id of ids) {
     const entity = await getShipments(id);
     state.cbedIds = [...state.cbedIds, ...entity.cbed];
     state.productIds = [...state.productIds, ...entity.product];
   }
+  clearPaginationData();
+  await updateData();
   state.loader = false;
-
-  if (state.filteringType === OrderTypeEnum.sclad) {
-    state.shipmentIds = null;
-  }
 };
 
 const getOptionsPopover = computed(() => {
@@ -1035,19 +1036,10 @@ watch(
   [
     () => state.sortTypeValue,
     () => state.userIds,
-    () => state.shipmentIds,
-    () => state.cbedIds,
-    () => state.productIds,
     () => state.sortReadiness,
     () => state.parentData
   ],
   async () => {
-    if (
-      state.shipmentIds &&
-      !(state.cbedIds.length || state.productIds.length)
-    ) {
-      return;
-    }
     state.loader = true;
     clearPaginationData();
     await updateData();
@@ -1363,6 +1355,12 @@ td.assembly__td-type {
     vertical-align: middle;
     & :deep(.popover-yui-kit) {
       margin-top: 3px;
+    }
+  }
+  td.assembly__td--long-names {
+    word-wrap: break-word;
+    & button {
+      max-width: 100%;
     }
   }
 }
