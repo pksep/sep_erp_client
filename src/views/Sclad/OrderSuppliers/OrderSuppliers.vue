@@ -1,35 +1,35 @@
 <template>
-  <BasePage class="order-suppliers" data-testId="OrderSuppliers">
+  <BasePage class="order-suppliers" data-testid="OrderSuppliers">
     <template #title>{{ $t('sclad.suppliers') }}</template>
 
     <template #default>
-      <div class="order-suppliers__main" data-testId="OrderSuppliers-Main">
+      <div class="order-suppliers__main" data-testid="OrderSuppliers-Main">
         <YCalendar
           is-range
           :range
           class="order-suppliers__calendar"
-          data-testId="OrderSuppliers-Main-Calendar"
+          data-testid="OrderSuppliers-Main-Calendar"
           @change="handleRange"
         />
 
         <div
           class="order-suppliers__content"
-          data-testId="OrderSuppliers-Main-Content"
+          data-testid="OrderSuppliers-Main-Content"
         >
           <YSwitch
             class="order-suppliers__switch"
-            data-testId="OrderSuppliers-Main-Content-Switch"
+            data-testid="OrderSuppliers-Main-Content-Switch"
             :items="switchType"
             @change="unmountSwitch"
           />
 
           <div
             class="order-suppliers__table-wrapper"
-            data-testId="OrderSuppliers-Main-Content-TableWrapper"
+            data-testid="OrderSuppliers-Main-Content-TableWrapper"
           >
             <OrderSuppliersTable
               class="order-suppliers__table"
-              data-testId="OrderSuppliers-Main-Content-TableWrapper-Table"
+              data-testid="OrderSuppliers-Main-Content-TableWrapper-Table"
               is-show-vertical-scroll
               :items="stateOrderSuppliersTable.items"
               @unmount-scroll="callPaginationOrderSuppliers"
@@ -41,14 +41,14 @@
 
         <YButton
           class="order-suppliers__button"
-          data-testId="OrderSuppliers-Main-Button"
+          data-testid="OrderSuppliers-Main-Button"
           size="small"
           @click="handleOpenModalCreate"
         >
           <template #left-icon>
             <YIcon
               class="order-suppliers__icon"
-              data-testId="OrderSuppliers-Main-Button-Icon"
+              data-testid="OrderSuppliers-Main-Button-Icon"
               name="plus16"
               width="16"
               height="16"
@@ -61,7 +61,7 @@
 
       <ModalAddOrder
         :open="stateNew.isShowModalCreate"
-        data-testId="OrderSuppliers-Modal-AddOrder"
+        data-testid="OrderSuppliers-Modal-AddOrder"
         @unmount-close="unmountCloseModal"
         @unmount-create-stock-order="unmountCreateStockOrder"
         @unmount-create-delivery="unmountCreateDelivery"

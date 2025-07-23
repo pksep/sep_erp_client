@@ -1,9 +1,9 @@
 <template>
-  <div class="file-upload" :data-testId="`$FileUpload-${state.id}`">
+  <div class="file-upload" :data-testid="`$FileUpload-${state.id}`">
     <input
       type="file"
       class="file-upload__input"
-      :data-testId="`$FileUpload-${state.id}-input`"
+      :data-testid="`$FileUpload-${state.id}-input`"
       :accept
       :multiple
       @change="handleChange"
@@ -12,12 +12,12 @@
     <YIcon
       class="file-upload__icon"
       name="paperClip"
-      :data-testId="`$FileUpload-${state.id}-icon`"
+      :data-testid="`$FileUpload-${state.id}-icon`"
     />
 
     <div
       class="file-upload__text"
-      :data-testId="`$FileUpload-${state.id}-text`"
+      :data-testid="`$FileUpload-${state.id}-text`"
     >
       {{ state.label }}
     </div>

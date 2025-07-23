@@ -1,6 +1,6 @@
 <template>
-  <div class="users-block" :class="blockClass" data-testId="UsersBlock">
-    <div class="users-block__block" data-testId="UsersBlock-Block-1">
+  <div class="users-block" :class="blockClass" data-testid="UsersBlock">
+    <div class="users-block__block" data-testid="UsersBlock-Block-1">
       <AvatarBlock
         :url="state.imageSrc"
         :alt="user.initial"
@@ -8,15 +8,15 @@
         @unmount-edit="unmountsEditAvatar"
       />
 
-      <div class="users-block__header" data-testId="UsersBlock-Block-1-Header">
+      <div class="users-block__header" data-testid="UsersBlock-Block-1-Header">
         <div
           class="users-block__head"
-          data-testId="UsersBlock-Block-1-Header-Head"
+          data-testid="UsersBlock-Block-1-Header-Head"
         >
           <div
             v-if="isShow || !hasAccess"
             class="users-block__name"
-            data-testId="UsersBlock-Block-1-Header-Head-Name"
+            data-testid="UsersBlock-Block-1-Header-Head-Name"
           >
             {{ user.initial }}
           </div>
@@ -29,14 +29,14 @@
             placeholder="Введите ФИО"
             required
             :inputMessage="state.inputMessage"
-            data-testId="UsersBlock-Block-1-Header-Head-input"
+            data-testid="UsersBlock-Block-1-Header-Head-input"
             @update:model-value="unmountsInputName"
           />
 
           <div
             v-if="!isCreated"
             class="users-block__online"
-            data-testId="UsersBlock-Block-1-Header-Head-online"
+            data-testid="UsersBlock-Block-1-Header-Head-online"
           >
             Был в сети:
             {{ onlineDate }}
@@ -45,12 +45,12 @@
 
         <div
           class="users-block__attr"
-          data-testId="UsersBlock-Block-1-Header-Attr"
+          data-testid="UsersBlock-Block-1-Header-Attr"
         >
           <YButton
             type="outline"
             class="users-block__button"
-            data-testId="UsersBlock-Block-1-Header-Attr-Button"
+            data-testid="UsersBlock-Block-1-Header-Attr-Button"
             @click="unmountsShowHistoryModal"
           >
             История изменений
@@ -58,11 +58,11 @@
 
           <label
             class="users-block__label"
-            data-testId="UsersBlock-Block-1-Header-Attr-Label"
+            data-testid="UsersBlock-Block-1-Header-Attr-Label"
           >
             <span
               class="users-block__label-text"
-              data-testId="UsersBlock-Block-1-Header-Attr-Label-Text"
+              data-testid="UsersBlock-Block-1-Header-Attr-Label-Text"
               >Удаленное подключение</span
             >
 
@@ -72,14 +72,14 @@
               "
               v-model="user.remote_work"
               class="users-block__checkbox"
-              data-testId="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
+              data-testid="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
             />
           </label>
         </div>
       </div>
     </div>
 
-    <div class="users-block__block" data-testId="UsersBlock-Block-2">
+    <div class="users-block__block" data-testid="UsersBlock-Block-2">
       <StableContactInfo
         :user
         :is-show
@@ -114,12 +114,12 @@
 
     <div
       class="users-block__block users-block__block_textarea"
-      data-testId="UsersBlock-Block-3"
+      data-testid="UsersBlock-Block-3"
     >
-      <div class="users-block__info" data-testId="UsersBlock-Block-3-Info">
+      <div class="users-block__info" data-testid="UsersBlock-Block-3-Info">
         <div
           class="users-block__info-title"
-          data-testId="UsersBlock-Block-3-Info-Title"
+          data-testid="UsersBlock-Block-3-Info-Title"
         >
           Примечание
         </div>
@@ -131,14 +131,14 @@
           placeholder="Введите примечание"
           class="users-block__textarea"
           :class="errorClass.primetch"
-          data-testId="UsersBlock-Block-3-Info-Textarea"
+          data-testid="UsersBlock-Block-3-Info-Textarea"
         />
       </div>
 
-      <div class="users-block__info" data-testId="UsersBlock-Block-3-Info-2">
+      <div class="users-block__info" data-testid="UsersBlock-Block-3-Info-2">
         <div
           class="users-block__info-title"
-          data-testId="UsersBlock-Block-3-Info-2-title"
+          data-testid="UsersBlock-Block-3-Info-2-title"
         >
           Характеристики
         </div>
@@ -150,7 +150,7 @@
           placeholder="Введите характеристики"
           class="users-block__textarea"
           :class="errorClass.haracteristic"
-          data-testId="UsersBlock-Block-3-Info-2-textarea"
+          data-testid="UsersBlock-Block-3-Info-2-textarea"
         />
       </div>
     </div>
@@ -158,33 +158,33 @@
     <div
       v-if="state.files?.length || isEdit || isCreated"
       class="users-block__block"
-      data-testId="UsersBlock-Block-4"
+      data-testid="UsersBlock-Block-4"
     >
       <div
         class="users-block__info-title"
-        data-testId="UsersBlock-Block-4-Title"
+        data-testid="UsersBlock-Block-4-Title"
       >
         Медиа файлы
       </div>
 
-      <div class="users-block__flex" data-testId="UsersBlock-Block-4-Flex">
+      <div class="users-block__flex" data-testid="UsersBlock-Block-4-Flex">
         <YSlider
           ref="slider"
           v-if="formatedFile.length"
           :items="filesPath"
-          data-testId="UsersBlock-Block-4-Flex-Slide"
+          data-testid="UsersBlock-Block-4-Flex-Slide"
         />
 
         <div
           class="users-block__column"
-          data-testId="UsersBlock-Block-4-Flex-column"
+          data-testid="UsersBlock-Block-4-Flex-column"
         >
           <UsersFileTable
             class="users-block__file-table"
             v-if="formatedFile.length"
             :files="formatedFile"
             :choosed-ids="choosedFileIds"
-            data-testId="UsersBlock-Block-4-Flex-column-FileTable"
+            data-testid="UsersBlock-Block-4-Flex-column-FileTable"
             @unmount-change="unmountsChangeChooseFiles"
             @unmount-click-name="unmountsClickFileRow"
           />
@@ -192,12 +192,12 @@
           <div
             v-if="isShowFilesButtons"
             class="users-block__buttons"
-            data-testId="UsersBlock-Block-4-Flex-column-Buttons"
+            data-testid="UsersBlock-Block-4-Flex-column-Buttons"
           >
             <YButton
               :disabled="!state.choosenFiles.length"
               class="users-block__button small"
-              data-testId="UsersBlock-Block-4-Flex-column-Buttons-Print"
+              data-testid="UsersBlock-Block-4-Flex-column-Buttons-Print"
               @click="printFiles"
             >
               <template #left-icon>
@@ -206,7 +206,7 @@
                   :width="16"
                   :height="16"
                   name="printer"
-                  data-testId="UsersBlock-Block-4-Flex-column-Buttons-Print-Icon"
+                  data-testid="UsersBlock-Block-4-Flex-column-Buttons-Print-Icon"
                 />
               </template>
 
@@ -217,7 +217,7 @@
               :disabled="!state.choosenFiles.length"
               v-if="(isEdit || isCreated) && hasAccess"
               class="users-block__button"
-              data-testId="UsersBlock-Block-4-Flex-column-Buttons-Delete"
+              data-testid="UsersBlock-Block-4-Flex-column-Buttons-Delete"
               @click="unmountsDeleteFiles"
             >
               <template #left-icon>
@@ -226,7 +226,7 @@
                   :width="16"
                   :height="16"
                   name="trash"
-                  data-testId="UsersBlock-Block-4-Flex-column-Buttons-Delete-Icon"
+                  data-testid="UsersBlock-Block-4-Flex-column-Buttons-Delete-Icon"
                 />
               </template>
 
@@ -237,14 +237,14 @@
           <FileUpload
             v-if="(isEdit || isCreated) && hasAccess"
             multiple
-            data-testId="UsersBlock-Block-4-Flex-column-FileUpload"
+            data-testid="UsersBlock-Block-4-Flex-column-FileUpload"
             @unmount-change="unmountsChooseFile"
           />
 
           <YButton
             v-if="(isCreated || isEdit) && hasAccess"
             class="users-block__button users-block__button_end"
-            data-testId="UsersBlock-Block-4-Flex-column-AddFromBase"
+            data-testid="UsersBlock-Block-4-Flex-column-AddFromBase"
             @click="unmountsShowFileBaseModal"
           >
             <template #left-icon>
@@ -253,7 +253,7 @@
                 :width="16"
                 :height="16"
                 name="plus16"
-                data-testId="UsersBlock-Block-4-Flex-column-AddFromBase-Icon"
+                data-testid="UsersBlock-Block-4-Flex-column-AddFromBase-Icon"
               />
             </template>
 
@@ -266,11 +266,11 @@
     <div
       v-if="!isCreated"
       class="users-block__block"
-      data-testId="UsersBlock-Block-5"
+      data-testid="UsersBlock-Block-5"
     >
       <div
         class="users-block__info-title"
-        data-testId="UsersBlock-Block-5-Title"
+        data-testid="UsersBlock-Block-5-Title"
       >
         Объём выполненных работ
       </div>
@@ -280,30 +280,30 @@
         :range="rangeDateJobs"
         class="users-block__calendar users-block__calendar_results"
         @change="handleChangeRange"
-        data-testId="UsersBlock-Block-5-Calendar"
+        data-testid="UsersBlock-Block-5-Calendar"
       />
 
       <UsersWorkTable
         :results="sortedMarkByDate"
         @unmount-scroll="unmountsScrollWorks"
-        data-testId="UsersBlock-Block-5-WorkTable"
+        data-testid="UsersBlock-Block-5-WorkTable"
       />
     </div>
 
     <div
       v-if="isCreated || isEdit"
       class="users-block__bottom"
-      data-testId="UsersBlock-Bottom"
+      data-testid="UsersBlock-Bottom"
     >
       <YButton
         type="outline"
-        data-testId="UsersBlock-Bottom-Cancel"
+        data-testid="UsersBlock-Bottom-Cancel"
         @click="rejectSave"
       >
         Отменить
       </YButton>
 
-      <YButton data-testId="UsersBlock-Bottom-Save" @click="saveData">
+      <YButton data-testid="UsersBlock-Bottom-Save" @click="saveData">
         Сохранить
       </YButton>
     </div>

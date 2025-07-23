@@ -1,25 +1,25 @@
 <template>
   <YTable
-    :data-testId="`${props.dataTestid}-Table`"
+    :data-testid="`${props.dataTestid}-Table`"
     class="workers-for-izd-table"
   >
     <template #head>
       <YHeadTableRow
         class="workers-for-izd-table__head-row"
-        :data-testId="`${props.dataTestid}-HeadRow`"
+        :data-testid="`${props.dataTestid}-HeadRow`"
       >
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_checkbox"
-          :data-testId="`${props.dataTestid}-HeadRow-TotalCheckbox`"
+          :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox`"
         >
           <div
             class="workers-for-izd-table__wrapper"
-            :data-testId="`${props.dataTestid}-HeadRow-TotalCheckbox-Wrapper`"
+            :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox-Wrapper`"
           >
             <YCheckbox
               v-model="state.isTotalSelect"
               size="small"
-              :data-testId="`${props.dataTestid}-Checkbox`"
+              :data-testid="`${props.dataTestid}-Checkbox`"
               :disabled="isDisabledTotalSelect"
               @change="handleTotalSelect"
             />
@@ -28,35 +28,35 @@
 
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_number"
-          :data-testId="`${props.dataTestid}-HeadRow-Number`"
+          :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_order-number"
-          :data-testId="`${props.dataTestid}-HeadRow-OrderNumber`"
+          :data-testid="`${props.dataTestid}-HeadRow-OrderNumber`"
         >
           № заказа
         </YTableTh>
 
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_date-order"
-          :data-testId="`${props.dataTestid}-HeadRow-DateOrder`"
+          :data-testid="`${props.dataTestid}-HeadRow-DateOrder`"
         >
           Дата заказа
         </YTableTh>
 
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_count-made"
-          :data-testId="`${props.dataTestid}-HeadRow-CountMade`"
+          :data-testid="`${props.dataTestid}-HeadRow-CountMade`"
         >
           Кол-во сделанных по заказам
         </YTableTh>
 
         <YTableTh
           class="workers-for-izd-table__th workers-for-izd-table__th_count-shipment"
-          :data-testId="`${props.dataTestid}-HeadRow-CountShipment`"
+          :data-testid="`${props.dataTestid}-HeadRow-CountShipment`"
         >
           Кол-во в задании
         </YTableTh>
@@ -67,21 +67,21 @@
       <YTableRow
         v-for="(order, idx) in state.orders"
         :key="order.id"
-        :data-testId="`${props.dataTestid}-Row-${order.id}`"
+        :data-testid="`${props.dataTestid}-Row-${order.id}`"
         @mousedown="handleChangeSelect(!order.isSelected, order)"
       >
         <YTableTd
           class="workers-for-izd-table__td"
-          :data-testId="`${props.dataTestid}-Row-TdCheckbox-${order.id}`"
+          :data-testid="`${props.dataTestid}-Row-TdCheckbox-${order.id}`"
         >
           <div
             class="workers-for-izd-table__wrapper"
-            :data-testId="`${props.dataTestid}-Row-TdCheckbox-Wrapper-${order.id}`"
+            :data-testid="`${props.dataTestid}-Row-TdCheckbox-Wrapper-${order.id}`"
           >
             <YCheckbox
               size="small"
               :model-value="order.isSelected"
-              :data-testId="`${props.dataTestid}-Row-TdCheckbox-Wrapper-Checkbox-${order.id}`"
+              :data-testid="`${props.dataTestid}-Row-TdCheckbox-Wrapper-Checkbox-${order.id}`"
               @change="isSelect => handleChangeSelect(isSelect, order)"
               @mousedown.stop
             />
@@ -90,21 +90,21 @@
 
         <YTableTd
           class="workers-for-izd-table__td center"
-          :data-testId="`${props.dataTestid}-Row-TdNumber-${order.id}`"
+          :data-testid="`${props.dataTestid}-Row-TdNumber-${order.id}`"
         >
           {{ idx + 1 }}
         </YTableTd>
 
         <YTableTd
           class="workers-for-izd-table__td"
-          :data-testId="`${props.dataTestid}-Row-TdOrder-${order.id}`"
+          :data-testid="`${props.dataTestid}-Row-TdOrder-${order.id}`"
         >
           {{ order.stockOrder.number_order }}
         </YTableTd>
 
         <YTableTd
           class="workers-for-izd-table__td center"
-          :data-testId="`${props.dataTestid}-Row-TdDate-${order.id}`"
+          :data-testid="`${props.dataTestid}-Row-TdDate-${order.id}`"
         >
           {{
             order.stockOrder.date_order
@@ -115,14 +115,14 @@
 
         <YTableTd
           class="workers-for-izd-table__td center"
-          :data-testId="`${props.dataTestid}-Row-TdCount-${order.id}`"
+          :data-testid="`${props.dataTestid}-Row-TdCount-${order.id}`"
         >
           {{ order.countCreate }}
         </YTableTd>
 
         <YTableTd
           class="workers-for-izd-table__td"
-          :data-testId="`${props.dataTestid}-Row-TdShipment-${order.id}`"
+          :data-testid="`${props.dataTestid}-Row-TdShipment-${order.id}`"
         >
           <YInputNumber
             v-model="order.countShipments"
@@ -130,7 +130,7 @@
             size="small"
             is-integer
             :min="order.countCreate"
-            :data-testId="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
+            :data-testid="`${props.dataTestid}-Row-TdShipment-Input-${order.id}`"
             @update:modelValue="value => unmountChange(order.id, value)"
             @mousedown.stop
           />
