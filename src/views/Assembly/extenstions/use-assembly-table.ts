@@ -3,7 +3,8 @@ import {
   compareShipmentWorkingDate,
   dateToFormat,
   ModelAssemble,
-  moreMinusNum
+  moreMinusNum,
+  returnDificit
 } from '@sep-erp-server/zod-shared';
 import {
   AssemblyTableTypeEnum,
@@ -125,11 +126,14 @@ export const useAssembleTable = ({
         item.type_izd === ActionEntityTypes.cbed
           ? item.cbed?.deficit_by_sclad
           : item.cbed?.shipments_kolvo;
+
+      const calcaulateDeficit = returnDificit(item.cbed, item.cbed.quantity);
+
       return {
         ...defaultObject,
         orderedByPz: item?.cbed?.orderedByPz || 0,
         orderDemand: getNeeds,
-        deficit: getNeeds > 0 ? `-${getNeeds}` : 0,
+        deficit: getNeeds > 0 ? calcaulateDeficit : 0,
         countOfSclad: item?.cbed?.quantity
       };
     }
