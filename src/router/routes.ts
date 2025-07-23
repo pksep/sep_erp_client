@@ -133,10 +133,13 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/metalloworking/operation-metall/:operation/:name_operation',
-    name: 'Операции Металлообработки',
+    name: 'operation-metall',
     component: OparationDetalMetalloworking,
     props: true,
-    beforeEnter: changeMeta
+    beforeEnter: changeMeta,
+    meta: {
+      title: 'Операции металлообработки'
+    }
   },
   {
     path: '/assembly/operation-assemble/:operation/:name_operation',
@@ -190,15 +193,15 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cuttinglist',
-    name: 'Резка листа',
+    name: 'cuttinglist',
     component: CuttingList,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Резка листа' }
   },
   {
     path: '/complectmetall',
-    name: 'Комплектация Металлообработки',
+    name: 'complectmetall',
     component: ComplectMetall,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Комплектация металлообработки' }
   },
   {
     path: '/complect_kit/:assembly_id/:childId/:childType',
@@ -209,9 +212,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cuttingcircle',
-    name: 'Резка круга',
+    name: 'cuttingcircle',
     component: CuttingCircle,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Резка круга профиля' }
   },
   {
     path: '/defmatplanass',

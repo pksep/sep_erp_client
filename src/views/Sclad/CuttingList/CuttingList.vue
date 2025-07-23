@@ -1,8 +1,6 @@
 <template>
   <BasePage class="cutting-list" data-testid="CuttingList">
-    <template #title>
-      Комплектация производства - Заготовительная операция - Листовая Резка
-    </template>
+    <template #title> Резка листа </template>
 
     <template #default>
       <div class="cutting-list__content">

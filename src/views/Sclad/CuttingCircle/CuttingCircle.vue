@@ -1,9 +1,6 @@
 <template>
   <BasePage class="cutting-circle" data-testid="CuttingCircle">
-    <template #title>
-      Комплектация производства - Заготовительная операция - Резка круга /
-      профиля
-    </template>
+    <template #title> Резка круга профиля </template>
 
     <template #default>
       <div class="cutting-circle__content">

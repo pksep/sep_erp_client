@@ -45,6 +45,7 @@
           :open="state.openBaseProduct"
           :list="state.items"
           :is-one="props.isOne"
+          :is-show-detal
           @unmount="unmountBaseProduct"
           @close="state.openBaseProduct = false"
           :data-testid="`${props.dataTestid}Modal`"

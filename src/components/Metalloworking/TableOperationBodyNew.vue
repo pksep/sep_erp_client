@@ -11,6 +11,7 @@
       <div class="table-operation-body__filters">
         <ParentFilter
           class="table-operation-body__parent-filter"
+          :is-show-detal="false"
           @unmount-select="unmountChangePrantData"
         />
 
