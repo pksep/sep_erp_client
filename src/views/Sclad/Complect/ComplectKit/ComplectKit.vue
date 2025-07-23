@@ -592,15 +592,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybillForStock';
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
-import {
-  computed,
-  onMounted,
-  reactive,
-  onBeforeUnmount,
-  nextTick,
-  ref,
-  watch
-} from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';

@@ -176,7 +176,6 @@
  * Кликнул на "отметку выбора" - "кнопка Разкомплектовать"
  */
 
-import { showMessage } from '@/utils';
 import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
