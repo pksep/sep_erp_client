@@ -1,23 +1,17 @@
 <template>
-  <div data-testid="ProductionTask-Container">
-    <h3 data-testid="ProductionTask-Title">Производственные задания</h3>
+  <BasePage data-testid="ProductionTask-Container">
+    <template #title> Производственные задания </template>
     <div data-testid="ProductionTask-ButtonContainer">
-      <div class="btn-control" data-testid="ProductionTask-ButtonControl-Left">
-        <button
-          @click="toGoCreateProductionPage"
-          class="btn btn-add"
-          data-testid="ProductionTask-CreateButton"
-        >
-          Создание производственного задания
-        </button>
-        <div data-testid="ProductionTask-ButtonControl-Right">
-          <MiniNavigation
-            @unmount="switchProductionOperationType"
-            :arrData="['Все', 'МО', 'Сборка']"
-            :default_item="false"
-            data-testid="ProductionTask-FilterByProductTask"
-          />
-        </div>
+      <div
+        data-testid="ProductionTask-ButtonControl-Right"
+        style="width: fit-content"
+      >
+        <YSwitch
+          @change="switchProductionOperationType"
+          :items="['Все', 'Сборка', 'Металлообработка']"
+          :default_item="false"
+          data-testid="ProductionTask-FilterByProductTask"
+        />
       </div>
     </div>
 
@@ -26,30 +20,18 @@
       data-testid="ProductionTask-ContentContainer"
     >
       <div
-        class="task-container"
+        class="left-container"
         data-testid="ProductionTask-ContentContainer-Block"
       >
-        <h3 data-testid="ProductionTask-ContentContainer-H3">
-          Таблица производственных заданий
-        </h3>
-        <div>
-          Статус:
-          <select
-            class="select"
-            v-model="state.status"
-            data-testid="ProductionTask-StatusSelect"
-          >
-            <option
-              v-for="status in Object.values(StatusProductionTaskEnum)"
-              :key="status"
-              :value="status"
-              data-testid="TaskTable-Td-StatusOption"
-            >
-              {{ status }}
-            </option>
-          </select>
-        </div>
-        <div>
+        <div class="task-container">
+          <h3 data-testid="ProductionTask-ContentContainer-H3">
+            Таблица производственных заданий
+          </h3>
+
+          <FilterStatus
+            style="margin-top: 15px"
+            @change="newStatus => (state.status = newStatus)"
+          />
           <TaskTable
             @unmount-click="selectRows"
             @unmount-dbclick="dbClickRows"
@@ -58,9 +40,20 @@
             :status="state.status"
             :production-operation-type="state.productionType"
             :show-status="true"
-            :style="'width: 100%; height: 700px; overflow: scroll'"
+            :style="'width: 100%; margin-top: 15px'"
             data-testid="ProductionTask-TaskTable"
           />
+        </div>
+
+        <div data-testid="ProductionTask-ButtonControl-Right">
+          <YButton
+            @click="toGoCreateProductionPage"
+            size="small"
+            data-testid="ProductionTask-CreateButton"
+            style="margin-left: auto; margin-top: 15px"
+          >
+            Создание ПЗ
+          </YButton>
         </div>
       </div>
       <div
@@ -126,7 +119,7 @@
         :data-testid="`ProductionTask-ModalSelectProductionType`"
       />
     </div>
-  </div>
+  </BasePage>
   <Loader v-if="state.loader" data-testid="ProductionTask-Loader" />
 </template>
 
@@ -148,8 +141,9 @@ import {
 } from '@sep-erp-server/zod-shared';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import { useRouter } from 'vue-router';
-import MiniNavigation from '@/UI/MiniNavigation.vue';
 import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -241,16 +235,16 @@ const fetchTOpeartionList = async (
   }
 };
 
-const switchProductionOperationType = async (inx: number): Promise<void> => {
-  if (inx === 1) {
+const switchProductionOperationType = async ({ index }): Promise<void> => {
+  if (index === 0) {
     state.productionType = null;
     await filterByProductionTask();
-  } else if (inx === 2) {
-    state.productionType = StockOrderType.metall;
-    await filterByProductionTask(StockOrderType.metall);
-  } else if (inx === 3) {
+  } else if (index === 1) {
     state.productionType = StockOrderType.ass;
     await filterByProductionTask(StockOrderType.ass);
+  } else if (index === 2) {
+    state.productionType = StockOrderType.metall;
+    await filterByProductionTask(StockOrderType.metall);
   }
 };
 
@@ -351,9 +345,25 @@ onMounted(async () => {
   height: fit-content;
   justify-content: space-between;
   width: 100%;
+  gap: 15px;
+  margin-top: 15px;
 }
 
+.left-container,
 .right-container {
   width: 50%;
+}
+
+.task-container {
+  background-color: var(--white);
+  border-radius: 5px;
+  padding: 15px;
+  overflow: hidden;
+  height: calc(100vh - 270px);
+
+  h3 {
+    font-size: 18px;
+    margin: 0;
+  }
 }
 </style>
