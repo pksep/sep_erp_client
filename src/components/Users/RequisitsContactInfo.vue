@@ -2,11 +2,11 @@
   <UserContactInfo
     class="requisits-contact-info"
     :can-create="(isEdit || isCreated) && hasAccess"
-    data-testId="UsersBlock-Block-2-ContactInfo-2"
+    data-testid="UsersBlock-Block-2-ContactInfo-2"
     @unmount-create="unmountsCreateAdditionalInfo"
   >
     <UserRowInfo
-      data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1"
+      data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1"
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -23,14 +23,14 @@
             class="requisits-contact-info__row-input minor"
             placeholder="Введите номер"
             v-model="user.requisites[0].value"
-            data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
+            data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
           />
         </template>
       </template>
     </UserRowInfo>
 
     <UserRowInfo
-      data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
+      data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -47,14 +47,14 @@
             class="requisits-contact-info__row-input minor"
             placeholder="Введите адрес"
             v-model="user.requisites[4].value"
-            data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
+            data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
           />
         </template>
       </template>
     </UserRowInfo>
 
     <UserRowInfo
-      data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
+      data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -71,14 +71,14 @@
             class="requisits-contact-info__row-input minor"
             placeholder="Введите адрес"
             v-model="user.requisites[3].value"
-            data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
+            data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
           />
         </template>
       </template>
     </UserRowInfo>
 
     <UserRowInfo
-      data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2"
+      data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2"
       :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
@@ -95,14 +95,14 @@
             class="requisits-contact-info__row-input minor"
             placeholder="Введите почту"
             v-model="user.requisites[1].value"
-            data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
+            data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
           />
         </template>
       </template>
     </UserRowInfo>
 
     <UserRowInfo
-      data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
+      data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
       :can-edit="!isShow && hasAccess"
       ref="userRowInfoRef"
     >
@@ -120,7 +120,7 @@
             class="requisits-contact-info__row-input minor"
             placeholder="Введите ник"
             v-model="user.requisites[2].value"
-            data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
+            data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
           />
         </template>
       </template>
@@ -132,7 +132,7 @@
       can-delete
       type="additional"
       :can-edit="!isShow && hasAccess"
-      :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}`"
+      :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}`"
       @unmount-delete="unmountsDeleteAdditionalInfo(info)"
     >
       <template #title>
@@ -145,7 +145,7 @@
             class="requisits-contact-info__row-dropdown requisits-contact-info__row-dropdown_default requisits-contact-info__row-dropdown_small"
             :options="optionsRequisits"
             :default-option="$tt('staff.requisites', info.title.type)"
-            :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-dropdown`"
+            :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-dropdown`"
             @change="type => unmountsChangeRequisitType(info, type)"
           />
         </template>
@@ -161,7 +161,7 @@
             class="requisits-contact-info__row-input minor"
             :placeholder="getPlaceholderType(info.title.type)"
             v-model="info.value"
-            :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
+            :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
           />
         </template>
       </template>

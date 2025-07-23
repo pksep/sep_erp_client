@@ -1,107 +1,108 @@
 <template>
-  <YModal
-    :open="props.open"
-    @close="handleClose"
+  <ModalRight
     class="modal-history-action"
+    :open="props.open"
+    width="760px"
     :data-testid="props.dataTestid"
+    @unmount-close="handleClose"
   >
-    <h3
-      :data-testid="`${props.dataTestid}-Title`"
-      class="modal-history-action__title"
-    >
-      История изменений
-    </h3>
-    <div
-      v-if="typeof props.name === 'string'"
-      class="modal-history-action__information"
-    >
-      <span class="modal-history-action__information-title">
-        {{ props.name }}
-      </span>
-    </div>
-    <div
-      class="modal-history-action__information"
-      v-else-if="Boolean(props.name)"
-      v-for="(name, inx) of props.name"
-      :key="name.key"
-      :data-testid="`${props.dataTestid}-Information${inx}`"
-    >
-      <span
-        class="modal-history-action__information-title"
-        :data-testid="`${props.dataTestid}-Information-Title${inx}`"
-      >
-        {{ name.key }}
-      </span>
-      <span
-        class="modal-history-action__information-text"
-        :data-testid="`${props.dataTestid}-Information-Text${inx}`"
-      >
-        {{ name.value }}
-      </span>
-    </div>
+    <template #title> История изменений </template>
 
-    <YTable
-      v-if="state.getActions.length"
-      class="table-yui-kit"
-      :data-testid="`${props.dataTestid}-Table`"
-    >
-      <template #head>
-        <YHeadTableRow
-          class="modal-history-action__head-row"
-          :data-testid="`${props.dataTestid}-Thead-TableRow`"
+    <template #default>
+      <div class="modal-history-action__content">
+        <div
+          v-if="typeof props.name === 'string'"
+          class="modal-history-action__information"
         >
-          <YTableTh
-            class="modal-history-action__th modal-history-action__th_date"
-            :data-testid="`${props.dataTestid}-Thead-Date`"
-            width="185"
-          >
-            Дата
-          </YTableTh>
-
-          <YTableTh
-            class="modal-history-action__th modal-history-action__th_user"
-            :data-testid="`${props.dataTestid}-Thead-User`"
-            width="210"
-          >
-            Пользователь
-          </YTableTh>
-
-          <YTableTh
-            class="modal-history-action__th modal-history-action__th_job"
-            :data-testid="`${props.dataTestid}-Thead-Action`"
-            width="303"
-          >
-            Действие
-          </YTableTh>
-        </YHeadTableRow>
-      </template>
-
-      <template #body>
-        <YTableRow
-          class="modal-history-action__row"
-          v-for="action in state.getActions"
-          :key="action.id"
-          :data-testid="`${props.dataTestid}-Tbody-TableRow${action.id}`"
+          <span class="modal-history-action__information-title">
+            {{ props.name }}
+          </span>
+        </div>
+        <div
+          class="modal-history-action__information"
+          v-else-if="Boolean(props.name)"
+          v-for="(name, inx) of props.name"
+          :key="name.key"
+          :data-testid="`${props.dataTestid}-Information${inx}`"
         >
-          <YTableTd class="modal-history-action__td">
-            {{ parseDateHandle(action.createdAt) }}
-          </YTableTd>
+          <span
+            class="modal-history-action__information-title"
+            :data-testid="`${props.dataTestid}-Information-Title${inx}`"
+          >
+            {{ name.key }}
+          </span>
+          <span
+            class="modal-history-action__information-text"
+            :data-testid="`${props.dataTestid}-Information-Text${inx}`"
+          >
+            {{ name.value }}
+          </span>
+        </div>
 
-          <YTableTd class="modal-history-action__td">
-            {{ action?.user?.login }}
-          </YTableTd>
+        <YTable
+          v-if="state.getActions.length"
+          class="table-yui-kit"
+          :data-testid="`${props.dataTestid}-Table`"
+        >
+          <template #head>
+            <YHeadTableRow
+              class="modal-history-action__head-row"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            >
+              <YTableTh
+                class="modal-history-action__th modal-history-action__th_date"
+                :data-testid="`${props.dataTestid}-Thead-Date`"
+                width="185"
+              >
+                Дата
+              </YTableTh>
 
-          <YTableTd class="modal-history-action__td">
-            {{ action?.parsedActionsText?.join(', \n') }}
-          </YTableTd>
-        </YTableRow>
-      </template>
-    </YTable>
+              <YTableTh
+                class="modal-history-action__th modal-history-action__th_user"
+                :data-testid="`${props.dataTestid}-Thead-User`"
+                width="210"
+              >
+                Пользователь
+              </YTableTh>
 
-    <p v-else>Нет сохраненных действий пользователей</p>
+              <YTableTh
+                class="modal-history-action__th modal-history-action__th_job"
+                :data-testid="`${props.dataTestid}-Thead-Action`"
+                width="303"
+              >
+                Действие
+              </YTableTh>
+            </YHeadTableRow>
+          </template>
 
-    <MiniLoader v-if="state.loader" />
-  </YModal>
+          <template #body>
+            <YTableRow
+              class="modal-history-action__row"
+              v-for="action in state.getActions"
+              :key="action.id"
+              :data-testid="`${props.dataTestid}-Tbody-TableRow${action.id}`"
+            >
+              <YTableTd class="modal-history-action__td">
+                {{ parseDateHandle(action.createdAt) }}
+              </YTableTd>
+
+              <YTableTd class="modal-history-action__td">
+                {{ action?.user?.login }}
+              </YTableTd>
+
+              <YTableTd class="modal-history-action__td">
+                {{ action?.action.map(action => action.text).join(', \n') }}
+              </YTableTd>
+            </YTableRow>
+          </template>
+        </YTable>
+
+        <p v-else>Нет сохраненных действий пользователей</p>
+
+        <MiniLoader v-if="state.loader" />
+      </div>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -115,6 +116,8 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
+import ModalRight from '@/UI/ModalRight.vue';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 const handleClose = () => {
   closeModal();
@@ -137,7 +140,7 @@ const state = reactive({
   openModal: false
 });
 
-const emits = defineEmits(['close']);
+const emits = defineEmits<IYModalEmit>();
 
 const fetchActions = async () => {
   try {
@@ -154,20 +157,12 @@ const fetchActions = async () => {
 };
 
 const closeModal = () => {
-  state.openModal = false;
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('unmount-close');
 };
 
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
 };
-
-//  Оставил для будущего (не понятно назначение)
-// const formatForTableHandle = actions => {
-//   return formatForTable(actions);
-// };
 
 watch(
   () => props.open,
@@ -195,25 +190,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.modal-history-action {
-  width: var(--history-action-width, max-content);
-  display: grid;
-  position: fixed;
-  z-index: 11;
-  align-content: start;
-  & :deep(.modal-yui-kit__modal-content) {
-    width: 760px;
-    display: grid;
-    padding: 30px;
-    gap: 15px;
-  }
-  & .modal-history-action__title {
-    margin: 0;
-    font-weight: bold;
-    font-size: 20px;
-  }
-}
-
 table.table-yui-kit {
   margin: 0;
   border: 0;

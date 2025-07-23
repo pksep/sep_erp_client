@@ -410,7 +410,7 @@
       v-if="state.historyShow"
       :open="state.historyShow"
       :entity-id="props.techProcessId"
-      @close="state.historyShow = false"
+      @unmount-close="state.historyShow = false"
       :type="ActionEntityTypes.tech_process"
       :name="[]"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"

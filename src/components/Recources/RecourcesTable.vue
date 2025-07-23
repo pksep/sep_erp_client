@@ -2,17 +2,17 @@
   <YTable
     class="resources-table__table"
     is-show-vertical-scroll
-    :data-testId="`${props.dataTestid}`"
+    :data-testid="`${props.dataTestid}`"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
       <YHeadTableRow
         class="resources-table__head-row"
-        :data-testId="`${props.dataTestid}-HeadRow`"
+        :data-testid="`${props.dataTestid}-HeadRow`"
       >
         <YTableTh
           class="resources-table__th"
-          :data-testId="`${props.dataTestid}-HeadRow-Title`"
+          :data-testid="`${props.dataTestid}-HeadRow-Title`"
         >
           {{ headerTitle }}
         </YTableTh>
@@ -25,7 +25,7 @@
         show-history
         v-model="state.searchString"
         :placeholder="searchPlaceholder"
-        :data-testId="`${props.dataTestid}-Search`"
+        :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -39,13 +39,13 @@
         :class="{
           'table-row_active': item.id === state.selectedId
         }"
-        :data-testId="`${props.dataTestid}-Row-${item.id}`"
+        :data-testid="`${props.dataTestid}-Row-${item.id}`"
         @click="handleClick(item.id)"
         @dblclick="handleDoubleClick(item as T)"
       >
         <YTableTd
           class="resources-table__td"
-          :data-testId="`${props.dataTestid}-Row-${item.id}-Name`"
+          :data-testid="`${props.dataTestid}-Row-${item.id}-Name`"
         >
           {{ item.name }}
         </YTableTd>

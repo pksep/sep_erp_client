@@ -362,7 +362,7 @@
     :entity-id="state.entity.id"
     :name="state.historyActionName"
     :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-    @close="state.historyModal = false"
+    @unmount-close="state.historyModal = false"
   />
 </template>
 

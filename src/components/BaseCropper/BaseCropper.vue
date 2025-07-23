@@ -2,12 +2,12 @@
   <div
     ref="container"
     class="base-cropper"
-    :data-testId="`BaseCropper-${state.id}`"
+    :data-testid="`BaseCropper-${state.id}`"
   >
     <canvas
       ref="canvas"
       class="base-cropper__canvas"
-      :data-testId="`BaseCropper-${state.id}-canvas`"
+      :data-testid="`BaseCropper-${state.id}-canvas`"
       @mousedown="startMove"
       @wheel.prevent="scaleImage"
     ></canvas>

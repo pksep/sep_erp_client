@@ -111,11 +111,9 @@ const usePopover = () => {
    * Выставляем все is-show - false
    */
   const closeAllPopovers = (): void => {
-    let popovers = Object.entries(state.popoverOpen);
-
-    popovers = popovers.map(([key]) => [key, false]);
-
-    state.popoverOpen = Object.fromEntries(popovers);
+    for (const key in state.popoverOpen) {
+      state.popoverOpen[key] = false;
+    }
   };
 
   return { state, openPopover, togglePopover, closePopover };
