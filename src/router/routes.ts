@@ -78,18 +78,16 @@ import profileRoute from '@/router/routes/profile';
 import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
 
 import { $tt } from '@/utils/translate';
-import { useBreadcrumbsStore } from '@/stores/breadcrumbs';
 
 const changeMeta = (to: any, from: any, next: any): void => {
-  const breadCrumbsStore = useBreadcrumbsStore();
   const index = routes.findIndex(route => route.name === to.name);
+
   if (from.path !== '/' && routes[index]) {
     if (!routes[index].meta) {
       routes[index].meta = {};
     }
 
     routes[index].meta.parent = from.path;
-    breadCrumbsStore.setPath(from.path);
   } else {
     routes[index].meta = { parent: to?.meta?.parent || null };
   }

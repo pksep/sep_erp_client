@@ -11,6 +11,7 @@ import { isAuth } from '@/router/modules/auth';
 import { RouterSseEvents } from '@/router/modules/sse';
 import { useAuthStore } from '@/stores/auth';
 import { useSolidworksStore } from '@/stores/solidworks';
+import { useNavigationStore } from '@/stores/navigation';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -31,6 +32,9 @@ router.beforeEach((to, from, next) => {
     // Optionally, store the updated route name in the `meta` or `state`
     to.meta.routeName = newRouteName;
   }
+
+  const navStore = useNavigationStore();
+  navStore.updateRouteState(to, from);
 
   next();
 });
