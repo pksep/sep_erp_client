@@ -201,6 +201,7 @@
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Popover`"
             @click.stop="toggleShipmentPopover(item.id, $event)"
+            @dblclick.stop
           >
             <div
               class="table-complect__wrapper"
@@ -269,6 +270,7 @@
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Name`"
             @click.stop="handleClickName(item.entityId)"
+            @dblclick.stop
           >
             <div class="table-complect__name-wrapper">
               {{ item.name }}
@@ -320,6 +322,7 @@
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Operations`"
             @click="handleClickOperation(item.id)"
+            @dblclick.stop
           >
             {{ item.operations }}
           </YTableTd>
@@ -419,6 +422,7 @@
               class="table-complect__td center"
               :data-testid="`${props.dataTestid}-TableRow${item.id}-Kit${kit.id}-Kit`"
               @click.stop="toggleKitPopover(kit.id, $event)"
+              @dblclick.stop
             >
               <div
                 class="table-complect__wrapper"
