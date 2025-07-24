@@ -97,7 +97,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
     item: ModelProductionTask & {
       createdAt: string;
       commonTimeExecution: number;
-      desciption: string;
+      description: string;
     }
   ): ITableTaskByUserItem => {
     return {
@@ -107,7 +107,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
       timeExecution: getTime(item.commonTimeExecution),
       totalPercent: 0,
       dateExecution: dateToFormat(item.due_data),
-      description: item.desciption
+      description: item.description
     };
   };
 

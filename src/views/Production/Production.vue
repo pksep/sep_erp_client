@@ -45,7 +45,7 @@
               isOpen => unmountToggleAccordion(isOpen, 'isProductionOpen')
             "
           >
-            <BodyUserByProductionTask />
+            <BodyUserByProductionTask class="production__user-by-production" />
           </Accordion>
 
           <Accordion
@@ -57,7 +57,7 @@
               isOpen => unmountToggleAccordion(isOpen, 'isResultOpen')
             "
           >
-            2
+            <BodyProductionResultWork class="production__result-work" />
           </Accordion>
         </div>
       </div>
@@ -213,6 +213,7 @@ import { $tt } from '@/utils/translate';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import BodyUserByProductionTask from '@/components/Production/BodyUserByProductionTask.vue';
+import BodyProductionResultWork from '@/components/Production/BodyProductionResultWork.vue';
 
 const router = useRouter();
 

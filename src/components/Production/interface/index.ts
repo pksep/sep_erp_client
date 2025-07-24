@@ -40,3 +40,16 @@ export interface ITableTaskByUserItem {
 export interface ITableTaskByUserProps {
   items: ITableTaskByUserItem[];
 }
+
+export interface ITableProductionResultWorkItem {
+  id: number;
+  tabel: string;
+  name: string;
+  countPosition: number;
+  countEntity: number;
+  executionTime: string;
+}
+
+export interface ITableProductionResultWorkProps {
+  items: ITableProductionResultWorkItem[];
+}

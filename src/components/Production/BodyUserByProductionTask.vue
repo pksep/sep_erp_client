@@ -106,7 +106,8 @@ const unmountSelectUser = async (id: number): Promise<void> => {
 
 <style scoped>
 .body-user-by-production-task,
-.body-user-by-production-task__table-wrapper {
+.body-user-by-production-task__table-wrapper,
+.body-user-by-production-task__block {
   display: flex;
   flex-direction: column;
 }
@@ -133,5 +134,14 @@ const unmountSelectUser = async (id: number): Promise<void> => {
 
 .body-user-by-production-task__button {
   align-self: flex-end;
+}
+
+.body-user-by-production-task__block {
+  gap: 15px;
+}
+
+.body-user-by-production-task__title {
+  color: var(--black);
+  font-size: 18px;
 }
 </style>

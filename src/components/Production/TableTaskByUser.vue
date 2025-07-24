@@ -90,11 +90,16 @@
 
         <!-- Общий % выполнения -->
         <YTableTd class="table-task-by-user__td">
-          <div class="table-task-by-user__percent-wrapper">
-            <YCircleProgres class="table-task-by-user__progress" />
+          <div class="table-task-by-user__wrapper">
+            <div class="table-task-by-user__percent-wrapper">
+              <YCircularProgress
+                class="table-task-by-user__progress"
+                :percent="item.totalPercent"
+              />
 
-            <div class="table-task-by-user__percent">
-              {{ item.totalPercent }} %
+              <div class="table-task-by-user__percent">
+                {{ item.totalPercent }} %
+              </div>
             </div>
           </div>
         </YTableTd>
@@ -125,6 +130,7 @@ defineProps<ITableTaskByUserProps>();
 
 <style scoped>
 .table-task-by-user {
+  color: var(--black3);
 }
 .table-task-by-user__head-row {
 }
@@ -163,12 +169,17 @@ th.table-task-by-user__th {
 }
 
 .table-task-by-user__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 .table-task-by-user__badges {
 }
 
 .table-task-by-user__percent-wrapper {
+  display: flex;
+  justify-content: space-between;
+  width: 7.5ch;
 }
 
 .table-task-by-user__progress {
