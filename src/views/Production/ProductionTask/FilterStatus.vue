@@ -22,7 +22,7 @@ const state = reactive({
     {
       value: StatusProductionTaskEnum.inactive,
       label: StatusProductionTaskEnum.inactive,
-      type: 'orange'
+      type: 'red'
     },
     {
       value: StatusProductionTaskEnum.archive,
@@ -41,4 +41,8 @@ const handleChange = (newValue: string[]) => {
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+:deep(.filter-yui-kit__select-wrapper) {
+  z-index: 5 !important;
+}
+</style>

@@ -41,7 +41,7 @@
               :status="state.status"
               :production-operation-type="state.productionType"
               :show-status="true"
-              style="width: 100%"
+              :style="'width: 100%'"
               data-testid="ProductionTask-TaskTable"
             />
           </div>
@@ -62,50 +62,50 @@
         class="right-container"
         data-testid="ProductionTask-TaskByUsersTableContainer"
       >
-        <div
-          v-if="
-            state.tOperationMetallList.length &&
-            state.productionType !== StockOrderType.ass
-          "
+        <Accordion
+          class="accordion"
+          title="Операции по металлообработке"
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
         >
-          <h3 data-testid="ProductionTask-MetalloworkingTOperation-H3">
-            Операции по Металлообработки
-          </h3>
           <TOperationList
+            v-if="
+              state.tOperationMetallList.length &&
+              state.productionType !== StockOrderType.ass
+            "
             :operations="state.tOperationMetallList"
             :production-type="StockOrderType.metall"
             :select-production-task-id="state.selectProductionTaskId"
             data-testid="ProductionTask-Metalloworking-TOperationList"
           />
-        </div>
-
-        <div
-          v-if="
-            state.tOpeartionAssemblyList.length &&
-            state.productionType !== StockOrderType.metall
-          "
+        </Accordion>
+        <Accordion
+          class="accordion"
+          title="Операции по сборке"
           data-testid="ProductionTask-AssemblyTOperation-Container"
         >
-          <h3 data-testid="ProductionTask-AssemblyTOperation-H3">
-            Операции по Сборке
-          </h3>
           <TOperationList
+            v-if="
+              state.tOpeartionAssemblyList.length &&
+              state.productionType !== StockOrderType.metall
+            "
             :operations="state.tOpeartionAssemblyList"
             :production-type="StockOrderType.ass"
             :select-production-task-id="state.selectProductionTaskId"
             data-testid="ProductionTask-Assembly-TOperationList"
           />
-        </div>
-        <div data-testid="ProductionTask-Empl-Container">
-          <h3 data-testid="ProductionTask-Empl-Container-H3">Исполнители</h3>
+        </Accordion>
+        <Accordion
+          class="accordion"
+          title="Исполнители"
+          data-testid="ProductionTask-Empl-Container"
+        >
           <TaskByUsersTable
             :production-task-id="state.selectProductionTaskId"
             :user-positions="state.userPositions"
             :key="state.userPositionTableKey"
             data-testid="ProductionTask-TaskByUsersTable"
           />
-        </div>
+        </Accordion>
       </div>
       <ModalOneProductionTask
         :production-task-id="state.selectProductionTaskId"
@@ -146,6 +146,7 @@ import { useRouter } from 'vue-router';
 import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
+import Accordion from '@/UI/Accordion/Accordion.vue';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -161,6 +162,7 @@ const state = reactive({
   }),
 
   loader: false,
+  rightSideLoader: false,
 
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
@@ -186,7 +188,7 @@ const selectRows = async (item: ModelProductionTask): Promise<void> => {
     unicalUsersInPZ(operationPositions, unicalsUsers);
   }
 
-  state.loader = true;
+  state.rightSideLoader = true;
   await fetchTOpeartionList(
     {
       productionOperationType: item.working_type,
@@ -194,7 +196,7 @@ const selectRows = async (item: ModelProductionTask): Promise<void> => {
     },
     true
   );
-  state.loader = false;
+  state.rightSideLoader = false;
 
   state.userPositionTableKey = random(1, 999);
 };
@@ -333,15 +335,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.btn-control {
-  height: auto;
-  justify-content: space-between;
-}
-
-.btn-control > button {
-  margin-top: 0px;
-}
-
 .content-container {
   display: flex;
   height: fit-content;
@@ -356,6 +349,11 @@ onMounted(async () => {
   width: 50%;
 }
 
+.right-container {
+  height: calc(100vh - 215px);
+  overflow-y: auto;
+}
+
 .task-container {
   background-color: var(--white);
   border-radius: 5px;
@@ -367,5 +365,20 @@ onMounted(async () => {
     font-size: 18px;
     margin: 0;
   }
+}
+
+.accordion {
+  background-color: var(--white);
+  border-radius: 5px;
+  margin-bottom: 15px;
+}
+
+:deep(.accordion__summary h3) {
+  font-weight: 400;
+  color: var(--black);
+}
+
+:deep(.accordion__summary__button) {
+  background-color: var(--blue15) !important;
 }
 </style>
