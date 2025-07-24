@@ -46,7 +46,7 @@
               Кол-во на 1 СБ
             </YTableTh>
             <YTableTh data-testid="ComplectationTable-Th-TotalQuantity">
-              Кол-во всего
+              Кол-во на складе
             </YTableTh>
             <YTableTh
               style="padding-inline: 15px"
@@ -72,7 +72,7 @@
             </YTableTh>
           </YHeadTableRow>
         </template>
-        {{ console.error(props) }}
+
         <template #body>
           <YTableRow
             v-for="komp of state.komplect"
