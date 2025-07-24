@@ -3,8 +3,8 @@
     <div class="order-filter__header" @click="handleClick">
       <YIcon
         name="filter"
-        :width="24"
-        :height="24"
+        :width="16"
+        :height="16"
         class="order-filter__icon"
       />
 
