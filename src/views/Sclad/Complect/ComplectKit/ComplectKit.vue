@@ -106,7 +106,10 @@
               <col style="width: 100px" />
             </template>
             <template #head>
-              <YHeadTableRow data-testid="ComplectKit-Table-HeadRow">
+              <YHeadTableRow
+                data-testid="ComplectKit-Table-HeadRow"
+                style="height: 50px; color: var(--black3)"
+              >
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-Check"
                   rowspan="3"
@@ -176,7 +179,10 @@
                   Наборы
                 </YTableTh>
               </YHeadTableRow>
-              <YHeadTableRow data-testid="ComplectKit-TableHeadRow-Kits">
+              <YHeadTableRow
+                data-testid="ComplectKit-TableHeadRow-Kits"
+                style="height: 50px; color: var(--black3)"
+              >
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-AssemblyInfo"
                   colspan="4"
@@ -211,7 +217,7 @@
               </YHeadTableRow>
               <YHeadTableRow
                 data-testid="ComplectKit-MovementTable-FixedRow"
-                style="height: 50px"
+                style="height: 50px; color: var(--text-blue)"
               >
                 <YTableTh
                   data-testid="ComplectKit-MovementTable-QuantityColumn"
@@ -1084,7 +1090,6 @@ onMounted(async () => {
   & th {
     line-height: 18px;
     height: 30px;
-    color: var(--black3);
   }
 
   & td {
