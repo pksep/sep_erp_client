@@ -1177,15 +1177,11 @@ onMounted(async () => {
     if (findMaterial) {
       detal.zag = findMaterial;
       const { workpiece_characterization } = detal;
-      findMaterial.mass =
-        (findMaterial?.mass || 0) + workpiece_characterization?.mass || 0 / 100;
-      findMaterial.mass = _.round(findMaterial?.mass || 0, 2);
+      findMaterial.mass = workpiece_characterization.mass;
 
-      findMaterial.len = findMaterial.len =
-        (findMaterial?.len || 0) + workpiece_characterization?.length ||
-        0 / 100;
-
-      findMaterial.len = _.round(findMaterial.len, 2);
+      findMaterial.len = (
+        (workpiece_characterization?.length || 0) / 1000
+      ).toFixed(3);
     }
 
     if (detal.parent_type === IzdType.product)
