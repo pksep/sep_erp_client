@@ -108,7 +108,7 @@ import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
-import { ActionEntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import MiniLoader from '@/UI/MiniLoader.vue';
 
 const metalworkingStore = useMetalworkingStore();
