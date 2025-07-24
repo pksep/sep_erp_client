@@ -61,7 +61,7 @@
           Операции
         </YTableTh>
         <YTableTh data-testid="OperationTable-thExecutionTime">
-          Время выполнения, ч
+          Время выполнения, ч/мин
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -200,7 +200,8 @@
           </div>
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdExecutionTime" class="center">
-          {{ item.executionTime }}
+          {{ Number((item.executionTime * item.actualCount).toFixed(2)) }} /
+          {{ Number((item.executionTime * 60 * item.actualCount).toFixed(2)) }}
         </YTableTd>
       </YTableRow>
     </template>
