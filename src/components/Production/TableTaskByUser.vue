@@ -130,30 +130,28 @@ defineProps<ITableTaskByUserProps>();
 }
 
 th.table-task-by-user__th {
-  line-height: 120%;
+  --th-horizontal-padding: 4px;
+  line-height: 100%;
+  height: 80px;
 }
 .table-task-by-user__th_number {
+  width: 70px;
 }
 
-.table-task-by-user__th_number-pt {
-}
-
-.table-task-by-user__th_date-create {
-}
-
+.table-task-by-user__th_number-pt,
+.table-task-by-user__th_date-create,
 .table-task-by-user__th_pt-to-assembly-metal {
+  width: 80px;
 }
 
-.table-task-by-user__th_execution-time {
-}
-
-.table-task-by-user__th_total-percent {
-}
-
+.table-task-by-user__th_execution-time,
+.table-task-by-user__th_total-percent,
 .table-task-by-user__th_date-execution {
+  width: 100px;
 }
 
 .table-task-by-user__th_description {
+  width: 326px;
 }
 
 .table-task-by-user__row {
