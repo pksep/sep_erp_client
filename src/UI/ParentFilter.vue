@@ -39,6 +39,17 @@
         v-if="!state.isParentFilterOpened"
         :data-testid="`${props.dataTestid}-ArrowDown`"
       />
+
+      <Teleport to="body">
+        <ModalBaseProduct
+          :open="state.openBaseProduct"
+          :list="state.items"
+          :is-one="props.isOne"
+          @unmount="unmountBaseProduct"
+          @close="state.openBaseProduct = false"
+          :data-testid="`${props.dataTestid}Modal`"
+        />
+      </Teleport>
     </template>
     <template #options>
       <hr class="parent-filter__hr" />
@@ -56,17 +67,6 @@
       </span>
     </template>
   </YSelectList>
-  <Teleport to="body">
-    <ModalBaseProduct
-      :open="state.openBaseProduct"
-      :list="state.items"
-      :is-show-detal="props.isShowDetal"
-      :is-one="props.isOne"
-      @unmount="unmountBaseProduct"
-      @close="state.openBaseProduct = false"
-      :data-testid="`${props.dataTestid}Modal`"
-    />
-  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -137,7 +137,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
 
-      border-bottom: 0;
+      border-bottom: 1px solid transparent;
     }
 
     & .parent-filter__close-icon {

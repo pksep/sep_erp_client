@@ -22,7 +22,7 @@
       >
         <template #colspan>
           <col style="width: 100px" />
-          <col style="width: 90px" />
+          <col style="width: 100px" />
           <col style="width: 100px" />
           <col style="width: 170px" />
           <col />
@@ -302,6 +302,7 @@
   />
 
   <ModalHistoryAction
+    v-if="!!state.entityType"
     :open="state.historyShow"
     :entity-id="state.izd?.id"
     @close="state.historyShow = false"

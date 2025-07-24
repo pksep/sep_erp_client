@@ -54,11 +54,11 @@ const usePopover = () => {
    */
   const togglePopover = openDecorator((id: number | string): void => {
     if (!state.popoverOpen[id]) {
-      state.popoverOpen[id] = true;
+      openPopover(id);
       return;
     }
 
-    state.popoverOpen[id] = !state.popoverOpen[id];
+    closePopover(id);
   });
 
   /**
@@ -110,11 +110,9 @@ const usePopover = () => {
    * Выставляем все is-show - false
    */
   const closeAllPopovers = (): void => {
-    let popovers = Object.entries(state.popoverOpen);
-
-    popovers = popovers.map(([key]) => [key, false]);
-
-    state.popoverOpen = Object.fromEntries(popovers);
+    for (const key in state.popoverOpen) {
+      state.popoverOpen[key] = false;
+    }
   };
 
   return { state, openPopover, togglePopover, closePopover };

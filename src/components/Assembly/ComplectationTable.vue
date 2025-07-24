@@ -271,6 +271,9 @@ import { IComplectationTableProps } from '@/components/Assembly/interfaces/inter
 import {
   ActionEntityTypes,
   IzdType,
+  ModelCbed,
+  ModelDetal,
+  ModelTechProcess,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
@@ -345,12 +348,7 @@ const openOperationPath = async (item): Promise<void> => {
       await metalloworkingStore.fetchMetalloworkingByDetalIdLight(item.id);
   }
 
-  if (!productionItem?.id)
-    return showMessage(
-      '',
-      'У данной сущности отсутствует производственная сущность.',
-      'w'
-    );
+  if (!productionItem?.id) return showMessage('', 'Сущность не заказана!', 'w');
 
   state.assembleId = item.type === 'СБ' ? productionItem.id : null;
   state.metalloworkingId = item.type === 'СБ' ? null : productionItem.id;
@@ -362,6 +360,23 @@ const unmountOperationPath = (): void => {
   state.assembleId = null;
   state.metalloworkingId = null;
   state.keyOperationPathModal = null;
+};
+
+const getPercentComplect = (
+  techProcesses: ModelTechProcess,
+  entity: ModelCbed | ModelDetal
+): number => {
+  const finishedOperationCount = techProcesses.operations.reduce(
+    (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
+    0
+  );
+
+  return (
+    Math.round(
+      (finishedOperationCount * 100) /
+        (entity.production_ordered * techProcesses.operations.length)
+    ) || 0
+  );
 };
 
 onMounted(async () => {
@@ -382,17 +397,7 @@ onMounted(async () => {
           const { techProcesses } = await cbedStore.getOneCbedTechProcess(
             cbed.id
           );
-          const finishedOperationCount = techProcesses.operations.reduce(
-            (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
-            0
-          );
-          const percent =
-            finishedOperationCount === 0
-              ? 0
-              : Math.round(
-                  (finishedOperationCount * 100) /
-                    (cbed.production_ordered * techProcesses.operations.length)
-                );
+          const percent = getPercentComplect(techProcesses, cbed);
 
           state.komplect.push({
             id: iz.id,
@@ -429,17 +434,7 @@ onMounted(async () => {
             detal.id
           );
 
-          const finishedOperationCount = techProcesses.operations.reduce(
-            (sum, operation) => sum + returnKolvoCreateWorking(operation.marks),
-            0
-          );
-          const percent =
-            finishedOperationCount === 0
-              ? 0
-              : Math.round(
-                  (finishedOperationCount * 100) /
-                    (detal.production_ordered * techProcesses.operations.length)
-                );
+          const percent = getPercentComplect(techProcesses, detal);
 
           state.komplect.push({
             id: iz.id,

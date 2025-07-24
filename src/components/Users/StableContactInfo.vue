@@ -1,10 +1,10 @@
 <template>
   <UserContactInfo
     class="stable-contact-info"
-    :data-testId="`StableContactInfo-${state.id}`"
+    :data-testid="`StableContactInfo-${state.id}`"
   >
     <UserRowInfo
-      :data-testId="`StableContactInfo-${state.id}-RowInfo`"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo`"
       :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
@@ -21,7 +21,7 @@
             :options="optionsRole"
             :class="errorClass.rolesId"
             :default-option="currentRole?.value"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-dropdown`"
+            :data-testid="`StableContactInfo-${state.id}-RowInfo-dropdown`"
             @change="unmountsChangeRole"
           />
         </template>
@@ -29,7 +29,7 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testId="`StableContactInfo-${state.id}-RowInfo-2`"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-2`"
       :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
@@ -46,14 +46,14 @@
             :class="errorClass.tabel"
             v-model="user.tabel"
             placeholder="Введите ТН"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-2-Input`"
+            :data-testid="`StableContactInfo-${state.id}-RowInfo-2-Input`"
           />
         </template>
       </template>
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testId="`StableContactInfo-${state.id}-RowInfo-3`"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-3`"
       :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
@@ -70,14 +70,14 @@
             :class="errorClass.login"
             v-model="user.login"
             placeholder="Введите логин"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-3-input`"
+            :data-testid="`StableContactInfo-${state.id}-RowInfo-3-input`"
           />
         </template>
       </template>
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testId="`StableContactInfo-${state.id}-RowInfo-4`"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-4`"
       :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
@@ -92,7 +92,7 @@
           <YCalendar
             :set-date="dateWorkUp"
             class="stable-contact-info__calendar stable-contact-info__calendar_small"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-4-Calendar`"
+            :data-testid="`StableContactInfo-${state.id}-RowInfo-4-Calendar`"
             @change="handleChangeDateWorkUp"
           />
         </template>
@@ -100,7 +100,7 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testId="`StableContactInfo-${state.id}-RowInfo-5`"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-5`"
       :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
@@ -115,7 +115,7 @@
           <YCalendar
             :set-date="birthday"
             class="stable-contact-info__calendar stable-contact-info__calendar_small"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-5-Calendar`"
+            :data-testid="`StableContactInfo-${state.id}-RowInfo-5-Calendar`"
             @change="handleChangeBirthday"
           />
         </template>
@@ -123,7 +123,7 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testId="`StableContactInfo-${state.id}-RowInfo-6`"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-6`"
       :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
       v-if="!isShow"
@@ -141,14 +141,14 @@
             :class="errorClass.newPassword"
             placeholder="Введите пароль"
             v-model="user.newPassword"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-6-input`"
+            :data-testid="`StableContactInfo-${state.id}-RowInfo-6-input`"
           />
         </template>
       </template>
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testId="`StableContactInfo-${state.id}-RowInfo`"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo`"
       :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
@@ -165,7 +165,7 @@
             :options="optionsSubdivision"
             :class="errorClass.subdivisionId"
             :default-option="currentSubdivision?.value"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-dropdown`"
+            :data-testid="`StableContactInfo-${state.id}-RowInfo-dropdown`"
             @change="unmountsChangeSubdivision"
           />
         </template>

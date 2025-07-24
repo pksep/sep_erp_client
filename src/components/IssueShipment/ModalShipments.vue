@@ -57,11 +57,11 @@
           </div>
           <ModalHistoryAction
             :open="state.actionModal"
-            @close="state.actionModal = false"
             :type="ActionEntityTypes.shipment"
             :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+            @unmount-close="state.actionModal = false"
           />
           <Loader
             v-if="state.loader"
@@ -478,7 +478,6 @@ const childrenSord = async (id): Promise<void> => {
     if (childrens) {
       state.shComplits = childrens?.sh_complits || [];
       state.childrens = [childrens, ...childrens.childrens];
-      console.log(state.childrens);
     } else {
       state.childrens = [result];
     }
