@@ -52,20 +52,14 @@ const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
 const activeMenu = computed<string>(() =>
   breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
 );
-const getCachedBreadcrumbs = computed(() => navigationStore.getBreadcrumbs);
-const currentUrlCached = computed(() => navigationStore.getCurrentUrl);
 
 const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
-  if (getCachedBreadcrumbs.value && route.fullPath === currentUrlCached.value) {
-    return getCachedBreadcrumbs.value;
-  }
   const firstItem = {
     title: 'Главная',
     path: '/'
   };
   if (route.path === '/') {
     const defaultItem = [firstItem];
-    navigationStore.setCacheBreadcrumbs(defaultItem);
     return defaultItem;
   }
 

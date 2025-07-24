@@ -113,7 +113,11 @@ import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
-import { AssembleStatus, IzdType } from '@sep-erp-server/zod-shared';
+import {
+  AssembleStatus,
+  EntityTypes,
+  IzdType
+} from '@sep-erp-server/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
@@ -213,6 +217,7 @@ const updateAssembleTypeOperation = async (): Promise<void> => {
     status: state.selectStatusOperation
   });
 
+  console.log(state.getAssembles);
   state.assemblyOperationBodyItems = updateAssemblyItems();
 
   state.loader = false;
@@ -302,10 +307,18 @@ const getShipments = async (shipmentsId: number) => {
 };
 
 const updateAssemblyItems = (): any => {
-  const existingIds = new Set();
+  const existingIds = {
+    cbedIds: new Set(),
+    productIds: new Set()
+  };
+
   if (state.currentPage !== 0) {
     for (const item of state.assemblyOperationBodyItems) {
-      existingIds.add(item.id);
+      if (item.type === EntityTypes.cbed) {
+        existingIds.cbedIds.add(item.id);
+      } else if (item.type === EntityTypes.product) {
+        existingIds.productIds.add(item.id);
+      }
     }
   }
 
@@ -313,9 +326,18 @@ const updateAssemblyItems = (): any => {
   for (const assembly of state.getAssembles) {
     const newItem = assemblyTableOperationBodyItem(assembly, state.getUsers);
 
-    if (!existingIds.has(newItem.id)) {
+    const isDuplicate =
+      existingIds.cbedIds.has(newItem.id) &&
+      existingIds.productIds.has(newItem.id);
+
+    if (!isDuplicate) {
+      if (newItem.type === EntityTypes.cbed) {
+        existingIds.cbedIds.add(newItem.id);
+      }
+      if (newItem.type === EntityTypes.product) {
+        existingIds.productIds.add(newItem.id);
+      }
       newItems.push(newItem);
-      existingIds.add(newItem.id);
     }
   }
 

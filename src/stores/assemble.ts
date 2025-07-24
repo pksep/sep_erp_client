@@ -485,7 +485,7 @@ export const useAssembleStore = defineStore('assemble', {
       });
     },
     allAssemblePagination(res) {
-      this._assembleCount = res.rows.length ? res.count : 0;
+      this._assembleCount = res.rows.length ? res.rows.length : 0;
       this._assembles = this._assembles.concat(res.rows);
     },
     allAssemble(result, sortReadiness?: string) {
