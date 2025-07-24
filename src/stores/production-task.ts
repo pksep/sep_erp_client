@@ -22,6 +22,7 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
+  GetPercentCreatedByProductionTasksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType
 } from '@sep-erp-server/zod-shared';
 
@@ -186,6 +187,27 @@ export const useProductionTaskStore = defineStore('production_task', {
       const { workingPosition } = result;
 
       this.setSelectedPlan(workingPosition);
+      return result;
+    },
+
+    async fetchNeedsByProductionTask(
+      data: GetPercentCreatedByProductionTasksDtoZodType
+    ): Promise<number> {
+      const result = await Reqi(
+        `api/production-task/shipment/${data.id}/${data.productionType}`
+      );
+      if (!result) return 0;
+
+      return result;
+    },
+    async fetchCalculatePercentByProductionTask(
+      data: GetPercentCreatedByProductionTasksDtoZodType
+    ): Promise<number> {
+      const result = await Reqi(
+        `api/production-task/percent/${data.id}/${data.productionType}`
+      );
+      if (!result) return 0;
+
       return result;
     },
     async fetchGetTaskCount(): Promise<number> {

@@ -186,13 +186,13 @@
                 class="center"
                 data-testid="ComplectationTable-Td-Quantity-Task"
               >
-                {{ komp.productionOrdered }}
+                {{ komp.needByProduction }}
               </YTableTd>
               <YTableTd
                 class="center"
                 data-testid="ComplectationTable-Td-Deficit-Task"
               >
-                {{ Math.min(komp.quantityAll - komp.productionOrdered, 0) }}
+                {{ moreMinusNum(komp.needByProduction - komp.quantityAll) }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -274,6 +274,7 @@ import {
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
+  moreMinusNum,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
@@ -287,12 +288,14 @@ import ModalDetal from '../BaseDetal/ModalDetal.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { useProductionTaskStore } from '@/stores/production-task';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const metalloworkingStore = useMetalworkingStore();
+const productionTaskStore = useProductionTaskStore();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Accordion'
@@ -300,6 +303,7 @@ const props = withDefaults(defineProps<IComplectationTableProps>(), {
 
 const state = reactive({
   load: false,
+  needByParent: 0,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   assembleId: null,
@@ -381,6 +385,13 @@ const getPercentComplect = (
 
 onMounted(async () => {
   if (!props.entity) return false;
+
+  if (props.entity?.id && props.entityType)
+    state.needByParent = await productionTaskStore.fetchNeedsByProductionTask({
+      id: props.entity?.id,
+      productionType: props.entityType as any
+    });
+
   state.productionOrdered = props.entity.production_ordered;
 
   if (props.entityType !== ActionEntityTypes.detal) {
@@ -408,6 +419,7 @@ onMounted(async () => {
             units: iz.units,
             avaPath: cbed.ava_path,
             quantityAll: cbed.quantity,
+            needByProduction: iz.quantity * state.needByParent,
             shipmentsKolvo: cbed.shipments_kolvo,
             dificit: cbed.deficit,
             productionOrdered: cbed.production_ordered,
@@ -447,6 +459,7 @@ onMounted(async () => {
             quantityAll: detal.quantity,
             shipmentsKolvo: detal.shipments_kolvo,
             dificit: detal.deficit,
+            needByProduction: iz.quantity * state.needByParent,
             productionOrdered: detal.production_ordered,
             operationCount: techProcesses.operations.length,
             percent
@@ -477,6 +490,7 @@ onMounted(async () => {
             quantity: iz.quantity,
             units: iz.units,
             quantityAll: mat.quantity,
+            needByProduction: iz.quantity * state.needByParent,
             shipmentsKolvo: mat.shipments_kolvo,
             dificit: mat.quantity - mat.shipments_kolvo,
             productionOrdered: 0
@@ -510,7 +524,8 @@ onMounted(async () => {
           quantityAll: mat.quantity,
           shipmentsKolvo: mat.shipments_kolvo,
           dificit: mat.quantity - mat.shipments_kolvo,
-          productionOrdered: 0
+          productionOrdered: 0,
+          needByProduction: iz.quantity * state.needByParent
         });
       }
     } catch (e) {

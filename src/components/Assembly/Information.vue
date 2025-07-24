@@ -334,12 +334,14 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
+import { useProductionTaskStore } from '@/stores/production-task';
 
 const techProcessStore = useTechProcess();
 const metalworkingStore = useMetalworkingStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
+const productionTaskStore = useProductionTaskStore();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
@@ -453,11 +455,13 @@ onMounted(async () => {
       0
     );
 
-    state.perecentCreated =
-      Math.round(
-        (state.finishedOperationCount * 100) /
-          (state.operationsLength * state.allKolvo)
-      ) || 0;
+    const perecentCreated = Number(
+      await productionTaskStore.fetchCalculatePercentByProductionTask({
+        id: props.entity?.id,
+        productionType: props.entityType as any
+      })
+    );
+    state.perecentCreated = perecentCreated >= 100 ? 100 : perecentCreated;
   }
 
   state.allKolvoLeftToDo = state.allKolvo - (state.ass?.kolvo_create || 0);
