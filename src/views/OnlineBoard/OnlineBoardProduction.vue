@@ -5,9 +5,10 @@
     <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
     <div>
       <div class="header-block">
-        <BoardFiltersNew
+        <BoardFilters
           data-testid="OnlineBoard-boardFilters"
           :type="OnlineBoardEnum.onlineBoard"
+          :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
           @unmount-open-order-filter="unmountOpenOrderFilter"
         />
@@ -74,7 +75,7 @@ import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
-import BoardFiltersNew from '@/components/OnlineBoard/BoardFiltersNew.vue';
+import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const getOnlineBoardItems = computed(() => {
@@ -134,6 +135,8 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     searchStr: state.searchString,
     byParents: state.filters.byParents,
     byOrder: state.filters.byOrder,
+    childrenByProductionTaskIds:
+      state.filters.childrenByProductionTaskIds || [],
     userByProductioinTask: filters?.userByProductioinTask
   };
 
