@@ -1,5 +1,5 @@
 <template>
-  <BasePage class="main-dive operation-teh-page" data-testId="OperationTeh">
+  <BasePage class="main-dive operation-teh-page" data-testid="OperationTeh">
     <template #title>
       {{ $tt('views.settings.technologicalProcessOperations') }}
     </template>
@@ -7,69 +7,69 @@
     <template #default>
       <div
         class="operation-teh-page__content"
-        data-testId="OperationTeh-Content"
+        data-testid="OperationTeh-Content"
       >
         <YTableNew
           class="operation-teh-page__table"
           :is-show-vertical-scroll="true"
-          data-testId="OperationTeh-Content-Table"
+          data-testid="OperationTeh-Content-Table"
         >
           <template #colspan>
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-1"
+              data-testid="OperationTeh-Content-Table-col-1"
             />
 
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-2"
+              data-testid="OperationTeh-Content-Table-col-2"
             />
 
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-3"
+              data-testid="OperationTeh-Content-Table-col-3"
             />
 
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-4"
+              data-testid="OperationTeh-Content-Table-col-4"
             />
 
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-5"
+              data-testid="OperationTeh-Content-Table-col-5"
             />
 
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-6"
+              data-testid="OperationTeh-Content-Table-col-6"
             />
 
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-7"
+              data-testid="OperationTeh-Content-Table-col-7"
             />
 
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-8"
+              data-testid="OperationTeh-Content-Table-col-8"
             />
 
             <col
               class="operation-teh-page__col"
-              data-testId="OperationTeh-Content-Table-col-9"
+              data-testid="OperationTeh-Content-Table-col-9"
             />
           </template>
 
           <template #head>
             <YHeadTableRowNew
               class="operation-teh-page__head-row"
-              data-testId="OperationTeh-Content-Table-HeadRow-1"
+              data-testid="OperationTeh-Content-Table-HeadRow-1"
             >
               <YTableTh
                 class="operation-teh-page__th"
                 rowspan="2"
-                data-testId="OperationTeh-Content-Table-HeadRow-1-th-1"
+                data-testid="OperationTeh-Content-Table-HeadRow-1-th-1"
               >
                 №</YTableTh
               >
@@ -77,7 +77,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 rowspan="2"
-                data-testId="OperationTeh-Content-Table-HeadRow-1-th-2"
+                data-testid="OperationTeh-Content-Table-HeadRow-1-th-2"
               >
                 {{
                   $tt(
@@ -89,7 +89,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 colspan="3"
-                data-testId="OperationTeh-Content-Table-HeadRow-1-th-3"
+                data-testid="OperationTeh-Content-Table-HeadRow-1-th-3"
               >
                 {{
                   $tt('technologicalProcessOperations.table.headers.accounting')
@@ -99,7 +99,7 @@
               <YTableTh
                 class="operation-teh-page__th"
                 colspan="4"
-                data-testId="OperationTeh-Content-Table-HeadRow-1-th-4"
+                data-testid="OperationTeh-Content-Table-HeadRow-1-th-4"
               >
                 {{ $tt('technologicalProcessOperations.table.headers.others') }}
               </YTableTh>
@@ -107,11 +107,11 @@
 
             <YHeadTableRowNew
               class="operation-teh-page__head-row"
-              data-testId="OperationTeh-Content-Table-HeadRow-2"
+              data-testid="OperationTeh-Content-Table-HeadRow-2"
             >
               <YTableTh
                 class="operation-teh-page__th"
-                data-testId="OperationTeh-Content-Table-HeadRow-2-th-1"
+                data-testid="OperationTeh-Content-Table-HeadRow-2-th-1"
               >
                 {{
                   $tt(
@@ -122,7 +122,7 @@
 
               <YTableTh
                 class="operation-teh-page__th"
-                data-testId="OperationTeh-Content-Table-HeadRow-2-th-2"
+                data-testid="OperationTeh-Content-Table-HeadRow-2-th-2"
               >
                 {{
                   $tt('technologicalProcessOperations.table.headers.auxiliary')
@@ -131,21 +131,21 @@
 
               <YTableTh
                 class="operation-teh-page__th"
-                data-testId="OperationTeh-Content-Table-HeadRow-2-th-3"
+                data-testid="OperationTeh-Content-Table-HeadRow-2-th-3"
               >
                 {{ $tt('technologicalProcessOperations.table.headers.main') }}
               </YTableTh>
 
               <YTableTh
                 class="operation-teh-page__th"
-                data-testId="OperationTeh-Content-Table-HeadRow-2-th-4"
+                data-testid="OperationTeh-Content-Table-HeadRow-2-th-4"
               >
                 {{ $tt('technologicalProcessOperations.table.headers.CHPU') }}
               </YTableTh>
 
               <YTableTh
                 class="operation-teh-page__th"
-                data-testId="OperationTeh-Content-Table-HeadRow-2-th-5"
+                data-testid="OperationTeh-Content-Table-HeadRow-2-th-5"
               >
                 {{
                   $tt('technologicalProcessOperations.table.headers.cutCicrle')
@@ -154,7 +154,7 @@
 
               <YTableTh
                 class="operation-teh-page__th"
-                data-testId="OperationTeh-Content-Table-HeadRow-2-th-6"
+                data-testid="OperationTeh-Content-Table-HeadRow-2-th-6"
               >
                 {{
                   $tt('technologicalProcessOperations.table.headers.cutList')
@@ -163,7 +163,7 @@
 
               <YTableTh
                 class="operation-teh-page__th"
-                data-testId="OperationTeh-Content-Table-HeadRow-2-th-7"
+                data-testid="OperationTeh-Content-Table-HeadRow-2-th-7"
               >
                 {{
                   $tt(
@@ -180,16 +180,16 @@
               :key="idx"
               class="operation-teh-page__row"
               :class="getRowClass(operation.id)"
-              :data-testId="`OperationTeh-Content-Table-Row-${idx}`"
+              :data-testid="`OperationTeh-Content-Table-Row-${idx}`"
               @click="selectOperation(operation.id)"
             >
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-1`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-1`"
               >
                 <div
                   class="operation-teh-page__td-wrapper"
-                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-1-wrapper`"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-1-wrapper`"
                 >
                   {{ idx + 1 }}
                 </div>
@@ -197,122 +197,122 @@
 
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-2`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-2`"
               >
                 {{ operation.name }}
               </YTableTd>
 
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-3`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3`"
               >
                 <div
                   class="operation-teh-page__td-wrapper"
-                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-3-wrapper`"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3-wrapper`"
                 >
                   <YCheckbox
                     v-model="operation.preparatory"
                     class="operation-teh-page__checkbox"
                     disabled
-                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-3-checkbox`"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-3-checkbox`"
                   />
                 </div>
               </YTableTd>
 
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-4`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4`"
               >
                 <div
                   class="operation-teh-page__td-wrapper"
-                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-4-wrapper`"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4-wrapper`"
                 >
                   <YCheckbox
                     v-model="operation.auxiliary"
                     disabled
                     class="operation-teh-page__checkbox"
-                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-4-checkbox`"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-4-checkbox`"
                   />
                 </div>
               </YTableTd>
 
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-5`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5`"
               >
                 <div
                   class="operation-teh-page__td-wrapper"
-                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-5-wrapper`"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5-wrapper`"
                 >
                   <YCheckbox
                     v-model="operation.main"
                     class="operation-teh-page__checkbox"
                     disabled
-                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-5-checkbox`"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-5-checkbox`"
                   />
                 </div>
               </YTableTd>
 
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-6`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6`"
               >
                 <div
                   class="operation-teh-page__td-wrapper"
-                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-6-wrapper`"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-wrapper`"
                 >
                   <YCheckbox
                     v-model="operation.CNC"
                     disabled
                     class="operation-teh-page__checkbox"
-                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-6-checkbox`"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-6-checkbox`"
                   />
                 </div>
               </YTableTd>
 
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-7`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7`"
               >
                 <div
                   class="operation-teh-page__td-wrapper"
-                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-7-wrapper`"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7-wrapper`"
                 >
                   <YRadio
                     v-model="operation.cut"
                     :name="`patametr-${operation.name}`"
                     disabled
                     :value="OperationTehCutType.square"
-                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-7-radio`"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-7-radio`"
                   />
                 </div>
               </YTableTd>
 
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-8`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8`"
               >
                 <div
                   class="operation-teh-page__td-wrapper"
-                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-8-wrapper`"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8-wrapper`"
                 >
                   <YRadio
                     v-model="operation.cut"
                     :name="`patametr-${operation.name}`"
                     disabled
                     :value="OperationTehCutType.list"
-                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-8-radio`"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-8-radio`"
                   />
                 </div>
               </YTableTd>
 
               <YTableTd
                 class="operation-teh-page__td"
-                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-9`"
+                :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9`"
               >
                 <div
                   class="operation-teh-page__badges"
-                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-9-badges`"
+                  :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9-badges`"
                 >
                   <YBadges
                     v-for="(login, idy) in returnUsersLogin(operation.usersId)"
@@ -320,7 +320,7 @@
                     :text="login"
                     type="blue"
                     disabled
-                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-9-badges-${idy}`"
+                    :data-testid="`OperationTeh-Content-Table-Row-${idx}-td-9-badges-${idy}`"
                   />
                 </div>
               </YTableTd>
@@ -330,12 +330,12 @@
 
         <div
           class="operation-teh-page__buttons"
-          data-testId="OperationTeh-Content-Buttons"
+          data-testid="OperationTeh-Content-Buttons"
         >
           <YButton
             class="operation-teh-page__button"
             @click="showCreate"
-            data-testId="OperationTeh-Content-Buttons-Button-1"
+            data-testid="OperationTeh-Content-Buttons-Button-1"
           >
             <template #left-icon>
               <YIcon
@@ -343,7 +343,7 @@
                 :width="16"
                 :height="16"
                 class="operation-teh-page__icon"
-                data-testId="OperationTeh-Content-Buttons-Button-1-Icon"
+                data-testid="OperationTeh-Content-Buttons-Button-1-Icon"
               />
             </template>
 
@@ -353,7 +353,7 @@
           <YButton
             :disabled="!isChoosenOperation"
             class="operation-teh-page__button"
-            data-testId="OperationTeh-Content-Buttons-Button-2"
+            data-testid="OperationTeh-Content-Buttons-Button-2"
             @click="showEdit"
           >
             <template #left-icon>
@@ -363,7 +363,7 @@
                 :width="16"
                 :height="16"
                 class="operation-teh-page__icon"
-                data-testId="OperationTeh-Content-Buttons-Button-2-Icon"
+                data-testid="OperationTeh-Content-Buttons-Button-2-Icon"
               />
             </template>
 
@@ -373,7 +373,7 @@
           <YButton
             :disabled="!isChoosenOperation"
             class="operation-teh-page__button"
-            data-testId="OperationTeh-Content-Buttons-Button-3"
+            data-testid="OperationTeh-Content-Buttons-Button-3"
             @click="showConfirm"
           >
             <template #left-icon>
@@ -383,7 +383,7 @@
                 :width="16"
                 :height="16"
                 class="operation-teh-page__icon"
-                data-testId="OperationTeh-Content-Buttons-Button-3-Icon"
+                data-testid="OperationTeh-Content-Buttons-Button-3-Icon"
               />
             </template>
 

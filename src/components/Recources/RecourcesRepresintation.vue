@@ -1,9 +1,9 @@
 <template>
-  <div class="recources-represintation" :data-testId="`${props.dataTestid}`">
+  <div class="recources-represintation" :data-testid="`${props.dataTestid}`">
     <YSwitch
       class="recources-represintation__switch"
       :items="switchTypesEntity"
-      :data-testId="`${props.dataTestid}-SwitchTypesEntity`"
+      :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
       @change="unmountSwitchEntity"
     />
 
@@ -11,7 +11,7 @@
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
       class="recources-represintation__switch"
       :items="switchMaterialTypes"
-      :data-testId="`${props.dataTestid}-SwitchMaterialTypes`"
+      :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
       @change="unmountSwitchMaterialWithReset"
     />
 
@@ -19,7 +19,7 @@
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
       class="recources-represintation__switch"
       :items="switchInstrumentTypes"
-      :data-testId="`${props.dataTestid}-SwitchInstrumentTypes`"
+      :data-testid="`${props.dataTestid}-SwitchInstrumentTypes`"
       @change="unmountSwitchInstrumentWithReset"
     />
 
@@ -31,7 +31,7 @@
       :subtype-items="stateSubtype.items"
       :entity-items="stateEntity.items"
       :hiden-ids
-      :data-testId="`${props.dataTestid}-RecourcesTables`"
+      :data-testid="`${props.dataTestid}-RecourcesTables`"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
       @unmount-select="unmountSelect"

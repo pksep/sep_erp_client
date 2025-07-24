@@ -293,13 +293,12 @@
       :data-testid="`${props.dataTestid}-ModalTechProcess`"
     />
     <ModalHistoryAction
-      v-if="state.parametrs.historyModal"
-      :key="state.parametrs.historyKey"
       :type="props.is"
       :open="state.parametrs.historyModal"
       :entity-id="state.entity.id"
       :name="state.parametrs.historyActionName"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+      @unmount-close="state.parametrs.historyModal = false"
     />
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </main>

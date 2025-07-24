@@ -346,13 +346,12 @@
       />
 
       <ModalHistoryAction
-        v-if="state.historyModal"
         :open="state.historyModal"
-        @close="state.historyModal = false"
         :type="ActionEntityTypes.shipment"
         :entity-id="state.getOneShipments?.id"
         :name="state.historyActionName"
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+        @unmount-close="state.historyModal = false"
       />
 
       <PrintComplect
