@@ -40,6 +40,10 @@
             class="production__accordion"
             title="Пользователи по производственным заданиям"
             type="white"
+            :open="state.isProductionOpen"
+            @unmount-toggle="
+              isOpen => unmountToggleAccordion(isOpen, 'isProductionOpen')
+            "
           >
             <BodyUserByProductionTask />
           </Accordion>
@@ -48,6 +52,10 @@
             class="production__accordion"
             title="Результат работ"
             type="white"
+            :open="state.isResultOpen"
+            @unmount-toggle="
+              isOpen => unmountToggleAccordion(isOpen, 'isResultOpen')
+            "
           >
             2
           </Accordion>
@@ -194,7 +202,7 @@
 import EmploymentTable from '@/views/Production/EmploymentTable';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
 import ResultWorkTable from '@/views/Production/ProductionTask/ResultWorkTable.vue';
-import { computed, reactive, onMounted } from 'vue';
+import { computed, reactive, onMounted, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
@@ -224,8 +232,18 @@ const state = reactive({
 
   subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
-  loader: true
+  loader: true,
+  isProductionOpen: true,
+  isResultOpen: true
 });
+
+const unmountToggleAccordion = (
+  isOpen: boolean,
+  key: 'isProductionOpen' | 'isResultOpen'
+): void => {
+  localStorage.setItem(key, String(isOpen));
+  state[key] = isOpen;
+};
 
 const selectEmployment = (userId: number): void => {
   state.selectUserIds = userId ? [userId] : [];
@@ -267,6 +285,24 @@ const printPage = () => {
     font_size: '10pt'
   });
 };
+
+const getLocalStorage = (): void => {
+  const isProductionOpen = localStorage.getItem('isProductionOpen');
+  const isResultOpen = localStorage.getItem('isResultOpen');
+
+  state.isProductionOpen =
+    isProductionOpen !== null
+      ? isProductionOpen === 'false'
+        ? false
+        : true
+      : true;
+  state.isResultOpen =
+    isResultOpen !== null ? (isResultOpen === 'false' ? false : true) : true;
+};
+
+onBeforeMount(() => {
+  getLocalStorage();
+});
 
 onMounted(async () => {
   // Получаем таски для всех пользоватлей
@@ -350,9 +386,6 @@ onMounted(async () => {
   box-shadow: none;
 }
 
-.poduction__link {
-}
-
 .production__row {
   display: flex;
   align-items: flex-start;
@@ -362,6 +395,7 @@ onMounted(async () => {
   --accordion-title-font-weight: 400;
   --accordion-gap: 15px;
 }
+
 .production__accordion:first-child {
   flex: 1 1 clamp(600px, 56%, 100%);
 }

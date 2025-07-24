@@ -85,78 +85,125 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="item in state.items"
-        :key="item.id"
-        class="table-user-by-production-task__row"
-      >
-        <!-- Онлайн табло по пользователю и др. -->
-        <YTableTd
-          class="table-user-by-production-task__td"
-          @click.stop="togglePopover(item.id, $event)"
+      <template v-for="item in state.items" :key="item.id">
+        <YTableRow
+          class="table-user-by-production-task__row"
+          @click="unmountSelectUser(item.id)"
         >
-          <div class="table-user-by-production-task__wrapper">
-            <YPopover
-              class="table-user-by-production-task__popover"
-              :options="item.popover"
-              :is-show="statePopover.popoverOpen[item.id]"
-              @close="closePopover(item.id)"
-              @click.stop="togglePopover(item.id, $event)"
-            />
-          </div>
-        </YTableTd>
+          <!-- Онлайн табло по пользователю и др. -->
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :rowspan="
+              item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
+            "
+            @click.stop="togglePopover(item.id, $event)"
+          >
+            <div class="table-user-by-production-task__wrapper">
+              <YPopover
+                class="table-user-by-production-task__popover"
+                :options="item.popover"
+                :is-show="statePopover.popoverOpen[item.id]"
+                @close="closePopover(item.id)"
+                @click.stop="togglePopover(item.id, $event)"
+              />
+            </div>
+          </YTableTd>
 
-        <!-- Табельный номер -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.tabelNumber }}
-        </YTableTd>
+          <!-- Табельный номер -->
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :rowspan="
+              item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
+            "
+          >
+            {{ item.tabelNumber }}
+          </YTableTd>
 
-        <!-- ФИО -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.name }}
-        </YTableTd>
+          <!-- ФИО -->
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :rowspan="
+              item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
+            "
+          >
+            {{ item.name }}
+          </YTableTd>
 
-        <!-- Кол-во позиций -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.countPostion }}
-        </YTableTd>
+          <!-- Кол-во позиций -->
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :rowspan="
+              item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
+            "
+          >
+            {{ item.employee.countPostion }}
+          </YTableTd>
 
-        <!-- Кол-во сущностей -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.countEntity }}
-        </YTableTd>
+          <!-- Кол-во сущностей -->
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :rowspan="
+              item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
+            "
+          >
+            {{ item.employee.countEntity }}
+          </YTableTd>
 
-        <!-- Время ч/мин -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.time }}
-        </YTableTd>
+          <!-- Время ч/мин -->
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :rowspan="
+              item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
+            "
+          >
+            {{ item.employee.time }}
+          </YTableTd>
+        </YTableRow>
 
-        <!-- Кол-во позиций на данный момент -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.currentCountPosition }}
-        </YTableTd>
+        <template v-if="item.currentEmployee.length !== 0">
+          <YTableRow
+            v-for="operation in item.currentEmployee"
+            class="table-user-by-production-task__row table-user-by-production-task__row_operation"
+          >
+            <!-- Кол-во позиций на данный момент -->
+            <YTableTd class="table-user-by-production-task__td">
+              {{ operation.countPostion }}
+            </YTableTd>
 
-        <!-- Кол-во сущностей на данный момент -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.currentCountEntity }}
-        </YTableTd>
+            <!-- Кол-во сущностей на данный момент -->
+            <YTableTd class="table-user-by-production-task__td">
+              {{ operation.countEntity }}
+            </YTableTd>
 
-        <!-- Время ч/мин на данный момент -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.currentTime }}
-        </YTableTd>
+            <!-- Время ч/мин на данный момент -->
+            <YTableTd class="table-user-by-production-task__td">
+              {{ operation.time }}
+            </YTableTd>
 
-        <!-- Операции -->
-        <YTableTd class="table-user-by-production-task__td">
-          {{ item.operation }}
-        </YTableTd>
-      </YTableRow>
+            <!-- Операции -->
+            <YTableTd class="table-user-by-production-task__td">
+              {{ operation.operationName }}
+            </YTableTd>
+          </YTableRow>
+        </template>
+
+        <YTableRow
+          v-else
+          class="table-user-by-production-task__row table-user-by-production-task__row_operation"
+        >
+          <YTableTd class="table-user-by-production-task__td" />
+          <YTableTd class="table-user-by-production-task__td" />
+          <YTableTd class="table-user-by-production-task__td" />
+          <YTableTd class="table-user-by-production-task__td" />
+        </YTableRow>
+      </template>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
 import {
+  ITableUserByProductionTaskEmit,
   ITableUserByProductionTaskItemWithAction,
   ITableUserByProductionTaskProps
 } from '@/components/Production/interface';
@@ -170,12 +217,15 @@ defineOptions({
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = defineProps<ITableUserByProductionTaskProps>();
+const emit = defineEmits<ITableUserByProductionTaskEmit>();
 
 const state = reactive<{
   items: ITableUserByProductionTaskItemWithAction[];
 }>({
   items: []
 });
+
+const unmountSelectUser = (id: number): void => emit('unmount-select-user', id);
 
 watch(
   () => props.items,
@@ -193,14 +243,14 @@ const init = (): void => {
     popover: [
       {
         value: 'Онлайн табло по пользователю',
-        fucntion: () => {
+        function: () => {
           console.log('Онлайн табло по пользователю ', item);
         }
       },
 
       {
         value: 'ПЗ по пользователю',
-        fucntion: () => {
+        function: () => {
           console.log('ПЗ по пользователю', item);
         }
       }
@@ -240,6 +290,14 @@ onMounted(() => {
 th.table-user-by-production-task__th {
   line-height: 120%;
 }
+
+th.table-user-by-production-task__th_popover,
+th.table-user-by-production-task__th_tabel-number,
+th.table-user-by-production-task__th_name,
+th.table-user-by-production-task__th_operations {
+  border-bottom: 0.5px solid var(--border-grey);
+}
+
 .table-user-by-production-task__th_popover {
   width: 28px;
 }
@@ -276,7 +334,25 @@ th.table-user-by-production-task__th {
 .table-user-by-production-task__row {
 }
 
+.table-user-by-production-task__row_operation
+  .table-user-by-production-task__td:first-child {
+  border-left: 0.5px solid var(--border-grey);
+}
+
+.table-user-by-production-task__row_operation:nth-child(2)
+  .table-user-by-production-task__td {
+  border-top: 0.5px solid transparent;
+}
+
+.table-user-by-production-task__row_operation:last-child
+  .table-user-by-production-task__td {
+  border-bottom: 0.5px solid transparent;
+}
+
 .table-user-by-production-task__td {
+  --td-vertical-padding: 10.5px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .table-user-by-production-task__wrapper {

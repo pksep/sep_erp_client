@@ -45,7 +45,7 @@ export interface ITableItemSelected {
 export interface ITableItemPopover {
   popover: {
     value: string;
-    fucntion: () => void;
+    function: () => void;
   }[];
 }
 

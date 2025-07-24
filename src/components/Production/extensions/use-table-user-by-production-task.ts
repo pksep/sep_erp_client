@@ -1,4 +1,7 @@
-import { ITableUserByProductionTaskItem } from '@/components/Production/interface';
+import {
+  ITableTaskByUserItem,
+  ITableUserByProductionTaskItem
+} from '@/components/Production/interface';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -61,7 +64,7 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
       return res;
     };
 
-    if (options.decorators?.fetch) {
+    if (options?.decorators?.fetch) {
       const res = await options.decorators.fetch(func)();
 
       return res;
@@ -75,7 +78,7 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
       productionTaskStore.cleanProductionTask();
     };
 
-    if (options.decorators?.clearPagination) {
+    if (options?.decorators?.clearPagination) {
       options.decorators.clearPagination(func)();
       return;
     }
@@ -100,7 +103,8 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
         countEntity: current.quantityEntities,
         countPostion: current.quantityPositions,
         time: getTime(current.executionTime),
-        operation: current.full_name
+        operationName: current.full_name,
+        operationId: current.tOperationId
       })),
       id: item.userId,
       tabelNumber: item.tabel,
@@ -109,16 +113,18 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
   };
 
   const getTime = (hour: number): string => {
-    const minuts = hour * 60;
-    return `${hour}/${minuts}`;
+    const minuts = Number((hour * 60).toFixed(2));
+    hour = Number(hour.toFixed(2));
+    return `${hour} / ${minuts}`;
   };
 
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {
     state.type = handleSwitch(choosed);
   };
 
-  onMounted(() => {
+  onMounted(async () => {
     clearPagination();
+    fetchTasks();
   });
 
   onUnmounted(() => {

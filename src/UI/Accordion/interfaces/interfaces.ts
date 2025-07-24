@@ -5,3 +5,7 @@ export interface BadAccordionProps extends IDataTestidProp {
   title: string;
   type?: 'default' | 'white';
 }
+
+export interface IAccordionEmit {
+  (e: 'unmount-toggle', isOpen: boolean): void;
+}

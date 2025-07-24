@@ -6,7 +6,7 @@
   >
     <div
       class="accordion__summary"
-      @click="opened = !opened"
+      @click="handleToggle"
       :data-testid="`${props.dataTestid}-Accordion-Summary`"
     >
       <AccordionButton
@@ -18,7 +18,7 @@
     </div>
     <transition name="fade">
       <div
-        v-if="opened"
+        v-show="opened"
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
       >
@@ -33,19 +33,33 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import { checlMinusTd } from '@/workers';
-import { BadAccordionProps } from './interfaces/interfaces';
+import { BadAccordionProps, IAccordionEmit } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<BadAccordionProps>(), {
   dataTestid: 'AccordionNoNative',
-  type: 'default'
+  type: 'default',
+  open: false
 });
+
+const emit = defineEmits<IAccordionEmit>();
 
 const accordionClass = computed(() => [
   {
     accordion_white: props.type === 'white'
   }
 ]);
-const opened = ref(false);
+const opened = ref(props.open);
+
+const unmountToggle = (): void => {
+  emit('unmount-toggle', opened.value);
+};
+
+watch(
+  () => props.open,
+  () => {
+    opened.value = props.open;
+  }
+);
 
 watch(opened, async val => {
   if (val) {
@@ -53,6 +67,11 @@ watch(opened, async val => {
     checlMinusTd();
   }
 });
+
+const handleToggle = () => {
+  opened.value = !opened.value;
+  unmountToggle();
+};
 
 onMounted(() => {
   opened.value = !!props.open;
@@ -64,7 +83,7 @@ onMounted(() => {
   --size-accordion-button: 45px;
   --accordion-button-background-color: var(--white);
   background-color: var(--blue18);
-  padding: 15px;
+  padding: var(--accordion-padding, 15px);
   border-radius: 5px;
 }
 

@@ -123,6 +123,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       if (!result) return null;
       this.refreshProductionTask(result);
+      return result;
     },
     async fetchUpdateStatusProductionTask(
       data: UpdateStatusProductionTaskEnumDtoZodType
