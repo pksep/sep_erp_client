@@ -626,7 +626,7 @@ onBeforeMount(async () => {
     width: 140px;
   }
   & th.table-operation__th-name {
-    width: 300px;
+    width: 170px;
   }
   & th.table-operation__th-type {
     width: 50px;
