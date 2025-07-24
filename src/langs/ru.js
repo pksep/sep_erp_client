@@ -8,7 +8,8 @@ import {
   IzdType,
   StatusStockOrderEnum,
   statusWorkingsDeficit,
-  EnumSubdivision
+  EnumSubdivision,
+  ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -70,6 +71,11 @@ export default {
       balance: 'Остаток',
       base: 'Основание'
     }
+  },
+  modalWorkingOperations: {
+    title: 'по операциям',
+    [ProductionOperationType.metalworking]: 'Детали',
+    [ProductionOperationType.assembly]: 'Сборочные единицы'
   },
   revision: {
     quantityShort: 'Кол-во:',
