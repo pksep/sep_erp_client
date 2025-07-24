@@ -939,7 +939,7 @@
  */
 
 import { showMessage } from '@/utils';
-import _, { random } from 'lodash';
+import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
