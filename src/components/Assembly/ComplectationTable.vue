@@ -72,7 +72,7 @@
             </YTableTh>
           </YHeadTableRow>
         </template>
-
+        {{ console.error(props) }}
         <template #body>
           <YTableRow
             v-for="komp of state.komplect"
@@ -271,6 +271,7 @@ import { IComplectationTableProps } from '@/components/Assembly/interfaces/inter
 import {
   ActionEntityTypes,
   IzdType,
+  lessPlusNum,
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
@@ -312,6 +313,7 @@ const state = reactive({
   entityId: null,
   entityType: null,
   productionOrdered: 0,
+  shipmentQuantity: 0,
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   selectedAssembleId: null
 });
@@ -393,6 +395,7 @@ onMounted(async () => {
     });
 
   state.productionOrdered = props.entity.production_ordered;
+  state.shipmentQuantity = props.entity.shipments_kolvo;
 
   if (props.entityType !== ActionEntityTypes.detal) {
     state.komplect.push({ tableLabel: 'Сборочная единица (Тип Сб)' });
@@ -410,6 +413,8 @@ onMounted(async () => {
           );
           const percent = getPercentComplect(techProcesses, cbed);
 
+          const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
+
           state.komplect.push({
             id: iz.id,
             type: 'СБ',
@@ -420,9 +425,9 @@ onMounted(async () => {
             avaPath: cbed.ava_path,
             quantityAll: cbed.quantity,
             needByProduction: iz.quantity * state.needByParent,
-            shipmentsKolvo: cbed.shipments_kolvo,
-            dificit: cbed.deficit,
-            productionOrdered: cbed.production_ordered,
+            shipmentsKolvo: state.shipmentQuantity * iz.quantity,
+            dificit: lessPlusNum(cbed.quantity - shipmentsKolvo),
+            productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
             percent
           });
@@ -447,6 +452,7 @@ onMounted(async () => {
           );
 
           const percent = getPercentComplect(techProcesses, detal);
+          const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
 
           state.komplect.push({
             id: iz.id,
@@ -457,10 +463,10 @@ onMounted(async () => {
             quantity: iz.quantity,
             units: iz.units,
             quantityAll: detal.quantity,
-            shipmentsKolvo: detal.shipments_kolvo,
-            dificit: detal.deficit,
+            shipmentsKolvo: state.shipmentQuantity * iz.quantity,
+            dificit: lessPlusNum(detal.quantity - shipmentsKolvo),
             needByProduction: iz.quantity * state.needByParent,
-            productionOrdered: detal.production_ordered,
+            productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
             percent
           });
@@ -481,6 +487,8 @@ onMounted(async () => {
             light: true
           });
           if (!mat) continue;
+
+          const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
           state.komplect.push({
             id: iz.id,
             type: 'ПД',
@@ -491,8 +499,8 @@ onMounted(async () => {
             units: iz.units,
             quantityAll: mat.quantity,
             needByProduction: iz.quantity * state.needByParent,
-            shipmentsKolvo: mat.shipments_kolvo,
-            dificit: mat.quantity - mat.shipments_kolvo,
+            shipmentsKolvo: shipmentsKolvo,
+            dificit: lessPlusNum(mat.quantity - shipmentsKolvo),
             productionOrdered: 0
           });
         }
@@ -512,7 +520,7 @@ onMounted(async () => {
           light: true
         });
         if (!mat) continue;
-
+        const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
         state.komplect.push({
           id: iz.id,
           type: 'РМ',
@@ -522,8 +530,8 @@ onMounted(async () => {
           quantity: iz.quantity,
           units: iz.units,
           quantityAll: mat.quantity,
-          shipmentsKolvo: mat.shipments_kolvo,
-          dificit: mat.quantity - mat.shipments_kolvo,
+          shipmentsKolvo: shipmentsKolvo,
+          dificit: lessPlusNum(mat.quantity - shipmentsKolvo),
           productionOrdered: 0,
           needByProduction: iz.quantity * state.needByParent
         });
