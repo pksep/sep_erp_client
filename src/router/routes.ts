@@ -545,8 +545,11 @@ export const routes: RouteRecordRaw[] = [
 
   {
     path: '/production',
-    name: 'Производство',
-    component: Production
+    name: 'production',
+    component: Production,
+    meta: {
+      title: 'Производство'
+    }
   },
   {
     path: '/board/production',

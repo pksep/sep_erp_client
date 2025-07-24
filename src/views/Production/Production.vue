@@ -1,4 +1,60 @@
 <template>
+  <BasePage class="production">
+    <template #title> Производство </template>
+
+    <template #default>
+      <div class="production__container">
+        <div class="production__nav">
+          <RouterLink
+            :to="{ name: 'Металлообработка' }"
+            class="poduction__link"
+          >
+            <YCard class="poduction__card"> Металлообработка </YCard>
+          </RouterLink>
+
+          <RouterLink :to="{ name: 'Сборка' }" class="poduction__link">
+            <YCard class="poduction__card"> Сборка </YCard>
+          </RouterLink>
+
+          <RouterLink
+            :to="{ name: 'Производственные задания' }"
+            class="poduction__link"
+          >
+            <YCard class="poduction__card"> Производственные задания </YCard>
+          </RouterLink>
+
+          <RouterLink :to="{ name: 'Онлайн табло' }" class="poduction__link">
+            <YCard class="poduction__card"> Онлайн табло </YCard>
+          </RouterLink>
+
+          <RouterLink
+            :to="{ name: 'Онлайн Табло по ПЗ' }"
+            class="poduction__link"
+          >
+            <YCard class="poduction__card"> Онлайн табло по пз </YCard>
+          </RouterLink>
+        </div>
+
+        <div class="production__row">
+          <Accordion
+            class="production__accordion"
+            title="Пользователи по производственным заданиям"
+            type="white"
+          >
+            <BodyUserByProductionTask />
+          </Accordion>
+
+          <Accordion
+            class="production__accordion"
+            title="Результат работ"
+            type="white"
+          >
+            2
+          </Accordion>
+        </div>
+      </div>
+    </template>
+  </BasePage>
   <div data-testid="Production-Container">
     <h3 data-testid="Production-Title">Производство</h3>
     <div>
@@ -146,6 +202,9 @@ import Loader from '@/UI/Loader';
 import print from 'print-js';
 import { EnumSubdivision } from '@sep-erp-server/zod-shared';
 import { $tt } from '@/utils/translate';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import Accordion from '@/UI/Accordion/Accordion.vue';
+import BodyUserByProductionTask from '@/components/Production/BodyUserByProductionTask.vue';
 
 const router = useRouter();
 
@@ -259,5 +318,55 @@ onMounted(async () => {
 .scroll-table {
   width: auto;
   height: 500px;
+}
+
+/* ///////////////////// */
+
+.production {
+}
+.production__container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.production__nav {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+
+  padding: 15px;
+
+  background-color: var(--white);
+  border-radius: 5px;
+}
+
+.production .poduction__card {
+  height: 75px;
+  width: 250px;
+
+  background-color: var(--blue15);
+  color: var(--black3);
+  box-shadow: none;
+}
+
+.poduction__link {
+}
+
+.production__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+.production__accordion {
+  --accordion-title-font-weight: 400;
+  --accordion-gap: 15px;
+}
+.production__accordion:first-child {
+  flex: 1 1 clamp(600px, 56%, 100%);
+}
+
+.production__accordion:last-child {
+  flex: 1 1 clamp(400px, 44%, 100%);
 }
 </style>

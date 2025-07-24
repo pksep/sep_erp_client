@@ -1,0 +1,289 @@
+<template>
+  <YTable class="table-user-by-production-task">
+    <template #head>
+      <YHeadTableRow class="table-user-by-production-task__head-row">
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_popover"
+          rowspan="2"
+        />
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_tabel-number"
+          rowspan="2"
+        >
+          Табельный номер
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_name"
+          rowspan="2"
+        >
+          ФИО
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_employee"
+          colspan="3"
+        >
+          Занятость сотрудника на ПЗ
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_employee-current"
+          colspan="3"
+        >
+          Занятость на данный момент
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_operations"
+          rowspan="2"
+        >
+          Операции
+        </YTableTh>
+      </YHeadTableRow>
+
+      <YHeadTableRow
+        class="table-user-by-production-task__head-row table-user-by-production-task__head-row_sub"
+      >
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
+        >
+          Кол-во позиций
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
+        >
+          Кол-во сущностей
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_time"
+        >
+          Время, ч/мин
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
+        >
+          Кол-во позиций
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
+        >
+          Кол-во сущностей
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_time"
+        >
+          Время, ч/мин
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #body>
+      <YTableRow
+        v-for="item in state.items"
+        :key="item.id"
+        class="table-user-by-production-task__row"
+      >
+        <!-- Онлайн табло по пользователю и др. -->
+        <YTableTd
+          class="table-user-by-production-task__td"
+          @click.stop="togglePopover(item.id, $event)"
+        >
+          <div class="table-user-by-production-task__wrapper">
+            <YPopover
+              class="table-user-by-production-task__popover"
+              :options="item.popover"
+              :is-show="statePopover.popoverOpen[item.id]"
+              @close="closePopover(item.id)"
+              @click.stop="togglePopover(item.id, $event)"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- Табельный номер -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.tabelNumber }}
+        </YTableTd>
+
+        <!-- ФИО -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.name }}
+        </YTableTd>
+
+        <!-- Кол-во позиций -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.countPostion }}
+        </YTableTd>
+
+        <!-- Кол-во сущностей -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.countEntity }}
+        </YTableTd>
+
+        <!-- Время ч/мин -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.time }}
+        </YTableTd>
+
+        <!-- Кол-во позиций на данный момент -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.currentCountPosition }}
+        </YTableTd>
+
+        <!-- Кол-во сущностей на данный момент -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.currentCountEntity }}
+        </YTableTd>
+
+        <!-- Время ч/мин на данный момент -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.currentTime }}
+        </YTableTd>
+
+        <!-- Операции -->
+        <YTableTd class="table-user-by-production-task__td">
+          {{ item.operation }}
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
+</template>
+
+<script setup lang="ts">
+import {
+  ITableUserByProductionTaskItemWithAction,
+  ITableUserByProductionTaskProps
+} from '@/components/Production/interface';
+import usePopover from '@/extensions/popover/use-popover';
+import { onMounted, reactive, watch } from 'vue';
+
+defineOptions({
+  name: 'TableUserByProductionTask'
+});
+
+const { closePopover, togglePopover, state: statePopover } = usePopover();
+
+const props = defineProps<ITableUserByProductionTaskProps>();
+
+const state = reactive<{
+  items: ITableUserByProductionTaskItemWithAction[];
+}>({
+  items: []
+});
+
+watch(
+  () => props.items,
+  () => {
+    init();
+  },
+  {
+    deep: true
+  }
+);
+
+const init = (): void => {
+  state.items = props.items.map(item => ({
+    ...item,
+    popover: [
+      {
+        value: 'Онлайн табло по пользователю',
+        fucntion: () => {
+          console.log('Онлайн табло по пользователю ', item);
+        }
+      },
+
+      {
+        value: 'ПЗ по пользователю',
+        fucntion: () => {
+          console.log('ПЗ по пользователю', item);
+        }
+      }
+    ]
+  }));
+};
+
+onMounted(() => {
+  init();
+});
+</script>
+
+<style scoped>
+.table-user-by-production-task {
+}
+.table-user-by-production-task__head-row {
+}
+
+.table-user-by-production-task__head-row .table-user-by-production-task__th {
+  height: 30px;
+}
+
+.table-user-by-production-task__head-row_sub {
+  color: var(--blue1);
+}
+
+.table-user-by-production-task__head-row_sub
+  .table-user-by-production-task__th {
+  height: 50px;
+}
+
+.table-user-by-production-task__head-row_sub
+  .table-user-by-production-task__th:first-child {
+  border-left: 0.5px solid var(--border-grey);
+}
+
+th.table-user-by-production-task__th {
+  line-height: 120%;
+}
+.table-user-by-production-task__th_popover {
+  width: 28px;
+}
+
+.table-user-by-production-task__th_tabel-number {
+  width: 90px;
+}
+
+.table-user-by-production-task__th_name {
+  width: 150px;
+}
+
+.table-user-by-production-task__th_employee,
+.table-user-by-production-task__th_employee-current {
+  width: 220px;
+}
+
+.table-user-by-production-task__th_operations {
+  width: 220px;
+}
+
+.table-user-by-production-task__th_count-position {
+  width: 70px;
+}
+
+.table-user-by-production-task__th_count-entity {
+  width: 90px;
+}
+
+.table-user-by-production-task__th_time {
+  width: 60px;
+}
+
+.table-user-by-production-task__row {
+}
+
+.table-user-by-production-task__td {
+}
+
+.table-user-by-production-task__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.table-user-by-production-task__popover {
+}
+</style>

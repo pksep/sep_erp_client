@@ -1,12 +1,16 @@
 <template>
-  <div class="accordion" :data-testid="`${props.dataTestid}-Accordion`">
+  <div
+    class="accordion"
+    :class="accordionClass"
+    :data-testid="`${props.dataTestid}-Accordion`"
+  >
     <div
       class="accordion__summary"
       @click="opened = !opened"
       :data-testid="`${props.dataTestid}-Accordion-Summary`"
     >
       <AccordionButton
-        class="accordion__summary__button"
+        class="accordion__summary-button"
         :is-open="opened"
         :data-testid="`${props.dataTestid}-Accordion-Button`"
       />
@@ -26,15 +30,21 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import { checlMinusTd } from '@/workers';
 import { BadAccordionProps } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<BadAccordionProps>(), {
-  dataTestid: 'AccordionNoNative'
+  dataTestid: 'AccordionNoNative',
+  type: 'default'
 });
 
+const accordionClass = computed(() => [
+  {
+    accordion_white: props.type === 'white'
+  }
+]);
 const opened = ref(false);
 
 watch(opened, async val => {
@@ -51,6 +61,8 @@ onMounted(() => {
 
 <style scoped>
 .accordion {
+  --size-accordion-button: 45px;
+  --accordion-button-background-color: var(--white);
   background-color: var(--blue18);
   padding: 15px;
   border-radius: 5px;
@@ -59,29 +71,30 @@ onMounted(() => {
 .accordion__summary {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--accordion-gap, 10px);
   cursor: pointer;
 
   & h3 {
     color: var(--blue1);
     margin: 0;
     font-size: 18px;
-    font-weight: 700;
-  }
-
-  & .accordion__summary__button {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    background-color: white;
-    padding: 0;
-    justify-content: center;
+    font-weight: var(--accordion-title-font-weight, 700);
   }
 }
 
-hr {
+.accordion_white {
+  background-color: var(--white);
+  --accordion-button-background-color: var(--blue15);
+  --accordion-delimetr-color: var(--grey13);
+}
+
+.accordion_white h3 {
+  color: var(--black);
+}
+
+.accordion__summary hr {
   height: 1px;
-  background-color: var(--grey3);
+  background-color: var(--accordion-delimetr-color, var(--grey3));
   border: none;
   margin: 15px 0;
 }
