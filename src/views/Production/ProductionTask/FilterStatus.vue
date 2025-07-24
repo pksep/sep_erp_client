@@ -4,6 +4,7 @@
     title="Статус: "
     :multiply="false"
     @change="handleChange"
+    disallow-null
   />
 </template>
 
