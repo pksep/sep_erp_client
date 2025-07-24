@@ -65,7 +65,20 @@
 
         <!-- Наименование -->
         <YTableTd class="up-coming-table__td">
-          {{ product.name }}
+          <div class="up-coming-table__name-wrapper">
+            <div class="up-coming-table__name">
+              {{ product.name }}
+            </div>
+
+            <div class="up-coming-table__icons">
+              <AlertTriangle
+                v-if="product.attention"
+                :text="product.description"
+              />
+
+              <DiscontinuedIcon v-if="product.discontionued" />
+            </div>
+          </div>
         </YTableTd>
 
         <!-- Тип -->
@@ -165,6 +178,8 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { IUpComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
   ModelWaybillProduct,
   PositionItemType,
@@ -199,10 +214,26 @@ const items = computed(() =>
       item?.detal?.designation ||
       '-';
 
+    const attention =
+      item?.detal?.attention ||
+      item?.product?.attention ||
+      item?.cbed?.attention ||
+      item?.equipment?.attention ||
+      item?.material?.attention ||
+      false;
+
+    const discontionued =
+      item?.detal?.discontinued ||
+      item?.product?.discontinued ||
+      item?.cbed?.discontinued ||
+      false;
+
     return {
       ...item,
       name,
-      designation
+      designation,
+      attention,
+      discontionued
     };
   })
 );
@@ -358,5 +389,19 @@ const handleDblclick = (product: ModelWaybillProduct): void => {
 
 .up-coming-table__th_note {
   width: 290px;
+}
+
+.up-coming-table__name-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.up-coming-table__name {
+}
+
+.up-coming-table__icons {
+  display: flex;
 }
 </style>

@@ -1,6 +1,7 @@
 <template>
   <ModalRight
     v-bind="props"
+    width="758px"
     :loader="state.loader"
     class="modal-expenditures-complect"
     @close="unmountClose"

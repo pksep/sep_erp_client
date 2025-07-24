@@ -44,11 +44,11 @@
           {{ idx + 1 }}
         </YTableTd>
 
-        <YTableTd class="expenditures-complectation-table__td center">
+        <YTableTd class="expenditures-complectation-table__td">
           {{ item.designation || '-' }}
         </YTableTd>
 
-        <YTableTd class="expenditures-complectation-table__td center">
+        <YTableTd class="expenditures-complectation-table__td">
           {{ item.name }}
         </YTableTd>
 
@@ -76,6 +76,7 @@ defineProps<IExpendituresComplectationProps>();
 
 <style scoped>
 th.expenditures-complectation-table__th {
+  line-height: 100%;
   height: 66px;
 }
 .expenditures-complectation-table__th_number {
@@ -99,6 +100,8 @@ th.expenditures-complectation-table__th {
 }
 
 .expenditures-complectation-table__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
   --td-vertical-padding: 10.5px;
 }
 </style>

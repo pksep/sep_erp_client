@@ -302,6 +302,8 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
         product.inventary ||
         product.material;
 
+      console.log('description', entity?.description, entity);
+
       const item: IConsumptionItem = {
         consumator,
         consumatorId,
@@ -312,6 +314,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
         numberOrder: waybill.name,
         discontinued: entity?.discontinued || false,
         attention: entity?.attention || false,
+        description: entity?.description || '',
         typeLabel
       };
 
