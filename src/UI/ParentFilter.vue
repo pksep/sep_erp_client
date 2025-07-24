@@ -57,6 +57,7 @@
         v-if="state.items?.length"
         :items="state.items"
         @unmount-remove="deleteItem"
+        :multiple="props.multiple"
       />
       <span
         class="parent-filter__description"
@@ -83,7 +84,8 @@ import ModalBaseProduct from '@/components/BaseProduct/ModalBaseProductNew.vue';
 
 const props = withDefaults(defineProps<IParentFilterType>(), {
   dataTestid: 'ParentFilter',
-  isShowDetal: true
+  isShowDetal: true,
+  multiple: false
 });
 
 const emits = defineEmits<IParentFilterEmits>();
@@ -107,7 +109,7 @@ const unmountBaseProduct = (
   items: EntriesEntityType[] | IParentItems[]
 ): void => {
   state.items = items;
-  if (props.isOne) {
+  if (!props.multiple) {
     emits('unmount-select', items[0] as IParentItems);
   } else {
     emits('unmount-select', items as IParentItems[]);
@@ -116,9 +118,10 @@ const unmountBaseProduct = (
 
 const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   state.items = items;
-  if (props.isOne) {
+  if (!props.multiple) {
     emits('unmount-select', items[0] as IParentItems);
   } else {
+    console.log(items);
     emits('unmount-select', items as IParentItems[]);
   }
 };

@@ -29,6 +29,9 @@ import {
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
     _onlineBoardItems: [],
+    _onlineBoardCount: 0,
+    _onlineBoardProductionItems: [],
+    _onlineBoardProductionCount: 0,
     _planProductionTaskMo: [],
     _planProductionTaskAss: [],
     _planSelected: [],
@@ -38,6 +41,9 @@ export const useProductionTaskStore = defineStore('production_task', {
   }),
   getters: {
     getOnlineBoardItems: state => state._onlineBoardItems,
+    getOnlineBoardCount: state => state._onlineBoardCount,
+    getOnlineBoardProductionItems: state => state._onlineBoardProductionItems,
+    getOnlineBoardProductionCount: state => state._onlineBoardProductionCount,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
     getProductionTask: state => state._productionTask,
@@ -48,7 +54,7 @@ export const useProductionTaskStore = defineStore('production_task', {
   actions: {
     async fetchOnlineBoardItems(
       data: OnlineBoardWorkingDtoZodType
-    ): Promise<ModelMetaloworking[] | ModelAssemble[]> {
+    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
       const result = await Reqi(`api/online-board/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -59,12 +65,16 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
-      this.refreshOnlineBoardItems(result);
+      if (data.page) {
+        this.pushOnlineBoardItems(result.rows, result.count);
+      } else {
+        this.refreshOnlineBoardItems(result.rows, result.count);
+      }
       return result;
     },
     async fetchOnlineBoardProductionItems(
       data: OnlineBoardWorkingDtoZodType
-    ): Promise<ModelProductionTask[]> {
+    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
       const result = await Reqi(`api/online-board/production/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -74,8 +84,12 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
       if (!result) return null;
+      if (data.page) {
+        this.pushOnlineBoardProductionItems(result);
+      } else {
+        this.refreshOnlineBoardProductionItems(result);
+      }
 
-      this.refreshOnlineBoardItems(result);
       return result;
     },
     async fetchPlanForProductionTask(
@@ -303,8 +317,32 @@ export const useProductionTaskStore = defineStore('production_task', {
         ? (this._planProductionTaskAss = result)
         : (this._planProductionTaskMo = result);
     },
-    refreshOnlineBoardItems(result: any) {
+    refreshOnlineBoardItems(
+      result: ModelMetaloworking[] | ModelAssemble[],
+      count = 0
+    ) {
       this._onlineBoardItems = result || [];
+      this._onlineBoardCount = count;
+    },
+    pushOnlineBoardItems(result: ModelMetaloworking[] | ModelAssemble[]) {
+      this._onlineBoardItems = this._onlineBoardItems.concat(result);
+      if (result.length === 0) {
+        this._onlineBoardCount = this._onlineBoardItems.length;
+      }
+    },
+    refreshOnlineBoardProductionItems(result: any) {
+      this._onlineBoardProductionItems = result.rows || [];
+      this._onlineBoardProductionCount = result.count;
+    },
+    pushOnlineBoardProductionItems(
+      result: IPaginationReturnData<ModelProductionTask>
+    ) {
+      this._onlineBoardProductionItems =
+        this._onlineBoardProductionItems.concat(result.rows);
+      if (result.rows.length === 0) {
+        this._onlineBoardProductionCount =
+          this._onlineBoardProductionItems.length;
+      }
     },
     cleanProductionTask() {
       this._productionTask = [];

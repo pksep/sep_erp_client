@@ -151,7 +151,7 @@
           <YButton
             class="history-btn"
             type="outline"
-            @click="historyAction()"
+            @click="historyAction"
             :data-testid="`${props.dataTestid}-HistoryAction`"
             >История изменений</YButton
           >
