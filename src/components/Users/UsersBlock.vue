@@ -330,7 +330,7 @@
     />
 
     <ModalHistoryAction
-      v-if="!isCreated && state.isShowHistoryModal"
+      v-if="!isCreated"
       :open="state.isShowHistoryModal"
       :name="[{ key: 'Сотрудник:', value: user.initial }]"
       :type="ActionEntityTypes.user"
