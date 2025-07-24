@@ -1318,7 +1318,7 @@ td.assembly__td-type {
     width: 160px;
   }
   th.assembly__table-name {
-    width: 412px;
+    width: 200px;
   }
   th.assembly__table-datePlanOrered,
   th.assembly__table-ordered,
