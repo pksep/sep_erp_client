@@ -162,7 +162,8 @@
 
         <template v-if="item.currentEmployee.length !== 0">
           <YTableRow
-            v-for="operation in item.currentEmployee"
+            v-for="(operation, idx) in item.currentEmployee"
+            :key="idx"
             class="table-user-by-production-task__row table-user-by-production-task__row_operation"
           >
             <!-- Кол-во позиций на данный момент -->

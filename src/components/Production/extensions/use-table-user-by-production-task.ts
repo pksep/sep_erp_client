@@ -1,7 +1,4 @@
-import {
-  ITableTaskByUserItem,
-  ITableUserByProductionTaskItem
-} from '@/components/Production/interface';
+import { ITableUserByProductionTaskItem } from '@/components/Production/interface';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
