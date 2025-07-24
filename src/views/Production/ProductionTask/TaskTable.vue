@@ -1,99 +1,102 @@
 <template>
-  <div
-    class="table-container scroll-table"
-    data-testid="TaskTable-Container"
-    @scroll="callPagination"
-    :style="`${props.style}`"
+  <YTable
+    data-testid="TaskTable-Table"
+    @unmount-scroll="callPagination"
+    class="task-table"
   >
-    <table data-testid="TaskTable-Table">
-      <thead class="fixed_table" data-testid="TaskTable-Header">
-        <tr data-testid="TaskTable-Tr">
-          <th data-testid="TaskTable-Th-Number">№</th>
-          <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
-          <th data-testid="TaskTable-Th-DateCreate">Дата создания</th>
-          <th data-testid="TaskTable-Th-TypePZ">ПЗ на Сборку/МО</th>
-          <th data-testid="TaskTable-Th-TimeExecution">
-            Время выполнения, мин./ч
-          </th>
-          <th data-testid="TaskTable-Th-PrecentExecution">
-            Общий % выполнения
-          </th>
-          <th data-testid="TaskTable-Th-DateDone">Дата выполнения</th>
-          <th data-testid="TaskTable-Th-Description">Описание</th>
-          <th v-if="props.showStatus" data-testid="TaskTable-Th-Status">
-            Статус
-          </th>
-        </tr>
-      </thead>
-      <tbody data-testid="TaskTable-Body">
-        <tr
-          v-for="(item, inx) of state.getProductionTask"
-          :key="inx"
-          :class="{
-            'td-row': true,
-            'td-row-all': item.id === state.selectItem?.id,
-            tooltip: true
-          }"
-          @dblclick="dbClick(item)"
-          @click="click(item)"
-          data-testid="TaskTable-Tbody-Tr"
-        >
-          <td class="center" data-testid="TaskTable-Td-Number">
-            {{ inx + 1 }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-NumberPZ">
-            {{ item.id }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-DateCreate">
-            {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-TaskType">
-            {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-ExecutionTime">
-            {{ item.commonTimeExecution }}
-          </td>
-          <td
-            class="center"
-            data-testid="TaskTable-Td-CompletionPercentage"
-          ></td>
-          <td class="center" data-testid="TaskTable-Td-DueDate">
-            <span v-if="!props.showStatus">
-              {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}</span
-            >
-            <DueCalendar
-              v-else
-              :date="item.due_data"
-              :production-task-id="item.id"
-              data-testid="TaskTable-Td-DueCalendar"
-            />
-          </td>
-          <td class="center">{{ item.description }}</td>
-          <td
-            class="center"
-            v-if="props.showStatus"
-            data-testid="TaskTable-Td-Status"
+    <template #colspan>
+      <col style="width: 70px" />
+      <col style="width: 100px" />
+      <col style="width: 80px" />
+      <col style="width: 110px" />
+      <col style="width: 110px" />
+      <col style="width: 182px" />
+      <col style="width: 150px" />
+      <col style="width: 151px" />
+    </template>
+    <template #head>
+      <YHeadTableRow data-testid="TaskTable-Tr">
+        <YTableTh data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</YTableTh>
+        <YTableTh data-testid="TaskTable-Th-DateCreate">Дата создания</YTableTh>
+        <YTableTh data-testid="TaskTable-Th-TypePZ">ПЗ на Сборку/МО</YTableTh>
+        <YTableTh data-testid="TaskTable-Th-TimeExecution">
+          Время выполнения, мин./ч
+        </YTableTh>
+        <YTableTh data-testid="TaskTable-Th-PrecentExecution">
+          Общий % выполнения
+        </YTableTh>
+        <YTableTh data-testid="TaskTable-Th-DateDone">Дата выполнения</YTableTh>
+        <YTableTh data-testid="TaskTable-Th-Description">Описание</YTableTh>
+        <YTableTh v-if="props.showStatus" data-testid="TaskTable-Th-Status">
+          Статус
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+    <template #body>
+      <YTableRow
+        v-for="(item, inx) of state.getProductionTask"
+        :key="inx"
+        :class="{
+          'td-row': true,
+          'td-row-all': item.id === state.selectItem?.id,
+          tooltip: true
+        }"
+        @dblclick="dbClick(item)"
+        @click="click(item)"
+        data-testid="TaskTable-Tbody-Tr"
+      >
+        <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
+          {{ item.id }}
+        </YTableTd>
+        <YTableTd class="center" data-testid="TaskTable-Td-DateCreate">
+          {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
+        </YTableTd>
+        <YTableTd class="center" data-testid="TaskTable-Td-TaskType">
+          {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
+        </YTableTd>
+        <YTableTd class="center" data-testid="TaskTable-Td-ExecutionTime">
+          {{ item.commonTimeExecution }}
+        </YTableTd>
+        <YTableTd
+          class="center"
+          data-testid="TaskTable-Td-CompletionPercentage"
+        />
+        <YTableTd class="center" data-testid="TaskTable-Td-DueDate">
+          <span v-if="!props.showStatus">
+            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}</span
           >
-            <select
-              class="select"
-              v-model="item.status"
-              @change="changeStatus(item)"
-              data-testid="TaskTable-Td-StatusSelect"
+          <DueCalendar
+            v-else
+            :date="item.due_data"
+            :production-task-id="item.id"
+            data-testid="TaskTable-Td-DueCalendar"
+          />
+        </YTableTd>
+        <YTableTd class="center">{{ item.description }}</YTableTd>
+        <YTableTd
+          class="center"
+          v-if="props.showStatus"
+          data-testid="TaskTable-Td-Status"
+        >
+          <select
+            class="select"
+            v-model="item.status"
+            @change="changeStatus(item)"
+            data-testid="TaskTable-Td-StatusSelect"
+          >
+            <option
+              v-for="status in Object.values(StatusProductionTaskEnum)"
+              :key="status"
+              :value="status"
+              data-testid="TaskTable-Td-StatusOption"
             >
-              <option
-                v-for="status in Object.values(StatusProductionTaskEnum)"
-                :key="status"
-                :value="status"
-                data-testid="TaskTable-Td-StatusOption"
-              >
-                {{ status }}
-              </option>
-            </select>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+              {{ status }}
+            </option>
+          </select>
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -231,30 +234,16 @@ onMounted(async () => {
 });
 </script>
 
-<style soped>
+<style scoped>
+.task-table {
+  height: calc(100vh - 400px);
+}
+
 .select {
   width: auto;
   height: auto;
   margin: 0px;
   padding: 2px;
   font-size: 16px;
-}
-
-thead.fixed_table {
-  z-index: 2;
-  background-color: #b6b6b6;
-}
-
-.fixed_table:after {
-  content: '';
-  display: block;
-  position: absolute;
-  width: 100%;
-  height: 32px;
-  background-color: #b6b6b6;
-  border-bottom: 1px solid rgb(211, 211, 211);
-  top: -1px;
-  left: 0;
-  z-index: -1;
 }
 </style>

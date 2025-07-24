@@ -32,17 +32,19 @@
             style="margin-top: 15px"
             @change="newStatus => (state.status = newStatus)"
           />
-          <TaskTable
-            @unmount-click="selectRows"
-            @unmount-dbclick="dbClickRows"
-            @change-status="changeStatus"
-            @update-data="filterByProductionTask"
-            :status="state.status"
-            :production-operation-type="state.productionType"
-            :show-status="true"
-            :style="'width: 100%; margin-top: 15px'"
-            data-testid="ProductionTask-TaskTable"
-          />
+          <div style="margin-top: 15px">
+            <TaskTable
+              @unmount-click="selectRows"
+              @unmount-dbclick="dbClickRows"
+              @change-status="changeStatus"
+              @update-data="filterByProductionTask"
+              :status="state.status"
+              :production-operation-type="state.productionType"
+              :show-status="true"
+              style="width: 100%"
+              data-testid="ProductionTask-TaskTable"
+            />
+          </div>
         </div>
 
         <div data-testid="ProductionTask-ButtonControl-Right">
