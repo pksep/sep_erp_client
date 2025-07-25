@@ -1,6 +1,8 @@
 <template>
-  <div class="filter_type_component">
-    <p v-if="props.label">{{ props.label }}</p>
+  <div class="filter_type_component" :data-testid>
+    <p v-if="props.label" :data-testid="`${props.dataTestid}-Label`">
+      {{ props.label }}
+    </p>
     <YFilterTag
       :options
       :title
@@ -8,6 +10,7 @@
       :multiply
       :max-show-count
       :show-clear-button
+      :data-testid="`${props.dataTestid}-FilterTag`"
       @change="handleChange"
     />
   </div>
@@ -19,7 +22,8 @@ import { IFilterTypeEmit, IFilterTypeProps } from '@/UI/Filters/interface';
 const props = withDefaults(defineProps<IFilterTypeProps<T>>(), {
   title: 'Тип:',
   maxShowCount: 9,
-  showClearButton: false
+  showClearButton: false,
+  dataTestid: 'FilterType'
 });
 
 const emit = defineEmits<IFilterTypeEmit<T>>();

@@ -1,3 +1,5 @@
+import { IDataTestidProp } from '@/utils/types/types';
+
 export interface IFilterTypeOption<T> {
   value: T;
   label: string;
@@ -14,7 +16,7 @@ export interface IFilterTypeOption<T> {
     | 'default';
 }
 
-export interface IFilterTypeProps<T> {
+export interface IFilterTypeProps<T> extends IDataTestidProp {
   label?: string;
   title?: string;
   placeholder?: string;
