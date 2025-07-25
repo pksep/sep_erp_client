@@ -694,6 +694,13 @@ onMounted(() => {
   border-right: 0.5px solid var(--border-grey);
 }
 
+.consumption-sclad-table__row_waybill:not(
+    :has(~ .consumption-sclad-table__row_waybill)
+  )
+  .consumption-sclad-table__td {
+  border-bottom: 0.5px solid var(--border-grey);
+}
+
 .consumption-sclad-table__row_waybill {
 }
 
