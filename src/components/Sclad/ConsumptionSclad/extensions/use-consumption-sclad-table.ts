@@ -223,10 +223,20 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
         consumatorId = shipment.company_id;
       }
 
+      const shipped = shComplit.shipped_shipments.find(
+        shiiped => shiiped.id === shipment.id
+      );
+      let count = 0;
+
+      if (shipped) {
+        count = shipped.shipped;
+      }
+
       const item: IConsumptionItem = {
+        shipmentsId: shipment.id,
         consumator,
         consumatorId,
-        count: shipment.kol,
+        count,
         entityId: shipment.product.id,
         entityType: PositionItemType.product,
         name: shipment.product.name,

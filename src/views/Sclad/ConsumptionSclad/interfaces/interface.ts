@@ -18,6 +18,7 @@ export interface IConsumptionItem {
   consumatorId: number | null;
   discontinued: boolean;
   attention: boolean;
+  shipmentsId?: number;
   description?: string;
 }
 

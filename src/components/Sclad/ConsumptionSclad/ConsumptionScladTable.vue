@@ -592,7 +592,7 @@ const handleDblClickItem = (
   item: IConsumptionItem
 ): void => {
   if (type === ExpenditureTypeEnum.shipment) {
-    state.selectedShipmentId = item.entityId;
+    state.selectedShipmentId = item.shipmentsId;
     if (state.selectedShipmentId) state.isShowShipmentModal = true;
   }
 };
