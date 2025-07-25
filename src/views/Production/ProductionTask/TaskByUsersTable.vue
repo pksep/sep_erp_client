@@ -1,60 +1,82 @@
 <template>
-  <div data-testid="TaskByUsersTable-Table-Wrapper">
-    <table data-testid="TaskByUsersTable-Table">
-      <thead class="fixed_table" data-testid="TaskByUsersTable-Header">
-        <tr data-testid="TaskByUsersTable-Headr-TableRow">
-          <th data-testid="TaskByUsersTable-TableHeader-TableNumber">
-            Табельный номер
-          </th>
-          <th data-testid="TaskByUsersTable-TableHeader-UserName">ФИО</th>
-          <th data-testid="TaskByUsersTable-TableHeader-PositionLength">
-            Кол-во позиций
-          </th>
-          <th data-testid="TaskByUsersTable-TableHeader-RequiredTime">
-            Необходимое ВРЕМЯ на ПЗ
-          </th>
-          <th data-testid="TaskByUsersTable-TableHeader-ViewTask">
-            Смотреть ПЗ
-          </th>
-        </tr>
-      </thead>
-      <tbody data-testid="TaskByUsersTable-Body">
-        <tr
-          v-for="(user, inx) of props.userPositions"
-          :key="inx"
-          :data-testid="`TaskByUsersTable-Row${user.id}`"
+  <YTable data-testid="TaskByUsersTable-Table">
+    <template #colspan>
+      <col style="width: 28px" />
+      <col style="width: 190px" />
+      <col />
+      <col style="width: 180px" />
+      <col style="width: 152px" />
+    </template>
+    <template #head>
+      <YHeadTableRow data-testid="TaskByUsersTable-Headr-TableRow">
+        <YTableTh data-testid="TaskByUsersTable-TableHeader-Popover" />
+        <YTableTh data-testid="TaskByUsersTable-TableHeader-TableNumber">
+          Табельный номер
+        </YTableTh>
+        <YTableTh data-testid="TaskByUsersTable-TableHeader-UserName"
+          >ФИО</YTableTh
         >
-          <td class="center" data-testid="TaskByUsersTable-TableNumber">
-            {{ user.tabel }}
-          </td>
-          <td class="center" data-testid="TaskByUsersTable-UserName">
-            {{ user.login }}
-          </td>
-          <td class="center" data-testid="TaskByUsersTable-PositionLength">
-            {{ user.positionLength }}
-          </td>
-          <td class="center" data-testid="TaskByUsersTable-RequiredTime"></td>
-          <td class="center" data-testid="TaskByUsersTable-ViewTask">
-            <span
-              class="href hover"
-              @click="
-                router.push(
-                  `/task-by-user/${props.productionTaskId}/${user.id}`
-                )
-              "
-              >Смотреть</span
-            >
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+        <YTableTh data-testid="TaskByUsersTable-TableHeader-PositionLength">
+          Кол-во позиций
+        </YTableTh>
+        <YTableTh data-testid="TaskByUsersTable-TableHeader-RequiredTime">
+          Необходимое время на ПЗ
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+    <template #body>
+      <YTableRow
+        v-for="(user, inx) of props.userPositions"
+        :key="inx"
+        :data-testid="`TaskByUsersTable-Row${user.id}`"
+      >
+        <YTableTd
+          @click.stop="toggleShipmentPopover(user.id, $event)"
+          data-testid="TaskByUsersTable-Popover"
+        >
+          <div class="center_block">
+            <YPopover
+              tooltip="Смотреть пз"
+              :is-show="stateShipmentPopover.popoverOpen[user.id]"
+              :options="[
+                {
+                  value: 'Смотреть ПЗ',
+                  function: () =>
+                    openInNewTab(
+                      `/task-by-user/${props.productionTaskId}/${user.id}`
+                    )
+                }
+              ]"
+              :data-testid="`${props.dataTestid}-TableRow${user.id}-Popover-wrapper-Popover`"
+              @close="closeShipmentPopover(user.id)"
+              @click.stop="toggleShipmentPopover(user.id, $event)"
+            />
+          </div>
+        </YTableTd>
+        <YTableTd data-testid="TaskByUsersTable-TableNumber">
+          {{ user.tabel }}
+        </YTableTd>
+        <YTableTd class="center" data-testid="TaskByUsersTable-UserName">
+          {{ user.login }}
+        </YTableTd>
+        <YTableTd class="center" data-testid="TaskByUsersTable-PositionLength">
+          {{ user.positionLength }}
+        </YTableTd>
+        <YTableTd class="center" data-testid="TaskByUsersTable-RequiredTime" />
+      </YTableRow>
+    </template>
+  </YTable>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
+import usePopover from '@/extensions/popover/use-popover';
+import { openInNewTab } from '@sep-erp-server/zod-shared';
 
-const router = useRouter();
+const {
+  closePopover: closeShipmentPopover,
+  state: stateShipmentPopover,
+  togglePopover: toggleShipmentPopover
+} = usePopover();
 
 const props = defineProps({
   userPositions: {
@@ -66,3 +88,11 @@ const props = defineProps({
   }
 });
 </script>
+
+<style scoped>
+.table-th {
+  line-height: 18px !important;
+  height: 66px;
+  padding-inline: 20px !important;
+}
+</style>
