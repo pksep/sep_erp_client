@@ -417,8 +417,6 @@ onMounted(async () => {
           );
           const percent = getPercentComplect(techProcesses, cbed);
 
-          const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
-
           state.komplect.push({
             id: iz.id,
             type: 'СБ',
@@ -456,7 +454,6 @@ onMounted(async () => {
           );
 
           const percent = getPercentComplect(techProcesses, detal);
-          const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
 
           state.komplect.push({
             id: iz.id,
