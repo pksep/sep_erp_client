@@ -246,7 +246,6 @@ const titleLabel = computed(() =>
 
 const unmountConfirmArcive = async (): Promise<void> => {
   if (state.confirmFunction) await state.confirmFunction();
-  closeModal();
 };
 
 const entityLabel = computed(() =>
@@ -358,6 +357,11 @@ const handleConfirmArchiveItems = async (): Promise<void> => {
   });
 
   state.selectedItemIds = [];
+
+  if (state.komplect?.length === state.unstageArchiveIds?.length) {
+    emit('unmount-delete-stock-order', state.stockOrder.id);
+    closeModal();
+  }
 
   hideConfirm();
 };
