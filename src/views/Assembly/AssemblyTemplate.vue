@@ -165,12 +165,14 @@
                   @mousedown.stop
                   @click.stop="openPopover(assemble.id)"
                 >
-                  <YPopover
-                    :tooltip="$tt(`views.${props.type}.tooltipPopover`)"
-                    :is-show="state.openPopover[assemble.id]"
-                    @close="closePopover(assemble.id)"
-                    :options="getOptionsPopover(assemble)"
-                  />
+                  <div class="td-popover__wrapper">
+                    <YPopover
+                      :tooltip="$tt(`views.${props.type}.tooltipPopover`)"
+                      :is-show="state.openPopover[assemble.id]"
+                      @close="closePopover(assemble.id)"
+                      :options="getOptionsPopover(assemble)"
+                    />
+                  </div>
                 </YTableTd>
                 <YTableTd
                   class="center"
@@ -1353,8 +1355,11 @@ td.assembly__td-type {
   }
   td.td-popover {
     vertical-align: middle;
-    & :deep(.popover-yui-kit) {
-      margin-top: 3px;
+    text-align: center;
+    & .td-popover__wrapper {
+      display: grid;
+      justify-content: center;
+      margin-left: 2px;
     }
   }
   td.assembly__td--long-names {
