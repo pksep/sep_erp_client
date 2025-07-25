@@ -102,7 +102,6 @@
           <TaskByUsersTable
             :production-task-id="state.selectProductionTaskId"
             :user-positions="state.userPositions"
-            :key="state.userPositionTableKey"
             data-testid="ProductionTask-TaskByUsersTable"
           />
         </Accordion>
@@ -115,9 +114,9 @@
       />
 
       <ModalSelectProductionType
-        :key="state.keyModalProductionType"
-        v-if="state.keyModalProductionType"
+        v-if="state.modalProductionType"
         @click="selectedProductionType"
+        @close="state.modalProductionType = false"
         :data-testid="`ProductionTask-ModalSelectProductionType`"
       />
     </div>
@@ -134,7 +133,6 @@ import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
 import { v4 as uuidv4 } from 'uuid';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
-import random from 'lodash';
 import {
   GetTOperationsListDtoZodType,
   ModelProductionTask,
@@ -156,23 +154,18 @@ const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   userPositions: [],
   productionType: null,
-  userPositionTableKey: null,
   getUsers: computed(() => {
     return usersStore.getUsers;
   }),
 
   loader: false,
   rightSideLoader: false,
-
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
-
   tOperationMetallList: [],
   tOpeartionAssemblyList: [],
-
   status: null,
-
-  keyModalProductionType: null
+  modalProductionType: false
 });
 
 const selectRows = async (item: ModelProductionTask): Promise<void> => {
@@ -197,8 +190,6 @@ const selectRows = async (item: ModelProductionTask): Promise<void> => {
     true
   );
   state.rightSideLoader = false;
-
-  state.userPositionTableKey = random(1, 999);
 };
 
 const changeStatus = async (item: any): Promise<void> => {
@@ -303,6 +294,8 @@ const unicalUsersInPZ = (
     )
   );
 
+  console.log(operationPositions);
+
   for (const userId of Array.from(unicalsUsers)) {
     const findUser = state.userPositions.find(el => userId === el.id);
 
@@ -319,7 +312,7 @@ const unicalUsersInPZ = (
 };
 
 const toGoCreateProductionPage = () => {
-  state.keyModalProductionType = random(1, 999);
+  state.modalProductionType = true;
 };
 
 const selectedProductionType = (type: StockOrderType) => {
