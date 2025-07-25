@@ -1,45 +1,82 @@
 <template>
-  <BasePage class="production">
+  <BasePage class="production" data-testid="Production">
     <template #title> Производство </template>
 
     <template #default>
-      <div class="production__container">
-        <div class="production__nav">
+      <div class="production__container" data-testid="Production-Container">
+        <div class="production__nav" data-testid="Production-Container-Nav">
           <RouterLink
+            class="poduction__link"
+            data-testid="Production-Container-Nav-Metalloworking"
             :to="{ name: 'Металлообработка' }"
-            class="poduction__link"
           >
-            <YCard class="poduction__card"> Металлообработка </YCard>
-          </RouterLink>
-
-          <RouterLink :to="{ name: 'Сборка' }" class="poduction__link">
-            <YCard class="poduction__card"> Сборка </YCard>
+            <YCard
+              class="poduction__card"
+              data-testid="Production-Container-Nav-Metalloworking-CardMO"
+            >
+              Металлообработка
+            </YCard>
           </RouterLink>
 
           <RouterLink
+            class="poduction__link"
+            data-testid="Production-Container-Nav-Assembly"
+            :to="{ name: 'Сборка' }"
+          >
+            <YCard
+              class="poduction__card"
+              data-testid="Production-Container-Nav-Assembly-CardAssembly"
+            >
+              Сборка
+            </YCard>
+          </RouterLink>
+
+          <RouterLink
+            class="poduction__link"
+            data-testid="Production-Container-Nav-ProductionTask"
             :to="{ name: 'Производственные задания' }"
-            class="poduction__link"
           >
-            <YCard class="poduction__card"> Производственные задания </YCard>
-          </RouterLink>
-
-          <RouterLink :to="{ name: 'Онлайн табло' }" class="poduction__link">
-            <YCard class="poduction__card"> Онлайн табло </YCard>
+            <YCard
+              class="poduction__card"
+              data-testid="Production-Container-Nav-ProductionTask-Card"
+            >
+              Производственные задания
+            </YCard>
           </RouterLink>
 
           <RouterLink
-            :to="{ name: 'Онлайн Табло по ПЗ' }"
             class="poduction__link"
+            data-testid="Production-Container-Nav-OnlineBoard"
+            :to="{ name: 'Онлайн табло' }"
           >
-            <YCard class="poduction__card"> Онлайн табло по пз </YCard>
+            <YCard
+              class="poduction__card"
+              data-testid="Production-Container-Nav-OnlineBoard-Card"
+            >
+              Онлайн табло
+            </YCard>
+          </RouterLink>
+
+          <RouterLink
+            class="poduction__link"
+            data-testid="Production-Container-Nav-OnlineBoardProduction"
+            :to="{ name: 'Онлайн Табло по ПЗ' }"
+          >
+            <YCard
+              class="poduction__card"
+              data-testid="Production-Container-Nav-OnlineBoardProduction-Card"
+            >
+              Онлайн табло по пз
+            </YCard>
           </RouterLink>
         </div>
 
-        <div class="production__row">
+        <div class="production__row" data-testid="Production-Container-Row">
           <Accordion
             class="production__accordion"
             title="Пользователи по производственным заданиям"
             type="white"
+            data-testid="Production-Container-Row-Accordion-UserByProductionTask"
             :open="state.isProductionOpen"
             @unmount-toggle="
               isOpen => unmountToggleAccordion(isOpen, 'isProductionOpen')
@@ -47,6 +84,7 @@
           >
             <BodyUserByProductionTask
               class="production__user-by-production production__body"
+              data-testid="Production-Container-Row-Accordion-UserByProductionTask-Body"
             />
           </Accordion>
 
@@ -54,6 +92,7 @@
             class="production__accordion"
             title="Результат работ"
             type="white"
+            data-testid="Production-Container-Row-Accordion-ResultWork"
             :open="state.isResultOpen"
             @unmount-toggle="
               isOpen => unmountToggleAccordion(isOpen, 'isResultOpen')
@@ -61,6 +100,7 @@
           >
             <BodyProductionResultWork
               class="production__result-work production__body"
+              data-testid="Production-Container-Row-Accordion-ResultWork-Body"
             />
           </Accordion>
         </div>

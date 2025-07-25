@@ -1,49 +1,62 @@
 <template>
-  <YTable class="table-task-by-user">
+  <YTable class="table-task-by-user" :data-testid>
     <template #head>
-      <YHeadTableRow class="table-task-by-user__head-row">
-        <YTableTh class="table-task-by-user__th table-task-by-user__th_number">
+      <YHeadTableRow
+        class="table-task-by-user__head-row"
+        :data-testid="`${dataTestid}-HeadRow}`"
+      >
+        <YTableTh
+          class="table-task-by-user__th table-task-by-user__th_number"
+          data-testid="TableTaskByUser-HeadRow-Number"
+        >
           №
         </YTableTh>
 
         <YTableTh
           class="table-task-by-user__th table-task-by-user__th_number-pt"
+          :data-testid="`${dataTestid}-HeadRow-NumberPT`"
         >
           Номер ПЗ
         </YTableTh>
 
         <YTableTh
           class="table-task-by-user__th table-task-by-user__th_date-create"
+          :data-testid="`${dataTestid}-HeadRow-DateCreate`"
         >
           Дата создания
         </YTableTh>
 
         <YTableTh
           class="table-task-by-user__th table-task-by-user__th_pt-to-assembly-metal"
+          :data-testid="`${dataTestid}-HeadRow-PTToAssemblyMetal`"
         >
           ПЗ на сборку/МО
         </YTableTh>
 
         <YTableTh
           class="table-task-by-user__th table-task-by-user__th_execution-time"
+          :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
         >
           Время выполнения ч/мин
         </YTableTh>
 
         <YTableTh
           class="table-task-by-user__th table-task-by-user__th_total-percent"
+          :data-testid="`${dataTestid}-HeadRow-TotalPercent`"
         >
           Общий % выполнения
         </YTableTh>
 
         <YTableTh
           class="table-task-by-user__th table-task-by-user__th_date-execution"
+          :data-testid="`${dataTestid}-HeadRow-DateExecution`"
         >
           Дата выполнения
         </YTableTh>
 
         <YTableTh
           class="table-task-by-user__th table-task-by-user__th_description"
+          :data-testid="`${dataTestid}-HeadRow-Description`"
         >
           Описание
         </YTableTh>
@@ -53,51 +66,84 @@
     <template #body>
       <YTableRow
         v-for="(item, idx) in items"
-        :key="item.id"
         class="table-task-by-user__row"
+        :key="item.id"
+        :data-testid="`${dataTestid}-Row${item.id}`"
       >
         <!-- № -->
-        <YTableTd class="table-task-by-user__td center">
+        <YTableTd
+          class="table-task-by-user__td center"
+          :data-testid="`${dataTestid}-Row${item.id}-Number`"
+        >
           {{ idx + 1 }}
         </YTableTd>
 
         <!-- Номер ПЗ -->
-        <YTableTd class="table-task-by-user__td center">
+        <YTableTd
+          class="table-task-by-user__td center"
+          :data-testid="`${dataTestid}-Row${item.id}-NumberPT`"
+        >
           {{ item.id }}
         </YTableTd>
 
         <!-- Дата создания -->
-        <YTableTd class="table-task-by-user__td">
+        <YTableTd
+          class="table-task-by-user__td"
+          :data-testid="`${dataTestid}-Row${item.id}-DateCreate`"
+        >
           {{ item.dateCreate }}
         </YTableTd>
 
         <!-- ПЗ на сборку/МО -->
-        <YTableTd class="table-task-by-user__td">
-          <div class="table-task-by-user__wrapper">
+        <YTableTd
+          class="table-task-by-user__td"
+          :data-testid="`${dataTestid}-Row${item.id}-PTToAssemblyMetal`"
+        >
+          <div
+            class="table-task-by-user__wrapper"
+            :data-testid="`${dataTestid}-Row${item.id}-PTToAssemblyMetal-Type`"
+          >
             <YBadges
               class="table-task-by-user__badges"
-              :text="item.type"
               type="contrast-blue"
               disabled
+              :data-testid="`${dataTestid}-Row${item.id}-PTToAssemblyMetal-Type`"
+              :text="item.type"
             />
           </div>
         </YTableTd>
 
         <!-- Время выполнения ч/мин -->
-        <YTableTd class="table-task-by-user__td center">
+        <YTableTd
+          class="table-task-by-user__td center"
+          :data-testid="`${dataTestid}-Row${item.id}-ExecutionTime`"
+        >
           {{ item.timeExecution }}
         </YTableTd>
 
         <!-- Общий % выполнения -->
-        <YTableTd class="table-task-by-user__td">
-          <div class="table-task-by-user__wrapper">
-            <div class="table-task-by-user__percent-wrapper">
+        <YTableTd
+          class="table-task-by-user__td"
+          :data-testid="`${dataTestid}-Row${item.id}-TotalPercent`"
+        >
+          <div
+            class="table-task-by-user__wrapper"
+            :data-testid="`${dataTestid}-Row${item.id}-TotalPercent-Wrapper`"
+          >
+            <div
+              class="table-task-by-user__percent-wrapper"
+              :data-testid="`${dataTestid}-Row${item.id}-TotalPercent-PercentWrapper`"
+            >
               <YCircularProgress
                 class="table-task-by-user__progress"
+                :data-testid="`${dataTestid}-Row${item.id}-TotalPercent-Progress`"
                 :percent="item.totalPercent"
               />
 
-              <div class="table-task-by-user__percent">
+              <div
+                class="table-task-by-user__percent"
+                :data-testid="`${dataTestid}-Row${item.id}-TotalPercent-Percent`"
+              >
                 {{ item.totalPercent }} %
               </div>
             </div>
@@ -105,12 +151,18 @@
         </YTableTd>
 
         <!-- Дата выполнения -->
-        <YTableTd class="table-task-by-user__td center">
+        <YTableTd
+          class="table-task-by-user__td center"
+          :data-testid="`${dataTestid}-Row${item.id}-DateExecution`"
+        >
           {{ item.dateExecution }}
         </YTableTd>
 
         <!-- Описание -->
-        <YTableTd class="table-task-by-user__td">
+        <YTableTd
+          class="table-task-by-user__td"
+          :data-testid="`${dataTestid}-Row${item.id}-Description`"
+        >
           {{ item.description }}
         </YTableTd>
       </YTableRow>
@@ -125,7 +177,9 @@ defineOptions({
   name: 'TableTaskByUser'
 });
 
-defineProps<ITableTaskByUserProps>();
+withDefaults(defineProps<ITableTaskByUserProps>(), {
+  dataTestid: 'TableTaskByUser'
+});
 </script>
 
 <style scoped>

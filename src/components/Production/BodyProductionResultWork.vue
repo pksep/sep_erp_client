@@ -1,49 +1,65 @@
 <template>
-  <div class="body-production-result-work">
+  <div class="body-production-result-work" :data-testid>
     <YCalendar
       is-range
-      :range
       class="body-production-result-work__calendar"
+      :range
+      :data-testid="`${dataTestid}-Calendar`"
       @change="handleChange"
     />
 
-    <div class="body-production-result-work__table-wrapper">
+    <div
+      class="body-production-result-work__table-wrapper"
+      :data-test="`${dataTestid}-TableWrapper`"
+    >
       <YSwitch
         class="body-production-result-work__switch"
         :items="switchTypes"
+        :data-testid="`${dataTestid}-TableWrapper-Switch`"
         @change="unmountSwitch"
       />
 
       <TableProductionResultWork
         class="body-production-result-work__table"
+        :data-testid="`${dataTestid}-TableWrapper-Table`"
         :items="stateTable.items"
       />
     </div>
 
-    <YButton class="body-production-result-work__button" size="small">
+    <YButton
+      class="body-production-result-work__button"
+      size="small"
+      :data-testid="`${dataTestid}-ButtonPrint`"
+    >
       <template #left-icon>
         <YIcon
           class="body-production-result-work__icon"
           name="printer"
           width="16"
           height="16"
+          :data-testid="`${dataTestid}-ButtonPrint-Icon`"
         />
       </template>
 
       <template #default> Печать </template>
     </YButton>
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" :data-testid="`${dataTestid}-Loader`" />
   </div>
 </template>
 
 <script setup lang="ts">
 import useTableProductionResultWork from '@/components/Production/extensions/use-table-production-result-work';
 import TableProductionResultWork from '@/components/Production/TableProductionResultWork.vue';
+import { IDataTestidProp } from '@/utils/types/types';
 import { reactive } from 'vue';
 
 defineOptions({
   name: 'BodyProductionResultWork'
+});
+
+withDefaults(defineProps<IDataTestidProp>(), {
+  dataTestid: 'BodyProductionResultWork'
 });
 
 const {

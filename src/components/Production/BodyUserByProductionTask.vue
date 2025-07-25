@@ -1,44 +1,61 @@
 <template>
-  <div class="body-user-by-production-task">
-    <div class="body-user-by-production-task__table-wrapper">
+  <div class="body-user-by-production-task" :data-testid>
+    <div
+      class="body-user-by-production-task__table-wrapper"
+      :data-testid="`${dataTestid}-TableWrapper`"
+    >
       <YSwitch
-        :items="switchTypes"
         class="body-user-by-production-task__switch"
+        :data-testid="`${dataTestid}-TableWrapper-Switch`"
+        :items="switchTypes"
         @change="unmountSwitch"
       />
 
       <TableUserByProductionTask
         class="body-user-by-production-task__table"
+        :data-testid="`${dataTestid}-TableWrapper-Table`"
         :items="stateTable.items"
         @unmount-select-user="unmountSelectUser"
       />
     </div>
 
-    <YButton class="body-user-by-production-task__button" size="small">
+    <YButton
+      class="body-user-by-production-task__button"
+      size="small"
+      :data-testid="`${dataTestid}-ButtonPrint`"
+    >
       <template #left-icon>
         <YIcon
           class="body-user-by-production-task__icon"
           name="printer"
           width="16"
           height="16"
+          :data-testid="`${dataTestid}-ButtonPrint-Icon`"
         />
       </template>
 
       <template #default> Печать </template>
     </YButton>
 
-    <div class="body-user-by-production-task__block">
-      <div class="body-user-by-production-task__title">
+    <div
+      class="body-user-by-production-task__block"
+      :data-testid="`${dataTestid}-Block`"
+    >
+      <div
+        class="body-user-by-production-task__title"
+        :data-testid="`${dataTestid}-Block-Title`"
+      >
         Производственные задания по пользователю
       </div>
 
       <TableTaskByUser
         class="body-user-by-production-task__table"
+        :data-testid="`${dataTestid}-Block-Table`"
         :items="stateTasks.items"
       />
     </div>
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" :data-testid="`${dataTestid}-Loader`" />
   </div>
 </template>
 
@@ -47,10 +64,15 @@ import useTableTaskByUser from '@/components/Production/extensions/use-table-tas
 import useTableUserByProductionTask from '@/components/Production/extensions/use-table-user-by-production-task';
 import TableTaskByUser from '@/components/Production/TableTaskByUser.vue';
 import TableUserByProductionTask from '@/components/Production/TableUserByProductionTask.vue';
+import { IDataTestidProp } from '@/utils/types/types';
 import { reactive } from 'vue';
 
 defineOptions({
   name: 'BodyUserByProductionTask'
+});
+
+withDefaults(defineProps<IDataTestidProp>(), {
+  dataTestid: 'BodyUserByProductionTask'
 });
 
 const {

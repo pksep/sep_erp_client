@@ -1,4 +1,5 @@
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 
 export interface ITableUserByProductionEmployee {
   countPostion: number;
@@ -19,7 +20,7 @@ export interface ITableUserByProductionTaskItemWithAction
   extends ITableUserByProductionTaskItem,
     ITableItemPopover {}
 
-export interface ITableUserByProductionTaskProps {
+export interface ITableUserByProductionTaskProps extends IDataTestidProp {
   items: ITableUserByProductionTaskItem[];
 }
 
@@ -37,7 +38,7 @@ export interface ITableTaskByUserItem {
   description: string;
 }
 
-export interface ITableTaskByUserProps {
+export interface ITableTaskByUserProps extends IDataTestidProp {
   items: ITableTaskByUserItem[];
 }
 
@@ -50,6 +51,6 @@ export interface ITableProductionResultWorkItem {
   executionTime: string;
 }
 
-export interface ITableProductionResultWorkProps {
+export interface ITableProductionResultWorkProps extends IDataTestidProp {
   items: ITableProductionResultWorkItem[];
 }

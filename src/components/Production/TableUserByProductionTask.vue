@@ -1,15 +1,20 @@
 <template>
-  <YTable class="table-user-by-production-task">
+  <YTable class="table-user-by-production-task" :data-testid>
     <template #head>
-      <YHeadTableRow class="table-user-by-production-task__head-row">
+      <YHeadTableRow
+        class="table-user-by-production-task__head-row"
+        :data-testid="`${dataTestid}-HeadRow}`"
+      >
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_popover"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow-Popover`"
         />
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_tabel-number"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow-TabelNumber`"
         >
           Табельный номер
         </YTableTh>
@@ -17,6 +22,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_name"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           ФИО
         </YTableTh>
@@ -24,6 +30,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_employee"
           colspan="3"
+          :data-testid="`${dataTestid}-HeadRow-Employee`"
         >
           Занятость сотрудника на ПЗ
         </YTableTh>
@@ -31,6 +38,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_employee-current"
           colspan="3"
+          :data-testid="`${dataTestid}-HeadRow-EmployeeCurrent`"
         >
           Занятость на данный момент
         </YTableTh>
@@ -38,6 +46,7 @@
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_operations"
           rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow-Operations`"
         >
           Операции
         </YTableTh>
@@ -45,39 +54,46 @@
 
       <YHeadTableRow
         class="table-user-by-production-task__head-row table-user-by-production-task__head-row_sub"
+        :data-testid="`${dataTestid}-HeadRow-Sub`"
       >
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
+          :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           Кол-во позиций
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
+          :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           Кол-во сущностей
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
+          :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
           Кол-во позиций
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
+          :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
           Кол-во сущностей
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
           Время, ч/мин
         </YTableTh>
@@ -88,19 +104,25 @@
       <template v-for="item in state.items" :key="item.id">
         <YTableRow
           class="table-user-by-production-task__row"
+          :data-testid="`${dataTestid}-Row${item.id}`"
           @click="unmountSelectUser(item.id)"
         >
           <!-- Онлайн табло по пользователю и др. -->
           <YTableTd
             class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-Popover`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
             @click.stop="togglePopover(item.id, $event)"
           >
-            <div class="table-user-by-production-task__wrapper">
+            <div
+              class="table-user-by-production-task__wrapper"
+              :data-testid="`${dataTestid}-Row${item.id}-Popover-Wrapper`"
+            >
               <YPopover
                 class="table-user-by-production-task__popover"
+                :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
                 :options="item.popover"
                 :is-show="statePopover.popoverOpen[item.id]"
                 @close="closePopover(item.id)"
@@ -112,6 +134,7 @@
           <!-- Табельный номер -->
           <YTableTd
             class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-TabelNumber`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
@@ -122,6 +145,7 @@
           <!-- ФИО -->
           <YTableTd
             class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-Name`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
@@ -132,6 +156,7 @@
           <!-- Кол-во позиций -->
           <YTableTd
             class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-CountPosition`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
@@ -142,6 +167,7 @@
           <!-- Кол-во сущностей -->
           <YTableTd
             class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-CountEntity`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
@@ -152,6 +178,7 @@
           <!-- Время ч/мин -->
           <YTableTd
             class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-Time`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
@@ -163,26 +190,39 @@
         <template v-if="item.currentEmployee.length !== 0">
           <YTableRow
             v-for="(operation, idx) in item.currentEmployee"
+            :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}`"
             :key="idx"
             class="table-user-by-production-task__row table-user-by-production-task__row_operation"
           >
             <!-- Кол-во позиций на данный момент -->
-            <YTableTd class="table-user-by-production-task__td">
+            <YTableTd
+              class="table-user-by-production-task__td"
+              :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-CountPosition`"
+            >
               {{ operation.countPostion }}
             </YTableTd>
 
             <!-- Кол-во сущностей на данный момент -->
-            <YTableTd class="table-user-by-production-task__td">
+            <YTableTd
+              class="table-user-by-production-task__td"
+              :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-CountEntity`"
+            >
               {{ operation.countEntity }}
             </YTableTd>
 
             <!-- Время ч/мин на данный момент -->
-            <YTableTd class="table-user-by-production-task__td">
+            <YTableTd
+              class="table-user-by-production-task__td"
+              :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-Time`"
+            >
               {{ operation.time }}
             </YTableTd>
 
             <!-- Операции -->
-            <YTableTd class="table-user-by-production-task__td">
+            <YTableTd
+              class="table-user-by-production-task__td"
+              :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-OperationName`"
+            >
               {{ operation.operationName }}
             </YTableTd>
           </YTableRow>
@@ -191,11 +231,27 @@
         <YTableRow
           v-else
           class="table-user-by-production-task__row table-user-by-production-task__row_operation"
+          :data-testid="`${dataTestid}-Row${item.id}-NonOperation`"
         >
-          <YTableTd class="table-user-by-production-task__td" />
-          <YTableTd class="table-user-by-production-task__td" />
-          <YTableTd class="table-user-by-production-task__td" />
-          <YTableTd class="table-user-by-production-task__td" />
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-NonOperation-CountPosition`"
+          />
+
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-NonOperation-CountEntity`"
+          />
+
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-NonOperation-Time`"
+          />
+
+          <YTableTd
+            class="table-user-by-production-task__td"
+            :data-testid="`${dataTestid}-Row${item.id}-NonOperation-OperationName`"
+          />
         </YTableRow>
       </template>
     </template>
@@ -219,7 +275,9 @@ defineOptions({
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 const router = useRouter();
 
-const props = defineProps<ITableUserByProductionTaskProps>();
+const props = withDefaults(defineProps<ITableUserByProductionTaskProps>(), {
+  dataTestid: 'TableUserByProductionTask'
+});
 const emit = defineEmits<ITableUserByProductionTaskEmit>();
 
 const state = reactive<{
