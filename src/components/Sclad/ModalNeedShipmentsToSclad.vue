@@ -208,8 +208,7 @@
         </div>
 
         <ModalShipmentsToIzed
-          v-if="state.isShowOrders"
-          :key="state.keyModal"
+          :open="state.isShowOrders"
           :id="state.selectedEntityId"
           :type="state.selectedEntityType"
           :acess="props.acess"
@@ -242,7 +241,7 @@ import {
   IzdType,
   ModelCbed,
   ModelProduct,
-  PositionItemType
+  EntityTypes
 } from '@sep-erp-server/zod-shared';
 // import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -275,7 +274,7 @@ const state = reactive<{
   isShowOrders: boolean;
   keyModal: number;
   selectedEntityId: number | null;
-  selectedEntityType: PositionItemType;
+  selectedEntityType: EntityTypes;
 }>({
   loader: false,
   parents: [],
@@ -284,7 +283,7 @@ const state = reactive<{
   isShowOrders: false,
   keyModal: 0,
   selectedEntityId: null,
-  selectedEntityType: PositionItemType.detal
+  selectedEntityType: EntityTypes.detal
 });
 
 const unmountClose = (): void => {
@@ -294,7 +293,7 @@ const unmountClose = (): void => {
 const unmountCloseModal = (): void => {
   state.isShowOrders = false;
   state.selectedEntityId = null;
-  state.selectedEntityType = PositionItemType.detal;
+  state.selectedEntityType = EntityTypes.detal;
 };
 
 const getCountForIzd = izd => {
@@ -367,7 +366,7 @@ const getItem = (
       value: 'Заказы',
       function: () => {
         state.selectedEntityId = item.id;
-        state.selectedEntityType = PositionItemType[type];
+        state.selectedEntityType = EntityTypes[type];
 
         state.isShowOrders = true;
       }
@@ -389,9 +388,9 @@ const getItem = (
 
 watch(
   () => props.open,
-  () => {
+  async () => {
     if (props.open) {
-      init();
+      await init();
     } else {
       state.parents = [];
       state.allNeedsCount = 0;
