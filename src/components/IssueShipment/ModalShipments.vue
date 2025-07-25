@@ -8,7 +8,7 @@
       <h3>
         Заказ {{ state.pretterNumberOrder }}
         <span
-          v-if="!!state.selectProduct.attention"
+          v-if="!!state.selectProduct?.attention"
           class="warning-block"
           :data-testid="`${props.dataTestid}-Warning-Block`"
         >
@@ -445,10 +445,10 @@ const childrenSord = async (id): Promise<void> => {
     shipmentsStore.setOneShipment(result);
 
     state.selectProduct = result.product;
-    state.listCbed = state.selectProduct.listCbed;
-    state.listDetal = state.selectProduct.listDetal;
-    state.listPokDet = state.selectProduct.listPokDet;
-    state.materialList = state.selectProduct.materialList;
+    state.listCbed = state.selectProduct?.listCbed || [];
+    state.listDetal = state.selectProduct?.listDetal || [];
+    state.listPokDet = state.selectProduct?.listPokDet || [];
+    state.materialList = state.selectProduct?.materialList || [];
 
     state.specificationList = state.listCbed
       .map(cbed => {

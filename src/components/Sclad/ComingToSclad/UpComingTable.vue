@@ -228,12 +228,24 @@ const items = computed(() =>
       item?.cbed?.discontinued ||
       false;
 
+    const description =
+      item?.detal?.description ||
+      item?.product?.description ||
+      item?.cbed?.description ||
+      item?.equipment?.description ||
+      item?.material?.description ||
+      item?.inventary?.description ||
+      item?.tools?.description ||
+      item?.instrument?.description ||
+      '';
+
     return {
       ...item,
       name,
       designation,
       attention,
-      discontionued
+      discontionued,
+      description
     };
   })
 );

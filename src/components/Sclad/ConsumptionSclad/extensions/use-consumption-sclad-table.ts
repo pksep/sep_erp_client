@@ -302,8 +302,6 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
         product.inventary ||
         product.material;
 
-      console.log('description', entity?.description, entity);
-
       const item: IConsumptionItem = {
         consumator,
         consumatorId,
