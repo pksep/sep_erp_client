@@ -28,8 +28,8 @@ const calculateHaracteristics = (
     ctx.workpiece_characterization.mass = mass || 0;
   }
   const trash =
-    ctx.workpiece_characterization.mass -
-      Number(ctx.characteristic[0]?.znach) || 0;
+    (Number(ctx.characteristic[0]?.znach) || 0) -
+    ctx.workpiece_characterization.mass;
   ctx.workpiece_characterization.trash = moreMinusNum(trash) || 0;
 
   ctx.workpiece_characterization.outsideDiameter = oD?.znach ? oD?.znach : 0;

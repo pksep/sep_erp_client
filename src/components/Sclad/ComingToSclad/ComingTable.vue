@@ -273,7 +273,7 @@ import {
   ModelCbed,
   ModelDetal,
   ModelProduct,
-  PositionItemType,
+  EntityTypes,
   precentWorksAsOperation,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -309,7 +309,7 @@ const state = reactive<{
   isShowMetalloworkingOperation: boolean;
   selectedId: number | null;
   selectedEntityId: number | null;
-  selectedType: PositionItemType;
+  selectedType: EntityTypes;
   selectedIds: number[];
   keyOrders: number;
   keyMetalloworkingOperation: number | null;
@@ -326,7 +326,7 @@ const state = reactive<{
   selectedEntityId: null,
   keyOrders: null,
   keyMetalloworkingOperation: null,
-  selectedType: PositionItemType.detal,
+  selectedType: EntityTypes.detal,
   selectedIds: []
 });
 
@@ -368,7 +368,7 @@ const handleClickOrders = (coming: IComing): void => {
 const handleClickOperations = (coming: IComing): void => {
   state.selectedId = coming.id;
 
-  if (coming.type === PositionItemType.detal) {
+  if (coming.type === EntityTypes.detal) {
     state.isShowMetalloworkingOperation = true;
     state.keyMetalloworkingOperation = random(1, 999);
   } else {
@@ -379,15 +379,15 @@ const handleClickOperations = (coming: IComing): void => {
 const handleClickName = (coming: IComingWithPopover): void => {
   state.selectedEntityId = coming.entityId;
   switch (coming.type) {
-    case PositionItemType.detal:
+    case EntityTypes.detal:
       state.isShowDetal = true;
       break;
 
-    case PositionItemType.cbed:
+    case EntityTypes.cbed:
       state.isShowCbed = true;
       break;
 
-    case PositionItemType.product:
+    case EntityTypes.product:
       state.isShowProduct = true;
       break;
 

@@ -1,3 +1,5 @@
+@import url('./globals.css');
+
 #app {
   font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -189,6 +191,12 @@ input[type='range'] {
   text-align: center;
 }
 
+.left_block {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+}
+
 .link {
   cursor: pointer;
   color: var(--blue20);
@@ -258,17 +266,21 @@ input[type='range'] {
   margin: 0px;
 }
 
+.work_operation {
+  background-color: var(--orange11);
+}
+
 .success_operation {
-  background-color: #bdffa9;
+  background-color: var(--green1);
   padding: 2px;
 }
 
 .process_operation {
-  background-color: #0354ce5d;
+  background-color: var(--blue10);
 }
 
 .delete_operation {
-  background-color: #ee09428f;
+  background-color: var(--red2);
 }
 
 .checkbox_block:hover {

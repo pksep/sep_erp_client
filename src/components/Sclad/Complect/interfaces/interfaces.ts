@@ -3,11 +3,11 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import { ITableEmit, IYModal } from '@/UI/interfaces/interfaces';
 
-export interface IModalComplectKitProps extends IDataTestidProp {
+export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
   selectKit?: any;
 }
 
-export interface IModalUncomplectKitProps extends IDataTestidProp {
+export interface IModalUncomplectKitProps extends IDataTestidProp, IYModal {
   selectKit?: any;
 }
 
