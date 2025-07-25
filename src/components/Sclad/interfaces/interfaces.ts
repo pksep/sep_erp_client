@@ -77,7 +77,7 @@ export interface IModalShipmentsToIzedProps extends IDataTestidProp {
   open?: boolean;
   id: number | null;
   type: EntityTypes | null;
-  only_byer_order?: boolean;
+  onlyByerOrder?: boolean;
   acess?: boolean;
 }
 
