@@ -1,4 +1,4 @@
-import { ITableUserByProductionTaskItem } from '@/components/Production/interface';
+import { ITableProductionResultWorkItem } from '@/components/Production/interface';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
@@ -8,9 +8,8 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
   DateRangeType,
   EnumSubdivision,
-  IUnicalUsers
+  ResultWorksData
 } from '@sep-erp-server/zod-shared';
-import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const useTableProductionResultWork = (options?: IExtenstionOptions) => {
@@ -34,11 +33,9 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
 
   const { range, handleChange } = useCalendar();
 
-  const { getAllTaskForAllUser } = storeToRefs(productionTaskStore);
-
   const state = reactive<{
     isScrolling: boolean;
-    items: ITableUserByProductionTaskItem[];
+    items: ITableProductionResultWorkItem[];
     type: EnumSubdivision;
     isCanWatch: boolean;
   }>({
@@ -48,15 +45,12 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     isCanWatch: true
   });
 
-  watch(
-    () => state.type,
-    async () => {
-      if (!state.isCanWatch) return;
+  watch([() => state.type, range], async () => {
+    if (!state.isCanWatch) return;
 
-      clearPagination();
-      await fetchTasks();
-    }
-  );
+    clearPagination();
+    await fetchTasks();
+  });
 
   const fetchTasks = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
@@ -76,7 +70,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
 
       if (!res) return;
 
-      state.items = getAllTaskForAllUser.value.map(getTableItem);
+      state.items = res.map(getTableItem);
 
       return res;
     };
@@ -109,23 +103,16 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     state.isCanWatch = true;
   };
 
-  const getTableItem = (item: IUnicalUsers): ITableUserByProductionTaskItem => {
+  const getTableItem = (
+    item: ResultWorksData
+  ): ITableProductionResultWorkItem => {
     return {
-      employee: {
-        countEntity: item.employment.quantityEntities,
-        countPostion: item.employment.quantityPositions,
-        time: getTime(item.employment.executionTime)
-      },
-      currentEmployee: item.currentEmployment.map(current => ({
-        countEntity: current.quantityEntities,
-        countPostion: current.quantityPositions,
-        time: getTime(current.executionTime),
-        operationName: current.full_name,
-        operationId: current.tOperationId
-      })),
-      id: item.userId,
-      tabelNumber: item.tabel,
-      name: item.login
+      countEntity: item.entitiesCount,
+      countPosition: item.positionCount,
+      executionTime: getTime(item.executionTime),
+      id: item.user.id,
+      name: item.user.login,
+      tabel: item.user.tabel
     };
   };
 
@@ -136,6 +123,8 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   };
 
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {
+    console.log(choosed);
+
     state.type = handleSwitch(choosed);
   };
 

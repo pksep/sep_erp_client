@@ -126,6 +126,7 @@ const unmountSelectUser = async (id: number): Promise<void> => {
 }
 
 .body-user-by-production-task__table {
+  width: 100%;
   max-height: var(--max-height-table, 400px);
 }
 

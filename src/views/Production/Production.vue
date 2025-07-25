@@ -395,13 +395,26 @@ onMounted(async () => {
 .production__accordion {
   --accordion-title-font-weight: 400;
   --accordion-gap: 15px;
+
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.production__accordion::-webkit-scrollbar {
+  display: none;
 }
 
 .production__accordion:first-child {
-  flex: 1 1 clamp(600px, 56%, 100%);
+  flex: 1 1 clamp(300px, 56%, 100%);
 }
 
 .production__accordion:last-child {
-  flex: 1 1 clamp(400px, 44%, 100%);
+  flex: 1 1 clamp(200px, 44%, 100%);
+}
+
+@media (max-width: 1300px) {
+  .production__row {
+    flex-direction: column;
+  }
 }
 </style>

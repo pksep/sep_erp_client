@@ -11,12 +11,12 @@
       <YSwitch
         class="body-production-result-work__switch"
         :items="switchTypes"
-        :change="unmountSwitch"
+        @change="unmountSwitch"
       />
 
       <TableProductionResultWork
         class="body-production-result-work__table"
-        :items="[]"
+        :items="stateTable.items"
       />
     </div>
 
@@ -32,19 +32,46 @@
 
       <template #default> Печать </template>
     </YButton>
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup lang="ts">
 import useTableProductionResultWork from '@/components/Production/extensions/use-table-production-result-work';
 import TableProductionResultWork from '@/components/Production/TableProductionResultWork.vue';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'BodyProductionResultWork'
 });
 
-const { unmountSwitch, switchTypes, range, handleChange } =
-  useTableProductionResultWork();
+const {
+  unmountSwitch,
+  switchTypes,
+  range,
+  handleChange,
+  state: stateTable
+} = useTableProductionResultWork({
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
+      };
+    }
+  }
+});
+
+const state = reactive<{
+  loader: boolean;
+}>({
+  loader: false
+});
 </script>
 
 <style scoped>
@@ -58,19 +85,22 @@ const { unmountSwitch, switchTypes, range, handleChange } =
   gap: 15px;
 }
 
-.body-production-result-work__calendar {
+:deep(.body-production-result-work__calendar button button) {
+  padding: 0;
+  min-height: auto;
 }
 
 .body-production-result-work__table-wrapper {
   gap: 10px;
 }
 
-.body-production-result-work__switch {
+.body-production-result-work .body-production-result-work__switch {
   background-color: var(--blue15);
   align-self: flex-start;
 }
 
 .body-production-result-work__table {
+  max-height: calc(100vh - 552px);
 }
 
 .body-production-result-work__button {

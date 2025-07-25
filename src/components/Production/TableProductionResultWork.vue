@@ -35,7 +35,7 @@
         <YTableTh
           class="table-production-result-work__th table-production-result-work__th_execution-time"
         >
-          Затраченное время
+          Затраченное время ч/мин
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -97,6 +97,7 @@ defineProps<ITableProductionResultWorkProps>();
 }
 
 th.table-production-result-work__th {
+  --th-horizontal-padding: 2px;
   height: 66px;
   line-height: 100%;
 }
