@@ -1387,8 +1387,8 @@ td.assembly__td-type {
 
 .assembly__table-image {
   & :deep(img) {
-    width: 85px;
-    height: 76px;
+    --width: 85px;
+    --height: 76px;
     border-radius: 5px;
   }
 }
