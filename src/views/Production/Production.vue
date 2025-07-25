@@ -126,7 +126,7 @@
           </div>
           <div
             class="type-operation"
-            @click="$router.push('/board/production')"
+            @click="$router.push('/board-production')"
             data-testid="Production-Menu-Operation-OnlineBoard-production"
           >
             Онлайн табло по ПЗ
