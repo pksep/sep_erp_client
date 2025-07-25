@@ -28,7 +28,7 @@ const defaultState = {
   _deficits: [],
   _deficitsCount: 0,
   _select_cbed: null,
-
+  _cbedsWithOperationCount: 0,
   _tmp_attention: [],
   _tmp_operation: [],
   _tmp_responsible: []
@@ -40,6 +40,7 @@ export const useCbedStore = defineStore('cbed', {
     ...defaultState
   }),
   getters: {
+    cbedsWithOperations: state => state._cbedsWithOperationCount,
     allCbed: state => state._cbed,
     totalCbedCount: state => state._cbedCount,
     getOneSelectCbEd: state => state._select_cbed,
@@ -224,13 +225,13 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер сборочная единица не дошла, мы работаем над исправлением',
           'e'
         );
         return null;
       }
       this.deleteCbedByIdMutation(id);
-      showMessage('', 'Файл успешно перенесён в архив', 's');
+      showMessage('', 'Сборочная единица успешно перенесён в архив', 's');
     },
     /**
      *  Получаем тех процесс и отсортированные операции
@@ -260,9 +261,14 @@ export const useCbedStore = defineStore('cbed', {
     },
     async getCbEdOperations(): Promise<ModelCbed[]> {
       const res = await Req(`api/cbed/operation`);
-      if (!res.ok) return null;
-
+      if (!res.ok) {
+        this.setCbedWithOperationCount(0);
+        return [];
+      }
       const result = await res.json();
+
+      this.setCbedWithOperationCount(result?.length || 0);
+
       return result;
     },
 
@@ -379,6 +385,9 @@ export const useCbedStore = defineStore('cbed', {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.count;
     },
+    setCbedWithOperationCount(count: number): void {
+      this._cbedsWithOperationCount = count;
+    },
     setCbedPagination(res: IPaginationReturnData<ModelCbed>) {
       this._cbed = res.rows;
       this._cbedCount = res.count;
@@ -393,6 +402,8 @@ export const useCbedStore = defineStore('cbed', {
     },
     deleteCbedByIdMutation(id) {
       this._cbed = this._cbed.filter(cb => cb.id != id);
+
+      if (this._cbedCount) this._cbedCount--;
     },
     clearFilterCbedByProduct() {
       this._cbed = this._middleware_state.map(e => {

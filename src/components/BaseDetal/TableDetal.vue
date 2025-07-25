@@ -9,7 +9,7 @@
       type="detal"
       @clear-all-items-mutation="detalStore.clearDetal()"
       :total-items-count="detalStore.allDetalCount"
-      :with-operations-items-count="state.withOperationsDetalCount.length"
+      :with-operations-items-count="state.detalsWithOperations"
       :loader="state.loader"
       :light="props.light"
       :list-detal="props.listDetal"
@@ -96,6 +96,7 @@ const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
+  detalsWithOperations: computed(() => detalStore.detalsWithOperations),
   allDetal: computed(() =>
     detalStore.allDetal.filter(item => !props.idsToIgnore.includes(item.id))
   ),
@@ -133,7 +134,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsDetalCount = await detalStore.fetchAllDetalOperation();
+  await detalStore.fetchAllDetalOperation();
   state.loader = false;
 });
 </script>

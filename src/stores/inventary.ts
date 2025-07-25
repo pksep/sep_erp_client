@@ -328,12 +328,12 @@ export const useInventaryStore = defineStore('inventary', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер инвентарь не дошел, мы работаем над исправлением',
           'e'
         );
         return;
       }
-      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      showMessage('Успешно', 'Инвентарь успешно перенесён в архив', 's');
       this.banInventaryMutation(id);
     },
     async attachFileToInventary(data: {
