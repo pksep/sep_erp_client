@@ -162,7 +162,7 @@ watch(
   height: 4px;
 }
 
-.order-filter__icon {
+.order-filter__arrow {
   padding: 4px;
 }
 </style>
