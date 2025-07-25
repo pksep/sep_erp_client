@@ -306,7 +306,10 @@ const init = (): void => {
         value: 'Онлайн табло по пользователю',
         function: () => {
           const { href } = router.resolve({
-            path: `/task-by-user/null/${item.id}`
+            name: 'Онлайн Табло по ПЗ',
+            query: {
+              userIdByProductionTask: item.id
+            }
           });
 
           window.open(href, '_blank');

@@ -69,7 +69,7 @@ import { computed, nextTick, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
-import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
+import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';

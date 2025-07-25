@@ -85,7 +85,9 @@ const state = reactive<IStateBoardFilter>({
     range: { start: null, end: null },
     productionWorkType: props.workingType,
     typeOperationId: null,
-    employeId: null,
+    employeId: route.query.userIdByProductionTask
+      ? Number(route.query.userIdByProductionTask)
+      : null,
     searchStr: '',
     byParents: {
       productIds: [],
@@ -97,8 +99,8 @@ const state = reactive<IStateBoardFilter>({
       orderId: null
     },
     userByProductioinTask: {
-      filterIt: !!route.params.userIdByProductionTask,
-      userId: Number(route.params.userIdByProductionTask),
+      filterIt: !!route.query.userIdByProductionTask,
+      userId: Number(route.query.userIdByProductionTask),
       productionTaskIds: []
     },
     childrenByProductionTaskIds: []

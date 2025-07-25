@@ -558,6 +558,9 @@ export const routes: RouteRecordRaw[] = [
     path: '/board-production',
     name: 'Онлайн Табло по ПЗ',
     component: OnlineBoardProduction,
+    props: route => ({
+      userIdByProductionTask: route.params.userIdByProductionTask
+    }),
     beforeEnter: changeMeta
   },
   {
