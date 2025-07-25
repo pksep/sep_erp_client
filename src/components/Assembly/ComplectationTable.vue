@@ -280,7 +280,6 @@ import {
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
-  moreMinusNum,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
@@ -431,7 +430,7 @@ onMounted(async () => {
             quantityAll: cbed.quantity,
             needByProduction: iz.quantity * state.needByParent,
             shipmentsKolvo: state.shipmentQuantity * iz.quantity,
-            dificit: lessPlusNum(cbed.quantity - shipmentsKolvo),
+            dificit: cbed.deficit,
             productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
             percent
@@ -469,7 +468,7 @@ onMounted(async () => {
             units: iz.units,
             quantityAll: detal.quantity,
             shipmentsKolvo: state.shipmentQuantity * iz.quantity,
-            dificit: lessPlusNum(detal.quantity - shipmentsKolvo),
+            dificit: detal.deficit,
             needByProduction: iz.quantity * state.needByParent,
             productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
@@ -505,7 +504,7 @@ onMounted(async () => {
             quantityAll: mat.quantity,
             needByProduction: iz.quantity * state.needByParent,
             shipmentsKolvo: shipmentsKolvo,
-            dificit: lessPlusNum(mat.quantity - shipmentsKolvo),
+            dificit: mat.deficit,
             productionOrdered: 0
           });
         }
@@ -536,7 +535,7 @@ onMounted(async () => {
           units: iz.units,
           quantityAll: mat.quantity,
           shipmentsKolvo: shipmentsKolvo,
-          dificit: lessPlusNum(mat.quantity - shipmentsKolvo),
+          dificit: mat.deficit,
           productionOrdered: 0,
           needByProduction: iz.quantity * state.needByParent
         });
