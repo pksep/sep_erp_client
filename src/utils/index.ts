@@ -58,7 +58,7 @@ const getImageString = async (cdnURL: string, img: string): Promise<string> => {
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
-  objectItems.map(item => ({ key: item.login, value: item.initial }));
+  objectItems.map(item => ({ key: item.login, value: item.login }));
 
 const getDefaultDate = (
   year: number = 2020,

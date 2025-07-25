@@ -9,14 +9,18 @@
             :data-testid="`BoardFilters-Calendar`"
           />
         </YTooltip>
-        <YSelectFilter
+
+        <YBaseFilter
           style="min-width: 146px; width: fit-content"
-          :options="unwrapTitle(getUsers)"
+          v-model="state.defaultOption"
           title="Сотрудники:"
-          no-option-text="Все"
+          is-search
+          is-posible-to-clear
+          default-option="Все"
+          :options="unwrapTitle(getUsers as ModelUser[])"
           @change="handleSelectUser"
-          enable-clear-all
         />
+
         <YSelectFilter
           style="width: 161px"
           :options="state.operations"
@@ -26,6 +30,7 @@
           enable-clear-all
         />
       </div>
+
       <div>
         <OrderFilter
           class="board-filters__order-filter"
@@ -34,11 +39,13 @@
           @unmount-type="typeOrderFiltering"
           @unmount-open="unmountOpenOrderFilter"
         />
+
         <ParentFilter
           @unmount-select="unmountParentFilter"
           class="board-filters__parent-filter"
           multiple
         />
+
         <ProductionFilter
           class="board-filters__production-filter"
           data-testid="BoardFilters-ProductionFilter"
@@ -61,7 +68,8 @@ import { useUsersStore } from '@/stores/users';
 import {
   DateMethods,
   EntityTypes,
-  ModelOperation
+  ModelOperation,
+  ModelUser
 } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -81,6 +89,7 @@ const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
+  defaultOption: undefined,
   filterObject: {
     range: { start: null, end: null },
     productionWorkType: props.workingType,
@@ -161,8 +170,10 @@ const unmountDatepickerRange = range => {
 };
 
 const handleSelectUser = (val: string) => {
+  console.log(val);
+
   state.filterObject.employeId =
-    getUsers.value.find(item => item.initial === val)?.id || null;
+    getUsers.value.find(item => item.login === val)?.id || null;
   emit('unmount', state.filterObject);
   state.keyModalUser = null;
 };
@@ -211,6 +222,14 @@ onMounted(async () => {
     : null;
 
   await userStore.getAllUsers({ light: true, checkedCache: false });
+
+  const initialUser = userStore.getUsers.find(
+    user => user.id === state.filterObject.employeId
+  );
+
+  if (initialUser) {
+    state.defaultOption = initialUser.login;
+  }
 
   await fetchOperations();
   emit('unmount', state.filterObject);

@@ -59,6 +59,7 @@ export interface IOperationTableProduction {
 }
 
 export interface IStateBoardFilter {
+  defaultOption?: string;
   operationModalKey?: string | null;
   productionTaskModalKey?: null | number;
   keyModalUser: string | null;
