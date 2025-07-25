@@ -101,7 +101,7 @@
       <template #body>
         <YTableRow
           data-testid="OperationTableProduction-tbodyRow"
-          v-for="productionItem of props.items"
+          v-for="(productionItem, inx) of props.items"
           :key="productionItem.id"
         >
           <template v-if="productionItem.productionCount">
@@ -152,20 +152,20 @@
               data-testid="OperationTable-Popover"
               :rowspan="1"
               class="center border-left"
-              @click.stop="togglePopover(productionItem.id, $event)"
+              @click.stop="togglePopover(inx, $event)"
             >
               <div class="center_block">
                 <YPopover
                   tooltip="Заказы"
-                  :is-show="statePopover.popoverOpen[productionItem.id]"
+                  :is-show="statePopover.popoverOpen[inx]"
                   :options="[
                     {
                       value: 'Заказы',
                       function: () => openShipments(productionItem)
                     }
                   ]"
-                  @close="closePopover(productionItem.id)"
-                  @click.stop="togglePopover(productionItem.id, $event)"
+                  @close="closePopover(inx)"
+                  @click.stop="togglePopover(inx, $event)"
                 />
               </div>
             </YTableTd>
@@ -174,7 +174,7 @@
               data-testid="OperationTableProduction-tdImage"
               class="center"
             >
-              <span>
+              <div class="center_block">
                 <img
                   v-if="productionItem.entity?.ava_path"
                   width="100"
@@ -189,7 +189,7 @@
                   src="@/assets/img/not_fount_img.jpg"
                   alt=""
                 />
-              </span>
+              </div>
             </YTableTd>
             <YTableTd
               :rowspan="1"
@@ -248,13 +248,13 @@
               data-testid="OperationTableProduction-tdOrdered"
               class="center"
             >
-              {{ productionItem.actualCount }}
+              {{ productionItem.actualCountByProduction }}
             </YTableTd>
             <YTableTd
               class="center"
               :data-testid="`OperationTableProduction-ActualCountByProduction`"
             >
-              <span>{{ productionItem.actualCountByProduction }}</span>
+              <span>{{ productionItem.actualCount }}</span>
             </YTableTd>
             <YTableTd
               class="center link"
@@ -538,7 +538,7 @@ const handlePaginate = () => {
 
 <style scoped>
 .operation-table {
-  max-height: calc(100vh - 403px);
+  max-height: calc(100vh - 415px);
 }
 
 .founded-operation {
