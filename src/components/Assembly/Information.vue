@@ -202,7 +202,7 @@
             <YTableTh
               data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityColumn"
             >
-              Уровень готовности к комплектации
+              Уровень готовности к комплектации по ПЗ
             </YTableTh>
           </YHeadTableRow>
         </template>
