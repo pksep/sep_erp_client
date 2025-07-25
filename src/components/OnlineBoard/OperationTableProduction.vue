@@ -152,22 +152,27 @@
               data-testid="OperationTable-Popover"
               :rowspan="1"
               class="center border-left"
+              @click.stop="togglePopover(productionItem.id, $event)"
             >
               <div class="center_block">
                 <YPopover
                   tooltip="Заказы"
+                  :is-show="statePopover.popoverOpen[productionItem.id]"
                   :options="[
                     {
                       value: 'Заказы',
                       function: () => openShipments(productionItem)
                     }
                   ]"
+                  @close="closePopover(productionItem.id)"
+                  @click.stop="togglePopover(productionItem.id, $event)"
                 />
               </div>
             </YTableTd>
             <YTableTd
               rowspan="1"
               data-testid="OperationTableProduction-tdImage"
+              class="center"
             >
               <span>
                 <img
@@ -206,7 +211,7 @@
               <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
             </YTableTd>
             <YTableTd
-              style="padding: 0 0 0 6.5px"
+              style="padding: 0"
               :rowspan="1"
               data-testid="OperationTableProduction-tdType"
               v-if="props.workingType === StockOrderType.ass"
@@ -247,9 +252,9 @@
             </YTableTd>
             <YTableTd
               class="center"
-              :data-testid="`OperationTableProduction-ActualCount`"
+              :data-testid="`OperationTableProduction-ActualCountByProduction`"
             >
-              <span>{{ productionItem.actualCount }}</span>
+              <span>{{ productionItem.actualCountByProduction }}</span>
             </YTableTd>
             <YTableTd
               class="center link"
@@ -371,6 +376,7 @@ import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPat
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import usePopover from '@/extensions/popover/use-popover';
 
 const emit = defineEmits([
   'unmount-dbclick',
@@ -379,6 +385,7 @@ const emit = defineEmits([
 ]);
 
 const productionTaskStore = useProductionTaskStore();
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IOperationTableProduction>(), {
   items: () => []
@@ -522,7 +529,7 @@ const handlePaginate = () => {
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.getAllCount,
-    itemsLength: props.items.length,
+    itemsLength: 0,
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });

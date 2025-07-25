@@ -321,8 +321,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       this._onlineBoardProductionItems =
         this._onlineBoardProductionItems.concat(result);
       if (result.length === 0) {
-        this._onlineBoardProductionCount =
-          this._onlineBoardProductionItems.length;
+        this._onlineBoardProductionCount = 0;
       }
     },
     cleanProductionTask() {
