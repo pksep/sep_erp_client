@@ -77,7 +77,7 @@ const getOnlineBoardItems = computed(() => {
   const tableData = [];
   productionTaskStore.getOnlineBoardProductionItems.forEach((item, inx) => {
     tableData.push({
-      productionCount: item.production.length,
+      productionCount: item.production.length || 1,
       dueData: item.due_data,
       id: item.id,
       number: inx + 1
@@ -206,6 +206,7 @@ const filterTypeWorkers = async ({ index }) => {
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
+  height: calc(100vh - 340px);
 
   &.content-block-small {
     margin-left: 390px;
