@@ -244,7 +244,7 @@ const titleLabel = computed(() =>
   state.type === 'show' ? 'Заказ' : 'Редактирование заказа'
 );
 
-const unmountConfirmArcive = async () => {
+const unmountConfirmArcive = async (): Promise<void> => {
   if (state.confirmFunction) await state.confirmFunction();
   closeModal();
 };
