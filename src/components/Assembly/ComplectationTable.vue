@@ -190,9 +190,14 @@
               </YTableTd>
               <YTableTd
                 class="center"
+                :class="{
+                  center: true,
+                  color_red:
+                    lessPlusNum(komp.quantityAll - komp.needByProduction) < 0
+                }"
                 data-testid="ComplectationTable-Td-Deficit-Task"
               >
-                {{ moreMinusNum(komp.needByProduction - komp.quantityAll) }}
+                {{ lessPlusNum(komp.quantityAll - komp.needByProduction) }}
               </YTableTd>
               <YTableTd
                 class="center"
