@@ -249,12 +249,11 @@
     />
 
     <ModalHistoryAction
-      v-if="state.modals.historyModal"
       :open="state.modals.historyModal"
-      @close="state.modals.historyModal = false"
       :type="props.is"
       :entity-id="state.entity.id"
       :name="state.historyActionName"
+      @unmount-close="state.modals.historyModal = false"
     />
 
     <YModal

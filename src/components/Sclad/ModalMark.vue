@@ -514,12 +514,12 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalHistoryAction
-      :open="state.actionModalOpen"
-      @close="state.actionModalOpen = false"
+      :open="state.isShowHistory"
       :type="ActionEntityTypes.mark"
       :entity-id="props.markId"
       :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
+      @unmount-close="state.isShowHistory = false"
     />
   </ModalRight>
 </template>
@@ -608,7 +608,7 @@ const state = reactive({
     (): number => _.round(state.executionTime / state.kol, 2) || 0
   ),
 
-  actionModalOpen: false,
+  isShowHistory: null,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
@@ -679,7 +679,7 @@ const changeDatePicter = (date: Date): void => {
 };
 
 const historyActions = (): void => {
-  state.actionModalOpen = true;
+  state.isShowHistory = true;
 };
 
 const save = async (): Promise<void> => {

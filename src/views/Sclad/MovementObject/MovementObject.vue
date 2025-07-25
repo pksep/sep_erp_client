@@ -11,7 +11,6 @@
       <ParentFilter
         data-testid="MovementObject-ParentFilter"
         @unmount-select="unmountParentFilter"
-        is-one
       />
       <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"

@@ -208,6 +208,7 @@
         Загрузить все файлы
       </YButton>
     </div>
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -243,6 +244,7 @@ const state = reactive({
     [FileType.DXF]: 'DXF',
     [FileType.SD]: 'Сопутствующие документы (тип СД)'
   },
+  loader: false,
   urlImg: '',
   imgShow: false,
   openModal: false,
@@ -284,7 +286,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
     return;
   }
-
+  state.loader = true;
   const formData = new FormData();
   const dataArr = [];
 
@@ -335,6 +337,7 @@ const addFiles = async (getFormData = 'pushfile') => {
 };
 
 const closeModal = (): void => {
+  state.loader = false;
   state.openModal = false;
   state.arrItemsFile = [];
   emit('close');

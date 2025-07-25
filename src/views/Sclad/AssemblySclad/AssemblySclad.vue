@@ -529,7 +529,7 @@
     />
     <ModalWorkersForIzd
       :open="state.isShowEdit"
-      :acess="state.hasAcess"
+      :access="state.hasAcess"
       :type="state.WorkersForIzdArr?.type_izd"
       :izd="state.WorkersForIzdIzd"
       :data-testid="`AssemblySclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
