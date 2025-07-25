@@ -45,7 +45,9 @@
               isOpen => unmountToggleAccordion(isOpen, 'isProductionOpen')
             "
           >
-            <BodyUserByProductionTask class="production__user-by-production" />
+            <BodyUserByProductionTask
+              class="production__user-by-production production__body"
+            />
           </Accordion>
 
           <Accordion
@@ -57,7 +59,9 @@
               isOpen => unmountToggleAccordion(isOpen, 'isResultOpen')
             "
           >
-            <BodyProductionResultWork class="production__result-work" />
+            <BodyProductionResultWork
+              class="production__result-work production__body"
+            />
           </Accordion>
         </div>
       </div>
@@ -398,6 +402,10 @@ onMounted(async () => {
 
   overflow: auto;
   scrollbar-width: none;
+}
+
+.production__body {
+  min-height: calc(100vh - 392px);
 }
 
 .production__accordion::-webkit-scrollbar {

@@ -210,12 +210,14 @@ import {
 } from '@/components/Production/interface';
 import usePopover from '@/extensions/popover/use-popover';
 import { onMounted, reactive, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
 defineOptions({
   name: 'TableUserByProductionTask'
 });
 
 const { closePopover, togglePopover, state: statePopover } = usePopover();
+const router = useRouter();
 
 const props = defineProps<ITableUserByProductionTaskProps>();
 const emit = defineEmits<ITableUserByProductionTaskEmit>();
@@ -245,14 +247,21 @@ const init = (): void => {
       {
         value: 'Онлайн табло по пользователю',
         function: () => {
-          console.log('Онлайн табло по пользователю ', item);
+          const { href } = router.resolve({
+            path: `/task-by-user/null/${item.id}`
+          });
+
+          window.open(href, '_blank');
         }
       },
 
       {
         value: 'ПЗ по пользователю',
         function: () => {
-          console.log('ПЗ по пользователю', item);
+          const { href } = router.resolve({
+            path: `/task-by-user/null/${item.id}`
+          });
+          window.open(href, '_blank');
         }
       }
     ]
