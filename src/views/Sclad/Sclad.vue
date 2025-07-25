@@ -304,7 +304,7 @@
           </div>
           <div
             class="type-operation"
-            @click="router.push({ path: '/board/production' })"
+            @click="router.push({ path: '/board-production' })"
             data-testid="Sclad-onlineBoardLink"
           >
             {{ $tt('sclad.onlineBoardProduction') }}

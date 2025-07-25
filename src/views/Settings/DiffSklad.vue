@@ -1,21 +1,21 @@
 <template>
-  <BasePage class="diff-sclad" data-testId="diffSclad">
+  <BasePage class="diff-sclad" data-testid="diffSclad">
     <template #title>Дефицит на складе</template>
 
     <template #default>
-      <div class="diff-sclad__content" data-testId="diffSclad-Content">
-        <div class="diff-sclad__column" data-testId="diffSclad-Content-Column">
+      <div class="diff-sclad__content" data-testid="diffSclad-Content">
+        <div class="diff-sclad__column" data-testid="diffSclad-Content-Column">
           <div
             class="diff-sclad__main"
-            data-testId="diffSclad-Content-Column-Main"
+            data-testid="diffSclad-Content-Column-Main"
           >
             <div
               class="diff-sclad__attr"
-              data-testId="diffSclad-Content-Column-Main-Attr-1"
+              data-testid="diffSclad-Content-Column-Main-Attr-1"
             >
               <div
                 class="diff-sclad__attr-title"
-                data-testId="diffSclad-Content-Column-Main-Attr-1-AttrTitle"
+                data-testid="diffSclad-Content-Column-Main-Attr-1-AttrTitle"
               >
                 Минимальный остаток (месячное потребление):
               </div>
@@ -24,17 +24,17 @@
                 min="0"
                 v-model="state.model.minRemainder"
                 class="diff-sclad__input"
-                data-testId="diffSclad-Content-Column-Main-Attr-1-Input"
+                data-testid="diffSclad-Content-Column-Main-Attr-1-Input"
               />
             </div>
 
             <div
               class="diff-sclad__attr"
-              data-testId="diffSclad-Content-Column-Main-Attr-2"
+              data-testid="diffSclad-Content-Column-Main-Attr-2"
             >
               <div
                 class="diff-sclad__attr-title"
-                data-testId="diffSclad-Content-Column-Main-Attr-2-AttrTitle"
+                data-testid="diffSclad-Content-Column-Main-Attr-2-AttrTitle"
               >
                 Рекомендуемый остаток (месячное потребление):
               </div>
@@ -43,7 +43,7 @@
                 min="0"
                 v-model="state.model.recommendedRemainder"
                 class="diff-sclad__input"
-                data-testId="diffSclad-Content-Column-Main-Attr-2-Input"
+                data-testid="diffSclad-Content-Column-Main-Attr-2-Input"
               />
             </div>
           </div>
@@ -51,7 +51,7 @@
           <YButton
             :disabled="isOldValues || !state.hasAcess"
             class="diff-sclad__button"
-            data-testId="diffSclad-Content-Column-Main-Button"
+            data-testid="diffSclad-Content-Column-Main-Button"
             @click="unmountsSetUpdate"
           >
             Обновить

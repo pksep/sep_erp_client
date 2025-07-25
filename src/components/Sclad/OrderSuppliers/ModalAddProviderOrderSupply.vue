@@ -8,7 +8,7 @@
     :is-action-disabled="!isCanSave"
     :description="stateForm.description"
     :documents="stateForm.documents"
-    :data-testId="`${props.dataTestid}`"
+    :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
@@ -20,19 +20,19 @@
 
     <ContrastBlock
       class="modal-add-provider-order-supply__header"
-      :data-testId="`${props.dataTestid}-Header`"
+      :data-testid="`${props.dataTestid}-Header`"
     >
       <div
         class="modal-add-provider-order-supply__header-row"
-        :data-testId="`${props.dataTestid}-Header-Row`"
+        :data-testid="`${props.dataTestid}-Header-Row`"
       >
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_vertical"
-          :data-testId="`${props.dataTestid}-Header-Row-LabelCheck`"
+          :data-testid="`${props.dataTestid}-Header-Row-LabelCheck`"
         >
           <div
             class="modal-add-provider-order-supply__label-title"
-            :data-testId="`${props.dataTestid}-Header-Row-LabelCheck-Title`"
+            :data-testid="`${props.dataTestid}-Header-Row-LabelCheck-Title`"
           >
             № счёта:
           </div>
@@ -40,17 +40,17 @@
           <YInput
             v-model="stateForm.numberAccount"
             class="modal-add-provider-order-supply__input initial"
-            :data-testId="`${props.dataTestid}-Header-Row-LabelCheck-Input`"
+            :data-testid="`${props.dataTestid}-Header-Row-LabelCheck-Input`"
           />
         </div>
 
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_vertical"
-          :data-testId="`${props.dataTestid}-Header-Row-LabelSum`"
+          :data-testid="`${props.dataTestid}-Header-Row-LabelSum`"
         >
           <div
             class="modal-add-provider-order-supply__label-title"
-            :data-testId="`${props.dataTestid}-Header-Row-LabelSum-Title`"
+            :data-testid="`${props.dataTestid}-Header-Row-LabelSum-Title`"
           >
             Сумма счёта, руб:
           </div>
@@ -58,17 +58,17 @@
           <YInputNumber
             v-model="stateForm.sum"
             class="modal-add-provider-order-supply__input-number"
-            :data-testId="`${props.dataTestid}-Header-Row-LabelSum-Input`"
+            :data-testid="`${props.dataTestid}-Header-Row-LabelSum-Input`"
           />
         </div>
 
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_vertical"
-          :data-testId="`${props.dataTestid}-Header-Row-LabelNds`"
+          :data-testid="`${props.dataTestid}-Header-Row-LabelNds`"
         >
           <div
             class="modal-add-provider-order-supply__label-title"
-            :data-testId="`${props.dataTestid}-Header-Row-LabelNds-Title`"
+            :data-testid="`${props.dataTestid}-Header-Row-LabelNds-Title`"
           >
             НДС %:
           </div>
@@ -76,22 +76,22 @@
           <YInputNumber
             v-model="stateForm.nds"
             class="modal-add-provider-order-supply__input-number"
-            :data-testId="`${props.dataTestid}-Header-Row-LabelNds-Input`"
+            :data-testid="`${props.dataTestid}-Header-Row-LabelNds-Input`"
           />
         </div>
       </div>
 
       <div
         class="modal-add-provider-order-supply__header-row"
-        :data-testId="`${props.dataTestid}-Header-Row2`"
+        :data-testid="`${props.dataTestid}-Header-Row2`"
       >
         <div
           class="modal-add-provider-order-supply__label modal-add-provider-order-supply__label_horizontal"
-          :data-testId="`${props.dataTestid}-Header-Row2-LabelDate`"
+          :data-testid="`${props.dataTestid}-Header-Row2-LabelDate`"
         >
           <div
             class="modal-add-provider-order-supply__label-title"
-            :data-testId="`${props.dataTestid}-Header-Row2-LabelDate-Title`"
+            :data-testid="`${props.dataTestid}-Header-Row2-LabelDate-Title`"
           >
             Планируемая дата прихода:
           </div>
@@ -99,7 +99,7 @@
           <YCalendar
             class="modal-add-provider-order-supply__calendar"
             :set-date="date"
-            :data-testId="`${props.dataTestid}-Header-Row2-LabelDate-Calendar`"
+            :data-testid="`${props.dataTestid}-Header-Row2-LabelDate-Calendar`"
             @change="handleCalendar"
           />
         </div>
@@ -110,7 +110,7 @@
           default-value="Не выбрано"
           :selected-label="stateForm.company?.name"
           :is-open-modal="state.isShowProvidersModal"
-          :data-testId="`${props.dataTestid}-Header-Row2-LabelProvider`"
+          :data-testid="`${props.dataTestid}-Header-Row2-LabelProvider`"
           @click="handleClickProviders"
           @clear="unmountClearProvider"
         />
@@ -119,27 +119,27 @@
 
     <div
       class="modal-add-provider-order-supply__block"
-      :data-testId="`${props.dataTestid}-BaseEntity`"
+      :data-testid="`${props.dataTestid}-BaseEntity`"
     >
       <div
         class="modal-add-provider-order-supply__block-title"
-        :data-testId="`${props.dataTestid}-BaseEntity-BlockTitle`"
+        :data-testid="`${props.dataTestid}-BaseEntity-BlockTitle`"
       >
         База сущностей
       </div>
 
       <ContrastBlock
         class="modal-add-provider-order-supply__base-entity"
-        :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock`"
+        :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock`"
       >
         <div
           class="modal-add-provider-order-supply__block"
-          :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block`"
+          :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block`"
         >
           <RecourcesRepresintation
             class="modal-add-provider-order-supply__recources"
             :hiden-ids="selectedItem"
-            :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
+            :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
             @unmount-select="unmountSelectItem"
           />
 
@@ -147,7 +147,7 @@
             class="modal-add-provider-order-supply__button"
             size="small"
             :disabled="!isCanChoose"
-            :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-ButtonChoose`"
+            :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-ButtonChoose`"
             @click="handleChoose"
           >
             Выбрать
@@ -157,18 +157,18 @@
         <div
           v-if="stateDilveryTable.items.length"
           class="modal-add-provider-order-supply__block"
-          :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2`"
+          :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2`"
         >
           <div
             class="modal-add-provider-order-supply__block-title"
-            :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-BlockTitle`"
+            :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-BlockTitle`"
           >
             Выбранные позиции
           </div>
 
           <DeliveryChoosedTable
             :items="stateDilveryTable.items"
-            :data-testId="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-DeliveryChoosedTable`"
+            :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block2-DeliveryChoosedTable`"
             @unmount-delete-item="unmountDeleteDeliver"
             @unmount-change-item="unmountReplacementDeliveryItem"
           />
@@ -180,7 +180,7 @@
       v-if="state.isShowProvidersModal"
       :default-buyer="stateForm.company"
       :type-company="EnumCompanyType.provider"
-      :data-testId="`${props.dataTestid}-ModalListBuyer`"
+      :data-testid="`${props.dataTestid}-ModalListBuyer`"
       @unmount="unmountCloseModal"
       @change="unmountChangeProvider"
     />

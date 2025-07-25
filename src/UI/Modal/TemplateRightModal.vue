@@ -2,7 +2,7 @@
   <ModalRight
     v-bind="props"
     class="template-right-modal"
-    :data-testId="`${props.dataTestid}`"
+    :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-unmounted="unmountUnmounted"
@@ -16,23 +16,23 @@
     <template #bottom>
       <div
         class="template-right-modal__bottom"
-        :data-testId="`${props.dataTestid}-Bottom`"
+        :data-testid="`${props.dataTestid}-Bottom`"
       >
         <slot name="left-buttons">
           <div
             class="template-right-modal__buttons"
-            :data-testId="`${props.dataTestid}-Bottom-LeftButtons`"
+            :data-testid="`${props.dataTestid}-Bottom-LeftButtons`"
           ></div>
         </slot>
 
         <slot name="center-buttons">
           <div
             class="template-right-modal__buttons"
-            :data-testId="`${props.dataTestid}-Bottom-CenterButtons`"
+            :data-testid="`${props.dataTestid}-Bottom-CenterButtons`"
           >
             <YButton
               class="template-right-modal__button"
-              :data-testId="`${props.dataTestid}-Bottom-CenterButtons-Cancel`"
+              :data-testid="`${props.dataTestid}-Bottom-CenterButtons-Cancel`"
               type="outline"
               @click="unmountClose"
             >
@@ -42,7 +42,7 @@
             <YButton
               :disabled="!isActiveAction"
               class="template-right-modal__button"
-              :data-testId="`${props.dataTestid}-Bottom-CenterButtons-Save`"
+              :data-testid="`${props.dataTestid}-Bottom-CenterButtons-Save`"
               @click="unmountAction"
             >
               {{ props.actionLable }}
@@ -53,19 +53,19 @@
         <slot name="right-buttons">
           <div
             class="template-right-modal__buttons"
-            :data-testId="`${props.dataTestid}-Bottom-RightButtons`"
+            :data-testid="`${props.dataTestid}-Bottom-RightButtons`"
           >
             <YButton
               v-if="isShowPrint"
               :disabled="!isActivePrint"
               class="template-right-modal__button"
-              :data-testId="`${props.dataTestid}-Bottom-RightButtons-Print`"
+              :data-testid="`${props.dataTestid}-Bottom-RightButtons-Print`"
               @click="unmountPrint"
             >
               <template #left-icon>
                 <YIcon
                   class="template-right-modal__icon"
-                  :data-testId="`${props.dataTestid}-Bottom-RightButtons-Print-Icon`"
+                  :data-testid="`${props.dataTestid}-Bottom-RightButtons-Print-Icon`"
                   name="printer"
                   width="16"
                   height="16"

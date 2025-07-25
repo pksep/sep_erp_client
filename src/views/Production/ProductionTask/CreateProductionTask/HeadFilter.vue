@@ -61,7 +61,7 @@
               :options="state.operationFilterOptions"
               is-search
               is-posible-to-clear
-              data-testId="ModalOperationTeh-Content-Block-3-Filter"
+              data-testid="ModalOperationTeh-Content-Block-3-Filter"
               class="modal-operation-teh__filter"
             />
           </div>

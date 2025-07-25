@@ -8,9 +8,9 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 export interface IParentFilterType extends IDataTestidProp {
-  isOne?: boolean;
   isPrint?: boolean;
   isShowDetal?: boolean;
+  multiple?: boolean;
 }
 
 export interface IParentItems {
@@ -28,6 +28,7 @@ export type EntityMap = Map<string, { entities: EntriesEntityType[] }>;
 
 export interface IParentTableItems extends IDataTestidProp {
   items: EntriesEntityType[];
+  multiple?: boolean;
 }
 
 export interface IParentFilterEmits {

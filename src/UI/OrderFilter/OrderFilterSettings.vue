@@ -83,7 +83,8 @@ const {
   fetchShipmentPagination,
   callPagination: callShipmentsPagination
 } = useOrderShipments({
-  modelsInclude: props.subtypeEntity
+  modelsInclude: props.subtypeEntity,
+  isLight: false
 });
 
 const {

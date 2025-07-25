@@ -4,6 +4,7 @@ import {
   type ModelMaterial
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 interface ITableStyles {
   name?: string;
@@ -47,9 +48,8 @@ export interface IModalHistoryActionName {
   value: string;
 }
 
-export interface IModalHistoryActionProps extends IDataTestidProp {
+export interface IModalHistoryActionProps extends IDataTestidProp, IYModal {
   type: ActionEntityTypes;
-  open: boolean;
-  entityId: number;
+  entityId?: number;
   name: Array<IModalHistoryActionName> | string;
 }
