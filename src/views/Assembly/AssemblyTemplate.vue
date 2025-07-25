@@ -471,10 +471,10 @@
       @unmount-close="unmountCloseModal"
     />
     <ModalWorkingsOperations
-      v-if="state.openBuildOperation"
-      :key="state.buildOperationKey"
-      is_type="ass"
+      :open="state.openBuildOperation"
       :data-testid="`${props.dataTestid}-Modal-WorkingsOperations`"
+      :is-type="ProductionOperationType.assembly"
+      @unmount-close="state.openBuildOperation = false"
     />
     <ModalNeedShipmentsToSclad
       :open="state.modalShipmentsOpen"
@@ -558,6 +558,7 @@ import {
   SortReadinesEnum,
   EntityTypes,
   IzdType,
+  ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble
 } from '@sep-erp-server/zod-shared';
