@@ -449,7 +449,7 @@
         />
         <ModalShipmentsToIzed
           :id="state.idForSchipment"
-          :type="PositionItemType[state.typeForShipment]"
+          :type="EntityTypes[state.typeForShipment]"
           v-if="state.shipmentKey"
           :key="state.shipmentKey"
           :acess="hasAcess"
@@ -503,7 +503,6 @@ import {
   lessPlusNum,
   ModelDetalDeficit,
   ModelDocuments,
-  PositionItemType,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';

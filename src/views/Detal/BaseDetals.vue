@@ -417,12 +417,15 @@ const banned = async () => {
   switch (type) {
     case ActionEntityTypes.product:
       await productStore.fetchDeleteProduct(state.selectedItem.id);
+      await productStore.fetchAllProductOperation();
       break;
     case ActionEntityTypes.cbed:
       await cbedStore.deleteCbedById(state.selectedItem.id);
+      await cbedStore.getCbEdOperations();
       break;
     default:
       await detalStore.deleteDetelyId(state.selectedItem.id);
+      await detalStore.fetchAllDetalOperation();
       break;
   }
   state.isDisabled = true;

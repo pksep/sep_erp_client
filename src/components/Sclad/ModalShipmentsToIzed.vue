@@ -69,7 +69,7 @@
 
           <div
             class="modal-shipments-to-ized__info"
-            v-if="props.type !== PositionItemType.product"
+            v-if="props.type !== EntityTypes.product"
           >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.demandByStorageOrder') }}:
@@ -233,7 +233,7 @@
         </div>
 
         <div
-          v-if="!props.only_byer_order"
+          v-if="!props.onlyByerOrder"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ScladOrders"
         >
@@ -351,7 +351,7 @@
         </div>
 
         <div
-          v-if="!props.only_byer_order"
+          v-if="!props.onlyByerOrder"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ProductionTask"
         >
@@ -487,18 +487,14 @@
 import { random } from 'lodash';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import { reactive, onBeforeMount, onMounted, computed } from 'vue';
+import { reactive, onMounted, computed, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
-import {
-  IzdType,
-  PositionItemType,
-  dateToFormat
-} from '@sep-erp-server/zod-shared';
+import { EntityTypes, IzdType, dateToFormat } from '@sep-erp-server/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -511,7 +507,9 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
-const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
+const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
+  open: undefined
+});
 const emit = defineEmits<IYModalEmit>();
 
 const productionTaskStore = useProductionTaskStore();
@@ -590,7 +588,7 @@ const computedShipments = async (): Promise<void> => {
   state.loader = true;
   let WI = [];
   switch (props.type) {
-    case PositionItemType.detal:
+    case EntityTypes.detal:
       {
         state.izdels = await detalStore.getOneDetal({ id: props.id });
         const { shipments, stock_orders_items } =
@@ -599,7 +597,7 @@ const computedShipments = async (): Promise<void> => {
         state.shipmentsList = shipments || [];
       }
       break;
-    case PositionItemType.cbed:
+    case EntityTypes.cbed:
       {
         state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
         const { shipments, stock_orders_items } =
@@ -608,7 +606,7 @@ const computedShipments = async (): Promise<void> => {
         state.shipmentsList = shipments || [];
       }
       break;
-    case PositionItemType.product:
+    case EntityTypes.product:
       {
         state.izdels = await productStore.getAllProductById({
           id: props.id
@@ -624,7 +622,7 @@ const computedShipments = async (): Promise<void> => {
       break;
     default:
       state.loader = false;
-      return destroyModalF();
+    // return destroyModalF();
   }
 
   counAllKolvoIzd({ izd: state.izdels, type: props.type });
@@ -645,14 +643,25 @@ const openProductionTask = (taskId: number): void => {
   state.modalProductionTaskKey = random(1, 999);
 };
 
-onMounted(() => {
-  state.openModal = true;
-});
+watch(
+  () => props.open,
+  async () => {
+    state.openModal = props.open;
+    if (props.open && props.id) {
+      state.loader = true;
+      await computedShipments();
+      state.loader = false;
+    }
+  }
+);
 
-onBeforeMount(async () => {
-  state.loader = true;
-  await computedShipments();
-  state.loader = false;
+onMounted(async () => {
+  if (props.open === undefined) {
+    state.openModal = true;
+    state.loader = true;
+    await computedShipments();
+    state.loader = false;
+  }
 });
 </script>
 

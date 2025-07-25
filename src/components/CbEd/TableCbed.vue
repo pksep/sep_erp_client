@@ -9,7 +9,7 @@
       :items-length="state.allCbed?.length || 0"
       @clear-all-items-mutation="cbedStore.clearAllCbed()"
       :total-items-count="cbedStore.totalCbedCount"
-      :with-operations-items-count="state.withOperationsCbedCount.length"
+      :with-operations-items-count="state.cbedsWithOperations"
       :list-cbed="props.listCbed"
       :loader="state.loader"
       :light="props.light"
@@ -96,10 +96,10 @@ const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 const basePaginationTable = ref(null);
 
 const state = reactive({
-  withOperationsCbedCount: [],
   allCbed: computed(() =>
     cbedStore.allCbed.filter(item => !props.idsToIgnore.includes(item.id))
   ),
+  cbedsWithOperations: computed(() => cbedStore.cbedsWithOperations),
   unmountPaginationData: null,
   loader: false
 });
@@ -134,7 +134,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
+  await cbedStore.getCbEdOperations();
   state.loader = false;
 });
 </script>

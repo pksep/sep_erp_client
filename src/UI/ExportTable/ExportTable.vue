@@ -5,7 +5,6 @@
         {{ $tt(`${state.setInformationOfExport}.title`) }}
       </slot>
     </h4>
-
     <p
       class="export-table__description"
       :data-testid="`${props.dataTestid}-Description`"
@@ -15,7 +14,6 @@
         {{ $tt(`${state.setInformationOfExport}.description`) }}
       </slot>
     </p>
-
     <div class="export-table__table-wrapper">
       <YTable
         :data-testid="`${props.dataTestid}-Table`"
@@ -33,8 +31,10 @@
               >
                 <YCheckbox
                   @change="handleCheckAll"
+                  :disabled="state.columns.length === 0"
                   :model-value="
-                    state.checkColumns.size === props.columns.length
+                    state.checkColumns.size === state.columns.length &&
+                    state.columns.length > 0
                   "
                   size="small"
                   data-testid="Checkbox-AllItems"
@@ -50,16 +50,13 @@
             </YTableTh>
           </YHeadTableRow>
         </template>
-
         <template #search>
           <YSearch
             v-model="state.searchString"
             :placeholder="$tt('exportTable.searchPlaceholder')"
             :data-testid="`${props.dataTestid}-Search`"
-            @input="handleSearch"
           />
         </template>
-
         <template #body>
           <YTableRow
             v-for="(col, idx) of state.columns"
@@ -91,7 +88,6 @@
         </template>
       </YTable>
     </div>
-
     <div
       class="export-table__table-buttons"
       :data-testid="`${props.dataTestid}-Buttons`"
@@ -138,8 +134,7 @@ import { ExportTypesEnum } from './interface/interface';
 
 const props = withDefaults(defineProps<IExportTableProps<T, ExportData>>(), {
   dataTestid: 'ExportTable',
-  type: ExportTypesEnum.pdf,
-  isUnmountPrint: false
+  type: ExportTypesEnum.pdf
 });
 
 const emits = defineEmits<IExportTableEmits>();
@@ -167,7 +162,7 @@ const unmountSelect = (): void => {
 const handleCheckAll = (isSelected: boolean | null): void => {
   if (isSelected === null) return;
   if (isSelected) {
-    props.columns.forEach(item => state.checkColumns.add(item.field));
+    state.columns.forEach(item => state.checkColumns.add(item.field));
   } else state.checkColumns.clear();
   unmountSelect();
 };
@@ -186,6 +181,7 @@ const initColumns = (cols: unknown[]): void => {
 };
 
 const handleSearch = (key: string): void => {
+  state.checkColumns.clear();
   if (key !== '') {
     state.columns = JSON.parse(
       JSON.stringify(
@@ -205,6 +201,13 @@ const handleSearch = (key: string): void => {
   }
   initColumns(props.columns);
 };
+
+watch(
+  () => state.searchString,
+  () => {
+    handleSearch(state.searchString);
+  }
+);
 
 const handleCancel = (): void => {
   state.checkColumns.clear();
@@ -246,8 +249,8 @@ watch(
 
 <style scoped>
 aside.export-table {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   padding: 15px;
   box-shadow: 0px 0px 22px 0px #00000008;
   background: var(--white);
