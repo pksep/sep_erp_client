@@ -5,7 +5,7 @@ import type {
   ModelWaybill,
   ModelWaybillProduct,
   ParentTypeEnum,
-  PositionItemType,
+  EntityTypes,
   UnitsEnum,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -133,7 +133,7 @@ export interface IModalAddNewWaybillEmit extends IYModalEmit {
 export interface IComing extends Omit<ModelAssembleComing, 'type'> {
   isSelected: boolean;
   countParish: number;
-  type: PositionItemType;
+  type: EntityTypes;
   discontinued: boolean;
   attention: boolean;
   // для сборок массив выбранных наборов и их количества
