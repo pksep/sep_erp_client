@@ -294,8 +294,6 @@ const unicalUsersInPZ = (
     )
   );
 
-  console.log(operationPositions);
-
   for (const userId of Array.from(unicalsUsers)) {
     const findUser = state.userPositions.find(el => userId === el.id);
 

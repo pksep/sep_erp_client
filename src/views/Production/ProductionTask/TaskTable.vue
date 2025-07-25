@@ -78,10 +78,10 @@
         >
           <div class="center_block" style="gap: 10px">
             <YCircularProgress
-              :percent="0"
+              :percent="item.percentCreated || 0"
               :data-testid="`TaskTable-Td-CompletionPercentage-CircleProgress`"
             />
-            {{ 0 + '%' }}
+            {{ (item.percentCreated || 0) + '%' }}
           </div>
         </YTableTd>
         <YTableTd class="center" data-testid="TaskTable-Td-DueDate">

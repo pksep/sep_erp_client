@@ -62,7 +62,9 @@
         <YTableTd class="center" data-testid="TaskByUsersTable-PositionLength">
           {{ user.positionLength }}
         </YTableTd>
-        <YTableTd class="center" data-testid="TaskByUsersTable-RequiredTime" />
+        <YTableTd class="center" data-testid="TaskByUsersTable-RequiredTime"
+          >0</YTableTd
+        >
       </YTableRow>
     </template>
   </YTable>

@@ -4,6 +4,7 @@
     title="Статус: "
     :multiply="false"
     @change="handleChange"
+    :selected-values="[StatusProductionTaskEnum.active]"
     disallow-null
   />
 </template>
