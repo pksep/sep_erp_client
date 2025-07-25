@@ -214,12 +214,12 @@ export const useProductStore = defineStore('product', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер изделие не дошло, мы работаем над исправлением',
           'e'
         );
         return null;
       }
-      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      showMessage('Успешно', 'Изделие успешно перенесено в архив', 's');
       const result = await res.json();
       this.deleteProductById(id);
       return result;

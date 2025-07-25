@@ -167,12 +167,12 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер деталь не дошла, мы работаем над исправлением',
           'e'
         );
         return null;
       }
-      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      showMessage('Успешно', 'Деталь успешно перенесена в архив', 's');
       const result = await res.json();
       this.deleteDetalById(id);
 
