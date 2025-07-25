@@ -128,6 +128,19 @@ const state = reactive({
   typeIzd: ActionEntityTypes.cbed
 });
 
+watch(
+  () => props.open,
+  async () => {
+    if (!props.open) {
+      state.openModal = false;
+      return;
+    }
+    if (!props.assembleId) return closeModal();
+    state.openModal = true;
+    await initialize();
+  }
+);
+
 const unmountSelectOperation = operation => {
   if (!operation.id) return;
 
@@ -195,19 +208,6 @@ const closeModal = (): void => {
   state.openModal = false;
   emits('unmount');
 };
-
-watch(
-  () => props.open,
-  async () => {
-    if (!props.open) {
-      state.openModal = false;
-      return;
-    }
-    if (!props.assembleId) return closeModal();
-    state.openModal = true;
-    await initialize();
-  }
-);
 </script>
 
 <style scoped>

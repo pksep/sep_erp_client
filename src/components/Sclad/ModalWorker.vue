@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-worker"
     v-bind="props"
+    :open="state.openModal"
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
   >
@@ -90,7 +91,7 @@
               />
             </template>
 
-            <template #default> Архив</template>
+            <template #default>Архив</template>
           </YButton>
         </div>
 
@@ -186,7 +187,7 @@
         <ModalConfirm
           :open="state.isShowConfirm"
           @unmount-close="hideConfirm"
-          @unmount-confirm="state.confirmFunction"
+          @unmount-confirm="unmountConfirmArcive"
           data-testid="ModalConfirm"
         >
           <template #title>
@@ -243,6 +244,11 @@ const titleLabel = computed(() =>
   state.type === 'show' ? 'Заказ' : 'Редактирование заказа'
 );
 
+const unmountConfirmArcive = async () => {
+  if (state.confirmFunction) await state.confirmFunction();
+  closeModal();
+};
+
 const entityLabel = computed(() =>
   state.entityType === StockOrderType.ass ? 'Сборки' : 'Металлообработки'
 );
@@ -257,6 +263,7 @@ const isSelctedItems = computed(() => state.selectedItemIds.length !== 0);
 const state = reactive<{
   type: TModalStockOrderType;
   loader: boolean;
+  openModal: boolean;
   stockOrder: IStockOrderWithItems | null;
   dateOrder: string;
   numberOrder: string;
@@ -273,6 +280,7 @@ const state = reactive<{
   type: props.type,
   loader: false,
   stockOrder: null,
+  openModal: false,
   dateOrder: '',
   description: '',
   komplect: [],
@@ -286,8 +294,30 @@ const state = reactive<{
   searchString: ''
 });
 
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      state.openModal = true;
+      if (!props.stockOrderId) return unmountClose();
+      state.loader = true;
+      const stokOrder = await getStockOrder();
+      state.entityType = stokOrder.type;
+      state.loader = false;
+      if (!stokOrder) return unmountClose();
+      state.stockOrder = stokOrder;
+      reset();
+      init();
+    } else {
+      state.openModal = false;
+      reset();
+    }
+  }
+);
+
 const unmountClose = (): void => {
   emit('unmount-close');
+  state.openModal = false;
 };
 
 const unmountSelectedItems = (ids: number[]): void => {
@@ -312,6 +342,10 @@ const handleArchiveOrder = (): void => {
   state.confirmLabel = 'Вы уверены, что хотите перенести в архив весь заказ?';
   state.confirmFunction = handleArcheveStockOrder;
   showConfirm();
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
 };
 
 const handleConfirmArchiveItems = async (): Promise<void> => {
@@ -382,6 +416,7 @@ const handleArcheveStockOrder = async (): Promise<void> => {
 
   emit('unmount-delete-stock-order', state.stockOrder.id);
   hideConfirm();
+  closeModal();
 };
 
 const arhciveStockOrderItems = async (): Promise<void> => {
@@ -458,25 +493,6 @@ const reset = (): void => {
   state.searchString = '';
   state.type = 'show';
 };
-
-watch(
-  () => props.open,
-  async () => {
-    if (props.open) {
-      if (!props.stockOrderId) return unmountClose();
-      state.loader = true;
-      const stokOrder = await getStockOrder();
-      state.entityType = stokOrder.type;
-      state.loader = false;
-      if (!stokOrder) return unmountClose();
-      state.stockOrder = stokOrder;
-      reset();
-      init();
-    } else {
-      reset();
-    }
-  }
-);
 </script>
 
 <style scoped>
