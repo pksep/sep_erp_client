@@ -69,10 +69,15 @@
           </YTableTh>
         </template>
       </YHeadTableRow>
-      <YHeadTableRow>
-        <YTableTh class="search" colspan="21">
+      <YHeadTableRow :data-testid="`${props.dataTestid}-Search-Row`">
+        <YTableTh
+          class="search"
+          colspan="21"
+          :data-testid="`${props.dataTestid}-SearchRow-Search`"
+        >
           <YSearch
             :placeholder="$tt('tableOperation.placeholder')"
+            :data-testid="`${props.dataTestid}-SearchInput`"
             class="large-table__search"
             v-model="state.searchString"
             show-history
@@ -88,6 +93,7 @@
           @mousedown="handleCheck(assemble)"
         >
           <YTableTd
+            :data-testid="`${props.dataTestid}-TableBody-Checkbox`"
             class="center table-operation__td-checkbox"
             v-if="false"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
@@ -102,6 +108,7 @@
           </YTableTd>
           <YTableTd
             class="table-operation__td-popover td-popover"
+            :data-testid="`${props.dataTestid}-TableBody-Popover`"
             @click.stop="openPopover(state, 'openPopover', assemble.id)"
             @mousedown.stop
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
@@ -122,6 +129,7 @@
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :data-testid="`${props.dataTestid}-TableBody-Index`"
           >
             {{ assemble.number }}
           </YTableTd>
@@ -130,6 +138,7 @@
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             @mousedown.stop
             @click.stop="openAddMark(assemble)"
+            :data-testid="`${props.dataTestid}-TableBody-CreateMark`"
           >
             <div class="table-operation__create-mark-wrapper">
               <YButton
@@ -145,6 +154,7 @@
           <YTableTd
             class="center"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Image`"
           >
             <TableImage
               class="assembly__table-image"
@@ -155,6 +165,7 @@
           <YTableTd
             class="assembly__td-type center"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Type`"
           >
             <div class="assembly__type">
               <YBadges
@@ -166,6 +177,7 @@
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Designation`"
           >
             {{ assemble.articl }}
           </YTableTd>
@@ -174,6 +186,7 @@
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             @mousedown.stop
             @click.stop="openObject(assemble.entityId, assemble.type)"
+            :data-testid="`${props.dataTestid}-TableBody-Name`"
           >
             <button
               class="none link"
@@ -190,18 +203,21 @@
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :data-testid="`${props.dataTestid}-TableBody-Count`"
           >
             {{ assemble.count }}
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :data-testid="`${props.dataTestid}-TableBody-DateByUrgency`"
           >
             {{ assemble.dateByUrgency }}
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :data-testid="`${props.dataTestid}-TableBody-DatePlanOrdered`"
           >
             {{ assemble.datePlanOrdered }}
           </YTableTd>
@@ -210,6 +226,7 @@
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             @click.stop="assemble.operations > 0 && openOperationPath(assemble)"
             @mousedown.stop
+            :data-testid="`${props.dataTestid}-TableBody-Operations`"
           >
             <button
               v-if="assemble.operations > 0"
@@ -225,6 +242,7 @@
           <YTableTd
             class="center table-operation__td-badges"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Status`"
           >
             <div class="table-operation__badges">
               <YBadges
@@ -237,30 +255,35 @@
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :data-testid="`${props.dataTestid}-TableBody-Maked`"
           >
             {{ assemble.maked }}
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :data-testid="`${props.dataTestid}-TableBody-Remainder`"
           >
             {{ assemble.remainder }}
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :data-testid="`${props.dataTestid}-TableBody-PreTime`"
           >
             {{ assemble.preTime }}
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :data-testid="`${props.dataTestid}-TableBody-AuxTime`"
           >
             {{ assemble.auxTime }}
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center table-operation__td-main-time"
+            :data-testid="`${props.dataTestid}-TableBody-MainTime`"
           >
             {{ assemble.mainTime }}
           </YTableTd>
@@ -268,6 +291,7 @@
         <template v-if="assemble.marks.length">
           <YTableRow
             v-for="(mark, inx) of assemble.marks"
+            :data-testid="`${props.dataTestid}-TableBody-Marks`"
             :class="[
               'table-operation__row-marks',
               {
@@ -278,6 +302,7 @@
             @dblclick="openUpdateMark(assemble, mark.id)"
           >
             <YTableTd
+              :data-testid="`${props.dataTestid}-MarksBody-Popover`"
               class="table-operation__td-popover td-popover"
               @click="openPopover(state, 'openMarkPopover', mark.id)"
               @dblclick.stop
@@ -295,19 +320,33 @@
                 ]"
               />
             </YTableTd>
-            <YTableTd class="center">
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-MarksBody-DateExecution`"
+            >
               <span class="max-content">
                 {{ mark.dateExecution }}
               </span>
             </YTableTd>
-            <YTableTd class="center">
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-MarksBody-CountOfComplete`"
+            >
               {{ mark.countOfComplete }}
             </YTableTd>
-            <YTableTd class="center"> {{ mark.executor }} </YTableTd>
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-MarksBody-Executor`"
+            >
+              {{ mark.executor }}
+            </YTableTd>
           </YTableRow>
         </template>
-        <YTableRow v-else>
-          <YTableTd colspan="4" />
+        <YTableRow v-else :data-testid="`${props.dataTestid}-Marks-Empty`">
+          <YTableTd
+            colspan="4"
+            :data-testid="`${props.dataTestid}-MarksBody-Empty`"
+          />
         </YTableRow>
       </template>
     </template>
