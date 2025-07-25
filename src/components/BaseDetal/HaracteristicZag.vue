@@ -389,7 +389,9 @@ watch(
       newValue.density * (newValue.areaCrossSectional * newValue.length);
 
     state.workpiece_characterization.mass = mass || 0;
-    const trash = mass - (Number(state.characteristic[0].znach) || 0);
+    const trash = Number(
+      (mass - (Number(state.characteristic[0].znach) || 0)).toFixed(3)
+    );
     state.workpiece_characterization.trash = moreMinusNum(trash) || 0;
     doemits();
   },
@@ -497,8 +499,12 @@ const changeHaracteristic = (val, inst, inx) => {
     state.characteristic[inx].znach = val;
     if (inx == 0)
       state.workpiece_characterization.trash = moreMinusNum(
-        state.workpiece_characterization.mass -
-          Number(state.characteristic[0].znach)
+        Number(
+          (
+            state.workpiece_characterization.mass -
+            Number(state.characteristic[0].znach)
+          ).toFixed(3)
+        )
       );
   }
 

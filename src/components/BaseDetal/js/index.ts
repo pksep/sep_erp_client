@@ -27,9 +27,12 @@ const calculateHaracteristics = (
     const mass = density?.znach * (aCS?.znach * lengt?.znach);
     ctx.workpiece_characterization.mass = mass || 0;
   }
-  const trash =
-    ctx.workpiece_characterization.mass -
-    (Number(ctx.characteristic[0]?.znach) || 0);
+  const trash = Number(
+    (
+      ctx.workpiece_characterization.mass -
+      (Number(ctx.characteristic[0]?.znach) || 0)
+    ).toFixed(3)
+  );
 
   ctx.workpiece_characterization.trash = moreMinusNum(trash) || 0;
 
