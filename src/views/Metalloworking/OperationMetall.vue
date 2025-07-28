@@ -4,7 +4,7 @@
 
     <template #default>
       <div class="operation-metall__content">
-        <TableOperationBodyNew :type-operation-id="state.typeOperationId" />
+        <TableOperationBody :type-operation-id="state.typeOperationId" />
       </div>
     </template>
   </BasePage>
@@ -13,8 +13,8 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import { onMounted, reactive } from 'vue';
-import TableOperationBodyNew from '@/components/Metalloworking/TableOperationBodyNew.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 
 const route = useRoute();
 const router = useRouter();

@@ -4,7 +4,7 @@
 
     <template #default>
       <div class="complect-metall__content">
-        <TableOperationBodyNew :type-operation-id="state.typeOperationId" />
+        <TableOperationBody :type-operation-id="state.typeOperationId" />
       </div>
     </template>
   </BasePage>
@@ -13,8 +13,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
-import TableOperationBodyNew from '@/components/Metalloworking/TableOperationBodyNew.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 
 const operationStore = useOperationStore();
 const state = reactive({

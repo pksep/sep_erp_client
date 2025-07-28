@@ -1,397 +1,243 @@
 <template>
-  <div data-testid="TableOperationBody-Container">
-    <div
-      class="block header_block"
-      data-testid="TableOperationBody-Container-Block"
-    >
-      <p class="p_select_header" data-testid="TableOperationBody-SelectHeader">
-        <label
-          for="statusOperation"
-          data-testid="TableOperationBody-StatusLabel"
-          >Сортировать по Статусу</label
-        >
-        <select
-          id=""
-          class="select-small"
-          v-model="state.selectStatusOperation"
-          data-testid="TableOperationBody-StatusSelect"
-        >
-          <option
-            v-for="stat of state.statusOperation"
-            :key="stat"
-            :data-testid="`TableOperationBody-StatusOption-${toPascalCase(stat)}`"
-          >
-            {{ stat }}
-          </option>
-        </select>
-      </p>
-      <p
-        class="select-responsible"
-        v-if="props.setResponsibleUsers && state.getUsers.length"
-        data-testid="TableOperationBody-ResponsibleSelect"
-      >
-        <multiselect
-          v-model="state.selectedUsers"
-          :options="state.getUsersForMultiselect"
-          mode="multiple"
-          :close-on-select="false"
-          placeholder="Выбрать исполнителей"
-          :searchable="true"
-          data-testid="TableOperationBody-ResponsibleMultiselect"
+  <div class="table-operation-body">
+    <div class="table-operation-body__content">
+      <OrderFilter
+        class="table-operation-body__order-filter"
+        :subtype-entity="[IzdType.detal]"
+        @unmount-type="unmountChangeTypeOrderFilter"
+        @unmount-select="unmountSelectOrderFilter"
+      />
+
+      <div class="table-operation-body__filters">
+        <ParentFilter
+          class="table-operation-body__parent-filter"
+          :is-show-detal="false"
+          @unmount-select="unmountChangePrantData"
         />
-      </p>
-      <SelectObject
-        @unmount="unmountSelectObject"
-        ref="selectObjectRef"
-        :is-show-detal="false"
-        data-testid="TableOperationBody-SelectObject"
-      />
+
+        <FilterType
+          v-model="stateOperations.status"
+          title="Статус:"
+          show-clear-button
+          :options="stateOperations.typeOptions"
+          :multiply="false"
+          class="table-operation-body__filter-type"
+        />
+      </div>
+
+      <div class="table-operation-body__table-wrapper">
+        <TableOperation
+          :selected-columns="stateOperations.selectedColumns"
+          :items="stateOperations.items"
+          class="table-operation-body__table"
+        />
+      </div>
+
+      <ShiftTransition>
+        <ExportTable
+          v-if="state.isShowColumnsSelect"
+          translation-prefix="operation"
+          class="table-operation-body__select-сolumn"
+          :columns="stateOperations.optionsSelectedColumns"
+          @unmount-cancel="unmountCloseSelectColumn"
+          @unmount-select="unmountSelectColumns"
+          @unmount-print="unmountPrint"
+        />
+      </ShiftTransition>
     </div>
-    <div
-      style="margin-top: 20px; display: flex; gap: 10px"
-      data-testid="TableOperationBody-ShipmentsDiv"
-    >
-      <button
-        style="width: 162px; font-size: 11px"
-        @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="TableOperationBody-Button-TaskOrder"
+
+    <div class="table-operation-body__buttons">
+      <YTooltip
+        hint="Сначала закончите настройку столбцов"
+        position="top-center"
+        class="table-operation-body__tooltip"
+        :is-can-show="state.isShowColumnsSelect"
       >
-        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-      </button>
-      <button
-        style="width: 162px; font-size: 11px"
-        @click="cleanSelectedShipments"
-        data-testid="TableOperationBody-Button-ClearFilter"
-      >
-        Сбросить все фильтры
-      </button>
-    </div>
-    <div class="body_container" data-testid="TableOperationBody-BodyContainer">
-      <ShipmentList
-        v-if="state.isShowShipments"
-        ref="shipmentListRef"
-        :models-include="[IzdType.detal]"
-        @unmount_set="toSetOrders"
-        @unmount_set_work="toSetOrdersMetal"
-        @update_data="clearMetallworkingHandle"
-        data-testid="TableOperationBody-ShipmentList"
-      />
-      <TableOperation
-        :starting_print="state.starting_print"
-        :parentData="state.parentData"
-        ref="operationTableRef"
-        :selectStatusOperation="state.selectStatusOperation"
-        :type_operation_id="props.type_operation_id"
-        :name_operaiton="props.name_operaiton"
-        :filterByIds="props.filterByIds"
-        :setResponsibleUsers="props.setResponsibleUsers"
-        data-testid="TableOperationBody-TableOperation"
-      />
-    </div>
-    <div class="btn-control" data-testid="TableOperationBody-BtnControl">
-      <button
-        class="btn-small"
-        v-if="props.setResponsibleUsers"
-        @click="emits('unmountResponsibleUsers', state.selectedUsers)"
-        data-testid="TableOperationBody-SelectResponsibleUsersBtn"
-      >
-        Выбрать исполнителей
-      </button>
-      <button
-        v-if="state.hasAcess"
-        class="btn-small"
-        @click="shapeBid"
-        data-testid="TableOperationBody-ShapeBidBtn"
-      >
-        Сформировать заявку
-      </button>
-      <button
-        class="btn-small"
-        v-if="!state.starting_print"
-        @click="selectTables"
-        data-testid="TableOperationBody-SelectTablesBtn"
-      >
-        Выбрать столбцы для печати
-      </button>
-      <button
-        class="btn-small"
-        v-else
-        @click="printPage"
-        data-testid="TableOperationBody-PrintBtn"
-      >
-        Печать
-      </button>
-      <button
-        class="btn-small"
-        @click="uploadToExcel"
-        data-testid="TableOperationBody-UploadToExcelBtn"
-      >
+        <YButton
+          size="small"
+          class="table-operation-body__button"
+          :disabled="state.isShowColumnsSelect"
+          @click="handleClickShowColumnsSelect"
+        >
+          Столбцы для печати
+        </YButton>
+      </YTooltip>
+
+      <YButton size="small" class="table-operation-body__button" disabled>
         Экспорт в EXCEL
-      </button>
+      </YButton>
+
+      <YButton size="small" class="table-operation-body__button" disabled>
+        Сформировать заявку
+      </YButton>
     </div>
-    <div
-      v-if="state.getMetaloworkings.length == 0"
-      style="margin-top: 20px"
-      data-testid="TableOperationBody-NoOperations"
-    >
-      Операций не найдено
-    </div>
-    <Loader v-if="state.loader" data-testid="TableOperationBody-Loader" />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup lang="ts">
-/**
- * [TemplateDiscovery]:
- * /complectmetall
- * [DiscoveryConditions]:
- *
- */
-import * as XLSX from 'xlsx';
-import print from 'print-js';
+import useMetalloworkingTableOperation from '@/components/Metalloworking/extensions/use-metalloworking-table-operation';
+import { IMetalloworkingTableOperationBodyProps } from '@/components/Metalloworking/interfaces/interfaces';
 import TableOperation from '@/components/Metalloworking/TableOperation.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
-import SelectObject from '@/UI/SelectObject.vue';
-import { showMessage } from '@/utils/';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { computed, nextTick, reactive, ref } from 'vue';
-import { useAuthStore } from '@/stores/auth';
-import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useUsersStore } from '@/stores/users';
-import { ITableOperationBodyProps } from './interfaces/interfaces';
-import { IzdType, MetalloworkingStatus } from '@sep-erp-server/zod-shared';
-import { toPascalCase } from '@/utils';
+import ExportTable from '@/UI/ExportTable/ExportTable.vue';
+import FilterType from '@/UI/Filters/FilterType.vue';
+import Loader from '@/UI/Loader.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import ParentFilter from '@/UI/ParentFilter.vue';
+import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import { IzdType } from '@sep-erp-server/zod-shared';
+import { onMounted, reactive, watch } from 'vue';
 
-const usersStore = useUsersStore();
-const authStore = useAuthStore();
-const metalWorkingStore = useMetalworkingStore();
-
-const emits = defineEmits(['unmountResponsibleUsers']);
-
-const props = withDefaults(defineProps<ITableOperationBodyProps>(), {
-  filterByIds: () => []
+defineOptions({
+  name: 'TableOperationBody'
 });
 
-const state = reactive({
-  loader: false,
+const props = defineProps<IMetalloworkingTableOperationBodyProps>();
 
-  statusOperation: [
-    MetalloworkingStatus.all,
-    MetalloworkingStatus.processing,
-    MetalloworkingStatus.calculating
-  ],
-  selectStatusOperation: MetalloworkingStatus.all,
-
-  starting_print: false,
-
-  parentData: {
-    parentType: null,
-    parentId: null
-  },
-
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('metalloworking', 'changeEverything')
-  ),
-  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
-
-  getUsers: computed(() => usersStore.getUsers),
-  getUsersForMultiselect: computed(() =>
-    usersStore.getUsers.map(user => user.login)
-  ),
-  selectedUsers: [],
-  isShowShipments: false
-});
-
-const selectObjectRef = ref(null);
-const shipmentListRef = ref(null);
-const operationTableRef = ref(null);
-
-const clearMetallworkingHandle = async () => {
-  await operationTableRef.value.clearAllMetallworking();
-};
-
-const unmountSelectObject = async data => {
-  if (!data?.entity?.id) {
-    await operationTableRef.value.clearAllMetallworking();
-    return null;
-  }
-  const { select_type, entity } = data;
-
-  state.loader = true;
-  shipmentListRef.value?.clearFilter();
-  state.parentData = {
-    parentType: select_type,
-    parentId: entity.id
-  };
-  state.loader = false;
-};
-
-const toSetOrders = async shipment => {
-  state.loader = true;
-  await selectObjectRef.value.clearObject();
-  await operationTableRef.value.clearAllMetallworking({
-    shipmentId: shipment.id,
-    detalIds: shipment.detal_ids
-  });
-  state.loader = false;
-};
-
-const toSetOrdersMetal = async work => {
-  state.loader = true;
-  await selectObjectRef.value.clearObject();
-  await operationTableRef.value.clearAllMetallworking({
-    detalIds: work.detal_ids
-  });
-  state.loader = false;
-};
-// Формируем заявку в архиве
-const shapeBid = async () => {
-  const data = state.getMetaloworkings.map(el => {
-    return {
-      name: el?.entity?.name || null,
-      id: el?.entity?.id || null,
-      kilvo: el.kolvo_shipments || 0
-    };
-  });
-
-  showMessage('', 'Обработка началась, дождитесь результата...', '');
-
-  const res = await metalWorkingStore.fetchMetalloworkShapeBid(data);
-  if (!res || !res.pathZip)
-    return showMessage('', 'Не удалось сформировать заявку', 'w');
-  showMessage('', 'Заявка сформирована. Дождитесь загрузки.', 's');
-  window.open(`${PATH_TO_FILE_CDN}/${res.pathZip}`, '_blank');
-};
-
-const printPage = async () => {
-  operationTableRef.value.changeShowZag(true);
-  operationTableRef.value.changeNormTime(true);
-  operationTableRef.value.changeCss('');
-
-  await nextTick();
-  print({
-    printable: 'tablebody',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Операция: ' + props.name_operaiton,
-    ignoreElements: [
-      ...operationTableRef.value.returnHidesTh(),
-      'checbox_th',
-      'search_th'
-    ],
-    font_size: '10pt',
-    maxWidth: '10%',
-    onLoadingEnd: () => {
-      operationTableRef.value.changeCss('fixed_table_85');
-      state.starting_print = false;
+const {
+  fetchOperations,
+  state: stateOperations,
+  clearPagination,
+  unmountChangePrantData,
+  unmountChangeTypeOrderFilter,
+  unmountSelectOrderFilter,
+  unmountSelectColumns,
+  unmountPrint
+} = useMetalloworkingTableOperation(() => props.typeOperationId, {
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
+      };
     }
-  } as any);
+  }
+});
+
+const state = reactive<{
+  loader: boolean;
+  isShowColumnsSelect: boolean;
+}>({
+  loader: false,
+  isShowColumnsSelect: false
+});
+
+const unmountCloseSelectColumn = (): void => {
+  state.isShowColumnsSelect = false;
+  stateOperations.selectedColumns = new Set();
 };
 
-const selectTables = () => {
-  operationTableRef.value.changeShowZag(true);
-  operationTableRef.value.changeNormTime(true);
-  state.starting_print = true;
+watch(
+  () => props.typeOperationId,
+  () => {
+    init();
+  }
+);
+
+const handleClickShowColumnsSelect = (): void => {
+  state.isShowColumnsSelect = true;
 };
 
-const uploadToExcel = () => {
-  const dt = new Date().toLocaleString('ru-RU').split(', ');
-  const dtArr = dt.join('_');
-
-  const tablebody = document.getElementById('tablebody');
-  const formatName = `Операция "${props.name_operaiton}" от ${dtArr}`;
-
-  const workbook = XLSX.utils.table_to_book(tablebody, {
-    sheet: 'sheet'
-  });
-
-  const wscols = Array.from({ length: 16 }, (_, inx) => {
-    if (inx === 0) return { wch: 5 };
-    return { wch: 20 };
-  });
-
-  const sheet = workbook.Sheets['sheet'];
-
-  sheet['!cols'] = wscols;
-  sheet['!cols'][6] = { hidden: true };
-  sheet['!cols'][7] = { hidden: true };
-  sheet['!cols'][8] = { hidden: true };
-  sheet['!cols'][14] = { hidden: true };
-  sheet['!cols'][20] = { hidden: true };
-  sheet['!cols'][21] = { hidden: true };
-  sheet['!cols'][22] = { hidden: true };
-
-  sheet['!rows'][0] = { hpt: 25, hpx: 25, level: 2 };
-  sheet['!rows'][1] = { hpt: 30, hpx: 30, level: 2 };
-
-  sheet['A2'] = { t: 's', v: formatName };
-
-  const wopts: XLSX.WritingOptions = {
-    bookType: 'xlsx',
-    bookSST: false,
-    type: 'base64'
-  };
-  const wbout = XLSX.write(workbook, wopts);
-  const mediaType =
-    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-    wbout;
-  window.location.href = mediaType;
+const init = async (): Promise<void> => {
+  clearPagination();
+  if (props.typeOperationId) await fetchOperations();
 };
 
-const cleanSelectedShipments = async (): Promise<void> => {
-  await shipmentListRef.value?.clearFilter();
-  await clearMetallworkingHandle();
-};
+onMounted(async () => {
+  init();
+});
 </script>
 
 <style scoped>
-th {
-  word-break: break-all;
-}
-.header_block > p {
-  margin: 5px;
-}
-.header_block label {
-  margin: 0px;
-  cursor: pointer;
-  user-select: none;
-}
-.last_column {
+.table-operation-body {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
+  gap: 15px;
 }
-.last_column > span:last-child {
-  font-size: 12px;
-  margin-top: 5px;
+.table-operation-body__content {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: 383px minmax(100px, 1fr) auto;
+  grid-template-rows: minmax(44px, auto) auto;
+  grid-template-areas:
+    'order filter filter'
+    'table table table';
+
+  align-items: flex-start;
 }
-.last_column > span:first-child {
-  font-size: 14px;
-  font-weight: bold;
+
+.table-operation-body__content:has(.order-filter_open) {
+  grid-template-areas:
+    'order filter filter'
+    'order table table';
 }
-.p_select_header {
+
+.table-operation-body__content:has(.export-table) {
+  grid-template-areas:
+    'order filter columns'
+    'table table columns';
+}
+
+.table-operation-body__content:has(
+    .order-filter_open
+  ).table-operation-body__content:has(.export-table) {
+  grid-template-areas:
+    'order filter columns'
+    'order table columns';
+}
+
+.table-operation-body__order-filter {
+  --order-filter-table-height: var(
+    --operation-order-filter-table-height,
+    calc(100vh - 333px)
+  );
+  grid-area: order;
+}
+
+.table-operation-body__filters {
   display: flex;
-  align-items: center;
+  gap: 10px;
+  grid-area: filter;
 }
 
-.p_select_header > select {
-  width: 100px;
-}
-.shipments_block {
-  flex: 25%;
-  margin-right: 3px;
+.table-operation-body__table-wrapper {
+  height: calc(100vh - 280px);
+  padding: 10px;
+  border-radius: 5px;
+  background-color: var(--white);
+  grid-area: table;
+  scrollbar-width: none;
 }
 
-.body_container {
+.table-operation-body__table-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.table-operation-body__table {
+  max-height: calc(100vh - 310px);
+}
+
+.table-operation-body__select-сolumn {
+  --export-table-offset: 420px;
+  max-width: 312px;
+  grid-area: columns;
+}
+
+.table-operation-body__buttons {
   display: flex;
-  gap: 5px;
-}
-.select-responsible {
-  width: 200px;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
-.fixed_table_85 {
-  top: 0px;
+.table-operation-body__button {
+}
+
+:deep(.parent-filter) {
+  --width: 400px;
 }
 </style>

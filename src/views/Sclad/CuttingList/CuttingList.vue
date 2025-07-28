@@ -4,7 +4,7 @@
 
     <template #default>
       <div class="cutting-list__content">
-        <TableOperationBodyNew :type-operation-id="state.typeOperationId" />
+        <TableOperationBody :type-operation-id="state.typeOperationId" />
       </div>
     </template>
   </BasePage>
@@ -14,7 +14,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import TableOperationBodyNew from '@/components/Metalloworking/TableOperationBodyNew.vue';
+import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 
 const operationStore = useOperationStore();
 
