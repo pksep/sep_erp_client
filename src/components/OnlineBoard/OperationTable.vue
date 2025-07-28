@@ -4,11 +4,12 @@
     class="operation-table"
     @unmount-scroll="handlePaginate"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 12 : 11) +
+      (props.workingType === StockOrderType.ass ? 14 : 13) +
       getMaxLengthOperation
     "
   >
-    <template #colspan>
+    <template #colspan
+      >`
       <col style="width: 28px" />
       <col style="width: 60px" />
       <col style="width: 145px" />
@@ -24,44 +25,125 @@
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
-      <col style="width: 110px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col style="width: 105px" />
     </template>
     <template #head>
       <YHeadTableRow data-testid="OperationTable-theadRow">
-        <YTableTh data-testid="OperationTable-Popover" />
-        <YTableTh data-testid="OperationTable-thNumber">№</YTableTh>
-        <YTableTh data-testid="OperationTable-thImage">Изображение</YTableTh>
-        <YTableTh data-testid="OperationTable-thDesignation"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-Popover"
+        />
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thNumber"
+          >№</YTableTh
+        >
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thImage"
+          >Изображение</YTableTh
+        >
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thDesignation"
           >Обозначение</YTableTh
         >
-        <YTableTh data-testid="OperationTable-thName">Наименование</YTableTh>
         <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thName"
+          >Наименование</YTableTh
+        >
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
           data-testid="OperationTable-thType"
           v-if="props.workingType === StockOrderType.ass"
         >
           Тип
         </YTableTh>
-        <YTableTh data-testid="OperationTable-thUrgencyDate"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thUrgencyDate"
           >Дата по срочности</YTableTh
         >
-        <YTableTh data-testid="OperationTable-thPlanDate"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thPlanDate"
           >Дата плановой отгрузки</YTableTh
         >
-        <YTableTh data-testid="OperationTable-thOrdered"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOrdered"
           >Заказано по ПЗ</YTableTh
         >
-        <YTableTh data-testid="OperationTable-thOrdered">Заказано</YTableTh>
-        <YTableTh data-testid="OperationTable-thOperations-count"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOrdered"
+          >Заказано</YTableTh
+        >
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOperations-count"
           >Операции</YTableTh
         >
         <YTableTh
+          style="height: 30px"
+          rowspan="2"
           data-testid="OperationTable-thOperations"
           :colspan="getMaxLengthOperation"
         >
           Операции
         </YTableTh>
-        <YTableTh data-testid="OperationTable-thExecutionTime">
+        <YTableTh
+          style="height: 30px"
+          data-testid="OperationTable-thExecutionTime"
+          colspan="3"
+        >
           Время выполнения, ч/мин
+        </YTableTh>
+      </YHeadTableRow>
+      <YHeadTableRow data-testid="OperationTable-theadRow-2">
+        <YTableTh
+          style="
+            color: var(--text-blue);
+            height: 50px;
+            border-left: 1px solid var(--border-grey);
+          "
+          data-testid="OperationTable-thItemTime"
+        >
+          1 шт
+        </YTableTh>
+        <YTableTh
+          style="
+            color: var(--text-blue);
+            height: 50px;
+            padding-inline: 22px !important;
+          "
+          data-testid="OperationTable-thAllTime"
+        >
+          Все по ПЗ
+        </YTableTh>
+        <YTableTh
+          style="
+            color: var(--text-blue);
+            height: 50px;
+            padding-inline: 15px !important;
+          "
+          data-testid="OperationTable-thLeftTime"
+        >
+          Осталось на ПЗ
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -197,11 +279,34 @@
             <span
               >({{ operation.markCreated }}/{{ operation.actualCount }})</span
             >
+            <div class="center_block">
+              <YIcon width="13" height="13" name="time" />
+              ({{
+                Number(
+                  (
+                    (operation.mainTime +
+                      operation.helperTime +
+                      operation.preTime) /
+                    60
+                  ).toFixed(2)
+                )
+              }}/{{
+                operation.mainTime + operation.helperTime + operation.preTime
+              }})
+            </div>
           </div>
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdExecutionTime" class="center">
+        <YTableTd data-testid="OperationTable-tdItemTime" class="center">
+          {{ Number(item.executionTime.toFixed(2)) }} /
+          {{ Number((item.executionTime * 60).toFixed(2)) }}
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdAllTime" class="center">
           {{ Number((item.executionTime * item.actualCount).toFixed(2)) }} /
           {{ Number((item.executionTime * 60 * item.actualCount).toFixed(2)) }}
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdLeftTime" class="center">
+          {{ Number((item.executionTime * item.kolvo_create).toFixed(2)) }} /
+          {{ Number((item.executionTime * 60 * item.kolvo_create).toFixed(2)) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -446,6 +551,11 @@ const handlePaginate = () => {
   }
 
   & span {
+    font-weight: 700;
+  }
+
+  & .center_block {
+    margin-top: 5px;
     font-weight: 700;
   }
 }

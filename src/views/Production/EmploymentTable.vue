@@ -36,7 +36,7 @@
           <th data-testid="EmploymentTable-TableHead-EntityCount">
             Кол-во Сущностей
           </th>
-          <th data-testid="EmploymentTable-TableHead-Time">время часы</th>
+          <th data-testid="EmploymentTable-TableHead-Time">время ч/мин.</th>
 
           <th data-testid="EmploymentTable-TableHead-CurrentPositionCount">
             Кол-во позиций
@@ -45,7 +45,7 @@
             Кол-во Сущностей
           </th>
           <th data-testid="EmploymentTable-TableHead-CurrentTime">
-            Время часы
+            время ч/мин.
           </th>
         </tr>
       </thead>
@@ -114,7 +114,8 @@
               item.currentEmployment ? item.currentEmployment.length + 1 : 1
             "
           >
-            {{ item.employment.executionTime }}
+            {{ Number(item.employment.executionTime.toFixed(2)) }} /
+            {{ Number((item.employment.executionTime * 60).toFixed(2)) }}
           </td>
         </tr>
 
@@ -124,7 +125,9 @@
         >
           <td class="center">{{ ops.quantityPositions }}</td>
           <td class="center">{{ ops.quantityEntities }}</td>
-          <td class="center">{{ ops.executionTime }}</td>
+          <td class="center">
+            {{ ops.executionTime }} / {{ ops.executionTime * 60 }}
+          </td>
           <td>{{ ops.full_name }}</td>
           <td
             data-testid="EmploymentTable-TableCell-ShowPZ"
