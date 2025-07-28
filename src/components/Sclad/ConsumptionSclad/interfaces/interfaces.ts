@@ -66,6 +66,6 @@ export interface IExpendituresComplectationItem {
   discontinued?: boolean;
 }
 
-export interface IExpendituresComplectationProps {
+export interface IExpendituresComplectationProps extends IDataTestidProp {
   items: IExpendituresComplectationItem[];
 }

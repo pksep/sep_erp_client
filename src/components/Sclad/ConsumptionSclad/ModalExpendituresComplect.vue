@@ -2,21 +2,26 @@
   <ModalRight
     v-bind="props"
     width="758px"
-    :loader="state.loader"
     class="modal-expenditures-complect"
+    :loader="state.loader"
+    :data-testid="`${props.dataTestid}`"
     @close="unmountClose"
   >
     <template #title>Расход со склада, заказ</template>
 
     <template #default>
-      <BaseAccordion class="modal-expenditures-complect__accordion">
+      <BaseAccordion
+        class="modal-expenditures-complect__accordion"
+        :data-testid="`${props.dataTestid}-AccordionCbed`"
+      >
         <template #title>Сборки</template>
 
         <template #default>
           <ExpendituresComplectationTable
             v-if="state.cbeds.length"
-            :items="state.cbeds"
             class="modal-expenditures-complect__table"
+            :items="state.cbeds"
+            :data-testid="`${props.dataTestid}-AccordtionCbed-Table`"
           />
 
           <div
@@ -101,21 +106,27 @@ import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import BaseAccordion from '@/UI/Accordion/BaseAccordion.vue';
 import ExpendituresComplectationTable from '@/components/Sclad/ConsumptionSclad/ExpendituresComplectationTable.vue';
 import {
+  ActionEntityTypes,
   EntityCommonSpecificationArray,
   ModelCbed,
   ModelDetal,
   ModelProduct,
+  ModelSpecificationAttributes,
   PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
+import { useSpecificationStore } from '@/stores/specification';
 
 const productStore = useProductStore();
+const specificationStore = useSpecificationStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 
-const props = defineProps<IModalExpendituresComplect>();
+const props = withDefaults(defineProps<IModalExpendituresComplect>(), {
+  dataTestid: 'ModalExpendituresComplect'
+});
 const emit = defineEmits<IYModalEmit>();
 
 const state = reactive<{
@@ -171,22 +182,89 @@ const init = async (): Promise<void> => {
   const materialList: EntityCommonSpecificationArray =
     detal?.materialList || product?.materialList || cbed?.materialList || [];
 
-  state.cbeds = getComplectationItems(cbedList);
-  state.datals = getComplectationItems(detalList);
-  state.materials = getComplectationItems(materialList);
+  const specificationAttributel = await specificationStore.getAttributesFromIds(
+    {
+      attributes: ['id', 'attention', 'discontinued', 'description'],
+      cbedIds: cbedList.map(item => item.id),
+      detalIds: detalList.map(item => item.id),
+      materialIds: materialList.map(item => item.id)
+    }
+  );
+
+  state.cbeds = getComplectationItems(
+    cbedList,
+    specificationAttributel,
+    ActionEntityTypes.cbed
+  );
+  state.datals = getComplectationItems(
+    detalList,
+    specificationAttributel,
+    ActionEntityTypes.detal
+  );
+  state.materials = getComplectationItems(
+    materialList,
+    specificationAttributel,
+    ActionEntityTypes.material
+  );
 
   state.loader = false;
 };
 
 const getComplectationItems = (
-  list: EntityCommonSpecificationArray
-): IExpendituresComplectationItem[] =>
-  list.map(item => ({
-    count: item.quantity,
-    designation: item.designation,
-    name: item.name,
-    price: 0
-  }));
+  list: EntityCommonSpecificationArray,
+  attributes: ModelSpecificationAttributes,
+  type: ActionEntityTypes
+): IExpendituresComplectationItem[] => {
+  return list.map(item => {
+    let attention = false;
+    let discontinued = false;
+    let description = '';
+
+    switch (type) {
+      case ActionEntityTypes.cbed:
+        {
+          const specificationsAttribute = attributes.cbeds.find(
+            attr => item.id === attr.id
+          );
+          attention = specificationsAttribute?.attention || false;
+          discontinued = specificationsAttribute?.discontinued || false;
+          description = specificationsAttribute?.description || '';
+        }
+        break;
+
+      case ActionEntityTypes.detal:
+        {
+          const specificationsAttribute = attributes.detals.find(
+            attr => item.id === attr.id
+          );
+          attention = specificationsAttribute?.attention || false;
+          discontinued = specificationsAttribute?.discontinued || false;
+          description = specificationsAttribute?.description || '';
+        }
+        break;
+
+      case ActionEntityTypes.material:
+        {
+          const specificationsAttribute = attributes.materials.find(
+            attr => item.id === attr.id
+          );
+          attention = specificationsAttribute?.attention || false;
+          description = specificationsAttribute?.description || '';
+        }
+        break;
+    }
+
+    return {
+      count: item.quantity,
+      designation: item.designation,
+      name: item.name,
+      discontinued,
+      attention,
+      description,
+      price: 0
+    };
+  });
+};
 
 watch(
   () => props.open,
