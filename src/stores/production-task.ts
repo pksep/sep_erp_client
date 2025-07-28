@@ -136,7 +136,11 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
 
       if (!result) return null;
-      this.refreshProductionTask(result);
+      if (data.page) {
+        this.pushProductionTask(result);
+      } else {
+        this.refreshProductionTask(result);
+      }
     },
     async fetchUpdateStatusProductionTask(
       data: UpdateStatusProductionTaskEnumDtoZodType
@@ -327,8 +331,14 @@ export const useProductionTaskStore = defineStore('production_task', {
       this._countProductionTask = 0;
     },
     refreshProductionTask(result: any) {
-      this._productionTask = this._productionTask.concat(result.rows);
+      this._productionTask = result.rows;
       this._countProductionTask = result.count;
+    },
+    pushProductionTask(result: any) {
+      this._productionTask = this._productionTask.concat(result.rows);
+      this._countProductionTask = result.rows?.length
+        ? result.count
+        : this._productionTask.length;
     },
     refreshStatusProductionTask(
       result: UpdateStatusProductionTaskEnumDtoZodType

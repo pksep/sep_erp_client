@@ -25,7 +25,7 @@
       >
         <div class="task-container">
           <h3 data-testid="ProductionTask-ContentContainer-H3">
-            Таблица производственных заданий
+            Таблица по производственным заданиям
           </h3>
 
           <FilterStatus
@@ -110,6 +110,7 @@
         :production-task-id="state.selectProductionTaskId"
         v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
         :key="state.modalProductionTaskKey"
+        @unmount="state.modalProductionTaskKey = null"
         :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
       />
 
@@ -121,7 +122,6 @@
       />
     </div>
   </BasePage>
-  <Loader v-if="state.loader" data-testid="ProductionTask-Loader" />
 </template>
 
 <script setup lang="ts">
@@ -158,8 +158,6 @@ const state = reactive({
     return usersStore.getUsers;
   }),
 
-  loader: false,
-  rightSideLoader: false,
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
   tOperationMetallList: [],
@@ -168,37 +166,37 @@ const state = reactive({
   modalProductionType: false
 });
 
-const selectRows = async (item: ModelProductionTask): Promise<void> => {
-  const { production_operation_pos } = item;
+const selectRows = async (item?: ModelProductionTask): Promise<void> => {
+  const productionOperationPos = item?.production_operation_pos;
   state.userPositions = [];
-  state.selectProductionTaskId = item.id;
+  state.selectProductionTaskId = item?.id;
 
   // В одной позиции может быть 1 и тот же пользователь, поэтому в 1 позиции он должен быть уникальным
-  for (const productionOperation of production_operation_pos) {
-    const { operationPositions } = productionOperation;
-    const unicalsUsers = new Set<number>();
+  if (productionOperationPos) {
+    for (const productionOperation of productionOperationPos) {
+      const { operationPositions } = productionOperation;
+      const unicalsUsers = new Set<number>();
 
-    unicalUsersInPZ(operationPositions, unicalsUsers);
+      unicalUsersInPZ(operationPositions, unicalsUsers);
+    }
+
+    await fetchTOpeartionList(
+      {
+        productionOperationType: item.working_type,
+        productionTaskIds: [item.id]
+      },
+      true
+    );
+  } else {
+    await filterByProductionTask();
   }
-
-  state.rightSideLoader = true;
-  await fetchTOpeartionList(
-    {
-      productionOperationType: item.working_type,
-      productionTaskIds: [item.id]
-    },
-    true
-  );
-  state.rightSideLoader = false;
 };
 
 const changeStatus = async (item: any): Promise<void> => {
-  state.loader = true;
   await productionTaskStore.fetchUpdateStatusProductionTask({
     productionTaskId: item.id,
     status: item.status
   });
-  state.loader = false;
 };
 
 const dbClickRows = (item: any): void => {
@@ -246,7 +244,6 @@ const switchProductionOperationType = async ({ index }): Promise<void> => {
 const filterByProductionTask = async (
   onlyType?: StockOrderType
 ): Promise<void> => {
-  state.loader = true;
   state.userPositions = [];
   state.selectProductionTaskId = null;
 
@@ -281,7 +278,6 @@ const filterByProductionTask = async (
       unicalUsersInPZ(operationPositions, unicalsUsers);
     }
   }
-  state.loader = false;
 };
 
 const unicalUsersInPZ = (

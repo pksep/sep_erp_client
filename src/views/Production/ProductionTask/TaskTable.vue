@@ -84,7 +84,11 @@
             {{ (item.percentCreated || 0) + '%' }}
           </div>
         </YTableTd>
-        <YTableTd class="center" data-testid="TaskTable-Td-DueDate">
+        <YTableTd
+          class="center"
+          data-testid="TaskTable-Td-DueDate"
+          @dblclick.stop
+        >
           <span v-if="!props.showStatus">
             {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}</span
           >
@@ -102,6 +106,7 @@
           class="center"
           v-if="props.showStatus"
           data-testid="TaskTable-Td-Status"
+          @dblclick.stop
         >
           <SelectStatus
             data-testid="TaskTable-Td-StatusSelect"
@@ -112,6 +117,7 @@
       </YTableRow>
     </template>
   </YTable>
+  <Loader v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
@@ -126,6 +132,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import { isArray } from 'lodash';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
+import Loader from '@/UI/Loader.vue';
 
 interface ITaskTableProps {
   showStatus: boolean;
@@ -145,6 +152,7 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
 const state = reactive({
   selectItem: null,
   currentPage: 0,
+  loader: false,
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   getProductTaskCount: computed(
     () => productionTaskStore.getProductionTaskCount
@@ -163,6 +171,7 @@ watch(
   async (lastVal, newVal) => {
     if (lastVal !== newVal) {
       state.currentPage = 0;
+      state.selectItem = null;
       productionTaskStore.cleanProductionTask();
       await fetchTaskList();
     }
@@ -174,6 +183,7 @@ watch(
   async (lastVal, newVal) => {
     if (lastVal !== newVal) {
       state.currentPage = 0;
+      state.selectItem = null;
       productionTaskStore.cleanProductionTask();
       await nextTick();
       await fetchTaskList();
@@ -186,6 +196,7 @@ watch(
   () => props.responsibleUserIds,
   async () => {
     state.currentPage = 0;
+    state.selectItem = null;
     productionTaskStore.cleanProductionTask();
     await nextTick();
     await fetchTaskList();
@@ -202,8 +213,8 @@ const dbClick = (item: any): void => {
 };
 
 const click = (item: any): void => {
-  state.selectItem = item;
-  emits('unmount-click', item);
+  state.selectItem = state.selectItem?.id === item.id ? null : item;
+  emits('unmount-click', state.selectItem);
 };
 
 const paginationFetch = async () => {
@@ -223,6 +234,7 @@ const callPagination = event => {
 };
 
 const fetchTaskList = async () => {
+  state.loader = true;
   const params: GetProductionTaskDtoZodType = {
     page: state.currentPage,
     status: props.status,
@@ -242,6 +254,7 @@ const fetchTaskList = async () => {
   } else {
     emits('update-data');
   }
+  state.loader = false;
 };
 
 onMounted(async () => {
@@ -261,6 +274,7 @@ onMounted(async () => {
 
 .table-td {
   word-wrap: break-word;
+  padding-block: 2px !important;
 }
 
 .select {
