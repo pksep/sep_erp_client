@@ -299,7 +299,7 @@
           {{ getTimeFromMinute(getExecutionTime(item) * item.actualCount) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdLeftTime" class="center">
-          {{ getTimeFromMinute(getExecutionTime(item) * item.kolvo_create) }}
+          {{ getTimeFromMinute(getLeftTime(item)) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -421,6 +421,17 @@ const getExecutionTime = (item: ModelMetaloworking | ModelAssemble) => {
   return operations.reduce(
     (aggr, operation) =>
       aggr + operation.preTime + operation.helperTime + operation.mainTime,
+    0
+  );
+};
+
+const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
+  const operations = item.operations as ModelOperation[];
+  return operations.reduce(
+    (aggr, operation) =>
+      aggr +
+      (operation.actualCount - operation.markCreated) *
+        (operation.preTime + operation.helperTime + operation.mainTime),
     0
   );
 };
