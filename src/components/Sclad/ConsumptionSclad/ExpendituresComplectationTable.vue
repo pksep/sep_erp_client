@@ -49,7 +49,17 @@
         </YTableTd>
 
         <YTableTd class="expenditures-complectation-table__td">
-          {{ item.name }}
+          <div class="expenditures-complectation-table__name-wrapper">
+            <div class="expenditures-complectation-table__name">
+              {{ item.name }}
+            </div>
+
+            <div class="expenditures-complectation-table__icons">
+              <AlertTriangle v-if="item?.attention" :text="item?.description" />
+
+              <DiscontinuedIcon v-if="item.discontinued" />
+            </div>
+          </div>
         </YTableTd>
 
         <YTableTd class="expenditures-complectation-table__td center">
@@ -66,6 +76,8 @@
 
 <script setup lang="ts">
 import { IExpendituresComplectationProps } from '@/components/Sclad/ConsumptionSclad/interfaces/interfaces';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 defineOptions({
   name: 'ExpendituresComplectationTable'

@@ -61,6 +61,9 @@ export interface IExpendituresComplectationItem {
   name: string;
   count: number;
   price: number;
+  description?: string;
+  attention?: boolean;
+  discontinued?: boolean;
 }
 
 export interface IExpendituresComplectationProps {
