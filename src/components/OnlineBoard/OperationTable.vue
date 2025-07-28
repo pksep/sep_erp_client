@@ -278,41 +278,21 @@
             <div class="center_block">
               <YIcon width="13" height="13" name="time" />
               ({{
-                Number(
-                  (
-                    (operation.mainTime +
-                      operation.helperTime +
-                      operation.preTime) /
-                    60
-                  ).toFixed(2)
+                getTimeFromMinute(
+                  operation.mainTime + operation.helperTime + operation.preTime
                 )
-              }}/{{
-                operation.mainTime + operation.helperTime + operation.preTime
               }})
             </div>
           </div>
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdItemTime" class="center">
-          {{ Number((getExecutionTime(item) / 60).toFixed(2)) }} /
-          {{ Number(getExecutionTime(item).toFixed(2)) }}
+          {{ getTimeFromMinute(getExecutionTime(item)) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdAllTime" class="center">
-          {{
-            Number(
-              ((getExecutionTime(item) / 60) * item.actualCount).toFixed(2)
-            )
-          }}
-          /
-          {{ Number((getExecutionTime(item) * item.actualCount).toFixed(2)) }}
+          {{ getTimeFromMinute(getExecutionTime(item) * item.actualCount) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdLeftTime" class="center">
-          {{
-            Number(
-              ((getExecutionTime(item) / 60) * item.kolvo_create).toFixed(2)
-            )
-          }}
-          /
-          {{ Number((getExecutionTime(item) * item.kolvo_create).toFixed(2)) }}
+          {{ getTimeFromMinute(getExecutionTime(item) * item.kolvo_create) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -384,6 +364,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeFromMinute } from '@/utils/time';
 
 const props = defineProps<IOperationTabelProps>();
 

@@ -382,18 +382,11 @@
                 <div class="center_block">
                   <YIcon width="13" height="13" name="time" />
                   ({{
-                    Number(
-                      (
-                        (productionItem.operations?.[operInx]?.mainTime +
-                          productionItem.operations?.[operInx]?.helperTime +
-                          productionItem.operations?.[operInx]?.preTime) /
-                        60
-                      ).toFixed(2)
+                    getTimeFromMinute(
+                      productionItem.operations?.[operInx]?.mainTime +
+                        productionItem.operations?.[operInx]?.helperTime +
+                        productionItem.operations?.[operInx]?.preTime
                     )
-                  }}/{{
-                    productionItem.operations?.[operInx]?.mainTime +
-                    productionItem.operations?.[operInx]?.helperTime +
-                    productionItem.operations?.[operInx]?.preTime
                   }})
                 </div>
               </div>
@@ -402,28 +395,15 @@
               data-testid="OperationTableProduction-tdItemTime"
               class="center"
             >
-              {{ Number(productionItem.executionTime.toFixed(2)) }} /
-              {{ Number((productionItem.executionTime * 60).toFixed(2)) }}
+              {{ getTimeFromHour(productionItem.executionTime) }}
             </YTableTd>
             <YTableTd
               data-testid="OperationTableProduction-tdAllTime"
               class="center"
             >
               {{
-                Number(
-                  (
-                    productionItem.executionTime * productionItem.actualCount
-                  ).toFixed(2)
-                )
-              }}
-              /
-              {{
-                Number(
-                  (
-                    productionItem.executionTime *
-                    60 *
-                    productionItem.actualCount
-                  ).toFixed(2)
+                getTimeFromHour(
+                  productionItem.executionTime * productionItem.actualCount
                 )
               }}
             </YTableTd>
@@ -432,20 +412,8 @@
               class="center"
             >
               {{
-                Number(
-                  (
-                    productionItem.executionTime * productionItem.kolvo_create
-                  ).toFixed(2)
-                )
-              }}
-              /
-              {{
-                Number(
-                  (
-                    productionItem.executionTime *
-                    60 *
-                    productionItem.kolvo_create
-                  ).toFixed(2)
+                getTimeFromHour(
+                  productionItem.executionTime * productionItem.kolvo_create
                 )
               }}
             </YTableTd>
@@ -518,6 +486,7 @@ import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPat
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 
 const emit = defineEmits([
   'unmount-dbclick',
