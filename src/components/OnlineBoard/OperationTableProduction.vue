@@ -153,16 +153,24 @@
             1 шт
           </YTableTh>
           <YTableTh
-            style="color: var(--text-blue); height: 50px"
+            style="
+              color: var(--text-blue);
+              height: 50px;
+              padding-inline: 22px !important;
+            "
             data-testid="OperationTableProduction-thAllTime"
           >
-            Все
+            Все по ПЗ
           </YTableTh>
           <YTableTh
-            style="color: var(--text-blue); height: 50px"
+            style="
+              color: var(--text-blue);
+              height: 50px;
+              padding-inline: 15px !important;
+            "
             data-testid="OperationTableProduction-thLeftTime"
           >
-            Оставшиеся
+            Осталось на ПЗ
           </YTableTh>
         </YHeadTableRow>
       </template>

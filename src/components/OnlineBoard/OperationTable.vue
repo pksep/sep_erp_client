@@ -133,17 +133,13 @@
           "
           data-testid="OperationTable-thAllTime"
         >
-          Все по ПЗ
+          Все
         </YTableTh>
         <YTableTh
-          style="
-            color: var(--text-blue);
-            height: 50px;
-            padding-inline: 15px !important;
-          "
+          style="color: var(--text-blue); height: 50px"
           data-testid="OperationTable-thLeftTime"
         >
-          Осталось на ПЗ
+          Оставшиеся
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -297,16 +293,26 @@
           </div>
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdItemTime" class="center">
-          {{ Number(item.executionTime.toFixed(2)) }} /
-          {{ Number((item.executionTime * 60).toFixed(2)) }}
+          {{ Number((getExecutionTime(item) / 60).toFixed(2)) }} /
+          {{ Number(getExecutionTime(item).toFixed(2)) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdAllTime" class="center">
-          {{ Number((item.executionTime * item.actualCount).toFixed(2)) }} /
-          {{ Number((item.executionTime * 60 * item.actualCount).toFixed(2)) }}
+          {{
+            Number(
+              ((getExecutionTime(item) / 60) * item.actualCount).toFixed(2)
+            )
+          }}
+          /
+          {{ Number((getExecutionTime(item) * item.actualCount).toFixed(2)) }}
         </YTableTd>
         <YTableTd data-testid="OperationTable-tdLeftTime" class="center">
-          {{ Number((item.executionTime * item.kolvo_create).toFixed(2)) }} /
-          {{ Number((item.executionTime * 60 * item.kolvo_create).toFixed(2)) }}
+          {{
+            Number(
+              ((getExecutionTime(item) / 60) * item.kolvo_create).toFixed(2)
+            )
+          }}
+          /
+          {{ Number((getExecutionTime(item) * item.kolvo_create).toFixed(2)) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -360,7 +366,10 @@ import { computed, reactive } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
-  ActionEntityTypes
+  ActionEntityTypes,
+  ModelAssemble,
+  ModelMetaloworking,
+  ModelOperation
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -418,6 +427,15 @@ const getMaxLengthOperation = computed(() => {
 
   return maxSize;
 });
+
+const getExecutionTime = (item: ModelMetaloworking | ModelAssemble) => {
+  const operations = item.operations as ModelOperation[];
+  return operations.reduce(
+    (aggr, operation) =>
+      aggr + operation.preTime + operation.helperTime + operation.mainTime,
+    0
+  );
+};
 
 const drawOperations = ({ operations }) => {
   const differenseSize = getMaxLengthOperation.value - operations.length;
