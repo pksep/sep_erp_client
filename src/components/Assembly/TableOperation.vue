@@ -152,7 +152,7 @@
             </div>
           </YTableTd>
           <YTableTd
-            class="center"
+            class="center assembly__td--long-names"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Image`"
           >
@@ -183,6 +183,7 @@
           </YTableTd>
 
           <YTableTd
+            class="assembly__td--long-names"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             @mousedown.stop
             @click.stop="openObject(assemble.entityId, assemble.type)"
@@ -268,21 +269,21 @@
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            class="center"
+            class="center assembly__td--time"
             :data-testid="`${props.dataTestid}-TableBody-PreTime`"
           >
             {{ assemble.preTime }}
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            class="center"
+            class="center assembly__td--time"
             :data-testid="`${props.dataTestid}-TableBody-AuxTime`"
           >
             {{ assemble.auxTime }}
           </YTableTd>
           <YTableTd
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
-            class="center table-operation__td-main-time"
+            class="center table-operation__td-main-time assembly__td--time"
             :data-testid="`${props.dataTestid}-TableBody-MainTime`"
           >
             {{ assemble.mainTime }}
@@ -311,6 +312,7 @@
                 :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
                 :is-show="state.openMarkPopover[mark.id]"
                 tooltip="Примечание"
+                position="top-right"
                 @close="() => (state.openMarkPopover[mark.id] = false)"
                 :options="[
                   {
@@ -769,6 +771,19 @@ td.assembly__td-type {
     justify-content: center;
     display: grid;
   }
+}
+
+td.assembly__td--long-names {
+  word-wrap: break-word;
+  & button {
+    max-width: 100%;
+  }
+}
+
+td.assembly__td--time {
+  overflow: hidden;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 tr.table-row.table-operation__brak {

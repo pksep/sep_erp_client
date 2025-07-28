@@ -482,6 +482,7 @@ onUnmounted(async () => {
 
 :deep(.assembly-table-operation) {
   max-height: calc(var(--height) - 30px);
+  min-height: 228px;
 }
 
 .assembly-operation:has(aside.export-table.assembly__print-choose) {

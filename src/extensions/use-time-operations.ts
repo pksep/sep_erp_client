@@ -15,7 +15,7 @@ export const useNormTime = ({
   const labelMinutsTime = minutsTime * ordered;
   const labelHoursTime = Number((hoursTime * ordered).toFixed(2));
 
-  return `${labelHoursTime}/${labelMinutsTime}`;
+  return `${labelHoursTime} / ${labelMinutsTime}`;
 };
 
 export const getTimeToPoduction = (
