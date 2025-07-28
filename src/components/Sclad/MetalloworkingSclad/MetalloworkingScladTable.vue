@@ -413,7 +413,7 @@
         <ModalShipmentsToIzed
           v-if="state.isShowOrders"
           :id="state.selectedDetalId"
-          :type="PositionItemType.detal"
+          :type="EntityTypes.detal"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalShipmentsToIzed`"
           @unmount-close="unmountCloseModal"
@@ -472,7 +472,7 @@ import ModalWorkersForIzd from '@/components/Sclad/WorkersForIzd/ModalWorkersFor
 import TableImage from '@/UI/TableImage.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useAuthStore } from '@/stores/auth';
-import { IzdType, PositionItemType } from '@sep-erp-server/zod-shared';
+import { IzdType, EntityTypes } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';

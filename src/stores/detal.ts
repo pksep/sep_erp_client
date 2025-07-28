@@ -22,9 +22,10 @@ let debouncedFetch = null;
 
 const defaultState = {
   _detal: [],
-  _filterDetal: [],
+
   _middleware_detals: [],
   _select_detal: null,
+  _detalsWithOperationCount: 0,
   _detalCount: 0,
   _tmp_attention: [],
   _tmp_operation: [],
@@ -37,6 +38,7 @@ export const useDetalStore = defineStore('detal', {
   }),
   getters: {
     allDetal: state => state._detal,
+    detalsWithOperations: state => state._detalsWithOperationCount,
     getOneSelectDetal: state => state._select_detal,
     allDetalCount: state => state._detalCount
   },
@@ -165,14 +167,15 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер деталь не дошла, мы работаем над исправлением',
           'e'
         );
         return null;
       }
-      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      showMessage('Успешно', 'Деталь успешно перенесена в архив', 's');
       const result = await res.json();
       this.deleteDetalById(id);
+
       return result;
     },
     async fetchUpdateDetal(data: UpCreateDetalDtoType): Promise<ModelDetal> {
@@ -237,8 +240,15 @@ export const useDetalStore = defineStore('detal', {
     async fetchAllDetalOperation(): Promise<ModelDetal[]> {
       const res = await Req(`api/detal/operation/include`);
 
-      if (!res.ok) return [];
-      return await res.json();
+      if (!res.ok) {
+        this.setDetalsWithOperationCount(0);
+        return [];
+      }
+      const result = await res.json();
+
+      this.setDetalsWithOperationCount(result?.length || 0);
+
+      return result;
     },
     /**
      * Получаем все дефицитные позиции для Сборок
@@ -278,6 +288,9 @@ export const useDetalStore = defineStore('detal', {
       this._detalCount = 0;
       this._detal = [];
     },
+    setDetalsWithOperationCount(count: number): void {
+      this._detalsWithOperationCount = count;
+    },
     reverseMidlevareDetal() {
       if (!this._middleware_detals.length) return false;
       this._detal = this._middleware_detals;
@@ -296,8 +309,8 @@ export const useDetalStore = defineStore('detal', {
     },
     deleteDetalById(id) {
       this._detal = this._detal.filter(detal => detal.id != id);
-      if (this._filterDetal.length)
-        this._filterDetal = this._filterDetal.filter(detal => detal.id);
+
+      if (this._detalCount) this._detalCount--;
     },
     addDetalPagination(res) {
       this._detal = this._detal.concat(res.rows);

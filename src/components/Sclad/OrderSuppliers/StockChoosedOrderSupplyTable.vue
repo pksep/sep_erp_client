@@ -1,51 +1,51 @@
 <template>
   <YTable
     class="stock-choosed-order-supply-table"
-    :data-testId="`${props.dataTestid}`"
+    :data-testid="`${props.dataTestid}`"
   >
     <template #head>
       <YHeadTableRow
         class="stock-choosed-order-supply-table__head-row"
-        :data-testId="`${props.dataTestid}-HeadRow`"
+        :data-testid="`${props.dataTestid}-HeadRow`"
       >
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_designation"
-          :data-testId="`${props.dataTestid}-HeadRow-ThDesignation`"
+          :data-testid="`${props.dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_name"
-          :data-testId="`${props.dataTestid}-HeadRow-ThName`"
+          :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_count-by-ordere-company"
-          :data-testId="`${props.dataTestid}-HeadRow-ThCountByOrderCompany`"
+          :data-testid="`${props.dataTestid}-HeadRow-ThCountByOrderCompany`"
         >
           Кол-во по заказам покупателя
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_recommendation"
-          :data-testId="`${props.dataTestid}-HeadRow-ThRecommendation`"
+          :data-testid="`${props.dataTestid}-HeadRow-ThRecommendation`"
         >
           Рекомендация к заказу
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_quantity"
-          :data-testId="`${props.dataTestid}-HeadRow-ThQuantity`"
+          :data-testid="`${props.dataTestid}-HeadRow-ThQuantity`"
         >
           Свое кол-во
         </YTableTh>
 
         <YTableTh
           class="stock-choosed-order-supply-table__th stock-choosed-order-supply-table__th_delete"
-          :data-testId="`${props.dataTestid}-HeadRow-ThDelete`"
+          :data-testid="`${props.dataTestid}-HeadRow-ThDelete`"
         />
       </YHeadTableRow>
     </template>
@@ -55,18 +55,18 @@
         v-for="item in state.items"
         :key="item.id"
         class="stock-choosed-order-supply-table__row"
-        :data-testId="`${props.dataTestid}-Row${item.id}`"
+        :data-testid="`${props.dataTestid}-Row${item.id}`"
       >
         <YTableTd
           class="stock-choosed-order-supply-table__td"
-          :data-testId="`${props.dataTestid}-Row${item.id}-TdDesignation`"
+          :data-testid="`${props.dataTestid}-Row${item.id}-TdDesignation`"
         >
           {{ item.designation }}
         </YTableTd>
 
         <YTableTd
           class="stock-choosed-order-supply-table__td link"
-          :data-testId="`${props.dataTestid}-Row${item.id}-TdName`"
+          :data-testid="`${props.dataTestid}-Row${item.id}-TdName`"
           @click="handleClickName(item.id)"
         >
           {{ item.name }}
@@ -74,27 +74,27 @@
 
         <YTableTd
           class="stock-choosed-order-supply-table__td center"
-          :data-testId="`${props.dataTestid}-Row${item.id}-TdCountByOrderCompany`"
+          :data-testid="`${props.dataTestid}-Row${item.id}-TdCountByOrderCompany`"
         >
           {{ item.orderedFromCompany }}
         </YTableTd>
 
         <YTableTd
           class="stock-choosed-order-supply-table__td center"
-          :data-testId="`${props.dataTestid}-Row${item.id}-TdRecommendation`"
+          :data-testid="`${props.dataTestid}-Row${item.id}-TdRecommendation`"
         >
           {{ item.minRemeining * 3 + item.orderedFromCompany }}
         </YTableTd>
 
         <YTableTd
           class="stock-choosed-order-supply-table__td"
-          :data-testId="`${props.dataTestid}-Row${item.id}-TdQuantity`"
+          :data-testid="`${props.dataTestid}-Row${item.id}-TdQuantity`"
         >
           <YInputNumber
             class="stock-choosed-order-supply-table__input minor"
             is-integer
             size="small"
-            :data-testId="`${props.dataTestid}-Row${item.id}-TdQuantity-InputNumber`"
+            :data-testid="`${props.dataTestid}-Row${item.id}-TdQuantity-InputNumber`"
             v-model="item.myQuantity"
             @update:modelValue="handleChangeItem(item.id)"
           />
@@ -102,16 +102,16 @@
 
         <YTableTd
           class="stock-choosed-order-supply-table__td"
-          :data-testId="`${props.dataTestid}-Row${item.id}-TdDelete`"
+          :data-testid="`${props.dataTestid}-Row${item.id}-TdDelete`"
           @click="handleClickDelete(item.id)"
         >
           <div
             class="stock-choosed-order-supply-table__wrapper"
-            :data-testId="`${props.dataTestid}-Row${item.id}-TdDelete-Wrapper`"
+            :data-testid="`${props.dataTestid}-Row${item.id}-TdDelete-Wrapper`"
           >
             <YIcon
               class="stock-choosed-order-supply-table__icon"
-              :data-testId="`${props.dataTestid}-Row${item.id}-TdDelete-Wrapper-Icon`"
+              :data-testid="`${props.dataTestid}-Row${item.id}-TdDelete-Wrapper-Icon`"
               name="trash-small"
               width="24"
               height="24"
@@ -124,21 +124,21 @@
         <ModalProduct
           v-if="state.isShowProduct && state.selectedId"
           :id="state.selectedId"
-          :data-testId="`${props.dataTestid}-Modal-Product`"
+          :data-testid="`${props.dataTestid}-Modal-Product`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
           v-if="state.isShowCbed && state.selectedId"
           :id="state.selectedId"
-          :data-testId="`${props.dataTestid}-Modal-Cbed`"
+          :data-testid="`${props.dataTestid}-Modal-Cbed`"
           @unmount="unmountCloseModal"
         />
 
         <ModalDetal
           v-if="state.isShowDetal && state.selectedId"
           :id="state.selectedId"
-          :data-testId="`${props.dataTestid}-Modal-Detal`"
+          :data-testid="`${props.dataTestid}-Modal-Detal`"
           @unmount="unmountCloseModal"
         />
       </Teleport>

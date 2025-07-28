@@ -3,7 +3,7 @@
     class="modal-operation-teh"
     width="587px"
     :open
-    data-testId="ModalOperationTeh"
+    data-testid="ModalOperationTeh"
     @unmount-close="handleCancel"
   >
     <template #title><slot /></template>
@@ -11,21 +11,21 @@
     <template #default>
       <div
         class="modal-operation-teh__content"
-        data-testId="ModalOperationTeh-Content"
+        data-testid="ModalOperationTeh-Content"
       >
         <div
           class="modal-operation-teh__block"
-          data-testId="ModalOperationTeh-Content-Block-1"
+          data-testid="ModalOperationTeh-Content-Block-1"
         >
           <div
             class="modal-operation-teh__input-title"
-            data-testId="ModalOperationTeh-Content-Block-1-Title"
+            data-testid="ModalOperationTeh-Content-Block-1-Title"
           >
             Наименование:
           </div>
           <YInput
             class="minor modal-operation-teh__input"
-            data-testId="ModalOperationTeh-Content-Block-1-Input"
+            data-testid="ModalOperationTeh-Content-Block-1-Input"
             placeholder="Введите наименование"
             @change="checkNameExistingHandle"
             v-model="state.form.name"
@@ -35,44 +35,44 @@
 
         <div
           class="modal-operation-teh__block"
-          data-testId="ModalOperationTeh-Content-Block-2"
+          data-testid="ModalOperationTeh-Content-Block-2"
         >
           <div
             class="modal-operation-teh__block-title"
-            data-testId="ModalOperationTeh-Content-Block-2-Title"
+            data-testid="ModalOperationTeh-Content-Block-2-Title"
           >
             Учёт выработки сотрудником в нормо-часах
           </div>
 
           <div
             class="modal-operation-teh__box"
-            data-testId="ModalOperationTeh-Content-Block-2-box"
+            data-testid="ModalOperationTeh-Content-Block-2-box"
           >
             <label
               class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-2-box-Label-1"
+              data-testid="ModalOperationTeh-Content-Block-2-box-Label-1"
             >
               <div
                 class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-2-box-Lable-1-text"
+                data-testid="ModalOperationTeh-Content-Block-2-box-Lable-1-text"
               >
                 Подготовительное
               </div>
 
               <YCheckbox
                 v-model="state.form.preparatory"
-                data-testId="ModalOperationTeh-Content-Block-2-box-Label-1-checkbox"
+                data-testid="ModalOperationTeh-Content-Block-2-box-Label-1-checkbox"
                 class="modal-operation-teh__checkbox"
               />
             </label>
 
             <label
               class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-2-box-Label-2"
+              data-testid="ModalOperationTeh-Content-Block-2-box-Label-2"
             >
               <div
                 class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-2-box-Label-2-text"
+                data-testid="ModalOperationTeh-Content-Block-2-box-Label-2-text"
               >
                 Вспомогательное
               </div>
@@ -80,24 +80,24 @@
               <YCheckbox
                 v-model="state.form.auxiliary"
                 class="modal-operation-teh__checkbox"
-                data-testId="ModalOperationTeh-Content-Block-2-box-Label-2-checkbox"
+                data-testid="ModalOperationTeh-Content-Block-2-box-Label-2-checkbox"
               />
             </label>
 
             <label
               class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-2-box-Label-3"
+              data-testid="ModalOperationTeh-Content-Block-2-box-Label-3"
             >
               <div
                 class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-2-box-Label-3-text"
+                data-testid="ModalOperationTeh-Content-Block-2-box-Label-3-text"
               >
                 Основное
               </div>
 
               <YCheckbox
                 v-model="state.form.main"
-                data-testId="ModalOperationTeh-Content-Block-2-box-Label-3-checkbox"
+                data-testid="ModalOperationTeh-Content-Block-2-box-Label-3-checkbox"
                 class="modal-operation-teh__checkbox"
               />
             </label>
@@ -106,26 +106,26 @@
 
         <div
           class="modal-operation-teh__block"
-          data-testId="ModalOperationTeh-Content-Block-3"
+          data-testid="ModalOperationTeh-Content-Block-3"
         >
           <div
             class="modal-operation-teh__block-title"
-            data-testId="ModalOperationTeh-Content-Block-3-Title"
+            data-testid="ModalOperationTeh-Content-Block-3-Title"
           >
             Прочие параметры
           </div>
 
           <div
             class="modal-operation-teh__box"
-            data-testId="ModalOperationTeh-Content-Block-3-Box"
+            data-testid="ModalOperationTeh-Content-Block-3-Box"
           >
             <label
               class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-3-Box-Lable-1"
+              data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-1"
             >
               <div
                 class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-3-Box-Lable-text"
+                data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-text"
               >
                 С ЧПУ
               </div>
@@ -133,21 +133,21 @@
               <YCheckbox
                 v-model="state.form.CNC"
                 class="modal-operation-teh__checkbox"
-                data-testId="ModalOperationTeh-Content-Block-3-Box-Lable-checkbox"
+                data-testid="ModalOperationTeh-Content-Block-3-Box-Lable-checkbox"
               />
             </label>
 
             <div
               class="modal-operation-teh__row"
-              data-testId="ModalOperationTeh-Content-Block-3-Box-row"
+              data-testid="ModalOperationTeh-Content-Block-3-Box-row"
             >
               <label
                 class="modal-operation-teh__label"
-                data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-1"
+                data-testid="ModalOperationTeh-Content-Block-3-Box-row-label-1"
               >
                 <div
                   class="modal-operation-teh__label-text"
-                  data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-1-text"
+                  data-testid="ModalOperationTeh-Content-Block-3-Box-row-label-1-text"
                 >
                   Резка круга/профиля
                 </div>
@@ -156,7 +156,7 @@
                   v-model="state.form.cut"
                   name="cat"
                   class="modal-operation-teh__radio"
-                  data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-1-radio"
+                  data-testid="ModalOperationTeh-Content-Block-3-Box-row-label-1-radio"
                   :value="OperationTehCutType.square"
                   @click="handleClickRadio(OperationTehCutType.square)"
                 />
@@ -164,11 +164,11 @@
 
               <label
                 class="modal-operation-teh__label"
-                data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-2"
+                data-testid="ModalOperationTeh-Content-Block-3-Box-row-label-2"
               >
                 <div
                   class="modal-operation-teh__label-text"
-                  data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-2-text"
+                  data-testid="ModalOperationTeh-Content-Block-3-Box-row-label-2-text"
                 >
                   Листовая резка
                 </div>
@@ -177,7 +177,7 @@
                   v-model="state.form.cut"
                   name="cat"
                   class="modal-operation-teh__radio"
-                  data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-2-radio"
+                  data-testid="ModalOperationTeh-Content-Block-3-Box-row-label-2-radio"
                   :value="OperationTehCutType.list"
                   @click="handleClickRadio(OperationTehCutType.list)"
                 />
@@ -191,7 +191,7 @@
               :options="usersOptions"
               is-search
               is-posible-to-clear
-              data-testId="ModalOperationTeh-Content-Block-3-Filter"
+              data-testid="ModalOperationTeh-Content-Block-3-Filter"
               class="modal-operation-teh__filter"
             />
           </div>
@@ -199,26 +199,26 @@
 
         <div
           class="modal-operation-teh__block"
-          data-testId="ModalOperationTeh-Content-Block-UseSection"
+          data-testid="ModalOperationTeh-Content-Block-UseSection"
         >
           <div
             class="modal-operation-teh__block-title"
-            data-testId="ModalOperationTeh-Content-Block-UseSection-Title"
+            data-testid="ModalOperationTeh-Content-Block-UseSection-Title"
           >
             Распределение времени
           </div>
 
           <div
             class="modal-operation-teh__box"
-            data-testId="ModalOperationTeh-Content-Block-UseSection-box"
+            data-testid="ModalOperationTeh-Content-Block-UseSection-box"
           >
             <label
               class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2"
+              data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-2"
             >
               <div
                 class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2-text"
+                data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-2-text"
               >
                 Подготовительное время (мин)
               </div>
@@ -226,25 +226,25 @@
               <YInputNumber
                 v-model="state.form.preTimeMinute"
                 class="modal-operation-teh__checkbox"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2-input"
+                data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-2-input"
                 style="width: 100px"
               />
             </label>
 
             <label
               class="modal-operation-teh__label"
-              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3"
+              data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-3"
             >
               <div
                 class="modal-operation-teh__label-text"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3-text"
+                data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-3-text"
               >
                 Вспомогательное время (мин)
               </div>
 
               <YInputNumber
                 v-model="state.form.helperTimeMinute"
-                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3-input"
+                data-testid="ModalOperationTeh-Content-Block-UseSection-box-Label-3-input"
                 style="width: 100px"
               />
             </label>
@@ -256,13 +256,13 @@
     <template #bottom>
       <div
         class="modal-operation-teh__buttons"
-        data-testId="ModalOperationTeh-BOttom"
+        data-testid="ModalOperationTeh-BOttom"
       >
         <YButton
           class="modal-operation-teh__button"
           autofocus
           type="outline"
-          data-testId="ModalOperationTeh-BOttom-Button-Cancle"
+          data-testid="ModalOperationTeh-BOttom-Button-Cancle"
           @click="handleCancel"
         >
           Отменить
@@ -270,7 +270,7 @@
 
         <YButton
           class="modal-operation-teh__button"
-          data-testId="ModalOperationTeh-BOttom-Confirm"
+          data-testid="ModalOperationTeh-BOttom-Confirm"
           @click="handleSave"
         >
           Сохранить

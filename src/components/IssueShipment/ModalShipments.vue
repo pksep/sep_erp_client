@@ -57,11 +57,11 @@
           </div>
           <ModalHistoryAction
             :open="state.actionModal"
-            @close="state.actionModal = false"
             :type="ActionEntityTypes.shipment"
             :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+            @unmount-close="state.actionModal = false"
           />
           <Loader
             v-if="state.loader"
@@ -151,7 +151,7 @@
           <YButton
             class="history-btn"
             type="outline"
-            @click="historyAction()"
+            @click="historyAction"
             :data-testid="`${props.dataTestid}-HistoryAction`"
             >История изменений</YButton
           >

@@ -1,76 +1,99 @@
 <template>
-  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalUncomplectKit-LeftClose"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalUncomplectKit-RightContent"
-    >
-      <div :style="hiddens" data-testid="ModalUncomplectKit-Hiddens">
-        <div data-testid="ModalUncomplectKit-ContentWrapper">
-          <p data-testid="ModalUncomplectKit-AssemblyName">
-            <strong>Наименование: </strong>
-            <span npo-copy>{{ state.assembly?.cbed?.name }}</span>
-          </p>
-          <p data-testid="ModalUncomplectKit-AssemblyDesignation">
-            <strong>Обозначение: </strong>
-            <span npo-copy>{{ state.assembly?.cbed?.designation }}</span>
-          </p>
-          <h3 data-testid="ModalUncomplectKit-AssembledKitsTitle">
-            Скомплектованные наборы
+  <ModalRight
+    v-bind="props"
+    :data-testid="props.dataTestid"
+    @unmount-close="closeModal"
+    width="758px"
+  >
+    <template #title>Разкомплектовка</template>
+    <template #default>
+      <div data-testid="ModalUncomplectKit-RightContent">
+        <div data-testid="ModalUncomplectKit-Hiddens">
+          <h3
+            style="margin: 0 0 15px 0"
+            :data-testid="`ModalUncomplectKit-AssemblyInfo`"
+          >
+            Информация о сущности
           </h3>
           <div
-            v-for="(item, inx) of state.assemblyKits"
-            :key="inx"
-            class="block"
-            :data-testid="`ModalUncomplectKit-AssemblyBlock${item.id}`"
+            class="head-block"
+            data-testid="ModalUncomplectKit-ContentWrapper"
           >
-            <h3 :data-testid="`ModalUncomplectKit-AssemblyTitle${item.id}`">
-              Набор для разкомплектовки № {{ inx + 1 }}
-            </h3>
-            <table :data-testid="`${props.dataTestid}-AssemblyTable${item.id}`">
-              <thead
-                :data-testid="`ModalUncomplectKit-AssemblyTableHead${item.id}`"
-              >
-                <tr
-                  :data-testid="`ModalUncomplectKit-AssemblyTableHeader${item.id}`"
+            <div data-testid="ModalUncomplectKit-AssemblyName">
+              <span
+                data-testid="ModalUncomplectKit-Cbed-Name-Label"
+                class="title"
+                >Наименование:
+              </span>
+              <span data-testid="ModalUncomplectKit-Cbed-Name">{{
+                state.assembly?.cbed?.name
+              }}</span>
+              <YCopyIcon
+                style="min-width: 24px"
+                :content="state.assembly?.cbed?.name"
+                data-testid="ModalUncomplectKit-Cbed-Name-CopyIcon"
+              />
+            </div>
+            <div data-testid="ModalUncomplectKit-AssemblyDesignation">
+              <span
+                class="title"
+                data-testid="ModalUncomplectKit-Cbed-Designation-Label"
+                >Обозначение:
+              </span>
+              <span data-testid="ModalUncomplectKit-Cbed-Designation">{{
+                state.assembly?.cbed?.designation
+              }}</span>
+              <YCopyIcon
+                style="min-width: 24px"
+                :content="state.assembly?.cbed?.designation"
+                data-testid="ModalUncomplectKit-Cbed-Designation-CopyIcon"
+              />
+            </div>
+          </div>
+          <h3 :data-testid="`ModalUncomplectKit-AssemblyTitle`">
+            Наборы для разкомплектовки
+          </h3>
+          <div :data-testid="`ModalUncomplectKit-AssemblyBlock`">
+            <YTable :data-testid="`${props.dataTestid}-AssemblyTable`">
+              <template #colspan>
+                <col />
+                <col style="width: 150px" />
+                <col style="width: 135px" />
+                <col style="width: 183px" />
+              </template>
+              <template #head>
+                <YTableRow
+                  :data-testid="`ModalUncomplectKit-AssemblyTableHeader`"
                 >
-                  <td
-                    class="center"
-                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber${item.id}`"
+                  <YTableTh
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber`"
                   >
-                    № Набора
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity${item.id}`"
+                    № набора
+                  </YTableTh>
+                  <YTableTh
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity`"
                   >
                     Кол-во в наборе
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitTransferred${item.id}`"
+                  </YTableTh>
+                  <YTableTh
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitTransferred`"
                   >
                     Передано на сборку
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect${item.id}`"
+                  </YTableTh>
+                  <YTableTh
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect`"
                   >
                     К разкомплектовке
-                  </td>
-                </tr>
-              </thead>
-              <tbody
-                :data-testid="`ModalUncomplectKit-AssemblyTableBody${item.id}`"
-              >
-                <tr
+                  </YTableTh>
+                </YTableRow>
+              </template>
+              <template #body>
+                <YTableRow
                   :data-testid="`ModalUncomplectKit-AssemblyTableRow${item.id}`"
+                  v-for="(item, inx) of state.assemblyKits"
+                  :key="inx"
                 >
-                  <td
+                  <YTableTd
                     class="cetner"
                     :data-testid="`ModalUncomplectKit-AssemblyTableKitOrder${item.id}`"
                   >
@@ -78,60 +101,76 @@
                       item?.number_order ||
                       new Date(item?.createdAt).toLocaleDateString('ru-RU')
                     }}
-                  </td>
-                  <td
+                  </YTableTd>
+                  <YTableTd
                     class="center"
                     :data-testid="`ModalUncomplectKit-AssemblyTableKitCollected${item.id}`"
                   >
                     {{ item.kolvo_collected }}
-                  </td>
+                  </YTableTd>
                   <!-- Кол-во в наборе -->
-                  <td
+                  <YTableTd
                     class="center"
                     :data-testid="`ModalUncomplectKit-AssemblyTableKitSubmitted${item.id}`"
                   >
                     {{ item.kolvo_submitted }}
-                  </td>
-                  <td
+                  </YTableTd>
+                  <YTableTd
                     class="center"
                     :data-testid="`ModalUncomplectKit-AssemblyTableKitInput${item.id}`"
                   >
-                    <input
-                      type="number"
+                    <YInputNumber
+                      size="small"
+                      class="minor"
+                      is-integer
+                      style="width: 140px"
                       :max="item.kolvo_collected"
-                      min="1"
+                      :min="0"
                       :disabled="item.kolvo_collected < 1"
-                      :value="item.uncomplectQuntity"
-                      @input="
-                        event => {
-                          checkMaxUncomplektQuantity(event, item);
-                        }
-                      "
+                      v-model="item.uncomplectQuntity"
                     />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div
-              class="btn-control"
-              v-if="state.hasAcess"
-              :data-testid="`ModalUncomplectKit-UncomplectButtonContainer${item.id}`"
-            >
-              <button
-                class="btn-small btn-add"
-                @click="startToWokring(inx)"
-                :data-testid="`ModalUncomplectKit-UncomplectButton${item.id}`"
-              >
-                Разкомплектовать
-              </button>
-            </div>
-            <hr :data-testid="`ModalUncomplectKit-HorizontalRule${item.id}`" />
+                  </YTableTd>
+                </YTableRow>
+              </template>
+            </YTable>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+    <template #bottom>
+      <div
+        class="template-item-modal__bottom"
+        :data-testid="`${props.dataTestid}-Bottom`"
+      >
+        <div
+          class="center_block"
+          :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter`"
+        >
+          <YButton
+            class="template-item-modal__button"
+            type="outline"
+            autofocus
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Cancel`"
+            @click="closeModal"
+          >
+            Отменить
+          </YButton>
+
+          <YButton
+            class="template-item-modal__button"
+            :disabled="
+              !state.hasAcess ||
+              state.assemblyKits.every(ass => !Number(ass.uncomplectQuntity))
+            "
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
+            @click="startToWokring()"
+          >
+            Разкомплектовать
+          </YButton>
+        </div>
+      </div>
+    </template>
+  </ModalRight>
 
   <Loader v-if="state.loader" data-testid="ModalUncomplectKit-Loader" />
 </template>
@@ -143,20 +182,16 @@
  * Кликнул на "отметку выбора" - "кнопка Разкомплектовать"
  */
 
-import { showMessage } from '@/utils';
-import { useModal } from '@/extensions/use-modal';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { IModalUncomplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalUncomplectKitProps>(), {});
-
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 
 const state = reactive({
   loader: false,
@@ -167,61 +202,102 @@ const state = reactive({
   )
 });
 
-const checkMaxUncomplektQuantity = (event, kit): void => {
-  const newNumber = Number(event.target.value);
-  if (newNumber > kit.kolvo_collected || newNumber < 1) {
-    showMessage(
-      '',
-      `Вы не можете разкомплектовать больше, чем ${kit.kolvo_collected} И меньше 1`,
-      'w'
-    );
-
-    event.target.value = kit.uncomplectQuntity;
-  } else kit.uncomplectQuntity = newNumber;
+const closeModal = (haveChange = false): void => {
+  emit('unmount', haveChange);
 };
 
-const startToWokring = async (inx: number): Promise<void> => {
-  const assembly_kit = state.assemblyKits[inx];
+const startToWokring = async (): Promise<void> => {
+  const updatePromises = state.assemblyKits
+    .filter(assemblyKit => assemblyKit.uncomplectQuntity)
+    .map(async assemblyKit => {
+      const { uncomplectQuntity, id } = assemblyKit;
 
-  const { uncomplectQuntity, id } = assembly_kit;
+      state.loader = true;
+      const res = await assembleStore.fetchAssemblyKitUncomplect({
+        kitId: id,
+        uncomplectQuntity
+      });
+      state.loader = false;
 
-  state.loader = true;
-  const res = await assembleStore.fetchAssemblyKitUncomplect({
-    kitId: id,
-    uncomplectQuntity
-  });
-  state.loader = false;
-
-  if (res) showMessage('', 'Сборочный набор изменен', 's');
-  else showMessage('', 'Произошла ошибка при обновлении', 'e');
-  return destroyModalF('unmount');
+      return res;
+    });
+  const results = await Promise.all(updatePromises);
+  if (results.every(Boolean)) {
+    closeModal(true);
+  } else {
+    closeModal(false);
+  }
 };
 
-onMounted(async () => {
-  state.loader = true;
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      state.loader = true;
 
-  state.assembly = {
-    ...props.selectKit,
-    assembly_kits: props.selectKit.assembly_kits.map(kit => {
-      kit.uncomplectQuntity = kit.kolvo_collected;
-      return kit;
-    })
-  };
-  state.assemblyKits = state.assembly.assembly_kits;
-  state.loader = false;
-});
+      state.assembly = {
+        ...props.selectKit,
+        assembly_kits: props.selectKit.assembly_kits.map(kit => {
+          kit.uncomplectQuntity = 0;
+          return kit;
+        })
+      };
+      state.assemblyKits = state.assembly.assembly_kits;
+      state.loader = false;
+    } else {
+      closeModal();
+    }
+  }
+);
 </script>
 
 <style scoped>
-.block {
-  margin-top: 10px;
+h3 {
+  font-size: 18px;
+  margin: 20px 0 10px;
+}
+.head-block {
+  border-radius: 10px;
+  padding: 20px;
+  background-color: var(--blue15);
+  display: grid;
+  gap: 15px;
+
+  & > div {
+    display: flex;
+  }
+
+  & span:not(.title) {
+    hyphens: auto;
+    word-break: break-word;
+    margin-right: 13px;
+  }
+
+  & .title {
+    color: var(--blue1);
+    margin-right: 10px;
+  }
+
+  & .operations {
+    display: flex;
+    min-height: 28px;
+
+    & .title {
+      padding-top: 4px;
+    }
+  }
 }
 
-.flex {
-  flex-direction: column;
+.template-item-modal__bottom .center_block {
+  gap: 20px;
 }
-label {
-  text-align: center;
-  padding: 10px;
+
+.table-th {
+  line-height: 18px !important;
+  height: 66px;
+}
+
+.table-td {
+  padding-block: 4px;
 }
 </style>

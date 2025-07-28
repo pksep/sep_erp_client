@@ -150,6 +150,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
       :data-testid="`ModalAddFile-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </div>
 </template>
 <script setup lang="ts">
@@ -181,6 +182,7 @@ const state = reactive({
   formData: new FormData(),
   is_link: false,
   name: '',
+  loader: false,
   link: '',
   description: '',
   id: null,
@@ -213,10 +215,15 @@ const loadToServer = () => {
   const res = appendFormData();
   state.formData.append('chapter_id', props.select_chapter.id.toString());
   state.formData.append('user_id', state.getAuth.id);
+  state.loader = true;
   if (res) {
-    libraryStore.saveNewLink(state.formData).then(() => destroyModalF());
+    libraryStore.saveNewLink(state.formData).then(() => {
+      state.loader = false;
+      destroyModalF();
+    });
   } else {
     showMessage('', 'Не удалось загрузить файл', 'w');
+    state.loader = false;
     destroyModalF();
   }
 };
@@ -229,8 +236,12 @@ const openDocuments = () => {
 const editFileLink = () => {
   appendFormData();
   if (!state.id) return false;
+  state.loader = true;
   state.formData.append('id', state.id);
-  libraryStore.updateFileLink(state.formData).then(() => destroyModalF());
+  libraryStore.updateFileLink(state.formData).then(() => {
+    state.loader = false;
+    destroyModalF();
+  });
 };
 
 const updateVariable = () => {

@@ -1,205 +1,258 @@
 <template>
-  <div data-testid="OperationTable-root">
-    <table data-testid="OperationTable-table" id="tablebody">
-      <thead data-testid="OperationTable-thead" class="fixed_table_10">
-        <tr data-testid="OperationTable-theadRow">
-          <th data-testid="OperationTable-thNumber">№</th>
-          <th data-testid="OperationTable-thImage">Изображение</th>
-          <th data-testid="OperationTable-thDesignation">Обозначение</th>
-          <th data-testid="OperationTable-thName">Наименование</th>
-          <th
-            data-testid="OperationTable-thType"
-            v-if="props.workingType === 'ass'"
-          >
-            Тип
-          </th>
-          <th data-testid="OperationTable-thUrgencyDate">Дата по срочности</th>
-          <th data-testid="OperationTable-thPlanDate">Дата план. отгрузки</th>
-          <th data-testid="OperationTable-thShipments">Заказы</th>
-          <th data-testid="OperationTable-thOrdered">Заказано</th>
-          <th>Операции</th>
-          <th>Готовность в %</th>
-          <th
-            data-testid="OperationTable-thOperations"
-            :colspan="getMaxLengthOperation"
-          >
-            Операции
-          </th>
-          <th data-testid="OperationTable-thExecutionTime">
-            Время выполнения ч.
-          </th>
-        </tr>
-      </thead>
-      <tbody
-        v-for="(item, inx) of items"
-        :key="inx"
-        @click.once="e => selectItem(item, e.target)"
-        :data-testid="`OperationTable-Tbody${item.id}`"
-      >
-        <tr
-          data-testid="OperationTable-tbodyRow"
-          class="td-row"
-          @dblclick="openModal(item)"
+  <YTable
+    data-testid="OperationTable-table"
+    class="operation-table"
+    @unmount-scroll="handlePaginate"
+    :column-count="
+      (props.workingType === StockOrderType.ass ? 12 : 11) +
+      getMaxLengthOperation
+    "
+  >
+    <template #colspan>
+      <col style="width: 28px" />
+      <col style="width: 60px" />
+      <col style="width: 145px" />
+      <col style="width: 110px" />
+      <col style="min-width: 185px" />
+      <col
+        v-if="props.workingType === StockOrderType.ass"
+        style="width: 50px"
+      />
+      <col style="width: 100px" />
+      <col style="width: 100px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
+      <col style="width: 110px" />
+    </template>
+    <template #head>
+      <YHeadTableRow data-testid="OperationTable-theadRow">
+        <YTableTh data-testid="OperationTable-Popover" />
+        <YTableTh data-testid="OperationTable-thNumber">№</YTableTh>
+        <YTableTh data-testid="OperationTable-thImage">Изображение</YTableTh>
+        <YTableTh data-testid="OperationTable-thDesignation"
+          >Обозначение</YTableTh
         >
-          <td data-testid="OperationTable-tdNumber" class="center">
-            {{ inx + 1 }}
-          </td>
-          <td data-testid="OperationTable-tdImage" class="center">
-            <img
-              v-if="item.entity?.ava_path"
-              width="100"
-              height="100"
-              :src="state.pathCDN + item.entity?.ava_path"
-              alt=""
+        <YTableTh data-testid="OperationTable-thName">Наименование</YTableTh>
+        <YTableTh
+          data-testid="OperationTable-thType"
+          v-if="props.workingType === StockOrderType.ass"
+        >
+          Тип
+        </YTableTh>
+        <YTableTh data-testid="OperationTable-thUrgencyDate"
+          >Дата по срочности</YTableTh
+        >
+        <YTableTh data-testid="OperationTable-thPlanDate"
+          >Дата плановой отгрузки</YTableTh
+        >
+        <YTableTh data-testid="OperationTable-thOrdered"
+          >Заказано по ПЗ</YTableTh
+        >
+        <YTableTh data-testid="OperationTable-thOrdered">Заказано</YTableTh>
+        <YTableTh data-testid="OperationTable-thOperations-count"
+          >Операции</YTableTh
+        >
+        <YTableTh
+          data-testid="OperationTable-thOperations"
+          :colspan="getMaxLengthOperation"
+        >
+          Операции
+        </YTableTh>
+        <YTableTh data-testid="OperationTable-thExecutionTime">
+          Время выполнения, ч/мин
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        style="width: 590px"
+        placeholder="Поиск по обозначению и наименованию"
+        show-history
+        v-model="state.searchString"
+        @enter="handleSearch"
+        @choosed="handleSearch"
+        data-testid="OperationTable-SearchInput"
+      />
+    </template>
+    <template #body>
+      <YTableRow
+        v-for="(item, inx) of items"
+        :key="item.id"
+        data-testid="OperationTable-tbodyRow"
+        class="td-row"
+      >
+        <YTableTd
+          data-testid="OperationTable-Popover"
+          class="center"
+          @click="openPopover(item.id)"
+          @click.stop
+        >
+          <div class="center_block">
+            <YPopover
+              tooltip="Заказы"
+              :is-show="state.openPopover[item.id]"
+              @close="() => (state.openPopover[item.id] = false)"
+              :options="[
+                {
+                  value: 'Заказы',
+                  function: () => openShipments(item)
+                }
+              ]"
             />
-            <img
-              v-else
-              width="100"
-              height="100"
-              src="@/assets/img/not_fount_img.jpg"
-              alt=""
-            />
-          </td>
-          <td data-testid="OperationTable-tdDesignation" class="center">
-            {{ item.entity?.designation }}
-          </td>
-          <td data-testid="OperationTable-tdName" class="center">
-            {{ item.entity?.name }}
-            <AlertTriangle
-              v-if="item?.entity?.attention"
-              :text="item?.entity?.description"
-            />
-            <DiscontinuedIcon v-if="item.entity?.discontinued" />
-          </td>
-          <td
-            data-testid="OperationTable-tdType"
-            class="center"
-            v-if="props.workingType === 'ass'"
-          >
-            <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>
-          </td>
-          <td data-testid="OperationTable-tdUrgencyDate" class="center">
-            {{ returnUrgencyDate(item) }}
-          </td>
-          <td data-testid="OperationTable-tdPlanDate" class="center">
-            {{ returnFirstDate(item) }}
-          </td>
-          <td data-testid="OperationTable-tdShipments" class="center">
-            <img
-              src="@/assets/img/link.jpg"
-              @click="openShipments(item)"
-              class="link_img"
-              atl="Показать"
-            />
-          </td>
-          <td data-testid="OperationTable-tdOrdered" class="center">
-            {{ item.actualCount }}
-          </td>
-          <td class="center" :data-testid="`OperationTable-OperationsCell`">
-            <p>{{ showOperationLength(item) }}</p>
-            <img
-              src="@/assets/img/link.jpg"
-              @click="openOperationPath(item)"
-              class="link_img"
-              atl="Показать"
-            />
-          </td>
-          <td
-            :data-testid="`OperationTable-CompletionPercentageCell`"
-            v-if="item.percentCreated >= 100"
-            :class="'success_operation center'"
-          >
-            <span>{{ item.percentCreated }}%</span>
-          </td>
-          <td
-            :data-testid="`OperationTable-CompletionPercentageCell`"
+          </div>
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdNumber" class="center">
+          {{ inx + 1 }}
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdImage" class="center">
+          <img
+            v-if="item.entity?.ava_path"
+            width="100"
+            height="100"
+            :src="state.pathCDN + item.entity?.ava_path"
+            alt=""
+          />
+          <img
             v-else
-            :class="'work_operation center'"
-          >
-            <span>{{ item.percentCreated }}%</span>
-          </td>
-          <td
-            data-testid="OperationTable-tdOperations"
-            v-for="(operation, operInx) of drawOperations(item)"
-            :key="`oper_${operInx}`"
-            class="center"
-            :style="{
-              background: !operation && 'rgb(227 227 227',
-              border: operation?.selected && '6px solid rgb(0 85 255 / 75%)'
-            }"
-            :class="
-              'center ' +
-              calculateOperationStyle(operation.markCreated, item.actualCount)
-            "
-          >
-            <p v-if="!operation"></p>
-            <div v-else>
-              <p>
-                <strong>
-                  {{ operation.full_name }}
-                </strong>
-              </p>
-              <span
-                >{{ operation.markCreated }} из
-                {{ operation.actualCount }}</span
-              >
-            </div>
-          </td>
-          <td data-testid="OperationTable-tdExecutionTime" class="center">
-            {{ item.executionTime }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            width="100"
+            height="100"
+            src="@/assets/img/not_fount_img.jpg"
+            alt=""
+          />
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdDesignation">
+          {{ item.entity?.designation }}
+        </YTableTd>
+        <YTableTd
+          class="link"
+          data-testid="OperationTable-tdName"
+          @click="openModal(item)"
+        >
+          {{ item.entity?.name }}
+          <AlertTriangle
+            v-if="item?.entity?.attention"
+            :text="item?.entity?.description"
+          />
+          <DiscontinuedIcon v-if="item.entity?.discontinued" />
+        </YTableTd>
+        <YTableTd
+          data-testid="OperationTable-tdType"
+          v-if="props.workingType === StockOrderType.ass"
+          style="padding: 0"
+        >
+          <div class="center_block">
+            <YBadges
+              :text="item?.type_izd === ActionEntityTypes.cbed ? 'СБ' : 'ИЗД'"
+              type="contrast-blue"
+              readonly
+              disabled
+            />
+          </div>
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdUrgencyDate">
+          {{ returnUrgencyDate(item) }}
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdPlanDate">
+          {{ returnFirstDate(item) }}
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdOrdered" class="center">
+          {{ item.actualCountByProduction?.quantity || 0 }}
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdOrdered-2" class="center">
+          {{ item.actualCount }}
+        </YTableTd>
+        <YTableTd
+          data-testid="OperationTable-tdOperations-count"
+          class="center"
+          :class="{ link: !!item.operations?.length }"
+          @click="openOperationPath(item)"
+        >
+          {{ item.operations.length }}
+        </YTableTd>
+        <YTableTd
+          data-testid="OperationTable-tdOperations"
+          v-for="(operation, operInx) of drawOperations(item)"
+          :key="`oper_${operInx}`"
+          :class="{
+            center: true,
+            operation: true,
+            'founded-operation': operation.name === props.typeOperationId,
+            [calculateOperationStyle(operation.markCreated, item.actualCount)]:
+              true
+          }"
+          :style="{
+            hyphens: 'auto',
+            background: !operation && 'var(--grey1)',
+            borderColor: operation ? 'var(--grey13)' : 'var(--grey3)'
+          }"
+        >
+          <p v-if="!operation">-</p>
+          <div v-else>
+            <p>
+              {{ operation.full_name }}
+            </p>
+            <span
+              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
+            >
+          </div>
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdExecutionTime" class="center">
+          {{ Number((item.executionTime * item.actualCount).toFixed(2)) }} /
+          {{ Number((item.executionTime * 60 * item.actualCount).toFixed(2)) }}
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
 
-    <ModalCbed
-      v-if="state.openCbed"
-      :id="state.selectCbed?.id"
-      @unmount="state.openCbed = false"
-      :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
-    />
-    <ModalProduct
-      v-if="state.openProduct"
-      :id="state.selectProduct?.id"
-      @unmount="state.openProduct = false"
-      :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
-    />
-    <ModalDetal
-      v-if="state.openDetal"
-      :id="state.selectDetal?.id"
-      @unmount="state.openDetal = false"
-      :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
-    />
+  <ModalCbed
+    v-if="state.openCbed"
+    :id="state.selectCbed?.id"
+    @unmount="state.openCbed = false"
+    :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
+  />
+  <ModalProduct
+    v-if="state.openProduct"
+    :id="state.selectProduct?.id"
+    @unmount="state.openProduct = false"
+    :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
+  />
+  <ModalDetal
+    v-if="state.openDetal"
+    :id="state.selectDetal?.id"
+    @unmount="state.openDetal = false"
+    :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
+  />
 
-    <ModalOperationPathMetaloworking
-      @unmount="closeOperationModal"
-      :metaloworking-id="state.metaloworkingId"
-      v-if="state.showOperationPathModal && state.metaloworkingId"
-      :key="state.keyOperationPathModal"
-      :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
-    />
+  <ModalShipmentsToIzed
+    v-if="state.shipmentKey"
+    :key="state.shipmentKey"
+    :id="state.entityIdForShipment"
+    :type="state.entityTypeForShipment"
+  />
 
-    <ModalOperationPath
-      :open="Boolean(state.showOperationPathModal && state.assembleId)"
-      :assembleId="state.assembleId"
-      :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
-      @unmount-close="closeOperationModal"
-    />
+  <ModalOperationPath
+    @close="closeOperationModal"
+    :assemble-id="state.assembleId"
+    :open="state.showOperationPathModal && state.assembleId"
+    :data-testid="`OperationTable-PrintControls-ModalOperation${state.keyOperationPathModal}`"
+  />
 
-    <ModalShipmentsToIzed
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
-      :id="state.entityIdForShipment"
-      :type="state.entityTypeForShipment"
-    />
-  </div>
+  <ModalOperationPathMetaloworking
+    @unmount="closeOperationModal"
+    :metaloworking-id="state.metaloworkingId"
+    v-if="state.showOperationPathModal && state.metaloworkingId"
+    :key="state.keyOperationPathModal"
+    :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
+  />
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import {
-  eSelectSpan,
   dateToFormat,
   StockOrderType,
   ActionEntityTypes
@@ -210,41 +263,45 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
+import { IOperationTabelProps } from '@/components/OnlineBoard/interfaces/interface';
+import { handleScroll } from '@/utils/pagination';
+import { useProductionTaskStore } from '@/stores/production-task';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
-const props = defineProps({
-  items: {
-    type: Array,
-    default: () => []
-  },
-  workingType: {
-    type: String,
-    default: ''
-  }
-});
+const props = defineProps<IOperationTabelProps>();
+
+const emit = defineEmits(['unmount-pagination', 'unmount-search']);
+
+const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
+  page: props.page,
+  searchString: props.searchString,
   selectCbed: null,
   cbedModalKey: null,
   selectProduct: null,
   productModalKey: null,
   selectDetal: null,
   detalModalKey: null,
-  metaloworkingId: null,
-  keyOperationPathModal: random(1, 999),
-  showOperationPathModal: false,
+
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-  assembleId: null,
+
   tdSelect: null,
   openProduct: false,
   openDetal: false,
   openCbed: false,
   shipmentKey: null,
   entityTypeForShipment: null,
-  entityIdForShipment: null
+  openPopover: {},
+  entityIdForShipment: null,
+  getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
+  metaloworkingId: null,
+  assembleId: null,
+  keyOperationPathModal: random(1, 999),
+  showOperationPathModal: false
 });
 
 const getMaxLengthOperation = computed(() => {
@@ -267,13 +324,6 @@ const drawOperations = ({ operations }) => {
   return operations;
 };
 
-const closeOperationModal = () => {
-  state.metaloworkingId = null;
-  state.assembleId = null;
-  state.keyOperationPathModal = null;
-  state.showOperationPathModal = false;
-};
-
 const calculateOperationStyle = (
   markCreated: number,
   actualCount: number
@@ -283,10 +333,6 @@ const calculateOperationStyle = (
     : markCreated === 0
       ? 'work_operation'
       : 'process_operation';
-};
-
-const selectItem = (item, e) => {
-  state.tdSelect = eSelectSpan(state.tdSelect, e);
 };
 
 const returnFirstDate = productionEntity => {
@@ -299,24 +345,6 @@ const returnUrgencyDate = productionEntity => {
   return productionEntity?.shipment
     ? dateToFormat(productionEntity?.shipment.date_by_urgency)
     : '-';
-};
-
-const showOperationLength = entity => {
-  return entity?.operations?.length || 0;
-};
-
-const openOperationPath = entity => {
-  if (!entity.operations || !entity.operations?.length)
-    return showMessage('', 'Нет Технологической операции!', 'w');
-
-  if (props.workingType === StockOrderType.ass) {
-    state.assembleId = entity?.id;
-  } else if (props.workingType === StockOrderType.metall) {
-    state.metaloworkingId = entity?.id;
-  }
-
-  state.keyOperationPathModal = random(1, 999);
-  state.showOperationPathModal = true;
 };
 
 const openModal = item => {
@@ -348,10 +376,85 @@ const openShipments = item => {
   state.shipmentKey = random(1, 999);
   state.entityIdForShipment = item.entity.id;
 };
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
+const closeOperationModal = () => {
+  state.metaloworkingId = null;
+  state.assembleId = null;
+  state.keyOperationPathModal = null;
+  state.showOperationPathModal = false;
+};
+
+const openOperationPath = entity => {
+  if (!entity.operations || !entity.operations?.length)
+    return showMessage('', 'Нет Технологической операции!', 'w');
+
+  if (props.workingType === StockOrderType.ass) {
+    state.assembleId = entity?.id;
+  } else if (props.workingType === StockOrderType.metall) {
+    state.metaloworkingId = entity?.id;
+  }
+
+  state.keyOperationPathModal = random(1, 999);
+  state.showOperationPathModal = true;
+};
+
+const handleSearch = (val: string) => {
+  emit('unmount-search', val);
+};
+const handlePaginate = () => {
+  const paginationFetch = async () => {
+    emit('unmount-pagination', ++state.page);
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.getAllCount,
+    itemsLength: props.items.length,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
+};
 </script>
 
 <style scoped>
-table {
-  width: 100%;
+.operation-table {
+  max-height: calc(100vh - 415px);
+}
+
+.founded-operation {
+  border: 1.5px solid var(--black) !important;
+}
+
+.table-th {
+  line-height: 18px;
+  height: 66px;
+}
+
+.operation {
+  padding: 17px 8px;
+
+  & p {
+    margin: 0;
+  }
+
+  & span {
+    font-weight: 700;
+  }
+}
+
+td {
+  word-break: break-word;
+}
+
+th {
+  padding-inline: 5px !important;
 }
 </style>

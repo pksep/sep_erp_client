@@ -161,6 +161,7 @@
               </YButton>
             </td>
           </tr>
+
           <tr
             class="table-yui-kit__tr"
             v-for="(har, inx) in state.workpieceCharacterization"
@@ -341,15 +342,16 @@ const updateCharacteristic = (): void => {
 
   const lengthZnach =
     state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 0;
-  state.workpieceCharacterization.find(ch => ch.key === 'mass').znach =
-    densityZnach * (areaCrossSectionalZnach * lengthZnach);
+  state.workpieceCharacterization.find(ch => ch.key === 'mass').znach = Number(
+    ((densityZnach * (areaCrossSectionalZnach * lengthZnach)) / 1000).toFixed(3)
+  );
 
   const massZnach = state.workpieceCharacterization.find(
     ch => ch.key === 'mass'
   ).znach;
 
   state.workpieceCharacterization.find(ch => ch.key === 'trash').znach =
-    moreMinusNum(massZnach - props.massDetal);
+    moreMinusNum(props.massDetal - massZnach);
 
   model.value = state.workpieceCharacterization;
   emits('change', state.workpieceCharacterization);

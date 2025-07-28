@@ -58,6 +58,15 @@ export default {
       title: 'Остатки продукции, сборок и деталей',
       additionToTitle: 'на складе'
     },
+    assembly: {
+      title: 'Сборка',
+      placeholder: 'Поиск по обозначению и наименованию',
+      tooltipPopover: 'Заказы, документы и др.'
+    },
+    assemblySclad: {
+      title: 'Заказ склада на сборку',
+      tooltipPopover: 'Заказы и др.'
+    },
     movement: {
       title: 'Движение продукции и компонентов'
     }
@@ -258,6 +267,30 @@ export default {
     tasksFromMe: 'Задачи от меня',
     followUp: 'Контроль выполнения',
     companyWideTasks: 'Общецеховые задачи'
+  },
+  assembleTable: {
+    export: {
+      title: 'Сборка'
+    },
+    number: '№',
+    image: 'Изображение',
+    type: 'Тип',
+    designation: 'Обозначение',
+    name: 'Наименование',
+    orderedByPz: 'Заказано по ПЗ',
+    ordered: 'Заказано',
+    dateByUrgency: 'Дата по срочности',
+    datePlanOrered: 'Дата плановой отгрузки',
+    orderDemand: 'Потребность...',
+    orderDemandTooltip: 'Потребность по заказам склада или покупателя',
+    deficit: 'Дефицит',
+    deficitTooltip: 'Дефицит с учётом минимального остатка',
+    countOfSclad: 'Кол-во на складе',
+    operation: 'Операции',
+    completionPercent: 'Готовность в %',
+    completionToBuild: 'Готовность к сборке...',
+    completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
+    timeComplete: 'Время на сборку, ч/мин'
   },
   baseModal: {
     add: 'Добавить',

@@ -419,9 +419,9 @@
 
       <Teleport to="body">
         <ModalShipmentsToIzed
-          v-if="state.isShowOrders"
+          :open="state.isShowOrders"
           :id="state.selectedDetalId"
-          :type="PositionItemType.detal"
+          :type="EntityTypes.detal"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalShipmentsToIzed${state?.selectedDetalId}`"
           @unmount-close="unmountCloseModal"
@@ -492,7 +492,7 @@ import {
   IzdType,
   ModelDocuments,
   ModuleInclude,
-  PositionItemType
+  EntityTypes
 } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 

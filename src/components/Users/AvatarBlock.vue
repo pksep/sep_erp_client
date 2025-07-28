@@ -1,12 +1,12 @@
 <template>
-  <div class="avatar-block" data-testId="AvatarBlock">
-    <div class="avatar-block__content" data-testId="AvatarBlock-Content">
+  <div class="avatar-block" data-testid="AvatarBlock">
+    <div class="avatar-block__content" data-testid="AvatarBlock-Content">
       <img
         v-if="url && state.isAvalibleImg"
         class="avatar-block__picture"
         :src="state.formatedUrl"
         :alt
-        data-testId="AvatarBlock-Picture"
+        data-testid="AvatarBlock-Picture"
       />
 
       <YIcon
@@ -15,14 +15,14 @@
         :width="110"
         :height="110"
         class="avatar-block__icon"
-        data-testId="AvatarBlock-Icon"
+        data-testid="AvatarBlock-Icon"
       />
     </div>
 
     <div
       v-if="isEdit"
       class="avatar-block__edit"
-      data-testId="AvatarBlock-Edit"
+      data-testid="AvatarBlock-Edit"
     >
       <input
         type="file"
@@ -33,7 +33,7 @@
       <YIcon
         name="paint"
         class="avatar-block__edit-icon"
-        data-testId="AvatarBlock-Edit-Icon"
+        data-testid="AvatarBlock-Edit-Icon"
       />
     </div>
   </div>

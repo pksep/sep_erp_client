@@ -73,6 +73,7 @@ const unmountSelect = (ids: number[]): void => {
 
 const handleClick = (): void => {
   state.isOpen = !state.isOpen;
+  emit('unmount-open', state.isOpen);
 };
 
 watch(

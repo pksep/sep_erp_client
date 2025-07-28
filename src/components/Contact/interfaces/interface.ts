@@ -1,3 +1,4 @@
+import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalContact extends IDataTestidProp {
@@ -12,6 +13,10 @@ export interface IRequisiteTable extends IDataTestidProp {
 export interface IAttachFileComponent extends IDataTestidProp {
   editable?: boolean;
 }
+
+export interface IAttachFileComponentModal
+  extends IYModal,
+    IAttachFileComponent {}
 
 export interface IAttachContactComponent extends IDataTestidProp {
   editable?: boolean;
