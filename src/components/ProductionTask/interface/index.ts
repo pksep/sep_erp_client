@@ -1,11 +1,50 @@
+import { IzdType } from '@sep-erp-server/zod-shared';
+
+export interface IShortOperationItem {
+  id: number;
+  name: string;
+  total?: number;
+  complited?: number;
+}
+
+export interface IExecutiveMark {
+  id: number;
+  dateExecution: string;
+  timeExecution: string;
+  countComplited: number;
+}
+
 export interface IExecutiveTableItem {
-  type: string;
+  id: number;
+  type: IzdType;
+  entityId: number;
+  attention: boolean;
+  description?: string;
+  discontinued: boolean;
+  shipmentId: number;
+  typeLabel: string;
   image?: string;
-  disgnation: string;
+  designation: string;
   name: string;
   dateShipment: string;
   countByProductionTask: number;
   remaining: number;
   timeToPrepare: string;
   operation: number;
+  prevOperation?: IShortOperationItem;
+  currentOperation?: IShortOperationItem;
+  nextOperation?: IShortOperationItem;
+  marks: IExecutiveMark[];
+}
+
+export interface IExecutiveTableProps {
+  items: IExecutiveTableItem[];
+}
+
+export interface IExecutiveBodyProps {
+  numberTask: string;
+  tasks: IExecutiveTableItem[];
+  executer: string;
+  dateExecution: Date;
+  descripiton?: string;
 }

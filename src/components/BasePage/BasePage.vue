@@ -10,17 +10,10 @@
       </h3>
       <slot />
     </div>
-
-    <ShiftTransition>
-      <div v-if="$slots['right-sidebar']" class="base-page__right-sidebar">
-        <slot name="right-sidebar" />
-      </div>
-    </ShiftTransition>
   </main>
 </template>
 
 <script setup lang="ts">
-import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import type { IBasePageProps } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<IBasePageProps>(), {
@@ -35,20 +28,7 @@ defineOptions({
 <style scoped>
 .base-page {
   width: 100%;
-  display: flex;
-  align-items: flex-start;
   gap: 15px;
-}
-
-.base-page__content {
-  flex: 1 1 auto;
-  transition: flex-basis 3s ease;
-}
-
-.base-page__right-sidebar {
-  flex: 0 0 auto;
-  position: sticky;
-  top: calc(var(--header-height, 68px) + var(--contener-gap, 12px));
 }
 
 .base-page__title {

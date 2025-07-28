@@ -1,36 +1,58 @@
 <template>
   <div class="executive-body">
-    <div class="executive-body__title">Прозводственное задание</div>
+    <div class="executive-body__title">
+      Прозводственное задание {{ numberTask }}
+    </div>
 
     <div class="executive-body__info">
       <div class="executive-body__column">
         <div class="executive-body__label">
           <div class="executive-body__label-name">Сотрудник:</div>
 
-          <div class="executive-body__employee">Разнаробочий</div>
+          <div class="executive-body__employee">
+            {{ executer }}
+          </div>
         </div>
 
         <div class="executive-body__label">
           <div class="executive-body__label-name">Дата выполнения:</div>
 
-          <YCalendar class="executive-body__calendar" />
+          <YCalendar
+            class="executive-body__calendar"
+            :set-date="state.dateExecution"
+          />
         </div>
       </div>
 
-      <YTextarea class="executive-body__description minor" />
+      <YTextarea
+        class="executive-body__description minor"
+        v-model="state.description"
+      />
     </div>
 
     <div class="executive-body__table-wrapper">
-      <ExecutiveTable class="executive-body__table" />
+      <ExecutiveTable :items="tasks" class="executive-body__table" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import ExecutiveTable from '@/components/ProductionTask/ExecutiveTable.vue';
+import { IExecutiveBodyProps } from '@/components/ProductionTask/interface';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'ExecutiveBody'
+});
+
+const props = defineProps<IExecutiveBodyProps>();
+
+const state = reactive<{
+  description: string;
+  dateExecution: Date | null;
+}>({
+  description: props.descripiton || '',
+  dateExecution: props.dateExecution || null
 });
 </script>
 
@@ -54,9 +76,13 @@ defineOptions({
 .executive-body__info {
   display: flex;
   justify-content: space-between;
+  gap: 10px;
 }
 
 .executive-body__column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .executive-body__label {
@@ -75,13 +101,28 @@ defineOptions({
   font-weight: 700;
 }
 
-.executive-body__calendar {
+:deep(.executive-body__calendar button button) {
+  padding: 0;
+  min-height: auto;
 }
 
 .executive-body__description {
+  max-width: 490px;
+  width: 100%;
+}
+
+:deep(fieldset.input-yui-kit.executive-body__description textarea) {
+  height: 86px;
 }
 
 .executive-body__table-wrapper {
+  padding: 10px;
+  border-radius: 10px;
+  background-color: var(--blue15);
+}
+
+.executive-body__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 10px 1px 10px 10px;
 }
 
 .executive-body__table {
