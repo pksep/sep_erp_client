@@ -91,7 +91,7 @@
             </template>
             <template #search>
               <YSearch
-                class="deficit-cbed__search"
+                class="large-table__search"
                 :placeholder="$tt(state.deficitItems.searchPlaceholder)"
                 show-history
                 v-model="state.searchString"
@@ -347,7 +347,7 @@ import { deficitTableItems } from './deficit-table-items';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { useAuthStore } from '@/stores/auth';
@@ -844,11 +844,6 @@ td.deficit-cbed__checkbox {
       color: var(--border-blue);
     }
   }
-}
-
-.deficit-cbed__search {
-  max-width: 590px;
-  height: 40px !important;
 }
 
 .table-input {

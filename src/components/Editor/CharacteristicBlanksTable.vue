@@ -351,7 +351,7 @@ const updateCharacteristic = (): void => {
   ).znach;
 
   state.workpieceCharacterization.find(ch => ch.key === 'trash').znach =
-    moreMinusNum(massZnach - props.massDetal);
+    moreMinusNum(props.massDetal - massZnach);
 
   model.value = state.workpieceCharacterization;
   emits('change', state.workpieceCharacterization);
