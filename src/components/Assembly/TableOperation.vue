@@ -170,7 +170,7 @@
             <div class="assembly__type">
               <YBadges
                 type="contrast-blue"
-                disable
+                disabled
                 :text="assemble.type == EntityTypes.product ? 'ИЗД' : 'СБ'"
               />
             </div>

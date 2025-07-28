@@ -217,7 +217,6 @@ const updateAssembleTypeOperation = async (): Promise<void> => {
     status: state.selectStatusOperation
   });
 
-  console.log(state.getAssembles);
   state.assemblyOperationBodyItems = updateAssemblyItems();
 
   state.loader = false;
@@ -243,7 +242,7 @@ const handleSearch = async (str: string): Promise<void> => {
 
 const unmountParentFilter = (data: IParentItems): void => {
   if (!data.id) {
-    state.parentData = null;
+    state.parentData = { parentId: null, parentType: null };
     return;
   }
   state.parentData = { parentId: data.id, parentType: data.type };
