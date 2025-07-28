@@ -208,7 +208,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       data: GetPercentCreatedByProductionTasksDtoZodType
     ): Promise<number> {
       const result = await Reqi(
-        `api/production-task/shipment/${data.id}/${data.productionType}`
+        `api/production-task/shipment/${data.productionType}/${data.id}`
       );
       if (!result) return 0;
 
@@ -218,7 +218,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       data: GetPercentCreatedByProductionTasksDtoZodType
     ): Promise<number> {
       const result = await Reqi(
-        `api/production-task/percent/${data.id}/${data.productionType}`
+        `api/production-task/percent/${data.productionType}/${data.id}`
       );
       if (!result) return 0;
 
