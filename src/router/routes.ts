@@ -144,8 +144,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/assembly/operation-assemble/:operationId/:operationName',
     name: 'Операция сборки',
     component: OperationAssembly,
-    props: true,
-    beforeEnter: changeMeta
+    props: true
   },
   {
     path: '/scladtrash',

@@ -60,7 +60,7 @@ export interface IAssemblyTableOperationBodyItem {
   datePlanOrdered?: string;
   operations?: number;
   status: AssembleStatus;
-  statusBadgesType: 'orange' | 'blue';
+  statusBadgesType: 'orange' | 'blue' | 'green';
   maked?: number;
   remainder?: number;
   preTime?: number;

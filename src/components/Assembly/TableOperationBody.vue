@@ -158,6 +158,11 @@ const state = reactive({
       label: AssembleStatus.processing,
       value: AssembleStatus.processing,
       type: 'blue'
+    },
+    {
+      label: AssembleStatus.complete,
+      value: AssembleStatus.complete,
+      type: 'green'
     }
   ],
   selectStatusOperation: AssembleStatus.all,
@@ -194,10 +199,9 @@ const assemblyOperationHeader = operationTableHead.header
   }));
 
 watch([() => state.selectStatusOperation, () => state.parentData], async () => {
-  state.loader = true;
   clearPaginationData();
+  console.log(state.parentData);
   await updateAssembleTypeOperation();
-  state.loader = false;
 });
 
 const handlePrint = (): void => {
@@ -241,8 +245,8 @@ const handleSearch = async (str: string): Promise<void> => {
 };
 
 const unmountParentFilter = (data: IParentItems): void => {
-  if (!data.id) {
-    state.parentData = { parentId: null, parentType: null };
+  if (!data?.id) {
+    state.parentData = null;
     return;
   }
   state.parentData = { parentId: data.id, parentType: data.type };
@@ -435,10 +439,8 @@ const clearPaginationData = () => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
   state.currentPage += 1;
   await updateAssembleTypeOperation();
-  state.loader = false;
 };
 
 onBeforeMount(async () => {
@@ -450,6 +452,7 @@ onBeforeMount(async () => {
     includeRole: false
   });
 });
+
 onUnmounted(async () => {
   assembleStore.clearAssemble();
 });

@@ -514,8 +514,15 @@ const unmountOperationPath = async (assemble): Promise<void> => {
   }
 };
 
+const isVerticalScroll = (event: Event): boolean => {
+  const target = event.target as HTMLElement;
+  return target.scrollHeight > target.clientHeight;
+};
+
 const handlePagination = (event: Event): void => {
-  emits('unmount-pagination', event);
+  if (isVerticalScroll(event)) {
+    emits('unmount-pagination', event);
+  }
 };
 
 const handleCheckAll = (val: boolean | null): void => {
