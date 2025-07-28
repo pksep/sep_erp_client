@@ -830,6 +830,10 @@ th.table-operation-new__th {
   background-color: var(--green1);
 }
 
+.table-operation-new__row .table-operation-new__td:nth-child(2) {
+  border-left: 0.5px solid transparent;
+}
+
 .table-operation-new__image {
   width: 85px;
   height: 76px;
