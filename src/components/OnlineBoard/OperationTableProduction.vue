@@ -380,7 +380,14 @@
                   }})</span
                 >
                 <div class="center_block">
-                  <YIcon width="13" height="13" name="time" />
+                  <YTooltip
+                    position="bottom-left"
+                    hint="Время выполнения 1 шт ч/мин"
+                  >
+                    <div class="center_block" style="margin-top: 0">
+                      <YIcon width="13" height="13" name="time" />
+                    </div>
+                  </YTooltip>
                   ({{
                     getTimeFromMinute(
                       productionItem.operations?.[operInx]?.mainTime +
@@ -395,15 +402,15 @@
               data-testid="OperationTableProduction-tdItemTime"
               class="center"
             >
-              {{ getTimeFromHour(productionItem.executionTime) }}
+              {{ getTimeFromMinute(getExecutionTime(productionItem)) }}
             </YTableTd>
             <YTableTd
               data-testid="OperationTableProduction-tdAllTime"
               class="center"
             >
               {{
-                getTimeFromHour(
-                  productionItem.executionTime * productionItem.actualCount
+                getTimeFromMinute(
+                  getExecutionTime(productionItem) * productionItem.actualCount
                 )
               }}
             </YTableTd>
@@ -412,8 +419,8 @@
               class="center"
             >
               {{
-                getTimeFromHour(
-                  productionItem.executionTime * productionItem.kolvo_create
+                getTimeFromMinute(
+                  getExecutionTime(productionItem) * productionItem.kolvo_create
                 )
               }}
             </YTableTd>
@@ -471,7 +478,10 @@ import { computed, reactive } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
-  ActionEntityTypes
+  ActionEntityTypes,
+  ModelMetaloworking,
+  ModelAssemble,
+  ModelOperation
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -583,6 +593,15 @@ const openOperationPath = entity => {
 
   state.keyOperationPathModal = random(1, 999);
   state.showOperationPathModal = true;
+};
+
+const getExecutionTime = (item: ModelMetaloworking | ModelAssemble) => {
+  const operations = item.operations as ModelOperation[];
+  return operations.reduce(
+    (aggr, operation) =>
+      aggr + operation.preTime + operation.helperTime + operation.mainTime,
+    0
+  );
 };
 
 const handleSearch = (val: string) => {

@@ -276,7 +276,14 @@
               >({{ operation.markCreated }}/{{ operation.actualCount }})</span
             >
             <div class="center_block">
-              <YIcon width="13" height="13" name="time" />
+              <YTooltip
+                position="bottom-left"
+                hint="Время выполнения 1 шт ч/мин"
+              >
+                <div class="center_block" style="margin-top: 0">
+                  <YIcon width="13" height="13" name="time" />
+                </div>
+              </YTooltip>
               ({{
                 getTimeFromMinute(
                   operation.mainTime + operation.helperTime + operation.preTime
