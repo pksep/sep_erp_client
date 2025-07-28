@@ -147,7 +147,7 @@
               {{ dateToFormat(productionItem.dueData) }}
             </YTableTd>
           </template>
-          <template v-else>
+          <template v-else-if="!!productionItem.id">
             <YTableTd
               data-testid="OperationTable-Popover"
               :rowspan="1"
