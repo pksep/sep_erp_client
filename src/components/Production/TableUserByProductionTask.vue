@@ -109,7 +109,7 @@
         >
           <!-- Онлайн табло по пользователю и др. -->
           <YTableTd
-            class="table-user-by-production-task__td"
+            class="table-user-by-production-task__td table-user-by-production-task__td_popover"
             :data-testid="`${dataTestid}-Row${item.id}-Popover`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2

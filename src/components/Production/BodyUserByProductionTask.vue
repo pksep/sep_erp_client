@@ -23,6 +23,7 @@
       class="body-user-by-production-task__button"
       size="small"
       :data-testid="`${dataTestid}-ButtonPrint`"
+      @click="handlePrint"
     >
       <template #left-icon>
         <YIcon
@@ -78,7 +79,8 @@ withDefaults(defineProps<IDataTestidProp>(), {
 const {
   unmountSwitch,
   switchTypes,
-  state: stateTable
+  state: stateTable,
+  handlePrint
 } = useTableUserByProductionTask({
   decorators: {
     fetch: calle => {

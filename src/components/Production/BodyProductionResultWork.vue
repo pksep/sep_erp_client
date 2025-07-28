@@ -30,6 +30,7 @@
       class="body-production-result-work__button"
       size="small"
       :data-testid="`${dataTestid}-ButtonPrint`"
+      @click="handlePrint"
     >
       <template #left-icon>
         <YIcon
@@ -67,6 +68,7 @@ const {
   switchTypes,
   range,
   handleChange,
+  handlePrint,
   state: stateTable
 } = useTableProductionResultWork({
   decorators: {

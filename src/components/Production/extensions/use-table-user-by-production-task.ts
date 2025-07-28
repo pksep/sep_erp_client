@@ -3,6 +3,7 @@ import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
+import { printFromHtml } from '@/utils/print/print-from-html';
 import { EnumSubdivision, IUnicalUsers } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
@@ -119,6 +120,10 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     state.type = handleSwitch(choosed);
   };
 
+  const handlePrint = (): void => {
+    printFromHtml('.body-user-by-production-task__table');
+  };
+
   onMounted(async () => {
     clearPagination();
     fetchTasks();
@@ -134,7 +139,8 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     switchTypes,
     state,
     clearPagination,
-    fetchTasks
+    fetchTasks,
+    handlePrint
   };
 };
 

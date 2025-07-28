@@ -5,6 +5,7 @@ import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
+import { printFromHtml } from '@/utils/print/print-from-html';
 import {
   DateRangeType,
   EnumSubdivision,
@@ -128,6 +129,10 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     state.type = handleSwitch(choosed);
   };
 
+  const handlePrint = (): void => {
+    printFromHtml('.body-production-result-work__table');
+  };
+
   onMounted(async () => {
     clearPagination();
     fetchTasks();
@@ -145,7 +150,8 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     switchTypes,
     state,
     clearPagination,
-    fetchTasks
+    fetchTasks,
+    handlePrint
   };
 };
 
