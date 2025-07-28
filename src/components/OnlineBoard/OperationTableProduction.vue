@@ -10,11 +10,11 @@
       "
     >
       <template #colspan>
-        <col style="width: 28px" />
+        <col style="width: 28px" class="no-print" />
         <col style="width: 60px" />
         <col style="width: 65px" />
         <col style="width: 100px" />
-        <col style="width: 28px" />
+        <col style="width: 28px" class="no-print" />
         <col style="width: 145px" />
         <col style="width: 130px" />
         <col style="width: 160px" />
@@ -32,7 +32,10 @@
       </template>
       <template #head>
         <YHeadTableRow data-testid="OperationTableProduction-theadRow">
-          <YTableTh data-testid="OperationTableProduction-Popover" />
+          <YTableTh
+            data-testid="OperationTableProduction-Popover"
+            class="no-print"
+          />
           <YTableTh data-testid="OperationTableProduction-thNumber">№</YTableTh>
           <YTableTh data-testid="OperationTableProduction-th-number-order">
             Номер ПЗ
@@ -40,7 +43,10 @@
           <YTableTh data-testid="OperationTableProduction-th-date">
             Дата выполнения
           </YTableTh>
-          <YTableTh data-testid="OperationTableProduction-Prodoction-Popover" />
+          <YTableTh
+            data-testid="OperationTableProduction-Prodoction-Popover"
+            class="no-print"
+          />
           <YTableTh id="th8" data-testid="OperationTableProduction-thImage">
             <p>Изображение</p>
           </YTableTh>
@@ -89,6 +95,7 @@
       <template #search>
         <YSearch
           style="width: 590px"
+          class="no-print"
           placeholder="Поиск по обозначению и наименованию"
           show-history
           v-model="state.searchString"
@@ -108,7 +115,7 @@
             <YTableTd
               data-testid="OperationTable-Popover"
               :rowspan="productionItem.productionCount + 1"
-              class="center"
+              class="center no-print"
               @click="openPopover(productionItem.id)"
               @click.stop
             >
@@ -151,7 +158,7 @@
             <YTableTd
               data-testid="OperationTable-Popover"
               :rowspan="1"
-              class="center border-left"
+              class="center border-left no-print"
             >
               <div class="center_block">
                 <YPopover

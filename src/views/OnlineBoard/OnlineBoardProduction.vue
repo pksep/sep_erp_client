@@ -166,7 +166,22 @@ const printPage = () => {
       targetStyles: ['*'],
       documentTitle: 'Онлайн табло',
       ignoreElements: ['checbox_th', 'search_th', 'btn-container'],
-      font_size: '10pt'
+      font_size: '10pt',
+      maxWidth: '100%',
+      style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+        .no-print{
+          display: none !important;
+        }
+      }
+    `
     });
 
     state.loader = false;
