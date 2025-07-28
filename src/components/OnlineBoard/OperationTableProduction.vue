@@ -496,7 +496,7 @@ import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPat
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
-import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
+import { getTimeFromMinute } from '@/utils/time';
 
 const emit = defineEmits([
   'unmount-dbclick',
