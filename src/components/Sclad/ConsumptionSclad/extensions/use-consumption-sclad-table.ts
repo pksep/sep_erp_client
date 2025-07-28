@@ -21,7 +21,7 @@ import {
   PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 
 const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   const useExpentiture = useExpenditureStore();
@@ -76,6 +76,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     [range, () => state.type],
     async () => {
       clearPagination();
+      await nextTick();
       await fetchConsumptions();
     },
     {
@@ -221,6 +222,11 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
       if (shipment.company_id) {
         consumator = shipment.company.name;
         consumatorId = shipment.company_id;
+      }
+
+      if (shipment.buyer) {
+        consumator = shipment.buyer.name;
+        consumatorId = shipment.buyer.id;
       }
 
       const shipped = shComplit.shipped_shipments.find(
