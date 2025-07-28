@@ -2,7 +2,7 @@
   <BasePage data-testid="OnlineBoard-main" class="main">
     <template #title>Онлайн табло</template>
     <div class="header-block">
-      <BoardFiltersNew
+      <BoardFilters
         data-testid="OnlineBoard-boardFilters"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
@@ -59,7 +59,7 @@ import { StockOrderType } from '@sep-erp-server/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import BoardFiltersNew from '@/components/OnlineBoard/BoardFiltersNew.vue';
+import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
