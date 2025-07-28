@@ -426,6 +426,8 @@ th.order-complit-table__th {
 .order-complit-table__td {
   height: 100%;
   --td-vertical-padding: 11px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .order-complit-table__td_center {
