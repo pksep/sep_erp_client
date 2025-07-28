@@ -233,7 +233,7 @@
         </div>
 
         <div
-          v-if="!props.only_byer_order"
+          v-if="!props.onlyByerOrder"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ScladOrders"
         >
@@ -351,7 +351,7 @@
         </div>
 
         <div
-          v-if="!props.only_byer_order"
+          v-if="!props.onlyByerOrder"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ProductionTask"
         >

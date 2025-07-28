@@ -319,14 +319,14 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер оборудоавние не дошло, мы работаем над исправлением',
           'e'
         );
         return null;
       }
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
-      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      showMessage('Успешно', 'Оборудование успешно перенесено в архив', 's');
     },
 
     async attachFileToEquipment(data: {

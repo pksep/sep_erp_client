@@ -33,10 +33,12 @@
           У данной сборки нет активного тех процесса
         </h3>
       </div>
+
       <ComplectationTable
         style="margin-bottom: 100px"
         v-if="state.fetchedAssemble?.cbed"
         :entity="state.fetchedAssemble?.cbed"
+        :entity-type="state.fetchedAssemble?.type_izd"
         data-testid="ModalOperationPath-ComplectationTable"
       />
       <div
