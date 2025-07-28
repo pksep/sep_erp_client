@@ -32,7 +32,7 @@ export interface IParentTableItems extends IDataTestidProp {
 }
 
 export interface IParentFilterEmits {
-  (e: 'unmount-select', items: IParentItems[] | IParentItems): void;
+  (e: 'unmount-select', items: IParentItems[] | IParentItems | null): void;
 }
 
 export interface IParentFilterTableEmits {

@@ -72,7 +72,6 @@ const useWorkersForIzdTable = (options?: {
     if (isEqual(state.items, state.oldItems)) return;
 
     const promises = [];
-
     for (const item of state.items) {
       const oldItem = state.oldItems.find(i => i.id === item.id);
 
