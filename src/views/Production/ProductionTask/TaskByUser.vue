@@ -1,4 +1,13 @@
 <template>
+  <BasePage class="task-by-user">
+    <template #title> Производственные задания по операциям </template>
+
+    <template #default>
+      <div class="task-by-user__list">
+        <ExecutiveBody />
+      </div>
+    </template>
+  </BasePage>
   <div v-if="!state.loader" data-testid="TaskByUser-Loader">
     <div id="print-content" data-testid="TaskByUser-PrintContent">
       <h3 data-testid="TaskByUser-User-Login">
@@ -34,11 +43,13 @@
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import Executive from '@/views/Production/ProductionTask/Executive';
+import Executive from '@/views/Production/ProductionTask/Executive.vue';
 import { reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import print from 'print-js';
 import { showMessage } from '@/utils';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
 
 const route = useRoute();
 const router = useRouter();
