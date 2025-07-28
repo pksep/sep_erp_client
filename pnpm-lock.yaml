@@ -24,8 +24,8 @@ importers:
         specifier: ^1.12.0
         version: 1.12.0
       '@sep-erp-server/zod-shared':
-        specifier: 0.0.428
-        version: 0.0.428
+        specifier: 0.0.431
+        version: 0.0.431
       '@vue-flow/core':
         specifier: ^1.45.0
         version: 1.45.0(vue@3.5.18(typescript@5.6.3))
@@ -638,8 +638,8 @@ packages:
   '@rushstack/eslint-patch@1.12.0':
     resolution: {integrity: sha512-5EwMtOqvJMMa3HbmxLlF74e+3/HhwBTMcvt3nqVJgGCozO6hzIPOBlwm8mGVNR9SN2IJpxSnlxczyDjcn7qIyw==}
 
-  '@sep-erp-server/zod-shared@0.0.428':
-    resolution: {integrity: sha512-GeR/ZZAf65M+ETNEtnfJJrTjPl+v0z/maO4y+d06Js2dh5P631wUkrNj9QBYH8SbcdawrXFwdRGdn/2uE2AX1g==}
+  '@sep-erp-server/zod-shared@0.0.431':
+    resolution: {integrity: sha512-ZvwWZ79ksrLg2npk88wCIkVuPZXyki8oHOHku6fRTamOVWeC/3hAabvbaF4sL0RiceWWGloDLrlO9256WEXdUA==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -3939,7 +3939,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.12.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.428':
+  '@sep-erp-server/zod-shared@0.0.431':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21
