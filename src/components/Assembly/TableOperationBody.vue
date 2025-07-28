@@ -314,9 +314,9 @@ const updateAssemblyItems = (): any => {
   if (state.currentPage !== 0) {
     for (const item of state.assemblyOperationBodyItems) {
       if (item.type === EntityTypes.cbed) {
-        existingIds.cbedIds.add(item.id);
+        existingIds.cbedIds.add(item.entityId);
       } else if (item.type === EntityTypes.product) {
-        existingIds.productIds.add(item.id);
+        existingIds.productIds.add(item.entityId);
       }
     }
   }
@@ -325,17 +325,17 @@ const updateAssemblyItems = (): any => {
   for (const assembly of state.getAssembles) {
     const newItem = assemblyTableOperationBodyItem(assembly, state.getUsers);
 
-    const isDuplicate =
-      existingIds.cbedIds.has(newItem.id) &&
-      existingIds.productIds.has(newItem.id);
+    if (
+      !existingIds.cbedIds.has(newItem.entityId) &&
+      newItem.type === EntityTypes.cbed
+    ) {
+      newItems.push(newItem);
+    }
 
-    if (!isDuplicate) {
-      if (newItem.type === EntityTypes.cbed) {
-        existingIds.cbedIds.add(newItem.id);
-      }
-      if (newItem.type === EntityTypes.product) {
-        existingIds.productIds.add(newItem.id);
-      }
+    if (
+      !existingIds.productIds.has(newItem.entityId) &&
+      newItem.type === EntityTypes.product
+    ) {
       newItems.push(newItem);
     }
   }
