@@ -761,6 +761,13 @@
                       width="130px"
                       :data-testid="`${props.dataTestid}-Thead-Kg`"
                     >
+                      м2
+                    </th>
+                    <th
+                      class="table-yui-kit__th colored"
+                      width="130px"
+                      :data-testid="`${props.dataTestid}-Thead-Kg`"
+                    >
                       кг
                     </th>
                     <th
@@ -792,6 +799,12 @@
                       :data-testid="`${props.dataTestid}-Tbody-Name${material.id}`"
                     >
                       {{ material?.name }}
+                    </td>
+                    <td
+                      class="table-yui-kit__td"
+                      :data-testid="`${props.dataTestid}-Tbody-Square${material.id}`"
+                    >
+                      {{ material?.square || 0 }}
                     </td>
                     <td
                       class="table-yui-kit__td"
@@ -1117,16 +1130,23 @@ const filterMaterials = (
     const copyMaterial = copyObject(material);
     copyMaterial.mass = 0;
     copyMaterial.len = 0;
-
+    copyMaterial.square = 0;
     for (const detal of detalsWithCurrentMaterial) {
       const { workpiece_characterization } = detal;
       copyMaterial.mass += workpiece_characterization.mass;
+
+      copyMaterial.square += Number(
+        ((workpiece_characterization?.length || 0) *
+          (workpiece_characterization?.width || 0)) /
+          1000000
+      );
 
       copyMaterial.len += Number(
         ((workpiece_characterization?.length || 0) / 1000).toFixed(3)
       );
     }
 
+    copyMaterial.square = Number(copyMaterial.square.toFixed(3));
     copyMaterial.mass = Number(copyMaterial.mass.toFixed(3));
     copyMaterial.len = Number(copyMaterial.len.toFixed(3));
 
