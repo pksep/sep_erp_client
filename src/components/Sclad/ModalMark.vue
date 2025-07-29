@@ -907,7 +907,6 @@ const updateObjMaxKolvo = () => {
   if (state.objMaxDet === 0) {
     state.minDet = 0;
     state.actualKol = 0;
-    console.log(state.actualKol);
   }
 };
 

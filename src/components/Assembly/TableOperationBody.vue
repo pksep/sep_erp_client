@@ -195,7 +195,6 @@ const assemblyOperationHeader = operationTableHead.header
 
 watch([() => state.selectStatusOperation, () => state.parentData], async () => {
   clearPaginationData();
-  console.log(state.parentData);
   await updateAssembleTypeOperation();
 });
 
