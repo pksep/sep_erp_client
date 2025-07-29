@@ -158,11 +158,6 @@ const state = reactive({
       label: AssembleStatus.processing,
       value: AssembleStatus.processing,
       type: 'blue'
-    },
-    {
-      label: AssembleStatus.complete,
-      value: AssembleStatus.complete,
-      type: 'green'
     }
   ],
   selectStatusOperation: AssembleStatus.all,

@@ -12,7 +12,7 @@ const returnStatus = (
   ass
 ): {
   status: AssembleStatus;
-  statusBadgesType: 'orange' | 'blue' | 'green';
+  statusBadgesType: 'orange' | 'blue';
 } => {
   const countShipments = ass.kolvo_shipments - ass.kolvo_create;
   const countCreate = ass.current.createCount;
@@ -23,16 +23,12 @@ const returnStatus = (
       statusBadgesType: 'blue'
     };
 
-  if (countShipments - countCreate >= 0) {
+  if (countCreate === 0) {
     return {
       status: AssembleStatus.calculating,
       statusBadgesType: 'orange'
     };
   }
-  return {
-    status: AssembleStatus.complete,
-    statusBadgesType: 'green'
-  };
 };
 
 const getUserById = (
