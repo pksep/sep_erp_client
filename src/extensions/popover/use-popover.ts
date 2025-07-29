@@ -56,9 +56,9 @@ const usePopover = () => {
     if (!state.popoverOpen[id]) {
       openPopover(id);
       return;
+    } else {
+      closePopover(id);
     }
-
-    closePopover(id);
   });
 
   /**
@@ -67,6 +67,7 @@ const usePopover = () => {
    * @param {Event} [event]
    */
   const openPopover = openDecorator((id: string | number): void => {
+    closeAllPopovers();
     state.popoverOpen[id] = true;
   });
 

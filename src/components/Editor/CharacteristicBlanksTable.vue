@@ -340,11 +340,31 @@ const updateCharacteristic = (): void => {
     state.workpieceCharacterization.find(ch => ch.key === 'areaCrossSectional')
       ?.znach || 1;
 
-  const lengthZnach =
-    state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 0;
-  state.workpieceCharacterization.find(ch => ch.key === 'mass').znach = Number(
-    ((densityZnach * (areaCrossSectionalZnach * lengthZnach)) / 1000).toFixed(3)
+  const lengthObj = state.workpieceCharacterization.find(
+    ch => ch.key === 'length'
   );
+
+  const widthObj = state.workpieceCharacterization.find(
+    ch => ch.key === 'width'
+  );
+
+  state.workpieceCharacterization.find(ch => ch.key === 'mass').znach =
+    lengthObj?.editable && widthObj?.editable
+      ? Number(
+          (
+            (Number(lengthObj?.znach) *
+              Number(widthObj?.znach) *
+              densityZnach) /
+            1000
+          ).toFixed(3)
+        )
+      : Number(
+          (
+            (densityZnach *
+              (Number(areaCrossSectionalZnach) * Number(lengthObj?.znach))) /
+            1000
+          ).toFixed(3)
+        ) || 0;
 
   const massZnach = state.workpieceCharacterization.find(
     ch => ch.key === 'mass'
