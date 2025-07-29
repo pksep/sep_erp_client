@@ -288,5 +288,6 @@ onMounted(async () => {
 :deep(.date-picker-yui-kit__wrapper .small) {
   padding: 0;
   min-height: 24px;
+  display: none;
 }
 </style>

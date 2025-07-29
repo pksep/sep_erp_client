@@ -59,7 +59,7 @@ onMounted(() => {
 .accordion__summary {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
   cursor: pointer;
 
   & h3 {
