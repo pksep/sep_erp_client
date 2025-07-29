@@ -1179,9 +1179,9 @@ onMounted(async () => {
       const { workpiece_characterization } = detal;
       findMaterial.mass = workpiece_characterization.mass;
 
-      findMaterial.len = (
-        (workpiece_characterization?.length || 0) / 1000
-      ).toFixed(3);
+      findMaterial.len = Number(
+        ((workpiece_characterization?.length || 0) / 1000).toFixed(3)
+      );
     }
 
     if (detal.parent_type === IzdType.product)
