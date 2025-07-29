@@ -201,7 +201,7 @@ th.table-task-by-user__th {
 .table-task-by-user__th_number-pt,
 .table-task-by-user__th_date-create,
 .table-task-by-user__th_pt-to-assembly-metal {
-  width: 80px;
+  width: 90px;
 }
 
 .table-task-by-user__th_execution-time,
@@ -211,7 +211,7 @@ th.table-task-by-user__th {
 }
 
 .table-task-by-user__th_description {
-  width: 326px;
+  width: 296px;
 }
 
 .table-task-by-user__row {

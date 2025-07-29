@@ -23,8 +23,9 @@
       >
         <YSwitch
           class="switch"
-          :items="['Металлообработка', 'Сборка']"
+          :items="types"
           @change="filterTypeWorkers"
+          :default-value="state.defaultWorkingLabel"
         />
         <OperationTableProduction
           @unmount-dbclick="dbClickRows"
@@ -65,7 +66,7 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, reactive } from 'vue';
+import { computed, nextTick, onMounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
@@ -76,6 +77,9 @@ import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BoardFiltersNew from '@/components/OnlineBoard/BoardFiltersNew.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useRoute } from 'vue-router';
+import useSwitch from '@/extensions/use-switch';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
@@ -94,12 +98,26 @@ const getOnlineBoardItems = computed(() => {
   return tableData;
 });
 
+const { types, handleSwitch } = useSwitch([
+  {
+    label: 'Металлобработка',
+    value: StockOrderType.metall
+  },
+  {
+    label: 'Сборка',
+    value: StockOrderType.ass
+  }
+]);
+
 const productionTaskStore = useProductionTaskStore();
+const route = useRoute();
 const state = reactive({
   page: 0,
   searchString: '',
   keyOperationTable: uuidv4(),
-  workingType: StockOrderType.metall,
+  workingType:
+    (route.query.orderType as StockOrderType) || StockOrderType.metall,
+  defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
   loader: true,
   selectProductionTaskId: null,
@@ -184,12 +202,19 @@ const handlePaginate = (page: number) => {
   unmountRefreshFilter();
 };
 
-const filterTypeWorkers = async ({ index }) => {
-  state.workingType = [StockOrderType.metall, StockOrderType.ass][index];
+const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
+  state.workingType = handleSwitch(choosed);
   state.keyOperationTable = uuidv4();
   state.page = 0;
   await unmountRefreshFilter();
 };
+
+onMounted(() => {
+  state.defaultWorkingLabel =
+    route.query.orderType === StockOrderType.ass
+      ? 'Сборка'
+      : 'Металлообработка';
+});
 </script>
 
 <style scoped>

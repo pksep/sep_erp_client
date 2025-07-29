@@ -15,6 +15,7 @@
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
         :items="stateTable.items"
+        :order-type="stateTable.orderType"
         @unmount-select-user="unmountSelectUser"
       />
     </div>

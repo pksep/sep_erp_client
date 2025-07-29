@@ -327,9 +327,12 @@ const init = (): void => {
           const { href } = router.resolve({
             name: 'Онлайн Табло по ПЗ',
             query: {
-              userIdByProductionTask: item.id
+              userIdByProductionTask: item.id,
+              orderType: props.orderType
             }
           });
+
+          console.log(href);
 
           window.open(href, '_blank');
         }

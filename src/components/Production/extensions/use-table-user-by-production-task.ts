@@ -4,7 +4,11 @@ import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import { EnumSubdivision, IUnicalUsers } from '@sep-erp-server/zod-shared';
+import {
+  EnumSubdivision,
+  IUnicalUsers,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 
@@ -33,12 +37,14 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     items: ITableUserByProductionTaskItem[];
     type: EnumSubdivision;
+    orderType: StockOrderType;
     isCanWatch: boolean;
   }>({
     isScrolling: false,
     items: [],
     type: EnumSubdivision.Assemble,
-    isCanWatch: true
+    isCanWatch: true,
+    orderType: StockOrderType.ass
   });
 
   watch(
@@ -118,6 +124,12 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
 
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {
     state.type = handleSwitch(choosed);
+
+    if (state.type === EnumSubdivision.Assemble) {
+      state.orderType = StockOrderType.ass;
+    } else {
+      state.orderType = StockOrderType.metall;
+    }
   };
 
   const handlePrint = (): void => {

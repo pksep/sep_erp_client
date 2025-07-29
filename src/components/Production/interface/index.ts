@@ -1,5 +1,6 @@
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 export interface ITableUserByProductionEmployee {
   countPostion: number;
@@ -22,6 +23,7 @@ export interface ITableUserByProductionTaskItemWithAction
 
 export interface ITableUserByProductionTaskProps extends IDataTestidProp {
   items: ITableUserByProductionTaskItem[];
+  orderType: StockOrderType;
 }
 
 export interface ITableUserByProductionTaskEmit {

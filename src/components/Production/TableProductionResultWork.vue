@@ -58,7 +58,7 @@
       >
         <!-- № -->
         <YTableTd
-          class="table-production-result-work__td"
+          class="table-production-result-work__td center"
           :data-testid="`${dataTestid}-Row${item.id}-Number`"
         >
           {{ idx + 1 }}
