@@ -1010,6 +1010,9 @@ const handlePrint = (): void => {
           overflow: visible !important;
           height: auto !important;
         }
+        body {
+          zoom: 0.8;
+        }
       }
     `
   });
