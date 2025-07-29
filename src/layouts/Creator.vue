@@ -179,6 +179,7 @@
             v-model="state.entity.characteristic"
             :style="props.style?.characteristics"
           />
+
           <CharacteristicBlanksTable
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"

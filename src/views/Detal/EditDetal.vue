@@ -101,7 +101,7 @@ const saveDetal = async (
     }
   } else {
     const res = await detalStore.createNewDetal(formData);
-    console.error(res);
+
     if (res) {
       done();
       setTimeout(() => {
