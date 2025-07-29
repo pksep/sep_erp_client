@@ -175,7 +175,7 @@ onMounted(async () => {
 .table-operation-body__content {
   display: grid;
   gap: 15px 10px;
-  grid-template-columns: 383px minmax(100px, 1fr) auto;
+  grid-template-columns: 400px minmax(100px, 1fr) auto;
   grid-template-rows: minmax(44px, auto) auto;
   grid-template-areas:
     'order filter filter'
