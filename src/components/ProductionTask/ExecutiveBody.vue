@@ -19,6 +19,7 @@
 
           <YCalendar
             class="executive-body__calendar"
+            disabled
             :set-date="state.dateExecution"
           />
         </div>
@@ -27,6 +28,7 @@
       <YTextarea
         class="executive-body__description minor"
         v-model="state.description"
+        readonly
       />
     </div>
 
@@ -102,6 +104,7 @@ const state = reactive<{
 }
 
 :deep(.executive-body__calendar button button) {
+  display: none;
   padding: 0;
   min-height: auto;
 }
