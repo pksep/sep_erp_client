@@ -1,5 +1,18 @@
 <template>
-  <YTable class="table-user-by-production-task" :data-testid>
+  <YTable ref="table" class="table-user-by-production-task" :data-testid>
+    <template #colspan>
+      <col width="28px" />
+      <col width="90px" />
+      <col width="150px" />
+      <col width="70px" />
+      <col width="90px" />
+      <col width="60px" />
+      <col width="70px" />
+      <col width="90px" />
+      <col width="60px" />
+      <col width="220px" />
+    </template>
+
     <template #head>
       <YHeadTableRow
         class="table-user-by-production-task__head-row"
@@ -122,6 +135,7 @@
             >
               <YPopover
                 class="table-user-by-production-task__popover"
+                tooltip="Онлайн табло по пользователю и др."
                 :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
                 :options="item.popover"
                 :is-show="statePopover.popoverOpen[item.id]"
@@ -265,7 +279,8 @@ import {
   ITableUserByProductionTaskProps
 } from '@/components/Production/interface';
 import usePopover from '@/extensions/popover/use-popover';
-import { onMounted, reactive, watch } from 'vue';
+import { Table } from 'sep-yui';
+import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 defineOptions({
@@ -285,6 +300,7 @@ const state = reactive<{
 }>({
   items: []
 });
+const table = useTemplateRef<InstanceType<typeof Table>>('table');
 
 const unmountSelectUser = (id: number): void => emit('unmount-select-user', id);
 
@@ -292,6 +308,9 @@ watch(
   () => props.items,
   () => {
     init();
+    if (table.value) {
+      table.value.scrollToTop();
+    }
   },
   {
     deep: true
@@ -371,36 +390,36 @@ th.table-user-by-production-task__th_operations {
 }
 
 .table-user-by-production-task__th_popover {
-  width: 28px;
+  /* width: 28px; */
 }
 
 .table-user-by-production-task__th_tabel-number {
-  width: 90px;
+  /* width: 90px; */
 }
 
 .table-user-by-production-task__th_name {
-  width: 150px;
+  /* width: 150px; */
 }
 
 .table-user-by-production-task__th_employee,
 .table-user-by-production-task__th_employee-current {
-  width: 220px;
+  /* width: 220px; */
 }
 
 .table-user-by-production-task__th_operations {
-  width: 220px;
+  /* width: 220px; */
 }
 
 .table-user-by-production-task__th_count-position {
-  width: 70px;
+  /* width: 70px; */
 }
 
 .table-user-by-production-task__th_count-entity {
-  width: 90px;
+  /* width: 90px; */
 }
 
 .table-user-by-production-task__th_time {
-  width: 60px;
+  /* width: 60px; */
 }
 
 .table-user-by-production-task__row {

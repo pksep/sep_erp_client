@@ -111,15 +111,19 @@ onMounted(() => {
   color: var(--black);
 }
 
-.accordion__summary hr {
+.accordion__content hr {
   height: 1px;
+  width: 100%;
+  margin: 0;
   background-color: var(--accordion-delimetr-color, var(--grey3));
   border: none;
-  margin: 15px 0;
 }
 
 .accordion__content {
-  margin-top: 10px;
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .fade-enter-active {

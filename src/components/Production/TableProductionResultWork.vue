@@ -1,5 +1,5 @@
 <template>
-  <YTable class="table-production-result-work" :data-testid>
+  <YTable ref="table" class="table-production-result-work" :data-testid>
     <template #head>
       <YHeadTableRow
         class="table-production-result-work__head-row"
@@ -110,14 +110,30 @@
 
 <script setup lang="ts">
 import { ITableProductionResultWorkProps } from '@/components/Production/interface';
+import { Table } from 'sep-yui';
+import { useTemplateRef, watch } from 'vue';
 
 defineOptions({
   name: 'TableProductionResultWork'
 });
 
-withDefaults(defineProps<ITableProductionResultWorkProps>(), {
+const props = withDefaults(defineProps<ITableProductionResultWorkProps>(), {
   dataTestid: 'TableProductionResultWork'
 });
+
+const table = useTemplateRef<InstanceType<typeof Table>>('table');
+
+watch(
+  () => props.items,
+  () => {
+    if (table.value) {
+      table.value.scrollToTop();
+    }
+  },
+  {
+    deep: true
+  }
+);
 </script>
 
 <style scoped>
@@ -127,9 +143,11 @@ withDefaults(defineProps<ITableProductionResultWorkProps>(), {
 }
 
 th.table-production-result-work__th {
-  --th-horizontal-padding: 2px;
+  --th-horizontal-padding: 4px;
   height: 66px;
   line-height: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .table-production-result-work__th_number {
   width: 70px;
@@ -145,11 +163,11 @@ th.table-production-result-work__th {
 
 .table-production-result-work__th_count-position,
 .table-production-result-work__th_count-entity {
-  width: 100px;
+  width: 90px;
 }
 
 .table-production-result-work__th_execution-time {
-  width: 130px;
+  width: 110px;
 }
 
 .table-production-result-work__row {

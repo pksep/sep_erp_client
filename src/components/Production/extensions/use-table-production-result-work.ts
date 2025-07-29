@@ -124,8 +124,6 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   };
 
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {
-    console.log(choosed);
-
     state.type = handleSwitch(choosed);
   };
 

@@ -264,11 +264,11 @@ onBeforeMount(() => {
 }
 
 .production__accordion:first-child {
-  flex: 1 1 clamp(300px, 56%, 100%);
+  flex: 1 1 clamp(300px, 60%, 100%);
 }
 
 .production__accordion:last-child {
-  flex: 1 1 clamp(200px, 44%, 100%);
+  flex: 1 1 clamp(200px, 40%, 100%);
 }
 
 @media (max-width: 1300px) {
