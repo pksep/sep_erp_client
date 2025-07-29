@@ -8,9 +8,8 @@
       getMaxLengthOperation
     "
   >
-    <template #colspan
-      >`
-      <col style="width: 28px" />
+    <template #colspan>
+      <col style="width: 28px" class="no-print" />
       <col style="width: 60px" />
       <col style="width: 145px" />
       <col style="width: 110px" />
@@ -32,6 +31,7 @@
     <template #head>
       <YHeadTableRow data-testid="OperationTable-theadRow">
         <YTableTh
+          class="no-print"
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-Popover"
@@ -147,6 +147,7 @@
     <template #search>
       <YSearch
         style="width: 590px"
+        class="no-print"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         v-model="state.searchString"
@@ -164,7 +165,7 @@
       >
         <YTableTd
           data-testid="OperationTable-Popover"
-          class="center"
+          class="center no-print"
           @click="openPopover(item.id)"
           @click.stop
         >

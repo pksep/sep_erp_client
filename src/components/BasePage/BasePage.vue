@@ -35,20 +35,7 @@ defineOptions({
 <style scoped>
 .base-page {
   width: 100%;
-  display: flex;
-  align-items: flex-start;
   gap: 15px;
-}
-
-.base-page__content {
-  flex: 1 1 auto;
-  transition: flex-basis 3s ease;
-}
-
-.base-page__right-sidebar {
-  flex: 0 0 auto;
-  position: sticky;
-  top: calc(var(--header-height, 68px) + var(--contener-gap, 12px));
 }
 
 .base-page__title {

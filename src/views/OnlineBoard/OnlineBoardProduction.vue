@@ -5,15 +5,12 @@
     <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
     <div>
       <div class="header-block">
-        <BoardFiltersNew
+        <BoardFilters
           data-testid="OnlineBoard-boardFilters"
           :type="OnlineBoardEnum.onlineBoard"
+          :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
           @unmount-open-order-filter="unmountOpenOrderFilter"
-        />
-        <InformationBlocks
-          v-if="state.historySearch?.byOrder?.orderId"
-          :shipment-ids="state.historySearch.byOrder.orderId"
         />
       </div>
       <div
@@ -68,20 +65,19 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
-import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
 import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
-import BoardFiltersNew from '@/components/OnlineBoard/BoardFiltersNew.vue';
+import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
   productionTaskStore.getOnlineBoardProductionItems.forEach((item, inx) => {
     tableData.push({
-      productionCount: item.production.length,
+      productionCount: item.production.length || 1,
       dueData: item.due_data,
       id: item.id,
       number: inx + 1
@@ -134,6 +130,8 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     searchStr: state.searchString,
     byParents: state.filters.byParents,
     byOrder: state.filters.byOrder,
+    childrenByProductionTaskIds:
+      state.filters.childrenByProductionTaskIds || [],
     userByProductioinTask: filters?.userByProductioinTask
   };
 
@@ -166,7 +164,22 @@ const printPage = () => {
       targetStyles: ['*'],
       documentTitle: 'Онлайн табло',
       ignoreElements: ['checbox_th', 'search_th', 'btn-container'],
-      font_size: '10pt'
+      font_size: '10pt',
+      maxWidth: '100%',
+      style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+        .no-print{
+          display: none !important;
+        }
+      }
+    `
     });
 
     state.loader = false;
@@ -208,6 +221,7 @@ const filterTypeWorkers = async ({ index }) => {
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
+  height: calc(100vh - 340px);
 
   &.content-block-small {
     margin-left: 390px;

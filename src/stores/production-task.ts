@@ -22,6 +22,7 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
+  GetPercentCreatedByProductionTasksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType
 } from '@sep-erp-server/zod-shared';
 
@@ -65,7 +66,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       if (!result) return null;
 
       if (data.page) {
-        this.pushOnlineBoardItems(result.rows, result.count);
+        this.pushOnlineBoardItems(result.rows);
       } else {
         this.refreshOnlineBoardItems(result.rows, result.count);
       }
@@ -84,9 +85,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
       if (data.page) {
-        this.pushOnlineBoardProductionItems(result);
+        this.pushOnlineBoardProductionItems(result.rows, result.count);
       } else {
-        this.refreshOnlineBoardProductionItems(result);
+        this.refreshOnlineBoardProductionItems(result.rows, result.count);
       }
 
       return result;
@@ -202,6 +203,27 @@ export const useProductionTaskStore = defineStore('production_task', {
       this.setSelectedPlan(workingPosition);
       return result;
     },
+
+    async fetchNeedsByProductionTask(
+      data: GetPercentCreatedByProductionTasksDtoZodType
+    ): Promise<number> {
+      const result = await Reqi(
+        `api/production-task/shipment/${data.productionType}/${data.id}`
+      );
+      if (!result) return 0;
+
+      return result;
+    },
+    async fetchCalculatePercentByProductionTask(
+      data: GetPercentCreatedByProductionTasksDtoZodType
+    ): Promise<number> {
+      const result = await Reqi(
+        `api/production-task/percent/${data.productionType}/${data.id}`
+      );
+      if (!result) return 0;
+
+      return result;
+    },
     async fetchGetTaskCount(): Promise<number> {
       const result = await Reqi(`api/production-task/count`);
       return result;
@@ -308,18 +330,20 @@ export const useProductionTaskStore = defineStore('production_task', {
         this._onlineBoardCount = this._onlineBoardItems.length;
       }
     },
-    refreshOnlineBoardProductionItems(result: any) {
-      this._onlineBoardProductionItems = result.rows || [];
-      this._onlineBoardProductionCount = result.count;
+    refreshOnlineBoardProductionItems(
+      result: ModelMetaloworking[] | ModelAssemble[],
+      count = 0
+    ) {
+      this._onlineBoardProductionItems = result || [];
+      this._onlineBoardProductionCount = count;
     },
     pushOnlineBoardProductionItems(
-      result: IPaginationReturnData<ModelProductionTask>
+      result: ModelMetaloworking[] | ModelAssemble[]
     ) {
       this._onlineBoardProductionItems =
-        this._onlineBoardProductionItems.concat(result.rows);
-      if (result.rows.length === 0) {
-        this._onlineBoardProductionCount =
-          this._onlineBoardProductionItems.length;
+        this._onlineBoardProductionItems.concat(result);
+      if (result.length === 0) {
+        this._onlineBoardProductionCount = 0;
       }
     },
     cleanProductionTask() {
