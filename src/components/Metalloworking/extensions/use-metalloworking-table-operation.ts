@@ -337,10 +337,12 @@ const useMetalloworkingTableOperation = (
       operations: item?.entity?.techProcesses?.operations?.length || 0,
       parametrs: item.entity.workpiece_characterization,
       remaining: leftToDoByMarks(item.current, item),
-      standartTime: Number(item.current?.mainTime) || 0,
+      standartTime: item.current?.mainTime
+        ? getTime(Number(item.current.mainTime))
+        : '0 / 0',
       status,
       detalId: item.detal_id,
-      worked: workingForMarks(item.current, item.current.marks),
+      worked: getTime(workingForMarks(item.current, item.current.marks)),
       workpiece: item.entity?.mat_za_obj?.name || 'Нет заготовки',
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
       nextOperation: item.after ? getShortOperation(item, item.after) : null,
@@ -360,6 +362,15 @@ const useMetalloworkingTableOperation = (
     else return ['В очереди', 'orange'];
   };
 
+  const getTime = (hour: number): string => {
+    const minutes = hour * 60;
+
+    const hourLabel = Number(hour.toFixed(2));
+    const minutesLabel = Number(minutes.toFixed(2));
+
+    return `${hourLabel} / ${minutesLabel}`;
+  };
+
   const getUser = (item: ModelMetaloworkingByOperation): string =>
     item?.current?.typeOperation?.users?.[0]?.login || '-';
 
@@ -372,12 +383,13 @@ const useMetalloworkingTableOperation = (
 
     if (operation.marks) {
       for (const mark of operation.marks) {
-        if (mark.ban !== false && !mark.ban !== false) complited += mark.kol;
+        if (!mark.ban && !mark.brak) complited += mark.kol;
       }
     }
 
     return {
       id: operation.id,
+      tOperationId: operation.tOperationId,
       name: operation.full_name,
       total,
       complited
@@ -401,8 +413,17 @@ const useMetalloworkingTableOperation = (
   };
 
   const unmountChangePrantData = (
-    value: IParentItems | IParentItems[]
+    value: IParentItems | IParentItems[] | null
   ): void => {
+    if (!value) {
+      state.parentData = {
+        parentId: null,
+        parentType: null
+      };
+
+      return;
+    }
+
     if (Array.isArray(value)) {
       if (value.length === 0) {
         state.parentData = {
@@ -471,6 +492,10 @@ const useMetalloworkingTableOperation = (
     });
   };
 
+  const unmountSearch = (value: string): void => {
+    state.searchString = value;
+  };
+
   onMounted(() => {
     clearPagination();
   });
@@ -490,7 +515,8 @@ const useMetalloworkingTableOperation = (
     unmountChangeTypeOrderFilter,
     unmountSelectOrderFilter,
     unmountSelectColumns,
-    unmountPrint
+    unmountPrint,
+    unmountSearch
   };
 };
 

@@ -165,7 +165,7 @@
               selectedColumns.has('standartTime')
           }"
         >
-          Норма времени
+          Норма времени ч/мин
         </YTableTh>
 
         <YTableTh
@@ -193,7 +193,7 @@
             'table-operation-new__th_selected': selectedColumns.has('worked')
           }"
         >
-          Отработано, н.ч.
+          Отработано, н.ч./н.мин.
         </YTableTh>
 
         <YTableTh
@@ -212,6 +212,7 @@
       <YSearch
         class="table-operation-new__search"
         placeholder="Поиск по обозначению, наименованию и заготовке"
+        show-history
         @enter="unmounSerach"
         @choosed="unmounSerach"
       />
@@ -268,7 +269,7 @@
             <YButton class="table-operation-new__button" type="ghost">
               <YIcon
                 class="table-operation-new__icon"
-                name="document"
+                name="open-document"
                 width="16"
                 height="16"
               />
@@ -352,9 +353,16 @@
 
         <!-- Предыдущая операция -->
         <YTableTd
-          class="table-operation-new__td table-operation-new__td_prev-operation"
+          v-if="item.prevOperation"
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
+          :class="{
+            'table-operation-new__td-operation_in-work':
+              item?.prevOperation?.complited,
+            'table-operation-new__td-operation_complited':
+              item?.prevOperation?.complited >= item.prevOperation.total
+          }"
         >
-          <div v-if="item.prevOperation" class="table-operation-new__operation">
+          <div class="table-operation-new__operation">
             <div
               class="table-operation-new__label link"
               @click.stop="handleClickNewOperation(item.prevOperation)"
@@ -367,10 +375,14 @@
               {{ item.prevOperation.total }}
             </div>
           </div>
-
-          <template v-else> Нет </template>
         </YTableTd>
 
+        <YTableTd
+          v-else
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
+        >
+          Нет
+        </YTableTd>
         <!-- Статус -->
         <YTableTd class="table-operation-new__td">
           <YBadges
@@ -402,7 +414,7 @@
         </YTableTd>
 
         <!-- Исполнитель -->
-        <YTableTd class="table-operation-new__td center">
+        <YTableTd class="table-operation-new__td">
           {{ item.executer }}
         </YTableTd>
 
@@ -413,9 +425,16 @@
 
         <!-- Следущая операция -->
         <YTableTd
-          class="table-operation-new__td table-operation-new__td_next-operation"
+          v-if="item.nextOperation"
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+          :class="{
+            'table-operation-new__td-operation_in-work':
+              item?.nextOperation?.complited,
+            'table-operation-new__td-operation_complited':
+              item?.nextOperation?.complited >= item.nextOperation.total
+          }"
         >
-          <div v-if="item.nextOperation" class="table-operation-new__operation">
+          <div class="table-operation-new__operation">
             <div
               class="table-operation-new__label link"
               @click.stop="handleClickNewOperation(item.nextOperation)"
@@ -428,8 +447,13 @@
               {{ item.nextOperation.total }}
             </div>
           </div>
+        </YTableTd>
 
-          <template v-else> Нет </template>
+        <YTableTd
+          v-else
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+        >
+          Нет
         </YTableTd>
       </YTableRow>
 
@@ -448,7 +472,7 @@
         />
 
         <ModalAttachFileComponent
-          v-if="state.isShowDocumentModal"
+          :open="state.isShowDocumentModal"
           v-model="state.selectedDocuments"
           @close="unmountCloseModal"
         />
@@ -463,8 +487,8 @@
           v-if="state.isShowOrderModal"
           :key="state.keyModal"
           :id="state.selectedShipmentId"
-          :type="PositionItemType.detal"
-          @vue:unmounted="unmountCloseModal"
+          :type="EntityTypes.detal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
@@ -511,9 +535,9 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
+  EntityTypes,
   IzdType,
   ModelDocuments,
-  PositionItemType,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -649,7 +673,7 @@ const handleClickOperation = (metalloworkingId: number): void => {
  */
 const handleClickNewOperation = (operation: IShortOperationItem): void => {
   window.open(
-    `${window.location.origin}/metalloworking/operation-metall/${operation.id}/${operation.name}`
+    `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.name}`
   );
 };
 
@@ -822,12 +846,23 @@ th.table-operation-new__th {
 .table-operation-new__td_prev-operation {
   text-align: center;
 }
-.table-operation-new__td_prev-operation {
+
+.table-operation-new__td-operation {
   background-color: var(--orange11);
 }
 
-.table-operation-new__td_next-operation {
+.table-operation-new__td-operation_in-work {
+  background-color: var(--blue10);
+}
+
+.table-operation-new__td-operation_complited {
   background-color: var(--green1);
+}
+
+.table-operation-new__td_prev-operation {
+}
+
+.table-operation-new__td_next-operation {
 }
 
 .table-operation-new__row .table-operation-new__td:nth-child(2) {

@@ -43,6 +43,7 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
 
 export interface IShortOperationItem {
   id: number;
+  tOperationId: number;
   name: string;
   total?: number;
   complited?: number;
@@ -63,10 +64,10 @@ export interface IMetalloworkingTableOperationItem {
   status: string;
   complited: number;
   remaining: number;
-  standartTime: number | string;
+  standartTime: string;
   dataExecution: string;
   executer: string;
-  worked: number;
+  worked: string;
   nextOperation?: IShortOperationItem | null;
 }
 
@@ -85,7 +86,7 @@ export interface IMetalloworkingTableOperationItemExtenasion
 }
 
 export interface IMetalloworkingTableOperationBodyProps {
-  typeOperationId: number;
+  typeOperationId: number | null;
 }
 
 export interface IMetalloworkingTableOperationItemWithAction

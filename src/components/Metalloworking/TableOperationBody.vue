@@ -30,7 +30,44 @@
           :selected-columns="stateOperations.selectedColumns"
           :items="stateOperations.items"
           class="table-operation-body__table"
+          @unmount-scroll="callPagination"
+          @unmount-search="unmountSearch"
         />
+      </div>
+
+      <div class="table-operation-body__buttons">
+        <YTooltip
+          hint="Сначала закончите настройку столбцов"
+          position="top-center"
+          class="table-operation-body__tooltip"
+          :is-can-show="state.isShowColumnsSelect"
+        >
+          <YButton
+            size="small"
+            class="table-operation-body__button"
+            :disabled="state.isShowColumnsSelect"
+            @click="handleClickShowColumnsSelect"
+          >
+            <template #left-icon>
+              <YIcon
+                class="table-operation-body__icon"
+                name="printer"
+                width="16"
+                height="16"
+              />
+            </template>
+
+            <template #default> Столбцы для печати </template>
+          </YButton>
+        </YTooltip>
+
+        <YButton size="small" class="table-operation-body__button" disabled>
+          Экспорт в EXCEL
+        </YButton>
+
+        <YButton size="small" class="table-operation-body__button" disabled>
+          Сформировать заявку
+        </YButton>
       </div>
 
       <ShiftTransition>
@@ -44,32 +81,6 @@
           @unmount-print="unmountPrint"
         />
       </ShiftTransition>
-    </div>
-
-    <div class="table-operation-body__buttons">
-      <YTooltip
-        hint="Сначала закончите настройку столбцов"
-        position="top-center"
-        class="table-operation-body__tooltip"
-        :is-can-show="state.isShowColumnsSelect"
-      >
-        <YButton
-          size="small"
-          class="table-operation-body__button"
-          :disabled="state.isShowColumnsSelect"
-          @click="handleClickShowColumnsSelect"
-        >
-          Столбцы для печати
-        </YButton>
-      </YTooltip>
-
-      <YButton size="small" class="table-operation-body__button" disabled>
-        Экспорт в EXCEL
-      </YButton>
-
-      <YButton size="small" class="table-operation-body__button" disabled>
-        Сформировать заявку
-      </YButton>
     </div>
 
     <Loader v-if="state.loader" />
@@ -99,11 +110,13 @@ const {
   fetchOperations,
   state: stateOperations,
   clearPagination,
+  callPagination,
   unmountChangePrantData,
   unmountChangeTypeOrderFilter,
   unmountSelectOrderFilter,
   unmountSelectColumns,
-  unmountPrint
+  unmountPrint,
+  unmountSearch
 } = useMetalloworkingTableOperation(() => props.typeOperationId, {
   decorators: {
     fetch: calle => {
@@ -161,12 +174,13 @@ onMounted(async () => {
 }
 .table-operation-body__content {
   display: grid;
-  gap: 15px;
+  gap: 15px 10px;
   grid-template-columns: 383px minmax(100px, 1fr) auto;
   grid-template-rows: minmax(44px, auto) auto;
   grid-template-areas:
     'order filter filter'
-    'table table table';
+    'table table table'
+    'buttons buttons buttons';
 
   align-items: flex-start;
 }
@@ -174,13 +188,15 @@ onMounted(async () => {
 .table-operation-body__content:has(.order-filter_open) {
   grid-template-areas:
     'order filter filter'
-    'order table table';
+    'order table table'
+    'order buttons buttons';
 }
 
 .table-operation-body__content:has(.export-table) {
   grid-template-areas:
     'order filter columns'
-    'table table columns';
+    'table table columns'
+    'buttons buttons columns';
 }
 
 .table-operation-body__content:has(
@@ -188,10 +204,12 @@ onMounted(async () => {
   ).table-operation-body__content:has(.export-table) {
   grid-template-areas:
     'order filter columns'
-    'order table columns';
+    'order table columns'
+    'order buttons columns';
 }
 
 .table-operation-body__order-filter {
+  padding: 9px 0;
   --order-filter-table-height: var(
     --operation-order-filter-table-height,
     calc(100vh - 333px)
@@ -223,12 +241,13 @@ onMounted(async () => {
 }
 
 .table-operation-body__select-сolumn {
-  --export-table-offset: 420px;
+  --export-table-offset: 365px;
   max-width: 312px;
   grid-area: columns;
 }
 
 .table-operation-body__buttons {
+  grid-area: buttons;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
