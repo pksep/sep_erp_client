@@ -234,6 +234,7 @@
               <YBadges
                 class="consumption-sclad-table__badges"
                 type="contrast-blue"
+                disabled
                 :text="item.typeLabel"
               />
             </div>
