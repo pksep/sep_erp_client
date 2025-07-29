@@ -197,7 +197,7 @@
             </button>
             <AlertTriangle
               v-if="assemble.attention"
-              :description="assemble.description"
+              :text="assemble.description"
             />
             <DiscontinuedIcon v-if="assemble.discontinued" />
           </YTableTd>
