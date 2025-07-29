@@ -950,7 +950,8 @@ import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfa
 import {
   isImage,
   ActionEntityTypes,
-  IzdType
+  IzdType,
+  copyObject
 } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -1086,10 +1087,30 @@ const filterMaterials = (
     const materialIndex = resultMaterials.findIndex(
       item => item.id === material.id
     );
+    const detalsWithCurrentMaterial = state.detals.filter(
+      detal => detal.mat_zag === material.id
+    );
+
+    const copyMaterial = copyObject(material);
+    copyMaterial.mass = 0;
+    copyMaterial.len = 0;
+
+    for (const detal of detalsWithCurrentMaterial) {
+      const { workpiece_characterization } = detal;
+      copyMaterial.mass += workpiece_characterization.mass;
+
+      copyMaterial.len += Number(
+        ((workpiece_characterization?.length || 0) / 1000).toFixed(3)
+      );
+    }
+
+    copyMaterial.mass = Number(copyMaterial.mass.toFixed(3));
+    copyMaterial.len = Number(copyMaterial.len.toFixed(3));
+
     if (materialIndex === -1) {
-      resultMaterials.push(material);
+      resultMaterials.push(copyMaterial);
     } else {
-      resultMaterials[materialIndex].needs += material.needs;
+      resultMaterials[materialIndex].needs += copyMaterial.needs;
     }
   }
 
