@@ -82,15 +82,15 @@
               class="expenditures-complectation-table__icons"
               :data-testid="`${dataTestid}-Row${idx}-Name-Wrapper-Icons`"
             >
+              <DiscontinuedIcon
+                v-if="item.discontinued"
+                :data-testid="`${dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
+              />
+
               <AlertTriangle
                 v-if="item?.attention"
                 :text="item?.description"
                 :data-testid="`${dataTestid}-Row${idx}-Name-Wrapper-Icons-Attention`"
-              />
-
-              <DiscontinuedIcon
-                v-if="item.discontinued"
-                :data-testid="`${dataTestid}-Row${idx}-Name-Wrapper-Icons-Discontinued`"
               />
             </div>
           </div>
