@@ -114,8 +114,7 @@
               item.currentEmployment ? item.currentEmployment.length + 1 : 1
             "
           >
-            {{ Number(item.employment.executionTime.toFixed(2)) }} /
-            {{ Number((item.employment.executionTime * 60).toFixed(2)) }}
+            {{ getTimeFromMinute(item.employment.executionTime) }}
           </td>
         </tr>
 
@@ -126,7 +125,7 @@
           <td class="center">{{ ops.quantityPositions }}</td>
           <td class="center">{{ ops.quantityEntities }}</td>
           <td class="center">
-            {{ ops.executionTime }} / {{ ops.executionTime * 60 }}
+            {{ getTimeFromMinute(ops.executionTime) }}
           </td>
           <td>{{ ops.full_name }}</td>
           <td
@@ -153,6 +152,7 @@
 <script setup lang="ts">
 import { IEmploymentTableProps } from '@/views/Production/interface/employment';
 import { reactive } from 'vue';
+import { getTimeFromMinute } from '@/utils/time';
 
 const props = withDefaults(defineProps<IEmploymentTableProps>(), {});
 

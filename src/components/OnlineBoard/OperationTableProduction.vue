@@ -332,7 +332,7 @@
               data-testid="OperationTableProduction-tdOrdered"
               class="center"
             >
-              {{ productionItem.actualCount }}
+              {{ productionItem.actualCountByProduction }}
             </YTableTd>
             <YTableTd
               class="center"
@@ -410,7 +410,8 @@
             >
               {{
                 getTimeFromMinute(
-                  getExecutionTime(productionItem) * productionItem.actualCount
+                  getExecutionTime(productionItem) *
+                    productionItem.actualCountByProduction
                 )
               }}
             </YTableTd>
@@ -605,7 +606,7 @@ const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   return operations.reduce(
     (aggr, operation) =>
       aggr +
-      (operation.actualCount - operation.markCreated) *
+      Math.max(item.actualCountByProduction - operation.markCreated, 0) *
         (operation.preTime + operation.helperTime + operation.mainTime),
     0
   );
