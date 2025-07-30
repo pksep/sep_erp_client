@@ -3,8 +3,8 @@
     <div class="order-filter__header" @click="handleClick">
       <YIcon
         name="filter"
-        :width="16"
-        :height="16"
+        :width="24"
+        :height="24"
         class="order-filter__icon"
       />
 
@@ -12,8 +12,8 @@
 
       <YIcon
         name="chevronDown"
-        :width="16"
-        :height="16"
+        :width="24"
+        :height="24"
         class="order-filter__icon order-filter__arrow"
       />
     </div>
@@ -160,5 +160,9 @@ watch(
 :deep(.order-filter__arrow g) {
   width: 8px;
   height: 4px;
+}
+
+.order-filter__arrow {
+  padding: 4px;
 }
 </style>

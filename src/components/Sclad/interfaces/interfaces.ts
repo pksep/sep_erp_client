@@ -1,7 +1,7 @@
 import {
+  EntityTypes,
   IzdType,
   ModelProductDeficit,
-  PositionItemType,
   ProductionOperationType,
   StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';
@@ -74,9 +74,10 @@ export interface IModalShComplitList extends IDataTestidProp, IYModal {
 }
 
 export interface IModalShipmentsToIzedProps extends IDataTestidProp {
-  id: number;
-  type: PositionItemType;
-  only_byer_order?: boolean;
+  open?: boolean;
+  id: number | null;
+  type: EntityTypes | null;
+  onlyByerOrder?: boolean;
   acess?: boolean;
 }
 

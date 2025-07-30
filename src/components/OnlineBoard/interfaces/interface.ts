@@ -56,6 +56,7 @@ export interface IOperationTableProduction {
   workingType: StockOrderType;
   searchString?: string;
   page: number;
+  typeOperationId?: number | null;
 }
 
 export interface IStateBoardFilter {

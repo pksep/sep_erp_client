@@ -164,9 +164,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/consumptionsclad',
-    name: 'Расход склада',
+    name: 'consumptionsclad',
     component: ConsumptionSclad,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Расход со склада' }
   },
   {
     path: '/consumptionall',
@@ -524,7 +524,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/assemblysclad',
-    name: 'Сборка склад',
+    name: $tt('views.assemblySclad.title'),
     component: AssemblySclad,
     meta: { parent: '/sclad' }
   },
@@ -556,12 +556,13 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/board-production',
-    name: 'Онлайн Табло по ПЗ',
+    name: 'Онлайн табло по ПЗ',
     component: OnlineBoardProduction,
     props: route => ({
       userIdByProductionTask: route.query.userIdByProductionTask,
       orderType: route.query.orderType
     }),
+    meta: { parent: '/sclad' },
     beforeEnter: changeMeta
   },
   {

@@ -1,15 +1,15 @@
 <template>
   <div
-    :data-testid="props.dataTestid"
     class="accordion-button"
     :class="buttonClass"
+    :data-testId="`${props.dataTestid}`"
   >
     <YIcon
       name="chevron-right"
       width="18px"
       height="18px"
       class="accordion-button__arrow"
-      :data-testid="`${props.dataTestid}-Accordion-Icon`"
+      :data-testId="`${props.dataTestid}-Arrow`"
     />
   </div>
 </template>
@@ -23,11 +23,16 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IAccordionButton>(), {
+  isOpen: false,
+  type: 'default',
   dataTestid: 'AccordionButton'
 });
+
 const buttonClass = computed(() => [
   {
-    'accordion-button_open': props.isOpen
+    'accordion-button_open': props.isOpen,
+    'accordion-button_default': props.type === 'default',
+    'accordion-button_white': props.type === 'white'
   }
 ]);
 </script>
@@ -50,6 +55,10 @@ const buttonClass = computed(() => [
   cursor: pointer;
 
   transition: all 0.2s ease;
+}
+
+.accordion-button_white {
+  --accordion-button-background-color: var(--white);
 }
 
 .accordion-button:hover {
