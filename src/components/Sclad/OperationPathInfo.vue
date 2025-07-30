@@ -131,8 +131,7 @@
               class="center"
               data-testid="OperationPathInfo-Tbody-worksHorsHandle"
             >
-              {{ Number((worksHorsHandle(obj) / 60).toFixed(2)) }} /
-              {{ worksHorsHandle(obj) }}
+              {{ getTimeFromMinute(worksHorsHandle(obj)) }}
             </YTableTd>
             <!-- Норма времени на 1 шт.,час -->
             <YTableTd
@@ -141,20 +140,11 @@
               data-testid="OperationPathInfo-Tbody-Izdeles"
             >
               {{
-                Number(
-                  (
-                    (worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
-                      (returnKolvoCreateMark(obj, false) +
-                        leftToDoByMarks(obj, props.izdeles))) /
-                    60
-                  ).toFixed(2)
+                getTimeFromMinute(
+                  worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
+                    (returnKolvoCreateMark(obj, false) +
+                      leftToDoByMarks(obj, props.izdeles))
                 )
-              }}
-              /
-              {{
-                worksHorsHandle(obj, props.izdeles.shipments_kolvo) *
-                (returnKolvoCreateMark(obj, false) +
-                  leftToDoByMarks(obj, props.izdeles))
               }}
             </YTableTd>
             <!-- Норма времени, итого -->
@@ -164,19 +154,8 @@
               data-testid="OperationPathInfo-Tbody-Marks"
             >
               {{
-                Number(
-                  (
-                    returnKolvoCreateMark(obj, false) *
-                    (worksHorsHandle(obj) / 60)
-                  ).toFixed(2)
-                )
-              }}
-              /
-              {{
-                Number(
-                  (
-                    returnKolvoCreateMark(obj, false) * worksHorsHandle(obj)
-                  ).toFixed(2)
+                getTimeFromMinute(
+                  returnKolvoCreateMark(obj, false) * worksHorsHandle(obj)
                 )
               }}
             </YTableTd>
@@ -321,6 +300,7 @@ import { useMarkStore } from '@/stores/marks';
 import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interfaces';
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { getTimeFromMinute } from '@/utils/time';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
