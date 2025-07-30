@@ -12,6 +12,7 @@
         <YSelectFilter
           style="min-width: 146px; width: fit-content"
           :options="unwrapTitle(getUsers)"
+          :default-option="defaultOptionEmploye"
           title="Сотрудники:"
           no-option-text="Все"
           @change="handleSelectUser"
@@ -50,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import {
   IStateBoardFilter,
   IBoardFilterProps
@@ -79,13 +80,15 @@ const props = defineProps<IBoardFilterProps>();
 
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
+const defaultOptionEmploye = ref(null);
+
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
   filterObject: {
     range: { start: null, end: null },
     productionWorkType: props.workingType,
     typeOperationId: null,
-    employeId: null,
+    employeId: Number(route.params.userIdByProductionTask) || null,
     searchStr: '',
     byParents: {
       productIds: [],
@@ -211,6 +214,13 @@ onMounted(async () => {
   await userStore.getAllUsers({ light: true, checkedCache: false });
 
   await fetchOperations();
+
+  if (state.filterObject.employeId) {
+    defaultOptionEmploye.value = getUsers.value.find(
+      val => val.id === state.filterObject.employeId
+    )?.login;
+  }
+
   emit('unmount', state.filterObject);
 });
 </script>
