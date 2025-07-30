@@ -55,9 +55,8 @@
  * Кликнул на "История изменений"
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useActionsStore } from '@/stores/actions';
-import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from '@/components/Users/interfaces/interfaces.ts';
 
@@ -97,10 +96,14 @@ const closeModal = () => {
   emits('close');
 };
 
-onMounted(async () => {
-  actionsStore.clearAllActions();
-  await fetchActions();
-});
+watch(
+  () => props.open,
+  async () => {
+    if (!props.open) return;
+    actionsStore.clearAllActions();
+    await fetchActions();
+  }
+);
 
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));

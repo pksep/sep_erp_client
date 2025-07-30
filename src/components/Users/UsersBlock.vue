@@ -334,7 +334,7 @@
       :open="state.isShowHistoryModal"
       :name="[{ key: 'Сотрудник:', value: user.initial }]"
       :type="ActionEntityTypes.user"
-      :entity-id="props?.user?.id || 0"
+      :object-id="props?.user?.id"
       @close="unmountsModal"
     />
 
