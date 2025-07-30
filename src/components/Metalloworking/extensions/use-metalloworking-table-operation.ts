@@ -313,13 +313,14 @@ const useMetalloworkingTableOperation = (
     item: ModelMetaloworkingByOperation
   ): IMetalloworkingTableOperationItemExtenasion => {
     const [status, statusBadgesType] = getStatus(item);
+    const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
     return {
       id: item.id,
       shipmentId: item.shipment_id,
       attention: item.entity.attention,
       discontinued: item.entity.discontinued,
       complited: item.current.createCount,
-      count: moreMinusNum(item.kolvo_shipments - item.kolvo_create),
+      count: count,
       dataExecution: getDateExecuter(item),
       currentId: item.current.id,
       currentTypeId: item.current.tOperationId,
@@ -339,7 +340,7 @@ const useMetalloworkingTableOperation = (
       parametrs: item.entity.workpiece_characterization,
       remaining: leftToDoByMarks(item.current, item),
       standartTime: item.current?.mainTime
-        ? getTime(Number(item.current.mainTime))
+        ? getTimeFromMinute(Number(item.current.mainTime) * count)
         : '0 / 0',
       status,
       detalId: item.detal_id,
@@ -363,15 +364,6 @@ const useMetalloworkingTableOperation = (
     if (countShipment - countCreate <= 0) return ['Готово', 'green'];
     else if (countCreate) return ['Выполняется', 'blue'];
     else return ['В очереди', 'orange'];
-  };
-
-  const getTime = (hour: number): string => {
-    const minutes = hour * 60;
-
-    const hourLabel = Number(hour.toFixed(2));
-    const minutesLabel = Number(minutes.toFixed(2));
-
-    return `${hourLabel} / ${minutesLabel}`;
   };
 
   const getUser = (item: ModelMetaloworkingByOperation): string =>
