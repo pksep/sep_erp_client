@@ -243,16 +243,16 @@
         <!-- Выбор действий -->
         <YTableTd
           class="table-operation-new__td"
-          @click.stop="togglePopover(item.id, $event)"
+          @click.stop="togglePopover(idx, $event)"
         >
           <div class="table-operation-new__wrapper">
             <YPopover
               class="table-operation-new__popover"
               tooltip="Примечание и др."
-              :is-show="statePopover.popoverOpen[item.id]"
+              :is-show="statePopover.popoverOpen[idx]"
               :options="item.popover"
-              @close="closePopover(item.id)"
-              @click.stop="togglePopover(item.id, $event)"
+              @close="closePopover(idx)"
+              @click.stop="togglePopover(idx, $event)"
             />
           </div>
         </YTableTd>
