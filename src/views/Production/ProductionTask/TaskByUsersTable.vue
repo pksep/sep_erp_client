@@ -3,7 +3,7 @@
     <template #colspan>
       <col style="width: 28px" />
       <col style="width: 190px" />
-      <col />
+      <col style="width: 225px" />
       <col style="width: 180px" />
       <col style="width: 152px" />
     </template>

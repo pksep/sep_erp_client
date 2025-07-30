@@ -40,7 +40,7 @@
               @update-data="filterByProductionTask"
               :status="state.status"
               :production-operation-type="state.productionType"
-              :show-status="true"
+              :show-status="state.status !== StatusProductionTaskEnum.archive"
               :style="'width: 100%'"
               data-testid="ProductionTask-TaskTable"
             />
@@ -303,6 +303,8 @@ const unicalUsersInPZ = (
       }
     } else findUser.positionLength++;
   }
+
+  state.userPositions.sort((a, b) => a.login.localeCompare(b.login));
 };
 
 const toGoCreateProductionPage = () => {

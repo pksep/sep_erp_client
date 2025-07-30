@@ -297,7 +297,7 @@ onUnmounted(() => {
   grid-template-columns: 400px 1fr;
   justify-content: start;
   gap: 10px;
-  margin-top: -15px;
+  margin-bottom: 15px;
 
   & :deep(.select-list-yui-kit) {
     --width: 400px;
@@ -396,6 +396,7 @@ span.movement-object__table__td-consumption {
 
 button.editor-buttons__button.button-yui-kit {
   height: 40px;
+  margin-top: 15px;
 }
 </style>
 

@@ -110,7 +110,7 @@
         >
           <SelectStatus
             data-testid="TaskTable-Td-StatusSelect"
-            @change="changeStatus(item)"
+            @change="changeStatus"
             v-model="item.status"
           />
         </YTableTd>
@@ -204,7 +204,8 @@ watch(
   { deep: true }
 );
 
-const changeStatus = item => emits('change-status', item);
+const changeStatus = (newStatus: StatusProductionTaskEnum) =>
+  emits('change-status', { id: state.selectItem.id, status: newStatus });
 
 const dbClick = (item: any): void => {
   state.selectItem = item;
@@ -275,6 +276,7 @@ onMounted(async () => {
 .table-td {
   word-wrap: break-word;
   padding-block: 2px !important;
+  height: 40px;
 }
 
 .select {

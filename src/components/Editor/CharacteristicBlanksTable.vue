@@ -353,20 +353,20 @@ const updateCharacteristic = (): void => {
   );
 
   state.workpieceCharacterization.find(ch => ch.key === 'mass').znach =
-    lengthObj?.editable && widthObj?.editable && heightObj?.editable
+    lengthObj?.editable && widthObj?.editable
       ? Number(
           (
-            ((Number(lengthObj?.znach) *
-              Number(widthObj?.znach) *
-              Number(heightObj?.znach)) /
-              1000) *
+            (Number(lengthObj?.znach) / 1000) *
+            (Number(widthObj?.znach) / 1000) *
+            (Number(heightObj?.znach) / 1000) *
             densityZnach
           ).toFixed(3)
         )
       : Number(
           (
             (densityZnach *
-              (Number(areaCrossSectionalZnach) * Number(lengthObj?.znach))) /
+              (Number(areaCrossSectionalZnach / 1000) *
+                Number(lengthObj?.znach / 1000))) /
             1000
           ).toFixed(3)
         ) || 0;
