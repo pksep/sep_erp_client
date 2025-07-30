@@ -148,13 +148,13 @@ export const useRackStore = defineStore('rack', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер стеллаж не дошел, мы работаем над исправлением',
           'e'
         );
         return null;
       }
 
-      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      showMessage('Успешно', 'Стеллаж успешно перенесён в архив', 's');
       const result: ModelRack = await res.json();
       this.deleteOneRack(rackId);
       return result;

@@ -386,7 +386,7 @@
           class="deficit-detal-table__td deficit-detal-table__td_center"
           data-testid="DeficitIzdTable-Row-Norm"
         >
-          {{ detal.normalTime }}
+          {{ getTimeFromHour(detal.normalTime) }}
         </YTableTd>
 
         <!-- СВОЕ -->
@@ -449,7 +449,7 @@
         />
         <ModalShipmentsToIzed
           :id="state.idForSchipment"
-          :type="PositionItemType[state.typeForShipment]"
+          :type="EntityTypes[state.typeForShipment]"
           v-if="state.shipmentKey"
           :key="state.shipmentKey"
           :acess="hasAcess"
@@ -503,12 +503,12 @@ import {
   lessPlusNum,
   ModelDetalDeficit,
   ModelDocuments,
-  PositionItemType,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
+import { getTimeFromHour } from '@/utils/time';
 
 defineOptions({
   name: 'DeficitIzdTable'

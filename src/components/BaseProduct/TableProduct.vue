@@ -8,7 +8,7 @@
       :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
       :total-items-count="productStore.allProductsCount"
-      :with-operations-items-count="state.withOperationsProductsCount.length"
+      :with-operations-items-count="state.productsWithOperations"
       :loader="state.loader"
       @unmount-pagination="unmountPagination"
       @clear-all-items-mutation="productStore.clearProduct"
@@ -109,6 +109,7 @@ const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({
   loader: false,
   withOperationsProductsCount: [],
+  productsWithOperations: computed(() => productStore.productsWithOperations),
   allProduct: computed(() => productStore.allProduct),
   unmountPaginationData: null
 });
@@ -148,8 +149,8 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsProductsCount =
-    await productStore.fetchAllProductOperation();
+
+  await productStore.fetchAllProductOperation();
   state.loader = false;
 });
 </script>

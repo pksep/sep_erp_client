@@ -161,4 +161,8 @@ watch(
   width: 8px;
   height: 4px;
 }
+
+.order-filter__arrow {
+  padding: 4px;
+}
 </style>

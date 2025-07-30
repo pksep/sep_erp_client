@@ -287,7 +287,6 @@ th.workers-for-izd-table__th {
 
 .minor {
 }
-
 .workers-for-izd-table {
 }
 .workers-for-izd-table__head-row {

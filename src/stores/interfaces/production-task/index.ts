@@ -3,7 +3,6 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   EntityTypes,
   EnumSubdivision,
-  PositionItemType,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
@@ -113,7 +112,7 @@ export class ProductionTaskByTypeOperatoinDto {
 }
 
 export class ProductionTaskByEntityDto {
-  entityType: EntityTypes | PositionItemType;
+  entityType: EntityTypes | EntityTypes;
   entityId: number;
 }
 

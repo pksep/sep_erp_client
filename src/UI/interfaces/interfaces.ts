@@ -12,7 +12,7 @@ type listItem = {
 };
 
 export interface IYModal extends IDataTestidProp {
-  open: boolean;
+  open?: boolean;
   width?: string;
   height?: string;
   animateType?: string;
@@ -195,4 +195,5 @@ export interface IFilterSelectProps extends IDataTestidProp {
 
 export interface IAccordionButton extends IDataTestidProp {
   isOpen: boolean;
+  type?: 'default' | 'white';
 }

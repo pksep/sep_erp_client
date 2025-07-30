@@ -320,9 +320,12 @@ const initFetch = async () => {
         return {
           ...tableSpecificationItem,
           entities: tableSpecificationItem.entities.map(entity => {
-            const foundEntity = attributesEntities.find(
-              attributesEntity => attributesEntity.id === entity.id
-            );
+            let foundEntity = {};
+            if (attributesEntities) {
+              foundEntity = attributesEntities.find(
+                attributesEntity => attributesEntity.id === entity.id
+              );
+            }
             return { ...foundEntity, ...entity };
           })
         };

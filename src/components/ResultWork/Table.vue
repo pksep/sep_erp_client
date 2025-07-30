@@ -191,7 +191,7 @@
               data-testid="ResultWork-TbodyRow-preparationTime"
               class="center"
             >
-              {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
+              {{ getTime(mark.operation_execution_time).preTime }}
             </YTableTd>
             <YTableTd
               data-testid="ResultWork-TbodyRow-helperTime"

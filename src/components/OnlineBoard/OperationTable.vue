@@ -4,12 +4,12 @@
     class="operation-table"
     @unmount-scroll="handlePaginate"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 12 : 11) +
+      (props.workingType === StockOrderType.ass ? 14 : 13) +
       getMaxLengthOperation
     "
   >
     <template #colspan>
-      <col style="width: 28px" />
+      <col style="width: 28px" class="no-print" />
       <col style="width: 60px" />
       <col style="width: 145px" />
       <col style="width: 110px" />
@@ -24,44 +24,122 @@
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
-      <col style="width: 110px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col style="width: 105px" />
     </template>
     <template #head>
       <YHeadTableRow data-testid="OperationTable-theadRow">
-        <YTableTh data-testid="OperationTable-Popover" />
-        <YTableTh data-testid="OperationTable-thNumber">№</YTableTh>
-        <YTableTh data-testid="OperationTable-thImage">Изображение</YTableTh>
-        <YTableTh data-testid="OperationTable-thDesignation"
+        <YTableTh
+          class="no-print"
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-Popover"
+        />
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thNumber"
+          >№</YTableTh
+        >
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thImage"
+          >Изображение</YTableTh
+        >
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thDesignation"
           >Обозначение</YTableTh
         >
-        <YTableTh data-testid="OperationTable-thName">Наименование</YTableTh>
         <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thName"
+          >Наименование</YTableTh
+        >
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
           data-testid="OperationTable-thType"
           v-if="props.workingType === StockOrderType.ass"
         >
           Тип
         </YTableTh>
-        <YTableTh data-testid="OperationTable-thUrgencyDate"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thUrgencyDate"
           >Дата по срочности</YTableTh
         >
-        <YTableTh data-testid="OperationTable-thPlanDate"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thPlanDate"
           >Дата плановой отгрузки</YTableTh
         >
-        <YTableTh data-testid="OperationTable-thOrdered"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOrdered"
           >Заказано по ПЗ</YTableTh
         >
-        <YTableTh data-testid="OperationTable-thOrdered">Заказано</YTableTh>
-        <YTableTh data-testid="OperationTable-thOperations-count"
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOrdered"
+          >Заказано</YTableTh
+        >
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOperations-count"
           >Операции</YTableTh
         >
         <YTableTh
+          style="height: 30px"
+          rowspan="2"
           data-testid="OperationTable-thOperations"
           :colspan="getMaxLengthOperation"
         >
           Операции
         </YTableTh>
-        <YTableTh data-testid="OperationTable-thExecutionTime">
+        <YTableTh
+          style="height: 30px"
+          data-testid="OperationTable-thExecutionTime"
+          colspan="3"
+        >
           Время выполнения, ч/мин
+        </YTableTh>
+      </YHeadTableRow>
+      <YHeadTableRow data-testid="OperationTable-theadRow-2">
+        <YTableTh
+          style="
+            color: var(--text-blue);
+            height: 50px;
+            border-left: 1px solid var(--border-grey);
+          "
+          data-testid="OperationTable-thItemTime"
+        >
+          1 шт
+        </YTableTh>
+        <YTableTh
+          style="
+            color: var(--text-blue);
+            height: 50px;
+            padding-inline: 22px !important;
+          "
+          data-testid="OperationTable-thAllTime"
+        >
+          Все
+        </YTableTh>
+        <YTableTh
+          style="color: var(--text-blue); height: 50px"
+          data-testid="OperationTable-thLeftTime"
+        >
+          Оставшиеся
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -69,6 +147,7 @@
     <template #search>
       <YSearch
         style="width: 590px"
+        class="no-print"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         v-model="state.searchString"
@@ -86,7 +165,7 @@
       >
         <YTableTd
           data-testid="OperationTable-Popover"
-          class="center"
+          class="center no-print"
           @click="openPopover(item.id)"
           @click.stop
         >
@@ -197,11 +276,31 @@
             <span
               >({{ operation.markCreated }}/{{ operation.actualCount }})</span
             >
+            <div class="center_block">
+              <YTooltip
+                position="bottom-left"
+                hint="Время выполнения 1 шт ч/мин"
+              >
+                <div class="center_block" style="margin-top: 0">
+                  <YIcon width="13" height="13" name="time" />
+                </div>
+              </YTooltip>
+              ({{
+                getTimeFromMinute(
+                  operation.mainTime + operation.helperTime + operation.preTime
+                )
+              }})
+            </div>
           </div>
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdExecutionTime" class="center">
-          {{ Number((item.executionTime * item.actualCount).toFixed(2)) }} /
-          {{ Number((item.executionTime * 60 * item.actualCount).toFixed(2)) }}
+        <YTableTd data-testid="OperationTable-tdItemTime" class="center">
+          {{ getTimeFromMinute(getExecutionTime(item)) }}
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdAllTime" class="center">
+          {{ getTimeFromMinute(getExecutionTime(item) * item.actualCount) }}
+        </YTableTd>
+        <YTableTd data-testid="OperationTable-tdLeftTime" class="center">
+          {{ getTimeFromMinute(getLeftTime(item)) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -255,7 +354,10 @@ import { computed, reactive } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
-  ActionEntityTypes
+  ActionEntityTypes,
+  ModelAssemble,
+  ModelMetaloworking,
+  ModelOperation
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -270,6 +372,7 @@ import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOp
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeFromMinute } from '@/utils/time';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -313,6 +416,26 @@ const getMaxLengthOperation = computed(() => {
 
   return maxSize;
 });
+
+const getExecutionTime = (item: ModelMetaloworking | ModelAssemble) => {
+  const operations = item.operations as ModelOperation[];
+  return operations.reduce(
+    (aggr, operation) =>
+      aggr + operation.preTime + operation.helperTime + operation.mainTime,
+    0
+  );
+};
+
+const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
+  const operations = item.operations as ModelOperation[];
+  return operations.reduce(
+    (aggr, operation) =>
+      aggr +
+      (operation.actualCount - operation.markCreated) *
+        (operation.preTime + operation.helperTime + operation.mainTime),
+    0
+  );
+};
 
 const drawOperations = ({ operations }) => {
   const differenseSize = getMaxLengthOperation.value - operations.length;
@@ -446,6 +569,11 @@ const handlePaginate = () => {
   }
 
   & span {
+    font-weight: 700;
+  }
+
+  & .center_block {
+    margin-top: 5px;
     font-weight: 700;
   }
 }
