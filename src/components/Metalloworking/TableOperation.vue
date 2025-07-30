@@ -363,12 +363,10 @@
             'table-operation-new__td-operation_complited':
               item?.prevOperation?.complited >= item.prevOperation.total
           }"
+          @click.stop="handleClickNewOperation(item.prevOperation)"
         >
           <div class="table-operation-new__operation">
-            <div
-              class="table-operation-new__label link"
-              @click.stop="handleClickNewOperation(item.prevOperation)"
-            >
+            <div class="table-operation-new__label link">
               {{ item.prevOperation.name }}
             </div>
 
@@ -435,12 +433,10 @@
             'table-operation-new__td-operation_complited':
               item?.nextOperation?.complited >= item.nextOperation.total
           }"
+          @click.stop="handleClickNewOperation(item.nextOperation)"
         >
           <div class="table-operation-new__operation">
-            <div
-              class="table-operation-new__label link"
-              @click.stop="handleClickNewOperation(item.nextOperation)"
-            >
+            <div class="table-operation-new__label link">
               {{ item.nextOperation.name }}
             </div>
 
