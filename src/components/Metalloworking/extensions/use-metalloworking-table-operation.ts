@@ -378,7 +378,8 @@ const useMetalloworkingTableOperation = (
 
     if (operation.marks) {
       for (const mark of operation.marks) {
-        if (!mark.ban && !mark.brak) complited += mark.kol;
+        if (!mark.ban && !mark.brak)
+          complited += mark.kol - mark.quantity_shipped;
       }
     }
 
