@@ -414,7 +414,7 @@
         </YTableTd>
 
         <!-- Исполнитель -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd class="table-operation-new__td center">
           {{ item.executer }}
         </YTableTd>
 
