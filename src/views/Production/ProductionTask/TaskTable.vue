@@ -12,7 +12,7 @@
       <col style="width: 110px" />
       <col style="width: 182px" />
       <col style="width: 150px" />
-      <col style="width: 154px" />
+      <col v-if="props.showStatus" style="width: 154px" />
     </template>
     <template #head>
       <YHeadTableRow data-testid="TaskTable-Tr">
