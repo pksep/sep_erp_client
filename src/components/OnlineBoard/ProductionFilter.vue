@@ -122,7 +122,7 @@ watch(
   align-self: flex-start;
   z-index: 9;
   width: 410px;
-  padding: 10px 0;
+  padding: 9px 0;
   background-color: var(--white);
   border-radius: 10px;
   border: 1px solid var(--border-grey);

@@ -20,7 +20,7 @@
             <YInputNumber
               size="small"
               class="input initial"
-              min="0"
+              :min="0"
               v-model="characteristics[key].znach"
             />
           </td>

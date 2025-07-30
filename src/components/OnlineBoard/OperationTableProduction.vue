@@ -10,11 +10,11 @@
       "
     >
       <template #colspan>
-        <col style="width: 28px" />
+        <col style="width: 28px" class="no-print" />
         <col style="width: 60px" />
         <col style="width: 65px" />
         <col style="width: 100px" />
-        <col style="width: 28px" />
+        <col style="width: 28px" class="no-print" />
         <col style="width: 145px" />
         <col style="width: 130px" />
         <col style="width: 160px" />
@@ -32,7 +32,10 @@
       </template>
       <template #head>
         <YHeadTableRow data-testid="OperationTableProduction-theadRow">
-          <YTableTh data-testid="OperationTableProduction-Popover" />
+          <YTableTh
+            data-testid="OperationTableProduction-Popover"
+            class="no-print"
+          />
           <YTableTh data-testid="OperationTableProduction-thNumber">№</YTableTh>
           <YTableTh data-testid="OperationTableProduction-th-number-order">
             Номер ПЗ
@@ -40,7 +43,10 @@
           <YTableTh data-testid="OperationTableProduction-th-date">
             Дата выполнения
           </YTableTh>
-          <YTableTh data-testid="OperationTableProduction-Prodoction-Popover" />
+          <YTableTh
+            data-testid="OperationTableProduction-Prodoction-Popover"
+            class="no-print"
+          />
           <YTableTh id="th8" data-testid="OperationTableProduction-thImage">
             <p>Изображение</p>
           </YTableTh>
@@ -89,6 +95,7 @@
       <template #search>
         <YSearch
           style="width: 590px"
+          class="no-print"
           placeholder="Поиск по обозначению и наименованию"
           show-history
           v-model="state.searchString"
@@ -101,14 +108,14 @@
       <template #body>
         <YTableRow
           data-testid="OperationTableProduction-tbodyRow"
-          v-for="productionItem of props.items"
+          v-for="(productionItem, inx) of props.items"
           :key="productionItem.id"
         >
           <template v-if="productionItem.productionCount">
             <YTableTd
               data-testid="OperationTable-Popover"
               :rowspan="productionItem.productionCount + 1"
-              class="center"
+              class="center no-print"
               @click="openPopover(productionItem.id)"
               @click.stop
             >
@@ -147,29 +154,34 @@
               {{ dateToFormat(productionItem.dueData) }}
             </YTableTd>
           </template>
-          <template v-else>
+          <template v-else-if="!!productionItem.id">
             <YTableTd
               data-testid="OperationTable-Popover"
               :rowspan="1"
-              class="center border-left"
+              class="center border-left no-print"
+              @click.stop="togglePopover(inx, $event)"
             >
               <div class="center_block">
                 <YPopover
                   tooltip="Заказы"
+                  :is-show="statePopover.popoverOpen[inx]"
                   :options="[
                     {
                       value: 'Заказы',
                       function: () => openShipments(productionItem)
                     }
                   ]"
+                  @close="closePopover(inx)"
+                  @click.stop="togglePopover(inx, $event)"
                 />
               </div>
             </YTableTd>
             <YTableTd
               rowspan="1"
               data-testid="OperationTableProduction-tdImage"
+              class="center"
             >
-              <span>
+              <div class="center_block">
                 <img
                   v-if="productionItem.entity?.ava_path"
                   width="100"
@@ -184,7 +196,7 @@
                   src="@/assets/img/not_fount_img.jpg"
                   alt=""
                 />
-              </span>
+              </div>
             </YTableTd>
             <YTableTd
               :rowspan="1"
@@ -206,7 +218,7 @@
               <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
             </YTableTd>
             <YTableTd
-              style="padding: 0 0 0 6.5px"
+              style="padding: 0"
               :rowspan="1"
               data-testid="OperationTableProduction-tdType"
               v-if="props.workingType === StockOrderType.ass"
@@ -243,11 +255,11 @@
               data-testid="OperationTableProduction-tdOrdered"
               class="center"
             >
-              {{ productionItem.actualCount }}
+              {{ productionItem.actualCountByProduction }}
             </YTableTd>
             <YTableTd
               class="center"
-              :data-testid="`OperationTableProduction-ActualCount`"
+              :data-testid="`OperationTableProduction-ActualCountByProduction`"
             >
               <span>{{ productionItem.actualCount }}</span>
             </YTableTd>
@@ -266,6 +278,9 @@
               :class="{
                 center: true,
                 operation: true,
+                'founded-operation':
+                  productionItem.operations?.[operInx]?.name ===
+                  props.typeOperationId,
                 [calculateOperationStyle(
                   productionItem.operations?.[operInx]?.markCreated,
                   productionItem.actualCount
@@ -368,6 +383,7 @@ import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPat
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import usePopover from '@/extensions/popover/use-popover';
 
 const emit = defineEmits([
   'unmount-dbclick',
@@ -376,6 +392,7 @@ const emit = defineEmits([
 ]);
 
 const productionTaskStore = useProductionTaskStore();
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IOperationTableProduction>(), {
   items: () => []
@@ -519,7 +536,7 @@ const handlePaginate = () => {
     event,
     fetchFunction: paginationFetch,
     itemsCount: state.getAllCount,
-    itemsLength: props.items.length,
+    itemsLength: 0,
     state: state,
     scrollElement: '.scroll-wrapper__slot'
   });
@@ -528,7 +545,7 @@ const handlePaginate = () => {
 
 <style scoped>
 .operation-table {
-  max-height: calc(100vh - 403px);
+  max-height: calc(100vh - 415px);
 }
 
 .founded-operation {

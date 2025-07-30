@@ -106,7 +106,7 @@ export interface IComingToScladTooltipProps {
 
 export interface IUpComingTableProps extends IDataTestidProp {
   items: ModelWaybillProduct[];
-  type: WaybilTypeComingEnums;
+  type?: WaybilTypeComingEnums;
 }
 
 export interface IModalComingProps extends IYModal {
