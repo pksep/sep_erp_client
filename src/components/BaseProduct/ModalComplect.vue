@@ -1157,7 +1157,14 @@ const filterMaterials = (
     }
   }
 
-  return resultMaterials;
+  return resultMaterials.map(material => {
+    return {
+      ...material,
+      square: material.square * material.needs,
+      mass: material.mass * material.needs,
+      len: material.len * material.needs
+    };
+  });
 };
 
 onMounted(async () => {
