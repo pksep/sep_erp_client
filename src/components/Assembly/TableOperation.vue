@@ -109,15 +109,17 @@
           <YTableTd
             class="table-operation__td-popover td-popover"
             :data-testid="`${props.dataTestid}-TableBody-Popover`"
-            @click.stop="togglePopover(assemble.id, $event)"
+            @click.stop="togglePopover(assemble.id + assemble.number, $event)"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             <YPopover
               :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
-              :is-show="statePopovers.popoverOpen[assemble.id]"
+              :is-show="
+                statePopovers.popoverOpen[assemble.id + assemble.number]
+              "
               tooltip="Заказы"
               @close="closePopover"
-              @click.stop="togglePopover(assemble.id, $event)"
+              @click.stop="togglePopover(assemble.id + assemble.number, $event)"
               :options="[
                 {
                   value: 'Заказ',
