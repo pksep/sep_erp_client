@@ -165,7 +165,8 @@
               selectedColumns.has('standartTime')
           }"
         >
-          Норма времени ч/мин
+          Норма времени <br />
+          ч/мин
         </YTableTh>
 
         <YTableTh
@@ -193,7 +194,8 @@
             'table-operation-new__th_selected': selectedColumns.has('worked')
           }"
         >
-          Отработано, н.ч./н.мин.
+          Отработано <br />
+          ч/мин
         </YTableTh>
 
         <YTableTh
