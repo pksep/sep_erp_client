@@ -167,9 +167,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/consumptionsclad',
-    name: 'Расход склада',
+    name: 'consumptionsclad',
     component: ConsumptionSclad,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Расход со склада' }
   },
   {
     path: '/consumptionall',
