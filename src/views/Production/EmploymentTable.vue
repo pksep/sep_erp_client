@@ -36,7 +36,7 @@
           <th data-testid="EmploymentTable-TableHead-EntityCount">
             Кол-во Сущностей
           </th>
-          <th data-testid="EmploymentTable-TableHead-Time">время часы</th>
+          <th data-testid="EmploymentTable-TableHead-Time">время ч/мин.</th>
 
           <th data-testid="EmploymentTable-TableHead-CurrentPositionCount">
             Кол-во позиций
@@ -45,7 +45,7 @@
             Кол-во Сущностей
           </th>
           <th data-testid="EmploymentTable-TableHead-CurrentTime">
-            Время часы
+            время ч/мин.
           </th>
         </tr>
       </thead>
@@ -114,7 +114,7 @@
               item.currentEmployment ? item.currentEmployment.length + 1 : 1
             "
           >
-            {{ item.employment.executionTime }}
+            {{ getTimeFromMinute(item.employment.executionTime) }}
           </td>
         </tr>
 
@@ -124,7 +124,9 @@
         >
           <td class="center">{{ ops.quantityPositions }}</td>
           <td class="center">{{ ops.quantityEntities }}</td>
-          <td class="center">{{ ops.executionTime }}</td>
+          <td class="center">
+            {{ getTimeFromMinute(ops.executionTime) }}
+          </td>
           <td>{{ ops.full_name }}</td>
           <td
             data-testid="EmploymentTable-TableCell-ShowPZ"
@@ -150,6 +152,7 @@
 <script setup lang="ts">
 import { IEmploymentTableProps } from '@/views/Production/interface/employment';
 import { reactive } from 'vue';
+import { getTimeFromMinute } from '@/utils/time';
 
 const props = withDefaults(defineProps<IEmploymentTableProps>(), {});
 

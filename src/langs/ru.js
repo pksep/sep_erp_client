@@ -736,7 +736,7 @@ export default {
           minBalance: 'Мин. остаток',
           recommendedBalance: 'Рек. остаток',
           CNC: 'ЧПУ',
-          standartTimePerUnit: 'Норма времени на одну единицу',
+          standartTimePerUnit: 'Норма времени на одну единицу ч/мин.',
           count: 'СВОЕ',
           orderFromProduction: 'Заказано на производстве',
           deficitTakingIntoAccount: 'Дефицит с учетом произв.',
@@ -792,7 +792,7 @@ export default {
           status: 'Статус',
           minBalance: 'Мин. остаток',
           recommendedBalance: 'Рек. остаток',
-          standartTimePerUnit: 'Норма времени на одну единицу',
+          standartTimePerUnit: 'Норма времени на одну единицу ч/мин.',
           count: 'СВОЕ',
           orderFromProduction: 'Заказано на производстве',
           realBalance: 'Реальный остаток...'
