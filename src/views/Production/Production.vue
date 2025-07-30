@@ -168,51 +168,9 @@ onBeforeMount(() => {
 </script>
 
 <style scoped>
-.production__menu,
-.employment__table {
-  width: 58%;
+:global(body) {
+  overflow-y: scroll;
 }
-
-.drop-down__relative {
-  width: 300px;
-  position: relative;
-}
-
-:deep(.drop-down__relative .select-list-yui-kit__list) {
-  width: 250px;
-  max-height: max-content;
-}
-
-.production__menu > div {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.type-operation {
-  width: 42%;
-}
-
-.current-task__table {
-  width: 38%;
-  margin-left: 10px;
-}
-
-.table-block {
-  display: flex;
-}
-
-.current-task-table,
-.result-works-table {
-  margin-top: 10px;
-}
-
-.scroll-table {
-  width: auto;
-  height: 500px;
-}
-
-/* ///////////////////// */
 
 .production {
 }
