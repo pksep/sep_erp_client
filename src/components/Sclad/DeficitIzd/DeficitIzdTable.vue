@@ -358,7 +358,7 @@
           class="deficit-izd-table__td deficit-izd-table__td_center"
           data-testid="DeficitIzdTable-Row-Norm"
         >
-          {{ product.parametrs?.[0]?.znach }}
+          {{ getTimeFromHour(product.parametrs?.[0]?.znach) }}
         </YTableTd>
 
         <!-- СВОЕ -->
@@ -420,6 +420,7 @@ import {
 import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeFromHour } from '@/utils/time';
 
 defineOptions({
   name: 'DeficitIzdTable'

@@ -13,7 +13,7 @@
           <th data-testid="TaskTable-Th-DateCreate">Дата создания</th>
           <th data-testid="TaskTable-Th-TypePZ">ПЗ на Сборку/МО</th>
           <th data-testid="TaskTable-Th-TimeExecution">
-            Время выполнения, мин./ч
+            Время выполнения, ч/мин.
           </th>
           <th data-testid="TaskTable-Th-PrecentExecution">
             Общий % выполнения
@@ -51,7 +51,9 @@
             {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
           </td>
           <td class="center" data-testid="TaskTable-Td-ExecutionTime">
-            {{ item.commonTimeExecution }}
+            {{ Number((item.commonTimeExecution / 60).toFixed(2)) }}/{{
+              item.commonTimeExecution
+            }}
           </td>
           <td
             class="center"

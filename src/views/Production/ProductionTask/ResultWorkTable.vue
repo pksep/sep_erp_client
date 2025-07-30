@@ -43,7 +43,7 @@
             <th data-testid="ResultWork-Th-User">ФИО</th>
             <th data-testid="ResultWork-Th-Date">Кол-во позиций</th>
             <th data-testid="ResultWork-Th-Operation">Кол-во сущностей</th>
-            <th data-testid="ResultWork-Th-Type">Затраченное время</th>
+            <th data-testid="ResultWork-Th-Type">Затраченное время ч/мин.</th>
             <th data-testid="ResultWork-Th-Designation">Подробнее</th>
           </tr>
         </thead>
@@ -75,7 +75,9 @@
               {{ item.positionCount }}
             </td>
             <td class="center" data-testid="ResultWork-Td-Type">
-              {{ item.executionTime }}
+              {{ Number((item.executionTime / 60).toFixed(2)) }}/{{
+                item.executionTime
+              }}
             </td>
 
             <td class="center" data-testid="ResultWork-Td-Detals">
