@@ -208,8 +208,8 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
 };
 
 onMounted(async () => {
-  state.userInformation = Number(route.params.userIdByProductionTask)
-    ? await userStore.getUserById(Number(route.params.userIdByProductionTask))
+  state.userInformation = Number(route.query.userIdByProductionTask)
+    ? await userStore.getUserById(Number(route.query.userIdByProductionTask))
     : null;
 
   await userStore.getAllUsers({ light: true, checkedCache: false });
