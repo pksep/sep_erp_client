@@ -11,6 +11,7 @@ import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import { getTimeFromMinute } from '@/utils/time';
 import {
   dateToFormat,
   leftToDoByMarks,
@@ -342,7 +343,9 @@ const useMetalloworkingTableOperation = (
         : '0 / 0',
       status,
       detalId: item.detal_id,
-      worked: getTime(workingForMarks(item.current, item.current.marks)),
+      worked: getTimeFromMinute(
+        workingForMarks(item.current, item.current.marks)
+      ),
       workpiece: item.entity?.mat_za_obj?.name || 'Нет заготовки',
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
       nextOperation: item.after ? getShortOperation(item, item.after) : null,

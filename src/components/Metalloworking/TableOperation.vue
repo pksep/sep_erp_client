@@ -314,8 +314,8 @@
             </div>
 
             <div class="table-operation-new__icons">
-              <AlertTriangle v-if="item.attention" :text="item.descriptions" />
               <DiscontinuedIcon v-if="item.discontinued" />
+              <AlertTriangle v-if="item.attention" :text="item.descriptions" />
             </div>
           </div>
         </YTableTd>
