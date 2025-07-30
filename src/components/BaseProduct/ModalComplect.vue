@@ -1160,9 +1160,9 @@ const filterMaterials = (
   return resultMaterials.map(material => {
     return {
       ...material,
-      square: material.square * material.needs,
-      mass: material.mass * material.needs,
-      len: material.len * material.needs
+      square: Number((material.square * material.needs).toFixed(3)),
+      mass: Number((material.mass * material.needs).toFixed(3)),
+      len: Number((material.len * material.needs).toFixed(3))
     };
   });
 };
