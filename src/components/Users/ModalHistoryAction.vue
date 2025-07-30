@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="handleClose"
-    class="modal-history-action"
-  >
+  <YModal :open="props.open" @close="handleClose" class="modal-history-action">
     <h3 class="modal-history-action__title">История изменений</h3>
     <div
       class="modal-history-action__information"
@@ -40,10 +36,9 @@
               {{ parseDateHandle(action.createdAt) }}
             </td>
             <td class="table-yui-kit__td">{{ action?.user?.login }}</td>
-            <td
-              class="table-yui-kit__td"
-              v-html="formatForTableHandle(action.parsedActionsText)"
-            ></td>
+            <td class="table-yui-kit__td">
+              {{ action?.action.map(action => action.text).join(', \n') }}
+            </td>
           </tr>
         </tbody>
       </table>
@@ -76,13 +71,10 @@ const props = withDefaults(defineProps<IModalHistoryActionProps>(), {});
 
 const state = reactive({
   loader: false,
-  openShow: false,
-  responsible_id: null,
   offset: 0,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
-  getActionsCount: computed(() => actionsStore.getActionsCount),
-  openModal: false
+  getActionsCount: computed(() => actionsStore.getActionsCount)
 });
 
 const emits = defineEmits(['close']);
@@ -102,23 +94,16 @@ const fetchActions = async () => {
 };
 
 const closeModal = () => {
-  state.openModal = false;
   emits('close');
 };
 
 onMounted(async () => {
   actionsStore.clearAllActions();
   await fetchActions();
-  fetchActions();
-  state.openModal = true;
 });
 
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
-};
-
-const formatForTableHandle = actions => {
-  return formatForTable(actions);
 };
 </script>
 
