@@ -439,12 +439,12 @@ const paginationFetch = async () => {
 
 onBeforeMount(async () => {
   if (!props.operationId) return router.back();
-  await updateAssembleTypeOperation();
   await usersStore.getAllUsers({
     light: true,
     checkedCache: false,
     includeRole: false
   });
+  await updateAssembleTypeOperation();
 });
 
 onUnmounted(async () => {

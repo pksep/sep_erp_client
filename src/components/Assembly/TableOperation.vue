@@ -109,15 +109,15 @@
           <YTableTd
             class="table-operation__td-popover td-popover"
             :data-testid="`${props.dataTestid}-TableBody-Popover`"
-            @click.stop="openPopover(state, 'openPopover', assemble.id)"
-            @mousedown.stop
+            @click.stop="togglePopover(assemble.id, $event)"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
             <YPopover
               :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
-              :is-show="state.openPopover[assemble.id]"
+              :is-show="statePopovers.popoverOpen[assemble.id]"
               tooltip="Заказы"
               @close="closePopover"
+              @click.stop="togglePopover(assemble.id, $event)"
               :options="[
                 {
                   value: 'Заказ',
@@ -305,15 +305,16 @@
             <YTableTd
               :data-testid="`${props.dataTestid}-MarksBody-Popover`"
               class="table-operation__td-popover td-popover"
-              @click="openPopover(state, 'openMarkPopover', mark.id)"
+              @click.stop="toggleMarkPopover(mark.id, $event)"
               @dblclick.stop
             >
               <YPopover
                 :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
-                :is-show="state.openMarkPopover[mark.id]"
+                :is-show="stateMarkPopovers.popoverOpen[mark.id]"
                 tooltip="Примечание"
                 position="top-right"
-                @close="() => (state.openMarkPopover[mark.id] = false)"
+                @close="closePopover"
+                @click.stop="toggleMarkPopover(mark.id, $event)"
                 :options="[
                   {
                     value: 'Примечание',
@@ -429,6 +430,7 @@ import {
   ProductionOperationType,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
+import usePopover from '@/extensions/popover/use-popover';
 
 import TableImage from '@/UI/TableImage.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -455,6 +457,10 @@ const emits = defineEmits<ITableOperationEmits>();
 const props = withDefaults(defineProps<ITableOperationProps>(), {
   dataTestid: 'TableOperation-BodyContainer'
 });
+
+const { closePopover, togglePopover, state: statePopovers } = usePopover();
+const { togglePopover: toggleMarkPopover, state: stateMarkPopovers } =
+  usePopover();
 
 const state = reactive({
   selectMarkId: null,
@@ -529,23 +535,6 @@ const handleCheckAll = (val: boolean | null): void => {
   if (val === null) return;
   if (val) props.tableBody.forEach(item => state.checkOperations.add(item.id));
   else state.checkOperations.clear();
-};
-
-const openPopover = <T extends Record<string, any>>(
-  state: T,
-  key: keyof T,
-  id: number
-): void => {
-  if (typeof state[key] !== 'object' || state[key] === null) {
-    state[key] = {} as T[keyof T];
-  }
-
-  const stateObj = state[key] as Record<number, boolean>;
-  stateObj[id] = !stateObj[id];
-};
-
-const closePopover = (id: number): void => {
-  state.openPopover[id] = false;
 };
 
 const handleSearch = (str: string): void => {

@@ -36,7 +36,9 @@ const getUserById = (
   users: Pick<ModelUser, 'login' | 'id'>[]
 ): string => {
   for (const user of users) {
-    if (user.id == userId) return user.login;
+    if (user.id == userId) {
+      return user.login;
+    }
   }
   return '-';
 };
@@ -179,7 +181,7 @@ export const useOperationTable = () => {
       dateExecution: dateToFormat(mark.date_build),
       countOfComplete: mark?.kol,
       brak: mark?.brak,
-      executor: getUserById(mark?.user_id, users),
+      executor: getUserById(mark?.user_id ?? mark?.user?.id, users),
       description: mark?.description
     })),
     description: item?.entity?.description,
