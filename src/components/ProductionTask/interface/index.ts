@@ -44,7 +44,7 @@ export interface IExecutiveTableProps {
 export interface IExecutiveBodyProps {
   numberTask: string;
   tasks: IExecutiveTableItem[];
-  executer: string;
+  executer?: string;
   dateExecution: Date;
   descripiton?: string;
 }

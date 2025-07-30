@@ -6,7 +6,7 @@
 
     <div class="executive-body__info">
       <div class="executive-body__column">
-        <div class="executive-body__label">
+        <div v-if="executer" class="executive-body__label">
           <div class="executive-body__label-name">Сотрудник:</div>
 
           <div class="executive-body__employee">

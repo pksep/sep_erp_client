@@ -255,8 +255,10 @@
             class="executive-table__td executive-table__td-operation"
             :class="{
               'executive-table__td-operation_complited':
-                item.prevOperation.total <= item.prevOperation.complited,
-              'executive-table__td-operation_in-work': false
+                item.prevOperation.total === item.prevOperation.complited,
+              'executive-table__td-operation_in-work':
+                item.prevOperation.complited > 0 &&
+                item.prevOperation.complited < item.prevOperation.total
             }"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
@@ -283,12 +285,14 @@
 
           <!-- Текущая операция -->
           <YTableTd
-            v-if="item.prevOperation"
+            v-if="item.currentOperation"
             class="executive-table__td executive-table__td-operation"
             :class="{
               'executive-table__td-operation_complited':
-                item.currentOperation.total <= item.currentOperation.complited,
-              'executive-table__td-operation_in-work': false
+                item.currentOperation.total === item.currentOperation.complited,
+              'executive-table__td-operation_in-work':
+                item.currentOperation.complited > 0 &&
+                item.currentOperation.complited < item.currentOperation.total
             }"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
@@ -323,7 +327,9 @@
             :class="{
               'executive-table__td-operation_complited':
                 item.nextOperation.total <= item.nextOperation.complited,
-              'executive-table__td-operation_in-work': false
+              'executive-table__td-operation_in-work':
+                item.nextOperation.complited > 0 &&
+                item.nextOperation.complited < item.nextOperation.total
             }"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >

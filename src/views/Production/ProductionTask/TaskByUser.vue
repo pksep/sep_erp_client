@@ -1,14 +1,21 @@
 <template>
   <BasePage class="task-by-user">
-    <template #title> Производственные задания по операциям </template>
+    <template #title> Производственные задания для пользователя </template>
 
     <template #default>
-      <div class="task-by-user__list">
-        <ExecutiveBody
-          v-for="(task, idx) in state.positions"
-          :key="idx"
-          v-bind="task"
-        />
+      <div class="task-by-user__content">
+        <div class="task-by-user__label">
+          <div class="task-by-user__label-title">Сотрудник:</div>
+          <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
+        </div>
+
+        <div class="task-by-user__list">
+          <ExecutiveBody
+            v-for="(task, idx) in state.positions"
+            :key="idx"
+            v-bind="task"
+          />
+        </div>
       </div>
     </template>
   </BasePage>
@@ -94,27 +101,6 @@ const printPage = (): void => {
     font_size: '10pt'
   });
 };
-
-onMounted(async () => {
-  const userId = Number(route.params.userId);
-  const taskId = Number(route.params.taskId);
-
-  if (!userId) {
-    showMessage('', 'Не верно переданы параметры', 'w');
-    return router.go(-1);
-  }
-
-  state.data = await productionTaskStore.fetchGetTaskByUser({
-    userId,
-    taskId
-  });
-
-  state.positions = state.data.positions.map(item =>
-    getProductionTaskProps(item)
-  );
-
-  state.loader = false;
-});
 
 const getTaskByUserItem = (
   item: any,
@@ -238,10 +224,30 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
     tasks,
     numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
     dateExecution: new Date(position.due_data),
-    descripiton: position.description,
-    executer: state.data.user.login
+    descripiton: position.description
   };
 };
+
+onMounted(async () => {
+  const userId = Number(route.params.userId);
+  const taskId = Number(route.params.taskId);
+
+  if (!userId) {
+    showMessage('', 'Не верно переданы параметры', 'w');
+    return router.go(-1);
+  }
+
+  state.data = await productionTaskStore.fetchGetTaskByUser({
+    userId,
+    taskId
+  });
+
+  state.positions = state.data.positions.map(item =>
+    getProductionTaskProps(item)
+  );
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>
@@ -258,5 +264,27 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
   padding: 0px;
   width: 200px;
   height: 25px;
+}
+
+.task-by-user {
+}
+
+.task-by-user__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.task-by-user__label {
+  display: flex;
+  gap: 10px;
+  font-size: 18px;
+}
+
+.task-by-user__label-title {
+}
+
+.task-by-user__employee {
+  color: var(--blue1);
+  font-weight: 700;
 }
 </style>
