@@ -60,7 +60,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoardProduction"
-            :to="{ name: 'Онлайн Табло по ПЗ' }"
+            :to="{ name: 'Онлайн табло по ПЗ' }"
           >
             <YCard
               class="poduction__card"

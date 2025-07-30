@@ -51,8 +51,6 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
 
       if (!res) return;
 
-      console.log(getProductionTask.value);
-
       state.items = getProductionTask.value.map(getTableItem);
 
       return res;

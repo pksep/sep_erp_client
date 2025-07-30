@@ -325,14 +325,12 @@ const init = (): void => {
         value: 'Онлайн табло по пользователю',
         function: () => {
           const { href } = router.resolve({
-            name: 'Онлайн Табло по ПЗ',
+            name: 'Онлайн табло по ПЗ',
             query: {
               userIdByProductionTask: item.id,
               orderType: props.orderType
             }
           });
-
-          console.log(href);
 
           window.open(href, '_blank');
         }
