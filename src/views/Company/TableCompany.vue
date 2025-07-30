@@ -1,21 +1,15 @@
 <template>
-  <YTableNew ref="table" class="table-company" @unmount-scroll="callPagination">
+  <YTable ref="table" class="table-company" @unmount-scroll="callPagination">
     <template #colspan>
-      <colgroup>
-        <col width="52" />
-
-        <col width="162" />
-
-        <col width="515" />
-
-        <col width="280" />
-
-        <col width="130" />
-      </colgroup>
+      <col style="width: 52px" />
+      <col style="width: 162px" />
+      <col style="min-width: 300px" />
+      <col style="width: 280px" />
+      <col style="width: 130px" />
     </template>
 
     <template #head>
-      <YHeadTableRowNew>
+      <YHeadTableRow>
         <YTableTh class="table-company__th">
           <div class="table-company__wrapper">
             <YCheckbox
@@ -33,7 +27,7 @@
         <YTableTh class="table-company__th">Тип компании</YTableTh>
 
         <YTableTh class="table-company__th">Дата создания</YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -47,7 +41,7 @@
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="company in state.allCompanies"
         :key="company.id"
         class="table-company__tr"
@@ -118,7 +112,7 @@
         <YTableTd class="table-company__td">
           {{ dateToFormat(company.createdAt) }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalCompany
@@ -129,7 +123,7 @@
         <Loader v-if="state.loader" />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
