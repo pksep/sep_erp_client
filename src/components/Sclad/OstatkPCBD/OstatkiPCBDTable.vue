@@ -281,8 +281,7 @@ td.ostatkipcbd-table__body-center {
     width: 100px;
   }
   & th.ostatki-table__th-name {
-    min-width: 160px;
-    max-width: 175px;
+    width: 175px;
   }
   & th.ostatki-table__th-stock {
     width: 85px;

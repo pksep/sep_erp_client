@@ -707,7 +707,7 @@ th.metalloworking-sclad-table__th {
 }
 
 .metalloworking-sclad-table__th_name {
-  width: 406px;
+  width: 205px;
 }
 
 .metalloworking-sclad-table__th_ordered-by-production,
