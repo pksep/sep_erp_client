@@ -1,3 +1,4 @@
+import { getTimeFromMinute } from '@/utils/time';
 import {
   type ModelOperation,
   timeComplitedForOperations
@@ -10,10 +11,8 @@ export const useNormTime = ({
   minutsTime: number;
   ordered: number;
 }): string => {
-  const hoursTime = Number((minutsTime / 60).toFixed(2));
-
+  const labelHoursTime = getTimeFromMinute(minutsTime * ordered);
   const labelMinutsTime = minutsTime * ordered;
-  const labelHoursTime = Number((hoursTime * ordered).toFixed(2));
 
   return `${labelHoursTime} / ${labelMinutsTime}`;
 };
