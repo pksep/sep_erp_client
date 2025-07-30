@@ -176,7 +176,7 @@ export const useOperationTable = () => {
     }),
     marks: item?.current?.marks?.map(mark => ({
       id: mark.id,
-      kol: mark.kol,
+      kol: mark.kol - mark.quantity_shipped,
       quantityShipped: mark.quantity_shipped,
       dateExecution: dateToFormat(mark.date_build),
       countOfComplete: mark?.kol,
