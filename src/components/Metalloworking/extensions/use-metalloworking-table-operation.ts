@@ -360,7 +360,7 @@ const useMetalloworkingTableOperation = (
 
     const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
 
-    const totalTime = worksHors(current, count);
+    const totalTime = worksHors(current) * count;
 
     return getTimeFromMinute(totalTime);
   };
