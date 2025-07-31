@@ -203,10 +203,12 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
 };
 
 const changeStatus = async (item: any): Promise<void> => {
-  await productionTaskStore.fetchUpdateStatusProductionTask({
-    productionTaskId: item.id,
-    status: item.status
-  });
+  if (item?.id) {
+    await productionTaskStore.fetchUpdateStatusProductionTask({
+      productionTaskId: item.id,
+      status: item.status
+    });
+  }
 };
 
 const dbClickRows = (item: any): void => {
