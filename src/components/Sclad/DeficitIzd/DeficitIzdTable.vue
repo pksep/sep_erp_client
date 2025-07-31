@@ -222,14 +222,16 @@
           @mousedown.stop
           @click.stop="togglePopover(product.id)"
         >
-          <YPopover
-            :is-show="statePopover.popoverOpen[product.id]"
-            class="deficit-izd-table__popover"
-            @close="closePopover(product.id)"
-            :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
-            :options="product.popoverOptions"
-            data-testid="DeficitIzdTable-Row-Actions-Popover"
-          />
+          <div class="center_block">
+            <YPopover
+              :is-show="statePopover.popoverOpen[product.id]"
+              class="deficit-izd-table__popover"
+              @close="closePopover(product.id)"
+              :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
+              :options="product.popoverOptions"
+              data-testid="DeficitIzdTable-Row-Actions-Popover"
+            />
+          </div>
         </YTableTd>
 
         <YTableTd

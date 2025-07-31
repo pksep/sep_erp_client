@@ -69,7 +69,7 @@ import CreateCbEd from '@/views/Cbed/CreateCbed.vue';
 import EditCbEd from '@/views/Cbed/EditCbed.vue';
 import CreateProduct from '@/views/Product/CreateProduct.vue';
 import EditProduct from '@/views/Product/EditProduct.vue';
-import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
+import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 import settingsRoute from '@/router/routes/settings';
@@ -141,9 +141,9 @@ export const routes: RouteRecordRaw[] = [
     beforeEnter: changeMeta
   },
   {
-    path: '/assembly/operation-assemble/:operation/:name_operation',
-    name: 'Операции сборки',
-    component: OparationDetalAssembly,
+    path: '/assembly/operation-assemble/:operationId/:operationName',
+    name: 'Операция сборки',
+    component: OperationAssembly,
     props: true,
     beforeEnter: changeMeta
   },
@@ -543,8 +543,11 @@ export const routes: RouteRecordRaw[] = [
 
   {
     path: '/production',
-    name: 'Производство',
-    component: Production
+    name: 'production',
+    component: Production,
+    meta: {
+      title: 'Производство'
+    }
   },
   {
     path: '/sclad',
@@ -555,6 +558,10 @@ export const routes: RouteRecordRaw[] = [
     path: '/board-production',
     name: 'Онлайн табло по ПЗ',
     component: OnlineBoardProduction,
+    props: route => ({
+      userIdByProductionTask: route.query.userIdByProductionTask,
+      orderType: route.query.orderType
+    }),
     meta: { parent: '/sclad' },
     beforeEnter: changeMeta
   },

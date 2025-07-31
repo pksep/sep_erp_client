@@ -526,7 +526,6 @@ const showOperationLength = item =>
   item?.entity?.techProcesses?.operations?.length || 0;
 
 const openOperationPath = (productionOperation: any) => {
-  console.log('openOperationPath', openOperationPath, props.task);
   if (!productionOperation.entity?.techProcesses?.operations)
     return showMessage('', 'Нет Технологической операции!', 'w');
 

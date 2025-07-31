@@ -209,7 +209,7 @@ onMounted(async () => {
   grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
-  margin-top: -15px;
+  margin-bottom: 10px;
 }
 
 button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {

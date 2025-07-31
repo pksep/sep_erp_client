@@ -42,6 +42,13 @@ export interface ITableItemSelected {
   isSelected: boolean;
 }
 
+export interface ITableItemPopover {
+  popover: {
+    value: string;
+    function: () => void;
+  }[];
+}
+
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;
