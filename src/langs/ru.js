@@ -414,6 +414,27 @@ export default {
     [ActionEntityTypes.company]: 'Компания',
     [ActionEntityTypes.revision]: 'Ревизия'
   },
+  operation: {
+    number: '№',
+    image: 'Изображение',
+    designation: 'Обозначение',
+    name: 'Наименование',
+    count: 'Кол-во, шт',
+    dateUrgency: 'Дата по срочности',
+    dateShipment: 'Дата плановой отгрузки',
+    parametrs: 'Параметры заготовки',
+    workpiece: 'Заготовка',
+    operations: 'Операции',
+    prevOperation: 'Предыдущая операция',
+    status: 'Статус',
+    complited: 'Сделано, шт',
+    remaining: 'Осталось, шт',
+    standartTime: 'Норма времени',
+    dataExecution: 'Дата исполнения',
+    executer: 'Исполнитель',
+    worked: 'Отработано, шт',
+    nextOperation: 'Следущая операция'
+  },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',
     [EntityTypes.cbed]: 'Сборки',

@@ -38,6 +38,14 @@ export interface ITableEmit {
   (e: 'unmount-search', value: string): void;
 }
 
+export interface ITableSelectEmit {
+  (e: 'unmount-select', ids: number[]): void;
+}
+
+export interface ITableProps<T extends string | number> {
+  selectedColumns?: Set<T>;
+}
+
 export interface ITableItemSelected {
   isSelected: boolean;
 }
