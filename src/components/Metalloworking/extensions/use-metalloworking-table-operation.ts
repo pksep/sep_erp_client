@@ -24,6 +24,7 @@ import {
   ParentType,
   ParentTypeEnum,
   returnKolvoCreateWorking,
+  workingForMarks,
   worksHors
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -344,10 +345,7 @@ const useMetalloworkingTableOperation = (
       status,
       detalId: item.detal_id,
       worked: getTimeFromMinute(
-        worksHors(
-          item.current,
-          returnKolvoCreateWorking(item.current.marks, false)
-        )
+        workingForMarks(item.current, item.current.marks)
       ),
       workpiece: item.entity?.mat_za_obj?.name || 'Нет заготовки',
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
