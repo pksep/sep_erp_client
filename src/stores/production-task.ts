@@ -18,7 +18,7 @@ import {
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   ProductionTaskByTypeOperationDtoZodType,
-  ResultWorksResponse,
+  ResultWorksData,
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
@@ -138,6 +138,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       if (!result) return null;
       this.refreshProductionTask(result);
+      return result;
     },
     async fetchUpdateStatusProductionTask(
       data: UpdateStatusProductionTaskEnumDtoZodType
@@ -277,7 +278,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     async fetchGetResultWorks(
       data: GetResultWorksDtoZodType
-    ): Promise<ResultWorksResponse> {
+    ): Promise<ResultWorksData[]> {
       const result = await Reqi(`api/production-task/result-works`, {
         method: 'POST',
         body: JSON.stringify(data),

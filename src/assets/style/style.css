@@ -9,6 +9,15 @@
   top: 0;
 }
 
+:root {
+  --accordion-button-background-color: var(--blue15);
+  --accordion-button-color: var(--black);
+  --accordion-button-hover-background-color: var(--blue10);
+  --accordion-button-active-background-color: var(--blue10);
+  --accordion-button-active-color: var(--blue1);
+  --size-accordion-button: 60px;
+}
+
 body {
   margin: 0px;
   background-color: var(--background, #f8f9fd);

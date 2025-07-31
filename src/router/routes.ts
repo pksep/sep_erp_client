@@ -543,8 +543,11 @@ export const routes: RouteRecordRaw[] = [
 
   {
     path: '/production',
-    name: 'Производство',
-    component: Production
+    name: 'production',
+    component: Production,
+    meta: {
+      title: 'Производство'
+    }
   },
   {
     path: '/sclad',
@@ -555,6 +558,10 @@ export const routes: RouteRecordRaw[] = [
     path: '/board-production',
     name: 'Онлайн табло по ПЗ',
     component: OnlineBoardProduction,
+    props: route => ({
+      userIdByProductionTask: route.query.userIdByProductionTask,
+      orderType: route.query.orderType
+    }),
     meta: { parent: '/sclad' },
     beforeEnter: changeMeta
   },
