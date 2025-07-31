@@ -23,7 +23,9 @@ import {
   OrderTypeEnum,
   ParentType,
   ParentTypeEnum,
-  workingForMarks
+  returnKolvoCreateWorking,
+  workingForMarks,
+  worksHors
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import printJS from 'print-js';
@@ -343,7 +345,10 @@ const useMetalloworkingTableOperation = (
       status,
       detalId: item.detal_id,
       worked: getTimeFromMinute(
-        workingForMarks(item.current, item.current.marks)
+        worksHors(
+          item.current,
+          returnKolvoCreateWorking(item.current.marks, false)
+        )
       ),
       workpiece: item.entity?.mat_za_obj?.name || 'Нет заготовки',
       prevOperation: item.before ? getShortOperation(item, item.before) : null,
@@ -356,11 +361,12 @@ const useMetalloworkingTableOperation = (
     if (!item.current) return `0 / 0`;
 
     const current = item.current;
-    const totalTime = current.mainTime + current.helperTime + current.preTime;
 
-    return getTimeFromMinute(
-      totalTime * moreMinusNum(item.kolvo_shipments - item.kolvo_create)
-    );
+    const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
+
+    const totalTime = worksHors(current, count);
+
+    return getTimeFromMinute(totalTime);
   };
 
   const getStatus = (
