@@ -37,10 +37,16 @@ import { useAuthStore } from '@/stores/auth';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import { routes } from '@/router/routes';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
+import { useNavigationStore } from './stores/navigation';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+const navigationStore = useNavigationStore();
+
+const state = reactive({
+  renderApplication: computed(() => authStore.getAuth && route.path !== '/oidc')
+});
 
 const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
 const activeMenu = computed<string>(() =>
@@ -53,7 +59,8 @@ const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
     path: '/'
   };
   if (route.path === '/') {
-    return [firstItem];
+    const defaultItem = [firstItem];
+    return defaultItem;
   }
 
   const title = route.meta?.title || route.name;
@@ -86,16 +93,14 @@ const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
     }
   }
 
-  return [firstItem, ...answer];
+  const result = [firstItem, ...answer];
+  navigationStore.setCacheBreadcrumbs(result);
+  return result;
 };
 
 const routesSelect = item => {
   router.push(item);
 };
-
-const state = reactive({
-  renderApplication: computed(() => authStore.getAuth && route.path !== '/oidc')
-});
 
 const unAuth = () => authStore.unAuth();
 </script>

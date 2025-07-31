@@ -53,13 +53,14 @@
             class="parent-filter__table-td__name"
             :data-testid="`${props.dataTestid}-Tbody-NameProduct`"
           >
-            {{ item?.name
-            }}<DiscontinuedIcon
-              class="parent-filter__table-td__name-discontuned"
-              v-if="item.discontinued"
-            /><AlertTriangle
+            {{ item?.name }}
+            <AlertTriangle
               v-if="item.attention"
               class="parent-filter__table-td__name-attention"
+            />
+            <DiscontinuedIcon
+              class="parent-filter__table-td__name-discontuned"
+              v-if="item.discontinued"
             />
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">

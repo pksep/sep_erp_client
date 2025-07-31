@@ -1,41 +1,36 @@
 <template>
-  <div
-    data-testid="OperationAssemble-Container"
-    :style="{ position: 'relative' }"
-  >
-    <h3 data-testid="OperationAssemble-Title">
-      Операция: {{ state.name_operaiton }}
-    </h3>
+  <BasePage data-testid="OperationAssemble">
+    <template #title> Операция: {{ state.operationName }} </template>
     <TableOperationBody
-      v-if="state.type_operation_id && state.name_operaiton"
-      :type_operation_id="state.type_operation_id"
-      :name_operaiton="state.name_operaiton"
-      data-testid="OperationAssemble-TableOperationBody"
+      v-if="state.operationId && state.operationName"
+      v-bind="state"
     />
-  </div>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue';
+import { onBeforeMount, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import TableOperationBody from '@/components/Assembly/TableOperationBody';
+
+import BasePage from '@/components/BasePage/BasePage.vue';
+import TableOperationBody from '@/components/Assembly/TableOperationBody.vue';
 
 const router = useRouter();
 const route = useRoute();
 
-const state = reactive({
-  name_operaiton: null,
-  type_operation_id: null
+const state = reactive<{
+  operationName: string | null;
+  operationId: number | null;
+  dataTestid: string;
+}>({
+  operationName: null,
+  operationId: null,
+  dataTestid: 'OperationAssemble-Section'
 });
 
-onMounted(async () => {
-  state.type_operation_id = route.params.operation;
-  state.name_operaiton = route.params.name_operation;
-  if (!state.type_operation_id || !state.name_operaiton) return router.back();
+onBeforeMount(async () => {
+  state.operationId = Number(route.params.operationId);
+  state.operationName = String(route.params.operationName);
+  if (!state.operationId || !state.operationName) return router.back();
 });
 </script>
-<style scoped>
-th {
-  word-break: break-all;
-}
-</style>
