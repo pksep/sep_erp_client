@@ -8,7 +8,8 @@ import {
   IzdType,
   StatusStockOrderEnum,
   statusWorkingsDeficit,
-  EnumSubdivision
+  EnumSubdivision,
+  ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -79,6 +80,11 @@ export default {
       balance: 'Остаток',
       base: 'Основание'
     }
+  },
+  modalWorkingOperations: {
+    title: 'по операциям',
+    [ProductionOperationType.metalworking]: 'Детали',
+    [ProductionOperationType.assembly]: 'Сборочные единицы'
   },
   revision: {
     quantityShort: 'Кол-во:',
@@ -267,6 +273,33 @@ export default {
     tasksFromMe: 'Задачи от меня',
     followUp: 'Контроль выполнения',
     companyWideTasks: 'Общецеховые задачи'
+  },
+  tableOperation: {
+    placeholder: 'Поиск по обозначению и наименованию',
+    number: '№',
+    createMark: 'Создать отметку',
+    image: 'Изображение',
+    articl: 'Обозначение',
+    type: 'Тип',
+    name: 'Наименование',
+    count: 'Кол-во, шт',
+    dateByUrgency: 'Дата по срочности',
+    datePlanOrdered: 'Дата плановой отгрузки',
+    operation: 'Операции',
+    status: 'Статус',
+    maked: 'Сделано, шт',
+    remainder: 'Осталось, шт',
+    timeNorm: 'Норма времени',
+    marks: 'Отметка о выполнении',
+    preTime: 'Подг.',
+    preTimeTooltip: 'Подготовительное',
+    auxTime: 'Всп.',
+    auxTimeTooltip: 'Вспомогательное',
+    mainTime: 'Осн.',
+    mainTimeTooltip: 'Основное',
+    dateExecution: 'Дата исполнения',
+    countOfComplete: 'Кол-во сделано',
+    executor: 'Исполнитель'
   },
   assembleTable: {
     export: {

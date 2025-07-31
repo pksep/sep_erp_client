@@ -69,7 +69,7 @@ import CreateCbEd from '@/views/Cbed/CreateCbed.vue';
 import EditCbEd from '@/views/Cbed/EditCbed.vue';
 import CreateProduct from '@/views/Product/CreateProduct.vue';
 import EditProduct from '@/views/Product/EditProduct.vue';
-import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
+import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 import settingsRoute from '@/router/routes/settings';
@@ -141,9 +141,9 @@ export const routes: RouteRecordRaw[] = [
     beforeEnter: changeMeta
   },
   {
-    path: '/assembly/operation-assemble/:operation/:name_operation',
-    name: 'Операции сборки',
-    component: OparationDetalAssembly,
+    path: '/assembly/operation-assemble/:operationId/:operationName',
+    name: 'Операция сборки',
+    component: OperationAssembly,
     props: true,
     beforeEnter: changeMeta
   },

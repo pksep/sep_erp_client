@@ -499,7 +499,7 @@ export const useAssembleStore = defineStore('assemble', {
     },
     allAssemblePagination(res) {
       this._assembles = this._assembles.concat(res.rows);
-      this._assembleCount = res.rows.length ? res.count : 0;
+      this._assembleCount = res.rows.length ? Infinity : 0;
     },
     allAssemble(result, sortReadiness?: string) {
       const arr = [];

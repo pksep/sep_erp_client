@@ -52,8 +52,6 @@ const openModalUrgency = (newVal: string | Date): void => {
   state.prevDate = state.date;
   if (newVal) state.showModal = true;
 
-  console.log('openModalUrgency: ', newVal, state.date, state.prevDate);
-
   state.date = state.prevDate ? new Date(state.prevDate) : null;
 };
 
