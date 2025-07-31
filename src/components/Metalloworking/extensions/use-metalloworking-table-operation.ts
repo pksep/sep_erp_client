@@ -358,7 +358,9 @@ const useMetalloworkingTableOperation = (
     const current = item.current;
     const totalTime = current.mainTime + current.helperTime + current.preTime;
 
-    return getTimeFromMinute(totalTime);
+    return getTimeFromMinute(
+      totalTime * moreMinusNum(item.kolvo_shipments - item.kolvo_create)
+    );
   };
 
   const getStatus = (
