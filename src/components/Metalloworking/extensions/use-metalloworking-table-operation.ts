@@ -339,9 +339,7 @@ const useMetalloworkingTableOperation = (
       operations: item?.entity?.techProcesses?.operations?.length || 0,
       parametrs: item.entity.workpiece_characterization,
       remaining: leftToDoByMarks(item.current, item),
-      standartTime: item.current?.mainTime
-        ? getTimeFromMinute(Number(item.current.mainTime) * count)
-        : '0 / 0',
+      standartTime: getStandartTime(item),
       status,
       detalId: item.detal_id,
       worked: getTimeFromMinute(
@@ -352,6 +350,15 @@ const useMetalloworkingTableOperation = (
       nextOperation: item.after ? getShortOperation(item, item.after) : null,
       statusBadgesType
     };
+  };
+
+  const getStandartTime = (item: ModelMetaloworkingByOperation): string => {
+    if (!item.current) return `0 / 0`;
+
+    const current = item.current;
+    const totalTime = current.mainTime + current.helperTime + current.preTime;
+
+    return getTimeFromMinute(totalTime);
   };
 
   const getStatus = (
