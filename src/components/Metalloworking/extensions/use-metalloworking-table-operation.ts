@@ -24,7 +24,6 @@ import {
   ParentType,
   ParentTypeEnum,
   returnKolvoCreateWorking,
-  workingForMarks,
   worksHors
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';

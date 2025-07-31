@@ -336,7 +336,9 @@
         </YTableTd>
 
         <!-- Параметры заготовки -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd
+          class="table-operation-new__td table-operation-new__td_parametrs"
+        >
           <TableZag :characteristics="item.parametrs" />
         </YTableTd>
 
@@ -861,6 +863,10 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__td_next-operation {
+}
+
+.table-operation-new__td_parametrs {
+  --td-vertical-padding: 8px;
 }
 
 .table-operation-new__row .table-operation-new__td:nth-child(2) {
