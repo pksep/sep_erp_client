@@ -205,6 +205,7 @@ table.table-yui-kit {
   grid-auto-flow: column;
   justify-content: start;
   gap: 15px;
+  margin-bottom: 15px;
 
   & span {
     font-size: 18px;

@@ -31,8 +31,8 @@ div.table__image-div {
   display: flex;
   justify-content: center;
   & img.table__image {
-    width: var(--width);
-    height: var(--height);
+    width: var(--width, 100%);
+    height: var(--height, 100%);
     max-width: 100%;
     border-radius: 5px;
   }

@@ -52,8 +52,6 @@ const openModalUrgency = (newVal: string | Date): void => {
   state.prevDate = state.date;
   if (newVal) state.showModal = true;
 
-  console.log('openModalUrgency: ', newVal, state.date, state.prevDate);
-
   state.date = state.prevDate ? new Date(state.prevDate) : null;
 };
 
@@ -129,5 +127,9 @@ const change = async (): Promise<void> => {
 
 :deep(.date-picker-yui-kit__header-btn_table-view) {
   --background: var(--white);
+}
+
+:deep(.vc-popover-content-wrapper) {
+  z-index: 1;
 }
 </style>

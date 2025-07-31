@@ -1,12 +1,16 @@
 <template>
-  <div class="accordion" :data-testid="`${props.dataTestid}-Accordion`">
+  <div
+    class="accordion"
+    :class="accordionClass"
+    :data-testid="`${props.dataTestid}-Accordion`"
+  >
     <div
       class="accordion__summary"
-      @click="opened = !opened"
+      @click="handleToggle"
       :data-testid="`${props.dataTestid}-Accordion-Summary`"
     >
       <AccordionButton
-        class="accordion__summary__button"
+        class="accordion__summary-button"
         :is-open="opened"
         :data-testid="`${props.dataTestid}-Accordion-Button`"
       />
@@ -14,7 +18,7 @@
     </div>
     <transition name="fade">
       <div
-        v-if="opened"
+        v-show="opened"
         class="accordion__content"
         :data-testid="`${props.dataTestid}-Content`"
       >
@@ -26,16 +30,36 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import { checlMinusTd } from '@/workers';
-import { BadAccordionProps } from './interfaces/interfaces';
+import { BadAccordionProps, IAccordionEmit } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<BadAccordionProps>(), {
-  dataTestid: 'AccordionNoNative'
+  dataTestid: 'AccordionNoNative',
+  type: 'default',
+  open: false
 });
 
-const opened = ref(false);
+const emit = defineEmits<IAccordionEmit>();
+
+const accordionClass = computed(() => [
+  {
+    accordion_white: props.type === 'white'
+  }
+]);
+const opened = ref(props.open);
+
+const unmountToggle = (): void => {
+  emit('unmount-toggle', opened.value);
+};
+
+watch(
+  () => props.open,
+  () => {
+    opened.value = props.open;
+  }
+);
 
 watch(opened, async val => {
   if (val) {
@@ -44,6 +68,11 @@ watch(opened, async val => {
   }
 });
 
+const handleToggle = () => {
+  opened.value = !opened.value;
+  unmountToggle();
+};
+
 onMounted(() => {
   opened.value = !!props.open;
 });
@@ -51,43 +80,50 @@ onMounted(() => {
 
 <style scoped>
 .accordion {
+  --size-accordion-button: 45px;
+  --accordion-button-background-color: var(--white);
   background-color: var(--blue18);
-  padding: 15px;
+  padding: var(--accordion-padding, 15px);
   border-radius: 5px;
 }
 
 .accordion__summary {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--accordion-gap, 10px);
   cursor: pointer;
 
   & h3 {
     color: var(--blue1);
     margin: 0;
     font-size: 18px;
-    font-weight: 700;
-  }
-
-  & .accordion__summary__button {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    background-color: white;
-    padding: 0;
-    justify-content: center;
+    font-weight: var(--accordion-title-font-weight, 700);
   }
 }
 
-hr {
+.accordion_white {
+  background-color: var(--white);
+  --accordion-button-background-color: var(--blue15);
+  --accordion-delimetr-color: var(--grey13);
+}
+
+.accordion_white h3 {
+  color: var(--black);
+}
+
+.accordion__content hr {
   height: 1px;
-  background-color: var(--grey3);
+  width: 100%;
+  margin: 0;
+  background-color: var(--accordion-delimetr-color, var(--grey3));
   border: none;
-  margin: 15px 0;
 }
 
 .accordion__content {
-  margin-top: 10px;
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .fade-enter-active {

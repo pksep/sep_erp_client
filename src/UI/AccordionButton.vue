@@ -39,17 +39,10 @@ const buttonClass = computed(() => [
 
 <style scoped>
 .accordion-button {
-  --accordion-button-background-color: var(--blue15);
-  --accordion-button-color: var(--black);
-  --accordion-button-hover-background-color: var(--blue10);
-  --accordion-button-active-background-color: var(--blue10);
-  --accordion-button-active-color: var(--blue1);
-  --size: 60px;
-
   padding: 0px;
 
-  width: var(--size);
-  height: var(--size);
+  width: var(--size-accordion-button);
+  height: var(--size-accordion-button);
 
   display: flex;
   justify-content: center;
