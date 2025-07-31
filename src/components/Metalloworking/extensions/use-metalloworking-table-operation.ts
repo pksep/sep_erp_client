@@ -244,7 +244,7 @@ const useMetalloworkingTableOperation = (
           page: state.page,
           parentData: state.parentData,
           detalIds: detalIds,
-          shipmentId: shipmentsIds,
+          shipmentIds: shipmentsIds,
           searchString: state.searchString,
           operationId: toValue(typeOperationId),
           status: state.status[0] || MetalloworkingStatus.all
