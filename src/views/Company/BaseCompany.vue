@@ -199,6 +199,6 @@ h3 {
 }
 
 .base_company__content__table {
-  height: calc(100vh - 241px);
+  height: calc(100vh - 228px);
 }
 </style>

@@ -353,7 +353,7 @@ import {
 import ModalAddFile from '@/components/Users/ModalAddFile.vue';
 import ModalBaseFiles from '@/components/Users/ModalBaseFiles.vue';
 import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar.vue';
-import ModalHistoryAction from '@/components/Users/ModalHistoryAction.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import UsersFileTable from '@/components/Users/UsersFileTable.vue';
 import UsersWorkTable from '@/components/Users/UsersWorkTable.vue';
 import { TMarkResultFetch } from '@/extensions/interface/interface';

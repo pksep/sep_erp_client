@@ -329,15 +329,22 @@
           :data-testid="`${props.dataTestid}-CompaniesButtons-Cancel`"
           >Отменить</YButton
         >
-        <YButton
-          @click="state.banDialogOpen = true"
-          :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
-          >Архив</YButton
-        >
+
         <YButton
           @click="saveCompany"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
           >Сохранить</YButton
+        >
+
+        <YButton
+          @click="state.banDialogOpen = true"
+          class="position-right"
+          type="outline"
+          :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
+        >
+          <template v-slot:left-icon>
+            <YIcon name="archive" width="18" height="18" /> </template
+          >Архив</YButton
         >
       </div>
     </div>
