@@ -121,6 +121,7 @@
         :data-testid="`ProductionTask-ModalSelectProductionType`"
       />
     </div>
+    <Loader v-if="state.loader" />
   </BasePage>
 </template>
 
@@ -134,6 +135,7 @@ import { showMessage } from '@/utils';
 import { v4 as uuidv4 } from 'uuid';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import {
+  EnumSubdivision,
   GetTOperationsListDtoZodType,
   ModelProductionTask,
   StatusProductionTaskEnum,
@@ -145,6 +147,7 @@ import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSe
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import Loader from '@/UI/Loader.vue';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -163,7 +166,11 @@ const state = reactive({
   tOperationMetallList: [],
   tOpeartionAssemblyList: [],
   status: null,
-  modalProductionType: false
+  modalProductionType: false,
+
+  metaloworkings: [],
+  assembles: [],
+  loader: false
 });
 
 const selectRows = async (item?: ModelProductionTask): Promise<void> => {
@@ -295,10 +302,15 @@ const unicalUsersInPZ = (
 
     if (!findUser) {
       const userFullInformation = state.getUsers.find(el => el.id === userId);
+      const requiredTime =
+        [...state.assembles, ...state.metaloworkings].find(
+          item => item.userId === userId
+        )?.employment?.executionTime || 0;
       if (userFullInformation) {
         state.userPositions.push({
+          ...userFullInformation,
           positionLength: 1,
-          ...userFullInformation
+          requiredTime
         });
       }
     } else findUser.positionLength++;
@@ -318,8 +330,18 @@ const selectedProductionType = (type: StockOrderType) => {
 };
 
 onMounted(async () => {
+  state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCache: false });
+  state.assembles = await productionTaskStore.fetchGetTaskForAllUser(
+    EnumSubdivision.Assemble
+  );
+  state.metaloworkings = await productionTaskStore.fetchGetTaskForAllUser(
+    EnumSubdivision.Metaloworking
+  );
   state.status = StatusProductionTaskEnum.active;
+
+  state.loader = false;
+  console.log(state.assembles, state.metaloworkings);
 });
 </script>
 

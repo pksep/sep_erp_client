@@ -62,9 +62,9 @@
         <YTableTd class="center" data-testid="TaskByUsersTable-PositionLength">
           {{ user.positionLength }}
         </YTableTd>
-        <YTableTd class="center" data-testid="TaskByUsersTable-RequiredTime"
-          >0</YTableTd
-        >
+        <YTableTd class="center" data-testid="TaskByUsersTable-RequiredTime">{{
+          getTimeFromMinute(user.requiredTime)
+        }}</YTableTd>
       </YTableRow>
     </template>
   </YTable>
@@ -73,6 +73,7 @@
 <script setup>
 import usePopover from '@/extensions/popover/use-popover';
 import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { getTimeFromMinute } from '@/utils/time';
 
 const {
   closePopover: closeShipmentPopover,
