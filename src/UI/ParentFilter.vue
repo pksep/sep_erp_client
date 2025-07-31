@@ -125,6 +125,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
   if (!props.multiple) {
     emits('unmount-select', items[0] as IParentItems);
   } else {
+    console.log(items);
     emits('unmount-select', items as IParentItems[]);
   }
 };

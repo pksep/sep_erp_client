@@ -353,7 +353,9 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);
-      this._countProductionTask = result.count;
+      this._countProductionTask = result.rows.length
+        ? result.count
+        : this._productionTask.length;
     },
     refreshStatusProductionTask(
       result: UpdateStatusProductionTaskEnumDtoZodType
