@@ -151,7 +151,6 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import Loader from '@/UI/Loader.vue';
-import { debounce } from 'lodash';
 
 const router = useRouter();
 const usersStore = useUsersStore();
