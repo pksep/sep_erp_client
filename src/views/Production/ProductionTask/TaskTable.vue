@@ -205,7 +205,7 @@ watch(
 );
 
 const changeStatus = (newStatus: StatusProductionTaskEnum) =>
-  emits('change-status', { id: state.selectItem.id, status: newStatus });
+  emits('change-status', { id: state.selectItem?.id, status: newStatus });
 
 const dbClick = (item: any): void => {
   state.selectItem = item;

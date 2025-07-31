@@ -63,6 +63,7 @@
         data-testid="ProductionTask-TaskByUsersTableContainer"
       >
         <Accordion
+          open
           class="accordion"
           title="Операции по металлообработке"
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
@@ -79,6 +80,7 @@
           />
         </Accordion>
         <Accordion
+          open
           class="accordion"
           title="Операции по сборке"
           data-testid="ProductionTask-AssemblyTOperation-Container"
@@ -95,6 +97,7 @@
           />
         </Accordion>
         <Accordion
+          open
           class="accordion"
           title="Исполнители"
           data-testid="ProductionTask-Empl-Container"
@@ -148,6 +151,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import Loader from '@/UI/Loader.vue';
+import { debounce } from 'lodash';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -209,7 +213,9 @@ const changeStatus = async (item: any): Promise<void> => {
 const dbClickRows = (item: any): void => {
   const { id: _id } = item;
   if (!_id) return showMessage('', 'Произошла ошибка', 'w');
-  state.selectProductionTaskId = _id;
+  setTimeout(() => {
+    state.selectProductionTaskId = _id;
+  }, 0);
   state.modalProductionTaskKey = uuidv4();
 };
 
@@ -341,7 +347,6 @@ onMounted(async () => {
   state.status = StatusProductionTaskEnum.active;
 
   state.loader = false;
-  console.log(state.assembles, state.metaloworkings);
 });
 </script>
 
