@@ -313,11 +313,6 @@ const useMetalloworkingTableOperation = (
   const getOperationItems = (
     item: ModelMetaloworkingByOperation
   ): IMetalloworkingTableOperationItemExtenasion => {
-    if (item.id === 251371) {
-      console.log(workingForMarks(item.current, item.current.marks));
-      console.log(item.current.marks);
-    }
-
     const [status, statusBadgesType] = getStatus(item);
     const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
     return {
