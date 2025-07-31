@@ -575,7 +575,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/online-board/:userIdByProductionTask?',
     name: 'Онлайн табло',
-    component: () => import('@/views/OnlineBoard/OnlineBoard'),
+    component: () => import('@/views/OnlineBoard/OnlineBoard.vue'),
     props: true,
     meta: { parent: '/sclad' },
     beforeEnter: changeMeta
