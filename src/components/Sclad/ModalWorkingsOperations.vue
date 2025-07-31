@@ -1,51 +1,35 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalWorkingsOperations-DestroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalWorkingsOperations-DestroyModalRight"
+  <ModalRight
+    v-bind="props"
+    width="1105px"
+    class="modal-working-operations"
+    :data-testid="props.dataTestid"
+    @unmount-close="handleClose"
+  >
+    <h3
+      class="modal-working-operations__title"
+      data-testid="ModalWorkingsOperations-Title"
     >
-      <div :style="hiddens" data-testid="ModalWorkingsOperations-Hiddens">
-        <h3 data-testid="ModalWorkingsOperations-Title">
-          {{ props.is_type === 'ass' ? 'Сборочные единицы' : 'Детали' }} по
-          операциям
-        </h3>
-        <div
-          class="operation-block"
-          data-testid="ModalWorkingsOperations-OperationBlock"
-        >
-          <div
-            class="type-operation"
-            v-for="oper of state.getTypeOperations"
-            :key="oper"
-            @click="showOperation(oper)"
-            :data-testid="`ModalWorkingsOperations-Type-Operation${oper.id}`"
-          >
-            <span data-testid="ModalWorkingsOperations-Type-OperationId"
-              >{{ oper.id }}.</span
-            >
-            <span data-testid="ModalWorkingsOperations-Type-OperationName">
-              <span
-                npo-copy
-                data-testid="ModalWorkingsOperations-Type-OperationNameCopy"
-              >
-                {{ oper.name }}
-              </span>
-              <span
-                data-testid="ModalWorkingsOperations-Type-OperationCounsWorking"
-                >({{ oper.countWorking }})</span
-              >
-            </span>
-          </div>
-        </div>
-      </div>
+      {{ $tt(`modalWorkingOperations.${props.isType}`) }}
+      {{ $tt(`modalWorkingOperations.title`) }}
+    </h3>
+
+    <div
+      class="modal-working-operations__cards"
+      data-testid="ModalWorkingsOperations-OperationBlock"
+    >
+      <Card
+        class="modal-working-operations__cards--card"
+        v-for="oper of state.getTypeOperations"
+        :key="oper.id"
+        @click="showOperation(oper)"
+        :data-testid="`ModalWorkingsOperations-Type-Operation${oper.id}`"
+      >
+        {{ oper.name }}({{ oper.countWorking }})
+      </Card>
     </div>
     <Loader v-if="state.loader" data-testid="ModalWorkingsOperations-Loader" />
-  </div>
+  </ModalRight>
 </template>
 
 <script setup lang="ts">
@@ -56,48 +40,63 @@
  * Кликнул на "Сборка по операциям" => "список операций"
  */
 
-import { reactive, onMounted, computed } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import { reactive, onMounted, computed, ComputedRef } from 'vue';
 import { useRouter } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
-import { IModalWorkingsOperationsProps } from '@/components/Sclad/interfaces/interfaces';
+import { Card } from 'sep-yui';
+import ModalRight from '@/UI/ModalRight.vue';
+
+import {
+  ModelTypeOperation,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
+import {
+  IModalWorkingsOperationsProps,
+  IModalWorkingsOperationsEmits
+} from '@/components/Sclad/interfaces/interfaces';
 
 const operationStore = useOperationStore();
 const router = useRouter();
-const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
+
 const props = withDefaults(defineProps<IModalWorkingsOperationsProps>(), {
-  working_arr: () => []
+  workingArr: () => []
 });
 
-const state = reactive({
-  operation_stack: [],
+const emits = defineEmits<IModalWorkingsOperationsEmits>();
+
+const state = reactive<{
+  loader: boolean;
+  getTypeOperations: ComputedRef<ModelTypeOperation[]>;
+}>({
   loader: false,
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
-const showOperation = oper => {
+const showOperation = (oper: ModelTypeOperation) => {
   if (props.onlySelected) {
-    emit('unmount', oper);
-    return destroyModalF();
+    emits('unmount-operations', oper);
+    return;
   }
 
-  if (props.is_type === 'ass')
+  if (props.isType === ProductionOperationType.assembly)
     router.replace({
       path: `/assembly/operation-assemble/${oper.id}/${oper.name}`
     });
-  if (props.is_type === 'metall')
+  if (props.isType === ProductionOperationType.metalworking)
     router.replace({
       path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`
     });
+};
+
+const handleClose = (): void => {
+  emits('unmount-close');
 };
 
 onMounted(async () => {
   state.loader = true;
 
   await operationStore.getAllTypeOperationsStatic({
-    forWorking: props.is_type
+    forWorking: props.isType
   });
 
   state.loader = false;
@@ -105,83 +104,27 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  height: 100vh;
-  width: 70%;
-}
-.left-block-modal {
-  width: 30%;
-  height: 10000px;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1%;
-  }
-  to {
-    width: 70%;
+.modal-working-operations {
+  & h3.modal-working-operations__title {
+    font-weight: bold;
+    font-size: 20px;
+    margin: 0;
+    margin-bottom: 20px;
   }
 }
-@keyframes width-right {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 30%;
-  }
+
+.modal-working-operations__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  row-gap: 10px;
+  column-gap: 15px;
 }
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 30vw;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 70vw;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
+
+.modal-working-operations__cards--card {
+  width: 250px;
+  height: 75px;
+  text-align: center;
+  color: var(--text-black);
+  font-size: 14px;
 }
 </style>

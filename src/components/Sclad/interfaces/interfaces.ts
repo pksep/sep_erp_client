@@ -2,6 +2,7 @@ import {
   EntityTypes,
   IzdType,
   ModelProductDeficit,
+  ModelTypeOperation,
   ProductionOperationType,
   StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';
@@ -116,10 +117,16 @@ export interface IModalWorkersForIzdEmit extends IYModalEmit {
   (e: 'unmount-update', izdId: number): void;
 }
 
-export interface IModalWorkingsOperationsProps extends IDataTestidProp {
-  is_type: 'metall' | 'ass';
-  working_arr?: any[];
+export interface IModalWorkingsOperationsProps
+  extends IYModal,
+    IDataTestidProp {
+  isType: ProductionOperationType;
+  workingArr?: any[];
   onlySelected?: boolean;
+}
+
+export interface IModalWorkingsOperationsEmits extends IYModalEmit {
+  (e: 'unmount-operations', oper: ModelTypeOperation): void;
 }
 
 export interface IOperationPathInfoProps extends IDataTestidProp {

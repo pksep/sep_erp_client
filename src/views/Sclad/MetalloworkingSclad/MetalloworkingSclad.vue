@@ -162,9 +162,9 @@
       />
 
       <ModalWorkingsOperations
-        :key="state.keyModal"
-        v-if="state.isShowDetalByOperation"
-        is_type="metall"
+        :open="state.isShowDetalByOperation"
+        :is-type="ProductionOperationType.metalworking"
+        @unmount-close="state.isShowDetalByOperation = false"
         :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkingsOperations`"
       />
 
@@ -203,7 +203,7 @@ import { ModelUser, OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, onMounted, computed, onUnmounted } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, ProductionOperationType } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';
@@ -339,7 +339,6 @@ const unmountSelectExecuters = (value: TCroppedUser): void => {
 
 const handleClickDetalByOperation = (): void => {
   state.isShowDetalByOperation = true;
-  state.keyModal++;
 };
 
 const handleArchive = async (ids: number[]): Promise<void> => {

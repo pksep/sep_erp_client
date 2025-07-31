@@ -9,14 +9,15 @@
             :data-testid="`BoardFilters-Calendar`"
           />
         </YTooltip>
-        <YSelectFilter
+        <YBaseFilter
           style="min-width: 146px; width: fit-content"
-          :options="unwrapTitle(getUsers)"
-          :default-option="defaultOptionEmploye"
+          v-model="state.defaultOption"
           title="Сотрудники:"
-          no-option-text="Все"
+          is-search
+          is-posible-to-clear
+          default-option="Все"
+          :options="unwrapTitle(getUsers as ModelUser[])"
           @change="handleSelectUser"
-          enable-clear-all
         />
         <YSelectFilter
           style="width: 161px"
@@ -51,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import {
   IStateBoardFilter,
   IBoardFilterProps
@@ -62,7 +63,8 @@ import { useUsersStore } from '@/stores/users';
 import {
   DateMethods,
   EntityTypes,
-  ModelOperation
+  ModelOperation,
+  ModelUser
 } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -80,15 +82,14 @@ const props = defineProps<IBoardFilterProps>();
 
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
-const defaultOptionEmploye = ref(null);
-
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
+  defaultOption: undefined,
   filterObject: {
     range: { start: null, end: null },
     productionWorkType: props.workingType,
     typeOperationId: null,
-    employeId: Number(route.params.userIdByProductionTask) || null,
+    employeId: Number(route.query.userIdByProductionTask) || null,
     searchStr: '',
     byParents: {
       productIds: [],
@@ -100,8 +101,8 @@ const state = reactive<IStateBoardFilter>({
       orderId: null
     },
     userByProductioinTask: {
-      filterIt: !!route.params.userIdByProductionTask,
-      userId: Number(route.params.userIdByProductionTask),
+      filterIt: !!route.query.userIdByProductionTask,
+      userId: Number(route.query.userIdByProductionTask),
       productionTaskIds: []
     },
     childrenByProductionTaskIds: []
@@ -207,18 +208,20 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
 };
 
 onMounted(async () => {
-  state.userInformation = Number(route.params.userIdByProductionTask)
-    ? await userStore.getUserById(Number(route.params.userIdByProductionTask))
+  state.userInformation = Number(route.query.userIdByProductionTask)
+    ? await userStore.getUserById(Number(route.query.userIdByProductionTask))
     : null;
 
   await userStore.getAllUsers({ light: true, checkedCache: false });
 
   await fetchOperations();
 
-  if (state.filterObject.employeId) {
-    defaultOptionEmploye.value = getUsers.value.find(
-      val => val.id === state.filterObject.employeId
-    )?.login;
+  const initialUser = userStore.getUsers.find(
+    user => user.id === state.filterObject.employeId
+  );
+
+  if (initialUser) {
+    state.defaultOption = initialUser.login;
   }
 
   emit('unmount', state.filterObject);
