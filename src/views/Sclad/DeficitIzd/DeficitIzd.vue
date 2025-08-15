@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
 
 .deficit-izd__table {
   width: 100%;
-  height: calc(100vh - 273px);
+  height: calc(100vh - 285px);
   padding: 10px;
   overflow: auto;
   grid-area: table;

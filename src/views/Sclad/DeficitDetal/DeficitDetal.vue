@@ -381,7 +381,7 @@ th {
   grid-area: table;
   overflow: auto;
   width: 100%;
-  height: calc(100vh - 273px);
+  height: calc(100vh - 285px);
 }
 
 .deficit-detal__footer {

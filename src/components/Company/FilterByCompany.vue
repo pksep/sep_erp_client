@@ -29,7 +29,7 @@
     </YAccordion>
   </div>
   <ModalCompany
-    v-if="state.showModal"
+    :open="state.showModal"
     :id="state.selectedCompanyId"
     @close="closeModal"
   />

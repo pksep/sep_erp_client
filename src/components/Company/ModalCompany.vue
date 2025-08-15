@@ -1,9 +1,10 @@
 <template>
-  <YModal
-    :open="state.openModal"
+  <ModalRight
+    v-bind="props"
     class="right-menu-modal"
     :data-testid="props.dataTestid"
-    @close="closeModal"
+    @unmount-close="closeModal"
+    width="1121px"
   >
     <div
       class="company-modal"
@@ -360,7 +361,7 @@
         Вы уверены, что хотите перенести в архив “Компания”?
       </template>
     </ModalConfirm>
-  </YModal>
+  </ModalRight>
 
   <ModalHistoryAction
     v-if="state.historyModal"
@@ -374,7 +375,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 import {
   IAttachmentList,
   IModalCompany
@@ -394,6 +395,7 @@ import {
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false,
@@ -403,7 +405,6 @@ const props = withDefaults(defineProps<IModalCompany>(), {
 const companyStore = useCompanyStore();
 
 const state = reactive({
-  openModal: false,
   company: computed(() => companyStore.getOneCompany),
   entity: null,
   banDialogOpen: false,
@@ -413,71 +414,74 @@ const state = reactive({
   historyActionName: computed(() => [])
 });
 
-onMounted(async () => {
-  if (props.id) {
-    await companyStore.fetchOneCompany(props.id);
-    await companyStore.fetchIncludesCompany(props.id, [
-      'documents',
-      'shipments',
-      'instruments',
-      'materials',
-      'equipments',
-      'inventary',
-      'contacts'
-    ]);
-    state.entity = JSON.parse(JSON.stringify(state.company));
-  } else {
-    state.action = ActionsEnum.create;
-    state.isEdit = true;
-    state.entity = {
-      name: '',
-      inn: '',
-      cpp: '',
-      description: '',
-      type: [],
-      attention: false,
-      requisites: [
-        {
-          title: {
-            type: 'phone'
+watch(
+  () => props.open,
+  async () => {
+    if (!props.open) return;
+    if (props.id) {
+      await companyStore.fetchOneCompany(props.id);
+      await companyStore.fetchIncludesCompany(props.id, [
+        'documents',
+        'shipments',
+        'instruments',
+        'materials',
+        'equipments',
+        'inventary',
+        'contacts'
+      ]);
+      state.entity = JSON.parse(JSON.stringify(state.company));
+    } else {
+      state.action = ActionsEnum.create;
+      state.isEdit = true;
+      state.entity = {
+        name: '',
+        inn: '',
+        cpp: '',
+        description: '',
+        type: [],
+        attention: false,
+        requisites: [
+          {
+            title: {
+              type: 'phone'
+            },
+            value: ''
           },
-          value: ''
-        },
-        {
-          title: {
-            type: 'email'
+          {
+            title: {
+              type: 'email'
+            },
+            value: ''
           },
-          value: ''
-        },
-        {
-          title: {
-            type: 'telegram'
+          {
+            title: {
+              type: 'telegram'
+            },
+            value: ''
           },
-          value: ''
-        },
-        {
-          title: {
-            type: 'website'
+          {
+            title: {
+              type: 'website'
+            },
+            value: ''
           },
-          value: ''
-        },
-        {
-          title: {
-            type: 'address'
-          },
-          value: ''
-        }
-      ],
-      documents: [],
-      contacts: [],
-      materials: [],
-      equipments: [],
-      instruments: [],
-      inventary: []
-    };
+          {
+            title: {
+              type: 'address'
+            },
+            value: ''
+          }
+        ],
+        documents: [],
+        contacts: [],
+        materials: [],
+        equipments: [],
+        instruments: [],
+        inventary: []
+      };
+    }
   }
-  state.openModal = true;
-});
+);
 
 onUnmounted(() => {
   closeModal();
@@ -486,8 +490,6 @@ onUnmounted(() => {
 const emits = defineEmits(['close']);
 
 const closeModal = () => {
-  state.openModal = false;
-
   emits('close');
 };
 
@@ -574,17 +576,10 @@ h4 {
   margin-top: 15px;
 }
 
-.editor-table {
-  margin-top: 20px;
-}
-
 .right-menu-modal {
-  width: 1121px;
-  height: 100%;
   display: grid;
 
   & .company-modal {
-    padding: 30px;
     width: 100%;
     height: 100%;
 

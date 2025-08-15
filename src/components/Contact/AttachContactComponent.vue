@@ -1,6 +1,6 @@
 <template>
   <div class="attach-contact-component" :data-testid="props.dataTestid">
-    <YTableSimple
+    <YTable
       class="attach-contact-component__table"
       :data-testid="`${props.dataTestid}-Table`"
     >
@@ -108,7 +108,7 @@
           </YTableTd>
         </YTableRow>
       </template>
-    </YTableSimple>
+    </YTable>
 
     <YButton
       @click="state.showSelectContactModal = true"
@@ -124,7 +124,7 @@
     </YButton>
 
     <ModalContact
-      v-if="state.showModal"
+      :open="state.showModal"
       :id="state.selectedContactId"
       :data-testid="`${props.dataTestid}-ModalContact`"
       @close="closeModal"

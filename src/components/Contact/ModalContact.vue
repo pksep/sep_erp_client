@@ -1,9 +1,10 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
+  <ModalRight
+    v-bind="props"
+    @unmount-close="closeModal"
     class="right-menu-modal"
     :data-testid="props.dataTestid"
+    width="587px"
   >
     <div class="contact-modal" v-if="state.entity">
       <div
@@ -184,12 +185,11 @@
         Вы уверены, что хотите перенести в архив Контакт?
       </template>
     </ModalConfirm>
-    />
-  </YModal>
+  </ModalRight>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { IModalContact } from '@/components/Contact/interfaces/interface';
 import { useContactsStore } from '@/stores/contacts';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -199,6 +199,7 @@ import AttachCompanyComponent from '@/components/Company/AttachCompanyComponent.
 import { CreateContactDtoZodType } from '@sep-erp-server/zod-shared/dist/contact';
 import { UpdateCompanyDtoZodType } from '@sep-erp-server/zod-shared/dist/company';
 import { showMessage } from '@/utils';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
@@ -209,7 +210,6 @@ const primetchPlaceholder = computed(() =>
 );
 
 const state = reactive({
-  openModal: false,
   contact: computed(() => contactStore.getOneContact),
   entity: null,
   banDialogOpen: false,
@@ -217,51 +217,54 @@ const state = reactive({
   action: ActionsEnum.update
 });
 
-onMounted(async () => {
-  if (props.id) {
-    await contactStore.fetchOneContact(props.id);
-    await contactStore.fetchIncludesContact(props.id, ['companies']);
-    state.entity = JSON.parse(JSON.stringify(state.contact));
-    sortFirstRequisites();
-  } else {
-    state.action = ActionsEnum.create;
-    state.isEdit = true;
-    state.entity = {
-      initial: '',
-      position: '',
-      description: '',
-      attention: false,
-      requisites: [
-        {
-          title: {
-            type: 'address'
+watch(
+  () => props.open,
+  async () => {
+    if (!props.open) return;
+    if (props.id) {
+      await contactStore.fetchOneContact(props.id);
+      await contactStore.fetchIncludesContact(props.id, ['companies']);
+      state.entity = JSON.parse(JSON.stringify(state.contact));
+      sortFirstRequisites();
+    } else {
+      state.action = ActionsEnum.create;
+      state.isEdit = true;
+      state.entity = {
+        initial: '',
+        position: '',
+        description: '',
+        attention: false,
+        requisites: [
+          {
+            title: {
+              type: 'address'
+            },
+            value: ''
           },
-          value: ''
-        },
-        {
-          title: {
-            type: 'phone'
+          {
+            title: {
+              type: 'phone'
+            },
+            value: ''
           },
-          value: ''
-        },
-        {
-          title: {
-            type: 'website'
+          {
+            title: {
+              type: 'website'
+            },
+            value: ''
           },
-          value: ''
-        },
-        {
-          title: {
-            type: 'email'
-          },
-          value: ''
-        }
-      ],
-      companies: []
-    };
+          {
+            title: {
+              type: 'email'
+            },
+            value: ''
+          }
+        ],
+        companies: []
+      };
+    }
   }
-  state.openModal = true;
-});
+);
 
 onUnmounted(() => {
   closeModal();
@@ -270,8 +273,6 @@ onUnmounted(() => {
 const emits = defineEmits(['close', 'update']);
 
 const closeModal = () => {
-  state.openModal = false;
-
   emits('close');
 };
 
@@ -353,14 +354,9 @@ const cancelEdit = (): void => {
 @import url('@/assets/style/short-information.css');
 
 .right-menu-modal {
-  width: 587px;
-  height: 100%;
-  position: relative;
-
   & .contact-modal {
     width: 100%;
     height: 100%;
-    padding: 30px 30px 30px 30px;
     display: flex;
     flex-direction: column;
     gap: 20px;

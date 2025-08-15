@@ -155,14 +155,14 @@
 
       <Teleport to="body">
         <ModalContact
-          v-if="state.showModal"
+          :open="state.showModal"
           :id="state.selectedContactId"
           @close="closeModal"
           @update="unmountUpdateContact"
         />
 
         <ModalCompany
-          v-if="state.showCompanyModal"
+          :open="state.showCompanyModal"
           :id="state.selectedCompanyId"
           @close="closeCompanyModal"
           @unmount-update="unmountSaveCompany"
