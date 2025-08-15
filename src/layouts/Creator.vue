@@ -184,13 +184,25 @@
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"
             :model-value="state.entity.workpieceCharacterization"
-            @change="val => (state.entity.workpieceCharacterization = val)"
+            @change="
+              val => {
+                state.entity.workpieceCharacterization = val;
+              }
+            "
             :style="props.style?.characteristicsZag"
             :mat-zag="state.entity.matZag"
             :mat-zag-zam="state.entity.matZagZam"
             :data-testid="`${props.dataTestid}-CharacteristicBlanks`"
-            @change-mat-zag="val => (state.entity.matZag = val)"
-            @change-mat-zag-zam="val => (state.entity.matZagZam = val)"
+            @change-mat-zag="
+              val => {
+                state.entity.matZag = val;
+              }
+            "
+            @change-mat-zag-zam="
+              val => {
+                state.entity.matZagZam = val;
+              }
+            "
             @check-variables-records="val => checkedDetalValues(val)"
             :mass-detal="+state.entity.characteristic?.[0]?.znach || 0"
           />
@@ -287,7 +299,11 @@
       v-if="state.parametrs.techProcessesModal"
       :entity-type="props.is"
       @unmount="unmountTechProcess"
-      @close="state.parametrs.techProcessesModal = false"
+      @close="
+        () => {
+          state.parametrs.techProcessesModal = false;
+        }
+      "
       :documents="state.entity.documents"
       :tech-process-id="state.entity.techProcesses?.id"
       :entity-id="state.entity.id"
@@ -299,7 +315,11 @@
       :entity-id="state.entity.id"
       :name="state.parametrs.historyActionName"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-      @unmount-close="state.parametrs.historyModal = false"
+      @unmount-close="
+        () => {
+          state.parametrs.historyModal = false;
+        }
+      "
     />
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </main>

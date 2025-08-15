@@ -198,9 +198,19 @@ export const useCbedStore = defineStore('cbed', {
     async attachFileToCbed(data: {
       cbedId: number;
       fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(`api/cbed/files/${data.cbedId}/${data.fileId}`);
-      if (!res.ok) return false;
+    }): Promise<ModelDocuments | null> {
+      const res = await Req(`api/documents/attach-to-entity`, {
+        method: 'post',
+        body: JSON.stringify({
+          idEntity: data.cbedId,
+          idDocument: data.fileId,
+          typeEntity: 'cbed'
+        }),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
