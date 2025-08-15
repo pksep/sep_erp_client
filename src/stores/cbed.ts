@@ -239,7 +239,7 @@ export const useCbedStore = defineStore('cbed', {
      * @returns { id: Number, techProcesses: { ..., operations: []} }
      */
     async getOneCbedTechProcess(id: number): Promise<ModelCbed> {
-      const res = await Req(`api/cbed/tech_by_id_cbed/${id}`);
+      const res = await Req(`api/cbed/tech-process/${id}`);
       if (!res.ok) return null;
       const result = await res.json();
       return result;
@@ -329,7 +329,7 @@ export const useCbedStore = defineStore('cbed', {
       }
     },
     async fetchPaginateDeficit(data: GetDeficitDtoZodType) {
-      const result = await Reqi(`api/cbed/deficits/pagination`, {
+      const result = await Reqi(`api/cbed/deficits`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
