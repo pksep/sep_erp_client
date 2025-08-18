@@ -2,6 +2,7 @@ import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { debounce } from 'lodash';
 import {
+  AttachDocumentToEntityDtoType,
   CreateArrDocumentsDtoType,
   ModelDocuments,
   QueryPaginationDtoType,
@@ -124,8 +125,8 @@ export const useFilesStore = defineStore('files', {
       return updatedFile;
     },
 
-    async setDetalForFile(data: SetDetalForDocumentDtoType): Promise<void> {
-      await Req(`api/documents/setdetal/`, {
+    async setDetalForFile(data: AttachDocumentToEntityDtoType): Promise<void> {
+      await Req(`api/documents/attach-to-entity/`, {
         headers: {
           'Content-Type': 'application/json'
         },

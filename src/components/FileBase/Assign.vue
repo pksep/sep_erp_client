@@ -116,17 +116,18 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct.vue';
 import ModalListCompany from '@/components/Company/ModalListCompany.vue';
 
-import type {
-  ModelCbed,
-  ModelDetal,
-  ModelEquipment,
-  ModelInstrument,
-  ModelInventary,
-  ModelProduct,
-  ModelCompany,
-  ModelUser,
-  ModelMaterial,
-  ModelDocuments
+import {
+  type ModelCbed,
+  type ModelDetal,
+  type ModelEquipment,
+  type ModelInstrument,
+  type ModelInventary,
+  type ModelProduct,
+  type ModelCompany,
+  type ModelUser,
+  type ModelMaterial,
+  type ModelDocuments,
+  ModuleIncludeForDocumentEnum
 } from '@sep-erp-server/zod-shared';
 import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 
@@ -187,8 +188,9 @@ const responsDetal = (detals: ModelDetal[]): void => {
     files.value.detals.push(entity);
     filesStore
       .setDetalForFile({
-        idDetal: entity.id,
-        idDocument: files.value?.id
+        idEntity: entity.id,
+        idDocument: files.value?.id,
+        typeEntity: ModuleIncludeForDocumentEnum.detal
       })
       .then(() => showMessage('', messageTest, 's'));
   }
