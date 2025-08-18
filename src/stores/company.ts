@@ -154,7 +154,7 @@ export const useCompanyStore = defineStore('company', {
       documentId: number
     ): Promise<ModelDocuments | null> {
       const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'post',
+        method: 'put',
         body: JSON.stringify({
           idEntity: companyId,
           idDocument: documentId,

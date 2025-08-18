@@ -230,7 +230,7 @@ export const useProductStore = defineStore('product', {
       fileId: number;
     }): Promise<ModelDocuments | null> {
       const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'post',
+        method: 'put',
         body: JSON.stringify({
           idEntity: data.productId,
           idDocument: data.fileId,

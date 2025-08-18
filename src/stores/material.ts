@@ -506,7 +506,7 @@ export const useMaterialStore = defineStore('material', {
       fileId: number;
     }): Promise<ModelDocuments | null> {
       return await Reqi(`api/documents/attach-to-entity`, {
-        method: 'POST',
+        method: 'put',
         body: JSON.stringify({
           idEntity: data.materialId,
           idDocument: data.fileId,

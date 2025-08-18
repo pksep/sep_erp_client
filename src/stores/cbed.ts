@@ -200,7 +200,7 @@ export const useCbedStore = defineStore('cbed', {
       fileId: number;
     }): Promise<ModelDocuments | null> {
       const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'post',
+        method: 'put',
         body: JSON.stringify({
           idEntity: data.cbedId,
           idDocument: data.fileId,

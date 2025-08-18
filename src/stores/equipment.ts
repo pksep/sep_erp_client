@@ -334,7 +334,7 @@ export const useEquipmentStore = defineStore('equipment', {
       fileId: number;
     }): Promise<ModelDocuments | null> {
       const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'post',
+        method: 'put',
         body: JSON.stringify({
           idEntity: data.equipmentId,
           idDocument: data.fileId,
