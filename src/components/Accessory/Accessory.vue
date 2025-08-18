@@ -291,7 +291,7 @@ onMounted(async () => {
   margin-left: 0;
   margin-bottom: 0;
   & th {
-    width: 40em;
+    width: 200em;
   }
   & .table-yui-kit__th-number {
     width: 15%;
