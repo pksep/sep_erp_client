@@ -50,6 +50,7 @@
         <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
             class="deficit-izd__button"
+            size="small"
             :disabled="isDisabledPutIntoProductin"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             @click="handlePutIntoProduction"
@@ -399,5 +400,6 @@ onBeforeUnmount(() => {
 
 button.deficit-izd__button {
   padding: 11.5px 13px;
+  height: 40px;
 }
 </style>

@@ -49,6 +49,7 @@
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
             class="deficit-detal__button"
+            size="small"
             :disabled="!isCanPutIntoProduction"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             @click="handlePutIntoProduction"
@@ -391,6 +392,7 @@ th {
 }
 
 button.deficit-detal__button {
+  height: 40px;
   padding: 11.5px 13px;
 }
 </style>

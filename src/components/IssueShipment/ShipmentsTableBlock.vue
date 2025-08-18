@@ -30,7 +30,7 @@
         @click="clearAllFilters"
         pill
         size="small"
-        :disabled="state.isClearDisabled"
+        :disabled="isClearDisabled"
         :data-testid="`${props.dataTestid}-Clear`"
         >Сбросить</YButton
       >
@@ -71,7 +71,7 @@
 
 <script setup lang="ts">
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
@@ -91,7 +91,6 @@ const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   enableSelecting: false
 });
 
-const defaultRange = getDefaultDate(2020, 2030);
 const defaultStatus = [statusShipment.order, statusShipment.overbue];
 
 const state = reactive({
@@ -99,7 +98,6 @@ const state = reactive({
   showBuyersModal: false,
   selectedBuyer: null,
   selectShipments: null,
-  isClearDisabled: true,
   loader: false,
   rangeToTable: {
     start: null,
@@ -110,40 +108,19 @@ const state = reactive({
 
 const shipmentsTableRef = ref(null);
 
-watch(
-  () => [
-    state.selectedBuyer,
-    state.status,
-    state.rangeToTable.end,
-    state.rangeToTable.start
-  ],
-  () => {
-    if (
-      isEqual(defaultStatus, state.status) &&
-      state.selectedBuyer === null &&
-      areDatesEqual(
-        getUTCDate(state.rangeToTable.end),
-        getUTCDate(defaultRange.end)
-      ) &&
-      areDatesEqual(
-        getUTCDate(state.rangeToTable.start),
-        getUTCDate(defaultRange.start)
-      )
-    ) {
-      state.isClearDisabled = true;
-    } else {
-      state.isClearDisabled = false;
-    }
-  }
+const isClearDisabled = computed(
+  () =>
+    isEqual(defaultStatus, state.status) &&
+    !state.selectedBuyer &&
+    !state.rangeToTable.end &&
+    !state.rangeToTable.start
 );
 
 const unmountDatepickerRange = range => {
   if (range) state.rangeToTable = range;
-  state.isClearDisabled = false;
 };
 
 const unmountSortStatus = async val => {
-  state.isClearDisabled = false;
   if (val.length > 0) {
     state.status = val;
   } else {
@@ -179,7 +156,6 @@ const clearAllFilters = async () => {
     end: null
   };
   state.status = [statusShipment.order, statusShipment.overbue];
-  state.isClearDisabled = true;
 };
 
 const unmountTableShipments = sh => {

@@ -50,6 +50,7 @@
           <YButton
             type="outline"
             class="users-block__button"
+            size="small"
             data-testid="UsersBlock-Block-1-Header-Attr-Button"
             @click="unmountsShowHistoryModal"
           >
@@ -196,7 +197,8 @@
           >
             <YButton
               :disabled="!state.choosenFiles.length"
-              class="users-block__button small"
+              class="users-block__button"
+              size="small"
               data-testid="UsersBlock-Block-4-Flex-column-Buttons-Print"
               @click="printFiles"
             >
@@ -217,6 +219,7 @@
               :disabled="!state.choosenFiles.length"
               v-if="(isEdit || isCreated) && hasAccess"
               class="users-block__button"
+              size="small"
               data-testid="UsersBlock-Block-4-Flex-column-Buttons-Delete"
               @click="unmountsDeleteFiles"
             >
@@ -1144,6 +1147,7 @@ onMounted(async () => {
 .users-block__button {
   padding: 10.5px 13px;
   gap: 10px;
+  height: 40px;
 }
 
 .users-block__attr .users-block__button {
