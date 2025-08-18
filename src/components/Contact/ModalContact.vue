@@ -189,7 +189,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 import { IModalContact } from '@/components/Contact/interfaces/interface';
 import { useContactsStore } from '@/stores/contacts';
 import { ActionsEnum } from '@/layouts/enums/enums';
