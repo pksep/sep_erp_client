@@ -39,6 +39,11 @@ export const useCompanyStore = defineStore('company', {
       if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!data.page) {
+        this.clearCompanyPagination();
+      }
+
       this.addCompanyPagination(result);
 
       return true;
