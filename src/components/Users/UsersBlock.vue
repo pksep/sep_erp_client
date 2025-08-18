@@ -1000,6 +1000,7 @@ onMounted(async () => {
 .users-block__block {
   display: flex;
   gap: 20px;
+  width: 987px;
 }
 
 .users-block__block:nth-child(2) {

@@ -298,6 +298,7 @@ const unmountSelectFilter = (
   select: string,
   value: statusWorkingsDeficit | enumDeficit
 ): void => {
+  console.log(value);
   if (value.length > 0) {
     stateDeficitIzdTable[select] = value[0];
   } else {
