@@ -6,7 +6,6 @@ import {
   CreateArrDocumentsDtoType,
   ModelDocuments,
   QueryPaginationDtoType,
-  SetDetalForDocumentDtoType,
   UpdateDocumentDtoType
 } from '@sep-erp-server/zod-shared';
 
