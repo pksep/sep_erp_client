@@ -107,6 +107,7 @@
           v-if="props.showStatus"
           data-testid="TaskTable-Td-Status"
           @dblclick.stop
+          @click.stop
         >
           <SelectStatus
             data-testid="TaskTable-Td-StatusSelect"
