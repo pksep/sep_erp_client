@@ -131,7 +131,7 @@ export const useFilesStore = defineStore('files', {
      */
     async attachFileByIdToEntity(
       data: AttachDocumentToEntityDtoType
-    ): Promise<ModelDocuments | ModelDocuments[] | null> {
+    ): Promise<ModelDocuments[] | null> {
       const response = await Req(`api/documents/attach-to-entity/`, {
         headers: {
           'Content-Type': 'application/json'
@@ -150,7 +150,7 @@ export const useFilesStore = defineStore('files', {
      */
     async unpinFile(
       data: UnpinDocumentDtoType
-    ): Promise<ModelDocuments | ModelDocuments[] | null> {
+    ): Promise<ModelDocuments[] | null> {
       const response = await Req(`api/documents/unpin-documents`, {
         method: 'put',
         headers: {

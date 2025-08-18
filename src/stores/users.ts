@@ -166,33 +166,6 @@ export const useUsersStore = defineStore('users', {
       const respons = await res.json();
       return respons;
     },
-    async attachFileToUser(data: AttachFileToUserDto) {
-      const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'put',
-        body: JSON.stringify({
-          idEntity: data.userId,
-          idDocument: data.fileId,
-          typeEntity: 'user'
-        }),
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) return;
-
-      const result = await res.json();
-      return result;
-    },
-
-    async removeFileToUser(userId: number, documentId: number): Promise<void> {
-      const res = await Req(`api/users/files/${userId}/${documentId}`, {
-        method: 'delete'
-      });
-      if (!res.ok) return;
-
-      const result = await res.json();
-      return result;
-    },
     async getUsersByTypeOperation(typeOperationId: number) {
       const result = await Reqi(
         `api/users/by-type-operation/${typeOperationId}`

@@ -149,26 +149,6 @@ export const useCompanyStore = defineStore('company', {
       this._oneCompany = null;
       return true;
     },
-    async attachFileToCompany(
-      companyId: number,
-      documentId: number
-    ): Promise<ModelDocuments | null> {
-      const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'put',
-        body: JSON.stringify({
-          idEntity: companyId,
-          idDocument: documentId,
-          typeEntity: 'company'
-        }),
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) return null;
-
-      const result = await res.json();
-      return result;
-    },
 
     addCompanyPagination(result: IPaginationReturnData<ModelCompany>) {
       this._companies = this._companies.concat(result.rows);

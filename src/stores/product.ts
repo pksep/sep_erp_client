@@ -225,26 +225,6 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async attachFileToProduct(data: {
-      productId: number;
-      fileId: number;
-    }): Promise<ModelDocuments | null> {
-      const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'put',
-        body: JSON.stringify({
-          idEntity: data.productId,
-          idDocument: data.fileId,
-          typeEntity: 'product'
-        }),
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) return null;
-
-      const result = await res.json();
-      return result;
-    },
     async fetchAllProductOperation(): Promise<ModelProduct[]> {
       const res = await Req(`api/product/operation`);
       if (!res.ok) {

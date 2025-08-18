@@ -262,11 +262,6 @@ export const useInstrumentStore = defineStore('instrument', {
 
       return result;
     },
-    async removeFileInstrument(id: number): Promise<void> {
-      await Req(`api/instrument/file/${id}`, {
-        method: 'delete'
-      });
-    },
     async updateNameInstrument(
       data: UpdateNameInstrumentDtoType
     ): Promise<ModelNameInstrument> {
@@ -316,25 +311,6 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res.ok) return null;
       const result = await res.json();
       this.pushAllNameInstrument(result);
-    },
-    async attachFileToInstrument(data: {
-      instrumentIid: number;
-      fileId: number;
-    }): Promise<ModelDocuments | null> {
-      const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'put',
-        body: JSON.stringify({
-          idEntity: data.instrumentIid,
-          idDocument: data.fileId,
-          typeEntity: 'instrument'
-        }),
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
     },
 
     async banTInstrumen(id: number): Promise<ModelInstrument> {

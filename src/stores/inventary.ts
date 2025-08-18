@@ -336,26 +336,7 @@ export const useInventaryStore = defineStore('inventary', {
       showMessage('Успешно', 'Инвентарь успешно перенесён в архив', 's');
       this.banInventaryMutation(id);
     },
-    async attachFileToInventary(data: {
-      inventaryId: number;
-      fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'put',
-        body: JSON.stringify({
-          idEntity: data.inventaryId,
-          idDocument: data.fileId,
-          typeEntity: 'inventary'
-        }),
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) return null;
 
-      const result = await res.json();
-      return result;
-    },
     pushAllTInventary(inventary) {
       this._inventaryType = inventary;
     },

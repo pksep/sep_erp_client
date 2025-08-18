@@ -12,7 +12,6 @@ import {
   IPaginationReturnData,
   IzdType,
   ModelCbed,
-  ModelDocuments,
   RecursiveGraphParentType,
   sortProductionItems,
   UpCreateCbedDtoZodType
@@ -191,25 +190,6 @@ export const useCbedStore = defineStore('cbed', {
 
     async getOneCbEdBelongs(id: number): Promise<ModelCbed> {
       const res = await Req(`api/cbed/belongs/${id}/`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
-    },
-    async attachFileToCbed(data: {
-      cbedId: number;
-      fileId: number;
-    }): Promise<ModelDocuments | null> {
-      const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'put',
-        body: JSON.stringify({
-          idEntity: data.cbedId,
-          idDocument: data.fileId,
-          typeEntity: 'cbed'
-        }),
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
       if (!res.ok) return null;
       const result = await res.json();
       return result;

@@ -329,25 +329,6 @@ export const useEquipmentStore = defineStore('equipment', {
       showMessage('Успешно', 'Оборудование успешно перенесено в архив', 's');
     },
 
-    async attachFileToEquipment(data: {
-      equipmentId: number;
-      fileId: number;
-    }): Promise<ModelDocuments | null> {
-      const res = await Req(`api/documents/attach-to-entity`, {
-        method: 'put',
-        body: JSON.stringify({
-          idEntity: data.equipmentId,
-          idDocument: data.fileId,
-          typeEntity: 'equipment'
-        }),
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
-    },
     clearEquipment() {
       this._equipments = [];
       this._equipmentsCount = 0;

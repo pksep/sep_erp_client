@@ -205,10 +205,11 @@ const responsCbed = (cbeds: ModelCbed[]): void => {
   }
   for (const entity of cbeds) {
     files.value.cbeds.push(entity);
-    cbedStore
-      .attachFileToCbed({
-        cbedId: entity.id,
-        fileId: files.value?.id
+    filesStore
+      .attachFileByIdToEntity({
+        idEntity: entity.id,
+        idDocument: files.value?.id,
+        typeEntity: ModuleIncludeForDocumentEnum.cbed
       })
       .then(() => showMessage('', messageTest, 's'));
   }
@@ -223,10 +224,11 @@ const responsProduct = (product: ModelProduct): void => {
     return;
   }
   files.value.products.push(product);
-  productStore
-    .attachFileToProduct({
-      productId: product.id,
-      fileId: files.value?.id
+  filesStore
+    .attachFileByIdToEntity({
+      idEntity: product.id,
+      idDocument: files.value?.id,
+      typeEntity: ModuleIncludeForDocumentEnum.product
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -240,10 +242,11 @@ const responsEquipment = (eq: ModelEquipment): void => {
     return;
   }
   files.value.equipments.push(eq);
-  equipmentStore
-    .attachFileToEquipment({
-      equipmentId: eq.id,
-      fileId: files.value?.id
+  filesStore
+    .attachFileByIdToEntity({
+      idDocument: files.value?.id,
+      idEntity: eq.id,
+      typeEntity: ModuleIncludeForDocumentEnum.equipment
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -252,13 +255,14 @@ const responsEquipment = (eq: ModelEquipment): void => {
 const responsTools = async (instruments: ModelInstrument): Promise<void> => {
   state.show['addingFileToTools'] = false;
   if (!instruments || !files.value?.id) return;
-  const documentInsturment = await instrumentStore.attachFileToInstrument({
-    instrumentIid: instruments.id,
-    fileId: files.value?.id
+  const documentInsturment = await filesStore.attachFileByIdToEntity({
+    idDocument: files.value?.id,
+    idEntity: instruments.id,
+    typeEntity: ModuleIncludeForDocumentEnum.instrument
   });
-  if (documentInsturment?.id) {
-    filesStore.setOneSelectedFile(documentInsturment);
-    files.value.instrument = documentInsturment.instrument;
+  if (documentInsturment.length && documentInsturment[0]?.id) {
+    filesStore.setOneSelectedFile(documentInsturment[0]);
+    files.value.instrument = documentInsturment[0].instrument;
 
     showMessage('', messageTest, 's');
   }
@@ -273,10 +277,11 @@ const responsMaterials = (materials: ModelMaterial[]): void => {
   }
   for (const entity of materials) {
     files.value.materials.push(entity);
-    materialStore
-      .attachFileToMaterial({
-        materialId: entity.id,
-        fileId: files.value?.id
+    filesStore
+      .attachFileByIdToEntity({
+        idDocument: files.value?.id,
+        idEntity: entity.id,
+        typeEntity: ModuleIncludeForDocumentEnum.material
       })
       .then(() => showMessage('', messageTest, 's'));
   }
@@ -291,11 +296,12 @@ const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
   }
   for (const entity of companies) {
     files.value.companies.push(entity);
-    const fileFromCompany = await companyStore.attachFileToCompany(
-      entity.id,
-      files.value?.id
-    );
-    filesStore.setOneSelectedFile(fileFromCompany);
+    const fileFromCompany = await filesStore.attachFileByIdToEntity({
+      idDocument: files.value?.id,
+      idEntity: entity.id,
+      typeEntity: ModuleIncludeForDocumentEnum.company
+    });
+    if (fileFromCompany[0]) filesStore.setOneSelectedFile(fileFromCompany[0]);
   }
   showMessage('', messageTest, 's');
   exitModal();
@@ -309,10 +315,11 @@ const responsInventary = (inventary: ModelInventary): void => {
     return;
   }
   files.value.inventary.push(inventary);
-  inventaryStore
-    .attachFileToInventary({
-      inventaryId: inventary.id,
-      fileId: files.value?.id
+  filesStore
+    .attachFileByIdToEntity({
+      idEntity: inventary.id,
+      idDocument: files.value?.id,
+      typeEntity: ModuleIncludeForDocumentEnum.inventary
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -326,10 +333,11 @@ const responsUser = (users: ModelUser[]): void => {
   }
   for (const entity of users) {
     files.value.users.push(entity);
-    usersStore
-      .attachFileToUser({
-        userId: entity.id,
-        fileId: files.value?.id
+    filesStore
+      .attachFileByIdToEntity({
+        idEntity: entity.id,
+        idDocument: files.value?.id,
+        typeEntity: ModuleIncludeForDocumentEnum.user
       })
       .then(() => showMessage('', messageTest, 's'));
   }
