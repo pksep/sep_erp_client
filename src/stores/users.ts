@@ -167,7 +167,17 @@ export const useUsersStore = defineStore('users', {
       return respons;
     },
     async attachFileToUser(data: AttachFileToUserDto) {
-      const res = await Req(`api/users/files/${data.userId}/${data.fileId}`);
+      const res = await Req(`api/documents/attach-to-entity`, {
+        method: 'post',
+        body: JSON.stringify({
+          idEntity: data.userId,
+          idDocument: data.fileId,
+          typeEntity: 'user'
+        }),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
       if (!res.ok) return;
 
       const result = await res.json();

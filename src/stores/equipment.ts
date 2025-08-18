@@ -332,11 +332,19 @@ export const useEquipmentStore = defineStore('equipment', {
     async attachFileToEquipment(data: {
       equipmentId: number;
       fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/equipment/files/${data.equipmentId}/${data.fileId}`
-      );
-      if (!res.ok) return false;
+    }): Promise<ModelDocuments | null> {
+      const res = await Req(`api/documents/attach-to-entity`, {
+        method: 'post',
+        body: JSON.stringify({
+          idEntity: data.equipmentId,
+          idDocument: data.fileId,
+          typeEntity: 'equipment'
+        }),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },

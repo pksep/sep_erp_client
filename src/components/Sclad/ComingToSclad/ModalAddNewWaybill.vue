@@ -219,7 +219,11 @@
         v-if="state.isShowProvidersModal"
         :default-buyer="stateProvider.selectedProvider"
         :type-company="EnumCompanyType.provider"
-        @unmount="state.isShowProvidersModal = false"
+        @unmount="
+          () => {
+            state.isShowProvidersModal = false;
+          }
+        "
         @change="unmountChangeProvider"
       />
 

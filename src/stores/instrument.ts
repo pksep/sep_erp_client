@@ -320,11 +320,19 @@ export const useInstrumentStore = defineStore('instrument', {
     async attachFileToInstrument(data: {
       instrumentIid: number;
       fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/instrument/files/${data.instrumentIid}/${data.fileId}`
-      );
-      if (!res.ok) return false;
+    }): Promise<ModelDocuments | null> {
+      const res = await Req(`api/documents/attach-to-entity`, {
+        method: 'post',
+        body: JSON.stringify({
+          idEntity: data.instrumentIid,
+          idDocument: data.fileId,
+          typeEntity: 'instrument'
+        }),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },

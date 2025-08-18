@@ -152,14 +152,19 @@ export const useCompanyStore = defineStore('company', {
     async attachFileToCompany(
       companyId: number,
       documentId: number
-    ): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/companies/attach-document/${companyId}/${documentId}`,
-        {
-          method: 'put'
+    ): Promise<ModelDocuments | null> {
+      const res = await Req(`api/documents/attach-to-entity`, {
+        method: 'post',
+        body: JSON.stringify({
+          idEntity: companyId,
+          idDocument: documentId,
+          typeEntity: 'company'
+        }),
+        headers: {
+          'Content-Type': 'application/json'
         }
-      );
-      if (!res.ok) return false;
+      });
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;

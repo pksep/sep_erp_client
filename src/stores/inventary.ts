@@ -340,9 +340,17 @@ export const useInventaryStore = defineStore('inventary', {
       inventaryId: number;
       fileId: number;
     }): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/inventary/files/${data.inventaryId}/${data.fileId}`
-      );
+      const res = await Req(`api/documents/attach-to-entity`, {
+        method: 'post',
+        body: JSON.stringify({
+          idEntity: data.inventaryId,
+          idDocument: data.fileId,
+          typeEntity: 'inventary'
+        }),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
       if (!res.ok) return null;
 
       const result = await res.json();
