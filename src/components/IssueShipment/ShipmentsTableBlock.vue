@@ -77,9 +77,6 @@ import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import { areDatesEqual, getDefaultDate } from '@/utils';
-import { watch } from 'vue';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import { isEqual } from 'lodash';
 
 const emit = defineEmits(['unmount-select-shipment']);
