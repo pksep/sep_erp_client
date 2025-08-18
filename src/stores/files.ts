@@ -6,6 +6,7 @@ import {
   CreateArrDocumentsDtoType,
   ModelDocuments,
   QueryPaginationDtoType,
+  UnpinDocumentDtoType,
   UpdateDocumentDtoType
 } from '@sep-erp-server/zod-shared';
 
@@ -124,15 +125,44 @@ export const useFilesStore = defineStore('files', {
       return updatedFile;
     },
 
-    async setDetalForFile(data: AttachDocumentToEntityDtoType): Promise<void> {
-      await Req(`api/documents/attach-to-entity/`, {
+    /**
+     * Прикрепляет файл к сущности по id сущности и id файла(-ов)
+     * @param data
+     */
+    async attachFileByIdToEntity(
+      data: AttachDocumentToEntityDtoType
+    ): Promise<ModelDocuments | ModelDocuments[] | null> {
+      const response = await Req(`api/documents/attach-to-entity/`, {
         headers: {
           'Content-Type': 'application/json'
         },
         method: 'PUT',
         body: JSON.stringify(data)
       });
+
+      return await response.json();
     },
+
+    /**
+     * Открепляет файл от сущности по id сущности и id файла(-ов)
+     * @param data
+     * @returns Файл(-ы)
+     */
+    async unpinFile(
+      data: UnpinDocumentDtoType
+    ): Promise<ModelDocuments | ModelDocuments[] | null> {
+      const response = await Req(`api/documents/unpin-documents`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      return await response.json();
+    },
+
     clearAllFiles() {
       this._filesByParams = [];
     },

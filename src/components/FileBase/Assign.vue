@@ -187,7 +187,7 @@ const responsDetal = (detals: ModelDetal[]): void => {
   for (const entity of detals) {
     files.value.detals.push(entity);
     filesStore
-      .setDetalForFile({
+      .attachFileByIdToEntity({
         idEntity: entity.id,
         idDocument: files.value?.id,
         typeEntity: ModuleIncludeForDocumentEnum.detal
