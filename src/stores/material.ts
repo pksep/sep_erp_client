@@ -8,7 +8,6 @@ import {
   GetMaterialsProviderPaginateDtoZodType,
   IGetArchiveEntities,
   IPaginationReturnData,
-  ModelDocuments,
   ModelMaterial,
   ModelSubtypeMaterial,
   ModelTypeMaterial,

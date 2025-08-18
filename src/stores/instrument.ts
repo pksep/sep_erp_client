@@ -7,7 +7,6 @@ import {
   IGetArchiveEntities,
   InstansTypeInstrument,
   InstrumentPaginationDtoType,
-  ModelDocuments,
   ModelInstrument,
   ModelNameInstrument,
   ModelPInstrument,

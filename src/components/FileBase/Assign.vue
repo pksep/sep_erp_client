@@ -95,15 +95,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 
 import { useAuthStore } from '@/stores/auth';
-import { useMaterialStore } from '@/stores/material';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
-import { useEquipmentStore } from '@/stores/equipment';
 import { useFilesStore } from '@/stores/files';
-import { useInstrumentStore } from '@/stores/instrument';
-import { useInventaryStore } from '@/stores/inventary';
-import { useUsersStore } from '@/stores/users';
-import { useCompanyStore } from '@/stores/company';
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
@@ -131,16 +123,8 @@ import {
 } from '@sep-erp-server/zod-shared';
 import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 
-const usersStore = useUsersStore();
-const inventaryStore = useInventaryStore();
-const instrumentStore = useInstrumentStore();
 const filesStore = useFilesStore();
-const equipmentStore = useEquipmentStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const materialStore = useMaterialStore();
 const authStore = useAuthStore();
-const companyStore = useCompanyStore();
 
 const props = withDefaults(defineProps<IAssignProps>(), {});
 

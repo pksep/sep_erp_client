@@ -7,10 +7,7 @@ import {
   ModelCompany,
   UpdateCompanyDtoZodType
 } from '@sep-erp-server/zod-shared/dist/company';
-import {
-  IPaginationReturnData,
-  ModelDocuments
-} from '@sep-erp-server/zod-shared';
+import { IPaginationReturnData } from '@sep-erp-server/zod-shared';
 
 export const useCompanyStore = defineStore('company', {
   state: () => ({

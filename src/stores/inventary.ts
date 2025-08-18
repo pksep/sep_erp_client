@@ -5,7 +5,6 @@ import {
   CreatePTInventaryDtoType,
   IGetArchiveEntities,
   InventaryPaginationDtoType,
-  ModelDocuments,
   ModelInventary,
   ModelPInventary,
   ModelPTInventary,

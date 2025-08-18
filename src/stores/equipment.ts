@@ -5,7 +5,6 @@ import {
   CreateEquipmentTypeDtoType,
   EquipmentPaginationDtoType,
   IGetArchiveEntities,
-  ModelDocuments,
   ModelEquipment,
   ModelEquipmentPType,
   ModelEquipmentType,
