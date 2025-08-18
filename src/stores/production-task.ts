@@ -2,6 +2,7 @@ import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import {
+  ChangeDueDateDto,
   CreateProductionTaskDtoZodType,
   EnumSubdivision,
   GetProductionTaskByUserDtoZodType,
@@ -17,16 +18,20 @@ import {
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   ProductionTaskByTypeOperationDtoZodType,
-  ResultWorksResponse,
+  ResultWorksData,
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
+  GetPercentCreatedByProductionTasksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType
 } from '@sep-erp-server/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
     _onlineBoardItems: [],
+    _onlineBoardCount: 0,
+    _onlineBoardProductionItems: [],
+    _onlineBoardProductionCount: 0,
     _planProductionTaskMo: [],
     _planProductionTaskAss: [],
     _planSelected: [],
@@ -36,6 +41,9 @@ export const useProductionTaskStore = defineStore('production_task', {
   }),
   getters: {
     getOnlineBoardItems: state => state._onlineBoardItems,
+    getOnlineBoardCount: state => state._onlineBoardCount,
+    getOnlineBoardProductionItems: state => state._onlineBoardProductionItems,
+    getOnlineBoardProductionCount: state => state._onlineBoardProductionCount,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
     getProductionTask: state => state._productionTask,
@@ -46,7 +54,7 @@ export const useProductionTaskStore = defineStore('production_task', {
   actions: {
     async fetchOnlineBoardItems(
       data: OnlineBoardWorkingDtoZodType
-    ): Promise<ModelMetaloworking[] | ModelAssemble[]> {
+    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
       const result = await Reqi(`api/online-board/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -57,12 +65,16 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
-      this.refreshOnlineBoardItems(result);
+      if (data.page) {
+        this.pushOnlineBoardItems(result.rows);
+      } else {
+        this.refreshOnlineBoardItems(result.rows, result.count);
+      }
       return result;
     },
     async fetchOnlineBoardProductionItems(
       data: OnlineBoardWorkingDtoZodType
-    ): Promise<ModelProductionTask[]> {
+    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
       const result = await Reqi(`api/online-board/production/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -72,8 +84,12 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
       if (!result) return null;
+      if (data.page) {
+        this.pushOnlineBoardProductionItems(result.rows, result.count);
+      } else {
+        this.refreshOnlineBoardProductionItems(result.rows, result.count);
+      }
 
-      this.refreshOnlineBoardItems(result);
       return result;
     },
     async fetchPlanForProductionTask(
@@ -122,6 +138,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       if (!result) return null;
       this.refreshProductionTask(result);
+      return result;
     },
     async fetchUpdateStatusProductionTask(
       data: UpdateStatusProductionTaskEnumDtoZodType
@@ -136,6 +153,27 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
       this.refreshStatusProductionTask(data);
+    },
+    /**
+     * Меняем дату готовности для ПЗ
+     * @param data
+     * @returns
+     */
+    async fetchUpdateDueDateProductionTask(
+      data: ChangeDueDateDto
+    ): Promise<ModelProductionTask> {
+      const result = await Reqi(`api/production-task/due-date`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (result) this.refreshDueDateProductionTask(data);
+
+      return result;
     },
     async fetchUpdateProductionTask(
       data: UpdateProductionTaskDtoZodType
@@ -164,6 +202,27 @@ export const useProductionTaskStore = defineStore('production_task', {
       const { workingPosition } = result;
 
       this.setSelectedPlan(workingPosition);
+      return result;
+    },
+
+    async fetchNeedsByProductionTask(
+      data: GetPercentCreatedByProductionTasksDtoZodType
+    ): Promise<number> {
+      const result = await Reqi(
+        `api/production-task/shipment/${data.productionType}/${data.id}`
+      );
+      if (!result) return 0;
+
+      return result;
+    },
+    async fetchCalculatePercentByProductionTask(
+      data: GetPercentCreatedByProductionTasksDtoZodType
+    ): Promise<number> {
+      const result = await Reqi(
+        `api/production-task/percent/${data.productionType}/${data.id}`
+      );
+      if (!result) return 0;
+
       return result;
     },
     async fetchGetTaskCount(): Promise<number> {
@@ -219,7 +278,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     async fetchGetResultWorks(
       data: GetResultWorksDtoZodType
-    ): Promise<ResultWorksResponse> {
+    ): Promise<ResultWorksData[]> {
       const result = await Reqi(`api/production-task/result-works`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -259,8 +318,34 @@ export const useProductionTaskStore = defineStore('production_task', {
         ? (this._planProductionTaskAss = result)
         : (this._planProductionTaskMo = result);
     },
-    refreshOnlineBoardItems(result: any) {
+    refreshOnlineBoardItems(
+      result: ModelMetaloworking[] | ModelAssemble[],
+      count = 0
+    ) {
       this._onlineBoardItems = result || [];
+      this._onlineBoardCount = count;
+    },
+    pushOnlineBoardItems(result: ModelMetaloworking[] | ModelAssemble[]) {
+      this._onlineBoardItems = this._onlineBoardItems.concat(result);
+      if (result.length === 0) {
+        this._onlineBoardCount = this._onlineBoardItems.length;
+      }
+    },
+    refreshOnlineBoardProductionItems(
+      result: ModelMetaloworking[] | ModelAssemble[],
+      count = 0
+    ) {
+      this._onlineBoardProductionItems = result || [];
+      this._onlineBoardProductionCount = count;
+    },
+    pushOnlineBoardProductionItems(
+      result: ModelMetaloworking[] | ModelAssemble[]
+    ) {
+      this._onlineBoardProductionItems =
+        this._onlineBoardProductionItems.concat(result);
+      if (result.length === 0) {
+        this._onlineBoardProductionCount = 0;
+      }
     },
     cleanProductionTask() {
       this._productionTask = [];
@@ -268,7 +353,9 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);
-      this._countProductionTask = result.count;
+      this._countProductionTask = result.rows.length
+        ? result.count
+        : this._productionTask.length;
     },
     refreshStatusProductionTask(
       result: UpdateStatusProductionTaskEnumDtoZodType
@@ -278,6 +365,13 @@ export const useProductionTaskStore = defineStore('production_task', {
       );
       if (!findProductionTask) return;
       findProductionTask.status = result.status;
+    },
+    refreshDueDateProductionTask(result: any) {
+      const findProductionTask = this._productionTask.find(
+        el => el.id === result.productionTaskId
+      );
+      if (!findProductionTask) return;
+      findProductionTask.dueDate = result.dueDate;
     },
     setSelectedPlan(selectedPlan: any) {
       this._planSelected = selectedPlan;

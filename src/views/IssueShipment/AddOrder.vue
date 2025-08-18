@@ -154,6 +154,9 @@
                   @click="openChangeProductModal"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   >{{ state.selectedProduct?.name }}
+                  <AlertTriangle
+                    v-if="state.selectedProduct?.attention"
+                    :text="state.selectedProduct?.description" />
                   <DiscontinuedIcon v-if="state.selectedProduct?.discontinued"
                 /></span>
                 <div
@@ -343,13 +346,12 @@
       />
 
       <ModalHistoryAction
-        v-if="state.historyModal"
         :open="state.historyModal"
-        @close="state.historyModal = false"
         :type="ActionEntityTypes.shipment"
         :entity-id="state.getOneShipments?.id"
         :name="state.historyActionName"
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+        @unmount-close="state.historyModal = false"
       />
 
       <PrintComplect
@@ -397,6 +399,7 @@ import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 import Loader from '@/UI/Loader.vue';
 import type { IDataTestidProp } from '@/utils/types/types';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

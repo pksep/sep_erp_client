@@ -82,6 +82,10 @@
                   :data-testid="`ModalKomplect-TableBody-RowName${izd.id}`"
                 >
                   {{ izd.name }}
+                  <AlertTriangle
+                    v-if="izd?.attention"
+                    :text="izd?.description"
+                  />
                   <DiscontinuedIcon v-if="izd.discontinued" />
                 </YTableTd>
                 <YTableTd
@@ -159,6 +163,7 @@ import { organiseListToFormat } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import print from 'print-js';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const authStore = useAuthStore();
 const shipmentStore = useShipmentStore();

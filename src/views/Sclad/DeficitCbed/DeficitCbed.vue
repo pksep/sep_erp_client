@@ -91,7 +91,7 @@
             </template>
             <template #search>
               <YSearch
-                class="deficit-cbed__search"
+                class="large-table__search"
                 :placeholder="$tt(state.deficitItems.searchPlaceholder)"
                 show-history
                 v-model="state.searchString"
@@ -151,7 +151,11 @@
                   @click.stop="showInformIzdel(cbed.id)"
                   @mousedown.stop
                 >
-                  {{ cbed.name }}
+                  {{ cbed.name
+                  }}<AlertTriangle
+                    v-if="cbed?.attention"
+                    :text="cbed?.description"
+                  />
                   <DiscontinuedIcon v-if="cbed.discontinued" />
                 </YTableTd>
                 <YTableTd
@@ -288,20 +292,20 @@
         :data-testid="`DeficitCbed-CbedModal${state.parametrsCbed}`"
       />
       <ModalShipmentsToIzed
+        v-if="state.shipmentKey"
         :id="state.idForSchipment"
         :type="state.typeForShipment"
-        v-if="state.shipmentKey"
         :key="state.shipmentKey"
         :acess="state.hasAcess"
         :data-testid="`DeficitCbed-ShipmentsToIzedModal${state.idForSchipment}`"
       />
       <ModalNeedShipmentsToSclad
+        :open="state.isShowBelongin"
         :id="state.selectIzd?.id"
         :acess="state.hasAcess"
-        :key="state.modalNeedShipKey"
-        :type="ActionEntityTypes.cbed"
-        v-if="state.modalNeedShipKey && state.selectIzd"
+        :type="IzdType.cbed"
         :data-testid="`DeficitCbed-NeedShipmentsToScladModal${state.selectIzd?.id}`"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalNormTimeOperation
@@ -342,8 +346,8 @@ import { deficitTableItems } from './deficit-table-items';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import { useAuthStore } from '@/stores/auth';
@@ -355,6 +359,7 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useStockOrderStore } from '@/stores/stock-order';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
@@ -370,6 +375,8 @@ const state = reactive({
 
   parametrs: null,
   isShowStartModal: false,
+
+  isShowBelongin: false,
 
   showDescriptionModal: false,
   description: '',
@@ -413,6 +420,10 @@ const tableRef = useTemplateRef('table');
 
 const unmountCloseStartModal = (): void => {
   state.isShowStartModal = false;
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowBelongin = false;
 };
 
 const searchStr = async (str: string): Promise<void> => {
@@ -640,6 +651,8 @@ const openNeedsShipmentsToSclad = izd => {
   state.selectIzd = izd;
   if (!state.selectIzd?.id) return showMessage('', 'Сборка не выбрана', 'w');
 
+  state.isShowBelongin = true;
+
   state.modalNeedShipKey = random(1, 999);
 };
 
@@ -831,11 +844,6 @@ td.deficit-cbed__checkbox {
       color: var(--border-blue);
     }
   }
-}
-
-.deficit-cbed__search {
-  max-width: 590px;
-  height: 40px !important;
 }
 
 .table-input {

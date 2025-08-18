@@ -8,6 +8,7 @@
       <h3>
         Заказ {{ state.pretterNumberOrder }}
         <span
+          v-if="!!state.selectProduct?.attention"
           class="warning-block"
           :data-testid="`${props.dataTestid}-Warning-Block`"
         >
@@ -56,11 +57,11 @@
           </div>
           <ModalHistoryAction
             :open="state.actionModal"
-            @close="state.actionModal = false"
             :type="ActionEntityTypes.shipment"
             :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+            @unmount-close="state.actionModal = false"
           />
           <Loader
             v-if="state.loader"
@@ -150,7 +151,7 @@
           <YButton
             class="history-btn"
             type="outline"
-            @click="historyAction()"
+            @click="historyAction"
             :data-testid="`${props.dataTestid}-HistoryAction`"
             >История изменений</YButton
           >
@@ -251,7 +252,13 @@
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
-      <YButton type="outline" @click="handleCloseModal"> Отменить </YButton>
+      <YButton
+        type="outline"
+        @click="handleCloseModal"
+        :data-testid="`${props.dataTestid}-CancelButton`"
+      >
+        Отменить
+      </YButton>
       <YButton
         :disabled="!state.addedShipments.length"
         @click="handleShip"
@@ -438,10 +445,10 @@ const childrenSord = async (id): Promise<void> => {
     shipmentsStore.setOneShipment(result);
 
     state.selectProduct = result.product;
-    state.listCbed = state.selectProduct.listCbed;
-    state.listDetal = state.selectProduct.listDetal;
-    state.listPokDet = state.selectProduct.listPokDet;
-    state.materialList = state.selectProduct.materialList;
+    state.listCbed = state.selectProduct?.listCbed || [];
+    state.listDetal = state.selectProduct?.listDetal || [];
+    state.listPokDet = state.selectProduct?.listPokDet || [];
+    state.materialList = state.selectProduct?.materialList || [];
 
     state.specificationList = state.listCbed
       .map(cbed => {

@@ -115,6 +115,11 @@ const unmountEndAnimation = (): void => {
   emit('unmount-end-animation');
 };
 
+watch([() => props.description, () => props.documents], () => {
+  state.description = props.description;
+  state.documents = props.documents;
+});
+
 watch(
   [() => state.description, () => state.documents],
   ([description, documents]) => {
@@ -122,6 +127,11 @@ watch(
     emit('unmount-documents', documents);
   }
 );
+
+watch([() => props.documents, () => props.description], () => {
+  state.description = props.description;
+  state.documents = props.documents;
+});
 
 watch(
   () => props.open,

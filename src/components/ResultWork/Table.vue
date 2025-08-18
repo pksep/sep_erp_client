@@ -162,7 +162,12 @@
               @click.stop="openModalEntity(mark)"
               @dblclick.stop="openModalEntity(mark)"
             >
-              {{ mark?.entity?.name }}
+              {{ mark?.entity?.name }} <br />
+              <AlertTriangle
+                v-if="mark.entity?.attention"
+                :text="mark.entity?.description"
+              />
+              <DiscontinuedIcon v-if="mark.entity?.discontinued" />
             </YTableTd>
             <YTableTd
               data-testid="ResultWork-TbodyRow-NumberOrder"
@@ -186,7 +191,7 @@
               data-testid="ResultWork-TbodyRow-preparationTime"
               class="center"
             >
-              {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
+              {{ getTime(mark.operation_execution_time).preTime }}
             </YTableTd>
             <YTableTd
               data-testid="ResultWork-TbodyRow-helperTime"
@@ -275,7 +280,7 @@ import {
   isImage,
   OperationTime
 } from '@sep-erp-server/zod-shared';
-import type { IRangeForDatePicker } from 'sep-yui';
+import { getLastTime, type IRangeForDatePicker } from 'sep-yui';
 import type {
   IResultWorkModel,
   IResultWorkTableProps
@@ -283,6 +288,8 @@ import type {
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const marksStore = useMarkStore();
 
@@ -320,22 +327,19 @@ watch(
   { deep: true }
 );
 
-watch(
-  [() => props.dateRange.start, () => props.dateRange.end],
-  async newValue => {
-    state.loader = true;
-    state.dateRange = wrapDate({
-      start: newValue[0],
-      end: newValue[1]
-    });
-    clearPaginationData();
-    await updateData(entity.value);
+watch([() => props.range.start, () => props.range.end], async newValue => {
+  state.loader = true;
+  state.dateRange = wrapDate({
+    start: newValue[0],
+    end: newValue[1]
+  });
+  clearPaginationData();
+  await updateData(entity.value);
 
-    state.loader = false;
-  }
-);
+  state.loader = false;
+});
 
-const openDescription = description => {
+const openDescription = (description: string): void => {
   state.openModal = true;
   state.description = description;
 };
@@ -351,12 +355,10 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-const wrapDate = (
-  dateRange: IRangeForDatePicker
-): { start: Date; end: Date } => {
+const wrapDate = (dateRange: IRangeForDatePicker): IRangeForDatePicker => {
   return {
-    start: dateRange?.start ? getUTCDate(dateRange?.start) : new Date(0),
-    end: dateRange?.end ? dateRange.end : new Date(8.64e15)
+    start: getUTCDate(dateRange?.start || new Date(0)),
+    end: getLastTime(dateRange?.end || new Date(8.64e15))
   };
 };
 
@@ -430,7 +432,7 @@ onMounted(async () => {
   marksStore.clearMarksData();
   clearPaginationData();
 
-  state.dateRange = wrapDate(props.dateRange);
+  state.dateRange = wrapDate(props.range);
 
   if (entity.value?.searchValue) state.searchData = entity.value.searchValue;
 

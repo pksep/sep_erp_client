@@ -17,7 +17,7 @@ export default {
       priceHors: 'Cost per man-hour',
       uthetWorkTime: 'Work time tracking'
     },
-    profile: 'My profile',
+    profile: 'My Profile',
     deficits: {
       designation: 'Designation',
       name: 'Name',
@@ -258,6 +258,27 @@ export default {
     [ActionEntityTypes.contact]: 'Contact',
     [ActionEntityTypes.company]: 'Company',
     [ActionEntityTypes.revision]: 'Revision'
+  },
+  operation: {
+    number: '№',
+    image: 'Изображение',
+    designation: 'Обозначение',
+    name: 'Наименование',
+    count: 'Кол-во, шт',
+    dateUrgency: 'Дата по срочности',
+    dateShipment: 'Дата плановой отгрузки',
+    parametrs: 'Параметры заготовки',
+    workpiece: 'Заготовка',
+    operations: 'Операции',
+    prevOperation: 'Предыдущая операция',
+    status: 'Статус',
+    complited: 'Сделано, шт',
+    remaining: 'Осталось, шт',
+    standartTime: 'Норма времени',
+    dataExecution: 'Дата исполнения',
+    executer: 'Исполнитель',
+    worked: 'Отработано, шт',
+    nextOperation: 'Следущая операция'
   },
   entityTypes: {
     [EntityTypes.product]: 'Products',

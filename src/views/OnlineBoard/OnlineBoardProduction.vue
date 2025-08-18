@@ -1,81 +1,125 @@
 <template>
-  <div data-testid="OnlineBoard-main" class="main" id="online-tablo">
-    <h3 data-testid="OnlineBoard-title">Онлайн табло по ПЗ</h3>
-    <div class="header-block">
-      <BoardFilters
-        :models-include="
-          state.workingType === StockOrderType.metall
-            ? [ModuleInclude.detal]
-            : [ModuleInclude.cbed, ModuleInclude.product]
-        "
-        :type="OnlineBoardEnum.onlineBoardProduction"
-        data-testid="OnlineBoard-boardFilters"
-        @unmount="unmountRefreshFilter"
-      />
-      <InformationBlocks
-        v-if="state.historySearch?.byOrder?.orderId"
-        :shipment-ids="state.historySearch.byOrder.orderId"
-      />
-    </div>
-    <OperationTableProduction
-      @unmount-dbclick="dbClickRows"
-      data-testid="OnlineBoard-operationTable"
-      :items="state.getOnlineBoardItems"
-      :key="state.keyOperationTable"
-      :working-type="state.workingType"
-    />
+  <BasePage data-testid="OnlineBoardProduction-main">
+    <template #title>Онлайн табло по ПЗ</template>
 
-    <div
-      data-testid="OnlineBoard-btnControlContainer"
-      class="container__out-btn-control"
-      id="btn-container"
-    >
+    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
+    <div>
+      <div class="header-block">
+        <BoardFilters
+          data-testid="OnlineBoard-boardFilters"
+          :type="OnlineBoardEnum.onlineBoard"
+          :working-type="state.workingType"
+          @unmount="unmountRefreshFilter"
+          @unmount-open-order-filter="unmountOpenOrderFilter"
+        />
+      </div>
       <div
-        data-testid="OnlineBoard-btnControl"
-        class="btn-control out-btn-control wh_70p"
+        class="content-block"
+        :class="{ 'content-block-small': state.openOrderFilter }"
+        id="online-tablo"
       >
-        <button
+        <YSwitch
+          class="switch"
+          :items="types"
+          @change="filterTypeWorkers"
+          :default-value="state.defaultWorkingLabel"
+        />
+        <OperationTableProduction
+          @unmount-dbclick="dbClickRows"
+          data-testid="OnlineBoard-operationTable"
+          :items="getOnlineBoardItems"
+          :key="state.keyOperationTable"
+          :working-type="state.workingType"
+          :page="state.page"
+          :search-string="state.searchString"
+          :type-operation-id="state.filters?.typeOperationId"
+          @unmount-search="handleSearch"
+          @unmount-pagination="handlePaginate"
+        />
+      </div>
+
+      <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+        <YButton
           data-testid="OnlineBoard-PrintButton"
-          class="btn-small btn-add"
           @click="printPage"
+          size="small"
         >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
           Печать
-        </button>
+        </YButton>
       </div>
     </div>
-  </div>
+  </BasePage>
   <ModalOneProductionTask
     :production-task-id="state.selectProductionTaskId"
     v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
     :key="state.modalProductionTaskKey"
     :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
   />
-  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
-import { computed, nextTick, reactive } from 'vue';
-import BoardFilters from '@/components/OnlineBoard/BoardFilters';
+import { computed, nextTick, onMounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModuleInclude, StockOrderType } from '@sep-erp-server/zod-shared';
-import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
 import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
+import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import { useRoute } from 'vue-router';
+import useSwitch from '@/extensions/use-switch';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
+
+const getOnlineBoardItems = computed(() => {
+  const tableData = [];
+  productionTaskStore.getOnlineBoardProductionItems.forEach((item, inx) => {
+    tableData.push({
+      productionCount: item.production.length || 1,
+      dueData: item.due_data,
+      id: item.id,
+      number: inx + 1
+    });
+    item.production.forEach(prod => {
+      tableData.push(prod);
+    });
+  });
+
+  return tableData;
+});
+
+const { types, handleSwitch } = useSwitch([
+  {
+    label: 'Металлобработка',
+    value: StockOrderType.metall
+  },
+  {
+    label: 'Сборка',
+    value: StockOrderType.ass
+  }
+]);
 
 const productionTaskStore = useProductionTaskStore();
+const route = useRoute();
 const state = reactive({
+  page: 0,
+  searchString: '',
   keyOperationTable: uuidv4(),
-  getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
-  workingType: StockOrderType.metall,
+  workingType:
+    (route.query.orderType as StockOrderType) || StockOrderType.metall,
+  defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
-  loader: false,
+  loader: true,
   selectProductionTaskId: null,
-  modalProductionTaskKey: null
+  modalProductionTaskKey: null,
+  filters: null,
+  openOrderFilter: false
 });
 
 const dbClickRows = (item: any): void => {
@@ -85,20 +129,27 @@ const dbClickRows = (item: any): void => {
   state.modalProductionTaskKey = uuidv4();
 };
 
-const unmountRefreshFilter = async (filters: IFilterObject) => {
+const unmountRefreshFilter = async (filters?: IFilterObject) => {
+  if (filters) {
+    state.filters = filters;
+    state.keyOperationTable = uuidv4();
+    state.page = 0;
+  }
+
   state.loader = true;
   state.historySearch = null;
 
-  state.workingType = filters?.productionWorkType || StockOrderType.metall;
-
   const parametrs = {
-    range: filters.range,
+    page: state.page,
     workingType: state.workingType,
-    typeOperationId: filters?.typeOperationId,
-    employeId: filters?.employeId,
-    searchStr: filters?.searchStr,
-    byParents: filters?.byParents,
-    byOrder: filters?.byOrder,
+    typeOperationId: state.filters.typeOperationId,
+    employeId: state.filters.employeId,
+    range: state.filters.range,
+    searchStr: state.searchString,
+    byParents: state.filters.byParents,
+    byOrder: state.filters.byOrder,
+    childrenByProductionTaskIds:
+      state.filters.childrenByProductionTaskIds || [],
     userByProductioinTask: filters?.userByProductioinTask
   };
 
@@ -115,7 +166,10 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
   await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
 
   state.loader = false;
-  state.keyOperationTable = uuidv4();
+};
+
+const unmountOpenOrderFilter = (open: boolean): void => {
+  state.openOrderFilter = open;
 };
 
 const printPage = () => {
@@ -128,25 +182,87 @@ const printPage = () => {
       targetStyles: ['*'],
       documentTitle: 'Онлайн табло',
       ignoreElements: ['checbox_th', 'search_th', 'btn-container'],
-      font_size: '10pt'
+      font_size: '10pt',
+      maxWidth: '100%',
+      style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+        .no-print{
+          display: none !important;
+        }
+      }
+    `
     });
 
     state.loader = false;
   });
 };
+
+const handleSearch = (q: string) => {
+  state.searchString = q.trim();
+  state.page = 0;
+  unmountRefreshFilter();
+};
+
+const handlePaginate = (page: number) => {
+  state.page = page;
+  unmountRefreshFilter();
+};
+
+const filterTypeWorkers = async (choosed: ISwitchEmitItem<StockOrderType>) => {
+  state.workingType = handleSwitch(choosed);
+  state.keyOperationTable = uuidv4();
+  state.page = 0;
+  await unmountRefreshFilter();
+};
+
+onMounted(() => {
+  state.defaultWorkingLabel =
+    route.query.orderType === StockOrderType.ass
+      ? 'Сборка'
+      : 'Металлообработка';
+});
 </script>
 
 <style scoped>
-.main {
-  width: 1400px;
-}
 .header-block {
   display: flex;
   justify-content: space-between;
+  margin-bottom: 15px;
 }
 
 .header-block > div:first-child {
   flex: 1;
   margin-right: 10px;
+}
+
+.content-block {
+  background-color: var(--white);
+  padding: 15px;
+  border-radius: 5px;
+  height: calc(100vh - 340px);
+
+  &.content-block-small {
+    margin-left: 390px;
+    width: calc(100% - 390px);
+  }
+}
+
+.switch {
+  width: fit-content !important;
+  background-color: var(--blue15) !important;
+  margin-bottom: 10px !important;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: end;
+  margin-top: 15px;
 }
 </style>

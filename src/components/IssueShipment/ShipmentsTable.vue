@@ -84,7 +84,7 @@
                 width="69"
                 :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
               >
-                Кол-во, дней
+                Кол-во дней
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
@@ -130,6 +130,7 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                style="padding-inline: 10px"
                 width="119"
                 :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
               >
@@ -282,18 +283,10 @@
                   :data-testid="`${props.dataTestid}-Product-Wrapper`"
                 >
                   {{ shipments.product ? shipments.product.name : 'Нет Изделия'
-                  }}<span
-                    class="warning-block"
-                    v-if="shipments.bron"
-                    :data-testid="`${props.dataTestid}-Product-WarningBlock`"
-                  >
-                    <YIcon
-                      name="alert-triangle"
-                      width="20"
-                      height="20"
-                      class="warning-block"
-                    />
-                  </span>
+                  }}<AlertTriangle
+                    v-if="shipments.product?.attention"
+                    :text="shipments.product?.description"
+                  />
                   <DiscontinuedIcon v-if="shipments.product?.discontinued" />
                 </div>
               </YTableTd>
@@ -318,6 +311,7 @@
               </YTableTd>
               <YTableTd
                 class="table-yui-kit__td center"
+                :class="{ color_red: daysToGo(shipments.date_shipments) < 0 }"
                 width="84"
                 :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
               >
@@ -518,7 +512,7 @@ import {
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { reactive, computed, watch, onMounted, nextTick } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -531,6 +525,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -539,7 +534,8 @@ const emit = defineEmits(['unmount', 'select', 'delete']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
-  deleteIcon: false
+  deleteIcon: false,
+  dataTestid: 'Shipment'
 });
 
 const state = reactive({
@@ -908,8 +904,9 @@ defineExpose({
 
 <style scoped>
 div.shipments-content {
-  &:not(:has(.in-modal)) {
-    height: calc(100vh - 318px);
+  &:not(:has(.in-modal)).is-sclad {
+    height: fit-content;
+    max-height: calc(100vh - 318px);
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
@@ -934,7 +931,7 @@ div.shipments-content {
   max-height: calc(100vh - 320px);
 
   & th {
-    line-height: 100%;
+    line-height: 18px;
     height: 66px;
   }
 

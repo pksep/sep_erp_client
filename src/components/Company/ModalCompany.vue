@@ -329,26 +329,37 @@
           :data-testid="`${props.dataTestid}-CompaniesButtons-Cancel`"
           >Отменить</YButton
         >
-        <YButton
-          @click="state.banDialogOpen = true"
-          :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
-          >Удалить</YButton
-        >
+
         <YButton
           @click="saveCompany"
           :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
           >Сохранить</YButton
         >
+
+        <YButton
+          @click="state.banDialogOpen = true"
+          class="position-right"
+          type="outline"
+          :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
+        >
+          <template v-slot:left-icon>
+            <YIcon name="archive" width="18" height="18" /> </template
+          >Архив</YButton
+        >
       </div>
     </div>
 
-    <BanDialog
-      :dialog-open="state.banDialogOpen"
-      name="Компания"
-      :data-testid="`${props.dataTestid}-BanDialog`"
-      @ban="banCompany"
-      @cancel="() => (state.banDialogOpen = false)"
-    />
+    <ModalConfirm
+      :open="state.banDialogOpen"
+      @unmount-confirm="banCompany"
+      @unmount-close="state.banDialogOpen = false"
+    >
+      <template #title>Архив</template>
+
+      <template #default>
+        Вы уверены, что хотите перенести в архив “Компания”?
+      </template>
+    </ModalConfirm>
   </YModal>
 
   <ModalHistoryAction
@@ -358,7 +369,7 @@
     :entity-id="state.entity.id"
     :name="state.historyActionName"
     :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-    @close="state.historyModal = false"
+    @unmount-close="state.historyModal = false"
   />
 </template>
 
@@ -369,7 +380,7 @@ import {
   IModalCompany
 } from '@/components/Company/interfaces/interface';
 import { useCompanyStore } from '@/stores/company';
-import BanDialog from '@/UI/BanDialog.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';

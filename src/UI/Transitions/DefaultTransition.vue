@@ -5,9 +5,13 @@
 </template>
 
 <script setup lang="ts">
+import { TransitionHooks, TransitionProps } from 'vue';
+
 defineOptions({
   name: 'DefaultTransition'
 });
+defineProps<TransitionProps>();
+defineEmits<TransitionHooks>();
 </script>
 
 <style>

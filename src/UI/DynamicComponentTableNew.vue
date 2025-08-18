@@ -35,7 +35,7 @@
           >
             <td class="table-yui-kit__td">
               {{ mat?.name
-              }}<span class="exclamation_item" v-if="mat?.attention">!</span>
+              }}<AlertTriangle v-if="mat?.attention" :text="mat?.description" />
             </td>
           </tr>
         </tbody>
@@ -45,6 +45,7 @@
 </template>
 <script setup lang="ts">
 import { IDynamicComponentTableProps } from '@/UI/interfaces/interfaces';
+import AlertTriangle from './AlertTriangle.vue';
 
 const emit = defineEmits([
   'search',

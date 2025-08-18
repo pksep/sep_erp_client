@@ -101,6 +101,10 @@
           </td>
           <td :data-testid="`TableComplectSclad-CellName${shipments.id}`">
             {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+            <AlertTriangle
+              v-if="shipments.product?.product?.attention"
+              :text="shipments.product?.product?.description"
+            />
             <DiscontinuedIcon v-if="shipments.product.discontinued" />
           </td>
           <td
@@ -279,9 +283,9 @@
     />
     <ModalAddWaybill
       :open="state.showWaybill"
-      :assemblyId="state.selectedAss?.id"
+      :assembly-id="state.selectedAss?.id"
       :type-open="'see'"
-      :data-testid="`${props.dataTestid}-ModalAddWaybill${state.selectedAss?.id}`"
+      :data-testid="`${props.dataTestid}-ModalAddWaybill`"
       @close="state.showWaybill = false"
     />
   </div>
@@ -307,6 +311,7 @@ import { ITableComplectScladProps } from '@/components/IssueShipment/interfaces/
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

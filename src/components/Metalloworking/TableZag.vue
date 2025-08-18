@@ -1,8 +1,8 @@
 <template>
-  <div class="table-yui-kit__border" v-if="props.characteristics">
+  <div class="table-yui-kit__border" v-if="isSomeExistValue">
     <table class="table-yui-kit">
       <tbody>
-        <tr class="table-yui-kit__tr">
+        <tr class="table-yui-kit__tr" v-if="props.characteristics?.length">
           <th class="table-yui-kit__th colored left" width="30%">Д</th>
           <td class="table-yui-kit__td left" width="30%">мм</td>
           <td class="table-yui-kit__td" width="60%">
@@ -63,8 +63,19 @@
 
 <script setup lang="ts">
 import { ITableZagProps } from '@/components/Metalloworking/interfaces/interfaces';
+import { computed } from 'vue';
 
 const props = withDefaults(defineProps<ITableZagProps>(), {});
+const isSomeExistValue = computed(
+  () =>
+    props.characteristics?.length ||
+    props.characteristics?.width ||
+    props.characteristics?.height ||
+    props.characteristics?.wallThickness ||
+    props.characteristics?.outsideDiameter ||
+    props.characteristics?.thickness ||
+    props.characteristics?.areaCrossSectional
+);
 </script>
 
 <style scoped>

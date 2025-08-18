@@ -102,8 +102,12 @@ export const useAssembleStore = defineStore('assemble', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.allAssemble(result, data.sortReadines);
 
+      if (data.page === 0) {
+        this.setAssemblePagination(result);
+      } else {
+        this.allAssemblePagination(result);
+      }
       this._assembles = sortProductionItems<ModelAssemble>({
         itemToSort: this._assembles,
         shipmentPath: [['shipment']],
@@ -126,7 +130,12 @@ export const useAssembleStore = defineStore('assemble', {
 
       const result: Promise<IPaginationReturnData<ModelAssemble>> =
         await res.json();
-      this.allAssemble(result);
+
+      if (data.page === 0) {
+        this.setAssemblePagination(result);
+      } else {
+        this.allAssemblePagination(result);
+      }
 
       this._assembles = sortProductionItems<ModelAssemble>({
         itemToSort: this._assembles,
@@ -360,7 +369,7 @@ export const useAssembleStore = defineStore('assemble', {
     ): Promise<boolean> {
       const res = await Req(`api/assemble/complectkit/update`, {
         method: 'put',
-        body: JSON.stringify(data)
+        body: data
       });
       if (!res.ok) return false;
       const result: ModelAssembleKit = await res.json();
@@ -484,13 +493,19 @@ export const useAssembleStore = defineStore('assemble', {
         }
       });
     },
-    allAssemblePagination(res) {
+    setAssemblePagination(res) {
+      this._assembles = res.rows;
       this._assembleCount = res.rows.length ? res.count : 0;
+    },
+    allAssemblePagination(res) {
       this._assembles = this._assembles.concat(res.rows);
+      this._assembleCount = res.rows.length ? Infinity : 0;
     },
     allAssemble(result, sortReadiness?: string) {
       const arr = [];
-      this._assembleCount = result?.count || 0;
+      this._assembleCount = result.rows.length
+        ? result.count
+        : this._assembles.length;
 
       for (const ass of result?.rows ? result.rows : result) {
         ass.tech_process = [];
@@ -502,6 +517,7 @@ export const useAssembleStore = defineStore('assemble', {
          */
         if (sortReadiness === 'yes' && ass.collected < 0) continue;
         if (sortReadiness === 'no' && ass.collected > 0) continue;
+        if (this._assembles.some(assemble => assemble.id === ass.id)) continue;
         arr.push(ass);
       }
 

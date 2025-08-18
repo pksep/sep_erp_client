@@ -222,14 +222,16 @@
           @mousedown.stop
           @click.stop="togglePopover(product.id)"
         >
-          <YPopover
-            :is-show="statePopover.popoverOpen[product.id]"
-            class="deficit-izd-table__popover"
-            @close="closePopover(product.id)"
-            :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
-            :options="product.popoverOptions"
-            data-testid="DeficitIzdTable-Row-Actions-Popover"
-          />
+          <div class="center_block">
+            <YPopover
+              :is-show="statePopover.popoverOpen[product.id]"
+              class="deficit-izd-table__popover"
+              @close="closePopover(product.id)"
+              :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
+              :options="product.popoverOptions"
+              data-testid="DeficitIzdTable-Row-Actions-Popover"
+            />
+          </div>
         </YTableTd>
 
         <YTableTd
@@ -267,6 +269,10 @@
             data-testid="DeficitIzdTable-Row-Name-Link"
           >
             {{ product.name }}
+            <AlertTriangle
+              v-if="product?.attention"
+              :text="product?.description"
+            />
             <DiscontinuedIcon v-if="product.discontinued" />
           </span>
         </YTableTd>
@@ -354,7 +360,7 @@
           class="deficit-izd-table__td deficit-izd-table__td_center"
           data-testid="DeficitIzdTable-Row-Norm"
         >
-          {{ product.parametrs?.[0]?.znach }}
+          {{ getTimeFromHour(product.parametrs?.[0]?.znach) }}
         </YTableTd>
 
         <!-- СВОЕ -->
@@ -415,6 +421,8 @@ import {
 
 import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeFromHour } from '@/utils/time';
 
 defineOptions({
   name: 'DeficitIzdTable'

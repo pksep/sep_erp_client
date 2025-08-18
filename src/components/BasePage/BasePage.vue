@@ -1,13 +1,15 @@
 <template>
   <main class="base-page" :data-testid="props.dataTestid">
-    <h3
-      v-if="$slots.title"
-      class="base-page__title"
-      :data-testid="`${props.dataTestid}-Title`"
-    >
-      <slot name="title" />
-    </h3>
-    <slot />
+    <div class="base-page__content">
+      <h3
+        v-if="$slots.title"
+        class="base-page__title"
+        :data-testid="`${props.dataTestid}-Title`"
+      >
+        <slot name="title" />
+      </h3>
+      <slot />
+    </div>
   </main>
 </template>
 
@@ -24,6 +26,11 @@ defineOptions({
 </script>
 
 <style scoped>
+.base-page {
+  width: 100%;
+  gap: 15px;
+}
+
 .base-page__title {
   padding: 10px 0 15px 0;
   margin: 0;

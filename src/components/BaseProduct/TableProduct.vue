@@ -8,7 +8,7 @@
       :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
       :total-items-count="productStore.allProductsCount"
-      :with-operations-items-count="state.withOperationsProductsCount.length"
+      :with-operations-items-count="state.productsWithOperations"
       :loader="state.loader"
       @unmount-pagination="unmountPagination"
       @clear-all-items-mutation="productStore.clearProduct"
@@ -47,13 +47,7 @@
           v-for="product in state.allProduct"
           :key="product.id"
           class="table-yui-kit__tr"
-          @click="
-            e =>
-              emit('unmount_set_product', {
-                product,
-                e: (e.target as HTMLElement).parentElement
-              })
-          "
+          @click="e => umountSetElements(product, e.target as HTMLElement)"
           @dblclick="
             () => {
               emit('unmount_db_set_product', product);
@@ -80,14 +74,12 @@
             width="55%"
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
-            {{ product.name
-            }}<span
-              class="warning-block"
-              v-if="product.attention"
-              :data-testid="`TableProduct-TableBody-Attention${product.id}`"
-            >
-              <YIcon name="alert-triangle" width="20" height="20" />
-            </span>
+            {{ product.name }}
+            <AlertTriangle
+              v-if="product?.attention"
+              :text="product?.description"
+            />
+
             <DiscontinuedIcon v-if="product.discontinued" />
           </td>
         </tr>
@@ -102,6 +94,7 @@ import { useProductStore } from '@/stores/product';
 import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 
@@ -116,6 +109,7 @@ const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 const state = reactive({
   loader: false,
   withOperationsProductsCount: [],
+  productsWithOperations: computed(() => productStore.productsWithOperations),
   allProduct: computed(() => productStore.allProduct),
   unmountPaginationData: null
 });
@@ -135,6 +129,13 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   await updateDataFetch();
 };
 
+const umountSetElements = (product, e: HTMLElement) => {
+  emit('unmount_set_product', {
+    product,
+    e: e.parentElement
+  });
+};
+
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
     ...state.unmountPaginationData,
@@ -148,8 +149,8 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsProductsCount =
-    await productStore.fetchAllProductOperation();
+
+  await productStore.fetchAllProductOperation();
   state.loader = false;
 });
 </script>

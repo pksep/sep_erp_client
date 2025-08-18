@@ -1,14 +1,17 @@
 import {
   ActionEntityTypes,
   AssembleStatus,
+  EntityTypes,
   ModelAssemble
 } from '@sep-erp-server/zod-shared';
 
-import type { IDataTestidProp } from '@/utils/types/types';
+import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IComplectationTableProps extends IDataTestidProp {
-  izdel: any;
+  entity: any;
+  techProcessId?: number;
+  entityType?: ActionEntityTypes;
 }
 
 export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
@@ -20,23 +23,63 @@ export interface IModalOperationPathEmit extends IYModalEmit {
 }
 
 export interface ITableOperationProps extends IDataTestidProp {
-  parentData?: {
-    parentType: string | null;
-    parentId: number | null;
-  };
+  tableHeader: TableHeaderConfig;
+  tableBody: IAssemblyTableOperationBodyItem[];
+  selected?: Set<number | string>;
   isAssembly?: boolean;
-  selectStatusOperation: AssembleStatus;
-  starting_print: boolean;
-  type_operation_id: string;
 }
 
 export interface ITableOperationBodyProps extends IDataTestidProp {
-  type_operation_id: string;
-  name_operaiton: string;
+  operationId: number;
+  operationName: string;
   setResponsibleUsers?: boolean;
 }
 
 export interface IAssemblyKitByParent extends IDataTestidProp {
   entityId: number;
   entityType: ActionEntityTypes;
+}
+export interface ITableOperationEmits {
+  (e: 'unmount-search', str: string): void;
+  (e: 'unmount-pagination', event: Event): void;
+}
+
+export interface IAssemblyTableOperationBodyItem {
+  id?: number;
+  number?: number;
+  entityId?: number;
+  type?: EntityTypes;
+  ban?: boolean;
+  image?: string;
+  name?: string;
+  discontinued?: boolean;
+  attention?: boolean;
+  articl?: string;
+  count?: number;
+  dateByUrgency?: string;
+  datePlanOrdered?: string;
+  operations?: number;
+  status: AssembleStatus;
+  statusBadgesType: 'orange' | 'blue' | 'green';
+  maked?: number;
+  remainder?: number;
+  preTime?: number;
+  auxTime?: number;
+  mainTime?: number;
+  marks?: {
+    id: number;
+    dateExecution: string;
+    countOfComplete?: number;
+    executor: string;
+    description?: string;
+    kol?: number;
+    brak?: boolean;
+    quantityShipped?: number;
+  }[];
+  description?: string;
+  current?: {
+    id?: number;
+    inx?: number;
+    maxCreateByComplect: number;
+  };
 }

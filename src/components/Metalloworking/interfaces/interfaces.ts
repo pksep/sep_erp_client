@@ -1,8 +1,21 @@
-import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
+import {
+  DetalWorkpieceCharacteristics,
+  MetalloworkingStatus,
+  ModelDetal,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import {
+  ITableEmit,
+  ITableItemPopover,
+  ITableItemSelected,
+  ITableProps,
+  ITableSelectEmit
+} from '@/UI/interfaces/interfaces';
 
 export interface IModalOperationPathMetaloworkingProps extends IDataTestidProp {
   metaloworkingId: number;
+  detal?: ModelDetal;
 }
 
 export interface ITableOperationProps extends IDataTestidProp {
@@ -26,4 +39,105 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   name_operaiton?: string;
   filterByIds?: number[];
   setResponsibleUsers?: boolean;
+}
+
+export interface IShortOperationItem {
+  id: number;
+  tOperationId: number;
+  name: string;
+  total?: number;
+  complited?: number;
+}
+
+export interface IMetalloworkingTableOperationItem {
+  number: number;
+  image: string;
+  designation: string;
+  name: string;
+  count: number;
+  dateUrgency: string;
+  dateShipment: string;
+  parametrs: DetalWorkpieceCharacteristics;
+  workpiece: string;
+  operations: number;
+  prevOperation?: IShortOperationItem | null;
+  status: string;
+  complited: number;
+  remaining: number;
+  standartTime: string;
+  dataExecution: string;
+  executer: string;
+  worked: string;
+  nextOperation?: IShortOperationItem | null;
+}
+
+export interface IMetalloworkingTableOperationItemExtenasion
+  extends Omit<IMetalloworkingTableOperationItem, 'number'> {
+  id: number;
+  detalId: number;
+  shipmentId: number;
+  currentId: number;
+  currentTypeId: number;
+  descriptions: string;
+  attention: boolean;
+  discontinued: boolean;
+  documents: ModelDocuments[];
+  statusBadgesType: 'blue' | 'orange' | 'green';
+}
+
+export interface IMetalloworkingTableOperationBodyProps {
+  typeOperationId: number | null;
+}
+
+export interface IMetalloworkingTableOperationItemWithAction
+  extends IMetalloworkingTableOperationItemExtenasion,
+    ITableItemSelected,
+    ITableItemPopover {}
+
+export interface IMetalloworkinTableOperationProps
+  extends ITableProps<keyof IMetalloworkingTableOperationItem> {
+  items: IMetalloworkingTableOperationItemExtenasion[];
+}
+
+export interface IMetalloworkinTableOperationEmit
+  extends ITableEmit,
+    ITableSelectEmit {}
+export interface IMetalloworkingTableItem {
+  orderedByProduction: number;
+  ordered: number;
+  dateByUrgency: string;
+  dateShipment: string;
+  workpieceParameters: DetalWorkpieceCharacteristics;
+  material: string;
+  readness: number;
+  operations: number;
+  timeToProduction: string;
+  waste: number;
+}
+
+export interface IMetalloworkingExtensionTableItem
+  extends Omit<IMetalloworkingTableItem, 'number'> {
+  id: number;
+  attention: boolean;
+  discontinued: boolean;
+  entityId: number;
+  description: string;
+  documents: ModelDocuments[];
+}
+
+export interface IMetalloworkingTableItemWithActions
+  extends IMetalloworkingExtensionTableItem {
+  isSelected: boolean;
+  popovers: { value: string; function: () => void }[];
+}
+
+export interface IMetalloworkingTableProps
+  extends ITableProps<keyof IMetalloworkingTableItem>,
+    IDataTestidProp {
+  items: IMetalloworkingExtensionTableItem[];
+}
+
+export interface IMetalloworkingTableEmit extends ITableEmit {
+  (e: 'unmount-select', ids: number[]): void;
+  (e: 'unmount-update', detalId: number): void;
 }

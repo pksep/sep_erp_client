@@ -1,7 +1,6 @@
 <template>
   <YModal
     :open="state.openModal"
-    ref="modalRef"
     @close="closeModal"
     class="basefile__modal"
     :data-testid="`${props.dataTestid}-Modal`"
@@ -209,6 +208,7 @@
         Загрузить все файлы
       </YButton>
     </div>
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -226,7 +226,6 @@ import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { useTemplateRef } from 'vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -245,6 +244,7 @@ const state = reactive({
     [FileType.DXF]: 'DXF',
     [FileType.SD]: 'Сопутствующие документы (тип СД)'
   },
+  loader: false,
   urlImg: '',
   imgShow: false,
   openModal: false,
@@ -255,8 +255,6 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
-
-const modalRef = useTemplateRef('modalRef');
 
 const checkUniqueName = debounce(async (index: number): Promise<void> => {
   const currentFile =
@@ -288,7 +286,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
     return;
   }
-
+  state.loader = true;
   const formData = new FormData();
   const dataArr = [];
 
@@ -339,10 +337,9 @@ const addFiles = async (getFormData = 'pushfile') => {
 };
 
 const closeModal = (): void => {
+  state.loader = false;
   state.openModal = false;
   state.arrItemsFile = [];
-  modalRef.value?.closeDialog();
-  console.log('ref', modalRef.value);
   emit('close');
 };
 

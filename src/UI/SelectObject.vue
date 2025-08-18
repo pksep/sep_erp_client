@@ -165,12 +165,7 @@
     <button
       class="btn btn-del"
       @click="clear"
-      v-if="
-        state.manyObjects.products?.length ||
-        state.manyObjects.cbeds?.length ||
-        state.manyObjects.detals?.length ||
-        state.setObject
-      "
+      v-if="state.setObject"
       data-testid="SelectObject-Button-Clear"
     >
       X
@@ -191,7 +186,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll';
+import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll.vue';
 import { ISelectObjectProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<ISelectObjectProps>(), {

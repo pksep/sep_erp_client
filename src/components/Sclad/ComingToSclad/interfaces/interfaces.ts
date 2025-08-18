@@ -5,7 +5,7 @@ import type {
   ModelWaybill,
   ModelWaybillProduct,
   ParentTypeEnum,
-  PositionItemType,
+  EntityTypes,
   UnitsEnum,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -59,7 +59,7 @@ export interface IWaybillTamplateModalEmit extends IYModalEmit {
 
 export interface IModalUpComingProps extends IDataTestidProp, IYModal {
   order?: any;
-  waybill_id?: number;
+  waybillId?: number;
   dataTestid?: string;
 }
 
@@ -106,7 +106,7 @@ export interface IComingToScladTooltipProps {
 
 export interface IUpComingTableProps extends IDataTestidProp {
   items: ModelWaybillProduct[];
-  type: WaybilTypeComingEnums;
+  type?: WaybilTypeComingEnums;
 }
 
 export interface IModalComingProps extends IYModal {
@@ -133,7 +133,7 @@ export interface IModalAddNewWaybillEmit extends IYModalEmit {
 export interface IComing extends Omit<ModelAssembleComing, 'type'> {
   isSelected: boolean;
   countParish: number;
-  type: PositionItemType;
+  type: EntityTypes;
   discontinued: boolean;
   attention: boolean;
   // для сборок массив выбранных наборов и их количества

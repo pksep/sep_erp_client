@@ -37,7 +37,7 @@ const selectTypeOperation = (tOperationId: number) => {
     query.productionOperationType = props.productionType;
 
   router.push({
-    path: 'task-by-toperation',
+    path: '/task-by-toperation',
     query
   });
 
@@ -51,7 +51,25 @@ const state = reactive({
 
 <style scoped>
 .block {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px 15px;
+  padding: 0;
+  background: var(--white);
+}
+
+.type-operation {
+  background-color: var(--blue15);
+  margin: 0;
+  box-shadow: none;
+  border-radius: 15px;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--black3);
+  height: 75px;
+  max-width: 300px;
+  width: 100%;
 }
 </style>

@@ -55,7 +55,11 @@
             {{ item.entity.designation }}
           </td>
           <td class="center" data-testid="POTableByTypeOperation-TableName">
-            {{ item.entity.name }}
+            {{ item.entity.name
+            }}<AlertTriangle
+              v-if="item.entity?.attention"
+              :text="item.entity?.description"
+            />
             <DiscontinuedIcon v-if="item.entity.discontinued" />
           </td>
           <td class="center" data-testid="POTableByTypeOperation-TableQuantity">
@@ -112,6 +116,7 @@ import { onMounted, reactive, computed } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 interface IPOTableByTypeOperationProps {
   items: any[];

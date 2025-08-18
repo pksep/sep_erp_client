@@ -69,7 +69,10 @@
             :data-testid="`${props.dataTestid}-TableRevision-TableData-Name`"
             class="table__revision-table-td__name"
             >{{ item.entity?.name
-            }}<DiscontinuedIcon v-if="item.discontinued" />
+            }}<AlertTriangle
+              v-if="item.entity?.attention"
+              :text="item.entity?.description"
+            /><DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
             class="center"
@@ -121,6 +124,7 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { revisionHistoryTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();

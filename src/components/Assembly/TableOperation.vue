@@ -1,574 +1,362 @@
 <template>
-  <div class="body_container" :data-testid="props.dataTestid">
-    <div
-      @scroll="callPagination"
-      class="scroll-table"
-      :style="{
-        height: 100 + state.getAssembles.length * 100 + 'px',
-        minHeight: 500 + 'px'
-      }"
-      data-testid="TableOperation-ScrollContainer-ScrollTalbe"
-    >
-      <table id="tablebody" data-testid="TableOperation-ScrollTable-Table">
-        <tbody
-          :class="state.css.tbody_header"
-          data-testid="TableOperation-TableHeader"
+  <YTable
+    @unmount-scroll="handlePagination"
+    :data-testid="props.dataTestid"
+    class="assembly-table-operation"
+  >
+    <template #head>
+      <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow`">
+        <YTableTh
+          :data-testid="`${props.dataTestid}-TableHeader-Checkbox`"
+          class="table-operation__th-checkbox"
+          rowspan="2"
+          v-if="false"
         >
-          <tr data-testid="TableOperation-TableHeaderRow">
-            <th id="th1" data-testid="TableOperation-Header-Number">
-              №
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th1')"
-                @change="thToggleShow('th1')"
-                data-testid="TableOperation-Header-Number-Checkbox"
-              />
-            </th>
-            <th id="th2" data-testid="TableOperation-Header-Image">
-              Изображение
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th2')"
-                @change="thToggleShow('th2')"
-                data-testid="TableOperation-Header-Image-Checkbox"
-              />
-            </th>
-            <th id="th3" data-testid="TableOperation-Header-Article">
-              Артикул
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th3')"
-                @change="thToggleShow('th3')"
-                data-testid="TableOperation-Header-Article-Checkbox"
-              />
-            </th>
-            <th id="th4" data-testid="TableOperation-Header-Name">
-              Наименование
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th4')"
-                @change="thToggleShow('th4')"
-                data-testid="TableOperation-Header-NameCheckbox"
-              />
-            </th>
-            <th
-              id="th5"
-              class="tooltip"
-              data-testid="TableOperation-Header-Quantity"
-            >
-              Кол-во, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th5')"
-                @change="thToggleShow('th5')"
-                data-testid="TableOperation-Header-QuantityCheckbox"
-              />
-              <p
-                class="tooltiptext"
-                data-testid="TableOperation-Header-QuantityTooltip"
-              >
-                Нужно собрать | Собрано | Осталось | Передано | Осталось
-              </p>
-            </th>
-            <th id="th21" data-testid="TableOperation-Header-UrgencyDate">
-              Дата по срочности
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th21')"
-                @change="thToggleShow('th21')"
-                data-testid="TableOperation-Header-UrgencyDate-Checkbox"
-              />
-            </th>
-            <th id="th6" data-testid="TableOperation-Header-PlanDate">
-              Дата план. отгрузки
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th6')"
-                @change="thToggleShow('th6')"
-                data-testid="TableOperation-Header-PlanDate-Checkbox"
-              />
-            </th>
-            <th id="th7" data-testid="TableOperation-Header-Order">
-              Заказ
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th7')"
-                @change="thToggleShow('th7')"
-                data-testid="TableOperation-Header-Order-Checkbox"
-              />
-            </th>
-            <th id="th8" data-testid="TableOperation-Header-Operations">
-              Операции
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th8')"
-                @change="thToggleShow('th8')"
-                data-testid="TableOperation-Header-Operations-Checkbox"
-              />
-            </th>
-            <th id="th9" data-testid="TableOperation-Header-Status">
-              Статус
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th9')"
-                @change="thToggleShow('th9')"
-                data-testid="TableOperation-Header-Status-Checkbox"
-              />
-            </th>
-            <th id="th10" data-testid="TableOperation-Header-Done">
-              Сделано, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th10')"
-                @change="thToggleShow('th10')"
-                data-testid="TableOperation-Header-Done-Checkbox"
-              />
-            </th>
-            <th id="th11" data-testid="TableOperation-Header-Left">
-              Осталось, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th11')"
-                @change="thToggleShow('th11')"
-                data-testid="TableOperation-Header-Left-Checkbox"
-              />
-            </th>
-
-            <th
-              id="th12"
-              class="th_showZagParam"
-              v-if="!state.showNormTime"
-              @click="changeShowNormTyime"
-              data-testid="TableOperation-Header-NormTime-Show"
-            >
-              <p class="showZagParam tooltip">
-                <span
-                  class="tooltiptext"
-                  data-testid="TableOperation-Header-NormTime-Show-Tooltip"
-                >
-                  Показать Норма времени
-                </span>
-              </p>
-
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th12')"
-                @change="thToggleShow('th12')"
-                data-testid="TableOperation-Header-NormTime-Show-Checkbox"
-              />
-            </th>
-
-            <th
-              id="th13"
-              v-if="state.showNormTime"
-              @click="changeShowNormTyime"
-              data-testid="TableOperation-Header-NormTime-Preparation"
-            >
-              Норма времени (подготовительное), шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th13')"
-                @change="thToggleShow('th13')"
-                data-testid="TableOperation-Header-NormTime-Preparation-Checkbox"
-              />
-            </th>
-            <th
-              id="th14"
-              v-if="state.showNormTime"
-              @click="changeShowNormTyime"
-              data-testid="TableOperation-Header-NormTime-Assistance"
-            >
-              Норма времени (вспомогательное), шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th14')"
-                @change="thToggleShow('th14')"
-                data-testid="TableOperation-Header-NormTime-Assistance-Checkbox"
-              />
-            </th>
-            <th
-              id="th15"
-              v-if="state.showNormTime"
-              @click="changeShowNormTyime"
-              data-testid="TableOperation-Header-NormTime-Main"
-            >
-              Норма времени (основное), шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th15')"
-                @change="thToggleShow('th15')"
-                data-testid="TableOperation-Header-NormTime-Main-Checkbox"
-              />
-            </th>
-            <th id="th16" data-testid="TableOperation-Header-ExecutionDate">
-              Дата исполнения
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th16')"
-                @change="thToggleShow('th16')"
-                data-testid="TableOperation-Header-ExecutionDate-Checkbox"
-              />
-            </th>
-            <th id="th17" data-testid="TableOperation-Header-DoneCount">
-              Кол-во сделано
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th17')"
-                @change="thToggleShow('th17')"
-                data-testid="TableOperation-Header-DoneCount-Checkbox"
-              />
-            </th>
-            <th id="th18" data-testid="TableOperation-Header-Executor">
-              Исполнитель
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th18')"
-                @change="thToggleShow('th18')"
-                data-testid="TableOperation-Header-Executor-Checkbox"
-              />
-            </th>
-            <th id="th19" data-testid="TableOperation-Header-Note">
-              Примечание
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th19')"
-                @change="thToggleShow('th19')"
-                data-testid="TableOperation-Header-Note-Checkbox"
-              />
-            </th>
-            <th id="th20" data-testid="TableOperation-Header-Mark">
-              Отметка
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th20')"
-                @change="thToggleShow('th20')"
-                data-testid="TableOperation-Header-Mark-Checkbox"
-              />
-            </th>
-          </tr>
-          <tr id="search_th" data-testid="TableOperation-SearchRow">
-            <th colspan="7" data-testid="TableOperation-Thead-Search">
-              <Search
-                :placeholder="'Поиск по артиклу и наименованию'"
-                @unmount="keySearch"
-                data-testid="TableOperation-SearchInput"
-              />
-            </th>
-            <th colspan="20" data-testid="TableOperation-Th-Empty"></th>
-          </tr>
-        </tbody>
-        <tbody
-          v-for="(ass, inx) of state.getAssembles"
-          :key="ass"
-          data-testid="TableOperation-Tbody-Assembly"
-        >
-          <tr
-            :class="
-              ass.entity?.ban || ass?.ban === true ? 'delete_operation' : ''
+          <YCheckbox
+            size="small"
+            :data-testid="`${props.dataTestid}-TableHeader-CheckboxSelectAll`"
+            :disabled="props.tableBody.length === 0"
+            @change="handleCheckAll"
+            :modelValue="
+              state.checkOperations.size === props.tableBody.length &&
+              props.tableBody.length !== 0
             "
-            data-testid="TableOperation-Tr-ObjectAss"
-            @click="setObject(ass)"
+          />
+        </YTableTh>
+        <template v-for="item of props.tableHeader.header" :key="item.label">
+          <YTableTh
+            :colspan="item.colspan || 1"
+            :rowspan="item.rowspan || 2"
+            :class="[
+              `table-operation__th-${item.label}`,
+              {
+                'table-operation__th-checked': props.selected.has(item.label)
+              }
+            ]"
+            :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}`"
           >
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th1"
-              class="center"
-              data-testid="TableOperation-ObjectAssembly-Index"
+            <template v-if="item.label.startsWith('popover')"></template>
+            <template v-else>
+              {{ $tt(`tableOperation.${item.label}`) }}
+            </template>
+          </YTableTh>
+        </template>
+      </YHeadTableRow>
+      <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow2`">
+        <template v-for="item of props.tableHeader.subHeader" :key="item.label">
+          <YTableTh
+            :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}`"
+            :class="[
+              `table-operation__th_2 table-operation__th_2-${item.label}`,
+              {
+                'table-operation__th-checked': props.selected.has(
+                  item.parentLabel
+                )
+              }
+            ]"
+          >
+            <YTooltip
+              v-if="item.tooltip?.label"
+              :position="item.tooltip?.position"
+              :hint="$tt(`tableOperation.${item.tooltip.label}`)"
+              :data-testid="`${props.dataTestid}-TableHeader2-${toPascalCase(item.label)}Tooltip`"
             >
-              {{ inx + 1 }}
-            </td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th2"
-              class="center"
-              data-testid="TableOperation-ObjectAssembly-Images"
-            >
-              <img
-                v-if="ass?.entity?.ava_path"
-                width="100"
-                height="100"
-                :src="state.pathCDN + ass?.entity?.ava_path"
-                alt=""
-              />
-              <img
-                v-else
-                width="100"
-                height="100"
-                src="@/assets/img/not_fount_img.jpg"
-                alt=""
-              />
-            </td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th3"
-              class="center"
-              data-testid="TableOperation-ObjectAssembly-Designation"
-            >
-              {{ ass.entity?.designation }}
-            </td>
-            <td
-              id="th4"
-              class="td-row"
-              npo-copy
-              :rowspan="tdRowspan(ass)"
-              @click="openObject(ass.entity, ass.type_izd)"
-              data-testid="TableOperation-ObjectAssembly-Name"
-            >
-              {{ ass.entity?.name }}
-              <DiscontinuedIcon v-if="ass.entity?.discontinued" />
-            </td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th5"
-              class="center"
-              data-testid="TableOperation-ObjectAssembly-KolvoCreate"
-            >
-              {{ ass?.entity?.production_ordered }}
-            </td>
-            <!-- Кол-во, шт -->
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th6"
-              class="center"
-              data-testid="TableOperation-ObjectAssembly-DateByUrgency"
-            >
-              {{ returnDateByUrgency(ass) }}
-            </td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th6"
-              class="center"
-              data-testid="TableOperation-ObjectAssembly-Shipments"
-            >
-              {{ returnDateShipments(ass) }}
-            </td>
-            <!-- Дата план. отгрузки -->
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th7"
-              class="center"
-              data-testid="TableOperation-ObjectAssembly-PlanShipment"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                v-if="ass.entity"
-                @click="returnShipmentsDateModal(ass)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-
-            <!-- Заказ -->
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th8"
-              class="center"
-              data-testid="TableOperation-ObjectAssembly-Order"
-            >
-              <p data-testid="TableOperation-OperationLength-Images">
-                {{ showOperationLength(ass) }}
-              </p>
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openOperationPath(ass)"
-                class="link_img"
-                alt="Показать"
-                data-testid="TableOperation-OperationLength-LinkImage"
-              />
-            </td>
-            <!-- Операции -->
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th9"
-              v-if="
-                ass.kolvo_shipments -
-                  ass.kolvo_create -
-                  ass.current.createCount <=
-                0
+              {{ $tt(`tableOperation.${item.label}`) }}
+            </YTooltip>
+            <template v-else>
+              {{ $tt(`tableOperation.${item.label}`) }}
+            </template>
+          </YTableTh>
+        </template>
+      </YHeadTableRow>
+      <YHeadTableRow :data-testid="`${props.dataTestid}-Search-Row`">
+        <YTableTh
+          class="search"
+          colspan="21"
+          :data-testid="`${props.dataTestid}-SearchRow-Search`"
+        >
+          <YSearch
+            :placeholder="$tt('tableOperation.placeholder')"
+            :data-testid="`${props.dataTestid}-SearchInput`"
+            class="large-table__search"
+            v-model="state.searchString"
+            show-history
+            @enter="handleSearch"
+          />
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+    <template #body>
+      <template v-for="assemble of props.tableBody" :key="assemble.number">
+        <YTableRow
+          :data-testid="`${props.dataTestid}-TableBody-TableRow${assemble.id}`"
+          @mousedown="handleCheck(assemble)"
+        >
+          <YTableTd
+            :data-testid="`${props.dataTestid}-TableBody-Checkbox`"
+            class="center table-operation__td-checkbox"
+            v-if="false"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+          >
+            <YCheckbox
+              size="small"
+              :data-testid="`${props.dataTestid}-TableBody-CheckboxSelect`"
+              :model-value="state.checkOperations.has(assemble.id)"
+              @update:model-value="() => handleCheck(assemble)"
+              @mousedown.stop
+            />
+          </YTableTd>
+          <YTableTd
+            class="table-operation__td-popover td-popover"
+            :data-testid="`${props.dataTestid}-TableBody-Popover`"
+            @click.stop="togglePopover(assemble.id + assemble.number, $event)"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+          >
+            <YPopover
+              :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
+              :is-show="
+                statePopovers.popoverOpen[assemble.id + assemble.number]
               "
-              class="success_operation center"
-              data-testid="TableOperation-OperationStatus-SuccessOperation"
-            >
-              {{ returnStatus(ass) }}
-            </td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th9"
-              v-else-if="ass.current.createCount > 0"
-              class="process_operation center"
-              data-testid="TableOperation-OperationStatus-ProcessOperation"
-            >
-              {{ returnStatus(ass) }}
-            </td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th9"
-              v-else
-              class="work_operation center"
-              data-testid="TableOperation-OperationStatus-WorkOperation"
-            >
-              {{ returnStatus(ass) }}
-            </td>
-            <!-- Статус -->
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th10"
-              class="center"
-              data-testid="TableOperation-OperationStatus-CurrentCreateCount"
-            >
-              {{ ass.current.createCount }}
-            </td>
-            <!-- Сделано шт. -->
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th11"
-              class="center"
-              data-testid="TableOperation-OperationStatus-DoneCount"
-            >
-              {{ leftToDoByMarks(ass.current, ass) }}
-            </td>
-            <!-- Осталось шт. -->
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th12"
-              v-if="!state.showNormTime"
-              data-testid="TableOperation-OperationStatus-RemainTimeHidden"
-            ></td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th13"
-              class="center"
-              v-if="state.showNormTime"
-              data-testid="TableOperation-OperationStatus-PreTime"
-            >
-              {{ ass.current?.preTime || 0 }}
-            </td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th14"
-              class="center"
-              v-if="state.showNormTime"
-              data-testid="TableOperation-OperationStatus-HelperTime"
-            >
-              {{ ass.current?.helperTime || 0 }}
-            </td>
-            <td
-              :rowspan="tdRowspan(ass)"
-              id="th15"
-              class="center"
-              v-if="state.showNormTime"
-              data-testid="TableOperation-OperationStatus-MainTime"
-            >
-              {{ ass.current?.mainTime || 0 }}
-            </td>
-            <td
-              v-if="!ass?.current?.marks?.length"
-              :colspan="5"
-              id="th16"
-              class="center hover"
-              @click="addMark(ass)"
-              data-testid="TableOperation-OperationStatus-AddMark"
-            >
-              <unicon name="pen" fill="black" width="20" />
-            </td>
-          </tr>
-          <tr
-            v-for="mark of ass?.current?.marks"
-            :key="mark.id"
-            :class="{ delete_operation: mark.brak }"
+              tooltip="Заказы"
+              @close="closePopover"
+              @click.stop="togglePopover(assemble.id + assemble.number, $event)"
+              :options="[
+                {
+                  value: 'Заказ',
+                  function: () => openShipmentsModal(assemble)
+                }
+              ]"
+            />
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+            :data-testid="`${props.dataTestid}-TableBody-Index`"
           >
-            <td
-              class="center"
-              id="th17"
-              data-testid="TableOperation-MarkExecutionDate-DateBuild"
-            >
-              {{ dateToFormat(mark.date_build) }}
-            </td>
-            <!-- Дата исполнения -->
-            <td
-              class="center"
-              id="th18"
-              data-testid="TableOperation-MarkExecutionDate-Kol"
-            >
-              {{ mark.kol }}
-            </td>
-            <!-- Дата исполнения -->
-            <td
-              class="center"
-              id="th19"
-              data-testid="TableOperation-MarkExecutionDate-UserName"
-            >
-              {{ getUserById(mark.user_id) }}
-            </td>
-            <!-- Дата исполнения -->
-            <td
-              class="center"
-              id="th20"
-              data-testid="TableOperation-MarkExecutionDate-LinkImage"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openDescription(ass.description)"
-                class="link_img"
-                alt="Показать"
+            {{ assemble.number }}
+          </YTableTd>
+          <YTableTd
+            class="table-operation__td-create-mark center"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            @mousedown.stop
+            @click.stop="openAddMark(assemble)"
+            :data-testid="`${props.dataTestid}-TableBody-CreateMark`"
+          >
+            <div class="table-operation__create-mark-wrapper">
+              <YButton
+                class="table-operation__create-mark"
+                type="ghost"
+                size="little"
+                @click="openAddMark(assemble)"
+              >
+                <YIcon name="open-document" width="16" height="16" />
+              </YButton>
+            </div>
+          </YTableTd>
+          <YTableTd
+            class="center assembly__td--long-names"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Image`"
+          >
+            <TableImage
+              class="assembly__table-image"
+              :ava-path="assemble.image"
+              :ava-alt="assemble.name"
+            />
+          </YTableTd>
+          <YTableTd
+            class="assembly__td-type center"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Type`"
+          >
+            <div class="assembly__type">
+              <YBadges
+                type="contrast-blue"
+                disabled
+                :text="assemble.type == EntityTypes.product ? 'ИЗД' : 'СБ'"
               />
-            </td>
-            <!-- Дата исполнения -->
-            <td
-              id="th16"
-              class="center hover"
-              @click="updateMark(ass, mark)"
-              data-testid="TableOperation-MarkExecutionDate-UpdateMark"
-            >
-              <unicon name="pen" fill="black" width="20" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            </div>
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Designation`"
+          >
+            {{ assemble.articl }}
+          </YTableTd>
 
+          <YTableTd
+            class="assembly__td--long-names"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            @mousedown.stop
+            @click.stop="openObject(assemble.entityId, assemble.type)"
+            :data-testid="`${props.dataTestid}-TableBody-Name`"
+          >
+            <button
+              class="none link"
+              @click="openObject(assemble.entityId, assemble.type)"
+            >
+              {{ assemble.name }}
+            </button>
+            <AlertTriangle
+              v-if="assemble.attention"
+              :text="assemble.description"
+            />
+            <DiscontinuedIcon v-if="assemble.discontinued" />
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+            :data-testid="`${props.dataTestid}-TableBody-Count`"
+          >
+            {{ assemble.count }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+            :data-testid="`${props.dataTestid}-TableBody-DateByUrgency`"
+          >
+            {{ assemble.dateByUrgency }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+            :data-testid="`${props.dataTestid}-TableBody-DatePlanOrdered`"
+          >
+            {{ assemble.datePlanOrdered }}
+          </YTableTd>
+          <YTableTd
+            class="center"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            @click.stop="assemble.operations > 0 && openOperationPath(assemble)"
+            @mousedown.stop
+            :data-testid="`${props.dataTestid}-TableBody-Operations`"
+          >
+            <button
+              v-if="assemble.operations > 0"
+              class="none link"
+              @click="openOperationPath(assemble)"
+            >
+              {{ assemble.operations }}
+            </button>
+            <template v-else>
+              {{ assemble.operations }}
+            </template>
+          </YTableTd>
+          <YTableTd
+            class="center table-operation__td-badges"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Status`"
+          >
+            <div class="table-operation__badges">
+              <YBadges
+                disabled
+                :text="assemble.status"
+                :type="assemble.statusBadgesType"
+              />
+            </div>
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+            :data-testid="`${props.dataTestid}-TableBody-Maked`"
+          >
+            {{ assemble.maked }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center"
+            :data-testid="`${props.dataTestid}-TableBody-Remainder`"
+          >
+            {{ assemble.remainder }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center assembly__td--time"
+            :data-testid="`${props.dataTestid}-TableBody-PreTime`"
+          >
+            {{ assemble.preTime }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center assembly__td--time"
+            :data-testid="`${props.dataTestid}-TableBody-AuxTime`"
+          >
+            {{ assemble.auxTime }}
+          </YTableTd>
+          <YTableTd
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            class="center table-operation__td-main-time assembly__td--time"
+            :data-testid="`${props.dataTestid}-TableBody-MainTime`"
+          >
+            {{ assemble.mainTime }}
+          </YTableTd>
+        </YTableRow>
+        <template v-if="assemble.marks.length">
+          <YTableRow
+            v-for="(mark, inx) of assemble.marks"
+            :data-testid="`${props.dataTestid}-TableBody-Marks`"
+            :class="[
+              'table-operation__row-marks',
+              {
+                'table-operation__brak': mark.brak
+              }
+            ]"
+            :key="inx"
+            @dblclick="openUpdateMark(assemble, mark.id)"
+          >
+            <YTableTd
+              :data-testid="`${props.dataTestid}-MarksBody-Popover`"
+              class="table-operation__td-popover td-popover"
+              @click.stop="toggleMarkPopover(mark.id, $event)"
+              @dblclick.stop
+            >
+              <YPopover
+                :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
+                :is-show="stateMarkPopovers.popoverOpen[mark.id]"
+                tooltip="Примечание"
+                position="top-right"
+                @close="closePopover"
+                @click.stop="toggleMarkPopover(mark.id, $event)"
+                :options="[
+                  {
+                    value: 'Примечание',
+                    function: () => openDescription(mark.description)
+                  }
+                ]"
+              />
+            </YTableTd>
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-MarksBody-DateExecution`"
+            >
+              <span class="max-content">
+                {{ mark.dateExecution }}
+              </span>
+            </YTableTd>
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-MarksBody-CountOfComplete`"
+            >
+              {{ mark.countOfComplete }}
+            </YTableTd>
+            <YTableTd
+              class="center"
+              :data-testid="`${props.dataTestid}-MarksBody-Executor`"
+            >
+              {{ mark.executor }}
+            </YTableTd>
+          </YTableRow>
+        </template>
+        <YTableRow v-else :data-testid="`${props.dataTestid}-Marks-Empty`">
+          <YTableTd
+            colspan="4"
+            :data-testid="`${props.dataTestid}-MarksBody-Empty`"
+          />
+        </YTableRow>
+      </template>
+    </template>
+  </YTable>
+  <Teleport to="body">
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
@@ -605,97 +393,80 @@
     />
 
     <ModalShipmentsToIzed
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
+      :open="state.openShipment"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :data-testid="`TableOperation-ModalShipmentsToIzed${state.idForSchipment}`"
+      @unmount-close="state.openShipment = false"
     />
     <ModalProduct
       :id="state.parametrsObj"
-      v-if="state.showProduct"
+      :open="state.showProduct"
       @unmount="state.showProduct = false"
       :data-testid="`TableOperation-ModalProduct${state.parametrsObj}`"
     />
     <ModalCbed
       :id="state.parametrsObj"
       @unmount="state.showCbed = false"
-      v-if="state.showCbed"
+      :open="state.showCbed"
       :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
     />
     <ModalOperationPath
       :open="state.isShowAssembleOperation"
       :assemble-id="state.assembleProps?.id"
       :data-testid="`TableOperation-ModalOperationPath${state.assembleProps?.id}`"
-      @unmount-save="unmount_operation_path"
+      @unmount-save="unmountOperationPath"
       @unmount-close="unmountCloseModal"
     />
-
-    <Loader v-if="state.loader" data-testid="TableOperation-Loader" />
-  </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalMark from '@/components/Sclad/ModalMark';
-import { handleScroll } from '@/utils/pagination';
-import {
-  dateToFormat,
-  EntityTypes,
-  ModelMarks,
-  ProductionOperationType
-} from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { showMessage } from '@/utils/';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import { usePrintTable } from '@/extensions/use-print-table';
-import { onBeforeMount, reactive, computed, watch } from 'vue';
+import { showMessage, toPascalCase } from '@/utils/';
+import { onBeforeMount, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAssembleStore } from '@/stores/assemble';
-import { useAuthStore } from '@/stores/auth';
-import { useUsersStore } from '@/stores/users';
-import { ITableOperationProps } from '@/components/Assembly/interfaces/interfaces';
-
 import {
-  AssembleStatus,
-  moreMinusNum,
-  compareShipmentWorkingDate,
-  leftToDoByMarks
+  EntityTypes,
+  ProductionOperationType,
+  moreMinusNum
 } from '@sep-erp-server/zod-shared';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import usePopover from '@/extensions/popover/use-popover';
 
-const usersStore = useUsersStore();
+import TableImage from '@/UI/TableImage.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+
+import ModalMark from '@/components/Sclad/ModalMark.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+
+import type {
+  ITableOperationProps,
+  ITableOperationEmits,
+  IAssemblyTableOperationBodyItem
+} from '@/components/Assembly/interfaces/interfaces';
+
 const router = useRouter();
-const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 
-const emit = defineEmits(['unmount_clear_filters']);
+const emits = defineEmits<ITableOperationEmits>();
 const props = withDefaults(defineProps<ITableOperationProps>(), {
-  parentData: () => ({
-    parentType: null,
-    isAssembly: false,
-    parentId: null
-  }),
-  dataTestid: 'TableOperation-BodyContainer',
-  selectStatusOperation: () => AssembleStatus.all
+  dataTestid: 'TableOperation-BodyContainer'
 });
 
-const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
-  'th8',
-  'th9',
-  'th12',
-  'th14'
-]);
+const { closePopover, togglePopover, state: statePopovers } = usePopover();
+const { togglePopover: toggleMarkPopover, state: stateMarkPopovers } =
+  usePopover();
 
 const state = reactive({
   selectMarkId: null,
   markUpdateKey: null,
-  loader: true,
   maxByComplect: null,
   operationId: null,
   assembleId: null,
@@ -708,80 +479,25 @@ const state = reactive({
   showDescription: false,
 
   markKey: random(1, 999),
-  shipmentKey: null,
 
   showNormTime: false,
 
+  openShipment: false,
   idForSchipment: null,
   typeForShipment: null,
-  selectStatusOperationFromProps: AssembleStatus.all,
-  isScrolling: false,
-  currentPage: 0,
-  parentDataFromProps: {
-    parentType: null,
-    parentId: null
-  },
-  cbedIds: [],
-  shipmentId: null,
-  productIds: [],
   searchString: '',
 
   assemblyWorkings: [],
   assemblySet: null,
 
-  modalCbedKey: null,
-  modalProductKey: null,
   parametrsObj: null,
 
+  checkOperations: new Set(),
+  openPopover: {},
+  openMarkPopover: {},
   assembleProps: null,
-  isShowAssembleOperation: false,
-
-  css: {
-    tbody_header: 'fixed_table_85'
-  },
-  getAssembles: computed(() => assembleStore.getAssembles),
-  getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
-  getUsers: computed(() => usersStore.getUsers),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseBuyer', 'changeEverything')
-  ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  isShowAssembleOperation: false
 });
-
-watch(
-  () => props.parentData,
-  async newVal => {
-    state.loader = true;
-    state.cbedIds = [];
-    state.shipmentId = null;
-    state.productIds = [];
-    assembleStore.clearAssemble();
-    clearPaginationData();
-    state.parentDataFromProps = newVal;
-    await initialAssembleTypeOperation();
-    state.loader = false;
-  }
-);
-
-watch(
-  () => props.selectStatusOperation,
-  async newVal => {
-    assembleStore.clearAssemble();
-    state.selectStatusOperationFromProps = newVal;
-    state.currentPage = 0;
-    state.searchString = '';
-    await initialAssembleTypeOperation();
-  }
-);
-
-const tdRowspan = (ass): number =>
-  ass?.current?.marks?.length ? ass?.current?.marks?.length + 2 : 1;
-
-const unmount_operation_path = async assemble => {
-  if (assemble?.id) {
-    assembleStore.updateProcessAssemble(assemble);
-  }
-};
 
 const unmountMarksUpdate = (res): void => {
   if (res?.id) {
@@ -797,281 +513,284 @@ const unmountMarks = (res): void | boolean => {
   if (res === 'closed') return false;
   if (res) {
     assembleStore.addMarksForAssembly(res);
-    showMessage('', 'Отметка о выполнении успешно создана', 's');
-  } else showMessage('', 'Произошла ошибка при обработки запроса', 'e');
+  }
 };
 
-const setObject = ass => {
-  state.assemblySet = ass;
+const unmountOperationPath = async (assemble): Promise<void> => {
+  if (assemble?.id) {
+    assembleStore.updateProcessAssemble(assemble);
+  }
 };
 
-const keySearch = async str => {
-  state.loader = true;
-  emit('unmount_clear_filters');
-  assembleStore.clearAssemble();
-  clearPaginationData();
+const isVerticalScroll = (event: Event): boolean => {
+  const target = event.target as HTMLElement;
+  return target.scrollHeight > target.clientHeight;
+};
+
+const handlePagination = (event: Event): void => {
+  if (isVerticalScroll(event)) {
+    emits('unmount-pagination', event);
+  }
+};
+
+const handleCheckAll = (val: boolean | null): void => {
+  if (val === null) return;
+  if (val) props.tableBody.forEach(item => state.checkOperations.add(item.id));
+  else state.checkOperations.clear();
+};
+
+const handleSearch = (str: string): void => {
+  state.checkOperations.clear();
   state.searchString = str;
-  await initialAssembleTypeOperation();
-  state.loader = false;
+  emits('unmount-search', str);
 };
 
-const changeShowNormTyime = () => {
-  if (!props.starting_print) state.showNormTime = !state.showNormTime;
+const handleCheck = (
+  entity: Pick<IAssemblyTableOperationBodyItem, 'id'>
+): void => {
+  if (state.checkOperations.has(entity.id)) {
+    state.checkOperations.delete(entity.id);
+  } else {
+    state.checkOperations.add(entity.id);
+  }
 };
 
-const returnDateShipments = ass => {
-  return compareShipmentWorkingDate(ass);
-};
+const openObject = (entityId: number, type: EntityTypes): void => {
+  if (!entityId) return showMessage('', 'Нет детали!', 'w');
 
-const returnDateByUrgency = (assemble): string =>
-  dateToFormat(assemble?.shipment?.date_by_urgency);
-
-const openObject = (cbed, type) => {
-  if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
-
-  state.parametrsObj = cbed.id;
-  if (type === 'cbed') {
+  state.parametrsObj = entityId;
+  if (type === EntityTypes.cbed) {
     state.showCbed = true;
   } else {
     state.showProduct = true;
   }
 };
 
-const openDescription = (description: string) => {
+const openDescription = (description: string): void => {
   state.showDescription = true;
   state.description = description;
 };
 
-const returnStatus = ass => {
-  const countShipments = ass.kolvo_shipments - ass.kolvo_create;
-  const countCreate = ass.current.createCount;
-
-  if (countShipments - countCreate <= 0) return 'Готово';
-  else if (countCreate) return 'Выполняется';
-  else return 'В работе';
-};
-
-const returnShipmentsDateModal = ass => {
-  if (!ass?.entity?.id) return showMessage('', 'Ошибка', 'e');
-
-  state.shipmentKey = random(1, 999);
+const openShipmentsModal = (ass: IAssemblyTableOperationBodyItem): void => {
+  if (!ass?.entityId) return showMessage('', 'Ошибка', 'e');
 
   state.typeForShipment =
-    ass.type_izd === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
-  state.idForSchipment = ass.entity.id;
+    ass.type === 'cbed' ? EntityTypes.cbed : EntityTypes.product;
+  state.idForSchipment = ass.entityId;
+  state.openShipment = true;
 };
 
-const addMark = (ass): void => {
-  if (props.isAssembly && ass.current.idx === 1)
+const openAddMark = (ass: IAssemblyTableOperationBodyItem): void => {
+  if (props.isAssembly && ass.current?.inx === 1)
     return showMessage(
       '',
       'Вы не можете обновить вручную данную операцию',
       'w'
     );
 
-  const createdCount = ass.current.marks.reduce((prev, current) => {
-    prev += moreMinusNum(current.kol - current.quantity_shipped);
-  }, 0);
+  const createdCount = ass.marks.reduce(
+    (acc, { kol, quantityShipped }) =>
+      acc + moreMinusNum(kol - quantityShipped),
+    0
+  );
 
-  if (createdCount >= ass.maxCreateByComplect)
-    return showMessage('', 'Вы не можете добавить отметки о выполнении', 'w');
+  if (createdCount >= ass.current.maxCreateByComplect)
+    return showMessage(
+      '',
+      'Вы не можете создать большее количество отметок, чем в комплектации',
+      'w'
+    );
 
   state.operationId = ass.current.id;
-  state.maxByComplect = ass.maxCreateByComplect;
+  state.maxByComplect = ass.current.maxCreateByComplect;
   state.assembleId = ass.id;
   state.markKey = random(1, 999);
 };
 
-const updateMark = (ass, mark: ModelMarks): void => {
-  if (props.isAssembly && ass.current.idx === 1)
+const openUpdateMark = (
+  ass: IAssemblyTableOperationBodyItem,
+  markId: number
+): void => {
+  if (props.isAssembly && ass.current?.inx === 1)
     return showMessage(
       '',
-      'Вы не можете обновить вручную данную операцию',
+      'Вы не можете вносить изменения в операцию Комплектации, так как она выставляется автоматически',
       'w'
     );
 
   state.operationId = ass.current.id;
-  state.maxByComplect = ass.maxCreateByComplect;
-  state.selectMarkId = mark.id;
+  state.maxByComplect = ass.current.maxCreateByComplect;
+  state.selectMarkId = markId;
   state.markUpdateKey = random(1, 999);
 };
 
-const showOperationLength = entity => {
-  return entity?.tech_process?.operations?.length || 0;
-};
-
-const openOperationPath = assemble => {
-  if (!assemble?.tech_process?.operations)
+const openOperationPath = (assemble: IAssemblyTableOperationBodyItem): void => {
+  if (assemble?.operations === 0)
     return showMessage('', 'Нет Технологической операции! ', 'w');
 
   state.assembleProps = assemble;
   state.isShowAssembleOperation = true;
 };
 
-const getUserById = user_Id => {
-  for (const user of state.getUsers) {
-    if (user.id == user_Id) return user.login;
-  }
-  return '-';
-};
-
-const clearAllAssembly = async (data?: {
-  cbedIds?: number[];
-  productIds?: number[];
-  shipmentId?: number;
-}) => {
-  assembleStore.clearAssemble();
-  state.loader = true;
-  state.parentDataFromProps = {
-    parentType: null,
-    parentId: null
-  };
-  state.shipmentId = data?.shipmentId ? data.shipmentId : null;
-  state.productIds = data?.productIds?.length ? data.productIds : [];
-  state.cbedIds = data?.cbedIds?.length ? data.cbedIds : [];
-  clearPaginationData();
-  await initialAssembleTypeOperation();
-  state.loader = false;
-};
-
-const changeNormTime = parametr => {
-  state.showNormTime = parametr;
-};
-
-const changeCss = parametr => {
-  state.css.tbody_header = parametr;
-};
-
-const initialAssembleTypeOperation = async () => {
-  state.loader = true;
-  await assembleStore.fetchAllAssembleTypeOperationPagination({
-    page: state.currentPage,
-    parentData: state.parentDataFromProps,
-    cbedIds: state.cbedIds,
-    shipmentId: state.shipmentId,
-    productIds: state.productIds,
-    searchString: state.searchString,
-    operationId: Number(props.type_operation_id),
-    status: state.selectStatusOperationFromProps
-  });
-
-  state.loader = false;
-};
-
-const clearPaginationData = () => {
-  state.selectStatusOperationFromProps = AssembleStatus.all;
-  state.currentPage = 0;
-  state.searchString = '';
-};
-
-const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await initialAssembleTypeOperation();
-  state.loader = false;
-};
-
-const hideThisTh = () => [...hide_ths_print.value];
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getAssemblesCount,
-    itemsLength: state.getAssembles.length,
-    state: state,
-    scrollElement: '.scroll-table'
-  });
-};
-
 onBeforeMount(async () => {
-  if (!props.type_operation_id) return router.back();
-  state.loader = true;
-  clearPaginationData();
-  await usersStore.getAllUsers({
-    light: true,
-    checkedCache: false,
-    includeRole: false
-  });
-  await initialAssembleTypeOperation();
-  state.loader = false;
-});
-
-defineExpose({
-  clearAllAssembly,
-  changeNormTime,
-  changeCss,
-  hideThisTh
+  if (!props.tableBody) return router.back();
 });
 </script>
 
 <style scoped>
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 67vh !important;
-  overflow-y: scroll;
-}
-th {
-  word-break: break-all;
-}
-
-.params_td {
-  padding: 0px;
-}
-
-.header_block > p {
-  margin: 5px;
-}
-
-.header_block label {
-  margin: 0px;
-  cursor: pointer;
-  user-select: none;
-}
-
-.last_column {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-}
-
-.last_column > span:last-child {
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-.last_column > span:first-child {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.p_select_header {
-  display: flex;
-  width: 400px;
-  align-items: center;
-}
-
-.p_select_header > select {
-  width: 100px;
-}
-
-.shipments_block {
-  width: min-content;
-  margin-right: 21px;
+.assembly-table-operation {
+  & th {
+    --th-vertical-padding: 7.75px;
+    --th-horizontal-padding: 8px;
+    line-height: 1rem;
+  }
+  & th.table-operation__th-checkbox {
+    width: 50px;
+    & input.checkbox-yui-kit {
+      margin-top: 1px;
+    }
+  }
+  & th.table-operation__th-popover1,
+  & .table-operation__th-popover2 {
+    width: 28px;
+  }
+  & th.table-operation__th-number {
+    width: 68px;
+  }
+  & th.table-operation__th-createMark {
+    width: 80px;
+  }
+  & th.table-operation__th-image,
+  th.table-operation__th-articl {
+    width: 140px;
+  }
+  & th.table-operation__th-name {
+    width: 170px;
+  }
+  & th.table-operation__th-type {
+    width: 50px;
+  }
+  & th.table-operation__th-count {
+    width: 90px;
+  }
+  & th.table-operation__th-datePlanOrdered,
+  th.table-operation__th-dateByUrgency,
+  th.table-operation__th-operation,
+  th.table-operation__th-maked,
+  th.table-operation__th-remainder {
+    width: 100px;
+  }
+  & th.table-operation__th-status {
+    width: 110px;
+  }
+  & th.table-operation__th-timeNorm {
+    width: 210px;
+  }
+  & th.table-operation__th-marks {
+    width: 350px;
+  }
 }
 
-.body_container {
-  display: flex;
+.assembly-table-operation {
+  & th.table-operation__th-checked {
+    background-color: #d1e3ff;
+  }
+  & th.table-operation__th_2 {
+    color: var(--text-blue);
+  }
+  & th.table-th.table-operation__th_2-preTime {
+    border-left: 0.5px solid var(--border-grey);
+  }
+  & td.table-operation__td-checkbox {
+    input.checkbox-yui-kit {
+      margin-top: 3px;
+    }
+  }
+  & td.table-operation__td-popover {
+    & :deep(div.popover-yui-kit) {
+      margin-top: 3px;
+      margin-left: 1px;
+    }
+  }
+  & td.table-operation__td-create-mark {
+    & .table-operation__create-mark-wrapper {
+      display: grid;
+    }
+    & button.table-operation__create-mark {
+      justify-self: center;
+    }
+  }
+  & td.table-operation__td-badges {
+    & .table-operation__badges {
+      display: grid;
+      justify-content: start;
+    }
+  }
+  & td.table-operation__td-main-time {
+    border-right: 0.5px solid var(--border-grey);
+  }
 }
 
-.select-responsible {
-  width: 200px;
+button.table-operation__create-mark.ghost-yui-kit {
+  background-color: var(--blue15);
+  & .icon-yui-kit {
+    color: var(--blue1);
+  }
 }
-.fixed_table_85 {
-  position: sticky;
-  top: 0px;
-  background: #b6b6b6;
+
+th.table-th.search {
+  --th-vertical-padding: 4px;
+  --th-horizontal-padding: 5px;
+  background-color: var(--white);
+}
+
+.assembly__table-image {
+  --width: 85px;
+  --height: 76px;
+  & :deep(img) {
+    border-radius: 5px;
+  }
+}
+
+.table-operation__row-marks:nth-child(2) > * {
+  border-top: 0;
+}
+
+tr.table-row:last-child > * {
+  border-bottom-color: var(--border-grey);
+}
+
+tr.table-row:nth-last-child(2) > * {
+  border-bottom-color: var(--border-grey);
+}
+
+td.assembly__td-type {
+  div.assembly__type {
+    justify-content: center;
+    display: grid;
+  }
+}
+
+td.assembly__td--long-names {
+  word-wrap: break-word;
+  & button {
+    max-width: 100%;
+  }
+}
+
+td.assembly__td--time {
+  overflow: hidden;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+tr.table-row.table-operation__brak {
+  --red7: #ffefee;
+  --red8: #ffd3ca;
+  background-color: var(--red7);
+  &:hover,
+  &.active {
+    background-color: var(--red8);
+  }
 }
 </style>

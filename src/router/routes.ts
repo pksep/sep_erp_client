@@ -69,7 +69,7 @@ import CreateCbEd from '@/views/Cbed/CreateCbed.vue';
 import EditCbEd from '@/views/Cbed/EditCbed.vue';
 import CreateProduct from '@/views/Product/CreateProduct.vue';
 import EditProduct from '@/views/Product/EditProduct.vue';
-import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
+import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 import settingsRoute from '@/router/routes/settings';
@@ -81,12 +81,14 @@ import { $tt } from '@/utils/translate';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
+  const prevIndex = routes.findIndex(route => route.name === from.name);
+
   if (from.path !== '/' && routes[index]) {
     if (!routes[index].meta) {
       routes[index].meta = {};
     }
-
-    routes[index].meta.parent = from.path;
+    if (routes[prevIndex]?.meta?.parent !== routes[index].path)
+      routes[index].meta.parent = from.path;
   } else {
     routes[index].meta = { parent: to?.meta?.parent || null };
   }
@@ -133,15 +135,18 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/metalloworking/operation-metall/:operation/:name_operation',
-    name: 'Операции Металлообработки',
+    name: 'operation-metall',
     component: OparationDetalMetalloworking,
     props: true,
-    beforeEnter: changeMeta
+    beforeEnter: changeMeta,
+    meta: {
+      title: 'Операции металлообработки'
+    }
   },
   {
-    path: '/assembly/operation-assemble/:operation/:name_operation',
-    name: 'Операции сборки',
-    component: OparationDetalAssembly,
+    path: '/assembly/operation-assemble/:operationId/:operationName',
+    name: 'Операция сборки',
+    component: OperationAssembly,
     props: true,
     beforeEnter: changeMeta
   },
@@ -162,9 +167,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/consumptionsclad',
-    name: 'Расход склада',
+    name: 'consumptionsclad',
     component: ConsumptionSclad,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Расход со склада' }
   },
   {
     path: '/consumptionall',
@@ -190,15 +195,15 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cuttinglist',
-    name: 'Резка листа',
+    name: 'cuttinglist',
     component: CuttingList,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Резка листа' }
   },
   {
     path: '/complectmetall',
-    name: 'Комплектация Металлообработки',
+    name: 'complectmetall',
     component: ComplectMetall,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Комплектация металлообработки' }
   },
   {
     path: '/complect_kit/:assembly_id/:childId/:childType',
@@ -209,9 +214,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cuttingcircle',
-    name: 'Резка круга',
+    name: 'cuttingcircle',
     component: CuttingCircle,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Резка круга профиля' }
   },
   {
     path: '/defmatplanass',
@@ -257,19 +262,19 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/completcbed',
-    name: 'Комплектация сборок ',
+    name: 'Комплектация сборок на план',
     component: CompletCbed,
     meta: { parent: '/sclad' }
   },
   {
     path: '/complectizd',
-    name: 'Комплектация изделий ',
+    name: 'Комплектация изделий на план',
     component: CompletIzd,
     meta: { parent: '/sclad' }
   },
   {
     path: '/ordersuppliers',
-    name: 'Заказы у поставщиков ',
+    name: 'Заказаны у поставщиков ',
     component: OrderSuppliers,
     meta: { parent: '/sclad' }
   },
@@ -373,11 +378,7 @@ export const routes: RouteRecordRaw[] = [
     component: CreateCbEd,
     meta: { parent: '/basedetals' }
   },
-  {
-    path: '/sclad',
-    name: 'Склад',
-    component: Sclad
-  },
+
   {
     path: '/detal/edit/:copy/:id',
     name: 'Редактирование детали',
@@ -520,13 +521,13 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/metalloworkingsclad',
-    name: 'Металлообработка склад',
+    name: 'metalloworkingsclad',
     component: MetalloworkingSclad,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Заказ склада на металлообработку' }
   },
   {
     path: '/assemblysclad',
-    name: 'Сборка склад',
+    name: $tt('views.assemblySclad.title'),
     component: AssemblySclad,
     meta: { parent: '/sclad' }
   },
@@ -538,21 +539,40 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/movement-object',
-    name: 'Движение Изд, СБ, Д',
+    name: $tt('views.movement.title'),
     component: MovementObject,
     meta: { parent: '/sclad' }
   },
 
   {
     path: '/production',
-    name: 'Производство',
-    component: Production
+    name: 'production',
+    component: Production,
+    meta: {
+      title: 'Производство'
+    }
   },
   {
-    path: '/board/production',
-    name: 'Онлайн Табло по ПЗ',
+    path: '/sclad',
+    name: 'Склад',
+    component: Sclad
+  },
+  {
+    path: '/board-production',
+    name: 'Онлайн табло по ПЗ',
     component: OnlineBoardProduction,
+    props: route => ({
+      userIdByProductionTask: route.query.userIdByProductionTask,
+      orderType: route.query.orderType
+    }),
     meta: { parent: '/sclad' },
+    beforeEnter: changeMeta
+  },
+  {
+    path: '/task-by-toperation',
+    meta: { parent: '/production-task' },
+    name: 'Производственные задания по операции',
+    component: ProductionTaskByTOperation,
     beforeEnter: changeMeta
   },
   {
@@ -580,13 +600,7 @@ export const routes: RouteRecordRaw[] = [
     component: ProductionTaskByUser,
     props: true
   },
-  {
-    path: '/task-by-toperation',
-    name: 'Производственные задания по операции',
-    component: ProductionTaskByTOperation,
-    meta: { parent: '/production-task' },
-    beforeEnter: changeMeta
-  },
+
   {
     path: '/solidworks-oidc',
     name: 'SolidWorks Синхронизация',

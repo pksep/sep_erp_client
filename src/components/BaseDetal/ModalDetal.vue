@@ -296,10 +296,10 @@
  */
 
 import { isEmpty, random } from 'lodash';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import TableZag from '@/components/Metalloworking/TableZag';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableDocument from '@/components/FileBase/TableDocument';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import {
   IzdType,

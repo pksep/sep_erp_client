@@ -152,14 +152,17 @@
             @click="handleOpenProduct(shipment.productId)"
           >
             {{ shipment?.product?.name }}
+            <AlertTriangle
+              v-if="shipment?.product?.attention"
+              :text="shipment?.product?.description"
+            />
             <DiscontinuedIcon v-if="shipment?.product?.discontinued" />
           </YTableTd>
         </YTableRowNew>
       </template>
 
       <ModalDescription
-        v-if="state.isShowDescriptionModal"
-        :open-modal="state.isShowDescriptionModal"
+        :open="state.isShowDescriptionModal"
         :parametrs="state.description"
         :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
         @unmount-close="unmountCloseDescriptionModal"
@@ -205,6 +208,7 @@ import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 defineOptions({
   name: 'OrderComplitTable'
@@ -422,6 +426,8 @@ th.order-complit-table__th {
 .order-complit-table__td {
   height: 100%;
   --td-vertical-padding: 11px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .order-complit-table__td_center {

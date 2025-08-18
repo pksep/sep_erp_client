@@ -9,7 +9,7 @@
       :items-length="state.allCbed?.length || 0"
       @clear-all-items-mutation="cbedStore.clearAllCbed()"
       :total-items-count="cbedStore.totalCbedCount"
-      :with-operations-items-count="state.withOperationsCbedCount.length"
+      :with-operations-items-count="state.cbedsWithOperations"
       :list-cbed="props.listCbed"
       :loader="state.loader"
       :light="props.light"
@@ -66,15 +66,9 @@
             width="66%"
             :data-testid="`TableCbed-TableBody-Name${cb.id}`"
           >
-            {{ cb.name
-            }}<span
-              class="warning-block"
-              v-if="cb.attention"
-              :data-testid="`TableCbed-TableBody-Attention${cb.id}`"
-            >
-              <YIcon name="alert-triangle" width="20" height="20" />
-            </span>
-            <DiscontinuedIcon v-if="cb.discontinued" />
+            {{ cb.name }}
+            <AlertTriangle v-if="cb?.attention" :text="cb.description" />
+            <DiscontinuedIcon v-if="cb?.discontinued" />
           </td>
         </tr>
       </template>
@@ -88,6 +82,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const cbedStore = useCbedStore();
 
@@ -101,10 +96,10 @@ const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
 const basePaginationTable = ref(null);
 
 const state = reactive({
-  withOperationsCbedCount: [],
   allCbed: computed(() =>
     cbedStore.allCbed.filter(item => !props.idsToIgnore.includes(item.id))
   ),
+  cbedsWithOperations: computed(() => cbedStore.cbedsWithOperations),
   unmountPaginationData: null,
   loader: false
 });
@@ -131,6 +126,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn,
     isDiscontinued: props.filterParams?.isDiscontinued,
+    enableIsDiscontinuedView: props.enableDiscontinuedView,
     idsToIgnore: props.idsToIgnore || []
   };
   await cbedStore.getAllCbedPagination(parametrs, deleteOlds);
@@ -138,7 +134,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
+  await cbedStore.getCbEdOperations();
   state.loader = false;
 });
 </script>

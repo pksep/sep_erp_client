@@ -11,8 +11,8 @@ type listItem = {
   units: number;
 };
 
-export interface IYModal {
-  open: boolean;
+export interface IYModal extends IDataTestidProp {
+  open?: boolean;
   width?: string;
   height?: string;
   animateType?: string;
@@ -24,13 +24,37 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
+export interface ITableProps<T extends string | number> {
+  selectedColumns?: Set<T>;
+}
+
+export interface IModalActionEmit {
+  (e: 'unmount-print'): void;
+  (e: 'unmount-save'): void;
+}
+
 export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
 }
 
+export interface ITableSelectEmit {
+  (e: 'unmount-select', ids: number[]): void;
+}
+
+export interface ITableProps<T extends string | number> {
+  selectedColumns?: Set<T>;
+}
+
 export interface ITableItemSelected {
   isSelected: boolean;
+}
+
+export interface ITableItemPopover {
+  popover: {
+    value: string;
+    function: () => void;
+  }[];
 }
 
 export interface IModalConfirm extends IYModal {
@@ -144,12 +168,6 @@ export interface ISelectObjectProps extends IDataTestidProp {
   isShowDetal?: boolean;
 }
 
-export interface IBanDialogProps extends IDataTestidProp {
-  dialogOpen: boolean;
-  name?: string;
-  actionWord?: string;
-}
-
 export interface IFilterProps extends IDataTestidProp {
   disableSortByOwn?: boolean;
   label?: string;
@@ -190,6 +208,7 @@ export interface IFilterSelectProps extends IDataTestidProp {
   defaultValue?: string;
 }
 
-export interface IAccordionButton {
+export interface IAccordionButton extends IDataTestidProp {
   isOpen: boolean;
+  type?: 'default' | 'white';
 }

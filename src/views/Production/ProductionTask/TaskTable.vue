@@ -1,91 +1,123 @@
 <template>
-  <div
-    class="table-container scroll-table"
-    data-testid="TaskTable-Container"
-    @scroll="callPagination"
-    :style="`${props.style}`"
+  <YTable
+    data-testid="TaskTable-Table"
+    @unmount-scroll="callPagination"
+    class="task-table"
   >
-    <table data-testid="TaskTable-Table">
-      <thead class="fixed_table" data-testid="TaskTable-Header">
-        <tr data-testid="TaskTable-Tr">
-          <th data-testid="TaskTable-Th-Number">№</th>
-          <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
-          <th data-testid="TaskTable-Th-DateCreate">Дата создания</th>
-          <th data-testid="TaskTable-Th-TypePZ">ПЗ на Сборку/МО</th>
-          <th data-testid="TaskTable-Th-TimeExecution">
-            Время выполнения, мин./ч
-          </th>
-          <th data-testid="TaskTable-Th-PrecentExecution">
-            Общий % выполнения
-          </th>
-          <th data-testid="TaskTable-Th-DateDone">Дата выполнения</th>
-          <th data-testid="TaskTable-Th-Description">Описание</th>
-          <th v-if="props.showStatus" data-testid="TaskTable-Th-Status">
-            Статус
-          </th>
-        </tr>
-      </thead>
-      <tbody data-testid="TaskTable-Body">
-        <tr
-          v-for="(item, inx) of state.getProductionTask"
-          :key="inx"
-          :class="{
-            'td-row': true,
-            'td-row-all': item.id === state.selectItem?.id,
-            tooltip: true
-          }"
-          @dblclick="dbClick(item)"
-          @click="click(item)"
-          data-testid="TaskTable-Tbody-Tr"
+    <template #colspan>
+      <col style="width: 70px" />
+      <col style="width: 100px" />
+      <col style="width: 80px" />
+      <col style="width: 110px" />
+      <col style="width: 110px" />
+      <col style="width: 182px" />
+      <col style="width: 150px" />
+      <col v-if="props.showStatus" style="width: 154px" />
+    </template>
+    <template #head>
+      <YHeadTableRow data-testid="TaskTable-Tr">
+        <YTableTh data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</YTableTh>
+        <YTableTh data-testid="TaskTable-Th-DateCreate">Дата создания</YTableTh>
+        <YTableTh data-testid="TaskTable-Th-TypePZ">ПЗ на сборку/МО</YTableTh>
+        <YTableTh
+          data-testid="TaskTable-Th-TimeExecution"
+          style="padding-inline: 10px"
         >
-          <td class="center" data-testid="TaskTable-Td-Number">
-            {{ inx + 1 }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-NumberPZ">
-            {{ item.id }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-DateCreate">
-            {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-TaskType">
-            {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
-          </td>
-          <td class="center" data-testid="TaskTable-Td-ExecutionTime">
-            {{ item.commonTimeExecution }}
-          </td>
-          <td
-            class="center"
-            data-testid="TaskTable-Td-CompletionPercentage"
-          ></td>
-          <td class="center" data-testid="TaskTable-Td-DueDate">
-            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
-          </td>
-          <td class="center">{{ item.description }}</td>
-          <td
-            class="center"
-            v-if="props.showStatus"
-            data-testid="TaskTable-Td-Status"
+          Время выполнения ч/мин
+        </YTableTh>
+        <YTableTh data-testid="TaskTable-Th-PrecentExecution">
+          Общий % выполнения
+        </YTableTh>
+        <YTableTh
+          data-testid="TaskTable-Th-DateDone"
+          style="padding-inline: 40px"
+          >Дата выполнения</YTableTh
+        >
+        <YTableTh data-testid="TaskTable-Th-Description">Описание</YTableTh>
+        <YTableTh v-if="props.showStatus" data-testid="TaskTable-Th-Status">
+          Статус
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+    <template #body>
+      <YTableRow
+        v-for="(item, inx) of state.getProductionTask"
+        :key="inx"
+        :class="{
+          'td-row': true,
+          'td-row-all': item.id === state.selectItem?.id,
+          tooltip: true
+        }"
+        @dblclick="dbClick(item)"
+        @click="click(item)"
+        data-testid="TaskTable-Tbody-Tr"
+      >
+        <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
+          {{ item.id }}
+        </YTableTd>
+        <YTableTd class="center" data-testid="TaskTable-Td-DateCreate">
+          {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
+        </YTableTd>
+        <YTableTd data-testid="TaskTable-Td-TaskType">
+          <div class="center_block">
+            <YBadges
+              :text="item.working_type === StockOrderType.metall ? 'МО' : 'СБ'"
+              type="contrast-blue"
+              readonly
+              disabled
+            />
+          </div>
+        </YTableTd>
+        <YTableTd class="center" data-testid="TaskTable-Td-ExecutionTime">
+          {{ Number((item.commonTimeExecution / 60).toFixed(2)) }} /
+          {{ item.commonTimeExecution }}
+        </YTableTd>
+        <YTableTd
+          class="center"
+          data-testid="TaskTable-Td-CompletionPercentage"
+        >
+          <div class="center_block" style="gap: 10px">
+            <YCircularProgress
+              :percent="item.percentCreated || 0"
+              :data-testid="`TaskTable-Td-CompletionPercentage-CircleProgress`"
+            />
+            {{ (item.percentCreated || 0) + '%' }}
+          </div>
+        </YTableTd>
+        <YTableTd
+          class="center"
+          data-testid="TaskTable-Td-DueDate"
+          @dblclick.stop
+        >
+          <span v-if="!props.showStatus">
+            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}</span
           >
-            <select
-              class="select"
-              v-model="item.status"
-              @change="changeStatus(item)"
-              data-testid="TaskTable-Td-StatusSelect"
-            >
-              <option
-                v-for="status in Object.values(StatusProductionTaskEnum)"
-                :key="status"
-                :value="status"
-                data-testid="TaskTable-Td-StatusOption"
-              >
-                {{ status }}
-              </option>
-            </select>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+          <DueCalendar
+            v-else
+            :date="item.due_data"
+            :production-task-id="item.id"
+            data-testid="TaskTable-Td-DueCalendar"
+          />
+        </YTableTd>
+        <YTableTd data-testid="TaskTable-Td-Description">{{
+          item.description
+        }}</YTableTd>
+        <YTableTd
+          class="center"
+          v-if="props.showStatus"
+          data-testid="TaskTable-Td-Status"
+          @dblclick.stop
+        >
+          <SelectStatus
+            data-testid="TaskTable-Td-StatusSelect"
+            @change="changeStatus"
+            v-model="item.status"
+          />
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
+  <Loader v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
@@ -97,7 +129,10 @@ import {
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
+import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import { isArray } from 'lodash';
+import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
+import Loader from '@/UI/Loader.vue';
 
 interface ITaskTableProps {
   showStatus: boolean;
@@ -117,6 +152,7 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
 const state = reactive({
   selectItem: null,
   currentPage: 0,
+  loader: false,
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   getProductTaskCount: computed(
     () => productionTaskStore.getProductionTaskCount
@@ -135,6 +171,7 @@ watch(
   async (lastVal, newVal) => {
     if (lastVal !== newVal) {
       state.currentPage = 0;
+      state.selectItem = null;
       productionTaskStore.cleanProductionTask();
       await fetchTaskList();
     }
@@ -146,6 +183,7 @@ watch(
   async (lastVal, newVal) => {
     if (lastVal !== newVal) {
       state.currentPage = 0;
+      state.selectItem = null;
       productionTaskStore.cleanProductionTask();
       await nextTick();
       await fetchTaskList();
@@ -158,6 +196,7 @@ watch(
   () => props.responsibleUserIds,
   async () => {
     state.currentPage = 0;
+    state.selectItem = null;
     productionTaskStore.cleanProductionTask();
     await nextTick();
     await fetchTaskList();
@@ -165,7 +204,8 @@ watch(
   { deep: true }
 );
 
-const changeStatus = item => emits('change-status', item);
+const changeStatus = (newStatus: StatusProductionTaskEnum) =>
+  emits('change-status', { id: state.selectItem?.id, status: newStatus });
 
 const dbClick = (item: any): void => {
   state.selectItem = item;
@@ -174,9 +214,8 @@ const dbClick = (item: any): void => {
 };
 
 const click = (item: any): void => {
-  state.selectItem = item;
-
-  emits('unmount-click', item);
+  state.selectItem = state.selectItem?.id === item.id ? null : item;
+  emits('unmount-click', state.selectItem);
 };
 
 const paginationFetch = async () => {
@@ -191,11 +230,12 @@ const callPagination = event => {
     itemsCount: state.getProductTaskCount,
     itemsLength: state.getProductionTask.length,
     state: state,
-    scrollElement: '.table-container'
+    scrollElement: '.scroll-wrapper__slot'
   });
 };
 
 const fetchTaskList = async () => {
+  state.loader = true;
   const params: GetProductionTaskDtoZodType = {
     page: state.currentPage,
     status: props.status,
@@ -215,6 +255,7 @@ const fetchTaskList = async () => {
   } else {
     emits('update-data');
   }
+  state.loader = false;
 };
 
 onMounted(async () => {
@@ -222,7 +263,22 @@ onMounted(async () => {
 });
 </script>
 
-<style soped>
+<style scoped>
+.task-table {
+  height: calc(100vh - 385px);
+}
+
+.table-th {
+  line-height: 18px !important;
+  height: 66px;
+}
+
+.table-td {
+  word-wrap: break-word;
+  padding-block: 2px !important;
+  height: 40px;
+}
+
 .select {
   width: auto;
   height: auto;
@@ -231,21 +287,9 @@ onMounted(async () => {
   font-size: 16px;
 }
 
-thead.fixed_table {
-  z-index: 2;
-  background-color: #b6b6b6;
-}
-
-.fixed_table:after {
-  content: '';
-  display: block;
-  position: absolute;
-  width: 100%;
-  height: 32px;
-  background-color: #b6b6b6;
-  border-bottom: 1px solid rgb(211, 211, 211);
-  top: -1px;
-  left: 0;
-  z-index: -1;
+:deep(.date-picker-yui-kit__wrapper .small) {
+  padding: 0;
+  min-height: 24px;
+  display: none;
 }
 </style>

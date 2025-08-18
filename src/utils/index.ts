@@ -1,10 +1,10 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
-import type { ModelUser } from '@sep-erp-server/zod-shared';
-import { ONE_DAY, areDatesEqual } from './date/default-date';
-import type { IRangeForDatePicker, OptionsObject } from 'sep-yui';
+import { areDatesEqual } from './date/default-date';
 import { sha256 } from 'js-sha256';
-import _ from 'lodash';
+import { keyBy } from 'lodash';
+import type { ModelUser } from '@sep-erp-server/zod-shared';
+import type { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 
 const showMessage = (
   title: string,
@@ -58,7 +58,7 @@ const getImageString = async (cdnURL: string, img: string): Promise<string> => {
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
-  objectItems.map(item => ({ key: item.login, value: item.initial }));
+  objectItems.map(item => ({ key: item.login, value: item.login }));
 
 const getDefaultDate = (
   year: number = 2020,
@@ -128,7 +128,7 @@ const checkNameExistingHandleUtilit = async (
 
 const mergeAttributes = (original: any[], updates: any[]): any[] => {
   const existingIds = new Set(original.map(e => e.id));
-  const updatesById = _.keyBy(
+  const updatesById = keyBy(
     updates.filter(e => !existingIds.has(e.id)),
     'id'
   );
@@ -146,7 +146,6 @@ export {
   checkIsArrayExist,
   getImageString,
   unwrapTitle,
-  ONE_DAY,
   checkNameExistingHandleUtilit,
   getDefaultDate,
   areDatesEqual,

@@ -18,10 +18,9 @@
               >Дата фактический отгрузки:
             </span>
 
-            <DatePicterCustom
-              @unmount="changeDatePicter"
-              :key="state.date_shipments_fakt"
-              :dateStart="state.date_shipments_fakt"
+            <YCalendar
+              @change="changeDatePicter"
+              v-model="state.date_shipments_fakt"
               data-testid="ModalShComlitUpdate-DatePicterCustom"
             />
           </span>
@@ -41,7 +40,7 @@
               v-if="state.selectedCompany"
               @click="state.openModalCompany = true"
               class="link"
-              >{{ state.selectedCompany?.name }}</span
+              >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
             <YButton
               size="small"
@@ -166,6 +165,10 @@
                   data-testid="ModalShComlitUpdate-ShippedProductTableBodyProductName"
                 >
                   {{ sh?.product?.name }}
+                  <AlertTriangle
+                    v-if="sh?.product?.attention"
+                    :text="sh?.product?.description"
+                  />
                   <DiscontinuedIcon v-if="sh?.product?.discontinued" />
                 </td>
                 <!-- Наименование изделия -->
@@ -298,8 +301,7 @@
  */
 
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
-import DatePicterCustom from '@/UI/DatePicter';
+import { showMessage, toShortText } from '@/utils/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { reactive, computed, watch } from 'vue';
@@ -319,6 +321,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();

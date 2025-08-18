@@ -9,7 +9,7 @@
       type="detal"
       @clear-all-items-mutation="detalStore.clearDetal()"
       :total-items-count="detalStore.allDetalCount"
-      :with-operations-items-count="state.withOperationsDetalCount.length"
+      :with-operations-items-count="state.detalsWithOperations"
       :loader="state.loader"
       :light="props.light"
       :list-detal="props.listDetal"
@@ -66,11 +66,8 @@
             width="66%"
             :data-testid="`TableDetal-TableBody-Name${detal.id}`"
           >
-            {{ detal.name
-            }}<AttentionIcon
-              v-if="detal.attention"
-              :data-testid="`TableDetal-TableBody-Attention${detal.id}`"
-            />
+            {{ detal.name }}
+            <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
             <DiscontinuedIcon v-if="detal.discontinued" />
           </td>
         </tr>
@@ -85,7 +82,7 @@ import { useDetalStore } from '@/stores/detal';
 import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AttentionIcon from '@/UI/AttentionIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const detalStore = useDetalStore();
 
@@ -99,6 +96,7 @@ const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
+  detalsWithOperations: computed(() => detalStore.detalsWithOperations),
   allDetal: computed(() =>
     detalStore.allDetal.filter(item => !props.idsToIgnore.includes(item.id))
   ),
@@ -136,7 +134,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.withOperationsDetalCount = await detalStore.fetchAllDetalOperation();
+  await detalStore.fetchAllDetalOperation();
   state.loader = false;
 });
 </script>

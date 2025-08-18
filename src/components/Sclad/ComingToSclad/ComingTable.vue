@@ -133,18 +133,14 @@
           <div class="coming-table__label">
             {{ coming.name }}
 
-            <div
-              class="coming-table__icons"
-              v-if="coming.discontinued || coming.attention"
-            >
-              <DiscontinuedIcon v-if="coming.discontinued" />
+            <div class="coming-table__icons">
+              <DiscontinuedIcon
+                v-if="returnComintEntity(coming)?.discontinued"
+              />
 
-              <YIcon
-                class="coming-table__alert"
-                name="alert-triangle"
-                width="20"
-                height="20"
-                v-if="coming.attention"
+              <AlertTriangle
+                v-if="returnComintEntity(coming)?.attention"
+                :text="returnComintEntity(coming)?.description"
               />
             </div>
           </div>
@@ -268,12 +264,16 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   compareShipmentWorkingDate,
-  PositionItemType,
+  ModelCbed,
+  ModelDetal,
+  ModelProduct,
+  EntityTypes,
   precentWorksAsOperation,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -309,7 +309,7 @@ const state = reactive<{
   isShowMetalloworkingOperation: boolean;
   selectedId: number | null;
   selectedEntityId: number | null;
-  selectedType: PositionItemType;
+  selectedType: EntityTypes;
   selectedIds: number[];
   keyOrders: number;
   keyMetalloworkingOperation: number | null;
@@ -326,7 +326,7 @@ const state = reactive<{
   selectedEntityId: null,
   keyOrders: null,
   keyMetalloworkingOperation: null,
-  selectedType: PositionItemType.detal,
+  selectedType: EntityTypes.detal,
   selectedIds: []
 });
 
@@ -368,7 +368,7 @@ const handleClickOrders = (coming: IComing): void => {
 const handleClickOperations = (coming: IComing): void => {
   state.selectedId = coming.id;
 
-  if (coming.type === PositionItemType.detal) {
+  if (coming.type === EntityTypes.detal) {
     state.isShowMetalloworkingOperation = true;
     state.keyMetalloworkingOperation = random(1, 999);
   } else {
@@ -379,15 +379,15 @@ const handleClickOperations = (coming: IComing): void => {
 const handleClickName = (coming: IComingWithPopover): void => {
   state.selectedEntityId = coming.entityId;
   switch (coming.type) {
-    case PositionItemType.detal:
+    case EntityTypes.detal:
       state.isShowDetal = true;
       break;
 
-    case PositionItemType.cbed:
+    case EntityTypes.cbed:
       state.isShowCbed = true;
       break;
 
-    case PositionItemType.product:
+    case EntityTypes.product:
       state.isShowProduct = true;
       break;
 
@@ -406,6 +406,10 @@ const handleClickOnParish = (coming: IComing): void => {
   } else {
     showMessage('', 'У сборки нет кол-ва на приход', 'i');
   }
+};
+
+const returnComintEntity = (entity): ModelProduct | ModelCbed | ModelDetal => {
+  return entity?.detal || entity?.cbed || entity?.product || null;
 };
 
 const handleChangeAllSelected = (isSelected: boolean): void => {

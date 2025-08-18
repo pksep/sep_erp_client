@@ -8,7 +8,10 @@
         class="block header_block"
         data-testid="MovingOrder-HeaderBlock-Wrapper"
       >
-        <DatePicterRange data-testid="MovingOrder-DatePicterRange-DateRange" />
+        <YCalendar
+          is-range
+          data-testid="MovingOrder-DatePicterRange-DateRange"
+        />
       </div>
     </div>
 
@@ -167,7 +170,6 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddMoving from '@/components/Sclad/MovingOrder/ModalAddMoving';
-import DatePicterRange from '@/UI/DatePicterRange';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeliveriesStore } from '@/stores/deliveries';

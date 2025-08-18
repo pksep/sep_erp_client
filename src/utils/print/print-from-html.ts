@@ -20,6 +20,7 @@ export const printFromHtml = (
   html: HTMLElement | string,
   options?: {
     changesStyles?: TPrinterChangesStyles;
+    ignoreElements?: string[];
   }
 ): void => {
   // Получаем элемент для печати из строки или уже переданного элемента
@@ -51,6 +52,7 @@ export const printFromHtml = (
     printable: 'print-container',
     type: 'html',
     targetStyles: ['*'],
+    ignoreElements: options?.ignoreElements,
     onLoadingEnd: clearFunction
   });
 };

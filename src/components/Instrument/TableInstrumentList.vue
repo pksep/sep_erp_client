@@ -63,8 +63,8 @@
     />
     <ModalInstrumentInformation
       :open="state.showInstrument"
-      :id="state.selectEntities?.itemId"
-      @unmount="state.showInstrument = false"
+      :id="state.getOneNameInstrument?.id"
+      @unmount-close="state.showInstrument = false"
     />
   </div>
 </template>
@@ -84,7 +84,7 @@ const instrumentStore = useInstrumentStore();
 
 const props = withDefaults(defineProps<ITableInstrumentList>(), {
   instanceTypeIndex: 0,
-  noFilter: true,
+  noFilter: false,
   hiddenIds: () => []
 });
 
@@ -243,7 +243,7 @@ const dbClickItem = async (id: number): Promise<void> => {
 }
 
 :deep(.base-pagination-table) {
-  width: calc(100vw / 3 - 90px);
+  width: calc(100vw / 3 - 96px);
   --base-pagination-table-height: calc(100vh - 302px);
   padding: 12px;
   padding-right: 2px;

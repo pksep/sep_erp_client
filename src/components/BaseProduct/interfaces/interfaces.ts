@@ -3,9 +3,19 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface IModalBaseProductAllProps extends IDataTestidProp {
-  enum: string;
   selectIsMany?: boolean;
   isShowDetal?: boolean;
+  isOne?: boolean;
+  list?: Array<any>;
+  enum: string;
+  open?: boolean;
+}
+
+export interface IModalBaseProductNewProps extends IDataTestidProp {
+  selectIsMany?: boolean;
+  isShowDetal?: boolean;
+  list?: Array<any>;
+  open?: boolean;
 }
 
 export interface IModalComplectProps extends IDataTestidProp {
@@ -29,6 +39,15 @@ export interface ITableProductProps extends IDataTestidProp {
   width?: string;
   light?: boolean;
   filterParams?: IStateFilterProduct;
+  enableDiscontinuedView?: boolean;
+}
+
+export interface ITableProductNewProps extends IDataTestidProp {
+  light?: boolean;
+  filterParams?: IStateFilterProduct;
+  status?: 'active' | 'passive' | null;
+  enableDiscontinuedView?: boolean;
+  idsToIgnore?: number[];
 }
 
 export interface IStateFilterProduct extends IFilterBaseDetal {}
