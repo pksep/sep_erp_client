@@ -101,12 +101,12 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
       employee: {
         countEntity: item.employment.quantityEntities,
         countPostion: item.employment.quantityPositions,
-        time: getTime(item.employment.executionTime)
+        time: getTimeMinutes(item.employment.executionTime)
       },
       currentEmployee: item.currentEmployment.map(current => ({
         countEntity: current.quantityEntities,
         countPostion: current.quantityPositions,
-        time: getTime(current.executionTime),
+        time: getTimeMinutes(current.executionTime),
         operationName: current.full_name,
         operationId: current.tOperationId
       })),
@@ -116,10 +116,9 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     };
   };
 
-  const getTime = (hour: number): string => {
-    const minuts = Number((hour * 60).toFixed(2));
-    hour = Number(hour.toFixed(2));
-    return `${hour} / ${minuts}`;
+  const getTimeMinutes = (minutes: number): string => {
+    const hour = Number(minutes / 60).toFixed(2);
+    return `${hour} / ${minutes}`;
   };
 
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {
