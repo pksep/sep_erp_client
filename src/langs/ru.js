@@ -8,7 +8,8 @@ import {
   IzdType,
   StatusStockOrderEnum,
   statusWorkingsDeficit,
-  EnumSubdivision
+  EnumSubdivision,
+  ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -79,6 +80,11 @@ export default {
       balance: 'Остаток',
       base: 'Основание'
     }
+  },
+  modalWorkingOperations: {
+    title: 'по операциям',
+    [ProductionOperationType.metalworking]: 'Детали',
+    [ProductionOperationType.assembly]: 'Сборочные единицы'
   },
   revision: {
     quantityShort: 'Кол-во:',
@@ -268,6 +274,33 @@ export default {
     followUp: 'Контроль выполнения',
     companyWideTasks: 'Общецеховые задачи'
   },
+  tableOperation: {
+    placeholder: 'Поиск по обозначению и наименованию',
+    number: '№',
+    createMark: 'Создать отметку',
+    image: 'Изображение',
+    articl: 'Обозначение',
+    type: 'Тип',
+    name: 'Наименование',
+    count: 'Кол-во, шт',
+    dateByUrgency: 'Дата по срочности',
+    datePlanOrdered: 'Дата плановой отгрузки',
+    operation: 'Операции',
+    status: 'Статус',
+    maked: 'Сделано, шт',
+    remainder: 'Осталось, шт',
+    timeNorm: 'Норма времени',
+    marks: 'Отметка о выполнении',
+    preTime: 'Подг.',
+    preTimeTooltip: 'Подготовительное',
+    auxTime: 'Всп.',
+    auxTimeTooltip: 'Вспомогательное',
+    mainTime: 'Осн.',
+    mainTimeTooltip: 'Основное',
+    dateExecution: 'Дата исполнения',
+    countOfComplete: 'Кол-во сделано',
+    executor: 'Исполнитель'
+  },
   assembleTable: {
     export: {
       title: 'Сборка'
@@ -380,6 +413,27 @@ export default {
     [ActionEntityTypes.contact]: 'Контакт',
     [ActionEntityTypes.company]: 'Компания',
     [ActionEntityTypes.revision]: 'Ревизия'
+  },
+  operation: {
+    number: '№',
+    image: 'Изображение',
+    designation: 'Обозначение',
+    name: 'Наименование',
+    count: 'Кол-во, шт',
+    dateUrgency: 'Дата по срочности',
+    dateShipment: 'Дата плановой отгрузки',
+    parametrs: 'Параметры заготовки',
+    workpiece: 'Заготовка',
+    operations: 'Операции',
+    prevOperation: 'Предыдущая операция',
+    status: 'Статус',
+    complited: 'Сделано, шт',
+    remaining: 'Осталось, шт',
+    standartTime: 'Норма времени',
+    dataExecution: 'Дата исполнения',
+    executer: 'Исполнитель',
+    worked: 'Отработано, шт',
+    nextOperation: 'Следущая операция'
   },
   entityTypes: {
     [EntityTypes.product]: 'Изделие',

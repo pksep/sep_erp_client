@@ -228,6 +228,7 @@ table.table-yui-kit {
   position: sticky;
   bottom: 30px;
   background-color: var(--white);
+  width: 100%;
 }
 
 .base-modal__section-button-return {

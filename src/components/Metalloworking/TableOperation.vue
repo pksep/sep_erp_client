@@ -1,1368 +1,913 @@
 <template>
-  <div class="main" :data-testid="props.dataTestid">
-    <div
-      @scroll="callPagination"
-      class="scroll-table"
-      data-testid="TableOperation-ScrollTable"
-    >
-      <table id="tablebody" data-testid="TableOperation-TableBody">
-        <thead
-          :class="state.css.tbody_header"
-          data-testid="TableOperation-Tbody-Header"
+  <YTable class="table-operation-new" @unmount-scroll="unmountScroll">
+    <template #head>
+      <YHeadTableRow class="table-operation-new__head-row">
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_checkbox"
+          style="display: none"
         >
-          <tr data-testid="TableOperation-Header-TableRow">
-            <th
-              id="th1"
-              width="30px"
-              data-testid="TableOperation-Header-Number"
-            >
-              №
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-NumberInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th1')"
-                @change="thToggleShow('th1')"
-              />
-            </th>
-            <th
-              id="th2"
-              data-testid="TableOperation-Header-Image"
-              width="130px"
-            >
-              Изображение
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-ImageInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th2')"
-                @change="thToggleShow('th2')"
-              />
-            </th>
-            <th
-              id="th3"
-              data-testid="TableOperation-Header-DetalDesignation"
-              width="130px"
-            >
-              Обозначение
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-DetalDesignationInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th3')"
-                @change="thToggleShow('th3')"
-              />
-            </th>
-            <th
-              id="th4"
-              data-testid="TableOperation-Header-DetalName"
-              width="130px"
-            >
-              Наименование
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                data-testid="TableOperation-Header-DetalNameInput"
-                :checked="showOrHiddenTh('th4')"
-                @change="thToggleShow('th4')"
-              />
-            </th>
-            <th
-              id="th5"
-              data-testid="TableOperation-Header-Quantity"
-              width="30px"
-            >
-              Кол-во, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-QuantityInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th5')"
-                @change="thToggleShow('th5')"
-              />
-            </th>
-            <th
-              id="th28"
-              data-testid="TableOperation-Header-DateByUrgency"
-              width="40px"
-            >
-              Дата по срочности
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-DateByUrgencyInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th28')"
-                @change="thToggleShow('th28')"
-              />
-            </th>
-            <th
-              id="th6"
-              data-testid="TableOperation-Header-DateShippingPlane"
-              width="100px"
-            >
-              Дата план. отгрузки
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-DateShippingPlaneInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th6')"
-                @change="thToggleShow('th6')"
-              />
-            </th>
-            <th id="th7" width="75px" data-testid="TableOperation-Header-Order">
-              Заказ
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-OrderInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th7')"
-                @change="thToggleShow('th17')"
-              />
-            </th>
-            <th
-              id="th8"
-              data-testid="TableOperation-Header-Accessory"
-              width="60px"
-            >
-              Принадлежность
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-AccessoryInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th8')"
-                @change="thToggleShow('th8')"
-              />
-            </th>
-            <th
-              id="th9"
-              class="th_showZagParam"
-              @click="changeShowParametrs"
-              data-testid="TableOperation-Header-Empty"
-            >
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-EmptyInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th9')"
-                @change="thToggleShow('th9')"
-              />
+          <div class="table-operation-new__wrapper">
+            <YCheckbox
+              v-model="state.isTotalSelect"
+              class="table-operation-new__checkbox"
+              size="small"
+              :disabled="isDisabledTotalCheckbox"
+              @change="handleTotalSelect"
+            />
+          </div>
+        </YTableTh>
 
-              <p
-                v-if="state.showZagParam"
-                data-testid="TableOperation-Header-Param"
-              >
-                Парам. Заготовки
-              </p>
-              <p
-                v-else
-                class="showZagParam tooltip"
-                data-testid="TableOperation-Header-ParamTooltip"
-              >
-                <span
-                  class="tooltiptext"
-                  data-testid="TableOperation-Header-ParamTooltipText"
-                  >Показать Норма времени</span
-                >
-              </p>
-            </th>
-            <th
-              id="th10"
-              data-testid="TableOperation-Header-Harvesting"
-              width="60px"
-            >
-              Заготовка
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-HarvestingInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th10')"
-                @change="thToggleShow('th10')"
-              />
-            </th>
-            <th id="th11" data-testid="TableOperation-Header-Operation">
-              Операции
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-OperationInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th11')"
-                @change="thToggleShow('th11')"
-              />
-            </th>
-            <th
-              id="th12"
-              class="work_operation"
-              data-testid="TableOperation-Header-BeforeOperation"
-              width="70px"
-            >
-              Предыдущая операция
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                data-testid="TableOperation-Header-BeforeOperationInput"
-                :checked="showOrHiddenTh('th12')"
-                @change="thToggleShow('th12')"
-              />
-            </th>
-            <th
-              id="th13"
-              data-testid="TableOperation-Header-Status"
-              width="50px"
-            >
-              Статус
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-StatusInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th13')"
-                @change="thToggleShow('th13')"
-              />
-            </th>
-            <th id="th14" data-testid="TableOperation-Header-Made" width="40px">
-              Сделано, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                data-testid="TableOperation-Header-MadeInput"
-                :checked="showOrHiddenTh('th14')"
-                @change="thToggleShow('th14')"
-              />
-            </th>
-            <th id="th15" data-testid="TableOperation-Header-Made" width="10px">
-              Осталось, шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-MadeInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th15')"
-                @change="thToggleShow('th15')"
-              />
-            </th>
-            <th
-              id="th16"
-              class="th_showZagParam"
-              data-testid="TableOperation-Header-showNormTime"
-              v-if="!state.showNormTime"
-              @click="changeShowNormTime"
-              width="30px"
-            >
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-showNormTimeInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th16')"
-                @change="thToggleShow('th16')"
-              />
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_popover"
+        />
 
-              <p
-                class="showZagParam tooltip"
-                data-testid="TableOperation-Header-showNormTimeParagraph"
-              >
-                <span
-                  class="tooltiptext"
-                  data-testid="TableOperation-Header-showNormTimeText"
-                  >Показать Норма времени
-                </span>
-              </p>
-            </th>
-            <th
-              id="th17"
-              v-if="state.showNormTime"
-              @click="changeShowNormTime"
-              data-testid="TableOperation-Header-showNormTimePreparatoryText"
-              width="20px"
-            >
-              Норма времени (подготовительное), шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                data-testid="TableOperation-Header-showNormTimePreparatoryTextInput"
-                :checked="showOrHiddenTh('th17')"
-                @change="thToggleShow('th17')"
-              />
-            </th>
-            <th
-              id="th18"
-              v-if="state.showNormTime"
-              @click="changeShowNormTime"
-              data-testid="TableOperation-Header-showNormTimeAux"
-            >
-              Норма времени (вспомогательное), шт
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-showNormTimeAuxInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th18')"
-                @change="thToggleShow('th18')"
-              />
-            </th>
-            <th
-              id="th19"
-              v-if="state.showNormTime"
-              @click="changeShowNormTime"
-              data-testid="TableOperation-Header-showNormTimeMain"
-              width="20px"
-            >
-              Норма времени (основное), шт
-
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-showNormTimeMainInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th19')"
-                @change="thToggleShow('th19')"
-              />
-            </th>
-            <th
-              id="th20"
-              data-testid="TableOperation-Header-showNormTimeMainPart"
-              width="50px"
-            >
-              Норма времени
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                data-testid="TableOperation-Header-showNormTimeMainPartInput"
-                :checked="showOrHiddenTh('th20')"
-                @change="thToggleShow('th20')"
-              />
-            </th>
-            <th
-              id="th21"
-              data-testid="TableOperation-Header-DateRunning"
-              width="40px"
-            >
-              Дата исполнения
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-DateRunningInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th21')"
-                @change="thToggleShow('th21')"
-              />
-            </th>
-            <th
-              id="th22"
-              data-testid="TableOperation-Header-DateExecutor"
-              width="40px"
-            >
-              Исполнитель
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-DateExecutorInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th22')"
-                @change="thToggleShow('th22')"
-              />
-            </th>
-            <th
-              id="th23"
-              data-testid="TableOperation-Header-Worked"
-              class="table-operation__header_worked"
-            >
-              Отработано, н. ч.
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th23')"
-                @change="thToggleShow('th23')"
-                data-testid="TableOperation-Header-WorkedInput"
-              />
-            </th>
-            <th
-              id="th24"
-              class="success_operation"
-              data-testid="TableOperation-Header-NextOperation"
-              width="100px"
-            >
-              Следующая операция
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                data-testid="TableOperation-Header-NextOperationInput"
-                :checked="showOrHiddenTh('th24')"
-                @change="thToggleShow('th24')"
-              />
-            </th>
-            <th
-              id="th25"
-              data-testid="TableOperation-Header-Documents"
-              width="20px"
-            >
-              Документы
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-DocumentsInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th25')"
-                @change="thToggleShow('th25')"
-              />
-            </th>
-            <th
-              id="th26"
-              data-testid="TableOperation-Header-Notes"
-              width="40px"
-            >
-              Примечание
-              <input
-                type="checkbox"
-                id="checbox_th"
-                v-if="props.starting_print"
-                data-testid="TableOperation-Header-NotesInput"
-                :checked="showOrHiddenTh('th26')"
-                @change="thToggleShow('th26')"
-              />
-            </th>
-            <th id="th27" data-testid="TableOperation-Header-Mark" width="30px">
-              Отметка
-              <input
-                type="checkbox"
-                id="checbox_th"
-                data-testid="TableOperation-Header-MarkInput"
-                v-if="props.starting_print"
-                :checked="showOrHiddenTh('th27')"
-                @change="thToggleShow('th27')"
-              />
-            </th>
-          </tr>
-          <tr id="search_th" data-testid="TableOperation-Header-SearchRow">
-            <th colspan="7" data-testid="TableOperation-Header-Search">
-              <Search
-                data-testid="TableOperation-Header-SearchInput"
-                :placeholder="'Поиск по Обозначению, Наименованию и Заготовки'"
-                @unmount="keySearch"
-              />
-            </th>
-            <th colspan="20"></th>
-          </tr>
-        </thead>
-        <tbody
-          v-if="state.getMetaloworkings.length"
-          data-testid="TableOperation-TableBody"
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_number"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('number')
+          }"
         >
-          <tr
-            v-for="(metal, inx) of state.getMetaloworkings"
-            :key="metal"
-            :class="metal.entity.ban === true ? 'delete_operation' : ''"
-            @click="setMetalloworking(metal)"
-            :data-testid="`TableOperation-TableBody${metal.id}`"
-          >
-            <td
-              class="center"
-              id="th1"
-              :data-testid="`TableOperation-TableCell-Number${metal.id}`"
-            >
-              {{ inx + 1 }}
-            </td>
-            <!--  Изображение  -->
-            <td class="center" id="th2">
-              <img
-                v-if="metal?.entity?.ava_path"
-                width="100"
-                height="100"
-                :src="state.pathCDN + metal?.entity?.ava_path"
-                alt=""
-                :data-testid="`TableOperation-TableCell-Image${metal.id}`"
-              />
-              <img
-                v-else
-                width="100"
-                height="100"
-                src="@/assets/img/not_fount_img.jpg"
-                alt=""
-              />
-            </td>
-            <!--  Обозначение Детали  -->
-            <td
-              id="th3"
-              npo-copy
-              npo-copy-content
-              :data-testid="`TableOperation-TableCell-DescriptionDetal${metal.id}`"
-            >
-              {{ metal.entity ? metal.entity.designation : 'Нет детали' }}
-            </td>
-            <!--  Наименование Детали  -->
-            <td
-              id="th4"
-              class="td-row"
-              @click="openDetal(metal.entity)"
-              :data-testid="`TableOperation-TableCell-NameDetal${metal.id}`"
-            >
-              {{ metal.entity ? metal.entity.name : 'Нет детали' }}
-              <AlertTriangle
-                v-if="metal?.entity?.attention"
-                :text="metal?.entity?.description"
-              />
-              <DiscontinuedIcon v-if="metal?.entity?.discontinued" />
-            </td>
-            <!--  Кол-во, шт  -->
-            <td
-              id="th5"
-              class="center"
-              :data-testid="`TableOperation-TableCell-NameDetal${metal.id}`"
-            >
-              {{ moreMinusNum(metal.kolvo_shipments - metal.kolvo_create) }}
-            </td>
-            <!--  Дата по срочности  -->
-            <td
-              id="th28"
-              class="center"
-              :data-testid="`TableOperation-TableCell-DateByUrgency${metal.id}`"
-            >
-              {{ returnDateByUrgency(metal) }}
-            </td>
-            <!--  Дата план. отгрузки  -->
-            <td
-              id="th6"
-              class="center"
-              :data-testid="`TableOperation-TableCell-DateShipments${metal.id}`"
-            >
-              {{ returnDateShipments(metal) }}
-            </td>
-            <!-- Актуальная дата -->
-            <td
-              id="th7"
-              class="center"
-              :data-testid="`TableOperation-TableCell-ActualDate${metal.id}`"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                v-if="metal.entity"
-                @click="returnShipmentsDateModal(metal)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Заказ -->
-            <td
-              class="center"
-              id="th8"
-              :data-testid="`TableOperation-TableCell-Order${metal.id}`"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                v-if="metal.entity"
-                @click="showParents(metal.entity)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- Принадлежность -->
-            <td
-              id="th9"
-              class="params_td"
-              v-if="state.showZagParam"
-              :data-testid="`TableOperation-TableCell-Accessory${metal.id}`"
-            >
-              <TableZag
-                :data-testid="`TableOperation-TableCell-Order${metal.id}`"
-                :characteristics="metal?.entity?.workpiece_characterization"
-              />
-            </td>
-            <!-- Заготовка -->
-            <td
-              id="th9"
-              :data-testid="`TableOperation-TableCell-Accessory${metal.id}`"
-              v-else
-            ></td>
-            <td id="th10">
-              {{ metal?.entity?.mat_za_obj?.name || 'Нет заготовки' }}
-            </td>
-            <!-- Операции -->
+          №
+        </YTableTh>
 
-            <td
-              class="center"
-              id="th11"
-              :data-testid="`TableOperation-TableCell-Operation${metal.id}`"
-            >
-              <p :data-testid="`TableOperation-TableCell-Paragraph${metal.id}`">
-                {{ showOperationLength(metal) }}
-              </p>
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openOperationPath(metal)"
-                class="link_img"
-                atl="Показать"
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_create-mark"
+        >
+          Создать отметку
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_image"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('image')
+          }"
+        >
+          Изображение
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_designation"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('designation')
+          }"
+        >
+          Обозначение
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_name"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('name')
+          }"
+        >
+          Наименование
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_count"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('count')
+          }"
+        >
+          Кол-во, шт
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_date-urgency"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('dateUrgency')
+          }"
+        >
+          Дата по срочности
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_date-shipment"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('dateShipment')
+          }"
+        >
+          Дата плановой отгрузки
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_patametrs"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('parametrs')
+          }"
+        >
+          Параметры заготовки
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_workpiece"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('workpiece')
+          }"
+        >
+          Заготовка
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_operations"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('operations')
+          }"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_prev-operation"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('prevOperation')
+          }"
+        >
+          Предыдущая операция
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_status"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('status')
+          }"
+        >
+          Статус
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_complited"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('complited')
+          }"
+        >
+          Сделано, шт
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_remaining"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('remaining')
+          }"
+        >
+          Осталось, шт
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_standart-time"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('standartTime')
+          }"
+        >
+          Норма времени <br />
+          ч/мин
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_date-exexcution"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('dataExecution')
+          }"
+        >
+          Дата исполнения
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_executer"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('executer')
+          }"
+        >
+          Исполнитель
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_worked"
+          :class="{
+            'table-operation-new__th_selected': selectedColumns.has('worked')
+          }"
+        >
+          Отработано <br />
+          ч/мин
+        </YTableTh>
+
+        <YTableTh
+          class="table-operation-new__th table-operation-new__th_next-operation"
+          :class="{
+            'table-operation-new__th_selected':
+              selectedColumns.has('nextOperation')
+          }"
+        >
+          Следущая операция
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        class="table-operation-new__search"
+        placeholder="Поиск по обозначению, наименованию и заготовке"
+        show-history
+        @enter="unmounSerach"
+        @choosed="unmounSerach"
+      />
+    </template>
+
+    <template #body>
+      <YTableRow
+        v-for="(item, idx) in state.items"
+        :key="item.id"
+        class="table-operation-new__row"
+        @click="handleSelect(item, !item.isSelected)"
+      >
+        <!-- Checkbox -->
+        <YTableTd class="table-operation-new__td" style="display: none">
+          <div class="table-operation-new__wrapper">
+            <YCheckbox
+              v-model="item.isSelected"
+              class="table-operation-new__checkbox"
+              size="small"
+              @change="value => handleSelect(item, value)"
+              @click.stop
+            />
+          </div>
+        </YTableTd>
+
+        <!-- Выбор действий -->
+        <YTableTd
+          class="table-operation-new__td"
+          @click.stop="togglePopover(idx, $event)"
+        >
+          <div class="table-operation-new__wrapper">
+            <YPopover
+              class="table-operation-new__popover"
+              tooltip="Примечание и др."
+              :is-show="statePopover.popoverOpen[idx]"
+              :options="item.popover"
+              @close="closePopover(idx)"
+              @click.stop="togglePopover(idx, $event)"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- № -->
+        <YTableTd class="table-operation-new__td center">
+          {{ idx + 1 }}
+        </YTableTd>
+
+        <!-- Создать отметку -->
+        <YTableTd
+          class="table-operation-new__td"
+          @click.stop="handleClickCreateMark(item)"
+        >
+          <div class="table-operation-new__wrapper">
+            <YButton class="table-operation-new__button" type="ghost">
+              <YIcon
+                class="table-operation-new__icon"
+                name="open-document"
+                width="16"
+                height="16"
               />
-            </td>
-            <!--  Предыдущая операция  -->
-            <td
-              id="th12"
-              :data-testid="`TableOperation-TableCell-Paragraph${metal.id}`"
-              :class="
-                metal.before?.createCount >= metal.kolvo_shipments
-                  ? 'center hover success_operation'
-                  : 'center hover work_operation'
-              "
-            >
-              <p
-                class="last_column"
-                @click="openOperation(metal, 'before')"
-                :data-testid="`TableOperation-TableCell-ParagraphText${metal.id}`"
-              >
-                <span
-                  :data-testid="`TableOperation-TableCell-ParagraphTextOperation${metal.id}`"
-                  >{{ showOperation(metal, 'before') }}</span
-                >
-                <span
-                  v-if="showOperation(metal, 'before') != 'Нет'"
-                  :data-testid="`TableOperation-TableCell-ParagraphTextOperationComplete${metal.id}`"
-                  >Готово: {{ beforeOperationCount(metal) || 0 }}</span
-                >
-              </p>
-            </td>
-            <td
-              id="th13"
-              v-if="
-                metal.kolvo_shipments -
-                  metal.kolvo_create -
-                  metal.current.createCount <=
-                0
-              "
-              class="success_operation center"
-              :data-testid="`TableOperation-TableCell-StatusSuccess${metal.id}`"
-            >
-              {{ returnStatus(metal) }}
-            </td>
-            <td
-              id="th13"
-              v-else-if="metal.current.createCount > 0"
-              class="process_operation center"
-              :data-testid="`TableOperation-TableCell-Status${metal.id}`"
-            >
-              {{ returnStatus(metal) }}
-            </td>
-            <td
-              id="th13"
+            </YButton>
+          </div>
+        </YTableTd>
+
+        <!-- Изображение -->
+        <YTableTd class="table-operation-new__td">
+          <div class="table-operation-new__wrapper">
+            <img
+              v-if="item.image"
+              :src="PATH_TO_FILE_CDN + item.image"
+              :alt="item.name"
+              class="table-operation-new__image"
+            />
+
+            <img
               v-else
-              class="work_operation center"
-              :data-testid="`TableOperation-TableCell-StatusWork${metal.id}`"
-            >
-              {{ returnStatus(metal) }}
-            </td>
-            <!-- Статус -->
-            <td
-              id="th14"
-              class="center"
-              :data-testid="`TableOperation-TableCell-createCount${metal.id}`"
-            >
-              {{ metal.current.createCount }}
-            </td>
-            <!-- Сделано шт. -->
-            <td
-              id="th15"
-              class="center"
-              :data-testid="`TableOperation-TableCell-TodoMarks${metal.id}`"
-            >
-              {{ leftToDoByMarks(metal.current, metal) }}
-            </td>
-            <!-- Осталось шт. -->
-            <td
-              id="th16"
-              v-if="!state.showNormTime"
-              :data-testid="`TableOperation-TableCell-TodoMarks${metal.id}`"
-            ></td>
-            <!-- Норма времени (подготовительное), шт -->
-            <td
-              id="th17"
-              class="center"
-              v-if="state.showNormTime"
-              :data-testid="`TableOperation-TableCell-NormTime${metal.id}`"
-            >
-              {{ Number(metal.current?.preTime) || 0 }}
-            </td>
-            <td
-              id="th18"
-              class="center"
-              v-if="state.showNormTime"
-              :data-testid="`TableOperation-TableCell-helperTime${metal.id}`"
-            >
-              {{ Number(metal.current?.helperTime) || 0 }}
-            </td>
-            <td
-              id="th19"
-              class="center"
-              v-if="state.showNormTime"
-              :data-testid="`TableOperation-TableCell-mainTime${metal.id}`"
-            >
-              {{ Number(metal.current?.mainTime) || 0 }}
-            </td>
-            <!-- Норма времени (общее на парт.), ч -->
-            <td
-              id="th20"
-              class="center"
-              :data-testid="`TableOperation-TableCell-izdTime${metal.id}`"
-            >
-              {{ manyIzdTime(metal.current, metal.kolvo_shipments) || 0 }}
-            </td>
-            <td
-              id="th21"
-              class="center"
-              :data-testid="`TableOperation-TableCell-DateExist${metal.id}`"
-            >
-              {{ returnDateExist(metal) }}
-            </td>
-            <!-- Дата исполнения -->
-            <td
-              id="th22"
-              class="center"
-              :data-testid="`TableOperation-TableCell-DateResponsible${metal.id}`"
-            >
-              {{ responsible(metal) }}
-            </td>
-            <!-- Исполнитель -->
-            <td
-              id="th23"
-              class="center"
-              :data-testid="`TableOperation-TableCell-Exucotor${metal.id}`"
-            >
-              {{ workingForMarksHandle(metal, metal.marks) }}
-            </td>
-            <!-- Отработано, н. ч. -->
-            <td
-              id="th24"
-              class="center hover success_operation"
-              @click="openOperation(metal, 'after')"
-              :data-testid="`TableOperation-TableCell-AfterOperation${metal.id}`"
-            >
-              {{ showOperation(metal, 'after') }}
-            </td>
-            <td
-              class="center"
-              id="th25"
-              :data-testid="`TableOperation-TableCell-OpenDocuments${metal.id}`"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openDocuments(metal.id)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <!-- документы -->
-            <td
-              class="center"
-              id="th26"
-              :data-testid="`TableOperation-TableCell-OpenDescription${metal.id}`"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                @click="openDescription(metal.description)"
-                class="link_img"
-                atl="Показать"
-              />
-            </td>
-            <td
-              class="center hover"
-              @click="addMark(metal)"
-              id="th27"
-              :data-testid="`TableOperation-TableCell-Mark${metal.id}`"
-            >
-              <unicon name="pen" fill="black" width="20" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <ModalOpenFile
-      v-if="state.itemFiles.length"
-      :parametrs="state.itemFiles"
-      :key="state.keyWhenModalGenerateFileOpen"
-      :data-testid="`TableOperation-OpenFile${state.keyWhenModalGenerateFileOpen}`"
-    />
-    <ModalDescription
-      :open="state.openDescription"
-      @unmount-close="state.openDescription = false"
-      :parametrs="state.description"
-      :data-testid="`TableOperation-ModalDescription`"
-    />
-    <ModalMark
-      v-if="state.metalId"
-      :id="state.metalId"
-      :operation-id="state.operationId"
-      :t-operation-id="state.metalTOperationId"
-      :key="state.markKey"
-      :type-izd="ProductionOperationType.metalworking"
-      :data-testid="`TableOperation-Mark${state.metalTOperationId}`"
-      @unmount="unmountMarks"
-    />
-    <ModalShipmentsToIzed
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
-      :id="state.idForSchipment"
-      :type="state.typeForShipment"
-      :data-testid="`TableOperation-shipmentsToIzed${state.idForSchipment}`"
-    />
-    <ModalProductList
-      v-if="state.selectDetal"
-      :key="state.keyParentsModal"
-      :cbeds="state.selectDetal.cbed"
-      :products="state.selectDetal.products"
-      :typeInSpetifications="'det'"
-      :childId="state.selectDetal.id"
-      :data-testid="`TableOperation-Products${state.keyParentsModal}`"
-    />
-    <ModalDetal
-      v-if="state.parametrs_detal"
-      @unmount="state.parametrs_detal = null"
-      :id="state.parametrs_detal"
-      :data-testid="`TableOperation-Detal${state.parametrs_detal}`"
-    />
-    <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPathMetal"
-      :metaloworkingId="state.metaloworkingProps.id"
-      v-if="state.keyOperationPathModal"
-      :key="state.keyOperationPathModal"
-      :data-testid="`TableOperation-OperationPathMetal${state.metaloworkingProps.id}`"
-    />
-    <Loader v-if="state.loader" data-testid="TableOperation-Loader" />
-  </div>
+              src="@/assets/img/not_fount_img.jpg"
+              :alt="item.name"
+              class="table-operation-new__image"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.designation }}
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd
+          class="table-operation-new__td link"
+          @click.stop="handleClickName(item.detalId)"
+        >
+          <div class="table-operation-new__name-wrapper">
+            <div class="table-operation-new__name">
+              {{ item.name }}
+            </div>
+
+            <div class="table-operation-new__icons">
+              <DiscontinuedIcon v-if="item.discontinued" />
+              <AlertTriangle v-if="item.attention" :text="item.descriptions" />
+            </div>
+          </div>
+        </YTableTd>
+
+        <!-- Кол-во, шт -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.count }}
+        </YTableTd>
+
+        <!-- Дата по срочности -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.dateUrgency }}
+        </YTableTd>
+
+        <!-- Дата плановой отгрузки -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.dateShipment }}
+        </YTableTd>
+
+        <!-- Параметры заготовки -->
+        <YTableTd
+          class="table-operation-new__td table-operation-new__td_parametrs"
+        >
+          <TableZag :characteristics="item.parametrs" />
+        </YTableTd>
+
+        <!-- Заготовка -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.workpiece }}
+        </YTableTd>
+
+        <!-- Операции -->
+        <YTableTd
+          class="table-operation-new__td center link"
+          @click.stop="handleClickOperation(item.id)"
+        >
+          {{ item.operations }}
+        </YTableTd>
+
+        <!-- Предыдущая операция -->
+        <YTableTd
+          v-if="item.prevOperation"
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
+          :class="{
+            'table-operation-new__td-operation_in-work':
+              item?.prevOperation?.complited,
+            'table-operation-new__td-operation_complited':
+              item?.prevOperation?.complited >= item.prevOperation.total
+          }"
+          @click.stop="handleClickNewOperation(item.prevOperation)"
+        >
+          <div class="table-operation-new__operation">
+            <div class="table-operation-new__label link">
+              {{ item.prevOperation.name }}
+            </div>
+
+            <div class="table-operation-new__operation-count">
+              {{ item.prevOperation.complited }} /
+              {{ item.prevOperation.total }}
+            </div>
+          </div>
+        </YTableTd>
+
+        <YTableTd
+          v-else
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
+        >
+          Нет
+        </YTableTd>
+        <!-- Статус -->
+        <YTableTd class="table-operation-new__td">
+          <YBadges
+            class="table-operation-new__budges"
+            disabled
+            :text="item.status"
+            :type="item.statusBadgesType"
+          />
+        </YTableTd>
+
+        <!-- Сделано, шт -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.complited }}
+        </YTableTd>
+
+        <!-- Осталось, шт -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.remaining }}
+        </YTableTd>
+
+        <!-- Норма времени -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.standartTime }}
+        </YTableTd>
+
+        <!-- Дата исполнения -->
+        <YTableTd class="table-operation-new__td">
+          {{ item.dataExecution }}
+        </YTableTd>
+
+        <!-- Исполнитель -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.executer }}
+        </YTableTd>
+
+        <!-- Отработано, н.ч. -->
+        <YTableTd class="table-operation-new__td center">
+          {{ item.worked }}
+        </YTableTd>
+
+        <!-- Следущая операция -->
+        <YTableTd
+          v-if="item.nextOperation"
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+          :class="{
+            'table-operation-new__td-operation_in-work':
+              item?.nextOperation?.complited,
+            'table-operation-new__td-operation_complited':
+              item?.nextOperation?.complited >= item.nextOperation.total
+          }"
+          @click.stop="handleClickNewOperation(item.nextOperation)"
+        >
+          <div class="table-operation-new__operation">
+            <div class="table-operation-new__label link">
+              {{ item.nextOperation.name }}
+            </div>
+
+            <div class="table-operation-new__operation-count">
+              {{ item.nextOperation.complited }} /
+              {{ item.nextOperation.total }}
+            </div>
+          </div>
+        </YTableTd>
+
+        <YTableTd
+          v-else
+          class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+        >
+          Нет
+        </YTableTd>
+      </YTableRow>
+
+      <Teleport to="body">
+        <ModalDetal
+          v-if="state.isShowDetalModal"
+          :id="state.selectedDetalId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          v-if="state.isShowOperationPathModal"
+          :metaloworkingId="state.selectedMetalloworkingId"
+          :key="state.keyModal"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalAttachFileComponent
+          :open="state.isShowDocumentModal"
+          v-model="state.selectedDocuments"
+          @close="unmountCloseModal"
+        />
+
+        <ModalDescription
+          :open="state.isShowDescription"
+          :parametrs="state.selectedDescription"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalShipmentsToIzed
+          v-if="state.isShowOrderModal"
+          :key="state.keyModal"
+          :id="state.selectedShipmentId"
+          :type="EntityTypes.detal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalNeedShipmentsToSclad
+          :open="state.isShowBelongingModal"
+          :id="state.selectedDetalId"
+          :type="IzdType.detal"
+          :acess="hasAcess"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalMark
+          v-if="state.isShowMarkModal"
+          :id="state.selectedMetalloworkingId"
+          :operation-id="state.selecteOperationId"
+          :t-operation-id="state.selecteTypeOperationId"
+          :key="state.keyModal"
+          :type-izd="ProductionOperationType.metalworking"
+          @close="unmountCloseModal"
+        />
+      </Teleport>
+    </template>
+  </YTable>
 </template>
 
 <script setup lang="ts">
-/**
- * [TemplateDiscovery]:
- * /complectmetall
- * [DiscoveryConditions]:
- *
- */
-import { random } from 'lodash';
-import TableZag from '@/components/Metalloworking/TableZag';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
+import {
+  IMetalloworkingTableOperationItemExtenasion,
+  IMetalloworkingTableOperationItemWithAction,
+  IMetalloworkinTableOperationEmit,
+  IMetalloworkinTableOperationProps,
+  IShortOperationItem
+} from '@/components/Metalloworking/interfaces/interfaces';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
+import ModalMark from '@/components/Sclad/ModalMark.vue';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import usePopover from '@/extensions/popover/use-popover';
+import { useAuthStore } from '@/stores/auth';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
-  dateToFormat,
-  moreMinusNum,
-  OperationTime,
-  workingForMarks
-} from '@sep-erp-server/zod-shared';
-import ModalMark from '@/components/Sclad/ModalMark.vue';
-import { handleScroll } from '@/utils/pagination';
-import {
   EntityTypes,
-  MetalloworkingStatus,
+  IzdType,
+  ModelDocuments,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import { showMessage } from '@/utils/';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalProductList from '@/components/BaseProduct/ModalProductList.vue';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
-import { useRouter } from 'vue-router';
-import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
-import { usePrintTable } from '@/extensions/use-print-table';
-import { useAuthStore } from '@/stores/auth';
-import { useMetalworkingStore } from '@/stores/metaloworking';
-import { useDetalStore } from '@/stores/detal';
-import { useOperationStore } from '@/stores/operation';
-import { useUsersStore } from '@/stores/users';
-import {
-  ModuleInclude,
-  compareShipmentWorkingDate,
-  leftToDoByMarks
-} from '@sep-erp-server/zod-shared';
-import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
-const usersStore = useUsersStore();
-const operationStore = useOperationStore();
-const detalStore = useDetalStore();
-const router = useRouter();
+defineOptions({
+  name: 'TableOperationNew'
+});
+
 const authStore = useAuthStore();
-const metalWorkingStore = useMetalworkingStore();
+const { closePopover, state: statePopover, togglePopover } = usePopover();
 
-const props = withDefaults(defineProps<ITableOperationProps>(), {
-  selectStatusOperation: MetalloworkingStatus.all,
-  filterByIds: () => []
+const props = withDefaults(defineProps<IMetalloworkinTableOperationProps>(), {
+  selectedColumns: () => new Set()
+});
+const emit = defineEmits<IMetalloworkinTableOperationEmit>();
+
+const selectedIds = computed(() =>
+  state.items.filter(item => item.isSelected).map(item => item.id)
+);
+
+const isDisabledTotalCheckbox = computed(() => state.items.length === 0);
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess('metalloworking', 'changeEverything')
+);
+
+const state = reactive<{
+  isShowDetalModal: boolean;
+  isShowOperationPathModal: boolean;
+  isShowDocumentModal: boolean;
+  isShowBelongingModal: boolean;
+  isShowOrderModal: boolean;
+  isShowDescription: boolean;
+  isShowMarkModal: boolean;
+  isTotalSelect: boolean;
+  items: IMetalloworkingTableOperationItemWithAction[];
+  keyModal: number;
+  selectedDetalId: number | null;
+  selectedMetalloworkingId: number | null;
+  selectedDescription: string;
+  selectedDocuments: ModelDocuments[];
+  selectedShipmentId: number | null;
+  selecteOperationId: number | null;
+  selecteTypeOperationId: number | null;
+}>({
+  isShowDetalModal: false,
+  isShowOperationPathModal: false,
+  isShowDocumentModal: false,
+  isShowBelongingModal: false,
+  isShowOrderModal: false,
+  isShowDescription: false,
+  isShowMarkModal: false,
+  isTotalSelect: false,
+  items: [],
+  keyModal: 0,
+  selectedDetalId: null,
+  selectedShipmentId: null,
+  selectedDocuments: [],
+  selectedMetalloworkingId: null,
+  selectedDescription: '',
+  selecteOperationId: null,
+  selecteTypeOperationId: null
 });
 
-const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
-  'th7',
-  'th8',
-  'th11',
-  'th25',
-  'th26',
-  'th27'
-]);
+const unmountSelect = (): void => emit('unmount-select', selectedIds.value);
 
-const state = reactive({
-  loader: false,
-  operationId: null,
-  itemFiles: [],
-  keyWhenModalGenerateFileOpen: random(1, 999),
-  openDescription: false,
-  description: '',
+const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
 
-  markKey: random(1, 999),
-  shipmentKey: null,
-  keyParentsModal: random(1, 999),
+const unmounSerach = (value: string): void => emit('unmount-search', value);
 
-  detalModalKey: random(1, 999),
-  parametrs_detal: null,
-
-  showZagParam: false,
-  showNormTime: false,
-  idForSchipment: null,
-  typeForShipment: null,
-
-  selectStatusOperationFromProps: null,
-  metallowokingSet: null,
-  selectDetal: null,
-
-  keyOperationPathModal: null,
-  metaloworkingProps: null,
-
-  isScrolling: false,
-  currentPage: 0,
-  parentDataFromProps: {
-    parentType: null,
-    parentId: null
-  },
-  shipmentId: null,
-  detalIds: [],
-  searchString: '',
-
-  css: {
-    tbody_header: 'fixed_table_85'
-  },
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('metalloworking', 'changeEverything')
-  ),
-  getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
-  getMetaloworkingsCount: computed(
-    () => metalWorkingStore.getMetaloworkingsCount
-  ),
-  getUsers: computed(() => usersStore.getUsers),
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
-
-  metalId: null,
-  metalTOperationId: null
-});
+const unmountCloseModal = (): void => {
+  state.isShowDetalModal = false;
+  state.isShowOperationPathModal = false;
+  state.isShowDocumentModal = false;
+  state.isShowBelongingModal = false;
+  state.isShowOrderModal = false;
+  state.isShowDescription = false;
+  state.isShowMarkModal = false;
+  state.selectedDetalId = null;
+  state.selectedMetalloworkingId = null;
+  state.selectedShipmentId = null;
+  state.selectedDocuments = [];
+  state.selectedDescription = '';
+  state.selecteOperationId = null;
+  state.selecteTypeOperationId = null;
+  state.keyModal = 0;
+};
 
 watch(
-  () => props.selectStatusOperation,
-  async newVal => {
-    state.selectStatusOperationFromProps = newVal;
-    metalWorkingStore.clearMetallworking();
-    state.currentPage = 0;
-    state.searchString = '';
-    await fetchMetallworking();
+  () => props.items,
+  () => {
+    init();
+  },
+  {
+    deep: true
   }
 );
 
-watch(
-  () => props.parentData,
-  async newVal => {
-    state.loader = true;
-    clearPaginationData();
-    metalWorkingStore.clearMetallworking();
-    state.parentDataFromProps = newVal;
-    await fetchMetallworking();
-    state.loader = false;
-  }
-);
-const unmountOperationPathMetal = async metall => {
-  if (metall?.id) {
-    metalWorkingStore.updateProcessMetallworking(metall);
-  }
+const handleTotalSelect = (isSelected: boolean): void => {
+  state.isTotalSelect = isSelected;
+
+  state.items.forEach(item => {
+    item.isSelected = isSelected;
+  });
+
+  unmountSelect();
 };
 
-const unmountMarks = res => {
-  if (res == 'closed') return false;
-  if (!res) return;
-  if (res?.metaloworking_id)
-    metalWorkingStore.updateMetalloWorkingMark({
-      mark: res
-    });
+const handleSelect = (
+  item: IMetalloworkingTableOperationItemWithAction,
+  isSelected: boolean
+): void => {
+  item.isSelected = isSelected;
+
+  checkAndSetTotalCheckbox();
+
+  unmountSelect();
 };
 
-const changeShowZag = parametr => {
-  state.showZagParam = parametr;
-};
-const changeNormTime = parametr => {
-  state.showNormTime = parametr;
+const handleClickName = (detalId: number): void => {
+  state.selectedDetalId = detalId;
+  state.isShowDetalModal = true;
 };
 
-const changeCss = parametr => {
-  state.css.tbody_header = parametr;
+const handleClickOperation = (metalloworkingId: number): void => {
+  state.selectedMetalloworkingId = metalloworkingId;
+  state.isShowOperationPathModal = true;
+  state.keyModal++;
 };
 
-const returnHidesTh = () => {
-  return [...hide_ths_print.value];
-};
-const clearAllMetallworking = async (data?: {
-  detalIds?: number[];
-  shipmentId?: number;
-}) => {
-  state.loader = true;
-  metalWorkingStore.clearMetallworking();
-  state.parentDataFromProps = {
-    parentType: null,
-    parentId: null
-  };
-  state.shipmentId = data?.shipmentId ? data.shipmentId : null;
-  state.detalIds = data?.detalIds?.length ? data.detalIds : [];
-  clearPaginationData();
-  await fetchMetallworking();
-  state.loader = false;
-};
-
-const clearPaginationData = () => {
-  state.selectStatusOperationFromProps = MetalloworkingStatus.all;
-  state.currentPage = 0;
-  state.searchString = '';
-};
-
-const setMetalloworking = metall => {
-  state.metallowokingSet = metall;
-};
-
-const keySearch = async (str: string) => {
-  state.loader = true;
-  metalWorkingStore.clearMetallworking();
-  state.parentDataFromProps = {
-    parentType: null,
-    parentId: null
-  };
-  state.shipmentId = null;
-  state.detalIds = [];
-  clearPaginationData();
-  state.searchString = str;
-  await fetchMetallworking();
-  state.loader = false;
-};
-
-const changeShowNormTime = () => {
-  if (!props.starting_print) state.showNormTime = !state.showNormTime;
-};
-
-const changeShowParametrs = () => {
-  if (!props.starting_print) state.showZagParam = !state.showZagParam;
-};
-
-const returnDateShipments = metall => {
-  return compareShipmentWorkingDate(metall);
-};
-
-const returnDateByUrgency = (metall): string =>
-  dateToFormat(metall.shipment?.date_by_urgency);
-
-const openDetal = detal => {
-  if (!detal?.id) return showMessage('', 'Нет детали!', 'w');
-
-  state.parametrs_detal = detal.id;
-  state.detalModalKey = random(1, 999);
-};
-
-const showOperation = (metal, type) => {
-  return metal[type]?.full_name || 'Нет';
-};
-
-const openOperation = (metal, type) => {
-  if (!type) return false;
-  const operation = metal[type];
-  if (!operation) return showMessage('', 'Нет операций', 'w');
-
+/**
+ * Обрабатывает клик на предыдущию и следующую операцию
+ */
+const handleClickNewOperation = (operation: IShortOperationItem): void => {
   window.open(
-    `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.full_name}`
+    `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.name}`
   );
 };
 
-const openDocuments = id => {
-  if (!id) return false;
-  operationStore.fetchOneOperationById(id).then(res => {
-    if (res.documents && res.documents.length) {
-      state.keyWhenModalGenerateFileOpen = random(1, 999);
-      state.itemFiles = res.documents;
-    } else showMessage('', 'Документов нет', 'w');
-  });
+const handleClickCreateMark = (
+  item: IMetalloworkingTableOperationItemWithAction
+): void => {
+  state.selectedMetalloworkingId = item.id;
+  state.selecteOperationId = item.currentId;
+  state.selecteTypeOperationId = item.currentTypeId;
+  state.keyModal++;
+  state.isShowMarkModal = true;
 };
 
-const openDescription = (description: string) => {
-  state.openDescription = true;
-  state.description = description;
+const checkAndSetTotalCheckbox = (): void => {
+  let isSelected = state.items.length === 0 ? false : true;
+
+  if (isSelected) isSelected = state.items.every(item => item.isSelected);
+
+  state.isTotalSelect = isSelected;
 };
 
-const manyIzdTime = (operation, kol_create_detal) => {
-  if (!operation) return;
+const getItemWithAction = (
+  item: IMetalloworkingTableOperationItemExtenasion
+): IMetalloworkingTableOperationItemWithAction => {
+  return {
+    ...item,
+    isSelected: false,
+    popover: [
+      {
+        value: 'Заказ',
+        function: () => {
+          state.selectedShipmentId = item.detalId;
+          state.isShowOrderModal = true;
+          state.keyModal++;
+        }
+      },
 
-  const ot = new OperationTime(operation, kol_create_detal);
-  return ot.count;
+      {
+        value: 'Принадлженость',
+        function: () => {
+          state.selectedDetalId = item.detalId;
+          state.isShowBelongingModal = true;
+        }
+      },
+
+      {
+        value: 'Документы',
+        function: () => {
+          state.selectedDocuments = item.documents;
+          state.isShowDocumentModal = true;
+        }
+      },
+
+      {
+        value: 'Примечание',
+        function: () => {
+          state.selectedDescription = item.descriptions;
+          state.isShowDescription = true;
+        }
+      }
+    ]
+  };
 };
 
-const returnStatus = metal => {
-  const countShipment = metal.kolvo_shipments - metal.kolvo_create;
+const init = (): void => {
+  const oldSelectedIds: number[] = JSON.parse(
+    JSON.stringify(selectedIds.value)
+  );
 
-  const countCreate = metal.current.createCount;
+  state.items = props.items.map(item => getItemWithAction(item));
 
-  if (countShipment - countCreate <= 0) return 'Готово';
-  else if (countCreate) return 'Выполняется';
-  else return 'В работе';
-};
-
-const workingForMarksHandle = (operation, marks) => {
-  if (!operation) return showMessage('', 'Нет операций', 'w');
-  return workingForMarks(operation, marks);
-};
-
-const showParents = async ({ id }) => {
-  if (!id) return showMessage('', 'Произошла ошибка', 'w');
-
-  state.selectDetal = await detalStore.getOneDetal({
-    id: id,
-    modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
-  });
-  state.keyParentsModal = random(1, 999);
-};
-
-const returnShipmentsDateModal = async metal => {
-  if (!metal?.entity?.id) return showMessage('', 'Ошибка', 'e');
-
-  state.shipmentKey = random(1, 999);
-  state.typeForShipment = EntityTypes.detal;
-  state.idForSchipment = metal.entity.id;
-};
-
-const findMarks = (operation_id, marks) => {
-  let find = null;
-  for (const mark of marks) {
-    if (operation_id == mark.oper_id) find = mark;
-  }
-  return find;
-};
-
-const returnDateExist = metal => {
-  if (!metal.marks || !metal.marks.length) return '-';
-  const mark = findMarks(metal.operation_id, metal.marks);
-  if (!mark) return '-';
-
-  return dateToFormat(mark.date_build);
-};
-
-const responsible = metal => {
-  if (!metal.marks || !metal.marks.length) return '-';
-  const mark = findMarks(metal.operation_id, metal.marks);
-  if (!mark) return '-';
-
-  const user_id = mark.user_id;
-  for (const user of state.getUsers) {
-    if (user.id == user_id) return user.login;
-  }
-  return '-';
-};
-
-const addMark = metal => {
-  state.markKey = random(1, 999);
-  state.metalId = metal.id;
-  state.operationId = metal.current.id;
-  state.metalTOperationId = metal.current.tOperationId;
-};
-
-/**
- * @return { "1 из 13" }
- * */
-const beforeOperationCount = (productionOperation): number | string => {
-  if (!productionOperation.before?.createCount) return 0;
-  const { before, kolvo_shipments, kolvo_create } = productionOperation;
-  return `${before.createCount} из ${moreMinusNum(kolvo_shipments - kolvo_create)}`;
-};
-
-const showOperationLength = entity => {
-  return entity?.tech_process?.operations?.length || 0;
-};
-
-const openOperationPath = metalowork => {
-  if (!metalowork.tech_process || !metalowork.tech_process.operations)
-    return showMessage('', 'Нет Технологической операции!', 'w');
-
-  state.metaloworkingProps = metalowork;
-  state.keyOperationPathModal = random(1, 999);
-};
-
-const fetchMetallworking = async () => {
-  state.loader = true;
-
-  await metalWorkingStore.fetchAllMetalloworkingOperationPagination({
-    page: state.currentPage,
-    parentData: state.parentDataFromProps,
-    detalIds: state.detalIds,
-    shipmentId: state.shipmentId,
-    searchString: state.searchString,
-    operationId: Number(props.type_operation_id),
-    status: state.selectStatusOperationFromProps
+  state.items.forEach(item => {
+    item.isSelected = oldSelectedIds.includes(item.id);
   });
 
-  state.loader = false;
+  checkAndSetTotalCheckbox();
 };
 
-const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await fetchMetallworking();
-  state.loader = false;
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getMetaloworkingsCount,
-    itemsLength: state.getMetaloworkings.length,
-    state: state,
-    scrollElement: '.scroll-table'
-  });
-};
-
-onMounted(async () => {
-  if (!props.type_operation_id) return router.back();
-  state.loader = true;
-  metalWorkingStore.clearMetallworking();
-  clearPaginationData();
-  await fetchMetallworking();
-  state.loader = false;
-});
-
-onUnmounted(async () => {
-  state.loader = true;
-  await usersStore.getAllUsers({
-    light: true,
-    checkedCache: false,
-    includeRole: false
-  });
-  metalWorkingStore.clearMetallworking();
-  state.loader = false;
-});
-
-defineExpose({
-  clearAllMetallworking,
-  changeShowZag,
-  changeNormTime,
-  changeCss,
-  returnHidesTh
+onMounted(() => {
+  init();
 });
 </script>
 
 <style scoped>
-.main {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
+.table-operation-new {
+  color: var(--black3);
 }
 
-#tooltiptext {
+th.table-operation-new__th {
+  --th-horizontal-padding: 3px;
+  line-height: 120%;
+  height: 80px;
+}
+.table-operation-new__th_checkbox {
+  width: 50px;
+}
+
+.table-operation-new__th_popover {
+  width: 28px;
+}
+
+.table-operation-new__th_number {
+  width: 68px;
+}
+
+.table-operation-new__th_create-mark {
+  width: 80px;
+}
+
+.table-operation-new__th_image,
+.table-operation-new__th_designation {
+  width: 140px;
+}
+
+.table-operation-new__th_name {
+  width: 300px;
+}
+
+.table-operation-new__th_count,
+.table-operation-new__th_date-urgency,
+.table-operation-new__th_date-shipment,
+.table-operation-new__th_complited,
+.table-operation-new__th_remaining,
+.table-operation-new__th_standart-time {
   width: 100px;
 }
 
-#tablebody {
-  height: fit-content;
-  width: 120%;
-  overflow: scroll;
+.table-operation-new__th_patametrs {
+  width: 270px;
 }
 
-.scroll-table {
-  display: flex;
-  user-select: none;
-  height: calc(100vh - 350px);
-  min-width: calc(100vw - 280px);
-  overflow: scroll;
+.table-operation-new__th_workpiece,
+.table-operation-new__th_executer,
+.table-operation-new__th_next-operation {
+  width: 150px;
 }
 
-th {
-  word-break: break-all;
+.table-operation-new__th_operations {
+  width: 90px;
 }
 
-.params_td {
-  padding: 0px;
+.table-operation-new__th_prev-operation {
+  width: 115px;
 }
 
-.header_block > p {
-  margin: 5px;
+.table-operation-new__th_status {
+  width: 110px;
 }
 
-.header_block label {
-  margin: 0px;
-  cursor: pointer;
-  user-select: none;
+.table-operation-new__th_date-exexcution,
+.table-operation-new__th_worked {
+  width: 110px;
 }
 
-.last_column {
+.table-operation-new__wrapper {
   display: flex;
   justify-content: center;
-  align-items: center;
+}
+
+.table-operation-new__search {
+  max-width: 580px;
+}
+
+.table-operation-new__td {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.table-operation-new__td_next-operation,
+.table-operation-new__td_prev-operation {
+  text-align: center;
+}
+
+.table-operation-new__td-operation {
+  background-color: var(--orange11);
+}
+
+.table-operation-new__td-operation_in-work {
+  background-color: var(--blue10);
+}
+
+.table-operation-new__td-operation_complited {
+  background-color: var(--green1);
+}
+
+.table-operation-new__td_prev-operation {
+}
+
+.table-operation-new__td_next-operation {
+}
+
+.table-operation-new__td_parametrs {
+  --td-vertical-padding: 8px;
+}
+
+.table-operation-new__row .table-operation-new__td:nth-child(2) {
+  border-left: 0.5px solid transparent;
+}
+
+.table-operation-new__image {
+  width: 85px;
+  height: 76px;
+}
+
+.table-operation-new__operation {
+  display: flex;
   flex-direction: column;
-}
-
-.last_column > span:last-child {
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-.last_column > span:first-child {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.p_select_header {
-  display: flex;
-  width: 400px;
   align-items: center;
+  gap: 5px;
 }
 
-.p_select_header > select {
-  width: 100px;
+.table-operation-new__name-wrapper {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
 }
 
-.body_container {
+.table-operation-new__icons {
   display: flex;
 }
 
-.select-responsible {
-  width: 200px;
-}
-.fixed_table_85 {
-  position: sticky;
-  top: 0px;
-  background: #b6b6b6;
-  z-index: 1;
+th.table-operation-new__th_selected {
+  background-color: var(--blue21);
 }
 
-.table-operation__header_worked {
-  max-width: 40px;
+button.table-operation-new__button {
+  min-height: auto;
+  display: flex;
+  padding: 7px 8px;
+
+  background-color: var(--blue15);
 }
 
-.th_showZagParam {
-}
-
-.params_td {
-  max-width: 200px;
-  padding: 10px;
+.table-operation-new__icon {
+  color: var(--blue1);
 }
 </style>

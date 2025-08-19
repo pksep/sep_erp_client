@@ -69,7 +69,7 @@ import CreateCbEd from '@/views/Cbed/CreateCbed.vue';
 import EditCbEd from '@/views/Cbed/EditCbed.vue';
 import CreateProduct from '@/views/Product/CreateProduct.vue';
 import EditProduct from '@/views/Product/EditProduct.vue';
-import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
+import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 import settingsRoute from '@/router/routes/settings';
@@ -135,15 +135,18 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/metalloworking/operation-metall/:operation/:name_operation',
-    name: 'Операции Металлообработки',
+    name: 'operation-metall',
     component: OparationDetalMetalloworking,
     props: true,
-    beforeEnter: changeMeta
+    beforeEnter: changeMeta,
+    meta: {
+      title: 'Операции металлообработки'
+    }
   },
   {
-    path: '/assembly/operation-assemble/:operation/:name_operation',
-    name: 'Операции сборки',
-    component: OparationDetalAssembly,
+    path: '/assembly/operation-assemble/:operationId/:operationName',
+    name: 'Операция сборки',
+    component: OperationAssembly,
     props: true,
     beforeEnter: changeMeta
   },
@@ -192,15 +195,15 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cuttinglist',
-    name: 'Резка листа',
+    name: 'cuttinglist',
     component: CuttingList,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Резка листа' }
   },
   {
     path: '/complectmetall',
-    name: 'Комплектация Металлообработки',
+    name: 'complectmetall',
     component: ComplectMetall,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Комплектация металлообработки' }
   },
   {
     path: '/complect_kit/:assembly_id/:childId/:childType',
@@ -211,9 +214,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/cuttingcircle',
-    name: 'Резка круга',
+    name: 'cuttingcircle',
     component: CuttingCircle,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Резка круга профиля' }
   },
   {
     path: '/defmatplanass',
@@ -543,8 +546,11 @@ export const routes: RouteRecordRaw[] = [
 
   {
     path: '/production',
-    name: 'Производство',
-    component: Production
+    name: 'production',
+    component: Production,
+    meta: {
+      title: 'Производство'
+    }
   },
   {
     path: '/sclad',
@@ -555,6 +561,10 @@ export const routes: RouteRecordRaw[] = [
     path: '/board-production',
     name: 'Онлайн табло по ПЗ',
     component: OnlineBoardProduction,
+    props: route => ({
+      userIdByProductionTask: route.query.userIdByProductionTask,
+      orderType: route.query.orderType
+    }),
     meta: { parent: '/sclad' },
     beforeEnter: changeMeta
   },
