@@ -93,6 +93,7 @@
           >
             <div class="attach-contact-component__wrapper">
               <YButton
+                :disabled="!state.entity.contacts.length"
                 type="ghost"
                 size="small"
                 class="attach-contact-component__button_add"
@@ -191,6 +192,7 @@ const openContactInfo = (id: number): void => {
 
 const unmountContactsModal = (contacts: ModelContact[]): void => {
   state.entity.contacts = contacts;
+  entity.value = state.entity.contacts;
 };
 
 const addContact = () => {
@@ -200,6 +202,7 @@ const addContact = () => {
 
 const deleteContact = (index: number): void => {
   state.entity.contacts = state.entity.contacts.filter((_, i) => i !== index);
+  entity.value = state.entity.contacts;
 };
 
 const closeModal = () => {
