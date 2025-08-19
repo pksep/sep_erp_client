@@ -721,6 +721,7 @@ th.metalloworking-sclad-table__th {
 .metalloworking-sclad-table__th_demand {
   width: 88px;
   hyphens: auto;
+  overflow: hidden;
 }
 
 .metalloworking-sclad-table__th_remaining-deficit,
