@@ -290,9 +290,9 @@ onMounted(async () => {
   justify-content: center;
 }
 
-.link {
-  text-decoration: underline;
-  text-decoration-skip-ink: none;
+.badges {
+  display: flex;
+  gap: 8px;
 }
 
 .table-company__tr:nth-child(2n) {

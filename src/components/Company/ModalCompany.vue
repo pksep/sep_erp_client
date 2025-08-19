@@ -387,7 +387,7 @@ import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import AttachContactComponent from '@/components/Contact/AttachContactComponent.vue';
 import SelectAttachment from '@/components/Company/SelectAttachment.vue';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, ModelDocuments } from '@sep-erp-server/zod-shared';
 import {
   CreateCompanyDtoZodType,
   UpdateCompanyDtoZodType
@@ -500,6 +500,15 @@ const unmountAttachment = async (entity: IAttachmentList): Promise<void> => {
   state.entity.inventary = entity.inventary;
 };
 
+const cancelEdit = (): void => {
+  if (state.action === ActionsEnum.create) {
+    closeModal();
+    return;
+  }
+  state.entity = JSON.parse(JSON.stringify(state.company));
+  state.isEdit = false;
+};
+
 const saveCompany = async (): Promise<void> => {
   let isOk: boolean;
   const data: CreateCompanyDtoZodType = {
@@ -520,14 +529,18 @@ const saveCompany = async (): Promise<void> => {
   if (state.action === ActionsEnum.create) {
     isOk = await companyStore.addCompany(data);
   } else {
-    const updatedData: UpdateCompanyDtoZodType = {
+    const updatedData: UpdateCompanyDtoZodType & {
+      documents: ModelDocuments[];
+    } = {
       ...data,
-      id: state.entity.id
+      id: state.entity.id,
+      documents: state.entity.documents
     };
     isOk = await companyStore.updateCompany(updatedData);
   }
 
   if (isOk) {
+    cancelEdit();
     closeModal();
   }
 };
@@ -536,15 +549,6 @@ const banCompany = (): void => {
   companyStore.deleteCompanyById(props.id);
   state.banDialogOpen = true;
   closeModal();
-};
-
-const cancelEdit = (): void => {
-  if (state.action === ActionsEnum.create) {
-    closeModal();
-    return;
-  }
-  state.entity = JSON.parse(JSON.stringify(state.company));
-  state.isEdit = false;
 };
 
 const toggleType = (type: EnumCompanyType): void => {
