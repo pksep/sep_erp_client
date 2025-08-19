@@ -598,10 +598,7 @@ const save = async (): Promise<void> => {
   if (props.is === ActionEntityTypes.product) {
     state.formData.append('articl', state.entity.articl);
   }
-  if (
-    props.is === ActionEntityTypes.product &&
-    props.action === ActionsEnum.copy
-  ) {
+  if (props.is === ActionEntityTypes.product) {
     state.formData.append('is_custom', state.entity.is_custom);
   }
   state.formData.append('discontinued', state.entity.discontinued);
