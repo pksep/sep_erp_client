@@ -17,69 +17,64 @@
         :data-testid="`${props.dataTestid}-SelectContactTable`"
       />
 
-      <table
-        class="table-yui-kit"
-        v-if="state.selectedContacts.length > 0"
-        :data-testid="`${props.dataTestid}-Table`"
-      >
-        <thead
-          class="table-yui-kit__thead"
-          :data-testid="`${props.dataTestid}-Table-Thead`"
+      <div style="width: 820px">
+        <YTable
+          v-if="state.selectedContacts.length > 0"
+          :data-testid="`${props.dataTestid}-Table`"
         >
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`${props.dataTestid}-Thead-TableRow`"
-          >
-            <th
-              class="table-yui-kit__th colored"
-              :data-testid="`${props.dataTestid}-Thead-Name`"
-              width="765"
-            >
-              Наименование
-            </th>
-            <th
-              class="table-yui-kit__th colored"
-              width="50"
-              :data-testid="`${props.dataTestid}-Thead-Remove`"
-            ></th>
-          </tr>
-        </thead>
-        <tbody
-          class="table-yui-kit__tbody"
-          :data-testid="`${props.dataTestid}-TableCell-Tbody`"
-        >
-          <tr
-            class="table-yui-kit__tr"
-            v-for="contact of state.selectedContacts"
-            :key="contact.id"
-            :data-testid="`${props.dataTestid}-TableRow`"
-          >
-            <td
-              class="table-yui-kit__td table-yui-kit__td-left"
-              :data-testid="`${props.dataTestid}-TableCell-Initial`"
-            >
-              {{ contact.initial }}
-              <AlertTriangle
-                v-if="contact?.attention"
-                :text="contact?.description"
-              />
-            </td>
-            <td
-              class="table-yui-kit__td center"
-              @click="unselect(contact.id)"
-              :data-testid="`${props.dataTestid}-TableCell-Delete${contact.id}`"
-            >
-              <YButton
-                type="ghost"
-                size="small"
-                :data-testid="`${props.dataTestid}-Button-Delete${contact.id}`"
+          <template #colspan>
+            <col style="width: 765px" />
+            <col style="width: 50px" />
+          </template>
+          <template #head>
+            <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
+              <YTableTh
+                style="height: 40px"
+                class="colored"
+                :data-testid="`${props.dataTestid}-Thead-Name`"
               >
-                <YIcon name="delete-small" />
-              </YButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+                Наименование
+              </YTableTh>
+              <YTableTh
+                class="colored"
+                :data-testid="`${props.dataTestid}-Thead-Remove`"
+              />
+            </YHeadTableRow>
+          </template>
+          <template #body>
+            <YTableRow
+              class="table-yui-kit__tr"
+              v-for="contact of state.selectedContacts"
+              :key="contact.id"
+              :data-testid="`${props.dataTestid}-TableRow`"
+            >
+              <YTableTd
+                class="table-yui-kit__td table-yui-kit__td-left"
+                :data-testid="`${props.dataTestid}-TableCell-Initial`"
+              >
+                {{ contact.initial }}
+                <AlertTriangle
+                  v-if="contact?.attention"
+                  :text="contact?.description"
+                />
+              </YTableTd>
+              <YTableTd
+                class="table-yui-kit__td center"
+                @click="unselect(contact.id)"
+                :data-testid="`${props.dataTestid}-TableCell-Delete${contact.id}`"
+              >
+                <YButton
+                  type="ghost"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Button-Delete${contact.id}`"
+                >
+                  <YIcon name="delete-small" style="color: red" />
+                </YButton>
+              </YTableTd>
+            </YTableRow>
+          </template>
+        </YTable>
+      </div>
       <div
         class="base-modal__footer"
         :data-testid="`${props.dataTestid}-Footer`"
@@ -96,6 +91,7 @@
             Отменить
           </YButton>
           <YButton
+            :disabled="!state.selectedContacts.length"
             @click="unmountContacts"
             :data-testid="`${props.dataTestid}-Button-Add`"
           >
@@ -200,30 +196,6 @@ onMounted(async () => {
   gap: 30px;
 }
 
-table.table-yui-kit {
-  margin-top: 20px;
-
-  & th.table-yui-kit__th {
-    font-size: 14px;
-  }
-
-  & td.table-yui-kit__td {
-    padding: 3px 8px;
-
-    &.table-yui-kit__td-left {
-      text-align: left;
-    }
-
-    & button.button-yui-kit {
-      padding: 2px;
-
-      & .icon-yui-kit {
-        color: var(--color, var(--red5));
-      }
-    }
-  }
-}
-
 .base-modal__footer {
   position: sticky;
   bottom: 30px;
@@ -248,10 +220,6 @@ table.table-yui-kit {
   align-items: center;
   justify-content: center;
   padding: 0;
-}
-
-.table-yui-kit {
-  overflow: hidden;
 }
 
 .badges {
