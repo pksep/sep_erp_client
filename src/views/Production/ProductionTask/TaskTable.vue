@@ -107,10 +107,11 @@
           v-if="props.showStatus"
           data-testid="TaskTable-Td-Status"
           @dblclick.stop
+          @click.stop
         >
           <SelectStatus
             data-testid="TaskTable-Td-StatusSelect"
-            @change="changeStatus"
+            @change="newVal => changeStatus(item.id, newVal)"
             v-model="item.status"
           />
         </YTableTd>
@@ -204,8 +205,8 @@ watch(
   { deep: true }
 );
 
-const changeStatus = (newStatus: StatusProductionTaskEnum) =>
-  emits('change-status', { id: state.selectItem?.id, status: newStatus });
+const changeStatus = (id: number, newStatus: StatusProductionTaskEnum) =>
+  emits('change-status', { id, status: newStatus });
 
 const dbClick = (item: any): void => {
   state.selectItem = item;
