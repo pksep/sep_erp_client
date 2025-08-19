@@ -9,7 +9,10 @@
     <template #title> История изменений </template>
 
     <template #default>
-      <div class="modal-history-action__content">
+      <div
+        ref="modalHistoryActionContent"
+        class="modal-history-action__content"
+      >
         <div
           v-if="typeof props.name === 'string'"
           class="modal-history-action__information"
@@ -40,7 +43,7 @@
         </div>
 
         <YTable
-          v-if="state.getActions.length"
+          v-if="getActions.length"
           class="table-yui-kit"
           :data-testid="`${props.dataTestid}-Table`"
         >
@@ -78,7 +81,7 @@
           <template #body>
             <YTableRow
               class="modal-history-action__row"
-              v-for="action in state.getActions"
+              v-for="action in getActions"
               :key="action.id"
               :data-testid="`${props.dataTestid}-Tbody-TableRow${action.id}`"
             >
@@ -91,7 +94,16 @@
               </YTableTd>
 
               <YTableTd class="modal-history-action__td">
-                {{ action?.action.map(action => action.text).join(', \n') }}
+                <template
+                  v-for="(text, idx) in action.parsedActionsText"
+                  :key="idx"
+                >
+                  <div class="modal-history-action__text" v-html="text" />
+
+                  <template v-if="idx !== action.parsedActionsText.length - 1"
+                    >, <br
+                  /></template>
+                </template>
               </YTableTd>
             </YTableRow>
           </template>
@@ -100,6 +112,13 @@
         <p v-else>Нет сохраненных действий пользователей</p>
 
         <MiniLoader v-if="state.loader" />
+
+        <ModalCompany
+          v-if="state.isShowCompanyModal"
+          view-only
+          :id="state.selectedEntityId"
+          @close="unmountCloseModal"
+        />
       </div>
     </template>
   </ModalRight>
@@ -112,12 +131,19 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useActionsStore } from '@/stores/actions';
-import { parseDate } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  ActionWithParsedTextType,
+  IActionKeyItem,
+  IActionText,
+  parseDate
+} from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
 
 const handleClose = () => {
   closeModal();
@@ -128,19 +154,34 @@ const actionsStore = useActionsStore();
 const props = withDefaults(defineProps<IModalHistoryActionProps>(), {
   dataTestid: 'ModalHistoryAction'
 });
+const emits = defineEmits<IYModalEmit>();
 
-const state = reactive({
+const getActions = computed(() => actionsStore.getActions);
+
+const state = reactive<{
+  openModal: boolean;
+  loader: boolean;
+  offset: number;
+  isScrolling: boolean;
+  isShowCompanyModal: boolean;
+  selectedEntityId: number | null;
+  keyModal: number;
+}>({
+  openModal: false,
   loader: false,
-  openShow: false,
-  responsible_id: null,
   offset: 0,
   isScrolling: false,
-  getActions: computed(() => actionsStore.getActions),
-  getActionsCount: computed(() => actionsStore.getActionsCount),
-  openModal: false
+  isShowCompanyModal: false,
+  selectedEntityId: null,
+  keyModal: 0
 });
 
-const emits = defineEmits<IYModalEmit>();
+const contentRef = useTemplateRef('modalHistoryActionContent');
+
+const unmountCloseModal = (): void => {
+  state.isShowCompanyModal = false;
+  state.selectedEntityId = null;
+};
 
 const fetchActions = async () => {
   try {
@@ -150,10 +191,72 @@ const fetchActions = async () => {
       idObject: props.entityId,
       offset: state.offset
     });
+
+    setEventOnMarks();
+
     state.loader = false;
   } catch (err) {
     console.error(err);
   }
+};
+
+const openCompanyModal = (id: number): void => {
+  state.selectedEntityId = id;
+  state.isShowCompanyModal = true;
+  state.keyModal++;
+};
+
+const setEventOnMarks = (): void => {
+  if (!contentRef.value) return;
+
+  const marks = contentRef.value.querySelectorAll('mark');
+  const keys = getKeysArray(getActions.value);
+
+  marks.forEach(mark => {
+    const key = mark.dataset.key;
+
+    const keyItem = keys.find(item => item.key === key);
+    if (!keyItem) return;
+
+    switch (keyItem.entityType) {
+      case ActionEntityTypes.company:
+        mark.addEventListener('click', () => {
+          openCompanyModal(keyItem.entityId);
+        });
+        break;
+
+      default:
+        break;
+    }
+  });
+};
+
+/**
+ * Получаем массив ключей, связанных с сущностнями
+ * @param actions
+ */
+const getKeysArray = (
+  actions: (ActionWithParsedTextType & { action: IActionText[] })[]
+): IActionKeyItem[] => {
+  return (
+    actions
+      // Фильтруем действия, где есть ключ
+      .filter(action => {
+        let isKeyExist = false;
+        action.action.forEach(item => {
+          if (!isKeyExist) {
+            isKeyExist = item.keys?.length !== 0;
+          }
+        });
+
+        return isKeyExist;
+      })
+      //  приводим массив к плоскому состоянию
+      .flatMap(action => {
+        return action.action.map(item => item.keys);
+      })
+      .flat()
+  );
 };
 
 const closeModal = () => {
@@ -229,5 +332,16 @@ tbody tr.table-yui-kit__tr:first-child {
 
 :deep(.table-yui-kit__td p) {
   margin: 0;
+}
+
+.modal-history-action__text {
+  display: inline-block;
+}
+
+:deep(mark) {
+  color: var(--blue20);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
 }
 </style>

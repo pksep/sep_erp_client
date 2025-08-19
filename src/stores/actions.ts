@@ -1,7 +1,8 @@
-import { IAction } from '@/components/Actions/interfaces/interfaces';
 import { Reqi } from '@/utils/req';
 import {
   ActionsByParamDtoZodType,
+  ActionWithParsedTextType,
+  IActionText,
   IPaginationReturnData,
   ModelActions
 } from '@sep-erp-server/zod-shared';
@@ -9,7 +10,7 @@ import { defineStore } from 'pinia';
 
 export const useActionsStore = defineStore('actions', {
   state: () => ({
-    _actions: [] as IAction[],
+    _actions: [] as (ActionWithParsedTextType & { action: IActionText })[],
     _actionsCount: 0 as number
   }),
   getters: {
@@ -29,7 +30,7 @@ export const useActionsStore = defineStore('actions', {
      */
     async fetchActionsByObject(
       data: ActionsByParamDtoZodType
-    ): Promise<IPaginationReturnData<ModelActions>> {
+    ): Promise<IPaginationReturnData<ActionWithParsedTextType>> {
       const res = await Reqi(`api/actions/get-by-params`, {
         method: 'POST',
         headers: {
