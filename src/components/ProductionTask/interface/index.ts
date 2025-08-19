@@ -1,8 +1,9 @@
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, ProductionOperationType } from '@sep-erp-server/zod-shared';
 
 export interface IShortOperationItem {
   id: number;
   name: string;
+  typeOperationId: number;
   total?: number;
   complited?: number;
 }
@@ -18,6 +19,7 @@ export interface IExecutiveTableItem {
   id: number;
   type: IzdType;
   entityId: number;
+  productionOperationType: ProductionOperationType;
   attention: boolean;
   description?: string;
   discontinued: boolean;
@@ -31,6 +33,7 @@ export interface IExecutiveTableItem {
   remaining: number;
   timeToPrepare: string;
   operation: number;
+  productionTaskId: number;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;

@@ -71,7 +71,10 @@ import {
   dateToFormat,
   IzdType,
   ModelMarks,
-  moreMinusNum
+  ModelOperation,
+  moreMinusNum,
+  ProductionOperationType,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
@@ -104,9 +107,16 @@ const printPage = (): void => {
 
 const getTaskByUserItem = (
   item: any,
-  productionTaskId: number
+  productionTaskId: number,
+  stockOrderType: StockOrderType
 ): IExecutiveTableItem => {
   const [type, typeLabel] = getType(item);
+
+  const operationTypeAssign = {
+    [StockOrderType.ass]: ProductionOperationType.assembly,
+    [StockOrderType.metall]: ProductionOperationType.metalworking
+  };
+
   return {
     type,
     typeLabel,
@@ -135,7 +145,9 @@ const getTaskByUserItem = (
     marks: item.userOperations?.current?.marks?.map(getMark) || [],
     timeToPrepare: getTimeFromMinuts(
       item.operationExecutionTime * item.myQuantity
-    )
+    ),
+    productionTaskId,
+    productionOperationType: operationTypeAssign[stockOrderType]
   };
 };
 
@@ -177,11 +189,12 @@ const leftToDo = (item: any, productionTaskId: number): number => {
 };
 
 const getOperation = (
-  dataOperation: any,
+  dataOperation: ModelOperation & { createCount: number },
   myQuantity: number
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
+    typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
     complited: dataOperation.createCount,
     total: myQuantity
@@ -217,7 +230,7 @@ const getTimeFromMinuts = (minuts: number): string => {
 
 const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
   const tasks = position.workingPosition.map(work =>
-    getTaskByUserItem(work, position.id)
+    getTaskByUserItem(work, position.id, position.working_type)
   );
 
   return {

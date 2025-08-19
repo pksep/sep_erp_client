@@ -57,8 +57,11 @@ import {
   dateToFormat,
   IzdType,
   ModelMarks,
+  ModelOperation,
   moreMinusNum,
-  ProductionTaskByTypeOperationDtoZodType
+  ProductionOperationType,
+  ProductionTaskByTypeOperationDtoZodType,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
@@ -105,9 +108,15 @@ const printPage = async (): Promise<void> => {
 
 const getTaskByUserItem = (
   item: any,
-  productionTaskId: number
+  productionTaskId: number,
+  stockOrderType: StockOrderType
 ): IExecutiveTableItem => {
   const [type, typeLabel] = getType(item);
+
+  const operationTypeAssign = {
+    [StockOrderType.ass]: ProductionOperationType.assembly,
+    [StockOrderType.metall]: ProductionOperationType.metalworking
+  };
 
   const total = item.myQuantity;
   const currentOperation = item.userOperations?.current
@@ -121,6 +130,7 @@ const getTaskByUserItem = (
   const nextOperation = item.userOperations?.after
     ? getOperation(item.userOperations.after, total)
     : null;
+
   return {
     type,
     typeLabel,
@@ -141,7 +151,9 @@ const getTaskByUserItem = (
     nextOperation,
     marks: item.userOperations?.current?.marks?.map(getMark) || [],
     timeToPrepare: getTimeFromMinuts(item.operationExecutionTime * total),
-    remaining: leftToDo(item, productionTaskId)
+    remaining: leftToDo(item, productionTaskId),
+    productionTaskId,
+    productionOperationType: operationTypeAssign[stockOrderType]
   };
 };
 
@@ -183,11 +195,12 @@ const leftToDo = (item: any, productionTaskId: number): number => {
 };
 
 const getOperation = (
-  dataOperation: any,
+  dataOperation: ModelOperation & { createCount: number },
   myQuantity: number
 ): IShortOperationItem => {
   return {
     id: dataOperation.id,
+    typeOperationId: dataOperation.tOperationId,
     name: dataOperation.full_name,
     complited: dataOperation.createCount,
     total: myQuantity
@@ -223,7 +236,7 @@ const getTimeFromMinuts = (minuts: number): string => {
 
 const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
   const tasks = position.workingPosition.map(work =>
-    getTaskByUserItem(work, position.id)
+    getTaskByUserItem(work, position.id, position.working_type)
   );
 
   return {
