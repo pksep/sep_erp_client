@@ -119,6 +119,60 @@
           :id="state.selectedEntityId"
           @close="unmountCloseModal"
         />
+
+        <ModalOpenFile
+          :open="state.isShowFileModal"
+          :parametrs="state.selectedFile"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalDetal
+          :open="state.isShowDetalModal"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalProduct
+          :open="state.isShowProductModal"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalCbed
+          :open="state.isShowCbedModal"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalMaterialInformation
+          :open="state.isShowMaterialModal"
+          :id="state.selectedEntityId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalInventary
+          :open="state.isShowInventaryModal"
+          :id="state.selectedEntityId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalEquipment
+          :open="state.isShowEquipmentModal"
+          :id="state.selectedEntityId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalInstrumentInformation
+          :open="state.isShowInstrumentModal"
+          :id="state.selectedEntityId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalUpComing
+          :open="state.isShowWaybillModal"
+          :waybill-id="state.selectedEntityId"
+          @unmount-close="unmountCloseModal"
+        />
       </div>
     </template>
   </ModalRight>
@@ -138,18 +192,31 @@ import {
   ActionWithParsedTextType,
   IActionKeyItem,
   IActionText,
+  ModelDocuments,
   parseDate
 } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import { useFilesStore } from '@/stores/files';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import { showMessage } from '@/utils';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
+import ModalInventary from '@/components/Inventary/ModalInformation.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 
 const handleClose = () => {
   closeModal();
 };
 
 const actionsStore = useActionsStore();
+const fileStore = useFilesStore();
 
 const props = withDefaults(defineProps<IModalHistoryActionProps>(), {
   dataTestid: 'ModalHistoryAction'
@@ -164,7 +231,17 @@ const state = reactive<{
   offset: number;
   isScrolling: boolean;
   isShowCompanyModal: boolean;
+  isShowFileModal: boolean;
+  isShowDetalModal: boolean;
+  isShowProductModal: boolean;
+  isShowCbedModal: boolean;
+  isShowMaterialModal: boolean;
+  isShowInventaryModal: boolean;
+  isShowEquipmentModal: boolean;
+  isShowInstrumentModal: boolean;
+  isShowWaybillModal: boolean;
   selectedEntityId: number | null;
+  selectedFile: ModelDocuments | null;
   keyModal: number;
 }>({
   openModal: false,
@@ -172,7 +249,17 @@ const state = reactive<{
   offset: 0,
   isScrolling: false,
   isShowCompanyModal: false,
+  isShowFileModal: false,
+  isShowCbedModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  isShowMaterialModal: false,
+  isShowInventaryModal: false,
+  isShowEquipmentModal: false,
+  isShowInstrumentModal: false,
+  isShowWaybillModal: false,
   selectedEntityId: null,
+  selectedFile: null,
   keyModal: 0
 });
 
@@ -180,7 +267,17 @@ const contentRef = useTemplateRef('modalHistoryActionContent');
 
 const unmountCloseModal = (): void => {
   state.isShowCompanyModal = false;
+  state.isShowFileModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.isShowCbedModal = false;
+  state.isShowMaterialModal = false;
+  state.isShowInventaryModal = false;
+  state.isShowEquipmentModal = false;
+  state.isShowInstrumentModal = false;
+  state.isShowWaybillModal = false;
   state.selectedEntityId = null;
+  state.selectedFile = null;
 };
 
 const fetchActions = async () => {
@@ -206,26 +303,128 @@ const openCompanyModal = (id: number): void => {
   state.keyModal++;
 };
 
+const openFileModal = async (id: number): Promise<void> => {
+  const document = await fileStore.fetchFileById(id);
+  state.selectedFile = document;
+  state.isShowFileModal = true;
+  state.keyModal++;
+};
+
+const openDetalModal = (id: number): void => {
+  state.isShowDetalModal = true;
+  state.selectedEntityId = id;
+};
+
+const openProductModal = (id: number): void => {
+  state.isShowProductModal = true;
+  state.selectedEntityId = id;
+};
+
+const openCbedModal = (id: number): void => {
+  state.isShowCbedModal = true;
+  state.selectedEntityId = id;
+};
+
+const openMaterialModal = (id: number): void => {
+  state.isShowMaterialModal = true;
+  state.selectedEntityId = id;
+};
+
+const openInventaryModal = (id: number): void => {
+  state.isShowInventaryModal = true;
+  state.selectedEntityId = id;
+};
+
+const openEquipmentModal = (id: number): void => {
+  state.isShowEquipmentModal = true;
+  state.selectedEntityId = id;
+};
+
+const openInstrumentModal = (id: number): void => {
+  state.isShowInstrumentModal = true;
+  state.selectedEntityId = id;
+};
+
+const openWaybillModal = (id: number): void => {
+  state.isShowWaybillModal = true;
+  state.selectedEntityId = id;
+};
+
 const setEventOnMarks = (): void => {
   if (!contentRef.value) return;
 
+  // Получаем все марки в модальном окне
   const marks = contentRef.value.querySelectorAll('mark');
+  // Получаем все замещенные ключи
   const keys = getKeysArray(getActions.value);
 
   marks.forEach(mark => {
+    // находим ключ для марки
     const key = mark.dataset.key;
 
+    // Находим объект ключа марки
     const keyItem = keys.find(item => item.key === key);
     if (!keyItem) return;
 
+    const setLinkClass = (): void => {
+      mark.classList.add('link');
+    };
+
+    const openModalDecorator = <T extends (id: number) => void>(
+      calle: T
+    ): void => {
+      mark.addEventListener('click', () => {
+        calle(keyItem.entityId);
+      });
+      setLinkClass();
+    };
+
+    // в заваисимости от типа сущности устанавливаем обработчик открытия модального окна
     switch (keyItem.entityType) {
       case ActionEntityTypes.company:
-        mark.addEventListener('click', () => {
-          openCompanyModal(keyItem.entityId);
-        });
+        openModalDecorator(openCompanyModal);
+        break;
+
+      case ActionEntityTypes.document:
+        openModalDecorator(openFileModal);
+        break;
+
+      case ActionEntityTypes.detal:
+        openModalDecorator(openDetalModal);
+        break;
+
+      case ActionEntityTypes.product:
+        openModalDecorator(openProductModal);
+        break;
+
+      case ActionEntityTypes.cbed:
+        openModalDecorator(openCbedModal);
+        break;
+
+      case ActionEntityTypes.material:
+        openModalDecorator(openMaterialModal);
+        break;
+
+      case ActionEntityTypes.inventary:
+        openModalDecorator(openInventaryModal);
+        break;
+
+      case ActionEntityTypes.equipment:
+        openModalDecorator(openEquipmentModal);
+        break;
+
+      case ActionEntityTypes.instrument:
+        openModalDecorator(openInstrumentModal);
+        break;
+
+      case ActionEntityTypes.waybill:
+        openModalDecorator(openWaybillModal);
         break;
 
       default:
+        mark.addEventListener('click', () => {
+          showMessage('', 'Невозможно открыть модальное окно', 'i');
+        });
         break;
     }
   });
@@ -336,12 +535,5 @@ tbody tr.table-yui-kit__tr:first-child {
 
 .modal-history-action__text {
   display: inline-block;
-}
-
-:deep(mark) {
-  color: var(--blue20);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-skip-ink: none;
 }
 </style>
