@@ -465,7 +465,7 @@ import ModalMark from '@/components/Sclad/ModalMark.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { IzdType, ProductionOperationType } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({
