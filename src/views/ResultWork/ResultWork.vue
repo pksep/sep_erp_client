@@ -15,6 +15,7 @@
       <YBaseFilter
         class="result-work__select"
         title="Сотрудники:"
+        data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
         is-show-mini-options
         is-posible-to-clear
         v-model="state.choosenUsers"
