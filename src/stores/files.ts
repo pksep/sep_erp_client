@@ -87,8 +87,9 @@ export const useFilesStore = defineStore('files', {
       if (!res.ok) {
         return { type: 'e', message: 'Произошла ошибка при изменении' };
       }
+
+      this.removeFileById(data.id);
       if (content.ban) {
-        this.removeFileById(data.id);
         return { type: 's', message: 'Файл отправлен в архив' };
       }
       return { type: 's', message: 'Файл возвращен из архива' };
