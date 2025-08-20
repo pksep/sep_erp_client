@@ -37,7 +37,7 @@ import TableMaterial from '@/components/Archive/TableMaterial';
 import TableInstument from '@/components/Archive/TableInstument';
 import TableEquipment from '@/components/Archive/TableEquipment';
 import TableInventary from '@/components/Archive/TableInventary';
-import { reactive } from 'vue';
+import { onBeforeMount, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -56,6 +56,7 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
+
 const state = reactive({
   loader: false,
   arrData: [
@@ -69,7 +70,7 @@ const state = reactive({
     'Техника и Инвентарь',
     'Файлы'
   ],
-  selectItem: 0
+  selectItem: 1
 });
 
 const filterType = async number => {
@@ -104,6 +105,10 @@ const filterType = async number => {
   }
   state.loader = false;
 };
+
+onBeforeMount(async () => {
+  await filterType(state.selectItem);
+});
 </script>
 
 <style scoped>
