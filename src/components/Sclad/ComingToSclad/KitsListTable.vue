@@ -1,35 +1,60 @@
 <template>
-  <YTable class="kits-list-table">
+  <YTable class="kits-list-table" :data-testid>
     <template #head>
-      <YHeadTableRow class="kits-list-table__head-row">
-        <YTableTh class="kits-list-table__th kits-list-table__th_checkbox">
-          <div class="kits-list-table__wrapper">
+      <YHeadTableRow
+        class="kits-list-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
+        <YTableTh
+          class="kits-list-table__th kits-list-table__th_checkbox"
+          :data-testid="`${dataTestid}-HeadRow-Checkbox`"
+        >
+          <div
+            class="kits-list-table__wrapper"
+            :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper`"
+          >
             <YCheckbox
               v-model="state.isAllSelected"
               class="kits-list-table__checkbox"
               size="small"
+              :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
               @change="handleTotalSelected"
             />
           </div>
         </YTableTh>
 
-        <YTableTh class="kits-list-table__th kits-list-table__th_queue">
+        <YTableTh
+          class="kits-list-table__th kits-list-table__th_queue"
+          :data-testid="`${dataTestid}-HeadRow-ThQueue`"
+        >
           №
         </YTableTh>
 
-        <YTableTh class="kits-list-table__th kits-list-table__th_number">
+        <YTableTh
+          class="kits-list-table__th kits-list-table__th_number"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+        >
           № заказа
         </YTableTh>
 
-        <YTableTh class="kits-list-table__th kits-list-table__th_complited">
+        <YTableTh
+          class="kits-list-table__th kits-list-table__th_complited"
+          :data-testid="`${dataTestid}-HeadRow-ThComplited`"
+        >
           Собрано
         </YTableTh>
 
-        <YTableTh class="kits-list-table__th kits-list-table__th_employee">
+        <YTableTh
+          class="kits-list-table__th kits-list-table__th_employee"
+          :data-testid="`${dataTestid}-HeadRow-ThEmployee`"
+        >
           Сотрудник
         </YTableTh>
 
-        <YTableTh class="kits-list-table__th kits-list-table__th_count">
+        <YTableTh
+          class="kits-list-table__th kits-list-table__th_count"
+          :data-testid="`${dataTestid}-HeadRow-ThCount`"
+        >
           Кол-во на отгрузку
         </YTableTh>
       </YHeadTableRow>
@@ -38,41 +63,67 @@
     <template #body>
       <YTableRow
         v-for="(kit, idx) in state.kits"
-        :key="kit.id"
         class="kits-list-table__row"
+        :key="kit.id"
+        :data-testid="`${dataTestid}-Row${kit.id}`"
         @mousedown="handleSelect(kit, !kit.isSelected)"
       >
-        <YTableTd class="kits-list-table__td">
-          <div class="kits-list-table__wrapper">
+        <YTableTd
+          class="kits-list-table__td"
+          :data-testid="`${dataTestid}-Row${kit.id}-Checkbox`"
+        >
+          <div
+            class="kits-list-table__wrapper"
+            :data-testid="`${dataTestid}-Row${kit.id}-Checkbox-Wrapper`"
+          >
             <YCheckbox
               class="kits-list-table__checkbox"
               v-model="kit.isSelected"
               size="small"
               :disabled="kit.isDisabled"
+              :data-testid="`${dataTestid}-Row${kit.id}-Checkbox-Wrapper-Checkbox`"
               @change="isSelected => handleSelect(kit, isSelected)"
               @mousedown.stop
             />
           </div>
         </YTableTd>
 
-        <YTableTd class="kits-list-table__td kits-list-table__td_center">
+        <YTableTd
+          class="kits-list-table__td kits-list-table__td_center"
+          :data-testid="`${dataTestid}-Row${kit.id}-TdQueue`"
+        >
           {{ idx + 1 }}
         </YTableTd>
 
-        <YTableTd class="kits-list-table__td kits-list-table__td_center">
+        <YTableTd
+          class="kits-list-table__td kits-list-table__td_center"
+          :data-testid="`${dataTestid}-Row${kit.id}-TdNumber`"
+        >
           {{ kit.number_order }}
         </YTableTd>
 
-        <YTableTd class="kits-list-table__td kits-list-table__td_center">
+        <YTableTd
+          class="kits-list-table__td kits-list-table__td_center"
+          :data-testid="`${dataTestid}-Row${kit.id}-TdComplited`"
+        >
           {{ kit.kolvo_collected }}
         </YTableTd>
 
-        <YTableTd class="kits-list-table__td">
+        <YTableTd
+          class="kits-list-table__td"
+          :data-testid="`${dataTestid}-Row${kit.id}-TdEmployee`"
+        >
           {{ kit.user }}
         </YTableTd>
 
-        <YTableTd class="kits-list-table__td">
-          <div class="kits-list-table__label">
+        <YTableTd
+          class="kits-list-table__td"
+          :data-testid="`${dataTestid}-Row${kit.id}-TdCount`"
+        >
+          <div
+            class="kits-list-table__label"
+            :data-testid="`${dataTestid}-Row${kit.id}-TdCount-Label`"
+          >
             <YInputNumber
               class="kits-list-table__input minor"
               size="small"
@@ -86,10 +137,15 @@
               "
               :model-value="kit.countToReceived"
               :disabled="!kit.isSelected"
+              :data-testid="`${dataTestid}-Row${kit.id}-TdCount-Label-Input`"
               @mousedown.stop
               @update:modelValue="value => handleInput(kit, value)"
             />
-            <div class="kits-list-table__description">
+
+            <div
+              class="kits-list-table__description"
+              :data-testid="`${dataTestid}-Row${kit.id}-TdCount-Label-Description`"
+            >
               из {{ kit.kolvo_collected }}
             </div>
           </div>
@@ -112,7 +168,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IKitTableProps>(), {
-  maxCreateQuantity: 0
+  maxCreateQuantity: 0,
+  dataTestid: 'KitsListTable'
 });
 const emit = defineEmits<IKitTableEmit>();
 
