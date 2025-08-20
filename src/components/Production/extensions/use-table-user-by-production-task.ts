@@ -2,6 +2,7 @@ import { ITableUserByProductionTaskItem } from '@/components/Production/interfac
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import {
@@ -114,11 +115,6 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
       tabelNumber: item.tabel,
       name: item.login
     };
-  };
-
-  const getTimeMinutes = (minutes: number): string => {
-    const hour = Number(minutes / 60).toFixed(2);
-    return `${hour} / ${minutes}`;
   };
 
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {
