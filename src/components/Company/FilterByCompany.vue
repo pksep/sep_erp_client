@@ -35,7 +35,7 @@
   />
 
   <ModalListCompany
-    v-if="state.showSelectCompanyModal"
+    :open="state.showSelectCompanyModal"
     @unmount="handleUnmount"
     @change="unmountCompaniesModal"
     :default-companies="state.entity.companies"

@@ -201,6 +201,7 @@ onMounted(async () => {
   bottom: 30px;
   background-color: var(--white);
   width: 100%;
+  z-index: 9;
 }
 
 .base-modal__section-button-return {

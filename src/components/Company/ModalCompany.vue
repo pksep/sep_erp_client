@@ -491,6 +491,9 @@ const emits = defineEmits(['close']);
 
 const closeModal = () => {
   emits('close');
+  if (state.isEdit) {
+    cancelEdit();
+  }
 };
 
 const unmountAttachment = async (entity: IAttachmentList): Promise<void> => {
@@ -501,12 +504,12 @@ const unmountAttachment = async (entity: IAttachmentList): Promise<void> => {
 };
 
 const cancelEdit = (): void => {
+  state.isEdit = false;
   if (state.action === ActionsEnum.create) {
     closeModal();
     return;
   }
   state.entity = JSON.parse(JSON.stringify(state.company));
-  state.isEdit = false;
 };
 
 const saveCompany = async (): Promise<void> => {

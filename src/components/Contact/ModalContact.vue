@@ -274,6 +274,9 @@ const emits = defineEmits(['close', 'update']);
 
 const closeModal = () => {
   emits('close');
+  if (state.isEdit) {
+    cancelEdit();
+  }
 };
 
 const sortFirstRequisites = (): void => {
@@ -341,12 +344,12 @@ const banContact = (): void => {
 };
 
 const cancelEdit = (): void => {
+  state.isEdit = false;
   if (state.action === ActionsEnum.create) {
     closeModal();
     return;
   }
   state.entity = JSON.parse(JSON.stringify(state.contact));
-  state.isEdit = false;
 };
 </script>
 
@@ -366,6 +369,7 @@ const cancelEdit = (): void => {
       width: 100%;
       display: grid;
       align-content: start;
+      min-height: calc(100vh - 161px);
       & .contact-modal-content__inputs {
         & .contact-modal-content__inputs__attention {
           display: inline-grid;

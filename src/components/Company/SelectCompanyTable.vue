@@ -60,7 +60,7 @@
             @click="checkCompany(company)"
           >
             <YTableTd class="select-company-table__td">
-              <div class="table-yui-kit__wrapper">
+              <div class="table-yui-kit__wrapper" @click.stop>
                 <YCheckbox
                   size="small"
                   @update:modelValue="checkCompany(company)"
