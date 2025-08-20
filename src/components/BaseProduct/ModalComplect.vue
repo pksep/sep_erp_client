@@ -1132,8 +1132,8 @@ const filterMaterials = (
     copyMaterial.len = 0;
     copyMaterial.square = 0;
     for (const detal of detalsWithCurrentMaterial) {
-      const { workpiece_characterization } = detal;
-      copyMaterial.mass += workpiece_characterization.mass;
+      const { workpiece_characterization, characteristic } = detal;
+      copyMaterial.mass += Number(characteristic[0]?.znach) || 0;
 
       copyMaterial.square += Number(
         ((workpiece_characterization?.length || 0) *
@@ -1192,6 +1192,7 @@ onMounted(async () => {
       'designation',
       'ava_path',
       'mat_zag',
+      'characteristic',
       'workpiece_characterization',
       'discontinued',
       'attention',
@@ -1240,8 +1241,8 @@ onMounted(async () => {
     );
     if (findMaterial) {
       detal.zag = findMaterial;
-      const { workpiece_characterization } = detal;
-      findMaterial.mass = workpiece_characterization.mass;
+      const { workpiece_characterization, characteristic } = detal;
+      findMaterial.mass = Number(characteristic[0]?.znach) || 0;
 
       findMaterial.len = Number(
         ((workpiece_characterization?.length || 0) / 1000).toFixed(3)

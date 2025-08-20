@@ -5,7 +5,13 @@ import {
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
+import {
+  ITableEmit,
+  ITableItemPopover,
+  ITableItemSelected,
+  ITableProps,
+  ITableSelectEmit
+} from '@/UI/interfaces/interfaces';
 
 export interface IModalOperationPathMetaloworkingProps extends IDataTestidProp {
   metaloworkingId: number;
@@ -35,11 +41,68 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   setResponsibleUsers?: boolean;
 }
 
-export interface IMetalloworkingTableItem {
+export interface IShortOperationItem {
+  id: number;
+  tOperationId: number;
+  name: string;
+  total?: number;
+  complited?: number;
+}
+
+export interface IMetalloworkingTableOperationItem {
   number: number;
   image: string;
   designation: string;
   name: string;
+  count: number;
+  dateUrgency: string;
+  dateShipment: string;
+  parametrs: DetalWorkpieceCharacteristics;
+  workpiece: string;
+  operations: number;
+  prevOperation?: IShortOperationItem | null;
+  status: string;
+  complited: number;
+  remaining: number;
+  standartTime: string;
+  dataExecution: string;
+  executer: string;
+  worked: string;
+  nextOperation?: IShortOperationItem | null;
+}
+
+export interface IMetalloworkingTableOperationItemExtenasion
+  extends Omit<IMetalloworkingTableOperationItem, 'number'> {
+  id: number;
+  detalId: number;
+  shipmentId: number;
+  currentId: number;
+  currentTypeId: number;
+  descriptions: string;
+  attention: boolean;
+  discontinued: boolean;
+  documents: ModelDocuments[];
+  statusBadgesType: 'blue' | 'orange' | 'green';
+}
+
+export interface IMetalloworkingTableOperationBodyProps {
+  typeOperationId: number | null;
+}
+
+export interface IMetalloworkingTableOperationItemWithAction
+  extends IMetalloworkingTableOperationItemExtenasion,
+    ITableItemSelected,
+    ITableItemPopover {}
+
+export interface IMetalloworkinTableOperationProps
+  extends ITableProps<keyof IMetalloworkingTableOperationItem> {
+  items: IMetalloworkingTableOperationItemExtenasion[];
+}
+
+export interface IMetalloworkinTableOperationEmit
+  extends ITableEmit,
+    ITableSelectEmit {}
+export interface IMetalloworkingTableItem {
   orderedByProduction: number;
   ordered: number;
   dateByUrgency: string;

@@ -128,4 +128,8 @@ const change = async (): Promise<void> => {
 :deep(.date-picker-yui-kit__header-btn_table-view) {
   --background: var(--white);
 }
+
+:deep(.vc-popover-content-wrapper) {
+  z-index: 1;
+}
 </style>
