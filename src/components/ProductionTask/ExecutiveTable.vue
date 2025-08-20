@@ -150,7 +150,7 @@
               <YButton
                 class="executive-table__button"
                 type="ghost"
-                @click="handleClickMark(item)"
+                @click="handleClickCreateMark(item)"
               >
                 <YIcon
                   class="executive-table__icon"
@@ -372,8 +372,9 @@
         <template v-if="item.marks.length">
           <YTableRow
             v-for="(mark, idx) in item.marks"
-            :key="idx"
             class="executive-table__row executive-table__row_mark"
+            :key="idx"
+            @click="handleClickMark(item, mark)"
           >
             <!-- Дата исполнения -->
             <YTableTd class="executive-table__td center">
@@ -430,9 +431,15 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowOperation"
+          v-if="state.isShowMetalloworkingOperationModal"
           :key="state.keyModal"
-          :metaloworking-id="state.selectedMetalloworkingId"
+          :metaloworking-id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalOperationPath
+          :open="state.isShowAssembleOperationModal"
+          :assemble-id="state.selectedId"
           @unmount="unmountCloseModal"
         />
 
@@ -444,6 +451,8 @@
           :t-operation-id="
             state.selectedMarkItem.currentOperation.typeOperationId
           "
+          :update="isMarkModalUpdate"
+          :mark-id="state.selectedMarkId"
           :production-taks-id="state.selectedMarkItem.productionTaskId"
           @close="unmountCloseModal"
         />
@@ -453,11 +462,13 @@
 </template>
 
 <script setup lang="ts">
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import {
+  IExecutiveMark,
   IExecutiveTableItem,
   IExecutiveTableProps
 } from '@/components/ProductionTask/interface';
@@ -465,8 +476,8 @@ import ModalMark from '@/components/Sclad/ModalMark.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { IzdType } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import { IzdType, ProductionOperationType } from '@sep-erp-server/zod-shared';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'ExecutiveTable'
@@ -474,27 +485,31 @@ defineOptions({
 
 defineProps<IExecutiveTableProps>();
 
+const isMarkModalUpdate = computed(() => Boolean(state.selectedMarkId));
+
 const state = reactive<{
   selectedId: number | null;
   selectedType: IzdType | null;
-  selectedMetalloworkingId: number | null;
   selectedMarkItem: IExecutiveTableItem | null;
+  selectedMarkId: number | null;
   isShowCbedModal: boolean;
   isShowProductModal: boolean;
   isShowDetalModal: boolean;
-  isShowOperation: boolean;
+  isShowMetalloworkingOperationModal: boolean;
+  isShowAssembleOperationModal: boolean;
   isShowMarkModal: boolean;
   keyModal: number;
 }>({
   isShowCbedModal: false,
   isShowDetalModal: false,
   isShowProductModal: false,
-  isShowOperation: false,
+  isShowMetalloworkingOperationModal: false,
+  isShowAssembleOperationModal: false,
   isShowMarkModal: false,
   selectedMarkItem: null,
+  selectedMarkId: null,
   selectedId: null,
   selectedType: null,
-  selectedMetalloworkingId: null,
   keyModal: 0
 });
 
@@ -502,12 +517,13 @@ const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
   state.isShowDetalModal = false;
-  state.isShowOperation = false;
+  state.isShowMetalloworkingOperationModal = false;
+  state.isShowAssembleOperationModal = false;
   state.isShowMarkModal = false;
   state.selectedMarkItem = null;
+  state.selectedMarkId = null;
   state.selectedId = null;
   state.selectedType = null;
-  state.selectedMetalloworkingId = null;
 };
 
 const handleClickName = (item: IExecutiveTableItem): void => {
@@ -531,15 +547,29 @@ const handleClickName = (item: IExecutiveTableItem): void => {
 };
 
 const handleClickOperation = (item: IExecutiveTableItem): void => {
-  state.selectedMetalloworkingId = item.id;
-  state.isShowOperation = true;
-  state.keyModal++;
+  state.selectedId = item.id;
+  if (item.productionOperationType === ProductionOperationType.metalworking) {
+    state.isShowMetalloworkingOperationModal = true;
+    state.keyModal++;
+  }
+
+  if (item.productionOperationType === ProductionOperationType.assembly) {
+    state.isShowAssembleOperationModal = true;
+  }
 };
 
-const handleClickMark = (item: IExecutiveTableItem): void => {
+const handleClickCreateMark = (item: IExecutiveTableItem): void => {
   state.selectedMarkItem = item;
   state.isShowMarkModal = true;
   state.keyModal++;
+};
+
+const handleClickMark = (
+  item: IExecutiveTableItem,
+  mark: IExecutiveMark
+): void => {
+  state.selectedMarkId = mark.id;
+  handleClickCreateMark(item);
 };
 </script>
 

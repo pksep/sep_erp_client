@@ -9,55 +9,24 @@
           <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
         </div>
 
-        <div class="task-by-user__list">
+        <div v-if="!state.loader" class="task-by-user__list">
           <ExecutiveBody
             v-for="(task, idx) in state.positions"
             :key="idx"
             v-bind="task"
           />
         </div>
+
+        <Loader v-else data-testid="TaskByUser-Loader" />
       </div>
     </template>
   </BasePage>
-  <div v-if="!state.loader" data-testid="TaskByUser-Loader">
-    <div id="print-content" data-testid="TaskByUser-PrintContent">
-      <h3 data-testid="TaskByUser-User-Login">
-        Сотрудник: <span class="bold">{{ state.data.user?.login }}</span>
-      </h3>
-
-      <Executive
-        v-for="task of state.data.positions"
-        :task="task"
-        :key="task.id"
-      />
-    </div>
-
-    <div class="btn-control" data-testid="TaskByUser-ButtonControl">
-      <button
-        class="btn-small"
-        @click="router.go(-1)"
-        data-testid="TaskByUser-Button-Back"
-      >
-        Назад
-      </button>
-      <button
-        class="btn-small btn-add"
-        @click="printPage"
-        data-testid="TaskByUser-Button-Print"
-      >
-        Печать
-      </button>
-    </div>
-  </div>
-  <Loader v-else data-testid="TaskByUser-Loader" />
 </template>
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import Executive from '@/views/Production/ProductionTask/Executive.vue';
 import { onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import print from 'print-js';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
@@ -93,17 +62,6 @@ const state = reactive<{
   },
   positions: []
 });
-
-const printPage = (): void => {
-  print({
-    printable: 'print-content',
-    type: 'html',
-    targetStyles: ['*'],
-    ignoreElements: ['add-marks'],
-    documentTitle: 'Производственное задание',
-    font_size: '10pt'
-  });
-};
 
 const getTaskByUserItem = (
   item: any,
@@ -282,7 +240,8 @@ onMounted(async () => {
 .task-by-user {
 }
 
-.task-by-user__content {
+.task-by-user__content,
+.task-by-user__list {
   display: flex;
   flex-direction: column;
   gap: 15px;
