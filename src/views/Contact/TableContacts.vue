@@ -155,17 +155,16 @@
 
       <Teleport to="body">
         <ModalContact
-          v-if="state.showModal"
+          :open="state.showModal"
           :id="state.selectedContactId"
           @close="closeModal"
           @update="unmountUpdateContact"
         />
 
         <ModalCompany
-          v-if="state.showCompanyModal"
+          :open="state.showCompanyModal"
           :id="state.selectedCompanyId"
           @close="closeCompanyModal"
-          @unmount-update="unmountSaveCompany"
         />
         <Loader v-if="state.loader" />
       </Teleport>
@@ -225,14 +224,6 @@ const checkContact = (id: number) => {
   }
 
   emit('select', state.checkedIds);
-};
-
-const unmountSaveCompany = async (companyId: number): Promise<void> => {
-  const contactIds = state.allContacts
-    .filter(c => c.companies.some(company => company.id === companyId))
-    .map(c => c.id);
-
-  await contactStore.updateContactInList(contactIds);
 };
 
 const unmountUpdateContact = async (

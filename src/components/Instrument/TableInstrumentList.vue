@@ -63,7 +63,7 @@
     />
     <ModalInstrumentInformation
       :open="state.showInstrument"
-      :id="state.getOneNameInstrument?.id"
+      :id="state.selectEntities.itemId"
       @unmount-close="state.showInstrument = false"
     />
   </div>
@@ -149,7 +149,7 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    if (state.getOneNameInstrument?.id !== parametrs.id) {
+    if (state.getOneNameInstrument?.id !== parametrs.id && !!parametrs.id) {
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
     emits('set', state.getOneNameInstrument);

@@ -13,5 +13,7 @@ export const getTimeFromHour = (hour: number) => {
   if (!hour) {
     return '0 / 0';
   }
-  return Number(hour.toFixed(2)) + ' / ' + Number((hour * 60).toFixed(2));
+  return (
+    Number(Number(hour).toFixed(2)) + ' / ' + Number((hour * 60).toFixed(2))
+  );
 };

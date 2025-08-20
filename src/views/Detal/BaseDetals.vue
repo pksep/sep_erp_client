@@ -1,88 +1,90 @@
 <template>
   <Loader v-if="state.loader" data-testid="BaseDetals-Loader" />
-  <main class="detailsdb" data-testid="BaseDetals-Container-MainContainer">
-    <div class="detailsdb__header" data-testid="BaseDetals-Header-Container">
-      <h3 class="detailsdb__title" data-testid="BaseDetals-Header-Title">
-        База изделий, сборок и деталей
-      </h3>
-      <Filter
-        @unmount="unmountFilterParams"
-        disable-sort-by-own
-        add-filter-by-discontinued
-        data-testid="BaseDetals-Filter-Component"
-      />
-    </div>
-    <section
-      class="detailsdb__tables"
-      data-testid="BaseDetals-Tables-Container"
-    >
-      <TableProduct
-        data-testid="BaseDetals-Table-Product"
-        @unmount_set_product="setProduct"
-        @unmount_db_set_product="infoModalProduct"
-        :filter-params="state.filterParams"
-      />
-      <TableCbed
-        data-testid="BaseDetals-Table-Cbed"
-        @unmount_set_cbed="setCbed"
-        @unmount_db_set_cbed="infoModalCbed"
-        :filter-params="state.filterParams"
-        :listCbed="state.oneProductListCbed"
-      />
-      <TableDetal
-        data-testid="BaseDetals-Table-Detal"
-        @unmount_set_detal="setDetals"
-        @unmount_db_set_detal="infoDetal"
-        :filter-params="state.filterParams"
-        :listDetal="state.oneProductListDetal"
-      />
-    </section>
-    <div class="detailsdb__editing" v-if="state.hasAcess">
-      <YButton
-        size="small"
-        data-testid="BaseDetals-Button-Create"
-        @click="state.dialogOpen = true"
+  <BasePage class="detailsdb" data-testid="BaseDetals-Container-MainContainer">
+    <template #title>База изделий, сборок и деталей</template>
+
+    <template #default>
+      <div class="detailsdb__header" data-testid="BaseDetals-Header-Container">
+        <Filter
+          @unmount="unmountFilterParams"
+          disable-sort-by-own
+          add-filter-by-discontinued
+          data-testid="BaseDetals-Filter-Component"
+        />
+      </div>
+      <section
+        class="detailsdb__tables"
+        data-testid="BaseDetals-Tables-Container"
       >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
-        Создать
-      </YButton>
-      <YButton
-        size="small"
-        :disabled="state.isDisabled"
-        @click="createCopy"
-        data-testid="BaseDetals-Button-CreateCopy"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
-        Создать копированием
-      </YButton>
-      <YButton
-        data-testid="BaseDetals-Button-Edit"
-        size="small"
-        :disabled="state.isDisabled"
-        @click="edit"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="editing" />
-        </template>
-        Редактировать
-      </YButton>
-      <YButton
-        size="small"
-        :disabled="state.isDisabled"
-        @click="openBanDialog"
-        data-testid="BaseDetals-Button-Archive"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="archive" />
-        </template>
-        Архив
-      </YButton>
-    </div>
-  </main>
+        <TableProduct
+          data-testid="BaseDetals-Table-Product"
+          @unmount_set_product="setProduct"
+          @unmount_db_set_product="infoModalProduct"
+          :filter-params="state.filterParams"
+        />
+        <TableCbed
+          data-testid="BaseDetals-Table-Cbed"
+          @unmount_set_cbed="setCbed"
+          @unmount_db_set_cbed="infoModalCbed"
+          :filter-params="state.filterParams"
+          :listCbed="state.oneProductListCbed"
+        />
+        <TableDetal
+          data-testid="BaseDetals-Table-Detal"
+          @unmount_set_detal="setDetals"
+          @unmount_db_set_detal="infoDetal"
+          :filter-params="state.filterParams"
+          :listDetal="state.oneProductListDetal"
+        />
+      </section>
+      <div class="detailsdb__editing" v-if="state.hasAcess">
+        <YButton
+          size="small"
+          type="primary"
+          data-testid="BaseDetals-Button-Create"
+          @click="state.dialogOpen = true"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать
+        </YButton>
+        <YButton
+          size="small"
+          :disabled="state.isDisabled"
+          @click="createCopy"
+          data-testid="BaseDetals-Button-CreateCopy"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать копированием
+        </YButton>
+        <YButton
+          data-testid="BaseDetals-Button-Edit"
+          size="small"
+          :disabled="state.isDisabled"
+          @click="edit"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="editing" />
+          </template>
+          Редактировать
+        </YButton>
+        <YButton
+          size="small"
+          :disabled="state.isDisabled"
+          @click="openBanDialog"
+          data-testid="BaseDetals-Button-Archive"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="archive" />
+          </template>
+          Архив
+        </YButton>
+      </div>
+    </template>
+  </BasePage>
 
   <ModalConfirm
     v-if="state.banDialogOpen"
@@ -167,6 +169,7 @@ import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces'
 import { ModuleInclude, ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -461,8 +464,7 @@ const banned = async () => {
 
 .detailsdb__editing {
   display: flex;
-  flex-direction: row;
-  column-gap: 10px;
+  gap: 10px;
   margin-top: 10px;
   justify-content: flex-end;
 }
