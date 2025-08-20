@@ -124,9 +124,9 @@
     @unmount="state.parametrs.eq = null"
   />
   <ModalCompany
-    :id="state.parametrs.provider.id"
+    :id="state.parametrs.provider?.id"
     @close="state.parametrs.provider = null"
-    v-if="state.parametrs.provider"
+    :open="state.parametrs.provider"
     :data-testid="`${props.dataTestid}-ModalProvider`"
   />
   <ModalCbed
@@ -291,7 +291,7 @@ onMounted(async () => {
   margin-left: 0;
   margin-bottom: 0;
   & th {
-    width: 40em;
+    width: 200em;
   }
   & .table-yui-kit__th-number {
     width: 15%;

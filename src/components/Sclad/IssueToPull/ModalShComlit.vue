@@ -469,7 +469,7 @@
   />
 
   <ModalCompany
-    v-if="state.openModalCompany"
+    :open="state.openModalCompany"
     :id="state.selectedCompany?.id"
     @close="state.openModalCompany = false"
     :data-testid="`${props.dataTestid}-ModalCompany`"
@@ -477,7 +477,7 @@
   />
 
   <ModalCompany
-    v-if="!!state.selectedCopmanyId"
+    :open="!!state.selectedCopmanyId"
     :id="state.selectedCopmanyId"
     @close="state.selectedCopmanyId = null"
     :data-testid="`${props.dataTestid}-ModalCompany`"

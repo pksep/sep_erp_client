@@ -131,8 +131,10 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    const equipment = await equipmentStore.fetchOneEquipment(parametrs.id);
-    emits('set', equipment);
+    if (state.equipment?.id !== parametrs.id && !!parametrs.id) {
+      await equipmentStore.fetchOneEquipment(parametrs.id);
+    }
+    emits('set', state.equipment);
   }
 };
 

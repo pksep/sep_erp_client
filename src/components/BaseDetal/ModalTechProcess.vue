@@ -407,7 +407,6 @@
       :data-testid="`${props.dataTestid}-ModalAddOperation`"
     />
     <ModalHistoryAction
-      v-if="state.historyShow"
       :open="state.historyShow"
       :entity-id="props.techProcessId"
       @unmount-close="state.historyShow = false"

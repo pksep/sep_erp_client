@@ -386,16 +386,5 @@ table.simple-table-yui-kit.base-product__filter-table {
     --td-font-size: 16px;
     line-height: 100%;
   }
-
-  &:deep(svg.icon-yui-kit) {
-    width: 24px;
-    height: 24px;
-  }
-  &:deep(.parent-filter__table-td__name-discontuned) {
-    & svg.icon-yui-kit {
-      width: 20px;
-      height: 20px;
-    }
-  }
 }
 </style>

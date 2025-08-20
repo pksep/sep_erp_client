@@ -500,7 +500,7 @@ table {
 
 .table-yui-kit__border {
   justify-self: start;
-  width: var(--table-width, 50%);
+  width: min-content;
 }
 
 .table-input {

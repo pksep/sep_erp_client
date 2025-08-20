@@ -492,7 +492,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  padding: 3px 8px;
+  padding: 5px 9px;
   &.left {
     text-align: left;
   }
@@ -567,7 +567,7 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
   width: 75px;
   justify-content: center;
   margin: 0 auto;
-  min-height: 30px;
+  min-height: 30px !important;
   padding: 0;
 }
 
@@ -588,9 +588,5 @@ span.characteristic__table-span {
       --color: var(--grey6) !important;
     }
   }
-}
-
-.delete-button {
-  min-height: 30px;
 }
 </style>
