@@ -281,6 +281,9 @@ const respons = (): void => {
   state.isDisabledAdd = false;
   if (add && !props.getOne) {
     state.list = [...state.list, defaultList];
+
+    state.isDisabled = true;
+
     emits('response-add', state.list);
 
     setIgnoreIdsList();
