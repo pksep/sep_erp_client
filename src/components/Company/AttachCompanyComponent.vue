@@ -72,13 +72,13 @@
     </YButton>
 
     <ModalCompany
-      v-if="state.showModal"
+      :open="state.showModal"
       :id="state.selectedCompanyId"
       @close="closeModal"
     />
 
     <ModalListCompany
-      v-if="state.showSelectCompanyModal"
+      :open="state.showSelectCompanyModal"
       @unmount="state.showSelectCompanyModal = false"
       @change="unmountCompaniesModal"
       :default-companies="state.entity.companies"

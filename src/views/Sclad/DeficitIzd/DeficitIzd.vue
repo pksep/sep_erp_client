@@ -50,6 +50,7 @@
         <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
             class="deficit-izd__button"
+            size="small"
             :disabled="isDisabledPutIntoProductin"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             @click="handlePutIntoProduction"
@@ -298,6 +299,7 @@ const unmountSelectFilter = (
   select: string,
   value: statusWorkingsDeficit | enumDeficit
 ): void => {
+  console.log(value);
   if (value.length > 0) {
     stateDeficitIzdTable[select] = value[0];
   } else {
@@ -383,7 +385,7 @@ onBeforeUnmount(() => {
 
 .deficit-izd__table {
   width: 100%;
-  height: calc(100vh - 273px);
+  height: calc(100vh - 285px);
   padding: 10px;
   overflow: auto;
   grid-area: table;
@@ -398,5 +400,6 @@ onBeforeUnmount(() => {
 
 button.deficit-izd__button {
   padding: 11.5px 13px;
+  height: 40px;
 }
 </style>

@@ -54,6 +54,7 @@
         >
           <YButton
             class="base-oborud__button"
+            size="small"
             data-testid="BaseOborud-Content-Buttons-Button-1"
             @click="create(TypeSubTypeEntities.type)"
           >
@@ -77,6 +78,7 @@
           >
             <YButton
               class="base-oborud__button"
+              size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
               data-testid="BaseOborud-Content-Buttons-Button-2"
@@ -96,6 +98,7 @@
 
           <YButton
             class="base-oborud__button"
+            size="small"
             :disabled="!state.typeId && !state.subTypeId"
             data-testid="BaseOborud-Content-Buttons-Button-3"
             @click="edit()"
@@ -114,6 +117,7 @@
 
           <YButton
             class="base-oborud__button"
+            size="small"
             :disabled="!state.typeId && !state.subTypeId"
             data-testid="BaseOborud-Content-Buttons-Button-4"
             @click="showConfirmRemove"
@@ -397,6 +401,7 @@ onMounted(async () => {
 }
 
 .base-oborud__buttons {
+  height: 40px;
   align-self: flex-end;
   display: flex;
   gap: 10px;

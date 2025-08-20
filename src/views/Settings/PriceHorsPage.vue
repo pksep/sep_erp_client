@@ -21,6 +21,7 @@
           <YButton
             :disabled="isOldValue || !hasAcess"
             class="price-hors-page__button"
+            size="small"
             data-testid="diffSclad-Content-Column-Main-Button"
             @click="unmountsUpdate"
           >
@@ -112,5 +113,6 @@ onMounted(async () => {
 .price-hors-page__button {
   align-self: flex-end;
   padding: 11.5px 13px;
+  height: 40px;
 }
 </style>

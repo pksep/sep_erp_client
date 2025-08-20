@@ -252,9 +252,8 @@ defineExpose({
 }
 
 div.table-yui-kit__border {
-  width: var(--width, 26.9vw);
-  margin: 12px;
-  margin-top: 0;
+  width: var(--width, 26.98vw);
+  margin: 0 12px 12px;
   overflow: visible;
   box-sizing: content-box;
 }
