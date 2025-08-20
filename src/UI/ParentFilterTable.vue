@@ -53,12 +53,15 @@
             class="parent-filter__table-td__name"
             :data-testid="`${props.dataTestid}-Tbody-NameProduct`"
           >
-            {{ item?.name
-            }}<DiscontinuedIcon
+            {{ item?.name }}
+            <AlertTriangle
+              v-if="item.attention"
+              class="parent-filter__table-td__name-attention"
+            />
+            <DiscontinuedIcon
               class="parent-filter__table-td__name-discontuned"
               v-if="item.discontinued"
             />
-            <AlertTriangle v-if="item?.attention" :text="item?.description" />
           </YTableTd>
           <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
             <YButton
@@ -66,7 +69,7 @@
               class="remove-button"
               size="little"
               :data-testid="`${props.dataTestid}-Remove-Button`"
-              @click="deleteItem(item.id)"
+              @click="deleteItem(item.id, item.type)"
             >
               <YIcon width="20" height="20" name="delete-small" />
             </YButton>
@@ -86,10 +89,12 @@ import type {
   IParentFilterTableEmits
 } from './interfaces/parent-filter';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from './AlertTriangle.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IParentTableItems>(), {
-  dataTestid: 'ParentFilter-Table'
+  dataTestid: 'ParentFilter-Table',
+  multiple: false
 });
 
 const emits = defineEmits<IParentFilterTableEmits>();
@@ -114,12 +119,19 @@ watch(
   { deep: true }
 );
 
-const deleteItem = (inx: number): void => {
+const deleteItem = (id: number, type: EntityTypes): void => {
   let items = [];
   state.tableItems.forEach(item => {
     if (item.entities) {
-      item.entities = item.entities.filter(entity => entity.id !== inx);
-      items = item.entities;
+      if (props.multiple) {
+        item.entities = item.entities.filter(
+          entity => entity.id !== id || entity.type !== type
+        );
+        items = [...items, ...item.entities];
+      } else {
+        item.entities = item.entities.filter(entity => entity.id !== id);
+        items = item.entities;
+      }
     }
   });
   if (!items.length) {

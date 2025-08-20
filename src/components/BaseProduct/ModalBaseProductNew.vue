@@ -42,6 +42,7 @@
         v-if="state.list?.length"
         :items="state.list"
         @unmount-remove="deleteList"
+        :multiple="props.selectIsMany"
       />
     </template>
   </BaseModal>
@@ -321,16 +322,16 @@ const watchList = (list: unknown[]): void => {
 };
 
 const deleteList = (list: unknown[]): void => {
-  if (props.list.length > 0) {
-    state.isDisabledAdd = false;
-  } else {
-    state.isDisabledAdd = true;
-  }
+  state.isDisabledAdd = !(props.list.length > 0 || list.length > 0);
   watchList(list);
 };
 
 const responseAdd = (): void => {
-  state.list = [state.selected];
+  if (props.selectIsMany) {
+    state.list = [...state.list, state.selected];
+  } else {
+    state.list = [state.selected];
+  }
   setIgnoreList();
   state.isDisabledAdd = false;
 };

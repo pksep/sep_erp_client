@@ -3,43 +3,43 @@
     <YTableNew
       class="table-action__table"
       is-show-vertical-scroll
-      :data-testId="`TableAction-${state.id}`"
+      :data-testid="`TableAction-${state.id}`"
       @unmount-scroll="unmountScroll"
     >
       <template #head>
         <YHeadTableRowNew
           class="table-action__head-row"
-          :data-testId="`TableAction-${state.id}-head-row`"
+          :data-testid="`TableAction-${state.id}-head-row`"
         >
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-1`"
+            :data-testid="`TableAction-${state.id}-th-1`"
           />
 
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-2`"
+            :data-testid="`TableAction-${state.id}-th-2`"
           >
             Дата и время
           </YTableTh>
 
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-1`"
+            :data-testid="`TableAction-${state.id}-th-1`"
           >
             Инициатор
           </YTableTh>
 
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-1`"
+            :data-testid="`TableAction-${state.id}-th-1`"
           >
             Тип объекта
           </YTableTh>
 
           <YTableTh
             class="table-action__th table-action__cell"
-            :data-testId="`TableAction-${state.id}-th-1`"
+            :data-testid="`TableAction-${state.id}-th-1`"
           >
             Действие
           </YTableTh>
@@ -51,17 +51,17 @@
           v-for="(action, idx) in actions"
           :key="action.id"
           class="table-action__row"
-          :data-testId="`TableAction-${state.id}-row-${idx}`"
+          :data-testid="`TableAction-${state.id}-row-${idx}`"
         >
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-1`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-1`"
             @click="openPopover(action.id)"
             @click.stop
           >
             <YPopover
-              :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
-              :options="getPopoverOptions(action.document_id)"
+              :data-testid="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
+              :options="getPopoverOptions(action)"
               :is-show="state.openPopover[action.id]"
               @close="() => (state.openPopover[action.id] = false)"
               class="table-action__popover"
@@ -72,29 +72,29 @@
 
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-2`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-2`"
           >
             {{ getLocalDate(action.createdAt) }}
           </YTableTd>
 
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-3`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-3`"
             >{{ action?.user?.login }}</YTableTd
           >
 
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-4`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-4`"
           >
             {{ $tt('entityNames', action?.type_object) }}
           </YTableTd>
 
           <YTableTd
             class="table-action__td table-action__cell"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-5`"
+            :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
           >
-            {{ action?.action?.join(', \n') }}
+            {{ action?.parsedActionsText?.join(', \n') }}
           </YTableTd>
         </YTableRowNew>
       </template>
@@ -104,6 +104,74 @@
       v-if="!!state.parametrs"
       :parametrs="state.parametrs"
       @unmount="state.parametrs = null"
+    />
+
+    <ModalChain
+      @unmount="closeChainModal"
+      :open="state.openActionChain"
+      :action-id="state.selectedActionId"
+    />
+
+    <ModalCbed
+      :key="state.modalCbedKey"
+      v-if="state.modalCbedKey"
+      :id="state.entityId"
+    />
+    <ModalDetal
+      :key="state.modalDetalKey"
+      v-if="state.modalDetalKey"
+      :id="state.entityId"
+    />
+
+    <ModalProduct
+      :key="state.modalProductKey"
+      v-if="state.modalProductKey"
+      :id="state.entityId"
+    />
+
+    <ModalTechProcess
+      v-if="state.modalTechProcessKey"
+      :key="state.modalTechProcessKey"
+      :tech-process-id="state.entityId"
+    />
+
+    <ModalShipments
+      @unmount-close="
+        () => {
+          state.modalShipmentKey = null;
+        }
+      "
+      :open="Boolean(state.modalShipmentKey)"
+      v-if="state.modalShipmentKey"
+      :id-shipments="state.entityId"
+    />
+
+    <ModalUpComing
+      :order="null"
+      @unmount-close="
+        () => {
+          state.modalWaybillKey = null;
+        }
+      "
+      :open="Boolean(state.modalWaybillKey)"
+      :key="state.modalWaybillKey"
+      v-if="state.modalWaybillKey"
+      :waybill_id="state.entityId"
+    />
+
+    <ModalShComlitUpdate
+      :open="Boolean(state.modalShComplitKey)"
+      v-if="state.modalShComplitKey"
+      :key="state.modalShComplitKey"
+      :complit="{ id: state.entityId }"
+    />
+
+    <ModalMark
+      v-if="state.modalMarkKey"
+      :key="state.modalMarkKey"
+      :update="true"
+      :is-hide-complet="true"
+      :markId="state.entityId"
     />
   </div>
 </template>
@@ -117,6 +185,21 @@ import { reactive, useId } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import {
+  ActionEntityTypes,
+  ModelActions,
+  openInNewTab
+} from '@sep-erp-server/zod-shared';
+import ModalChain from './ModalChain.vue';
+import { random } from 'lodash';
+import ModalCbed from '../CbEd/ModalCbed.vue';
+import ModalDetal from '../BaseDetal/ModalDetal.vue';
+import ModalProduct from '../BaseProduct/ModalProduct.vue';
+import ModalTechProcess from '../BaseDetal/ModalTechProcess.vue';
+import ModalShipments from '../IssueShipment/ModalShipments.vue';
+import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
+import ModalShComlitUpdate from '../Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import ModalMark from '../Sclad/ModalMark.vue';
 
 defineOptions({
   name: 'TableAction'
@@ -127,14 +210,63 @@ const emit = defineEmits<ITableActionEmits>();
 const state = reactive<{
   id: string;
   parametrs: any;
+  selectedActionId: number | null;
+  modalDetalKey: number | null;
+  modalCbedKey: number | null;
+  modalProductKey: number | null;
+  modalDocumentKey: number | null;
+  modalMarkKey: number | null;
+  modalTechProcessKey: number | null;
+  modalOperationKey: number | null;
+  modalShipmentKey: number | null;
+  modalWaybillKey: number | null;
+  entityId: null | number;
+  modalShComplitKey: number | null;
+  modelWithModals: Set<string>;
+  openActionChain: boolean;
   openPopover: {
     [key: number]: boolean;
   };
 }>({
+  entityId: null,
+  selectedActionId: null,
+  openActionChain: false,
   id: useId(),
+  modelWithModals: new Set(
+    Array.from([
+      ActionEntityTypes.detal,
+      ActionEntityTypes.cbed,
+      ActionEntityTypes.product,
+      ActionEntityTypes.material,
+      ActionEntityTypes.instrument,
+      ActionEntityTypes.inventary,
+      ActionEntityTypes.equipment,
+      ActionEntityTypes.tech_process,
+      ActionEntityTypes.shipment,
+      ActionEntityTypes.waybill,
+      ActionEntityTypes.shcomplit,
+      ActionEntityTypes.mark,
+      ActionEntityTypes.rack
+    ])
+  ),
   parametrs: null,
+  modalDetalKey: null,
+  modalCbedKey: null,
+  modalProductKey: null,
+  modalDocumentKey: null,
+  modalMarkKey: null,
+  modalTechProcessKey: null,
+  modalOperationKey: null,
+  modalShipmentKey: null,
+  modalWaybillKey: null,
+  modalShComplitKey: null,
   openPopover: {}
 });
+
+const closeChainModal = () => {
+  state.selectedActionId = null;
+  state.openActionChain = false;
+};
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
@@ -147,20 +279,102 @@ const openPopover = (id: number): void => {
   state.openPopover[id] = !state.openPopover[id];
 };
 
-const getPopoverOptions = (documentId: number) => {
+const checkModalType = item => {
+  switch (item.type_object) {
+    case ActionEntityTypes.detal:
+      state.modalDetalKey = random(1, 999);
+      state.entityId = item.detal_id;
+      break;
+    case ActionEntityTypes.cbed:
+      state.modalCbedKey = random(1, 999);
+      state.entityId = item.cbed_id;
+      break;
+    case ActionEntityTypes.product:
+      state.modalProductKey = random(1, 999);
+      state.entityId = item.product_id;
+      break;
+    case ActionEntityTypes.material:
+      openInNewTab(`/material/add/edit/${item.material_id}`);
+      break;
+    case ActionEntityTypes.instrument:
+      openInNewTab(`/instrument/edit/false/${item.instrument_id}`);
+      break;
+    case ActionEntityTypes.inventary:
+      openInNewTab(`/inventary/edit/${item.inventary_id}`);
+      break;
+    case ActionEntityTypes.equipment:
+      openInNewTab(`/equipment/edit/false/${item.equipment_id}`);
+      break;
+    case ActionEntityTypes.document:
+      state.modalDocumentKey = random(1, 999);
+      state.entityId = item.document_id;
+      break;
+    case ActionEntityTypes.tech_process:
+      state.modalTechProcessKey = random(1, 999);
+      state.entityId = item.tech_process_id;
+      break;
+    case ActionEntityTypes.shipment:
+      state.modalShipmentKey = random(1, 999);
+      state.entityId = item.shipment_id;
+      break;
+    case ActionEntityTypes.waybill:
+      state.modalWaybillKey = random(1, 999);
+      state.entityId = item.waybill_id;
+      break;
+    case ActionEntityTypes.shcomplit:
+      state.modalShComplitKey = random(1, 999);
+      state.entityId = item.shcomplit_id;
+      break;
+    case ActionEntityTypes.mark:
+      state.modalMarkKey = random(1, 999);
+      state.entityId = item.mark_id;
+      break;
+    case ActionEntityTypes.rack:
+      openInNewTab(`/racks/edit/${item.rack_id}`);
+      break;
+    default:
+      additionalNotAvailiable();
+      break;
+  }
+};
+
+const additionalNotAvailiable = () => {
+  showMessage('', 'Дополнительная информация недоступна', 'w');
+};
+
+const getPopoverOptions = (action: ModelActions) => {
   const options = [];
-  if (documentId) {
+  if (action?.document_id) {
     options.push({
       value: 'Документы',
       function: () => {
-        if (documentId) {
-          state.parametrs = { id: documentId };
+        if (action.document_id) {
+          state.parametrs = { id: action.document_id };
         } else {
           showMessage('', 'Документ не существует', 'w');
         }
       }
     });
   }
+
+  if (action?.id) {
+    options.push({
+      value: 'Цепочка событий',
+      function: () => {
+        state.selectedActionId = action?.id;
+        state.openActionChain = true;
+      }
+    });
+
+    if (state.modelWithModals.has(action.type_object))
+      options.push({
+        value: 'Дополнительная информация',
+        function: () => {
+          checkModalType(action);
+        }
+      });
+  }
+
   return options;
 };
 </script>

@@ -294,7 +294,7 @@ const unmount = async (res): Promise<void> => {
       return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
     }
 
-    state.dataToUpdate.density = res.density;
+    state.dataToUpdate.density = +res.density;
     state.dataToUpdate.instance_type = state.instance;
     state.dataToUpdate.parentMaterialId =
       state.typeMaterialId || res.typeMaterial?.id;

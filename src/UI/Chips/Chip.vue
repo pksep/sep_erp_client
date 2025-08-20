@@ -1,5 +1,5 @@
 <template>
-  <label class="chip">
+  <label class="chip" :class="chipClass">
     <input :type class="chip__input" v-model="model" :value :name />
     <slot></slot>
   </label>
@@ -7,14 +7,23 @@
 
 <script setup lang="ts" generic="T">
 import { IChipProps } from '@/UI/Chips/interface';
+import { computed } from 'vue';
 
 defineOptions({
   name: 'Chip'
 });
 
-withDefaults(defineProps<IChipProps<T>>(), {
-  type: 'checkbox'
+const props = withDefaults(defineProps<IChipProps<T>>(), {
+  type: 'checkbox',
+  variant: 'default'
 });
+
+const chipClass = computed(() => [
+  {
+    chip_default: props.variant === 'default',
+    chip_danger: props.variant === 'danger'
+  }
+]);
 
 const model = defineModel();
 </script>
@@ -37,6 +46,19 @@ const model = defineModel();
 
   font-size: 14px;
 }
+
+.chip:hover {
+  border: 1px solid var(--border-blue);
+}
+
+.chip_danger {
+  border: 1px solid var(--red5);
+}
+.chip_danger:hover {
+  color: var(--red5);
+  border: 1px solid var(--red5);
+}
+
 .chip__input {
   position: absolute;
   appearance: none;
@@ -52,5 +74,11 @@ const model = defineModel();
 .chip:has(.chip__input:checked) {
   border: 1px solid var(--blue1);
   color: var(--blue1);
+}
+
+.chip_danger:has(.chip__input:checked) {
+  border: 1px solid var(--red5);
+  background-color: var(--red3);
+  color: var(--red5);
 }
 </style>

@@ -179,6 +179,7 @@
             v-model="state.entity.characteristic"
             :style="props.style?.characteristics"
           />
+
           <CharacteristicBlanksTable
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"
@@ -293,13 +294,12 @@
       :data-testid="`${props.dataTestid}-ModalTechProcess`"
     />
     <ModalHistoryAction
-      v-if="state.parametrs.historyModal"
-      :key="state.parametrs.historyKey"
       :type="props.is"
       :open="state.parametrs.historyModal"
       :entity-id="state.entity.id"
       :name="state.parametrs.historyActionName"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+      @unmount-close="state.parametrs.historyModal = false"
     />
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </main>
@@ -548,7 +548,7 @@ const openAccessoryDialog = (): void => {
 
 const filterUsers = (val: string): void => {
   state.entity.responsible =
-    state.getUsers.find(item => item.initial === val)?.id || 0;
+    state.getUsers.find(item => item.login === val)?.id || 0;
 };
 
 const openHistoryChanges = (): void => {
@@ -598,10 +598,7 @@ const save = async (): Promise<void> => {
   if (props.is === ActionEntityTypes.product) {
     state.formData.append('articl', state.entity.articl);
   }
-  if (
-    props.is === ActionEntityTypes.product &&
-    props.action === ActionsEnum.copy
-  ) {
+  if (props.is === ActionEntityTypes.product) {
     state.formData.append('is_custom', state.entity.is_custom);
   }
   state.formData.append('discontinued', state.entity.discontinued);

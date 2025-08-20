@@ -161,6 +161,7 @@
               </YButton>
             </td>
           </tr>
+
           <tr
             class="table-yui-kit__tr"
             v-for="(har, inx) in state.workpieceCharacterization"
@@ -239,21 +240,24 @@
   />
 
   <ModalMaterialInformation
-    v-if="state.selectedMaterialShow"
-    :open-modal="state.selectedMaterialShow"
+    :open="state.selectedMaterialShow"
     :id="state.selectedMaterialIdForInfo"
-    @close="closeMaterialInformation"
     :data-testid="`${props.dataTestid}-ModalBaseMaterialInformation`"
+    @unmount-close="closeMaterialInformation"
   />
-  <BanDialog
-    v-if="state.openBanDialog"
-    :dialog-open="state.openBanDialog"
-    action-word="сбросить материал"
-    :name="state.selectedMaterial?.name"
-    @ban="clearMaterial"
-    @cancel="state.openBanDialog = false"
-    :data-testid="`${props.dataTestid}-BanDialog`"
-  />
+  <ModalConfirm
+    :open="state.openBanDialog"
+    @unmount-confirm="clearMaterial"
+    @unmount-close="state.openBanDialog = false"
+  >
+    <template #title>Cбросить материал</template>
+
+    <template #default>
+      Вы уверены, что хотите сбросить материал “{{
+        state.selectedMaterial?.name
+      }}”?
+    </template>
+  </ModalConfirm>
 </template>
 
 <script setup lang="ts">
@@ -268,7 +272,7 @@ import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpi
 
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import BanDialog from '@/UI/BanDialog.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 import type { ICharacteristicBlanksTableProps } from './interfaces/interfaces';
 
@@ -336,17 +340,44 @@ const updateCharacteristic = (): void => {
     state.workpieceCharacterization.find(ch => ch.key === 'areaCrossSectional')
       ?.znach || 1;
 
-  const lengthZnach =
-    state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 0;
+  const lengthObj = state.workpieceCharacterization.find(
+    ch => ch.key === 'length'
+  );
+
+  const widthObj = state.workpieceCharacterization.find(
+    ch => ch.key === 'width'
+  );
+
+  const heightObj = state.workpieceCharacterization.find(
+    ch => ch.key === 'height'
+  );
+
   state.workpieceCharacterization.find(ch => ch.key === 'mass').znach =
-    densityZnach * (areaCrossSectionalZnach * lengthZnach);
+    lengthObj?.editable && widthObj?.editable
+      ? Number(
+          (
+            (Number(lengthObj?.znach) / 1000) *
+            (Number(widthObj?.znach) / 1000) *
+            (Number(heightObj?.znach) / 1000) *
+            densityZnach
+          ).toFixed(3)
+        )
+      : Number(
+          (
+            (densityZnach *
+              (Number(areaCrossSectionalZnach / 1000) *
+                Number(lengthObj?.znach / 1000))) /
+            1000
+          ).toFixed(3)
+        ) || 0;
 
   const massZnach = state.workpieceCharacterization.find(
     ch => ch.key === 'mass'
   ).znach;
 
-  state.workpieceCharacterization.find(ch => ch.key === 'trash').znach =
-    moreMinusNum(massZnach - props.massDetal);
+  state.workpieceCharacterization.find(ch => ch.key === 'trash').znach = Number(
+    moreMinusNum(massZnach - props.massDetal).toFixed(3)
+  );
 
   model.value = state.workpieceCharacterization;
   emits('change', state.workpieceCharacterization);

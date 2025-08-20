@@ -21,7 +21,7 @@
 </template>
 <script setup lang="ts">
 import { reactive } from 'vue';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { DateMethods, dateToFormat } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { useProductionTaskStore } from '@/stores/production-task';
 
@@ -29,6 +29,9 @@ export interface IDueCalendarProps {
   date: string | null;
   productionTaskId: number;
 }
+
+const productionTaskStore = useProductionTaskStore();
+const dateMethods = new DateMethods();
 
 const props = withDefaults(defineProps<IDueCalendarProps>(), {});
 
@@ -44,14 +47,10 @@ const state = reactive<{
   showModal: false
 });
 
-const productionTaskStore = useProductionTaskStore();
-
 const openModalUrgency = (newVal: string | Date): void => {
   state.changedValue = newVal;
   state.prevDate = state.date;
   if (newVal) state.showModal = true;
-
-  console.log('openModalUrgency: ', newVal, state.date, state.prevDate);
 
   state.date = state.prevDate ? new Date(state.prevDate) : null;
 };
@@ -70,7 +69,9 @@ const cancel = (): void => {
 const change = async (): Promise<void> => {
   const result = await productionTaskStore.fetchUpdateDueDateProductionTask({
     productionTaskId: props.productionTaskId,
-    dueDate: state.changedValue ? dateToFormat(state.changedValue) : ''
+    dueDate: state.changedValue
+      ? dateMethods.formatToPostgresTimeFromat(state.changedValue)
+      : ''
   });
 
   if (result) {
@@ -126,5 +127,9 @@ const change = async (): Promise<void> => {
 
 :deep(.date-picker-yui-kit__header-btn_table-view) {
   --background: var(--white);
+}
+
+:deep(.vc-popover-content-wrapper) {
+  z-index: 1;
 }
 </style>

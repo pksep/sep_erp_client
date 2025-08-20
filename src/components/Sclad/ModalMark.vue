@@ -514,13 +514,12 @@
     </div>
     <Loader v-if="state.loader" />
     <ModalHistoryAction
-      :open="state.actionModalKey"
-      v-if="state.actionModalKey"
-      :key="state.actionModalKey"
+      :open="state.isShowHistory"
       :type="ActionEntityTypes.mark"
       :entity-id="props.markId"
       :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
+      @unmount-close="state.isShowHistory = false"
     />
   </ModalRight>
 </template>
@@ -533,7 +532,6 @@
  * Кликнул на ячейку "Иконка ручки"
  */
 import * as _ from 'lodash';
-import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
@@ -541,7 +539,6 @@ import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -554,6 +551,7 @@ import {
 import Loader from '@/UI/Loader.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
+import { getFirstTime } from 'sep-yui';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -610,7 +608,7 @@ const state = reactive({
     (): number => _.round(state.executionTime / state.kol, 2) || 0
   ),
 
-  actionModalKey: null,
+  isShowHistory: null,
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
@@ -676,12 +674,12 @@ const openChangeEntityPage = (): void => {
   }
 };
 
-const changeDatePicter = (date): void => {
-  state.date = getUTCDate(date, { isTime: true });
+const changeDatePicter = (date: Date): void => {
+  state.date = date;
 };
 
 const historyActions = (): void => {
-  state.actionModalKey = random(1, 999);
+  state.isShowHistory = true;
 };
 
 const save = async (): Promise<void> => {
@@ -697,7 +695,7 @@ const save = async (): Promise<void> => {
   const data = {
     kol: +state.actualKol,
     brak: state.brak,
-    date_build: state.date,
+    date_build: getFirstTime(state.date),
     user_id: state.userId,
     oper_id: state.operationId,
     assemble_id: state.assembleId,
@@ -721,7 +719,7 @@ const fethUpdate = async (): Promise<void> => {
   const res = await marksStore.fetchUpdateMarks({
     id: props.markId,
     kol: +state.actualKol,
-    date_build: state.date,
+    date_build: getFirstTime(state.date).toISOString(),
     description: state.description,
     user_id: state.userId,
     brak: state.brak,
@@ -871,9 +869,6 @@ onBeforeMount(async () => {
   state.loader = false;
 });
 
-onMounted(() => {
-  state.openModal = true;
-});
 const updateObjMaxKolvo = () => {
   if (state.brak) {
     state.objMaxDet = state.objKolvoAll;
@@ -912,9 +907,12 @@ const updateObjMaxKolvo = () => {
   if (state.objMaxDet === 0) {
     state.minDet = 0;
     state.actualKol = 0;
-    console.log(state.actualKol);
   }
 };
+
+onMounted(() => {
+  state.openModal = true;
+});
 </script>
 
 <style scoped>

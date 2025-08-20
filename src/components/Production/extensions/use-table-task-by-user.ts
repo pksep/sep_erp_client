@@ -1,0 +1,156 @@
+import { ITableTaskByUserItem } from '@/components/Production/interface';
+import { useProductionTaskStore } from '@/stores/production-task';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
+import { handleScroll } from '@/utils/pagination';
+import {
+  dateToFormat,
+  ModelProductionTask,
+  StatusProductionTaskEnum,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
+import { storeToRefs } from 'pinia';
+import { onMounted, onUnmounted, reactive } from 'vue';
+
+const useTableTaskByUser = (options?: IExtenstionOptions) => {
+  const productionTaskStore = useProductionTaskStore();
+
+  const { getProductionTask, getProductionTaskCount } =
+    storeToRefs(productionTaskStore);
+
+  const state = reactive<{
+    isScrolling: boolean;
+    items: ITableTaskByUserItem[];
+    isCanWatch: boolean;
+    page: number;
+    status: StatusProductionTaskEnum;
+    responsibleUserIds: number[];
+  }>({
+    isScrolling: false,
+    items: [],
+    isCanWatch: true,
+    page: 0,
+    status: StatusProductionTaskEnum.active,
+    responsibleUserIds: []
+  });
+
+  const fetchTasks = async (): Promise<any | null> => {
+    const func = async (): Promise<any | null> => {
+      const res = await productionTaskStore.fetchGetProductionTaskPagination({
+        page: state.page,
+        status: state.status,
+        responsibleUserIds: state.responsibleUserIds
+      });
+
+      if (!res) return;
+
+      return res;
+    };
+
+    if (options?.decorators?.fetch) {
+      const res = await options.decorators.fetch(func)();
+
+      if (!res) return;
+
+      state.items = getProductionTask.value.map(getTableItem);
+
+      return res;
+    }
+
+    return await func();
+  };
+
+  const paginationFetch = async (): Promise<void> => {
+    if (getProductionTask.value.length) {
+      state.page += 1;
+      await fetchTasks();
+    }
+  };
+
+  const clearPagination = (): void => {
+    const func = (): void => {
+      state.page = 0;
+      productionTaskStore.cleanProductionTask();
+    };
+
+    if (options?.decorators?.clearPagination) {
+      options.decorators.clearPagination(func)();
+      return;
+    }
+
+    func();
+  };
+
+  const callPagination = (event: Event): void => {
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      itemsCount: getProductionTaskCount.value,
+      itemsLength: getProductionTask.value.length,
+      state: state,
+      scrollElement: '.scroll-wrapper__slot'
+    });
+  };
+
+  const getTableItem = (
+    item: ModelProductionTask & {
+      createdAt: string;
+      commonTimeExecution: number;
+      description: string;
+    }
+  ): ITableTaskByUserItem => {
+    return {
+      id: item.id,
+      dateCreate: dateToFormat(item.createdAt),
+      type: getType(item.working_type),
+      timeExecution: getTime(item.commonTimeExecution),
+      totalPercent: 0,
+      dateExecution: dateToFormat(item.due_data),
+      description: item.description
+    };
+  };
+
+  const getType = (type: StockOrderType): string => {
+    switch (type) {
+      case StockOrderType.ass:
+        return 'СБ';
+        break;
+
+      default:
+        return 'МО';
+        break;
+    }
+  };
+
+  const getTime = (hour: number): string => {
+    const minuts = Number((hour * 60).toFixed(2));
+    hour = Number(hour.toFixed(2));
+    return `${hour} / ${minuts}`;
+  };
+
+  const reset = (): void => {
+    state.isCanWatch = false;
+    state.responsibleUserIds = [];
+    state.status = StatusProductionTaskEnum.active;
+    state.items = [];
+    state.isCanWatch = true;
+  };
+
+  onMounted(async () => {
+    clearPagination();
+  });
+
+  onUnmounted(() => {
+    reset();
+    clearPagination();
+  });
+
+  return {
+    state,
+    clearPagination,
+    callPagination,
+    reset,
+    fetchTasks
+  };
+};
+
+export default useTableTaskByUser;

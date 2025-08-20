@@ -8,7 +8,7 @@ import { RecourcesEntityEnum } from '@/utils/enums';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { ModelCompany, UnitsEnum } from '@sep-erp-server/zod-shared';
 
-import { computed, reactive, watch } from 'vue';
+import { computed, nextTick, reactive, watch } from 'vue';
 
 /**
  * Функция для обработки поведения таблиц прихода от поставщиков
@@ -85,6 +85,7 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
   });
 
   watch([() => state.searchString, () => state.typeDirection], async () => {
+    await nextTick();
     clearPagination();
     await fetchProviderItemsComing();
   });

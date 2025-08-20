@@ -1,26 +1,26 @@
 <template>
-  <table class="user-contact-info" :data-testId="`UserContactInfo-${id}`">
+  <table class="user-contact-info" :data-testid="`UserContactInfo-${id}`">
     <slot></slot>
 
     <tr
       v-if="canCreate"
       class="user-contact-info__row"
-      :data-testId="`UserContactInfo-${id}-rowAdd`"
+      :data-testid="`UserContactInfo-${id}-rowAdd`"
     >
       <td
         class="user-contact-info__td"
-        :data-testId="`UserContactInfo-${id}-rowAdd-td`"
+        :data-testid="`UserContactInfo-${id}-rowAdd-td`"
         colspan="3"
       >
         <div
           class="user-contact-info__wrapper"
-          :data-testId="`UserContactInfo-${id}-rowAdd-wrapper`"
+          :data-testid="`UserContactInfo-${id}-rowAdd-wrapper`"
         >
           <YButton
             :disabled="!canCreate"
             class="user-contact-info__button"
             type="ghost"
-            :data-testId="`UserContactInfo-${id}-rowAdd-td-button`"
+            :data-testid="`UserContactInfo-${id}-rowAdd-td-button`"
             @click="unmountsCreate"
           >
             <template #left-icon>
@@ -28,7 +28,7 @@
                 name="plus16"
                 :width="16"
                 :height="16"
-                :data-testId="`UserContactInfo-${id}-rowAdd-td-button-icon`"
+                :data-testid="`UserContactInfo-${id}-rowAdd-td-button-icon`"
               />
             </template>
 

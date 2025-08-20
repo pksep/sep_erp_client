@@ -286,12 +286,12 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер инструмент не дошел, мы работаем над исправлением',
           'e'
         );
         return null;
       }
-      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      showMessage('Успешно', 'Инструмент успешно перенесён в архив', 's');
       this.hideNameInstrument(id);
     },
     async fetchAllInstruments(): Promise<void> {

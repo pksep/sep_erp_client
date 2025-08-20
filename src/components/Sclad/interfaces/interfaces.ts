@@ -1,13 +1,14 @@
 import {
+  EntityTypes,
   IzdType,
   ModelProductDeficit,
-  PositionItemType,
+  ModelTypeOperation,
   ProductionOperationType,
   StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
 
 export enum TypeComing {
@@ -27,6 +28,7 @@ export interface IModalEditTreatmentProps extends IDataTestidProp {
 }
 
 export interface IModalMarkProps extends IDataTestidProp {
+  open?: boolean;
   maxByComplect?: number;
   isHideComplet?: boolean;
   operationId?: number;
@@ -38,10 +40,28 @@ export interface IModalMarkProps extends IDataTestidProp {
   productionTaksId?: number;
 }
 
-export interface IModalNeedShipmentsToScladProps extends IDataTestidProp {
-  type: string;
-  id: number;
+export interface IModalNeedShipmentsToScladProps
+  extends IDataTestidProp,
+    IYModal {
+  type: IzdType;
+  id: number | null | undefined;
   acess?: boolean;
+}
+
+export interface IBelonginItem {
+  id: number;
+  name: string;
+  designation: string;
+  type: IzdType;
+  typeLabel: string;
+  shipmentsCount: number;
+  productionOrdered: number;
+  needsForIzd: number;
+  needsForIzdSclad: number;
+  popovers: {
+    value: string;
+    function: () => void;
+  }[];
 }
 
 export interface IModalNormTimeOperationProps extends IDataTestidProp {
@@ -55,9 +75,10 @@ export interface IModalShComplitList extends IDataTestidProp, IYModal {
 }
 
 export interface IModalShipmentsToIzedProps extends IDataTestidProp {
-  id: number;
-  type: PositionItemType;
-  only_byer_order?: boolean;
+  open?: boolean;
+  id: number | null;
+  type: EntityTypes | null;
+  onlyByerOrder?: boolean;
   acess?: boolean;
 }
 
@@ -86,22 +107,33 @@ export interface IModalStockOrderEmit {
   (e: 'unmount-delete-stock-order', id: number): void;
 }
 
-export interface IModalWorkersForIzdProps extends IDataTestidProp {
-  metall?: any;
-  ass?: any;
-  izd?: any | null;
+export interface IModalWorkersForIzdProps extends IDataTestidProp, IYModal {
+  type: IzdType;
+  izd?: { id: number; name: string; designation?: string } | null;
+  access?: boolean;
 }
 
-export interface IModalWorkingsOperationsProps extends IDataTestidProp {
-  is_type: 'metall' | 'ass';
-  working_arr?: any[];
+export interface IModalWorkersForIzdEmit extends IYModalEmit {
+  (e: 'unmount-update', izdId: number): void;
+}
+
+export interface IModalWorkingsOperationsProps
+  extends IYModal,
+    IDataTestidProp {
+  isType: ProductionOperationType;
+  workingArr?: any[];
   onlySelected?: boolean;
+}
+
+export interface IModalWorkingsOperationsEmits extends IYModalEmit {
+  (e: 'unmount-operations', oper: ModelTypeOperation): void;
 }
 
 export interface IOperationPathInfoProps extends IDataTestidProp {
   isAssembly?: boolean;
   tp: any;
   izdeles: any;
+  metaloworkingId?: number;
 }
 
 export interface ISelectTypeComingProps extends IDataTestidProp {

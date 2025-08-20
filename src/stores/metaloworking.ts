@@ -9,7 +9,8 @@ import {
   GetMetaloworkingByOperationPaginationDtoZodType,
   ModelMetaloworking,
   IPaginationReturnData,
-  sortProductionItems
+  sortProductionItems,
+  ModelMetaloworkingByOperation
 } from '@sep-erp-server/zod-shared';
 
 export const useMetalworkingStore = defineStore('metalworking', {
@@ -109,7 +110,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
     },
     async fetchAllMetalloworkingOperationPagination(
       data: GetMetaloworkingByOperationPaginationDtoZodType
-    ): Promise<IPaginationReturnData<ModelMetaloworking>> {
+    ): Promise<IPaginationReturnData<ModelMetaloworkingByOperation>> {
       const result = await Reqi(`api/metaloworking/pagination/operations`, {
         method: 'POST',
         headers: {
@@ -120,11 +121,13 @@ export const useMetalworkingStore = defineStore('metalworking', {
       });
       if (result) this.addMetallworkingPagination(result);
 
-      this._metaloworkings = sortProductionItems<ModelMetaloworking>({
-        itemToSort: this._metaloworkings,
-        shipmentPath: [['shipment']],
-        entityPath: [['entity']]
-      });
+      this._metaloworkings = sortProductionItems<ModelMetaloworkingByOperation>(
+        {
+          itemToSort: this._metaloworkings,
+          shipmentPath: [['shipment']],
+          entityPath: [['entity']]
+        }
+      );
 
       return result;
     },

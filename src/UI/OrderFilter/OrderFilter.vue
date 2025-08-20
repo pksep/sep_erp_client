@@ -12,8 +12,8 @@
 
       <YIcon
         name="chevronDown"
-        :width="24"
-        :height="24"
+        :width="16"
+        :height="16"
         class="order-filter__icon order-filter__arrow"
       />
     </div>
@@ -73,6 +73,7 @@ const unmountSelect = (ids: number[]): void => {
 
 const handleClick = (): void => {
   state.isOpen = !state.isOpen;
+  emit('unmount-open', state.isOpen);
 };
 
 watch(
@@ -159,5 +160,9 @@ watch(
 :deep(.order-filter__arrow g) {
   width: 8px;
   height: 4px;
+}
+
+.order-filter__arrow {
+  padding: 4px;
 }
 </style>

@@ -27,7 +27,7 @@ export interface IModalBaseToolProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalInformationProps extends IDataTestidProp, IYModal {
-  id?: number;
+  id?: number | null;
 }
 
 export interface ITableInstrumentList extends IDataTestidProp {

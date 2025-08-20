@@ -1,7 +1,7 @@
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { EntityMap, EntriesEntityType } from '../interfaces/parent-filter';
 
-const parentTableBodyLabel = 'parentFilter.table.rowTitle';
+export const parentTableBodyLabel = 'parentFilter.table.rowTitle';
 
 const cleanKey = (key: string): ActionEntityTypes => {
   const parts = key.split('.');

@@ -137,7 +137,7 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import {
   compareShipmentWorkingDate,
-  PositionItemType,
+  EntityTypes,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import { computed, reactive } from 'vue';
@@ -181,15 +181,15 @@ const unmountCloseModal = (): void => {
 const handleClickOnName = (coming: IComing): void => {
   state.selectedEntityId = coming.entityId;
   switch (coming.type) {
-    case PositionItemType.detal:
+    case EntityTypes.detal:
       state.isShowDetal = true;
       break;
 
-    case PositionItemType.cbed:
+    case EntityTypes.cbed:
       state.isShowCbed = true;
       break;
 
-    case PositionItemType.product:
+    case EntityTypes.product:
       state.isShowProduct = true;
       break;
 

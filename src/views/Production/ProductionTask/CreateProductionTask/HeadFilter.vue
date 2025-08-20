@@ -18,10 +18,11 @@
           data-testid="HeadFilter-Filter-MiniNavigation"
         />
         <div class="filter-search-date">
-          <DatePicterRange
-            @unmount_handler="unmountDatepicterRange"
+          <YCalendar
             v-if="state.keyDataPickter"
-            :set_ranges="state.filterObject.range"
+            is-range
+            @change="unmountDatepicterRange"
+            :range="state.filterObject.range"
             data-testid="ShipmentsTableBlock-DatePickerRange"
           />
         </div>
@@ -60,7 +61,7 @@
               :options="state.operationFilterOptions"
               is-search
               is-posible-to-clear
-              data-testId="ModalOperationTeh-Content-Block-3-Filter"
+              data-testid="ModalOperationTeh-Content-Block-3-Filter"
               class="modal-operation-teh__filter"
             />
           </div>
@@ -101,7 +102,6 @@ import MiniNavigation from '@/UI/MiniNavigation';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { OrderTypeEnum } from '../enums/enum';
 import { IProdTaskState } from './interfaces/interface';
-import DatePicterRange from '@/UI/DatePicterRange';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask';
 import random from 'lodash';
 import { useOperationStore } from '@/stores/operation';

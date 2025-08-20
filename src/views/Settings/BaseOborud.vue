@@ -1,20 +1,20 @@
 <template>
-  <BasePage class="base-oborud" data-testId="BaseOborud">
+  <BasePage class="base-oborud" data-testid="BaseOborud">
     <template #title> База оборудования </template>
 
     <template #default>
-      <div class="base-oborud__content" data-testId="BaseOborud-Content">
-        <div class="base-oborud__row" data-testId="BaseOborud-Content-Row">
+      <div class="base-oborud__content" data-testid="BaseOborud-Content">
+        <div class="base-oborud__row" data-testid="BaseOborud-Content-Row">
           <div
             class="base-oborud__column"
-            data-testId="BaseOborud-Content-Column-1"
+            data-testid="BaseOborud-Content-Column-1"
           >
             <PaginationTableNew
               ref="typeEquipmentRef"
               title="Тип"
               isTypeTable
               class="base-oborud__table"
-              data-testId="BaseOborud-Content-Column-1-Table"
+              data-testid="BaseOborud-Content-Column-1-Table"
               :items="state.allEquipmentType"
               :count="state.allEquipmentTypeCount"
               :sub-type-id="state.subTypeId"
@@ -28,7 +28,7 @@
 
           <div
             class="base-oborud__column"
-            data-testId="BaseOborud-Content-Column-2"
+            data-testid="BaseOborud-Content-Column-2"
           >
             <PaginationTableNew
               ref="subtypeEquipmentRef"
@@ -37,7 +37,7 @@
               :count="state.allEquipmentSubtypeCount"
               :sub-type-id="state.subTypeId"
               class="base-oborud__table"
-              data-testId="BaseOborud-Content-Column-2-Table"
+              data-testid="BaseOborud-Content-Column-2-Table"
               :type-id="state.typeId"
               :type="PaginationTableTypes.subtype"
               @pagination-function="unmountsDebounceSubtypeFetch"
@@ -49,7 +49,7 @@
 
         <div
           class="base-oborud__buttons"
-          data-testId="BaseOborud-Content-Buttons"
+          data-testid="BaseOborud-Content-Buttons"
           v-if="state.hasAcess"
         >
           <YButton

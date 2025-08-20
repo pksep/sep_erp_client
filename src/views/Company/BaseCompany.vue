@@ -53,12 +53,17 @@
 
       <ModalCompany v-if="state.showModal" @close="state.showModal = false" />
 
-      <BanDialog
-        :dialog-open="state.banDialogOpen"
-        name="компании"
-        @ban="banCompanies"
-        @cancel="() => (state.banDialogOpen = false)"
-      />
+      <ModalConfirm
+        :open="state.banDialogOpen"
+        @unmount-confirm="banCompanies"
+        @unmount-close="state.banDialogOpen = false"
+      >
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите перенести в архив “компании”?
+        </template>
+      </ModalConfirm>
     </section>
 
     <Loader v-if="state.loader" />
@@ -70,7 +75,7 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import TableCompany from '@/views/Company/TableCompany.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import BanDialog from '@/UI/BanDialog.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { useCompanyStore } from '@/stores/company';
 import FilterType from '@/UI/FilterType.vue';
 import FilterByAttachment from '@/components/Company/FilterByAttachment.vue';
@@ -194,6 +199,6 @@ h3 {
 }
 
 .base_company__content__table {
-  height: calc(100vh - 241px);
+  height: calc(100vh - 228px);
 }
 </style>

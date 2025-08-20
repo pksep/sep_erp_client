@@ -11,7 +11,8 @@
     />
     <div v-else :data-testid="`${props.dataTestid}-Content`">
       <div
-        id="modal_complect"
+        :id="`modal-complect-${props.id}`"
+        class="modal-complect"
         :data-testid="`${props.dataTestid}-ModalComplect`"
       >
         <h3
@@ -107,6 +108,7 @@
               @click="handlePrint"
               type="primary"
               class="no-print print-button"
+              id="print-button"
               :data-testid="`${props.dataTestid}-HandlePrint`"
             >
               <template #left-icon>
@@ -759,6 +761,13 @@
                       width="130px"
                       :data-testid="`${props.dataTestid}-Thead-Kg`"
                     >
+                      м2
+                    </th>
+                    <th
+                      class="table-yui-kit__th colored"
+                      width="130px"
+                      :data-testid="`${props.dataTestid}-Thead-Kg`"
+                    >
                       кг
                     </th>
                     <th
@@ -790,6 +799,12 @@
                       :data-testid="`${props.dataTestid}-Tbody-Name${material.id}`"
                     >
                       {{ material?.name }}
+                    </td>
+                    <td
+                      class="table-yui-kit__td"
+                      :data-testid="`${props.dataTestid}-Tbody-Square${material.id}`"
+                    >
+                      {{ material?.square || 0 }}
                     </td>
                     <td
                       class="table-yui-kit__td"
@@ -922,10 +937,10 @@
       :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
     />
     <ModalMaterialInformation
-      :key="state.materialKey"
-      v-if="state.materialId"
+      :open="Boolean(state.materialId)"
       :id="state.materialId"
       :data-testid="`${props.dataTestid}-ModalMaterialInformation${state.materialId}`"
+      @unmount-close="unmountCloseModal"
     />
     <Loader v-if="state.loader" />
   </YModal>
@@ -939,10 +954,10 @@
  */
 
 import { showMessage } from '@/utils';
-import _, { random } from 'lodash';
+import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -950,14 +965,16 @@ import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfa
 import {
   isImage,
   ActionEntityTypes,
-  IzdType
+  IzdType,
+  copyObject
 } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { printPage } from '@/utils/print';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import print from 'print-js';
+import { $tt } from '@/utils/translate';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -987,8 +1004,32 @@ const state = reactive({
   entity: null
 });
 
+const unmountCloseModal = (): void => {
+  state.materialId = null;
+};
+
 const handlePrint = (): void => {
-  printPage('#modal_complect');
+  print({
+    printable: `modal-complect-${props.id}`,
+    type: 'html',
+    targetStyles: ['*'],
+    scanStyles: true,
+    documentTitle: 'Полная спецификация',
+    ignoreElements: ['print-button'],
+    font_size: '10pt',
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
 };
 
 const closeModal = (): void => {
@@ -1082,10 +1123,37 @@ const filterMaterials = (
     const materialIndex = resultMaterials.findIndex(
       item => item.id === material.id
     );
+    const detalsWithCurrentMaterial = state.detals.filter(
+      detal => detal.mat_zag === material.id
+    );
+
+    const copyMaterial = copyObject(material);
+    copyMaterial.mass = 0;
+    copyMaterial.len = 0;
+    copyMaterial.square = 0;
+    for (const detal of detalsWithCurrentMaterial) {
+      const { workpiece_characterization, characteristic } = detal;
+      copyMaterial.mass += Number(characteristic[0]?.znach) || 0;
+
+      copyMaterial.square += Number(
+        ((workpiece_characterization?.length || 0) *
+          (workpiece_characterization?.width || 0)) /
+          1000000
+      );
+
+      copyMaterial.len += Number(
+        ((workpiece_characterization?.length || 0) / 1000).toFixed(3)
+      );
+    }
+
+    copyMaterial.square = Number(copyMaterial.square.toFixed(3));
+    copyMaterial.mass = Number(copyMaterial.mass.toFixed(3));
+    copyMaterial.len = Number(copyMaterial.len.toFixed(3));
+
     if (materialIndex === -1) {
-      resultMaterials.push(material);
+      resultMaterials.push(copyMaterial);
     } else {
-      resultMaterials[materialIndex].needs += material.needs;
+      resultMaterials[materialIndex].needs += copyMaterial.needs;
     }
   }
 
@@ -1124,6 +1192,7 @@ onMounted(async () => {
       'designation',
       'ava_path',
       'mat_zag',
+      'characteristic',
       'workpiece_characterization',
       'discontinued',
       'attention',
@@ -1172,16 +1241,12 @@ onMounted(async () => {
     );
     if (findMaterial) {
       detal.zag = findMaterial;
-      const { workpiece_characterization } = detal;
-      findMaterial.mass =
-        (findMaterial?.mass || 0) + workpiece_characterization?.mass || 0 / 100;
-      findMaterial.mass = _.round(findMaterial?.mass || 0, 2);
+      const { workpiece_characterization, characteristic } = detal;
+      findMaterial.mass = Number(characteristic[0]?.znach) || 0;
 
-      findMaterial.len = findMaterial.len =
-        (findMaterial?.len || 0) + workpiece_characterization?.length ||
-        0 / 100;
-
-      findMaterial.len = _.round(findMaterial.len, 2);
+      findMaterial.len = Number(
+        ((workpiece_characterization?.length || 0) / 1000).toFixed(3)
+      );
     }
 
     if (detal.parent_type === IzdType.product)
@@ -1214,7 +1279,7 @@ onMounted(async () => {
   max-width: 80%;
 }
 
-#modal_complect {
+.modal-complect {
   width: 100%;
   padding: 30px;
 }

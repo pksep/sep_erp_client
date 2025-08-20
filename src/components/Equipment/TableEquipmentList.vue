@@ -47,8 +47,8 @@
     />
     <ModalInformation
       :open="state.showModal"
-      @unmount="state.showModal = false"
-      :id="state.selectEntities?.itemId"
+      @unmount-close="state.showModal = false"
+      :id="state.equipment?.id"
     />
   </div>
 </template>
@@ -213,7 +213,7 @@ const paginationFunction = {
 }
 
 :deep(.base-pagination-table) {
-  width: calc(100vw / 3 - 90px);
+  width: calc(100vw / 3 - 96px);
   --base-pagination-table-height: calc(100vh - 285px);
   padding: 12px;
   padding-right: 2px;

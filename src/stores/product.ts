@@ -28,7 +28,7 @@ const defaultState = {
   _filterProduct: [],
   _select_product: null,
   _middleware_state: [],
-
+  _productsWithOperationCount: 0,
   _tmpAttention: [],
   _tmpOperation: [],
   _tmpResponsible: []
@@ -40,6 +40,7 @@ export const useProductStore = defineStore('product', {
     ...defaultState
   }),
   getters: {
+    productsWithOperations: state => state._productsWithOperationCount,
     allProduct: state => state._product,
     allProductsCount: state => state._productCount,
     getOneSelectProduct: state => state._select_product
@@ -213,12 +214,12 @@ export const useProductStore = defineStore('product', {
       if (!res.ok) {
         showMessage(
           'Ошибка',
-          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'К сожалению, на сервер изделие не дошло, мы работаем над исправлением',
           'e'
         );
         return null;
       }
-      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      showMessage('Успешно', 'Изделие успешно перенесено в архив', 's');
       const result = await res.json();
       this.deleteProductById(id);
       return result;
@@ -238,8 +239,14 @@ export const useProductStore = defineStore('product', {
     },
     async fetchAllProductOperation(): Promise<ModelProduct[]> {
       const res = await Req(`api/product/operation`);
-      if (!res.ok) return [];
+      if (!res.ok) {
+        this.setProductWithOperationCount(0);
+        return [];
+      }
       const result = await res.json();
+
+      this.setProductWithOperationCount(result?.length || 0);
+
       return result;
     },
     /**
@@ -349,6 +356,9 @@ export const useProductStore = defineStore('product', {
     addAllProduct(products) {
       this._product = products;
     },
+    setProductWithOperationCount(count: number): void {
+      this._productsWithOperationCount = count;
+    },
     addNewProducts(products): void {
       if (this._product && this._product.length) {
         this._product.push(...products);
@@ -366,6 +376,8 @@ export const useProductStore = defineStore('product', {
     },
     deleteProductById(id) {
       this._product = this._product.filter(product => product.id != id);
+
+      if (this._productCount) this._productCount--;
     },
     setProductById(id: number, product): void {
       const item = this._product.find(item => item.id === id);

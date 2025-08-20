@@ -1,171 +1,223 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="destroyModalF"
-    class="old-modals"
-    :data-testid="props.dataTestid"
+  <ModalRight
+    v-bind="props"
+    width="1255px"
+    class="modal-need-shipments-to-sclad"
+    @unmount-close="unmountClose"
   >
-    <div>
-      <h3 data-testid="ModalNeedShipmentsToSclad-Title">Принадлежность</h3>
+    <template #title>Принадлежность</template>
 
-      <p data-testid="ModalNeedShipmentsToSclad-Type-Paragraph">
-        <strong data-testid="ModalNeedShipmentsToSclad-Type"
-          >{{ props.type === 'detal' ? 'Деталь' : 'Сборка' }}
-        </strong>
-        <span npo-copy data-testid="ModalNeedShipmentsToSclad-Name">
-          {{ state.izd?.name }}
-        </span>
-      </p>
-      <p data-testid="ModalNeedShipmentsToSclad-Designation-Paragraph">
-        <strong data-testid="ModalNeedShipmentsToSclad-Designation-Label"
-          >Обозначение:
-        </strong>
-        <span npo-copy data-testid="ModalNeedShipmentsToSclad-Designation">
-          {{ state.izd?.designation }}
-        </span>
-      </p>
-    </div>
+    <template #default>
+      <div class="modal-need-shipments-to-sclad__content">
+        <div class="modal-need-shipments-to-sclad__label">
+          <div class="modal-need-shipments-to-sclad__label-title">
+            {{ type }}:
+          </div>
 
-    <div data-testid="ModalNeedShipmentsToSclad-TableWrapper">
-      <table data-testid="ModalNeedShipmentsToSclad-Table">
-        <thead data-testid="ModalNeedShipmentsToSclad-Thead">
-          <tr data-testid="ModalNeedShipmentsToSclad-Thead-Row1">
-            <th rowspan="2" data-testid="ModalNeedShipmentsToSclad-Thead-Th1">
-              №
-            </th>
-            <th rowspan="2" data-testid="ModalNeedShipmentsToSclad-Thead-Th2">
-              Тип
-            </th>
-            <th rowspan="2" data-testid="ModalNeedShipmentsToSclad-Thead-Th3">
-              Обозначение
-            </th>
-            <th rowspan="2" data-testid="ModalNeedShipmentsToSclad-Thead-Th4">
-              Наименование
-            </th>
-            <th rowspan="2" data-testid="ModalNeedShipmentsToSclad-Thead-Th5">
-              Заказы
-            </th>
-            <th colspan="2" data-testid="ModalNeedShipmentsToSclad-Thead-Th6">
-              Кол-во
-            </th>
-            <th data-testid="ModalNeedShipmentsToSclad-Thead-Th7">
-              Потребность
-            </th>
-            <th rowspan="2" data-testid="ModalNeedShipmentsToSclad-Thead-Th8">
-              Итого по заказам склада
-            </th>
-          </tr>
-          <tr data-testid="ModalNeedShipmentsToSclad-Thead-Row2">
-            <th data-testid="ModalNeedShipmentsToSclad-Thead-Th9">ЗП</th>
-            <th data-testid="ModalNeedShipmentsToSclad-Thead-Th10">ЗС</th>
-            <th data-testid="ModalNeedShipmentsToSclad-Thead-Th11">На 1 шт</th>
-          </tr>
-        </thead>
-        <tbody
-          v-for="(item, inx) of state.parents"
-          :key="item.id"
-          :data-testid="`ModalNeedShipmentsToSclad-Tbody${item.id}`"
-        >
-          <tr
-            class="td-row"
-            @dblclick="openModalInformation(item.type, item.id)"
-            data-testid="ModalNeedShipmentsToSclad-Tbody-TableRow"
+          <div class="modal-need-shipments-to-sclad__label-value">
+            {{ state.izd?.name }}
+          </div>
+
+          <YTooltip
+            position="top-right"
+            class="modal-need-shipments-to-sclad__tooltip"
+            hint="Копировать"
           >
-            <td
-              class="center"
-              data-testid="ModalNeedShipmentsToSclad-Tbody-Td1"
-            >
-              {{ inx + 1 }}
-            </td>
-            <td
-              class="center"
-              data-testid="ModalNeedShipmentsToSclad-Tbody-Td2"
-            >
-              <strong data-testid="ModalNeedShipmentsToSclad-Tbody-Td2Strong">
-                {{ item.type == 'cbed' ? 'СБ' : 'Изд.' }}
-              </strong>
-            </td>
-            <td data-testid="ModalNeedShipmentsToSclad-Tbody-Td3">
-              {{ item?.designation }}
-            </td>
-            <td data-testid="ModalNeedShipmentsToSclad-Tbody-Td4">
-              {{ item.name }}
-              <AlertTriangle v-if="item?.attention" :text="item?.description" />
-              <DiscontinuedIcon v-if="item.discontinued" />
-            </td>
-            <td
-              class="center"
-              data-testid="ModalNeedShipmentsToSclad-Tbody-Td5"
-            >
-              <img
-                src="@/assets/img/link.jpg"
-                @click="showShipments(item, item.type)"
-                class="link_img"
-                atl="Показать"
-                data-testid="ModalNeedShipmentsToSclad-Tbody-Td5Img"
-              />
-            </td>
-            <td
-              class="center"
-              data-testid="ModalNeedShipmentsToSclad-Tbody-Td6"
-            >
-              {{ item.shipments_kolvo }}
-            </td>
-            <td
-              class="center"
-              data-testid="ModalNeedShipmentsToSclad-Tbody-Td7"
-            >
-              {{ item.production_ordered }}
-            </td>
-            <td
-              class="center"
-              data-testid="ModalNeedShipmentsToSclad-Tbody-Td8"
-            >
-              {{ item.needs_for_izd }}
-            </td>
-            <td
-              class="center"
-              data-testid="ModalNeedShipmentsToSclad-Tbody-Td9"
-            >
-              {{ item.needs_for_izd_sclad }}
-            </td>
-          </tr>
-          <tr data-testid="ModalNeedShipmentsToSclad-Tbody-Empty"></tr>
-        </tbody>
-      </table>
-    </div>
+            <YIcon
+              class="modal-need-shipments-to-sclad__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.izd?.name)"
+            />
+          </YTooltip>
+        </div>
 
-    <p data-testid="ModalNeedShipmentsToSclad-Total">
-      <strong data-testid="ModalNeedShipmentsToSclad-Total-Label"
-        >Итого: </strong
-      >{{ state.all_needs_count }}
-    </p>
+        <div class="modal-need-shipments-to-sclad__label">
+          <div class="modal-need-shipments-to-sclad__label-title">
+            Обозначение:
+          </div>
 
-    <MiniLoader
-      v-if="state.loader"
-      data-testid="ModalNeedShipmentsToSclad-Loader"
-    />
-    <ModalShipmentsToIzed
-      v-if="state.shipments_key"
-      :key="state.shipments_key"
-      :id="state.idForSchipment"
-      :type="state.typeForShipment"
-      :acess="props.acess"
-      :data-testid="`ModalNeedShipmentsToSclad-ModalShipmentsToIzed${state.idForSchipment}`"
-    />
-    <ModalCbed
-      v-if="state.modal_info_props_id && state.cbed_info_key"
-      :id="state.modal_info_props_id"
-      :key="state.cbed_info_key"
-      :data-testid="`ModalNeedShipmentsToSclad-ModalCbed${state.modal_info_props_id}`"
-    />
-    <ModalProduct
-      v-if="state.modal_info_props_id && state.product_info_key"
-      :id="state.modal_info_props_id"
-      :key="state.product_info_key"
-      :data-testid="`ModalNeedShipmentsToSclad-ModalProduct${state.modal_info_props_id}`"
-    />
-  </YModal>
+          <div class="modal-need-shipments-to-sclad__label-value">
+            {{ state.izd?.designation }}
+          </div>
+
+          <YTooltip
+            position="top-right"
+            class="modal-need-shipments-to-sclad__tooltip"
+            hint="Копировать"
+          >
+            <YIcon
+              class="modal-need-shipments-to-sclad__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.izd?.designation)"
+            />
+          </YTooltip>
+        </div>
+
+        <div class="modal-need-shipments-to-sclad__block">
+          <YTable class="modal-need-shipments-to-sclad__table">
+            <template #head>
+              <YHeadTableRow class="modal-need-shipments-to-sclad__head-row">
+                <YTableTh
+                  rowspan="2"
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_number"
+                >
+                  №
+                </YTableTh>
+
+                <YTableTh
+                  rowspan="2"
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_popover"
+                />
+
+                <YTableTh
+                  rowspan="2"
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_type"
+                >
+                  Тип
+                </YTableTh>
+
+                <YTableTh
+                  rowspan="2"
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_designation"
+                >
+                  Обозначение
+                </YTableTh>
+
+                <YTableTh
+                  rowspan="2"
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_name"
+                >
+                  Наименование
+                </YTableTh>
+
+                <YTableTh
+                  colspan="2"
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_count"
+                >
+                  Кол-во
+                </YTableTh>
+
+                <YTableTh
+                  rowspan="2"
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_demand"
+                >
+                  Потребность на 1 шт
+                </YTableTh>
+
+                <YTableTh
+                  rowspan="2"
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_result"
+                >
+                  Итого по заказам склада
+                </YTableTh>
+              </YHeadTableRow>
+
+              <YHeadTableRow class="modal-need-shipments-to-sclad__head-row">
+                <YTableTh
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_zp"
+                >
+                  ЗП
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_zs"
+                >
+                  ЗС
+                </YTableTh>
+              </YHeadTableRow>
+            </template>
+
+            <template #body>
+              <YTableRow
+                v-for="(item, inx) of state.parents"
+                :key="inx"
+                class="modal-need-shipments-to-sclad__row"
+              >
+                <!-- Номер -->
+                <YTableTd class="modal-need-shipments-to-sclad__td center">
+                  {{ inx + 1 }}
+                </YTableTd>
+
+                <!-- Действия -->
+                <YTableTd
+                  class="modal-need-shipments-to-sclad__td"
+                  @click.stop="togglePopover(item.id, $event)"
+                >
+                  <div class="modal-need-shipments-to-sclad__wrapper">
+                    <YPopover
+                      class="modal-need-shipments-to-sclad__popover"
+                      tooltip="Заказы"
+                      :is-show="statePopover.popoverOpen[item.id]"
+                      :options="item.popovers"
+                      @close="closePopover(item.id)"
+                      @click.stop="togglePopover(item.id, $event)"
+                    />
+                  </div>
+                </YTableTd>
+
+                <!-- Тип -->
+                <YTableTd class="modal-need-shipments-to-sclad__td">
+                  <YBadges
+                    class="modal-need-shipments-to-sclad__badges"
+                    type="contrast-blue"
+                    disabled
+                    :text="item.typeLabel"
+                  />
+                </YTableTd>
+
+                <!-- Обозначение -->
+                <YTableTd class="modal-need-shipments-to-sclad__td">
+                  {{ item?.designation }}
+                </YTableTd>
+
+                <!-- Наименование -->
+                <YTableTd class="modal-need-shipments-to-sclad__td">
+                  {{ item.name }}
+                </YTableTd>
+
+                <!-- Заказ производства -->
+                <YTableTd class="modal-need-shipments-to-sclad__td center">
+                  {{ item.shipmentsCount }}
+                </YTableTd>
+
+                <!-- Заказ склада -->
+                <YTableTd class="modal-need-shipments-to-sclad__td center">
+                  {{ item.productionOrdered }}
+                </YTableTd>
+
+                <!-- Потредность на 1 шт -->
+                <YTableTd class="modal-need-shipments-to-sclad__td center">
+                  {{ item.needsForIzd }}
+                </YTableTd>
+
+                <!-- Итого по заказам склада -->
+                <YTableTd class="modal-need-shipments-to-sclad__td center">
+                  {{ item.needsForIzdSclad }}
+                </YTableTd>
+              </YTableRow>
+            </template>
+          </YTable>
+
+          <div class="modal-need-shipments-to-sclad__info">
+            Всего: {{ state.allNeedsCount }}
+          </div>
+        </div>
+
+        <ModalShipmentsToIzed
+          :open="state.isShowOrders"
+          :id="state.selectedEntityId"
+          :type="state.selectedEntityType"
+          :acess="props.acess"
+          :data-testid="`ModalNeedShipmentsToSclad-ModalShipmentsToIzed${state.keyModal}`"
+          @unmount-close="unmountCloseModal"
+        />
+      </div>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -175,40 +227,74 @@
  * Кликнул на ячейку в колонке "Потребность по заказам склада"
  */
 
-import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import { onMounted, reactive } from 'vue';
+// import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+// import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+// import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import { computed, reactive, watch } from 'vue';
 import { useScladStore } from '@/stores/sclad';
-import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
+import {
+  IBelonginItem,
+  IModalNeedShipmentsToScladProps
+} from '@/components/Sclad/interfaces/interfaces';
+import {
+  IzdType,
+  ModelCbed,
+  ModelProduct,
+  EntityTypes
+} from '@sep-erp-server/zod-shared';
+// import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalRight from '@/UI/ModalRight.vue';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import usePopover from '@/extensions/popover/use-popover';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 
 const scladStore = useScladStore();
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IModalNeedShipmentsToScladProps>(), {});
+const emit = defineEmits<IYModalEmit>();
 
-const state = reactive({
+const type = computed(() => {
+  switch (props.type) {
+    case IzdType.detal:
+      return 'Деталь';
+
+    default:
+      return 'Сборка';
+  }
+});
+
+const state = reactive<{
+  loader: boolean;
+  parents: IBelonginItem[];
+  izd: ModelCbed | ModelProduct | null;
+  allNeedsCount: number;
+  isShowOrders: boolean;
+  keyModal: number;
+  selectedEntityId: number | null;
+  selectedEntityType: EntityTypes;
+}>({
   loader: false,
-
   parents: [],
   izd: null,
-  openModal: false,
-
-  shipments_key: null,
-  idForSchipment: null,
-  typeForShipment: null,
-
-  all_needs_count: 0,
-
-  cbed_info_key: null,
-  product_info_key: null,
-
-  modal_info_props_id: 0
+  allNeedsCount: 0,
+  isShowOrders: false,
+  keyModal: 0,
+  selectedEntityId: null,
+  selectedEntityType: EntityTypes.detal
 });
+
+const unmountClose = (): void => {
+  emit('unmount-close');
+};
+
+const unmountCloseModal = (): void => {
+  state.isShowOrders = false;
+  state.selectedEntityId = null;
+  state.selectedEntityType = EntityTypes.detal;
+};
 
 const getCountForIzd = izd => {
   for (const item of izd.childrens) {
@@ -218,121 +304,201 @@ const getCountForIzd = izd => {
   }
 };
 
-const showShipments = (izd, type) => {
-  state.typeForShipment =
-    type === IzdType.cbed ? EntityTypes.cbed : EntityTypes.product;
-  state.idForSchipment = izd.id;
-  state.shipments_key = random(1, 999);
-};
-
-const openModalInformation = (type, _id) => {
-  state.modal_info_props_id = _id;
-
-  if (type == IzdType.product) state.product_info_key = random(1, 999);
-  else if (type == IzdType.cbed) state.cbed_info_key = random(1, 999);
-};
-
-const destroyModalF = (): void => {
-  state.openModal = false;
-};
-
-onMounted(async () => {
+const init = async (): Promise<void> => {
+  if (!props.id || !props.type) return unmountClose();
   state.loader = true;
 
-  state.openModal = true;
   const data = await scladStore.fetchNeedsByParents({
     type: props.type,
     id: props.id
   });
   if (!data) {
     showMessage('', 'Произошла ошибка', 'e');
-    return destroyModalF();
+    return;
   }
 
   state.izd = data.izd;
+
   for (const item of data.products) {
     if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
-    item.needs_for_izd = getCountForIzd(item);
-    item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
-    item.type = IzdType.product;
-    state.parents.push(item);
+    const belonginItem = getItem(item, IzdType.product);
+    state.parents.push(belonginItem);
 
-    state.all_needs_count += item.needs_for_izd_sclad;
+    state.allNeedsCount += belonginItem.needsForIzdSclad;
   }
 
   for (const item of data.cbeds) {
     if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
-    item.needs_for_izd = getCountForIzd(item);
-    item.needs_for_izd_sclad = item.needs_for_izd * item.production_ordered;
 
-    item.type = 'cbed';
-    state.parents.push(item);
+    const belonginItem = getItem(item, IzdType.cbed);
+    state.parents.push(belonginItem);
 
-    state.all_needs_count += item.needs_for_izd_sclad;
+    state.allNeedsCount += belonginItem.needsForIzdSclad;
   }
 
   state.loader = false;
-});
+};
+
+const getItem = (
+  item: ModelProduct | ModelCbed,
+  type: IzdType
+): IBelonginItem => {
+  const needsForIzd = getCountForIzd(item);
+  let typeLabel = 'Д';
+
+  switch (type) {
+    case IzdType.cbed:
+      typeLabel = 'СБ';
+      break;
+
+    case IzdType.product:
+      typeLabel = 'ИЗД';
+      break;
+
+    default:
+      typeLabel = 'Д';
+      break;
+  }
+
+  const popovers = [
+    {
+      value: 'Заказы',
+      function: () => {
+        state.selectedEntityId = item.id;
+        state.selectedEntityType = EntityTypes[type];
+
+        state.isShowOrders = true;
+      }
+    }
+  ];
+  return {
+    needsForIzd: needsForIzd,
+    needsForIzdSclad: needsForIzd * item.production_ordered,
+    type,
+    designation: item.designation,
+    id: item.id,
+    name: item.name,
+    productionOrdered: item.production_ordered,
+    shipmentsCount: item.shipments_kolvo,
+    typeLabel,
+    popovers
+  };
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      await init();
+    } else {
+      state.parents = [];
+      state.allNeedsCount = 0;
+    }
+  }
+);
 </script>
 
 <style scoped>
-table {
-  width: 100%;
-  margin-bottom: 50px;
+.modal-need-shipments-to-sclad {
+  color: var(--black3);
 }
-.block * {
-  margin: 3px;
-}
-input[type='number'] {
-  width: 100px;
-}
-.block {
+.modal-need-shipments-to-sclad__content,
+.modal-need-shipments-to-sclad__block {
   display: flex;
   flex-direction: column;
 }
-.block p {
-  display: flex;
-  align-items: center;
-  font-size: 13px;
-}
-.content-modal-right-menu {
-  width: 35%;
-}
-.left-block-modal {
-  width: 65%;
+
+.modal-need-shipments-to-sclad__content {
+  gap: 15px;
 }
 
-@keyframes width {
-  from {
-    width: 1vw;
-  }
-  to {
-    width: 35vw !important;
-  }
+.modal-need-shipments-to-sclad__label {
+  display: flex;
+  gap: 10px;
 }
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 65vw !important;
-  }
+
+.modal-need-shipments-to-sclad__label-title {
+  color: var(--blue1);
 }
-@keyframes width-replace {
-  from {
-    width: 65vw !important;
-  }
-  to {
-    width: 00vw;
-  }
+
+.modal-need-shipments-to-sclad__copy {
+  cursor: pointer;
 }
-@keyframes width-right-replace {
-  from {
-    width: 35vw !important;
-  }
-  to {
-    width: 0vw;
-  }
+
+.modal-need-shipments-to-sclad__block {
+  gap: 10px;
+}
+
+.modal-need-shipments-to-sclad__head-row:first-child
+  th.modal-need-shipments-to-sclad__th[rowspan='2'] {
+  border-bottom: 0.5px solid var(--border-grey);
+}
+
+.modal-need-shipments-to-sclad__head-row:nth-child(2) {
+  color: var(--blue1);
+}
+
+.modal-need-shipments-to-sclad__head-row:nth-child(2)
+  th.modal-need-shipments-to-sclad__th {
+  height: 50px;
+}
+
+th.modal-need-shipments-to-sclad__th {
+  height: 30px;
+  line-height: 100%;
+}
+.modal-need-shipments-to-sclad__th_number,
+.modal-need-shipments-to-sclad__th_type {
+  width: 70px;
+}
+
+.modal-need-shipments-to-sclad__th_popover {
+  width: 28px;
+}
+
+.modal-need-shipments-to-sclad__th_designation {
+  width: 190px;
+}
+
+.modal-need-shipments-to-sclad__th_name {
+  width: 430px;
+}
+
+.modal-need-shipments-to-sclad__th_demand {
+  width: 110px;
+}
+
+.modal-need-shipments-to-sclad__th_result {
+  width: 130px;
+}
+
+.modal-need-shipments-to-sclad__th_zp,
+.modal-need-shipments-to-sclad__th_zs {
+  width: 80px;
+}
+
+.modal-need-shipments-to-sclad th.modal-need-shipments-to-sclad__th_zp {
+  border-left: 0.5px solid var(--border-grey);
+}
+
+.modal-need-shipments-to-sclad__td {
+  --td-vertical-padding: 9px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.modal-need-shipments-to-sclad__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.modal-need-shipments-to-sclad__info {
+  color: var(--blue1);
+  font-weight: 700;
+}
+
+.modal-need-shipments-to-sclad .modal-need-shipments-to-sclad__tooltip {
+  display: flex;
 }
 </style>
