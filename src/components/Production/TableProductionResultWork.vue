@@ -51,7 +51,7 @@
 
     <template #body>
       <YTableRow
-        v-for="(item, idx) in items"
+        v-for="(item, idx) in props.items"
         class="table-production-result-work__row"
         :key="item.id"
         :data-testid="`${dataTestid}-Row${item.id}`"
