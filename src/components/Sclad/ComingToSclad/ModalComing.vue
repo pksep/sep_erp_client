@@ -1,16 +1,32 @@
 <template>
   <BaseModal class="modal-coming" v-bind="props" @unmount-close="unmountClose">
     <Transition name="modal-coming-main">
-      <div v-if="state.isShowSelection" class="modal-coming__main">
-        <YCard class="modal-coming__card" @click="handleChooseMetalloworking">
+      <div
+        v-if="state.isShowSelection"
+        class="modal-coming__main"
+        :data-testid="`${dataTestid}-Main`"
+      >
+        <YCard
+          class="modal-coming__card"
+          :data-testid="`${dataTestid}-Main-Metalloworking`"
+          @click="handleChooseMetalloworking"
+        >
           Металлообработка
         </YCard>
 
-        <YCard class="modal-coming__card" @click="handleChooseAssembly">
+        <YCard
+          class="modal-coming__card"
+          :data-testid="`${dataTestid}-Main-Assembly`"
+          @click="handleChooseAssembly"
+        >
           Сборка
         </YCard>
 
-        <YCard class="modal-coming__card" @click="handleChooseProvider">
+        <YCard
+          class="modal-coming__card"
+          :data-testid="`${dataTestid}-Main-Provider`"
+          @click="handleChooseProvider"
+        >
           Поставщик
         </YCard>
       </div>
@@ -21,6 +37,7 @@
       :parent-data
       :open="state.isShowWaybill"
       :type="state.typeOpenedModal"
+      :data-testid="`${dataTestid}-ModalAddNewWaybill`"
       @unmount-close="unmountCloseWaybill"
       @unmount-end-animation="unmountEndAnimationModal"
       @unmount-create="unmountCreate"
@@ -42,7 +59,9 @@ defineOptions({
   name: 'ModalComing'
 });
 
-const props = defineProps<IModalComingProps>();
+const props = withDefaults(defineProps<IModalComingProps>(), {
+  dataTestid: 'ModalComing'
+});
 const emit = defineEmits<IModalComingEmit>();
 
 const state = reactive<{
