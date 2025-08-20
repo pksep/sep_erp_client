@@ -1393,4 +1393,18 @@ td.assembly__td-type {
 button.assembly__button {
   gap: 10px;
 }
+
+@media (width <= 1646px) {
+  .assembly-order {
+    & :deep(.assembly__readines.filter-yui-kit) {
+      grid-row: 1 / span 2;
+    }
+    & .assembly__filter-type {
+      grid-row-start: 1;
+    }
+    & .assembly__select-margin {
+      margin-left: calc(0px - var(--order-filter-size) - 10px);
+    }
+  }
+}
 </style>

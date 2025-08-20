@@ -789,7 +789,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_name {
-  width: 300px;
+  width: 170px;
 }
 
 .table-operation-new__th_count,
