@@ -12,6 +12,7 @@ const TYPESENSE_PROTOCOL = `${import.meta.env.VITE_TYPESENSE_PROTOCOL}`;
 const TYPESENSE_API_KEY = `${import.meta.env.VITE_TYPESENSE_API_KEY}`;
 const TYPESENSE_TIMEOUT_SECONDS = import.meta.env
   .VITE_TYPESENSE_TIMEOUT_SECONDS;
+const TYPESENSE_URL = import.meta.env.VITE_TYPESENSE_URL;
 
 console.debug('import.meta.env.PROD: ', import.meta.env.PROD);
 console.debug('PATH_TO_SERVER: ', PATH_TO_SERVER);
@@ -27,7 +28,8 @@ export {
   TYPESENSE_PORT,
   TYPESENSE_PROTOCOL,
   TYPESENSE_API_KEY,
-  TYPESENSE_TIMEOUT_SECONDS
+  TYPESENSE_TIMEOUT_SECONDS,
+  TYPESENSE_URL
 };
 
 export default PATH_TO_SERVER;
