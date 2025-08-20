@@ -38,7 +38,7 @@ import TableMaterial from '@/components/Archive/TableMaterial';
 import TableInstument from '@/components/Archive/TableInstument';
 import TableEquipment from '@/components/Archive/TableEquipment';
 import TableInventary from '@/components/Archive/TableInventary';
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, onBeforeMount } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -47,6 +47,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
+import Loader from '@/UI/Loader.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
@@ -70,7 +71,7 @@ const state = reactive({
     'Техника и Инвентарь',
     'Файлы'
   ],
-  selectItem: 0
+  selectItem: 1
 });
 
 onMounted(() => {
@@ -127,6 +128,10 @@ const filterType = async number => {
   }
   state.loader = false;
 };
+
+onBeforeMount(async () => {
+  await filterType(state.selectItem);
+});
 </script>
 
 <style scoped>
