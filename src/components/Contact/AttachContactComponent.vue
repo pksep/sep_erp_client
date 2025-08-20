@@ -93,7 +93,6 @@
           >
             <div class="attach-contact-component__wrapper">
               <YButton
-                :disabled="!state.entity.contacts.length"
                 type="ghost"
                 size="small"
                 class="attach-contact-component__button_add"
