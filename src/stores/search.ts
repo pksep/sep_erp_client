@@ -53,12 +53,14 @@ export const useSearchStore = defineStore('search', {
       const newResults = [];
       correctedResponse.rows.forEach(row => {
         let nameArea = '';
+        let icon = 'base-detail';
         if (row.ban) {
           nameArea += 'Архив / ';
         }
 
         if (row.type === ActionEntityTypes.material) {
           nameArea += 'База материалов';
+          icon = 'theDatabaseOfMaterials';
         } else {
           if (row.type === ActionEntityTypes.product) {
             nameArea += 'База изделий';
@@ -70,11 +72,21 @@ export const useSearchStore = defineStore('search', {
             nameArea += 'База деталей';
           }
         }
-        newResults.push({
+
+        if (row.ban) {
+          icon = 'menu-archive';
+        }
+
+        const attributes = {
           nameArea,
+          icon,
           searchResult: row.name,
           id: row.id.split('-')[0],
-          type: row.type,
+          type: row.type
+        };
+
+        newResults.push({
+          ...attributes,
           banned: row.ban
         });
 
@@ -82,10 +94,8 @@ export const useSearchStore = defineStore('search', {
           nameArea += ' / Остатки ';
 
           newResults.push({
+            ...attributes,
             nameArea,
-            searchResult: row.name,
-            id: row.id.split('-')[0],
-            type: row.type,
             isRemain: true
           });
         }
