@@ -166,8 +166,13 @@ const banned = () => {
 };
 
 const createCopy = async () => {
-  await router.push({ path: `/` });
-  await router.push({ path: `/${props.type}/edit/true/${id.value}` });
+  await router.push({
+    name: props.routeName,
+    params: {
+      copy: 'true',
+      id: id.value
+    }
+  });
 };
 
 const addOrderInProduct = async () => {

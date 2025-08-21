@@ -5,6 +5,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
+import { RouteRecordName } from 'vue-router';
 
 interface ITableStyles {
   name?: string;
@@ -38,6 +39,7 @@ export interface IButtonSaveAndCancelProps extends IDataTestidProp {
   class?: string;
   type?: ActionEntityTypes;
   name?: string;
+  routeName: RouteRecordName;
   action?: ActionsEnum;
   parentId?: number;
   id?: string;

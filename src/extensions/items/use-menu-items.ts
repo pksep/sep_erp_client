@@ -32,6 +32,7 @@ export const useMenuItems = [
   },
   {
     path: '/baseequipment',
+    name: 'baseequipment',
     icon: 'equipmentBase',
     label: 'leftMenu.base',
     accessKey: 'baseEquipment'

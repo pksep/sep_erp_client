@@ -3,8 +3,6 @@ import WorkTable from '@/views/WorkTable/WorkTable.vue';
 import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
 import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
-import BaseTools from '@/views/Instrument/BaseTools.vue';
-import BaseEquipment from '@/views/Equipment/BaseEquipment.vue';
 import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
@@ -18,10 +16,6 @@ import Archive from '@/views/Archive/Archive.vue';
 import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
 import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
 import EditMaterialBase from '@/views/Materials/BaseMaterialEdit.vue';
-import AddBaseInstrument from '@/views/Instrument/BaseInstrumentAdd.vue';
-import EditBaseInstrument from '@/views/Instrument/BaseInstrumentEdit.vue';
-import AddBaseEquipment from '@/views/Equipment/BaseEquipmentAdd.vue';
-import EditBaseEquipment from '@/views/Equipment/BaseEquipmentEdit.vue';
 import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import settingsRoute from '@/router/routes/settings/settings';
@@ -33,6 +27,8 @@ import scladRoute from '@/router/routes/sclad/sclad';
 import issueshipmentRoute from '@/router/routes/issueshipment/issueshipment';
 import inventaryRoute from '@/router/routes/inventary/inventary';
 import baseDetalRoute from '@/router/routes/base-detal/base-detal';
+import equipmentRoute from '@/router/routes/equipment/equipment';
+import instrumentRoute from '@/router/routes/instrument/instrument';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -100,42 +96,6 @@ export const routes: RouteRecordRaw[] = [
   issueshipmentRoute,
 
   {
-    path: '/equipment/edit/:copy/:id',
-    name: 'Редактирование оборудования',
-    component: EditBaseEquipment,
-    props: true,
-    meta: { parent: '/baseequipment' },
-    beforeEnter: (to, from, next) => {
-      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} оборудования`;
-      next();
-    }
-  },
-  {
-    path: '/equipment/add',
-    name: 'Создание оборудования',
-    component: AddBaseEquipment,
-    meta: { parent: '/baseequipment' }
-  },
-  {
-    path: '/instrument/edit/:copy/:id',
-    name: 'Редактирование инструмента или оснастки',
-    component: EditBaseInstrument,
-    props: true,
-    meta: { parent: '/basetools' },
-    beforeEnter: (to, from, next) => {
-      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} инструмента или оснастки`;
-      next();
-    }
-  },
-  {
-    path: '/instrument/add/:type',
-    name: 'Создание инструмента или оснастки',
-    component: AddBaseInstrument,
-    props: true,
-    meta: { parent: '/basetools' }
-  },
-
-  {
     path: '/material/add',
     name: 'Создание материала',
     component: AddMaterialBase,
@@ -155,16 +115,9 @@ export const routes: RouteRecordRaw[] = [
   },
 
   baseDetalRoute,
-  {
-    path: '/baseequipment',
-    name: 'База Оборудования',
-    component: BaseEquipment
-  },
-  {
-    path: '/basetools',
-    name: 'База инструмента и оснастки',
-    component: BaseTools
-  },
+  equipmentRoute,
+  instrumentRoute,
+
   {
     path: '/basematerial',
     name: 'База Материалов',
