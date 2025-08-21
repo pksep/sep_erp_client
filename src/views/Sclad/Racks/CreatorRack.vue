@@ -279,9 +279,13 @@ const createRack = async (): Promise<void> => {
     });
     if (res.id) {
       showMessage('', 'Стеллаж создан успешно', 's');
+      const route = router.resolve({
+        name: 'rack-edit',
+        params: { id: res.id }
+      });
       setTimeout(() => {
         router.push({
-          path: `/racks/edit/${res.id}`
+          path: route.fullPath
         });
       }, 3000);
     }
@@ -297,7 +301,7 @@ const createRack = async (): Promise<void> => {
       // state.isRackChanged = false;
       setTimeout(() => {
         router.push({
-          path: `/racks/edit/${res.id}`
+          path: route.fullPath
         });
       }, 1000);
     }

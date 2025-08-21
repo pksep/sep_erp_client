@@ -8,7 +8,6 @@ import ConsumptionAll from '@/views/Sclad/ConsumptionAll/ConsumptionAll.vue';
 import ConsumptionSclad from '@/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue';
 import CuttingCircle from '@/views/Sclad/CuttingCircle/CuttingCircle.vue';
 import CuttingList from '@/views/Sclad/CuttingList/CuttingList.vue';
-import Rack from '@/views/Sclad/Racks/Rack.vue';
 import DefMatPlanAssembly from '@/views/Sclad/DefMatPlanAss/DefMatPlanAss.vue';
 import ScladTrash from '@/views/Sclad/ScladTrash/ScladTrash.vue';
 import { RouteRecordRaw } from 'vue-router';
@@ -32,6 +31,7 @@ import Sclad from '@/views/Sclad/Sclad.vue';
 import OstatolMat from '@/views/Sclad/OstatkiMat/OstatkiMat.vue';
 import OstatolProdCbDet from '@/views/Sclad/OstatkPCBD/OstatkPCBD.vue';
 import OrderComplit from '@/views/Sclad/OrderComplit/OrderComplit.vue';
+import rackRoute from '@/router/routes/rack/rack';
 
 const scaldChildren: RouteRecordRaw[] = [
   {
@@ -64,12 +64,7 @@ const scaldChildren: RouteRecordRaw[] = [
     meta: { title: 'Расход всего' }
   },
 
-  {
-    path: 'racks',
-    name: 'racks',
-    component: Rack,
-    meta: { title: 'Стеллаж' }
-  },
+  rackRoute,
 
   {
     path: 'cuttinglist',
