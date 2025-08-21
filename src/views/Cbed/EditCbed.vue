@@ -195,7 +195,11 @@ const saveCbed = async (
       setTimeout(() => {
         router
           .push({
-            path: `/cbed/edit/false/${res.id}`
+            name: 'cbed-edit',
+            params: {
+              copy: 'false',
+              id: res.id
+            }
           })
           .then(() => window.location.reload());
       }, 3000);

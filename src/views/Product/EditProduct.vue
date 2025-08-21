@@ -190,7 +190,11 @@ const saveProduct = async (
       setTimeout(() => {
         router
           .push({
-            path: `/product/edit/false/${res.id}`
+            name: 'product-edit',
+            params: {
+              copy: 'false',
+              id: res.id
+            }
           })
           .then(() => window.location.reload());
       }, 1000);

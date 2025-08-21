@@ -27,7 +27,11 @@ const saveProduct = async (
     done();
     setTimeout(() => {
       router.push({
-        path: `/product/edit/false/${res.id}`
+        name: 'product-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }

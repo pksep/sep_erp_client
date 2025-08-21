@@ -110,7 +110,7 @@
     <template v-for="(element, inx) in createDialogElements" :key="inx">
       <RouterLink
         class="detailsdb-dialog__link"
-        :to="element.href"
+        :to="{ name: element.name }"
         :data-testid="`BaseDetals-CreateLink-${element.icon}`"
       >
         <YCard
@@ -181,19 +181,25 @@ const createDialogElements = [
   {
     text: 'Изделие',
     icon: 'the-base-of-the-tool',
-    href: '/createproduct'
+    name: 'product-add'
   },
   {
     text: 'Сборочную единицу',
     icon: 'base-of-assembly-units',
-    href: '/cbed/create'
+    name: 'cbed-add'
   },
   {
     text: 'Деталь',
     icon: 'base-detail',
-    href: '/detal/add'
+    name: 'detal-add'
   }
 ];
+
+const editRouteName = {
+  detal: 'detal-edit',
+  cbed: 'cbed-edit',
+  product: 'product-edit'
+};
 
 const state = reactive({
   loader: false,
@@ -354,6 +360,7 @@ const setProduct = async ({ product, e }) => {
 
   state.loader = true;
   const res = await productStore.getAllProductById({
+    modelsInclude: [],
     id: product.id
   });
   state.loader = false;
@@ -371,7 +378,10 @@ const setProduct = async ({ product, e }) => {
 const createCopy = () => {
   Object.entries(state.selected).map(([type, category]) => {
     if (category != null && !category?.passive) {
-      router.push({ path: `/${type}/edit/true/${category.id}` });
+      router.push({
+        name: editRouteName[type],
+        params: { copy: 'true', id: category.id }
+      });
     }
   });
 };
@@ -379,7 +389,10 @@ const createCopy = () => {
 const edit = () => {
   Object.entries(state.selected).map(([type, category]) => {
     if (category != null && !category?.passive) {
-      router.push({ path: `/${type}/edit/false/${category.id}` });
+      router.push({
+        name: editRouteName[type],
+        params: { copy: 'false', id: category.id }
+      });
     }
   });
 };

@@ -62,7 +62,11 @@ const saveDetal = async (
     done();
     setTimeout(() => {
       router.push({
-        path: `/detal/edit/false/${res.id}`
+        name: 'detal-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }
