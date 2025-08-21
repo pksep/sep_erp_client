@@ -8,19 +8,17 @@
         data-testid="ResultWork-TableSection-ScrollTable"
       >
         <template #colspan>
-          <colgroup>
-            <template v-for="i in 6" :key="i">
-              <col />
-            </template>
-            <col class="result-work__table-tr2__col-image" />
-            <col class="result-work__table-tr2__col-type" />
-            <col class="result-work__table-tr2__col-designation" />
-            <col class="result-work__table-tr2__col-name" />
-            <col class="result-work__table-tr2__col-count" />
-            <col class="result-work__table-tr2__col-categories" />
-            <col class="result-work__table-tr2__col-time" />
-            <col class="result-work__table-tr2__col-other" />
-          </colgroup>
+          <template v-for="i in 6" :key="i">
+            <col />
+          </template>
+          <col class="result-work__table-tr2__col-image" />
+          <col class="result-work__table-tr2__col-type" />
+          <col class="result-work__table-tr2__col-designation" />
+          <col class="result-work__table-tr2__col-name" />
+          <col class="result-work__table-tr2__col-count" />
+          <col class="result-work__table-tr2__col-categories" />
+          <col class="result-work__table-tr2__col-time" />
+          <col class="result-work__table-tr2__col-other" />
         </template>
         <template #head>
           <YHeadTableRow data-testid="ResultWork-Thead-Row1">

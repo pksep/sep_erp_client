@@ -143,7 +143,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     page: state.page,
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
-    employeId: state.filters.employeId,
+    employeIds: state.filters.employeIds,
     range: state.filters.range,
     searchStr: state.searchString,
     byParents: state.filters.byParents,

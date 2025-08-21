@@ -71,7 +71,7 @@
               :data-testid="`${props.dataTestid}-Remove-Button`"
               @click="deleteItem(item.id, item.type)"
             >
-              <YIcon width="20" height="20" name="delete-small" />
+              <YIcon width="24" height="24" name="delete-small" />
             </YButton>
           </YTableTd>
         </YTableRowNew>

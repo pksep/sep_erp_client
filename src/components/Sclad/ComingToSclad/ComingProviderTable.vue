@@ -1,16 +1,28 @@
 <template>
-  <YTable class="coming-provier-table" @unmount-scroll="unmountScroll">
+  <YTable
+    class="coming-provier-table"
+    :data-testid
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRow class="coming-provier-table__head-row">
+      <YHeadTableRow
+        class="coming-provier-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="coming-provier-table__th coming-provier-table__th_checkbox"
+          :data-testid="`${dataTestid}-HeadRow-Checkbox`"
         >
-          <div class="coming-provier-table__wrapper">
+          <div
+            class="coming-provier-table__wrapper"
+            :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper`"
+          >
             <YCheckbox
               v-model="state.isAllSelected"
               class="coming-provier-table__checkbox"
               size="small"
               :disabled="isCanChangeTotalSelect"
+              :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
               @change="handleChangeAllSelected"
             />
           </div>
@@ -18,34 +30,42 @@
 
         <YTableTh
           class="coming-provier-table__th coming-provier-table__th_name"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="coming-provier-table__th coming-provier-table__th_image"
+          :data-testid="`${dataTestid}-HeadRow-ThImage`"
         >
           Изображение
         </YTableTh>
 
         <YTableTh
           class="coming-provier-table__th coming-provier-table__th_unit"
+          :data-testid="`${dataTestid}-HeadRow-ThUnit`"
         >
           ЕИ
         </YTableTh>
 
         <YTableTh
           class="coming-provier-table__th coming-provier-table__th_count"
+          :data-testid="`${dataTestid}-HeadRow-ThCount`"
         >
           Кол-во
         </YTableTh>
 
-        <YTableTh class="coming-provier-table__th coming-provier-table__th_sum">
+        <YTableTh
+          class="coming-provier-table__th coming-provier-table__th_sum"
+          :data-testid="`${dataTestid}-HeadRow-ThSum`"
+        >
           Сумма, руб
         </YTableTh>
 
         <YTableTh
           class="coming-provier-table__th coming-provier-table__th_note"
+          :data-testid="`${dataTestid}-HeadRow-ThNote`"
         >
           Примечание
         </YTableTh>
@@ -57,6 +77,7 @@
         show-history
         class="coming-provier-table__search"
         placeholder="Поиск по наименованию"
+        :data-testid="`${dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -65,23 +86,32 @@
     <template #body>
       <YTableRow
         v-for="item in state.items"
-        :key="item.id"
         class="coming-provier-table__row"
+        :key="item.id"
+        :data-testid="`${dataTestid}-Row${item.id}`"
         @click="handleSelectItem(item, !item.isSelected)"
       >
-        <YTableTd class="coming-provier-table__td">
-          <div class="coming-provier-table__wrapper">
+        <YTableTd
+          class="coming-provier-table__td"
+          :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox`"
+        >
+          <div
+            class="coming-provier-table__wrapper"
+            :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper`"
+          >
             <YTooltip
               class="coming-provider-table__tooltip"
               hint="Сначала выберите поставщика"
-              :is-can-show="!isProviderSelected"
               position="top-left"
+              :is-can-show="!isProviderSelected"
+              :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper-Tooltip`"
             >
               <YCheckbox
-                class="coming-provier-table__checkbox"
                 v-model="item.isSelected"
+                class="coming-provier-table__checkbox"
                 size="small"
                 :disabled="!isProviderSelected"
+                :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper-Checkbox`"
                 @change="isSelected => handleSelectItem(item, isSelected)"
                 @click.stop
               />
@@ -91,6 +121,7 @@
 
         <YTableTd
           class="coming-provier-table__td coming-provier-table__td_link"
+          :data-testid="`${dataTestid}-Row${item.id}-TdName`"
           @click.stop="handleOpenModal"
         >
           {{ item.name }}
@@ -99,42 +130,49 @@
         <!-- Изображение -->
         <YTableTd
           class="coming-provier-table__td coming-provier-table__td_center"
+          :data-testid="`${dataTestid}-Row${item.id}-TdImage`"
         >
           <img
             v-if="item?.ava_path"
-            :src="PATH_TO_FILE_CDN + item?.ava_path"
-            alt=""
             class="coming-provier-table__image"
-            data-testid="TableComplect-TableComplect-RowImage"
+            :alt="item.name"
+            :src="PATH_TO_FILE_CDN + item?.ava_path"
+            :data-testid="`${dataTestid}-Row${item.id}-TdImage-Image`"
           />
           <img
             v-else
             src="@/assets/img/not_fount_img.jpg"
             class="coming-provier-table__image"
-            alt=""
-            data-testid="TableComplect-TableComplect-RowDefaultImage"
+            :alt="item.name"
+            :data-testid="`${dataTestid}-Row${item.id}-TdImage-DefaultImage`"
           />
         </YTableTd>
 
         <YTableTd
           class="coming-provier-table__td coming-provier-table__td_center"
+          :data-testid="`${dataTestid}-Row${item.id}-TdUnit`"
         >
           {{ item.unitType }}
         </YTableTd>
 
         <YTableTd
           class="coming-provier-table__td coming-provier-table__td_center"
+          :data-testid="`${dataTestid}-Row${item.id}-TdCount`"
         >
           {{ item.countParish }}
         </YTableTd>
 
         <YTableTd
           class="coming-provier-table__td coming-provier-table__td_center"
+          :data-testid="`${dataTestid}-Row${item.id}-TdSum`"
         >
           {{ item.sum }}
         </YTableTd>
 
-        <YTableTd class="coming-provier-table__td">
+        <YTableTd
+          class="coming-provier-table__td"
+          :data-testid="`${dataTestid}-Row${item.id}-TdNote`"
+        >
           {{ item.note || '-' }}
         </YTableTd>
       </YTableRow>
@@ -160,7 +198,8 @@ defineOptions({
 const { getProviderItemsComing } = useComingProviderTable();
 
 const props = withDefaults(defineProps<IComingProviderTableProps>(), {
-  provider: null
+  provider: null,
+  dataTestid: 'ComingProviderTable'
 });
 const emit = defineEmits<IComingProviderTableEmit>();
 

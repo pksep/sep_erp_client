@@ -113,7 +113,7 @@
 
     <div v-if="state.childrens && state.childrens.length">
       <h4 data-testid="PrintComplect-invoice-positions-heading">
-        Позиции по Счету:
+        Все позиции по заказу
       </h4>
       <TableShipments
         v-if="state.childrens.length"
