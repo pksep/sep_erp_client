@@ -3,11 +3,12 @@
     data-testid="ModalBaseMaterial"
     is-designation-possible-to-edit
     v-model="state.material"
-    :openModal="state.openModal"
+    :open-modal="state.openModal"
     :title
     :is-disabled="state.isDisabled"
+    :is-disabled-add="props.getOneMaterial && state.isDisabled"
     :list="getListMaterial"
-    :getOne="props.getOneMaterial"
+    :get-one="props.getOneMaterial"
     @response="response"
     @unmount="closeModal"
     @setIgnoreIds="setIgnoreIds"
@@ -74,11 +75,16 @@ const unmountSetMaterial = (
 ): void => {
   if (type === PaginationTableTypes.item) {
     state.material = newMaterial;
-    state.isDisabled = !state.material;
+    state.isDisabled = false;
   }
 };
 
 const response = (list): void => emits('respons-material', list);
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
+};
 
 onMounted(async () => {
   if (props.listMaterial) {
@@ -112,11 +118,6 @@ onMounted(async () => {
   state.idsToIgnore = [...selectedIds].filter(id => id);
   state.openModal = true;
 });
-
-const closeModal = (): void => {
-  state.openModal = false;
-  emits('unmount');
-};
 </script>
 
 <style scoped>

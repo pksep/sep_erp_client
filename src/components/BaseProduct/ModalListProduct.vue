@@ -257,7 +257,7 @@ onMounted(async () => {
   & .modal-products-content:after {
     content: '';
     display: block;
-    height: 97px;
+    height: 95px;
   }
 }
 .table-content {
@@ -300,9 +300,10 @@ table.table-yui-kit {
   grid-auto-flow: column;
   background: var(--white);
   box-shadow: 0 0 22px 0 #00000012;
+  transform: translateX(-12px);
   padding: 15px;
   gap: 20px;
-  width: 680px;
+  width: 700px;
 }
 
 .center {
@@ -352,6 +353,7 @@ table.table-yui-kit td.table-yui-kit__td {
 
 :deep(.table-yui-kit tbody.table-yui-kit__tbody) {
   --width: 674px;
+  --offset-height: -62px;
 }
 
 :deep(.checkbox-yui-kit_small) {

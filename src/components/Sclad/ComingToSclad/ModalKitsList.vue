@@ -8,36 +8,55 @@
     <template #title> Скомплектованные наборы </template>
 
     <template #default>
-      <div class="modal-kits-list__main">
+      <div class="modal-kits-list__main" :data-testid="`${dataTestid}-Main`">
         <KitsListTable
+          class="modal-kits-list__table"
           :kits="state.kits"
           :max-create-quantity
-          class="modal-kits-list__table"
+          :data-testid="`${dataTestid}-Main-Table`"
           @unmount-change="umountChangeKits"
         />
 
-        <div class="modal-kits-list__text">Итоги: {{ maxSelectReceived }}</div>
+        <div
+          class="modal-kits-list__text"
+          :data-testid="`${dataTestid}-Main-Result`"
+        >
+          Итоги: {{ maxSelectReceived }}
+        </div>
 
-        <div class="modal-kits-list__text">Осталось: {{ leftByMax }}</div>
+        <div
+          class="modal-kits-list__text"
+          :data-testid="`${dataTestid}-Main-Left`"
+        >
+          Осталось: {{ leftByMax }}
+        </div>
       </div>
     </template>
 
     <template #bottom>
-      <div class="modal-kits-list__buttons">
+      <div
+        class="modal-kits-list__buttons"
+        :data-testid="`${dataTestid}-Buttons`"
+      >
         <YButton
           class="modal-kits-list__button"
           type="outline"
+          :data-testid="`${dataTestid}-Buttons-Cancel`"
           @click="unmountClose"
         >
           Отменить
         </YButton>
 
-        <YButton class="modal-kits-list__button" @click="unmountSave">
+        <YButton
+          class="modal-kits-list__button"
+          :data-testid="`${dataTestid}-Buttons-Save`"
+          @click="unmountSave"
+        >
           Сохранить
         </YButton>
       </div>
 
-      <Loader v-if="state.loader" data-testid="ModalKitsList-Loader" />
+      <Loader v-if="state.loader" :data-testid="`${dataTestid}-Loader`" />
     </template>
   </ModalRight>
 </template>
@@ -61,7 +80,8 @@ import KitsListTable from '@/components/Sclad/ComingToSclad/KitsListTable.vue';
 
 const emits = defineEmits<IModalKitsListEmit>();
 const props = withDefaults(defineProps<IModalKitsListProps>(), {
-  maxCreateQuantity: 0
+  maxCreateQuantity: 0,
+  dataTestid: 'ModalKitsList'
 });
 
 const maxSelectReceived = computed(() =>

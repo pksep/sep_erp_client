@@ -16,6 +16,7 @@
           <YButton
             :disabled="!state.hasAcess"
             class="dolzn-user__button"
+            size="small"
             @click="handleCreate"
           >
             <template #left-icon>
@@ -28,6 +29,7 @@
           <YButton
             :disabled="!state.isCanChange"
             class="dolzn-user__button"
+            size="small"
             @click="handleEdit"
           >
             <template #left-icon>
@@ -40,6 +42,7 @@
           <YButton
             :disabled="!state.isCanChange"
             class="dolzn-user__button"
+            size="small"
             @click="handleDelete"
           >
             <template #left-icon>
@@ -224,6 +227,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  height: 40px;
 }
 
 .dolzn-user__button {

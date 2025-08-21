@@ -1,81 +1,87 @@
 <template>
-  <main class="base_cntact">
-    <h3>База контактов</h3>
-    <section class="base_contact__content">
-      <div class="base_contact__content__filter">
-        <h3>Фильтрация</h3>
+  <BasePage class="base_contact">
+    <template #title>База контактов</template>
+
+    <template #default>
+      <section class="base_contact__content">
+        <div class="base_contact__content__filter">
+          <h3>Фильтрация</h3>
+          <div>
+            <FilterType
+              label="По типу:"
+              placeholder="Тип:"
+              is="companyType"
+              @change="unmountFilterTypes"
+            />
+            <FilterByFeatures
+              class="base_contact__content__filter_component"
+              @unmount="unmountFilterParams"
+              label="По особенностям:"
+              disable-sort-by-own
+            />
+            <div class="divider" />
+            <FilterByCompany
+              @unmount="unmountFilterByCompany"
+              label="По компании:"
+            />
+          </div>
+        </div>
         <div>
-          <FilterType
-            label="По типу:"
-            placeholder="Тип:"
-            is="companyType"
-            @change="unmountFilterTypes"
-          />
-          <FilterByFeatures
-            class="base_contact__content__filter_component"
-            @unmount="unmountFilterParams"
-            label="По особенностям:"
-            disable-sort-by-own
-          />
-          <div class="divider" />
-          <FilterByCompany
-            @unmount="unmountFilterByCompany"
-            label="По компании:"
-          />
+          <div class="base_contact__content__table">
+            <TableContacts
+              class="base_contact__table"
+              @select="handleSelectContacts"
+              :params="state.params"
+            />
+          </div>
+          <div class="base_contact__content__buttons">
+            <YButton
+              size="small"
+              type="primary"
+              class="base_contact__content__button"
+              @click="state.showModal = true"
+            >
+              <template v-slot:left-icon>
+                <YIcon width="16" height="16" name="plus16" />
+              </template>
+              Создать
+            </YButton>
+            <YButton
+              size="small"
+              type="primary"
+              :disabled="!state.selectedIds.length"
+              @click="state.banDialogOpen = true"
+            >
+              <template v-slot:left-icon>
+                <YIcon width="16" height="16" name="archive" />
+              </template>
+              Архив
+            </YButton>
+          </div>
         </div>
-      </div>
-      <div>
-        <div class="base_contact__content__table">
-          <TableContacts
-            class="base_contact__table"
-            @select="handleSelectContacts"
-            :params="state.params"
-          />
-        </div>
-        <div class="base_contact__content__buttons">
-          <YButton
-            size="small"
-            type="primary"
-            class="base_contact__content__button"
-            @click="state.showModal = true"
-          >
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus16" />
-            </template>
-            Создать
-          </YButton>
-          <YButton
-            size="small"
-            type="primary"
-            :disabled="!state.selectedIds.length"
-            @click="state.banDialogOpen = true"
-          >
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="archive" />
-            </template>
-            Архив
-          </YButton>
-        </div>
-      </div>
 
-      <ModalContact v-if="state.showModal" @close="state.showModal = false" />
+        <ModalContact
+          :open="state.showModal"
+          @close="state.showModal = false"
+        />
 
-      <ModalConfirm
-        v-if="state.banDialogOpen"
-        :open="state.banDialogOpen"
-        @unmount-close="() => (state.banDialogOpen = false)"
-        @unmount-confirm="banContact"
-      >
-        <template #title>Архив</template>
+        <ModalConfirm
+          v-if="state.banDialogOpen"
+          :open="state.banDialogOpen"
+          @unmount-close="() => (state.banDialogOpen = false)"
+          @unmount-confirm="banContact"
+        >
+          <template #title>Архив</template>
 
-        <template #default>
-          Вы уверены, что хотите перенести выбранное в архив?
-        </template>
-      </ModalConfirm>
-    </section>
+          <template #default>
+            Вы уверены, что хотите перенести выбранное в архив?
+          </template>
+        </ModalConfirm>
+      </section>
+    </template>
+  </BasePage>
 
-    <Loader v-if="state.loader" />
-  </main>
+  <Loader v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
@@ -89,6 +95,7 @@ import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import FilterByCompany from '@/components/Company/FilterByCompany.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const state = reactive({

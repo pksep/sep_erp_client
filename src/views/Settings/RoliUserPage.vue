@@ -14,7 +14,8 @@
           />
           <YButton
             :disabled="!hasAcess"
-            class="roli-user-page__button small"
+            class="roli-user-page__button"
+            size="small"
             @click="update"
           >
             Обновить
@@ -372,6 +373,7 @@ watchEffect(async () => {
   max-width: 237px;
 }
 .roli-user-page__button.button-yui-kit {
+  height: 44px;
   padding: 12.5px 13px;
   border-radius: 10px;
 }

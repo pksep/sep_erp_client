@@ -23,7 +23,11 @@
             />
           </div>
 
-          <YButton class="order-complect__button" @click="printOrder">
+          <YButton
+            class="order-complect__button"
+            @click="printOrder"
+            size="small"
+          >
             <template #left-icon>
               <YIcon
                 class="order-complect__icon"
@@ -33,7 +37,7 @@
               />
             </template>
 
-            <template #default> Печатать </template>
+            <template #default> Печать </template>
           </YButton>
         </div>
       </main>
@@ -134,5 +138,6 @@ onUnmounted(() => {
 button.order-complect__button {
   align-self: flex-end;
   padding: 8px 11.5px;
+  height: 40px;
 }
 </style>

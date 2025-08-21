@@ -37,7 +37,7 @@ export interface ITableKitAssemble extends IKitAssemble, ITableItemSelected {
   isDisabled: boolean;
 }
 
-export interface IKitTableProps {
+export interface IKitTableProps extends IDataTestidProp {
   kits: IKitAssemble[];
   maxCreateQuantity?: number;
 }
@@ -68,7 +68,7 @@ export interface IModalUpComingEmit {
   (e: 'unmount-save', waybill: ModelWaybill): void;
 }
 
-export interface IComingToScladTable {
+export interface IComingToScladTable extends IDataTestidProp {
   waybills: ModelWaybill[];
 }
 
@@ -99,7 +99,7 @@ export interface IComingToScladWaybillWithActions
   }[];
 }
 
-export interface IComingToScladTooltipProps {
+export interface IComingToScladTooltipProps extends IDataTestidProp {
   product: ModelWaybillProduct[];
   type: WaybilTypeComingEnums;
 }
@@ -109,7 +109,7 @@ export interface IUpComingTableProps extends IDataTestidProp {
   type?: WaybilTypeComingEnums;
 }
 
-export interface IModalComingProps extends IYModal {
+export interface IModalComingProps extends IYModal, IDataTestidProp {
   parentData?: {
     parentType: ParentTypeEnum;
     parentId: number;
@@ -118,7 +118,7 @@ export interface IModalComingProps extends IYModal {
 }
 export interface IModalComingEmit extends IYModalEmit {}
 
-export interface IModalAddNewWaybillProps extends IYModal {
+export interface IModalAddNewWaybillProps extends IYModal, IDataTestidProp {
   type: WaybilTypeComingEnums;
   parentData?: {
     parentType: ParentTypeEnum;
@@ -148,7 +148,7 @@ export interface IComingWithPopover extends IComing {
   }[];
 }
 
-export interface IComingTableProps {
+export interface IComingTableProps extends IDataTestidProp {
   comings: IComing[];
   hideIds?: number[];
   type: WaybilTypeComingEnums.metal | WaybilTypeComingEnums.cbed;
@@ -159,7 +159,7 @@ export interface IComingTableEmit extends ITableEmit {
   (e: 'unmount-select-kits', id: number): void;
 }
 
-export interface IComingSelectedTableProps {
+export interface IComingSelectedTableProps extends IDataTestidProp {
   comings: IComing[];
   type: WaybilTypeComingEnums;
 }
@@ -193,7 +193,7 @@ export interface IComingProviderItemWithSelect extends IProviderItem {
   isSelected: boolean;
 }
 
-export interface IComingProviderTableProps {
+export interface IComingProviderTableProps extends IDataTestidProp {
   items: IProviderItem[];
   hideIds?: number[];
   provider?: number | null;
@@ -202,7 +202,7 @@ export interface IComingProviderTableProps {
 export interface IComingProviderTableEmit extends ITableEmit {
   (e: 'unmount-select', coming: IProviderItem[]): void;
 }
-export interface IComingProviderSelectedTableProps {
+export interface IComingProviderSelectedTableProps extends IDataTestidProp {
   comings: IProviderItem[];
 }
 

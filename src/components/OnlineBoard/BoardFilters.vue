@@ -89,7 +89,9 @@ const state = reactive<IStateBoardFilter>({
     range: { start: null, end: null },
     productionWorkType: props.workingType,
     typeOperationId: null,
-    employeId: Number(route.query.userIdByProductionTask) || null,
+    employeIds: Number(route.query.userIdByProductionTask)
+      ? [Number(route.query.userIdByProductionTask)]
+      : [],
     searchStr: '',
     byParents: {
       productIds: [],
@@ -163,8 +165,17 @@ const unmountDatepickerRange = range => {
 };
 
 const handleSelectUser = (val: string) => {
-  state.filterObject.employeId =
-    getUsers.value.find(item => item.initial === val)?.id || null;
+  if (!val?.length) {
+    state.filterObject.employeIds = [];
+    emit('unmount', state.filterObject);
+    return;
+  }
+  const logins = new Set(val.split(','));
+
+  state.filterObject.employeIds = getUsers.value
+    .filter(item => logins.has(item.login))
+    .map(user => user?.id);
+
   emit('unmount', state.filterObject);
   state.keyModalUser = null;
 };

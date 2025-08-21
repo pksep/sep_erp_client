@@ -70,7 +70,14 @@
             width="55%"
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
-            {{ product.name }}<DiscontinuedIcon v-if="product.discontinued" />
+            {{ product.name }}
+            <div>
+              <AlertTriangle
+                v-if="product?.attention"
+                :text="product?.description"
+              />
+              <DiscontinuedIcon v-if="product.discontinued" />
+            </div>
           </td>
         </tr>
       </template>
@@ -87,6 +94,7 @@ import type { ModelProduct } from '@sep-erp-server/zod-shared';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/interfaces';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 

@@ -1,56 +1,70 @@
 <template>
-  <YTableNew class="coming-selected-table">
+  <YTableNew class="coming-selected-table" :data-testid>
     <template #head>
-      <YHeadTableRowNew class="coming-selected-table">
+      <YHeadTableRow
+        class="coming-selected-table"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_article"
+          :data-testid="`${dataTestid}-HeadRow-ThArticle`"
         >
           Обозначение
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_name"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
         >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_count-parish"
+          :data-testid="`${dataTestid}-HeadRow-ThCountParish`"
         >
           Кол-во на приход
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_max"
+          :data-testid="`${dataTestid}-HeadRow-ThMax`"
         >
           Макс.доступное по отметкам
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_plane"
+          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
         >
           План. дата прихода
         </YTableTh>
 
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_delete"
+          :data-testid="`${dataTestid}-HeadRow-ThDelete`"
         />
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="coming in comings"
-        :key="coming.id"
         class="coming-selected-table__row"
+        :key="coming.id"
+        :data-testid="`${dataTestid}-Row${coming.id}`"
       >
-        <YTableTd class="coming-selected-table__td">
+        <YTableTd
+          class="coming-selected-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdDesignation`"
+        >
           {{ coming.designation }}
         </YTableTd>
 
         <YTableTd
           @click="handleClickOnName(coming)"
           class="coming-selected-table__td coming-selected-table__td_link"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdName`"
         >
           {{ coming.name }}
         </YTableTd>
@@ -58,14 +72,16 @@
         <YTableTd
           v-if="isMetalloworking"
           class="coming-selected-table__td coming-selected-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdInput`"
         >
           <YInputNumber
+            v-model="coming.countParish"
             class="coming-selected-table__input minor"
             size="small"
             is-integer
             :max="coming.maxCreateKol"
             :min="coming.maxCreateKol ? 1 : 0"
-            v-model="coming.countParish"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"
             @click.stop
           />
         </YTableTd>
@@ -73,6 +89,7 @@
         <YTableTd
           v-if="isCbed"
           class="coming-selected-table__td coming-selected-table__td_center coming-selected-table__td_link"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdParish`"
           @click="unmountSelectKits(coming.id)"
         >
           {{ coming.countParish }}
@@ -80,45 +97,57 @@
 
         <YTableTd
           class="coming-selected-table__td coming-selected-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdMax`"
         >
           {{ coming.maxCreateKol }}
         </YTableTd>
 
-        <YTableTd class="coming-selected-table__td">
+        <YTableTd
+          class="coming-selected-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdShipment`"
+        >
           {{ compareShipmentWorkingDate(coming) }}
         </YTableTd>
 
         <YTableTd
           class="coming-selected-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdDelete`"
           @click="unmountDelete(coming.id)"
         >
-          <div class="coming-selected-table__wrapper">
+          <div
+            class="coming-selected-table__wrapper"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdDelete-Wrapper`"
+          >
             <YIcon
               class="coming-selected-table__icon"
               name="trashSmall"
               width="24"
               height="24"
+              :data-testid="`${dataTestid}-Row${coming.id}-TdDelete-Wrapper-Icon`"
             />
           </div>
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalDetal
           v-if="state.isShowDetal"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalDetal`"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
           v-if="state.isShowProduct"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalProduct`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
           v-if="state.isShowCbed"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalCbed`"
           @unmount="unmountCloseModal"
         />
       </Teleport>

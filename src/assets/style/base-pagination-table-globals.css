@@ -29,7 +29,7 @@ table.table-yui-kit th.table-yui-kit__th:last-child {
 table.table-yui-kit tbody.table-yui-kit__tbody {
   display: block;
   width: calc(var(--width, 26.9vw) + 10px);
-  height: calc(100vh - 507px - var(--offset-height, 0px));
+  height: calc(100vh - 509px - var(--offset-height, 0px));
   overflow-y: hidden;
   /*clip-path: inset(0 round 0px 0px 30px 15px);*/
   margin-bottom: 15px;
