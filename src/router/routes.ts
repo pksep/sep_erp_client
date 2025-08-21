@@ -46,6 +46,7 @@ import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue
 import { $tt } from '@/utils/translate';
 import productionRoute from '@/router/routes/production/production';
 import scladRoute from '@/router/routes/sclad/sclad';
+import issueshipmentRoute from '@/router/routes/issueshipment/issueshipment';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -121,17 +122,6 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/racks/create',
-    name: $tt('views.racks.createTitle'),
-    component: CreateRack
-  },
-  {
-    path: '/racks/edit/:id',
-    name: $tt('views.racks.editTitle'),
-    component: EditRack
-  },
-
-  {
     path: '/resultwork',
     name: 'Результаты работ ',
     component: ResultWork
@@ -141,24 +131,7 @@ export const routes: RouteRecordRaw[] = [
     name: 'Библиотека ',
     component: Library
   },
-  {
-    path: '/addorder/false/false/0',
-    name: 'Создание заказа',
-    component: AddOrder,
-    meta: { parent: '/issueshipment' }
-  },
-  {
-    path: '/addorder/:edit/:parent/:id/',
-    name: 'Редактирование заказа',
-    component: AddOrder,
-    props: true,
-    meta: { parent: '/issueshipment' }
-  },
-  {
-    path: '/issueshipment',
-    name: 'Задачи на отгрузку',
-    component: IssueShipment
-  },
+  issueshipmentRoute,
 
   {
     path: '/product/edit/:copy/:id',
@@ -334,29 +307,10 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/board-production',
-    name: 'Онлайн табло по ПЗ',
-    component: OnlineBoardProduction,
-    props: route => ({
-      userIdByProductionTask: route.query.userIdByProductionTask,
-      orderType: route.query.orderType
-    }),
-    meta: { parent: '/sclad' },
-    beforeEnter: changeMeta
-  },
-  {
     path: '/task-by-toperation',
     meta: { parent: '/production-task' },
     name: 'Производственные задания по операции',
     component: ProductionTaskByTOperation,
-    beforeEnter: changeMeta
-  },
-  {
-    path: '/online-board/:userIdByProductionTask?',
-    name: 'Онлайн табло',
-    component: () => import('@/views/OnlineBoard/OnlineBoard'),
-    props: true,
-    meta: { parent: '/sclad' },
     beforeEnter: changeMeta
   },
 

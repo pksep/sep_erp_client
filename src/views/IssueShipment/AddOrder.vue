@@ -751,14 +751,19 @@ const saveOrder = async () => {
     if (res) {
       state.loader = true;
       showMessage('', 'Заказ успешно создан!', 's');
+
+      const route = router.resolve({
+        name: 'issueshipment-edit-order',
+        params: {
+          edit: 'true',
+          parent: 'false',
+          id: res.id
+        }
+      });
       setTimeout(() => {
-        router
-          .push({
-            path: `/addorder/true/false/${res.id}`
-          })
-          .then(() => {
-            window.location.reload();
-          });
+        router.push(route.fullPath).then(() => {
+          window.location.reload();
+        });
       }, 1500);
       state.loader = false;
     } else {
