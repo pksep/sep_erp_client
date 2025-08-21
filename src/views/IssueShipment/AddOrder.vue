@@ -849,6 +849,9 @@ onMounted(async () => {
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
     }
+  } else {
+    router.push('/404');
+    return;
   }
   state.loader = false;
 });

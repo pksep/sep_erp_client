@@ -84,7 +84,7 @@ const checkedUpdate = async (): Promise<void> => {
   state.entity.attention = state.getOneNameInstrument.attention;
   state.entity.responsible = state.getOneNameInstrument.responsible_id;
   state.entity.rootParentId = state.getOneNameInstrument.rootParentId;
-  state.entity.parentId = state.getOneNameInstrument.parent.id;
+  state.entity.parentId = state.getOneNameInstrument.parent?.id;
   state.entity.rootParent = state.getOneNameInstrument.instrumentType;
   state.entity.parent = state.getOneNameInstrument.parent;
   state.entity.providers = state.getOneNameInstrument.companies;
@@ -95,7 +95,11 @@ onMounted(async () => {
   if (!route.params?.id || !state.hasAccess) return router.back();
 
   state.loader = true;
-  await instrumentStore.fetchOneNameInstrument(+route.params.id);
+  const res = await instrumentStore.fetchOneNameInstrument(+route.params.id);
+  if (!res) {
+    router.push('/404');
+    return;
+  }
   await checkedUpdate();
   state.loader = false;
 });
