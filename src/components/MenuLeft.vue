@@ -45,7 +45,7 @@ import { useMenuItems } from '@/extensions/items/use-menu-items';
 
 const storeAuth = useAuthStore();
 
-const props = withDefaults(defineProps<IMenuLeft>(), {
+withDefaults(defineProps<IMenuLeft>(), {
   activeMenu: '/'
 });
 
