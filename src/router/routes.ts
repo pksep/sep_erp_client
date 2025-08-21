@@ -6,14 +6,9 @@ import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
 import BaseTools from '@/views/Instrument/BaseTools.vue';
 import BaseEquipment from '@/views/Equipment/BaseEquipment.vue';
 import BaseDetals from '@/views/Detal/BaseDetals.vue';
-import Sclad from '@/views/Sclad/Sclad.vue';
 import IssueShipment from '@/views/IssueShipment/IssueShipment.vue';
-import Assembly from '@/views/Assembly/Assembly.vue';
-import Metalloworking from '@/views/Metalloworking/Metalloworking.vue';
 import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
-import Production from '@/views/Production/Production.vue';
-import ProductionTask from '@/views/Production/ProductionTask/ProductionTask.vue';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
 import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
 import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation.vue';
@@ -21,35 +16,6 @@ import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorizat
 import BaseContacts from '@/views/Contact/BaseContacts.vue';
 import BaseCompany from '@/views/Company/BaseCompany.vue';
 
-// Sclad
-import DefcitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal.vue';
-import DeficitMaterial from '@/views/Sclad/DeficitMaterial/DeficitMaterial.vue';
-import DeficitCbed from '@/views/Sclad/DeficitCbed/DeficitCbed.vue';
-import DeficitIzd from '@/views/Sclad/DeficitIzd/DeficitIzd.vue';
-import OrderSuppliers from '@/views/Sclad/OrderSuppliers/OrderSuppliers.vue';
-import CompletCbed from '@/views/Sclad/Complect/CompletCbed/CompletCbed.vue';
-import CompletIzd from '@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue';
-import IssueToPull from '@/views/Sclad/IssueToPull/IssueToPull.vue';
-import OrderToWay from '@/views/Sclad/OrderToWay/OrderToWay.vue';
-import MovingOrder from '@/views/Sclad/MovingOrder/MovingOrder.vue';
-import OstatolMat from '@/views/Sclad/OstatkiMat/OstatkiMat.vue';
-import OstatolProdCbDet from '@/views/Sclad/OstatkPCBD/OstatkPCBD.vue';
-import DefMatPlan from '@/views/Sclad/DefMatPlan/DefMatPlan.vue';
-import DefMatPlanAssembly from '@/views/Sclad/DefMatPlanAss/DefMatPlanAss.vue';
-import CuttingCircle from '@/views/Sclad/CuttingCircle/CuttingCircle.vue';
-import CuttingList from '@/views/Sclad/CuttingList/CuttingList.vue';
-import ConsumptionAll from '@/views/Sclad/ConsumptionAll/ConsumptionAll.vue';
-import ConsumptionSclad from '@/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue';
-import ComingSclad from '@/views/Sclad/ComingToSclad/ComingToSclad.vue';
-import ScladTrash from '@/views/Sclad/ScladTrash/ScladTrash.vue';
-import OrderComplite from '@/views/Sclad/OrderComplit/OrderComplit.vue';
-import MetalloworkingSclad from '@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue';
-import AssemblySclad from '@/views/Sclad/AssemblySclad/AssemblySclad.vue';
-import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall.vue';
-import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit.vue';
-import Revision from '@/views/Sclad/Revision/Revision.vue';
-import MovementObject from '@/views/Sclad/MovementObject/MovementObject.vue';
-import Rack from '@/views/Sclad/Racks/Rack.vue';
 import EditRack from '@/views/Sclad/Racks/EditRack.vue';
 import CreateRack from '@/views/Sclad/Racks/CreateRack.vue';
 import BaseInventary from '@/views/Inventary/BaseInventary.vue';
@@ -72,12 +38,14 @@ import EditProduct from '@/views/Product/EditProduct.vue';
 import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
-import settingsRoute from '@/router/routes/settings';
+import settingsRoute from '@/router/routes/settings/settings';
 import { RouteRecordRaw } from 'vue-router';
-import profileRoute from '@/router/routes/profile';
+import profileRoute from '@/router/routes/profile/profile';
 import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
 
 import { $tt } from '@/utils/translate';
+import productionRoute from '@/router/routes/production/production';
+import scladRoute from '@/router/routes/sclad/sclad';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -102,8 +70,9 @@ const changeMeta = (to: any, from: any, next: any): void => {
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'Главная',
-    component: WorkTable
+    name: 'main',
+    component: WorkTable,
+    meta: { title: 'Главная' }
   },
 
   {
@@ -150,33 +119,7 @@ export const routes: RouteRecordRaw[] = [
     props: true,
     beforeEnter: changeMeta
   },
-  {
-    path: '/scladtrash',
-    name: 'Склад отходов',
-    component: ScladTrash,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/comingsclad',
-    name: 'comingsclad',
-    component: ComingSclad,
-    meta: {
-      parent: '/sclad',
-      title: 'Приход на склад от поставщиков и производства'
-    }
-  },
-  {
-    path: '/consumptionsclad',
-    name: 'consumptionsclad',
-    component: ConsumptionSclad,
-    meta: { parent: '/sclad', title: 'Расход со склада' }
-  },
-  {
-    path: '/consumptionall',
-    name: 'Расход всего',
-    component: ConsumptionAll,
-    meta: { parent: '/sclad' }
-  },
+
   {
     path: '/racks/create',
     name: $tt('views.racks.createTitle'),
@@ -187,97 +130,7 @@ export const routes: RouteRecordRaw[] = [
     name: $tt('views.racks.editTitle'),
     component: EditRack
   },
-  {
-    path: '/racks',
-    name: 'Стеллаж',
-    component: Rack,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/cuttinglist',
-    name: 'cuttinglist',
-    component: CuttingList,
-    meta: { parent: '/sclad', title: 'Резка листа' }
-  },
-  {
-    path: '/complectmetall',
-    name: 'complectmetall',
-    component: ComplectMetall,
-    meta: { parent: '/sclad', title: 'Комплектация металлообработки' }
-  },
-  {
-    path: '/complect_kit/:assembly_id/:childId/:childType',
-    name: 'Скомплектованные наборы',
-    component: Complectkit,
-    props: true,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/cuttingcircle',
-    name: 'cuttingcircle',
-    component: CuttingCircle,
-    meta: { parent: '/sclad', title: 'Резка круга профиля' }
-  },
-  {
-    path: '/defmatplanass',
-    name: 'Дефицит на сборку',
-    component: DefMatPlanAssembly,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/defmatplan',
-    name: 'Дефицит на металлообработку',
-    component: DefMatPlan,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/ostatokprod',
-    name: $tt('views.ostatkiPCBD.title'),
-    component: OstatolProdCbDet,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/ostatolmat',
-    name: 'Остаток материалов',
-    component: OstatolMat,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/movingorder',
-    name: 'Перемещение',
-    component: MovingOrder,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/ordertoway',
-    name: 'ordertoway',
-    component: OrderToWay,
-    meta: { parent: '/sclad', title: 'Заказано/в пути' }
-  },
-  {
-    path: '/issuetopull',
-    name: 'Склад: Задачи на отгрузку',
-    component: IssueToPull,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/completcbed',
-    name: 'Комплектация сборок на план',
-    component: CompletCbed,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/complectizd',
-    name: 'Комплектация изделий на план',
-    component: CompletIzd,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/ordersuppliers',
-    name: 'Заказаны у поставщиков ',
-    component: OrderSuppliers,
-    meta: { parent: '/sclad' }
-  },
+
   {
     path: '/resultwork',
     name: 'Результаты работ ',
@@ -287,18 +140,6 @@ export const routes: RouteRecordRaw[] = [
     path: '/library',
     name: 'Библиотека ',
     component: Library
-  },
-  {
-    path: '/metalloworking',
-    name: 'Металлообработка',
-    component: Metalloworking,
-    meta: { parent: '/production' }
-  },
-  {
-    path: '/assembly',
-    name: 'Сборка',
-    component: Assembly,
-    meta: { parent: '/production' }
   },
   {
     path: '/addorder/false/false/0',
@@ -318,30 +159,7 @@ export const routes: RouteRecordRaw[] = [
     name: 'Задачи на отгрузку',
     component: IssueShipment
   },
-  {
-    path: '/deficitcbed',
-    name: 'Дефицит сборочных единиц',
-    component: DeficitCbed,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/deficitizd',
-    name: 'deficitizd',
-    component: DeficitIzd,
-    meta: { parent: '/sclad', title: 'Дефицит продукции' }
-  },
-  {
-    path: '/deficitmaterial',
-    name: 'Дефицит материалов',
-    component: DeficitMaterial,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/deficitdetal',
-    name: 'Дефицит деталей',
-    component: DefcitDetal,
-    meta: { parent: '/sclad' }
-  },
+
   {
     path: '/product/edit/:copy/:id',
     name: 'Редактирование изделия',
@@ -487,6 +305,8 @@ export const routes: RouteRecordRaw[] = [
   },
   settingsRoute,
   profileRoute,
+  productionRoute,
+  scladRoute,
 
   {
     path: '/materials/:instance',
@@ -514,50 +334,6 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/ordercomplit',
-    name: 'Отгруженные заказы',
-    component: OrderComplite,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/metalloworkingsclad',
-    name: 'metalloworkingsclad',
-    component: MetalloworkingSclad,
-    meta: { parent: '/sclad', title: 'Заказ склада на металлообработку' }
-  },
-  {
-    path: '/assemblysclad',
-    name: $tt('views.assemblySclad.title'),
-    component: AssemblySclad,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/revision/:entityType/:entityId',
-    name: 'Ревизия',
-    component: Revision,
-    meta: { parent: '/sclad' }
-  },
-  {
-    path: '/movement-object',
-    name: $tt('views.movement.title'),
-    component: MovementObject,
-    meta: { parent: '/sclad' }
-  },
-
-  {
-    path: '/production',
-    name: 'production',
-    component: Production,
-    meta: {
-      title: 'Производство'
-    }
-  },
-  {
-    path: '/sclad',
-    name: 'Склад',
-    component: Sclad
-  },
-  {
     path: '/board-production',
     name: 'Онлайн табло по ПЗ',
     component: OnlineBoardProduction,
@@ -583,12 +359,7 @@ export const routes: RouteRecordRaw[] = [
     meta: { parent: '/sclad' },
     beforeEnter: changeMeta
   },
-  {
-    path: '/production-task',
-    name: 'Производственные задания',
-    component: ProductionTask,
-    meta: { parent: '/production' }
-  },
+
   {
     path: '/create-production-task/:productionType',
     name: 'Создание производственного задания',
