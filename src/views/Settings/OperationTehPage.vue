@@ -334,6 +334,7 @@
         >
           <YButton
             class="operation-teh-page__button"
+            size="small"
             @click="showCreate"
             data-testid="OperationTeh-Content-Buttons-Button-1"
           >
@@ -352,6 +353,7 @@
 
           <YButton
             :disabled="!isChoosenOperation"
+            size="small"
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-2"
             @click="showEdit"
@@ -372,6 +374,7 @@
 
           <YButton
             :disabled="!isChoosenOperation"
+            size="small"
             class="operation-teh-page__button"
             data-testid="OperationTeh-Content-Buttons-Button-3"
             @click="showConfirm"
@@ -761,6 +764,7 @@ onMounted(async () => {
 }
 
 .operation-teh-page__buttons {
+  height: 40px;
   display: flex;
   gap: 10px;
   justify-content: flex-end;

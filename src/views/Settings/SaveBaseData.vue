@@ -22,6 +22,7 @@
               <YButton
                 :disalbed="!hasAccess"
                 type="outline"
+                size="small"
                 class="save-base-data__button save-base-data__button_long save-base-data__button_color"
                 @click="unmountsPushNewDB"
               >
@@ -30,6 +31,7 @@
 
               <div class="save-base-data__buttons">
                 <YButton
+                  size="small"
                   :disabled="!choosedDb"
                   class="save-base-data__button"
                   @click="unmountsLoadDb"
@@ -40,6 +42,7 @@
                 <YButton
                   :disabled="!choosedDb"
                   class="save-base-data__button"
+                  size="small"
                   @click="unmountsDropDB"
                 >
                   Удалить
@@ -48,6 +51,7 @@
                 <YButton
                   :disabled="!choosedDb"
                   class="save-base-data__button"
+                  size="small"
                   @click="unmountsDownloadDb"
                 >
                   <template #left-icon>
@@ -76,6 +80,8 @@
             <YButton
               :disabled="!hasAccess || !isCanChange"
               class="save-base-data__button"
+              size="small"
+              style="height: 44px"
               @click="unmountsSaveInaction"
             >
               Сохранить
@@ -226,6 +232,7 @@ onMounted(async () => {
 }
 
 .save-base-data__button {
+  height: 40px;
   padding: 10.5px 13px;
   gap: 10px;
 }

@@ -1,7 +1,7 @@
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalContact extends IDataTestidProp {
+export interface IModalContact extends IDataTestidProp, IYModal {
   id?: number;
 }
 

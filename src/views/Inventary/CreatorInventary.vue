@@ -1,165 +1,169 @@
 <template>
-  <main class="editor">
-    <h3 class="editor__headings">{{ props.title }}</h3>
-    <div class="editor__layout">
-      <div class="editor__left">
-        <section class="editor__information">
-          <div class="editor__information-top">
-            <div class="editor__information-inputs">
-              <span>Наименование: </span>
-              <YInput
-                class="initial editor__information-input"
-                v-model="state.entity.name"
-                placeholder="Введите наименование"
-              />
+  <BasePage class="editor">
+    <template #title>
+      {{ props.title }}
+    </template>
+    <template #default>
+      <div class="editor__layout">
+        <div class="editor__left">
+          <section class="editor__information">
+            <div class="editor__information-top">
+              <div class="editor__information-inputs">
+                <span>Наименование: </span>
+                <YInput
+                  class="initial editor__information-input"
+                  v-model="state.entity.name"
+                  placeholder="Введите наименование"
+                />
+              </div>
+              <YButton
+                :disabled="props.action !== ActionsEnum.update"
+                type="outline"
+                @click="state.modals.historyModal = true"
+              >
+                История изменений
+              </YButton>
+              <div class="editor__information-attention">
+                <label
+                  class="editor__information-attention__label"
+                  for="attention"
+                  >Выделить в поиске
+                </label>
+                <YCheckbox
+                  size="big"
+                  v-model="state.entity.attention"
+                  id="attention"
+                />
+              </div>
             </div>
-            <YButton
-              :disabled="props.action !== ActionsEnum.update"
-              type="outline"
-              @click="state.modals.historyModal = true"
-            >
-              История изменений
-            </YButton>
-            <div class="editor__information-attention">
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox
-                size="big"
-                v-model="state.entity.attention"
-                id="attention"
-              />
-            </div>
-          </div>
-        </section>
-        <section class="editor__specification">
-          <div class="editor__specification__header">
-            <h3 class="editor__headings">Выбор типа и подтипа</h3>
-            <YButton
-              size="small"
-              type="ghost"
-              :disabled="state.isDisableEditedParent"
-              @click="handleChangeParent"
-            >
-              {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
-            </YButton>
-          </div>
-          <div>
-            <DynamicComponentTableNew
-              :title="'Тип (инструмента или оснастки)'"
-              :items="
-                !state.editedParent && props.action !== ActionsEnum.create
-                  ? [state.entity.rootParent]
-                  : state.allTypeInventary
-              "
-              @search="serhType"
-              @clickMat="clickType"
-              :selected-item-id="state.entity.rootParentId"
-            />
-            <DynamicComponentTableNew
-              :title="'Подтип'"
-              :items="
-                !state.editedParent && props.action !== ActionsEnum.create
-                  ? [state.entity.parent]
-                  : state.allSubtypeInventary
-              "
-              @search="serhPType"
-              @clickMat="clickSubType"
-              :selected-item-id="state.entity.parentId"
-            />
-          </div>
-        </section>
-        <section class="editor__additional">
-          <div class="editor__parameters">
-            <h3 class="editor__headings">Параметры</h3>
-            <div>
-              <span>Ответственный:</span>
-              <YSelectFilter
-                class="editor__information-responsible"
-                :options="unwrapTitle(state.getUsers)"
-                :default-option="defaultOptionResponsible"
-                title="Ответственный:"
-                @change="filterUsers"
-              />
+          </section>
+          <section class="editor__specification">
+            <div class="editor__specification__header">
+              <h3 class="editor__headings">Выбор типа и подтипа</h3>
+              <YButton
+                size="small"
+                type="ghost"
+                :disabled="state.isDisableEditedParent"
+                @click="handleChangeParent"
+              >
+                {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
+              </YButton>
             </div>
             <div>
-              <span>Срок поставки в днях:</span>
-              <YInputNumber
-                class="editor__parameters__input initial"
-                v-model="state.entity.deliveryTime"
-                :min="0"
+              <DynamicComponentTableNew
+                :title="'Тип (инструмента или оснастки)'"
+                :items="
+                  !state.editedParent && props.action !== ActionsEnum.create
+                    ? [state.entity.rootParent]
+                    : state.allTypeInventary
+                "
+                @search="serhType"
+                @clickMat="clickType"
+                :selected-item-id="state.entity.rootParentId"
+              />
+              <DynamicComponentTableNew
+                :title="'Подтип'"
+                :items="
+                  !state.editedParent && props.action !== ActionsEnum.create
+                    ? [state.entity.parent]
+                    : state.allSubtypeInventary
+                "
+                @search="serhPType"
+                @clickMat="clickSubType"
+                :selected-item-id="state.entity.parentId"
               />
             </div>
-            <div>
-              <span>Среднестатистическое мес. потребление: </span>
-              <YInputNumber
-                class="editor__parameters__input initial"
-                v-model="state.entity.mountUsed"
-                :min="0"
-              />
+          </section>
+          <section class="editor__additional">
+            <div class="editor__parameters">
+              <h3 class="editor__headings">Параметры</h3>
+              <div>
+                <span>Ответственный:</span>
+                <YSelectFilter
+                  class="editor__information-responsible"
+                  :options="unwrapTitle(state.getUsers)"
+                  :default-option="defaultOptionResponsible"
+                  title="Ответственный:"
+                  @change="filterUsers"
+                />
+              </div>
+              <div>
+                <span>Срок поставки в днях:</span>
+                <YInputNumber
+                  class="editor__parameters__input initial"
+                  v-model="state.entity.deliveryTime"
+                  :min="0"
+                />
+              </div>
+              <div>
+                <span>Среднестатистическое мес. потребление: </span>
+                <YInputNumber
+                  class="editor__parameters__input initial"
+                  v-model="state.entity.mountUsed"
+                  :min="0"
+                />
+              </div>
+              <div>
+                <span>Минимальный остаток на складе: </span>
+                <YInputNumber
+                  class="editor__parameters__input initial"
+                  v-model="state.entity.minRemaining"
+                  :min="0"
+                />
+              </div>
             </div>
-            <div>
-              <span>Минимальный остаток на складе: </span>
-              <YInputNumber
-                class="editor__parameters__input initial"
-                v-model="state.entity.minRemaining"
-                :min="0"
-              />
-            </div>
-          </div>
 
-          <div class="editor__providers">
-            <h3 class="editor__headings">Поставщики</h3>
-            <AttachProvidersComponent
-              editable
-              v-model="state.entity.providers"
+            <div class="editor__providers">
+              <h3 class="editor__headings">Поставщики</h3>
+              <AttachProvidersComponent
+                editable
+                v-model="state.entity.providers"
+              />
+            </div>
+          </section>
+        </div>
+
+        <div class="editor__right">
+          <section class="editor__description">
+            <h3 class="editor__description-headings">Описание / Примечание</h3>
+            <YTextarea
+              class="initial editor__description-textarea"
+              placeholder="Введите описание / примечание"
+              maxlength="250"
+              v-model.trim="state.entity.description"
             />
-          </div>
-        </section>
+          </section>
+          <section class="editor__media">
+            <h3 class="editor__description-headings">Медиа файлы</h3>
+            <AttachFileComponent v-model="state.entity.documents" editable />
+          </section>
+        </div>
       </div>
+      <ButtonSaveAndCancel
+        @save="save"
+        exit-path="/inventary"
+        :type="props.is"
+        :action="props.action"
+        :name="state.entity.name"
+      />
+      <ModalBaseFiles
+        v-if="state.modals.fileModal"
+        :fileArrModal="state.entity.documents"
+        @unmount="unmountFileModal"
+        @close="closeFileModal"
+        :search="state.entity.designation"
+      />
 
-      <div class="editor__right">
-        <section class="editor__description">
-          <h3 class="editor__description-headings">Описание / Примечание</h3>
-          <YTextarea
-            class="initial editor__description-textarea"
-            placeholder="Введите описание / примечание"
-            maxlength="250"
-            v-model.trim="state.entity.description"
-          />
-        </section>
-        <section class="editor__media">
-          <h3 class="editor__description-headings">Медиа файлы</h3>
-          <AttachFileComponent v-model="state.entity.documents" editable />
-        </section>
-      </div>
-    </div>
-    <ButtonSaveAndCancel
-      @save="save"
-      exit-path="/inventary"
-      :type="props.is"
-      :action="props.action"
-      :name="state.entity.name"
-    />
-    <ModalBaseFiles
-      v-if="state.modals.fileModal"
-      :fileArrModal="state.entity.documents"
-      @unmount="unmountFileModal"
-      @close="closeFileModal"
-      :search="state.entity.designation"
-    />
-
-    <Loader v-if="state.loader" />
-    <ModalHistoryAction
-      :open="state.modals.historyModal"
-      :type="props.is"
-      :entity-id="state.entity.id"
-      :name="state.historyActionName"
-      @unmount-close="state.modals.historyModal = false"
-    />
-  </main>
+      <Loader v-if="state.loader" />
+      <ModalHistoryAction
+        :open="state.modals.historyModal"
+        :type="props.is"
+        :entity-id="state.entity.id"
+        :name="state.historyActionName"
+        @unmount-close="state.modals.historyModal = false"
+      />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
@@ -183,6 +187,7 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import AttachProvidersComponent from '@/components/BaseProvider/AttachProvidersComponent.vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { OptionsObject } from '@/utils/types/types';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -523,6 +528,10 @@ onMounted(async () => {
   align-items: end;
   flex-wrap: wrap;
   gap: 15px;
+
+  & button {
+    min-height: 40px;
+  }
 }
 
 .editor__information-attention {
@@ -531,9 +540,8 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   height: 40px;
-  margin-left: 5px;
-  padding-top: 20px;
   align-self: center;
+  margin: auto 5px 2px;
 }
 
 .editor__information-attention__label {

@@ -2,6 +2,7 @@ import { ITableUserByProductionTaskItem } from '@/components/Production/interfac
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import {
@@ -101,12 +102,12 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
       employee: {
         countEntity: item.employment.quantityEntities,
         countPostion: item.employment.quantityPositions,
-        time: getTime(item.employment.executionTime)
+        time: getTimeMinutes(item.employment.executionTime)
       },
       currentEmployee: item.currentEmployment.map(current => ({
         countEntity: current.quantityEntities,
         countPostion: current.quantityPositions,
-        time: getTime(current.executionTime),
+        time: getTimeMinutes(current.executionTime),
         operationName: current.full_name,
         operationId: current.tOperationId
       })),
@@ -114,12 +115,6 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
       tabelNumber: item.tabel,
       name: item.login
     };
-  };
-
-  const getTime = (hour: number): string => {
-    const minuts = Number((hour * 60).toFixed(2));
-    hour = Number(hour.toFixed(2));
-    return `${hour} / ${minuts}`;
   };
 
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {

@@ -1,5 +1,5 @@
 <template>
-  <YTableNew class="users-work-table" @unmount-scroll="handleScroll">
+  <YTable class="users-work-table" @unmount-scroll="handleScroll">
     <template #colspan>
       <col class="users-work-table__col" />
 
@@ -17,7 +17,7 @@
     </template>
 
     <template #head>
-      <YHeadTableRowNew class="users-work-table__head-row">
+      <YHeadTableRow class="users-work-table__head-row">
         <YTableTh class="users-work-table__th">Дата</YTableTh>
 
         <YTableTh class="users-work-table__th">№ заказа</YTableTh>
@@ -31,11 +31,11 @@
         <YTableTh class="users-work-table__th">Кол-во, ч.</YTableTh>
 
         <YTableTh class="users-work-table__th">Итого, ч.</YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="result in results"
         :key="result.id"
         class="users-work-table__row"
@@ -67,9 +67,9 @@
         <YTableTd class="users-work-table__td">
           {{ getNormalHourse(result) + result.quantity_shipped }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">

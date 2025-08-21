@@ -1,5 +1,5 @@
 <template>
-  <BaseTooltip class="coming-to-sclad-tooltip">
+  <BaseTooltip class="coming-to-sclad-tooltip" :data-testid="`${dataTestid}`">
     <template
       #default="{ handleMouseDown, handleMouseLeave, handleMouseEnter }"
     >
@@ -7,55 +7,96 @@
     </template>
 
     <template #hint>
-      <table class="coming-to-sclad-tooltip__table">
-        <thead class="coming-to-sclad-tooltip__head">
-          <tr class="coming-to-sclad-tooltip__tr">
-            <th class="coming-to-sclad-tooltip__th">
+      <table
+        class="coming-to-sclad-tooltip__table"
+        :data-testid="`${dataTestid}-Table`"
+      >
+        <thead
+          class="coming-to-sclad-tooltip__head"
+          :data-testid="`${dataTestid}-Table-Head`"
+        >
+          <tr
+            class="coming-to-sclad-tooltip__tr"
+            :data-testid="`${dataTestid}-Table-Head-Tr`"
+          >
+            <th
+              class="coming-to-sclad-tooltip__th"
+              :data-testid="`${dataTestid}-Table-Head-Tr-ThDesignation`"
+            >
               {{ $t('comingToSclad.table.tooltips.table.headers.designation') }}
             </th>
 
-            <th class="coming-to-sclad-tooltip__th">
+            <th
+              class="coming-to-sclad-tooltip__th"
+              :data-testid="`${dataTestid}-Table-Head-Tr-ThName`"
+            >
               {{ $t('comingToSclad.table.tooltips.table.headers.name') }}
             </th>
 
             <th
               v-if="isProvider || isAssemble"
               class="coming-to-sclad-tooltip__th"
+              :data-testid="`${dataTestid}-Table-Head-Tr-ThType`"
             >
               {{ $t('comingToSclad.table.tooltips.table.headers.type') }}
             </th>
 
-            <th v-if="isProvider" class="coming-to-sclad-tooltip__th">
+            <th
+              v-if="isProvider"
+              class="coming-to-sclad-tooltip__th"
+              :data-testid="`${dataTestid}-Table-Head-Tr-ThUm`"
+            >
               {{ $t('comingToSclad.table.tooltips.table.headers.um') }}
             </th>
 
-            <th class="coming-to-sclad-tooltip__th">
+            <th
+              class="coming-to-sclad-tooltip__th"
+              :data-testid="`${dataTestid}-Table-Head-Tr-ThCount`"
+            >
               {{ $t('comingToSclad.table.tooltips.table.headers.count') }}
             </th>
 
-            <th v-if="isProvider" class="coming-to-sclad-tooltip__th">
+            <th
+              v-if="isProvider"
+              class="coming-to-sclad-tooltip__th"
+              :data-testid="`${dataTestid}-Table-Head-Tr-ThNote`"
+            >
               {{ $t('comingToSclad.table.tooltips.table.headers.note') }}
             </th>
 
-            <th v-if="isProvider" class="coming-to-sclad-tooltip__th">
+            <th
+              v-if="isProvider"
+              class="coming-to-sclad-tooltip__th"
+              :data-testid="`${dataTestid}-Table-Head-Tr-ThSum`"
+            >
               {{ $t('comingToSclad.table.tooltips.table.headers.sum') }}
             </th>
           </tr>
         </thead>
 
-        <tbody class="coming-to-sclad-tooltip__body">
+        <tbody
+          class="coming-to-sclad-tooltip__body"
+          :data-testid="`${dataTestid}-Table-Body`"
+        >
           <tr
             v-for="(item, idx) in items.products"
-            :key="idx"
             class="coming-to-sclad-tooltip__tr"
+            :data-testid="`${dataTestid}-Table-Body-Tr${idx}`"
+            :key="idx"
           >
             <!-- Обозначение -->
-            <td class="coming-to-sclad-tooltip__td">
+            <td
+              class="coming-to-sclad-tooltip__td"
+              :data-testid="`${dataTestid}-Table-Body-Tr${idx}-TdDesignation`"
+            >
               {{ item.designation || '-' }}
             </td>
 
             <!-- Наименование -->
-            <td class="coming-to-sclad-tooltip__td">
+            <td
+              class="coming-to-sclad-tooltip__td"
+              :data-testid="`${dataTestid}-Table-Body-Tr${idx}-TdName`"
+            >
               {{ item.name }}
             </td>
 
@@ -63,11 +104,13 @@
             <td
               v-if="isProvider || isAssemble"
               class="coming-to-sclad-tooltip__td"
+              :data-testid="`${dataTestid}-Table-Body-Tr${idx}-TdType`"
             >
               <YBadges
                 class="coming-to-sclad-tooltip__badges"
                 type="contrast-blue"
                 disabled
+                :data-testid="`${dataTestid}-Table-Body-Tr${idx}-TdType-Badges`"
                 :text="
                   $t(
                     isAssemble
@@ -79,7 +122,11 @@
             </td>
 
             <!-- ЕИ -->
-            <td v-if="isProvider" class="coming-to-sclad-tooltip__td">
+            <td
+              v-if="isProvider"
+              class="coming-to-sclad-tooltip__td"
+              :data-testid="`${dataTestid}-Table-Body-Tr${idx}-TdUm`"
+            >
               {{
                 item?.ez.short_name
                   ? $t(`unitDefignation.${item.ez.short_name}`)
@@ -90,12 +137,17 @@
             <!-- Кол-во -->
             <td
               class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_center coming-to-sclad-tooltip__td_kol"
+              :data-testid="`${dataTestid}-Table-Body-Tr${idx}-TdKol`"
             >
               {{ item.kol }}
             </td>
 
             <!-- Примечание -->
-            <td v-if="isProvider" class="coming-to-sclad-tooltip__td">
+            <td
+              v-if="isProvider"
+              class="coming-to-sclad-tooltip__td"
+              :data-testid="`${dataTestid}-Table-Body-Tr${idx}-TdNote`"
+            >
               {{ item.description || '-' }}
             </td>
 
@@ -103,6 +155,7 @@
             <td
               v-if="isProvider"
               class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_sum coming-to-sclad-tooltip__td_center"
+              :data-testid="`${dataTestid}-Table-Body-Tr${idx}-TdSum`"
             >
               {{ item.sum }}
             </td>
@@ -111,11 +164,13 @@
           <tr
             v-if="isProvider"
             class="coming-to-sclad-tooltip__tr coming-to-sclad-tooltip__tr_total"
+            :data-testid="`${dataTestid}-Table-Body-TrTotal`"
           >
             <!-- Общая сумма -->
             <td
               class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_total"
               colspan="7"
+              :data-testid="`${dataTestid}-Table-Body-TrTotal-TdTotal`"
             >
               {{ $t('comingToSclad.table.tooltips.table.headers.totalSum') }}:
               {{ items.totalSum }}
@@ -137,6 +192,8 @@ import { computed } from 'vue';
 defineOptions({
   name: 'ComingToScladTooltip'
 });
+
+const props = defineProps<IComingToScladTooltipProps>();
 
 const { $tt } = useTransate();
 
@@ -216,8 +273,6 @@ const isProvider = computed<boolean>(
 const isAssemble = computed<boolean>(
   () => props.type === WaybilTypeComingEnums.cbed
 );
-
-const props = defineProps<IComingToScladTooltipProps>();
 </script>
 
 <style scoped>

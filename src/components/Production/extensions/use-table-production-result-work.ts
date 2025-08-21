@@ -3,6 +3,7 @@ import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { getTimeMinutes } from '@/utils/date/default-date';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
@@ -110,17 +111,11 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     return {
       countEntity: item.entitiesCount,
       countPosition: item.positionCount,
-      executionTime: getTime(item.executionTime),
+      executionTime: getTimeMinutes(item.executionTime),
       id: item.user.id,
       name: item.user.login,
       tabel: item.user.tabel
     };
-  };
-
-  const getTime = (hour: number): string => {
-    const minuts = Number((hour * 60).toFixed(2));
-    hour = Number(hour.toFixed(2));
-    return `${hour} / ${minuts}`;
   };
 
   const unmountSwitch = (choosed: ISwitchEmitItem<EnumSubdivision>): void => {

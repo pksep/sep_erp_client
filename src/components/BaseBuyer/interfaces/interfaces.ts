@@ -8,6 +8,6 @@ export interface ITableBuyerProps extends IDataTestidProp {
 
 export interface IModalBaseBuyerProps extends IDataTestidProp {}
 export interface IModalListBuyerProps extends IDataTestidProp {
-  defaultBuyer: ModelCompany;
+  defaultBuyer: ModelCompany | null;
   typeCompany?: EnumCompanyType;
 }
