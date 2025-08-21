@@ -23,8 +23,6 @@ import DeficitCbed from '@/views/Sclad/DeficitCbed/DeficitCbed.vue';
 import DeficitIzd from '@/views/Sclad/DeficitIzd/DeficitIzd.vue';
 import DeficitMaterial from '@/views/Sclad/DeficitMaterial/DeficitMaterial.vue';
 import DeficitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal.vue';
-import MetalloworkingSclad from '@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue';
-import AssemblySclad from '@/views/Sclad/AssemblySclad/AssemblySclad.vue';
 import Revision from '@/views/Sclad/Revision/Revision.vue';
 import MovementObject from '@/views/Sclad/MovementObject/MovementObject.vue';
 import Sclad from '@/views/Sclad/Sclad.vue';
@@ -32,6 +30,8 @@ import OstatolMat from '@/views/Sclad/OstatkiMat/OstatkiMat.vue';
 import OstatolProdCbDet from '@/views/Sclad/OstatkPCBD/OstatkPCBD.vue';
 import OrderComplit from '@/views/Sclad/OrderComplit/OrderComplit.vue';
 import rackRoute from '@/router/routes/rack/rack';
+import metalloworkingscladRoute from '@/router/routes/sclad/metalloworkingsclad/metalloworkingsclad';
+import assemblescladRoute from '@/router/routes/sclad/assemblesclad/assemblesclad';
 
 const scaldChildren: RouteRecordRaw[] = [
   {
@@ -201,20 +201,6 @@ const scaldChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: 'metalloworkingsclad',
-    name: 'metalloworkingsclad',
-    component: MetalloworkingSclad,
-    meta: { title: 'Заказ склада на металлообработку' }
-  },
-
-  {
-    path: 'assemblysclad',
-    name: 'assemblysclad',
-    component: AssemblySclad,
-    meta: { parent: '/sclad', title: $tt('views.assemblySclad.title') }
-  },
-
-  {
     path: 'revision/:entityType/:entityId',
     name: 'revision',
     component: Revision,
@@ -234,6 +220,9 @@ const scaldChildren: RouteRecordRaw[] = [
     component: Sclad,
     meta: { title: 'Склад' }
   },
+
+  metalloworkingscladRoute,
+  assemblescladRoute,
 
   getMultyRoute(boardProductionRoute, 'sclad-board-production'),
   getMultyRoute(onlineBoardRoute, 'sclad-online-board')

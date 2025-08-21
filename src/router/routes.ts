@@ -10,8 +10,6 @@ import BaseContacts from '@/views/Contact/BaseContacts.vue';
 import BaseCompany from '@/views/Company/BaseCompany.vue';
 
 import Archive from '@/views/Archive/Archive.vue';
-import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
-import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import settingsRoute from '@/router/routes/settings/settings';
 import { RouteRecordRaw } from 'vue-router';
@@ -28,22 +26,8 @@ import materialRoute from '@/router/routes/material/material';
 import Actions from '@/views/Settings/Actions.vue';
 import getMultyRoute from '@/router/utils/getMultyRoute';
 import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation';
-
-const changeMeta = (to: any, from: any, next: any): void => {
-  const index = routes.findIndex(route => route.name === to.name);
-  const prevIndex = routes.findIndex(route => route.name === from.name);
-
-  if (from.path !== '/' && routes[index]) {
-    if (!routes[index].meta) {
-      routes[index].meta = {};
-    }
-    if (routes[prevIndex]?.meta?.parent !== routes[index].path)
-      routes[index].meta.parent = from.path;
-  } else {
-    routes[index].meta = { parent: to?.meta?.parent || null };
-  }
-  next();
-};
+import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
+import operationAssemblyRoute from '@/router/routes/multy-use/operation-assembly';
 
 /**
  * Объект со всеми роутами
@@ -60,7 +44,9 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Главная' }
       },
 
-      getMultyRoute(taskByToperationRoute, 'task-by-toperation')
+      getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
+      getMultyRoute(operationMetallRoute, 'operation-metall'),
+      getMultyRoute(operationAssemblyRoute, 'operation-assemble')
     ]
   },
 
@@ -69,23 +55,6 @@ export const routes: RouteRecordRaw[] = [
     name: 'archive',
     component: Archive,
     meta: { title: 'Архив' }
-  },
-  {
-    path: '/metalloworking/operation-metall/:operation/:name_operation',
-    name: 'operation-metall',
-    component: OparationDetalMetalloworking,
-    props: true,
-    beforeEnter: changeMeta,
-    meta: {
-      title: 'Операции металлообработки'
-    }
-  },
-  {
-    path: '/assembly/operation-assemble/:operationId/:operationName',
-    name: 'Операция сборки',
-    component: OperationAssembly,
-    props: true,
-    beforeEnter: changeMeta
   },
 
   {
