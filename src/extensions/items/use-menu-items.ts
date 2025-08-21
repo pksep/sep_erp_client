@@ -1,6 +1,7 @@
 export const useMenuItems = [
   {
     path: '/',
+    name: 'main',
     icon: 'mainPage',
     label: 'leftMenu.generalPage',
     accessKey: 'baseProduct'
@@ -37,6 +38,7 @@ export const useMenuItems = [
   },
   {
     path: '/inventary',
+    name: 'inventary',
     icon: 'baseOfEquipmentAndInventory',
     label: 'leftMenu.machinery',
     accessKey: 'baseTech'
@@ -59,18 +61,21 @@ export const useMenuItems = [
   },
   {
     path: '/issueshipment',
+    name: 'issueshipment',
     icon: 'shippingTasks',
     label: 'leftMenu.issueShipments',
     accessKey: 'issueShipments'
   },
   {
     path: '/sclad',
+    name: 'sclad',
     icon: 'warehouse',
     label: 'leftMenu.warehouse',
     accessKey: 'sclad'
   },
   {
     path: '/production',
+    name: 'production',
     icon: 'production',
     label: 'leftMenu.production',
     accessKey: 'production'

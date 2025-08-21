@@ -6,7 +6,6 @@ import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
 import BaseTools from '@/views/Instrument/BaseTools.vue';
 import BaseEquipment from '@/views/Equipment/BaseEquipment.vue';
 import BaseDetals from '@/views/Detal/BaseDetals.vue';
-import IssueShipment from '@/views/IssueShipment/IssueShipment.vue';
 import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
@@ -16,11 +15,6 @@ import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorizat
 import BaseContacts from '@/views/Contact/BaseContacts.vue';
 import BaseCompany from '@/views/Company/BaseCompany.vue';
 
-import EditRack from '@/views/Sclad/Racks/EditRack.vue';
-import CreateRack from '@/views/Sclad/Racks/CreateRack.vue';
-import BaseInventary from '@/views/Inventary/BaseInventary.vue';
-import BaseInventaryAdd from '@/views/Inventary/BaseInventaryAdd.vue';
-import BaseInventaryEdit from '@/views/Inventary/BaseInventaryEdit.vue';
 import Archive from '@/views/Archive/Archive.vue';
 import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
 import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
@@ -37,16 +31,14 @@ import CreateProduct from '@/views/Product/CreateProduct.vue';
 import EditProduct from '@/views/Product/EditProduct.vue';
 import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
-import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 import settingsRoute from '@/router/routes/settings/settings';
 import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile/profile';
-import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
 
-import { $tt } from '@/utils/translate';
 import productionRoute from '@/router/routes/production/production';
 import scladRoute from '@/router/routes/sclad/sclad';
 import issueshipmentRoute from '@/router/routes/issueshipment/issueshipment';
+import inventaryRoute from '@/router/routes/inventary/inventary';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -76,28 +68,8 @@ export const routes: RouteRecordRaw[] = [
     meta: { title: 'Главная' }
   },
 
-  {
-    path: '/inventary/edit/:copy/:id',
-    name: 'Редактирование техники и инвентаря',
-    component: BaseInventaryEdit,
-    props: true,
-    meta: { parent: '/inventary' },
-    beforeEnter: (to, from, next) => {
-      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} техники и инвентаря`;
-      next();
-    }
-  },
-  {
-    path: '/inventary/create/',
-    name: 'Создание техники и инвентаря',
-    component: BaseInventaryAdd,
-    meta: { parent: '/inventary' }
-  },
-  {
-    path: '/inventary',
-    name: 'База Техники и Инвентаря',
-    component: BaseInventary
-  },
+  inventaryRoute,
+
   {
     path: '/archive',
     name: 'Архив',
