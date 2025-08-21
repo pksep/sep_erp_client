@@ -135,7 +135,7 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/baseequipment"
+        exit-path="baseequipment"
         route-name="equipment-edit"
         :type="props.is"
         :action="props.action"

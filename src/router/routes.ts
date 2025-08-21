@@ -58,6 +58,9 @@ export const routes: RouteRecordRaw[] = [
     meta: { title: 'Главная' }
   },
 
+  baseDetalRoute,
+  equipmentRoute,
+  instrumentRoute,
   inventaryRoute,
 
   {
@@ -113,10 +116,6 @@ export const routes: RouteRecordRaw[] = [
       next();
     }
   },
-
-  baseDetalRoute,
-  equipmentRoute,
-  instrumentRoute,
 
   {
     path: '/basematerial',

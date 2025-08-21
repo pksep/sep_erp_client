@@ -6,7 +6,7 @@ import { RouteRecordRaw } from 'vue-router';
 const inventaryChildren: RouteRecordRaw[] = [
   {
     path: '',
-    name: 'invetary',
+    name: 'inventary',
     component: BaseInventary,
     meta: { title: 'База техники и инвентаря' }
   },

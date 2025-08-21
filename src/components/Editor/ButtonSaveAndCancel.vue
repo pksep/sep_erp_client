@@ -151,7 +151,7 @@ const id = ref(+route.params.id);
 const emits = defineEmits(['save', 'print']);
 
 const exit = (): void => {
-  router.push(props.exitPath);
+  router.push({ name: props.exitPath });
   navigationStore.delitPathNavigate(route.path);
 };
 

@@ -179,7 +179,7 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/basetools"
+        exit-path="basetools"
         route-name="instrument-edit"
         :type="props.is"
         :action="props.action"
