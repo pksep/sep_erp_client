@@ -50,25 +50,24 @@
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
 import { random } from 'lodash';
-import { eSelectSpan, ModuleInclude } from '@sep-erp-server/zod-shared';
 import BaseModal from '@/layouts/BaseModal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDetalStore } from '@/stores/detal';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct';
-import TableCbed from '@/components/CbEd/TableCbed';
-import TableDetal from '@/components/BaseDetal/TableDetal';
+// import { useDetalStore } from '@/stores/detal';
+// import { useCbedStore } from '@/stores/cbed';
+// import { useProductStore } from '@/stores/product';
+import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
+import TableCbed from '@/components/CbEd/TableCbedNew.vue';
+import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
 import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import { IListType } from '@/layouts/interfaces/interfaces';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
+// const productStore = useProductStore();
+// const cbedStore = useCbedStore();
+// const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
@@ -116,7 +115,7 @@ const infoDetal = detal => {
   state.parametrs.detalKey = random(1, 999);
 };
 
-const infoModalCbed = ({ cb }) => {
+const infoModalCbed = cb => {
   if (!cb) return false;
   state.parametrs.cbed = cb.id;
   state.parametrs.cbedKey = random(1, 999);
@@ -130,84 +129,6 @@ const infoModalProduct = product => {
 
 const response = (list: IListType[]): void => {
   emits('unmount-response-detal', list);
-};
-
-const setProduct = async ({ product, e }) => {
-  state.selected.cbed = null;
-  state.isDisabled = true;
-  if (state.selected.product !== null) {
-    state.tr.product.classList.remove('passive');
-  }
-  if (state.selected.product?.id === product.id) {
-    cbedStore.clearFilterCbedByProduct();
-    detalStore.clearFilterDetalByProduct();
-    e.classList.remove('active');
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
-    state.selected.product = null;
-    return;
-  }
-
-  const res = await productStore.getAllProductById({
-    id: product.id
-  });
-  if (!res) return false;
-  state.selected.product = res;
-
-  productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
-  state.oneProductListDetal = res.listDetal;
-
-  state.tr.product = eSelectSpan(state.tr.product, e, 'active');
-};
-
-const setCbed = async ({ cbed, e }) => {
-  if (state.selected.cbed !== null) {
-    state.tr.cbed?.classList.remove('passive');
-  }
-  state.isDisabled = true;
-  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
-    e.classList.remove('active');
-    state.oneProductListDetal = [];
-    return (state.selected.cbed = null);
-  }
-  const res = await cbedStore.getOneCbEdById({
-    id: cbed.id
-  });
-  if (!res) return false;
-
-  const result = await cbedStore.getOneCbEdBelongs(res.id);
-  if (!result) return false;
-
-  res.detals = result.detals;
-  res.products = result.products;
-  state.oneProductListDetal = result.listDetal;
-  state.selected.cbed = res;
-  cbedStore.setOneCbed(res);
-
-  if (state.tr.product && state.tr.product.classList.contains('active')) {
-    state.tr.product.classList.replace('active', 'passive');
-    state.selected.product.passive = true;
-  }
-
-  state.tr.cbed = eSelectSpan(state.tr.cbed, e, 'active');
-};
-
-const setDetals = async ({ detal, e }) => {
-  if (state.selected.detal?.id === detal.id) return;
-  const res = await detalStore.getOneDetal({
-    id: detal.id,
-    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
-  });
-  state.selected.detal = res;
-  detalStore.addOneSelectDetal(res);
-
-  state.tr.detal = eSelectSpan(state.tr.detal, e, 'active');
-  state.isDisabled = false;
-  if (state.tr.cbed?.classList.contains('active')) {
-    state.tr.cbed.classList.replace('active', 'passive');
-    state.selected.cbed.passive = true;
-  }
 };
 
 onMounted(async () => {

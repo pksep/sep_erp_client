@@ -18,23 +18,26 @@
       >
         <TableProduct
           data-testid="BaseDetals-Table-Product"
-          @unmount_set_product="setProduct"
-          @unmount_db_set_product="infoModalProduct"
+          @unmount-set="setProduct"
+          @unmount-db-set="handleModalProduct"
+          :status="state.status.product"
           :filter-params="state.filterParams"
         />
         <TableCbed
           data-testid="BaseDetals-Table-Cbed"
-          @unmount_set_cbed="setCbed"
-          @unmount_db_set_cbed="infoModalCbed"
+          @unmount-set="setCbed"
+          @unmount-db-set="handleModalCbed"
+          :status="state.status.cbed"
           :filter-params="state.filterParams"
-          :listCbed="state.oneProductListCbed"
+          :list-cbed="state.oneProductListCbed"
         />
         <TableDetal
           data-testid="BaseDetals-Table-Detal"
-          @unmount_set_detal="setDetals"
-          @unmount_db_set_detal="infoDetal"
+          @unmount-set="setDetals"
+          @unmount-db-set="handleModalDetal"
+          :status="state.status.detal"
           :filter-params="state.filterParams"
-          :listDetal="state.oneProductListDetal"
+          :list-detal="state.oneProductListDetal"
         />
       </section>
       <div class="detailsdb__editing" v-if="state.hasAcess">
@@ -131,45 +134,53 @@
     </template>
   </YDialog>
   <ModalDetal
-    :data-testid="`BaseDetals-Modal-Detal${state.detalModalKey}`"
-    v-if="state.parametrs_detal"
-    :id="state.parametrs_detal"
-    @unmount="state.parametrs_detal = null"
+    :open="state.showModal.detal"
+    :id="state.parametrs.detal"
+    data-testid="BaseDetals-Modal-Detal"
+    @unmount="closeModal(EntityTypes.detal)"
   />
   <ModalCbed
-    :data-testid="`BaseDetals-Modal-Cbed${state.cbedModalKey}`"
-    :id="state.parametrs_cbed"
-    v-if="state.parametrs_cbed"
-    @unmount="state.parametrs_cbed = null"
+    :open="state.showModal.cbed"
+    :id="state.parametrs.cbed"
+    data-testid="BaseDetals-Modal-Cbed"
+    @unmount="closeModal(EntityTypes.cbed)"
   />
   <ModalProduct
-    :data-testid="`BaseDetals-Modal-Product${state.productModalKey}`"
-    v-if="state.parametrs_product"
-    :id="state.parametrs_product"
-    @unmount="state.parametrs_product = null"
+    :open="state.showModal.product"
+    :id="state.parametrs.product"
+    data-testid="BaseDetals-Modal-Product"
+    @unmount="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive, watch } from 'vue';
-import Filter from '@/UI/Filter';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import TableCbed from '@/components/CbEd/TableCbed';
-import TableDetal from '@/components/BaseDetal/TableDetal';
-import TableProduct from '@/components/BaseProduct/TableProduct';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import {
+  IzdType,
+  ModuleInclude,
+  ActionEntityTypes,
+  EntityTypes,
+  ModelDetal,
+  ModelProduct,
+  ModelCbed
+} from '@sep-erp-server/zod-shared';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
-import { ModuleInclude, ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
+import Filter from '@/UI/Filter.vue';
+import TableCbed from '@/components/CbEd/TableCbedNew.vue';
+import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
+import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -197,17 +208,7 @@ const createDialogElements = [
 
 const state = reactive({
   loader: false,
-  tr_cb: null,
   keyPromptMini: null,
-  selectEntityType: IzdType.product,
-  tr_product: null,
-  tr: null,
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
-  parametrs_cbed: null,
-  parametrs_detal: null,
-  parametrs_product: null,
-  productModalKey: random(1, 999),
   dialogOpen: false,
   banDialogOpen: false,
 
@@ -224,16 +225,31 @@ const state = reactive({
     isSortedByOwn: false,
     isDiscontinued: false
   },
-  selected: {
+  parametrs: {
+    cbed: null,
     detal: null,
-    product: null,
-    cbed: null
+    product: null
   },
+  status: {
+    cbed: null,
+    product: null,
+    detal: null
+  },
+  showModal: {
+    cbed: false,
+    product: false,
+    detal: false
+  },
+  detalModalKey: random(1, 999),
+  cbedModalKey: random(1, 999),
+  productModalKey: random(1, 999),
+  selected: null,
   selectedItem: {
     id: null,
     name: null,
     type: null
   },
+  selectEntityType: IzdType.product,
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -243,16 +259,24 @@ const state = reactive({
 const unmountFilterParams = async (filter: IStateFilterDetal) =>
   (state.filterParams = filter);
 
-const infoModalCbed = ({ cb }) => {
+const handleModalCbed = (cb: Pick<ModelCbed, 'id'>): false | void => {
   if (!cb) return false;
-  state.parametrs_cbed = cb.id;
-  state.cbedModalKey = random(1, 999);
+  state.parametrs.cbed = cb.id;
+  state.showModal.cbed = true;
 };
 
-const infoModalProduct = product => {
+const handleModalProduct = (
+  product: Pick<ModelProduct, 'id'>
+): false | void => {
   if (!product) return false;
-  state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
+  state.parametrs.product = product.id;
+  state.showModal.product = true;
+};
+
+const handleModalDetal = (detal: Pick<ModelDetal, 'id'>): false | void => {
+  if (!detal) return false;
+  state.parametrs.detal = detal.id;
+  state.showModal.detal = true;
 };
 
 watch(
@@ -275,97 +299,121 @@ const unmountCloseConfirm = (): void => {
   state.banDialogOpen = false;
 };
 
-const setDetals = async ({ detal, e }) => {
-  if (state.selected.detal?.id === detal.id) return;
+const setDetals = async (detal: ModelDetal): Promise<void> => {
+  if (state.selected && state.selected?.id === detal.id) {
+    if (state.status.product === 'passive' && state.status.cbed !== 'passive') {
+      state.status.product = 'active';
+    }
+    if (state.status.cbed === 'passive') {
+      state.status.cbed = 'active';
+    }
+    state.status.detal = null;
+    state.selected = null;
+    return;
+  }
   const res = await detalStore.getOneDetal({
     id: detal.id,
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
   });
-  state.selected.detal = res;
-  state.isDisabled = false;
   detalStore.addOneSelectDetal(res);
+  state.selected = {
+    ...detal,
+    type: EntityTypes.detal
+  };
 
-  state.tr = eSelectSpan(state.tr, e, 'active');
-  if (state.tr_cb?.classList.contains('active')) {
-    state.tr_cb.classList.replace('active', 'passive');
-    state.selected.cbed.passive = true;
+  if (state.status.cbed === 'active') {
+    state.status.cbed = 'passive';
   }
+  state.status.detal = 'active';
 };
 
-const infoDetal = () => {
-  if (!state.selected.detal) return false;
-
-  state.detalModalKey = random(1, 999);
-  state.parametrs_detal = state.selected.detal.id;
-};
-
-const setCbed = async ({ cbed, e }) => {
-  if (state.selected.cbed !== null) {
-    state.tr_cb?.classList.remove('passive');
+const setCbed = async (cbed: ModelCbed): Promise<void | false> => {
+  if (state.status.cbed !== null) {
+    state.status.cbed = 'passive';
   }
-  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
+
+  if (
+    (state.selected && state.selected?.id == cbed.id) ||
+    state.status.cbed === 'active'
+  ) {
     detalStore.clearFilterDetalByProduct();
-    e.classList.remove('active');
+    state.status.cbed = null;
+    if (state.status.detal === 'active') {
+      state.status.detal = null;
+    }
+    if (state.status.product === 'passive') {
+      state.status.product = 'active';
+    }
     state.oneProductListDetal = [];
-    state.isDisabled = true;
-    return (state.selected.cbed = null);
+    return (state.selected = null);
   }
   const res = await cbedStore.getOneCbEdById({
     id: cbed.id
   });
   if (!res) return false;
 
-  state.loader = true;
+  state.oneProductListDetal = res.listDetal;
+  state.selected = {
+    ...res,
+    type: EntityTypes.cbed
+  };
 
-  const result = await cbedStore.getOneCbEdBelongs(res.id);
-  if (!result) return false;
-  res.detals = result.detals;
-  res.products = result.products;
-  state.oneProductListDetal = result.listDetal;
-  state.selected.cbed = res;
-  cbedStore.setOneCbed(res);
-  state.loader = false;
-
-  state.isDisabled = false;
-
-  if (state.tr_product && state.tr_product.classList.contains('active')) {
-    state.tr_product.classList.replace('active', 'passive');
-    state.selected.product.passive = true;
+  if (state.status.product === 'active') {
+    state.status.product = 'passive';
   }
 
-  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
+  if (state.status.detal === 'active') {
+    state.status.detal = null;
+  }
+  state.status.cbed = 'active';
 };
 
-const setProduct = async ({ product, e }) => {
-  state.selected.cbed = null;
-  if (state.selected.product !== null) {
-    state.tr_product.classList.remove('passive');
+const setProduct = async (product: ModelProduct): Promise<void | false> => {
+  if (state.status.product !== null) {
+    state.status.product = 'passive';
   }
-  if (state.selected.product?.id === product.id) {
+  if (state.selected?.id === product.id || state.status.product === 'active') {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
-    e.classList.remove('active');
+    if (state.status.detal === 'active') {
+      state.status.detal = null;
+    }
+    if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
+      state.status.cbed = null;
+    }
+    state.status.product = null;
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
-    state.selected.product = null;
-    state.isDisabled = true;
+    state.selected = null;
     return;
   }
 
-  state.loader = true;
   const res = await productStore.getAllProductById({
     id: product.id
   });
-  state.loader = false;
   if (!res) return false;
-  state.selected.product = res;
 
   productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  state.isDisabled = false;
-  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
+  if (state.status.detal === 'active') {
+    state.status.detal = null;
+  }
+  if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
+    state.status.cbed = null;
+  }
+  state.status.product = 'active';
+
+  state.selected = {
+    ...res,
+    type: EntityTypes.product
+  };
+};
+
+const closeModal = (type: EntityTypes): void => {
+  state.parametrs[type] = null;
+  state.showModal[type] = null;
 };
 
 const createCopy = () => {

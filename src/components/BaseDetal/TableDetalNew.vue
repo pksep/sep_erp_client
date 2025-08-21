@@ -91,7 +91,11 @@ const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
   allDetal: computed(() =>
-    detalStore.allDetal.filter(item => !props.idsToIgnore.includes(item.id))
+    detalStore.allDetal.filter(item =>
+      props.idsToIgnore !== undefined
+        ? !props.idsToIgnore.includes(item.id)
+        : item
+    )
   ),
   unmountPaginationData: null
 });

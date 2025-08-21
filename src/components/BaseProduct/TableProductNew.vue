@@ -106,7 +106,11 @@ const state = reactive({
   loader: false,
   withOperationsProductsCount: [],
   allProduct: computed(() =>
-    productStore.allProduct.filter(item => !props.idsToIgnore.includes(item.id))
+    productStore.allProduct.filter(item =>
+      props.idsToIgnore !== undefined
+        ? !props.idsToIgnore.includes(item.id)
+        : item
+    )
   ),
   unmountPaginationData: null
 });

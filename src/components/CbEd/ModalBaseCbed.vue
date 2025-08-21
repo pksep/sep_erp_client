@@ -13,14 +13,14 @@
   >
     <TableProduct
       :data-testid="`${props.dataTestid}-TableProduct`"
-      @unmount_set_product="setProduct"
-      @unmount_db_set_product="infoModalProduct"
+      @unmount-set="setProduct"
+      @unmount-db-set="infoModalProduct"
       light
     />
     <TableCbed
       :data-testid="`${props.dataTestid}-TableCbed`"
-      @unmount_set_cbed="setCbed"
-      @unmount_db_set_cbed="infoModalCbed"
+      @unmount-set="setCbed"
+      @unmount-db-set="infoModalCbed"
       :list-cbed="state.oneProductListCbed"
       :ids-to-ignore="state.idsToIgnore"
       light
@@ -48,19 +48,18 @@
  */
 // import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { onMounted, reactive } from 'vue';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct.vue';
-import TableCbed from '@/components/CbEd/TableCbed';
+// import { useCbedStore } from '@/stores/cbed';
+// import { useProductStore } from '@/stores/product';
+import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
+import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
+// const productStore = useProductStore();
+// const cbedStore = useCbedStore();
 
 const emits = defineEmits(['unmount', 'responsCbed']);
 
@@ -105,39 +104,6 @@ const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   state.idsToIgnore = [...newIdsToIgnore, ...parentCbedIds].filter(id => id);
 };
 
-const setCbed = async ({ cbed, e }) => {
-  if (state.selected.cbed !== null) {
-    state.tr_cb?.classList.remove('passive');
-  }
-  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
-    e.classList.remove('active');
-    state.oneProductListDetal = [];
-    state.isDisabled = true;
-    return (state.selected.cbed = null);
-  }
-  const res = await cbedStore.getOneCbEdById({
-    id: cbed.id
-  });
-  if (!res) return false;
-
-  const result = await cbedStore.getOneCbEdBelongs(res.id);
-  if (!result) return false;
-
-  res.detals = result.detals;
-  res.products = result.products;
-  state.oneProductListDetal = result.listDetal;
-  state.selected.cbed = res;
-  cbedStore.setOneCbed(res);
-
-  if (state.tr_product && state.tr_product.classList.contains('active')) {
-    state.tr_product.classList.replace('active', 'passive');
-    state.selected.product.passive = true;
-  }
-
-  state.isDisabled = false;
-  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
-};
-
 const response = (list): void => {
   emits('responsCbed', list);
 };
@@ -146,33 +112,6 @@ const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
   state.parametrs_cbed = cb.id;
   state.cbedModalKey = random(1, 999);
-};
-
-const setProduct = async ({ product, e }) => {
-  state.selected.cbed = null;
-  if (state.selected.product !== null) {
-    state.tr_product.classList.remove('passive');
-  }
-  if (state.selected.product?.id === product.id) {
-    e.classList.remove('active');
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
-    state.selected.product = null;
-    state.isDisabled = true;
-    return;
-  }
-
-  const res = await productStore.getAllProductById({
-    id: product.id
-  });
-  if (!res) return false;
-  state.selected.product = res;
-
-  productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
-  state.oneProductListDetal = res.listDetal;
-
-  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
 };
 
 const infoModalProduct = product => {
