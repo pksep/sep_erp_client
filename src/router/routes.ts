@@ -2,7 +2,6 @@
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
 import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
-import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
 import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
@@ -14,8 +13,6 @@ import BaseCompany from '@/views/Company/BaseCompany.vue';
 
 import Archive from '@/views/Archive/Archive.vue';
 import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
-import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
-import EditMaterialBase from '@/views/Materials/BaseMaterialEdit.vue';
 import OperationAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import settingsRoute from '@/router/routes/settings/settings';
@@ -29,6 +26,7 @@ import inventaryRoute from '@/router/routes/inventary/inventary';
 import baseDetalRoute from '@/router/routes/base-detal/base-detal';
 import equipmentRoute from '@/router/routes/equipment/equipment';
 import instrumentRoute from '@/router/routes/instrument/instrument';
+import materialRoute from '@/router/routes/material/material';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -62,6 +60,7 @@ export const routes: RouteRecordRaw[] = [
   equipmentRoute,
   instrumentRoute,
   inventaryRoute,
+  materialRoute,
 
   {
     path: '/archive',
@@ -98,30 +97,6 @@ export const routes: RouteRecordRaw[] = [
   },
   issueshipmentRoute,
 
-  {
-    path: '/material/add',
-    name: 'Создание материала',
-    component: AddMaterialBase,
-    props: true,
-    meta: { parent: '/basematerial' }
-  },
-  {
-    path: '/material/edit/:copy/:id',
-    name: 'Редактирование материала',
-    component: EditMaterialBase,
-    props: true,
-    meta: { parent: '/basematerial' },
-    beforeEnter: (to, from, next) => {
-      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} материала`;
-      next();
-    }
-  },
-
-  {
-    path: '/basematerial',
-    name: 'База Материалов',
-    component: BaseMaterial
-  },
   {
     path: '/filebase',
     name: 'База Файлов',
