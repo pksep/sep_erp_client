@@ -1,6 +1,5 @@
 // Views
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
-import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
 import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
@@ -27,6 +26,7 @@ import baseDetalRoute from '@/router/routes/base-detal/base-detal';
 import equipmentRoute from '@/router/routes/equipment/equipment';
 import instrumentRoute from '@/router/routes/instrument/instrument';
 import materialRoute from '@/router/routes/material/material';
+import Actions from '@/views/Settings/Actions.vue';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -53,19 +53,15 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'main',
     component: WorkTable,
-    meta: { title: 'Главная' }
+    meta: { title: 'Главная' },
+    children: []
   },
-
-  baseDetalRoute,
-  equipmentRoute,
-  instrumentRoute,
-  inventaryRoute,
-  materialRoute,
 
   {
     path: '/archive',
-    name: 'Архив',
-    component: Archive
+    name: 'archive',
+    component: Archive,
+    meta: { title: 'Архив' }
   },
   {
     path: '/metalloworking/operation-metall/:operation/:name_operation',
@@ -87,59 +83,33 @@ export const routes: RouteRecordRaw[] = [
 
   {
     path: '/resultwork',
-    name: 'Результаты работ ',
-    component: ResultWork
+    name: 'resultwork',
+    component: ResultWork,
+    meta: { title: 'Результаты работ' }
   },
   {
     path: '/library',
     name: 'Библиотека ',
     component: Library
   },
-  issueshipmentRoute,
 
   {
     path: '/filebase',
-    name: 'База Файлов',
-    component: BaseFile
+    name: 'filebase',
+    component: BaseFile,
+    meta: { title: 'База Файлов' }
   },
   {
     path: '/contactbase',
-    name: 'База контактов',
-    component: BaseContacts
+    name: 'contactbase',
+    component: BaseContacts,
+    meta: { title: 'База контактов' }
   },
   {
     path: '/companybase',
-    name: 'Компании',
-    component: BaseCompany
-  },
-  settingsRoute,
-  profileRoute,
-  productionRoute,
-  scladRoute,
-
-  {
-    path: '/materials/:instance',
-    name: 'Материалы',
-    component: MaterialsPage,
-    beforeEnter: (to, from, next) => {
-      const instance = to.params.instance;
-      switch (instance) {
-        case '1':
-          to.meta.title = `Базы материалов; материалы для заготовок`;
-          break;
-        case '2':
-          to.meta.title = `Базы материалов; покупные детали`;
-          break;
-        case '3':
-          to.meta.title = `Базы материалов; расходные материалы`;
-          break;
-
-        default:
-          to.meta.title = `Базы материалов`;
-          break;
-      }
-      next();
-    }
+    name: 'companybase',
+    component: BaseCompany,
+    meta: { title: 'Компаний' }
   },
 
   {
@@ -170,7 +140,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/actions',
     name: 'actions',
-    component: () => import('@/views/Settings/Actions'),
+    component: Actions,
     meta: {
       title: 'История действий'
     }
@@ -179,5 +149,26 @@ export const routes: RouteRecordRaw[] = [
     path: '/:catchAll(.*)',
     name: 'Страница не найдена',
     component: NotFound
-  }
+  },
+
+  // Настройки
+  settingsRoute,
+  // Профиль
+  profileRoute,
+  // Производство
+  productionRoute,
+  // Задачи на отгрузку
+  issueshipmentRoute,
+  // Склад
+  scladRoute,
+  // База деталей
+  baseDetalRoute,
+  // База оборудования
+  equipmentRoute,
+  // База инструмента и оснастки
+  instrumentRoute,
+  // База техники и инвентаря
+  inventaryRoute,
+  // База материалов
+  materialRoute
 ];
