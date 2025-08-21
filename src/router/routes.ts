@@ -5,7 +5,6 @@ import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
 import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
-import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation.vue';
 import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
 import BaseContacts from '@/views/Contact/BaseContacts.vue';
 import BaseCompany from '@/views/Company/BaseCompany.vue';
@@ -27,6 +26,8 @@ import equipmentRoute from '@/router/routes/equipment/equipment';
 import instrumentRoute from '@/router/routes/instrument/instrument';
 import materialRoute from '@/router/routes/material/material';
 import Actions from '@/views/Settings/Actions.vue';
+import getMultyRoute from '@/router/utils/getMultyRoute';
+import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -51,10 +52,16 @@ const changeMeta = (to: any, from: any, next: any): void => {
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'main',
-    component: WorkTable,
-    meta: { title: 'Главная' },
-    children: []
+    children: [
+      {
+        path: '',
+        name: 'main',
+        component: WorkTable,
+        meta: { title: 'Главная' }
+      },
+
+      getMultyRoute(taskByToperationRoute, 'task-by-toperation')
+    ]
   },
 
   {
@@ -110,14 +117,6 @@ export const routes: RouteRecordRaw[] = [
     name: 'companybase',
     component: BaseCompany,
     meta: { title: 'Компаний' }
-  },
-
-  {
-    path: '/task-by-toperation',
-    meta: { parent: '/production-task' },
-    name: 'Производственные задания по операции',
-    component: ProductionTaskByTOperation,
-    beforeEnter: changeMeta
   },
 
   {
