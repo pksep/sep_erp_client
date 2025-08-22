@@ -1,4 +1,8 @@
-import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import {
+  ITableItemPopover,
+  IYModal,
+  IYModalEmit
+} from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalProductionTaskOneProps extends IDataTestidProp {
@@ -35,3 +39,7 @@ export interface IProductionTaskPosition {
   myQuantity: number;
   timeToProductionMyQuantity: string;
 }
+
+export interface IProductionTaskPositionWithAction
+  extends IProductionTaskPosition,
+    ITableItemPopover {}

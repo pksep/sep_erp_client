@@ -110,24 +110,37 @@
     </template>
 
     <template #body>
-      <YTableRow class="production-task-position-table__row">
+      <YTableRow
+        v-for="(item, idx) in state.items"
+        :key="item.id"
+        class="production-task-position-table__row"
+      >
         <!-- Перетаскивание -->
         <YTableTd class="production-task-position-table__td">
           <div class="production-task-position-table__wrapper"></div>
         </YTableTd>
 
         <!-- popover -->
-        <YTableTd class="production-task-position-table__td">
+        <YTableTd
+          class="production-task-position-table__td"
+          @click.stop="togglePopover(item.id, $event)"
+        >
           <div class="production-task-position-table__wrapper">
             <YPopover
               class="production-task-position-table__popover"
               tooltip="Заказы и др."
+              :is-show="statePopover.popoverOpen[item.id]"
+              :options="item.popover"
+              @close="closePopover(item.id)"
+              @click.stop="togglePopover(item.id, $event)"
             />
           </div>
         </YTableTd>
 
         <!-- № -->
-        <YTableTd class="production-task-position-table__td center"></YTableTd>
+        <YTableTd class="production-task-position-table__td center">
+          {{ idx }}
+        </YTableTd>
 
         <!-- Изображение -->
         <YTableTd class="production-task-position-table__td">
@@ -141,77 +154,110 @@
         </YTableTd>
 
         <!-- Обозначение -->
-        <YTableTd class="production-task-position-table__td"></YTableTd>
+        <YTableTd class="production-task-position-table__td">
+          {{ item.designation }}
+        </YTableTd>
 
         <!-- Наименование -->
-        <YTableTd class="production-task-position-table__td link"></YTableTd>
+        <YTableTd class="production-task-position-table__td link">
+          {{ item.name }}
+        </YTableTd>
 
         <!-- № заказа покупателя -->
-        <YTableTd class="production-task-position-table__td center"></YTableTd>
+        <YTableTd class="production-task-position-table__td center">
+          {{ item.numberOrder }}
+        </YTableTd>
 
         <!-- Дата по срочности -->
-        <YTableTd class="production-task-position-table__td center"></YTableTd>
+        <YTableTd class="production-task-position-table__td center">
+          {{ item.dateUrgency }}
+        </YTableTd>
 
         <!-- Дата плановой отгрузки -->
-        <YTableTd class="production-task-position-table__td center"></YTableTd>
+        <YTableTd class="production-task-position-table__td center">
+          {{ item.dateShipment }}
+        </YTableTd>
 
         <!-- Заказано -->
-        <YTableTd class="production-task-position-table__td center"></YTableTd>
+        <YTableTd class="production-task-position-table__td center">
+          {{ item.ordered }}
+        </YTableTd>
 
         <!-- Запланировано по ПЗ -->
-        <YTableTd class="production-task-position-table__td center"></YTableTd>
+        <YTableTd class="production-task-position-table__td center">
+          {{ item.planedByProductionTask }}
+        </YTableTd>
 
         <!-- Доступ к планированию по ПЗ -->
-        <YTableTd class="production-task-position-table__td center"></YTableTd>
+        <YTableTd class="production-task-position-table__td center">
+          {{ item.accessPlaned }}
+        </YTableTd>
 
         <!-- Операции -->
-        <YTableTd
-          class="production-task-position-table__td center link"
-        ></YTableTd>
+        <YTableTd class="production-task-position-table__td center link">
+          {{ item.operations }}
+        </YTableTd>
 
         <!-- Готовность в % -->
         <YTableTd class="production-task-position-table__td">
           <div class="production-task-position-table__wrapper">
             <div class="production-task-position-table__progress-wrapper">
               <YCircularProgress
-                :percent="0"
+                :percent="item.readness"
                 class="production-task-position-table__progress"
               />
               <div class="production-task-position-table__progress-value">
-                {{ 100 }} %
+                {{ item.readness }} %
               </div>
             </div>
           </div>
         </YTableTd>
 
         <!-- Дефицит -->
-        <YTableTd class="production-task-position-table__td"></YTableTd>
+        <YTableTd class="production-task-position-table__td">
+          {{ item.deficit }}
+        </YTableTd>
 
         <!-- Время изготовления 1 шт ч/мин -->
-        <YTableTd class="production-task-position-table__td"></YTableTd>
+        <YTableTd class="production-task-position-table__td">
+          {{ item.timeToProduction }}
+        </YTableTd>
 
         <!-- СВОЕ кол-во -->
         <YTableTd class="production-task-position-table__td">
           <div class="production-task-position-table__wrapper">
             <YInputNumber
+              v-model="item.myQuantity"
               class="production-task-position-table__input minor"
               size="small"
+              is-integer
             />
           </div>
         </YTableTd>
 
         <!-- Время изготовления СВОЕго ч/мин -->
-        <YTableTd class="production-task-position-table__td"></YTableTd>
+        <YTableTd class="production-task-position-table__td">
+          {{ item.timeToProductionMyQuantity }}
+        </YTableTd>
       </YTableRow>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
+import { IProductionTaskPositionWithAction } from '@/views/Production/ProductionTask/interfaces/production-task';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'ProductionTaskPositionTable'
+});
+
+const { closePopover, state: statePopover, togglePopover } = usePopover();
+
+const state = reactive<{ items: IProductionTaskPositionWithAction[] }>({
+  items: []
 });
 </script>
 
