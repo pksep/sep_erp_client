@@ -784,7 +784,12 @@ const saveOrder = async () => {
         setTimeout(() => {
           router
             .push({
-              path: `/addorder/true/false/${res.id}`
+              name: 'issueshipment-edit-order',
+              params: {
+                edit: 'true',
+                parent: 'false',
+                id: res.id
+              }
             })
             .then(() => {
               window.location.reload();

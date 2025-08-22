@@ -161,7 +161,12 @@
                   >
                     <router-link
                       :to="{
-                        path: `/complect_kit/${state.assembly.id}/null/null`
+                        name: 'complect-kit',
+                        params: {
+                          assembly_id: state.assembly.id,
+                          childId: 'null',
+                          childType: 'null'
+                        }
                       }"
                       target="_blank"
                       data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsLink"
