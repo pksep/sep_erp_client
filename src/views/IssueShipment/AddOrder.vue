@@ -384,7 +384,8 @@ import { useShipmentStore } from '@/stores/shipments';
 import {
   ActionEntityTypes,
   EnumCompanyType,
-  IzdType
+  IzdType,
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
@@ -662,8 +663,14 @@ const changeDateByUrgency = date => {
 };
 
 const copyProduct = () => {
-  const url = `/product/edit/true/${state.selectedProduct.id}`;
-  window.open(url, '_blank');
+  const { href } = router.resolve({
+    name: 'product-edit',
+    params: {
+      id: state.selectedProduct.id,
+      copy: 'true'
+    }
+  });
+  openInNewTab(href);
 };
 
 const openBuyersModal = () => {

@@ -1670,9 +1670,15 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
 
   if (assemble?.length) {
     const assemblyId = assemble[0].id;
-    window.open(
-      `${window.location.origin}/complect_kit/${assemblyId}/null/null`
-    );
+    const { href } = router.resolve({
+      name: 'complect-kit',
+      params: {
+        id: assemblyId,
+        childId: 'null',
+        childType: 'null'
+      }
+    });
+    openInNewTab(href);
   } else {
     showMessage('', 'Изделие не отправлено на сборку', 'i');
   }
