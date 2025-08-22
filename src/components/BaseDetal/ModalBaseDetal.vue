@@ -3,10 +3,12 @@
     :openModal="state.openModal"
     title="База деталей"
     :is-disabled="state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
     :list="props.listDetal"
     :data-testid="props.dataTestid"
     v-model="state.selected.detal"
     @response="response"
+    @response-add="responseAdd"
     @setIgnoreIds="setIgnoreIds"
     @unmount="closeModal"
   >
@@ -80,6 +82,7 @@ const emits = defineEmits(['unmount-response-detal', 'unmount']);
 const state = reactive({
   oneProductListCbed: [],
   oneProductListDetal: [],
+  isDisabledAdd: false,
   selected: {
     product: null,
     cbed: null,
@@ -130,6 +133,15 @@ const infoModalProduct = product => {
 
 const response = (list: IListType[]): void => {
   emits('unmount-response-detal', list);
+};
+
+const responseAdd = (): void => {
+  if (props.get_one) {
+    state.isDisabledAdd = true;
+  } else {
+    state.isDisabled = true;
+    state.isDisabledAdd = true;
+  }
 };
 
 const setProduct = async ({ product, e }) => {
