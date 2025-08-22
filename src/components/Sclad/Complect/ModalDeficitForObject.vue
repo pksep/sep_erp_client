@@ -1069,6 +1069,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
+import { useRouter } from 'vue-router';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1078,6 +1079,7 @@ const metalWorkingStore = useMetalworkingStore();
 const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
   prevIzd: () => []
@@ -1293,7 +1295,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const setObject = (entity, type) => {

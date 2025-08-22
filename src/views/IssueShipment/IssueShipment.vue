@@ -19,7 +19,12 @@
         size="small"
         type="primary"
         class="action-btns__btn"
-        @click="router.push({ name: 'issueshipment-add-order' })"
+        @click="
+          router.push({
+            name: 'issueshipment-add-order',
+            params: { edit: 'false', parent: 'null', id: 'null' }
+          })
+        "
         data-testid="IssueShipment-ActionsButtons-AddOrder"
       >
         <template v-slot:left-icon>

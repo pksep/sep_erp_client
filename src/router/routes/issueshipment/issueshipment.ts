@@ -10,9 +10,10 @@ const issueshipmentChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: 'add',
+    path: 'add/:edit/:parent/:id/',
     name: 'issueshipment-add-order',
     component: AddOrder,
+    props: true,
     meta: { parent: '/issueshipment', title: 'Создание заказа' }
   },
 

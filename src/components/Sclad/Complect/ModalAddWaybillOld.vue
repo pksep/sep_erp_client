@@ -2001,6 +2001,7 @@ import {
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { useRouter } from 'vue-router';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
@@ -2008,6 +2009,7 @@ const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 const metalWorkingStore = useMetalworkingStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalAddWaybillProps>(), {
   type_open: 'see'
@@ -2198,7 +2200,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const falseStatus = () => {

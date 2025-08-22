@@ -1406,6 +1406,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 import { useCompanyStore } from '@/stores/company';
+import { useRouter } from 'vue-router';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
@@ -1414,6 +1415,7 @@ const authStore = useAuthStore();
 const companyStore = useCompanyStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalDeepDeficitForObjectProps>(), {});
 const emit = defineEmits(['unmount']);
@@ -1506,7 +1508,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const pushingComplect = async () => {

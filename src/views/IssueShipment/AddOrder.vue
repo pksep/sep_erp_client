@@ -296,7 +296,8 @@
 
       <ButtonSaveAndCancel
         @save="saveOrder"
-        exit-path="/issueshipment"
+        exit-path="issueshipment"
+        route-name="issueshipment-edit"
         :type="ActionEntityTypes.shipment"
         :action="
           route.params.edit === 'true' ? ActionsEnum.update : ActionsEnum.create

@@ -179,7 +179,12 @@ const addOrderInProduct = async () => {
   const id = +route.params.id;
   await router.push({ path: `/` });
   await router.push({
-    path: `/addorder/false/${props.parentId || id}/0`
+    name: 'issueshipment-add-order',
+    params: {
+      edit: 'false',
+      parent: props.parentId || id,
+      id: 0
+    }
   });
 };
 
