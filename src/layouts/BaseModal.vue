@@ -363,14 +363,14 @@ const returnList = (): void => {
 };
 
 const deleteItem = id => {
-  if (props.list.length > 0) {
+  state.list = state.list.filter(cb => cb.id != id);
+  if (state.list.length > 0) {
     state.isDisabledAdd = false;
-    state.isDisabled = false;
+    state.isDisabled = true;
   } else {
     state.isDisabledAdd = true;
     state.isDisabled = true;
   }
-  state.list = state.list.filter(cb => cb.id != id);
   setIgnoreIdsList();
   emits('response-add', state.list);
   state.isDelete = true;
