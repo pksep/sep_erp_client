@@ -42,7 +42,7 @@
     >
       <YTable
         ref="scroll"
-        class="base-pagination-table__table"
+        :class="`base-pagination-table__table ${props.type}`"
         :data-testid="`BasePaginationTable-Table-${props.type}`"
         @unmount-scroll="e => nextTick(() => callPagination(e))"
       >
@@ -168,7 +168,7 @@ const callPagination = (event: Event): void => {
     itemsCount: props.totalItemsCount,
     itemsLength: props.itemsLength,
     state: state,
-    scrollElement: `.scroll-wrapper__slot`
+    scrollElement: `.${props.type} .scroll-wrapper__slot`
   });
 
   state.loader = false;
@@ -229,17 +229,23 @@ defineExpose({
 }
 
 .base-pagination-table__wrapper {
-  margin: 0 12px 12px;
+  margin-top: 0;
+  margin-bottom: 12px;
+  margin-left: 12px;
+  margin-right: 12px;
 }
+
+.base-pagination-table__wrapper:has(
+    > .scroll-wrapper .scroll-wrapper__track_vertical
+  ) {
+  margin-right: 3px;
+}
+
 .base-pagination-table__table {
   height: calc(100vh - 370px);
   --th-vertical-padding: 13px;
   --th-horizontal-padding: 8px;
   --td-vertical-padding: 11.5px;
   --td-horizontal-padding: 8px;
-}
-
-:deep(.table-row.active) {
-  background-color: var(--blue21);
 }
 </style>

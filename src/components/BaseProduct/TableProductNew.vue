@@ -15,13 +15,23 @@
       :light="props.light"
     >
       <template v-slot:header>
-        <YTableTh data-testid="TableProduct-TableHead-Designation" width="25%">
+        <YTableTh
+          data-testid="TableProduct-TableHead-Designation"
+          class="table-product__designation"
+        >
           Обозначение
         </YTableTh>
-        <YTableTh width="20%" data-testid="TableProduct-TableHead-Article">
+        <YTableTh
+          data-testid="TableProduct-TableHead-Article"
+          class="table-product__articl"
+        >
           Артикул
         </YTableTh>
-        <YTableTh width="55%" data-testid="TableProduct-TableHead-Name">
+        <YTableTh
+          width="55%"
+          data-testid="TableProduct-TableHead-Name"
+          class="table-product__name"
+        >
           Наименование
         </YTableTh>
       </template>
@@ -144,4 +154,14 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.table-product__designation {
+  width: 112px;
+}
+.table-product__name {
+  width: 297px;
+}
+.table-product__articl {
+  width: 112px;
+}
+</style>

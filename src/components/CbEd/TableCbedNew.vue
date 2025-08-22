@@ -15,10 +15,16 @@
       @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
-        <YTableTh data-testid="TableCbed-TableHead-Designation" width="36%">
+        <YTableTh
+          class="table-cbed__designation"
+          data-testid="TableCbed-TableHead-Designation"
+        >
           Обозначение
         </YTableTh>
-        <YTableTh width="66%" data-testid="TableCbed-TableHead-Name">
+        <YTableTh
+          class="table-cbed__name"
+          data-testid="TableCbed-TableHead-Name"
+        >
           Наименование
         </YTableTh>
       </template>
@@ -131,4 +137,11 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.table-cbed__designation {
+  width: 181px;
+}
+.table-cbed__name {
+  width: 340px;
+}
+</style>

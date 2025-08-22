@@ -5,22 +5,24 @@
     :is-disabled="stateSelect.isDisabled"
     :list="props.listCbed"
     :data-testid="props.dataTestid"
-    v-model="stateSelect.selected.cbed"
+    v-model="stateSelect.selected"
     :relative-cbed-id="props.relativeCbedId"
     @response="response"
     @set-ignore-ids="setIgnoreIds"
-    @unmount="closeModal"
+    @unmount="closeMainModal"
   >
     <TableProduct
       :data-testid="`${props.dataTestid}-TableProduct`"
       @unmount-set="setProduct"
       @unmount-db-set="handleModalProduct"
+      :status="stateSelect.status.product"
       light
     />
     <TableCbed
       :data-testid="`${props.dataTestid}-TableCbed`"
       @unmount-set="setCbed"
       @unmount-db-set="handleModalCbed"
+      :status="stateSelect.status.cbed"
       :list-cbed="stateSelect.oneProductListCbed"
       :ids-to-ignore="state.idsToIgnore"
       light
@@ -28,11 +30,13 @@
   </BaseModal>
   <ModalCbed
     :open="stateSelect.showModal.cbed"
+    @unmount="closeModal(EntityTypes.cbed)"
     :id="stateSelect.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
   />
   <ModalProduct
     :open="stateSelect.showModal.product"
+    @unmount="closeModal(EntityTypes.product)"
     :id="stateSelect.parametrs.product"
     :data-testid="`${props.dataTestid}-ModalProduct`"
   />
@@ -53,13 +57,15 @@ import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { useDetalsSelection } from '@/extensions/use-detals-selection';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const {
   state: stateSelect,
   setCbed,
   setProduct,
   handleModalCbed,
-  handleModalProduct
+  handleModalProduct,
+  closeModal
 } = useDetalsSelection();
 
 const emits = defineEmits(['unmount', 'responsCbed']);
@@ -106,7 +112,7 @@ onMounted(() => {
   ].filter(id => id);
 });
 
-const closeModal = (): void => {
+const closeMainModal = (): void => {
   state.openModal = false;
 
   emits('unmount');

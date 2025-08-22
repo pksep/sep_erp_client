@@ -16,15 +16,13 @@
     >
       <template v-slot:header>
         <YTableTh
-          class="table-yui-kit__th colored"
-          width="36%"
+          class="table-detal__designation"
           data-testid="TableDetal-TableHead-Designation"
         >
           Обозначение
         </YTableTh>
         <YTableTh
-          class="table-yui-kit__th colored"
-          width="66%"
+          class="table-detal__name"
           data-testid="TableDetal-TableHead-Name"
         >
           Наименование
@@ -142,4 +140,11 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.table-detal__designation {
+  width: 181px;
+}
+.table-detal__name {
+  width: 340px;
+}
+</style>

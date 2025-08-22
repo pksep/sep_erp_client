@@ -105,7 +105,6 @@ export const useDetalsSelection = () => {
       (state.selected && state.selected?.id === cbed.id) ||
       state.status.cbed === 'active'
     ) {
-      cbedStore.clearFilterCbedByProduct();
       detalStore.clearFilterDetalByProduct();
       state.status.cbed = null;
       state.status.detal = null;
