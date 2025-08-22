@@ -155,7 +155,7 @@ import { useAccessories } from '@/extensions/items/use-info-accessories';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalEquipment from '@/components/Equipment/ModalInformation';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import type { IAccessoryProps } from './interface/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

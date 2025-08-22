@@ -11,18 +11,18 @@
     @unmount="closeModal"
   >
     <TableProduct
-      @unmount_set_product="setProduct"
-      @unmount_db_set_product="infoModalProduct"
+      @unmount-set="setProduct"
+      @unmount-db-set="handleModalProduct"
     />
     <TableCbed
-      @unmount_set_cbed="setCbed"
-      @unmount_db_set_cbed="infoModalCbed"
-      :list-cbed="state.oneProductListCbed"
+      @unmount-set="setCbed"
+      @unmount-db-set="handleModalCbed"
+      :list-cbed="stateSelect.oneProductListCbed"
     />
     <TableDetal
-      @unmount_set_detal="setDetals"
-      @unmount_db_set_detal="infoDetal"
-      :list-detal="state.oneProductListDetal"
+      @unmount-set="setDetals"
+      @unmount-db-set="handleModalDetal"
+      :list-detal="stateSelect.oneProductListDetal"
       :ids-to-ignore="state.idsToIgnore"
     />
   </BaseModal>
@@ -56,18 +56,13 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-// import { useDetalStore } from '@/stores/detal';
-// import { useCbedStore } from '@/stores/cbed';
-// import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
 import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import { IListType } from '@/layouts/interfaces/interfaces';
+import { useDetalsSelection } from '@/extensions/use-detals-selection';
 
-// const productStore = useProductStore();
-// const cbedStore = useCbedStore();
-// const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
@@ -75,6 +70,16 @@ const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
   listDetal: () => []
 });
 const emits = defineEmits(['unmount-response-detal', 'unmount']);
+
+const {
+  state: stateSelect,
+  setCbed,
+  setProduct,
+  setDetals,
+  handleModalCbed,
+  handleModalDetal,
+  handleModalProduct
+} = useDetalsSelection();
 
 const state = reactive({
   oneProductListCbed: [],
@@ -108,23 +113,6 @@ const state = reactive({
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
-};
-
-const infoDetal = detal => {
-  state.parametrs.detal = detal.id;
-  state.parametrs.detalKey = random(1, 999);
-};
-
-const infoModalCbed = cb => {
-  if (!cb) return false;
-  state.parametrs.cbed = cb.id;
-  state.parametrs.cbedKey = random(1, 999);
-};
-
-const infoModalProduct = product => {
-  if (!product) return false;
-  state.parametrs.product = product.id;
-  state.parametrs.productKey = random(1, 999);
 };
 
 const response = (list: IListType[]): void => {

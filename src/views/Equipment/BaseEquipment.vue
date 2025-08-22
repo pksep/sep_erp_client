@@ -62,7 +62,7 @@
 import { computed, reactive, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
-import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
+import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 

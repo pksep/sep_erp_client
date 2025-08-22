@@ -2,10 +2,10 @@
   <BaseModal
     title="База сборочных единиц"
     :open-modal="state.openModal"
-    :is-disabled="state.isDisabled"
+    :is-disabled="stateSelect.isDisabled"
     :list="props.listCbed"
     :data-testid="props.dataTestid"
-    v-model="state.selected.cbed"
+    v-model="stateSelect.selected.cbed"
     :relative-cbed-id="props.relativeCbedId"
     @response="response"
     @set-ignore-ids="setIgnoreIds"
@@ -14,29 +14,27 @@
     <TableProduct
       :data-testid="`${props.dataTestid}-TableProduct`"
       @unmount-set="setProduct"
-      @unmount-db-set="infoModalProduct"
+      @unmount-db-set="handleModalProduct"
       light
     />
     <TableCbed
       :data-testid="`${props.dataTestid}-TableCbed`"
       @unmount-set="setCbed"
-      @unmount-db-set="infoModalCbed"
-      :list-cbed="state.oneProductListCbed"
+      @unmount-db-set="handleModalCbed"
+      :list-cbed="stateSelect.oneProductListCbed"
       :ids-to-ignore="state.idsToIgnore"
       light
     />
   </BaseModal>
   <ModalCbed
-    :id="state.parametrs_cbed"
-    :key="state.cbedModalKey"
+    :open="stateSelect.showModal.cbed"
+    :id="stateSelect.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
-    v-if="state.parametrs_cbed"
   />
   <ModalProduct
-    :id="state.parametrs_product"
-    :key="state.productModalKey"
+    :open="stateSelect.showModal.product"
+    :id="stateSelect.parametrs.product"
     :data-testid="`${props.dataTestid}-ModalProduct`"
-    v-if="state.parametrs_product"
   />
 </template>
 <script setup lang="ts">
@@ -47,19 +45,22 @@
  * Кликнул на селект "Добавить" - "Сборочную единицу (тип СБ)"
  */
 // import { ModuleInclude } from '@sep-erp-server/zod-shared';
-import { random } from 'lodash';
 import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { onMounted, reactive } from 'vue';
-// import { useCbedStore } from '@/stores/cbed';
-// import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import { useDetalsSelection } from '@/extensions/use-detals-selection';
 
-// const productStore = useProductStore();
-// const cbedStore = useCbedStore();
+const {
+  state: stateSelect,
+  setCbed,
+  setProduct,
+  handleModalCbed,
+  handleModalProduct
+} = useDetalsSelection();
 
 const emits = defineEmits(['unmount', 'responsCbed']);
 
@@ -73,21 +74,7 @@ const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
 });
 
 const state = reactive({
-  isDisabled: true,
-  tr: null,
-  tr_cb: null,
-  tr_product: null,
-  oneProductListCbed: [],
-  parametrs_cbed: null,
-  parametrs_product: null,
-  productModalKey: random(1, 999),
-  cbedModalKey: 0,
   units: ['шт', 'л', 'кг', 'м', 'м.куб'],
-  selected: {
-    detal: null,
-    product: null,
-    cbed: null
-  },
   selectedItem: {
     id: null,
     name: null,
@@ -106,18 +93,6 @@ const setIgnoreIds = (newIdsToIgnore: number[]): void => {
 
 const response = (list): void => {
   emits('responsCbed', list);
-};
-
-const infoModalCbed = ({ cb }) => {
-  if (!cb) return false;
-  state.parametrs_cbed = cb.id;
-  state.cbedModalKey = random(1, 999);
-};
-
-const infoModalProduct = product => {
-  if (!product) return false;
-  state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
 };
 
 onMounted(() => {

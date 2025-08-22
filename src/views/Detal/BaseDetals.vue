@@ -20,24 +20,24 @@
           data-testid="BaseDetals-Table-Product"
           @unmount-set="setProduct"
           @unmount-db-set="handleModalProduct"
-          :status="state.status.product"
+          :status="stateSelect.status.product"
           :filter-params="state.filterParams"
         />
         <TableCbed
           data-testid="BaseDetals-Table-Cbed"
           @unmount-set="setCbed"
           @unmount-db-set="handleModalCbed"
-          :status="state.status.cbed"
+          :status="stateSelect.status.cbed"
           :filter-params="state.filterParams"
-          :list-cbed="state.oneProductListCbed"
+          :list-cbed="stateSelect.oneProductListCbed"
         />
         <TableDetal
           data-testid="BaseDetals-Table-Detal"
           @unmount-set="setDetals"
           @unmount-db-set="handleModalDetal"
-          :status="state.status.detal"
+          :status="stateSelect.status.detal"
           :filter-params="state.filterParams"
-          :list-detal="state.oneProductListDetal"
+          :list-detal="stateSelect.oneProductListDetal"
         />
       </section>
       <div class="detailsdb__editing" v-if="state.hasAcess">
@@ -54,7 +54,7 @@
         </YButton>
         <YButton
           size="small"
-          :disabled="state.isDisabled"
+          :disabled="stateSelect.isDisabled"
           @click="createCopy"
           data-testid="BaseDetals-Button-CreateCopy"
         >
@@ -66,7 +66,7 @@
         <YButton
           data-testid="BaseDetals-Button-Edit"
           size="small"
-          :disabled="state.isDisabled"
+          :disabled="stateSelect.isDisabled"
           @click="edit"
         >
           <template v-slot:left-icon>
@@ -76,7 +76,7 @@
         </YButton>
         <YButton
           size="small"
-          :disabled="state.isDisabled"
+          :disabled="stateSelect.isDisabled"
           @click="openBanDialog"
           data-testid="BaseDetals-Button-Archive"
         >
@@ -134,41 +134,32 @@
     </template>
   </YDialog>
   <ModalDetal
-    :open="state.showModal.detal"
-    :id="state.parametrs.detal"
+    :open="stateSelect.showModal.detal"
+    :id="stateSelect.parametrs.detal"
     data-testid="BaseDetals-Modal-Detal"
     @unmount="closeModal(EntityTypes.detal)"
   />
   <ModalCbed
-    :open="state.showModal.cbed"
-    :id="state.parametrs.cbed"
+    :open="stateSelect.showModal.cbed"
+    :id="stateSelect.parametrs.cbed"
     data-testid="BaseDetals-Modal-Cbed"
     @unmount="closeModal(EntityTypes.cbed)"
   />
   <ModalProduct
-    :open="state.showModal.product"
-    :id="state.parametrs.product"
+    :open="stateSelect.showModal.product"
+    :id="stateSelect.parametrs.product"
     data-testid="BaseDetals-Modal-Product"
     @unmount="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import {
-  IzdType,
-  ModuleInclude,
-  ActionEntityTypes,
-  EntityTypes,
-  ModelDetal,
-  ModelProduct,
-  ModelCbed
-} from '@sep-erp-server/zod-shared';
+import { useDetalsSelection } from '@/extensions/use-detals-selection';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 
 import Filter from '@/UI/Filter.vue';
@@ -181,12 +172,24 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const router = useRouter();
+
+const {
+  state: stateSelect,
+  setDetals,
+  setCbed,
+  setProduct,
+  handleModalProduct,
+  handleModalCbed,
+  handleModalDetal,
+  closeModal
+} = useDetalsSelection();
 
 const createDialogElements = [
   {
@@ -208,15 +211,12 @@ const createDialogElements = [
 
 const state = reactive({
   loader: false,
-  keyPromptMini: null,
   dialogOpen: false,
   banDialogOpen: false,
 
   productOperation: [],
   cbedOperation: [],
   detalOperation: [],
-  oneProductListCbed: [],
-  oneProductListDetal: [],
   isDisabled: true,
 
   filterParams: {
@@ -225,31 +225,11 @@ const state = reactive({
     isSortedByOwn: false,
     isDiscontinued: false
   },
-  parametrs: {
-    cbed: null,
-    detal: null,
-    product: null
-  },
-  status: {
-    cbed: null,
-    product: null,
-    detal: null
-  },
-  showModal: {
-    cbed: false,
-    product: false,
-    detal: false
-  },
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
-  productModalKey: random(1, 999),
-  selected: null,
   selectedItem: {
     id: null,
     name: null,
     type: null
   },
-  selectEntityType: IzdType.product,
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -259,39 +239,15 @@ const state = reactive({
 const unmountFilterParams = async (filter: IStateFilterDetal) =>
   (state.filterParams = filter);
 
-const handleModalCbed = (cb: Pick<ModelCbed, 'id'>): false | void => {
-  if (!cb) return false;
-  state.parametrs.cbed = cb.id;
-  state.showModal.cbed = true;
-};
-
-const handleModalProduct = (
-  product: Pick<ModelProduct, 'id'>
-): false | void => {
-  if (!product) return false;
-  state.parametrs.product = product.id;
-  state.showModal.product = true;
-};
-
-const handleModalDetal = (detal: Pick<ModelDetal, 'id'>): false | void => {
-  if (!detal) return false;
-  state.parametrs.detal = detal.id;
-  state.showModal.detal = true;
-};
-
 watch(
   () => state.filterParams,
   () => {
-    state.selected = {
-      detal: null,
-      cbed: null,
-      product: null
-    };
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
+    stateSelect.selected = null;
+    stateSelect.oneProductListCbed = [];
+    stateSelect.oneProductListDetal = [];
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
-    state.isDisabled = true;
+    stateSelect.isDisabled = true;
   }
 );
 
@@ -299,178 +255,40 @@ const unmountCloseConfirm = (): void => {
   state.banDialogOpen = false;
 };
 
-const setDetals = async (detal: ModelDetal): Promise<void> => {
-  if (state.selected && state.selected?.id === detal.id) {
-    if (state.status.product === 'passive' && state.status.cbed !== 'passive') {
-      state.status.product = 'active';
-    }
-    if (state.status.cbed === 'passive') {
-      state.status.cbed = 'active';
-    }
-    state.status.detal = null;
-    state.selected = null;
-    return;
-  }
-  const res = await detalStore.getOneDetal({
-    id: detal.id,
-    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
-  });
-  detalStore.addOneSelectDetal(res);
-  state.selected = {
-    ...detal,
-    type: EntityTypes.detal
-  };
-
-  if (state.status.cbed === 'active') {
-    state.status.cbed = 'passive';
-  }
-  state.status.detal = 'active';
-};
-
-const setCbed = async (cbed: ModelCbed): Promise<void | false> => {
-  if (state.status.cbed !== null) {
-    state.status.cbed = 'passive';
-  }
-
-  if (
-    (state.selected && state.selected?.id == cbed.id) ||
-    state.status.cbed === 'active'
-  ) {
-    detalStore.clearFilterDetalByProduct();
-    state.status.cbed = null;
-    if (state.status.detal === 'active') {
-      state.status.detal = null;
-    }
-    if (state.status.product === 'passive') {
-      state.status.product = 'active';
-    }
-    state.oneProductListDetal = [];
-    return (state.selected = null);
-  }
-  const res = await cbedStore.getOneCbEdById({
-    id: cbed.id
-  });
-  if (!res) return false;
-
-  state.oneProductListDetal = res.listDetal;
-  state.selected = {
-    ...res,
-    type: EntityTypes.cbed
-  };
-
-  if (state.status.product === 'active') {
-    state.status.product = 'passive';
-  }
-
-  if (state.status.detal === 'active') {
-    state.status.detal = null;
-  }
-  state.status.cbed = 'active';
-};
-
-const setProduct = async (product: ModelProduct): Promise<void | false> => {
-  if (state.status.product !== null) {
-    state.status.product = 'passive';
-  }
-  if (state.selected?.id === product.id || state.status.product === 'active') {
-    cbedStore.clearFilterCbedByProduct();
-    detalStore.clearFilterDetalByProduct();
-    if (state.status.detal === 'active') {
-      state.status.detal = null;
-    }
-    if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
-      state.status.cbed = null;
-    }
-    state.status.product = null;
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
-    state.selected = null;
-    return;
-  }
-
-  const res = await productStore.getAllProductById({
-    id: product.id
-  });
-  if (!res) return false;
-
-  productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
-  state.oneProductListDetal = res.listDetal;
-
-  if (state.status.detal === 'active') {
-    state.status.detal = null;
-  }
-  if (state.status.cbed === 'active' || state.status.cbed === 'passive') {
-    state.status.cbed = null;
-  }
-  state.status.product = 'active';
-
-  state.selected = {
-    ...res,
-    type: EntityTypes.product
-  };
-};
-
-const closeModal = (type: EntityTypes): void => {
-  state.parametrs[type] = null;
-  state.showModal[type] = null;
-};
-
 const createCopy = () => {
-  Object.entries(state.selected).map(([type, category]) => {
-    if (category != null && !category?.passive) {
-      router.push({ path: `/${type}/edit/true/${category.id}` });
-    }
-  });
+  const type = stateSelect.selected.type;
+  if (stateSelect.status[type] !== 'passive') {
+    router.push({ path: `/${type}/edit/true/${stateSelect.selected.id}` });
+  }
 };
 
 const edit = () => {
-  Object.entries(state.selected).map(([type, category]) => {
-    if (category != null && !category?.passive) {
-      router.push({ path: `/${type}/edit/false/${category.id}` });
-    }
-  });
+  const type = stateSelect.selected.type;
+  if (stateSelect.status[type] !== 'passive') {
+    router.push({ path: `/${type}/edit/false/${stateSelect.selected.id}` });
+  }
 };
 
 const openBanDialog = () => {
   state.banDialogOpen = !state.banDialogOpen;
-  Object.entries(state.selected).map(async ([type, category]) => {
-    if (category != null && !category?.passive) {
-      switch (type) {
-        case ActionEntityTypes.product:
-          state.selectedItem = {
-            id: category.id,
-            name: category.name,
-            type: type
-          };
-          break;
-        case ActionEntityTypes.cbed:
-          state.selectedItem = {
-            id: category.id,
-            name: category.name,
-            type: type
-          };
-          break;
-        default:
-          state.selectedItem = {
-            id: category.id,
-            name: category.name,
-            type: type
-          };
-          break;
-      }
-    }
-  });
+  const type = stateSelect.selected.type;
+  if (stateSelect.status[type] === 'active') {
+    state.selectedItem = {
+      id: stateSelect.selected.id,
+      name: stateSelect.selected.name,
+      type
+    };
+  }
 };
 
 const banned = async () => {
   const type = state.selectedItem.type;
   switch (type) {
-    case ActionEntityTypes.product:
+    case EntityTypes.product:
       await productStore.fetchDeleteProduct(state.selectedItem.id);
       await productStore.fetchAllProductOperation();
       break;
-    case ActionEntityTypes.cbed:
+    case EntityTypes.cbed:
       await cbedStore.deleteCbedById(state.selectedItem.id);
       await cbedStore.getCbEdOperations();
       break;
@@ -479,7 +297,7 @@ const banned = async () => {
       await detalStore.fetchAllDetalOperation();
       break;
   }
-  state.isDisabled = true;
+  stateSelect.isDisabled = true;
   state.banDialogOpen = false;
 };
 </script>

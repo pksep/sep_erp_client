@@ -25,7 +25,7 @@
     </span>
   </div>
   <div
-    :class="`base-pagination-table ${props.type}`"
+    class="base-pagination-table"
     :data-testid="`BasePaginationTable-Container-${props.type}`"
   >
     <div
@@ -40,48 +40,30 @@
       class="base-pagination-table__wrapper"
       :data-testid="`BasePaginationTable-Wrapper-${props.type}`"
     >
-      <div
-        class="table-yui-kit__border"
-        :data-testid="`BasePaginationTable-Border-${props.type}`"
+      <YTable
+        ref="scroll"
+        class="base-pagination-table__table"
+        :data-testid="`BasePaginationTable-Table-${props.type}`"
+        @unmount-scroll="e => nextTick(() => callPagination(e))"
       >
-        <table
-          class="table-yui-kit"
-          :data-testid="`BasePaginationTable-Table-${props.type}`"
-        >
-          <thead
-            class="table-yui-kit__thead"
-            :data-testid="`BasePaginationTable-Thead-${props.type}`"
-          >
+        <template #head>
+          <YHeadTableRow :data-testid="`BasePaginationTable-Thead-Row`">
             <slot name="header"></slot>
-            <tr
-              class="table-yui-kit__tr"
-              data-testid="BasePaginationTable-Thead-TableRow"
-            >
-              <td
-                class="table-yui-kit__td-search"
-                colspan="3"
-                data-testid="BasePaginationTable-Thead-Search"
-              >
-                <YSearch
-                  :placeholder="props.placeholder"
-                  show-history
-                  data-testid="BasePaginationTable-Thead-SearchInput"
-                  v-model="state.searchData"
-                  @enter="handleSearch"
-                />
-              </td>
-            </tr>
-          </thead>
-          <tbody
-            data-testid="BasePaginationTable-Tbody"
-            class="table-yui-kit__tbody"
-            @scroll="e => nextTick(() => callPagination(e))"
-            ref="scroll"
-          >
-            <slot name="table-body"></slot>
-          </tbody>
-        </table>
-      </div>
+          </YHeadTableRow>
+        </template>
+        <template #search>
+          <YSearch
+            :placeholder="props.placeholder"
+            show-history
+            data-testid="BasePaginationTable-Thead-SearchInput"
+            v-model="state.searchData"
+            @enter="handleSearch"
+          />
+        </template>
+        <template #body>
+          <slot name="table-body"></slot>
+        </template>
+      </YTable>
     </div>
   </div>
 </template>
@@ -96,7 +78,6 @@ import { $tt } from '@/utils/translate';
 
 const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
-  width: '28.2vw',
   itemsLength: 0,
   light: false,
   isShowResponsibleFilter: true,
@@ -180,19 +161,17 @@ const handleSearch = async () => {
 };
 
 const callPagination = (event: Event): void => {
-  if (scroll.value.scrollTop > 0) {
-    state.loader = true;
-    handleScroll({
-      event,
-      fetchFunction: paginationFetch,
-      itemsCount: props.totalItemsCount,
-      itemsLength: props.itemsLength,
-      state: state,
-      scrollElement: `.${props.type}`
-    });
+  state.loader = true;
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: props.totalItemsCount,
+    itemsLength: props.itemsLength,
+    state: state,
+    scrollElement: `.scroll-wrapper__slot`
+  });
 
-    state.loader = false;
-  }
+  state.loader = false;
 };
 
 onMounted(async () => {
@@ -205,8 +184,6 @@ defineExpose({
 });
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .data-items {
   --primary: var(--white);
   background: var(--primary);
@@ -251,10 +228,18 @@ defineExpose({
   }
 }
 
-div.table-yui-kit__border {
-  width: var(--width, 26.98vw);
+.base-pagination-table__wrapper {
   margin: 0 12px 12px;
-  overflow: visible;
-  box-sizing: content-box;
+}
+.base-pagination-table__table {
+  height: calc(100vh - 370px);
+  --th-vertical-padding: 13px;
+  --th-horizontal-padding: 8px;
+  --td-vertical-padding: 11.5px;
+  --td-horizontal-padding: 8px;
+}
+
+:deep(.table-row.active) {
+  background-color: var(--blue21);
 }
 </style>
