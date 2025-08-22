@@ -146,7 +146,7 @@ const response = (list): void => {
 };
 
 const responseAdd = (): void => {
-  if (props.get_one) {
+  if (props.getOne) {
     state.isDisabledAdd = true;
   } else {
     state.isDisabled = true;
