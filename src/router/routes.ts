@@ -3,8 +3,6 @@ import WorkTable from '@/views/WorkTable/WorkTable.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
 import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
-import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
-import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
 import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
 import BaseContacts from '@/views/Contact/BaseContacts.vue';
 import BaseCompany from '@/views/Company/BaseCompany.vue';
@@ -89,21 +87,10 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/create-production-task/:productionType',
-    name: 'Создание производственного задания',
-    component: CreateProductionTask
-  },
-  {
-    path: '/task-by-user/:taskId/:userId',
-    name: 'Производственное задание для пользователя',
-    component: ProductionTaskByUser,
-    props: true
-  },
-
-  {
     path: '/solidworks-oidc',
-    name: 'SolidWorks Синхронизация',
-    component: SuccessAuthorizationSolidWorks
+    name: 'solidworks-oidc',
+    component: SuccessAuthorizationSolidWorks,
+    meta: { title: 'SolidWorks Синхронизация' }
   },
   {
     path: '/actions',
