@@ -3,11 +3,13 @@
     title="База сборочных единиц"
     :open-modal="state.openModal"
     :is-disabled="state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
     :list="props.listCbed"
     :data-testid="props.dataTestid"
     v-model="state.selected.cbed"
     :relative-cbed-id="props.relativeCbedId"
     @response="response"
+    @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
     @unmount="closeModal"
   >
@@ -75,6 +77,7 @@ const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
 
 const state = reactive({
   isDisabled: true,
+  isDisabledAdd: true,
   tr: null,
   tr_cb: null,
   tr_product: null,
@@ -140,6 +143,15 @@ const setCbed = async ({ cbed, e }) => {
 
 const response = (list): void => {
   emits('responsCbed', list);
+};
+
+const responseAdd = (): void => {
+  if (props.get_one) {
+    state.isDisabledAdd = true;
+  } else {
+    state.isDisabled = true;
+    state.isDisabledAdd = true;
+  }
 };
 
 const infoModalCbed = ({ cb }) => {

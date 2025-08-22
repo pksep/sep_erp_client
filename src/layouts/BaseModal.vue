@@ -178,7 +178,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onBeforeMount, reactive, watch, watchEffect } from 'vue';
+import { onBeforeMount, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import {
   IUnitsMeasurementStructure,
@@ -230,16 +230,17 @@ const state = reactive<IStateType>({
 const boxFileds = (title: string): boolean =>
   props.boxFields ? props.boxFields.includes(title) : true;
 
-watchEffect(() => {
-  state.isDisabled = props.isDisabled;
-});
-
 watch(
   () => props.openModal,
   () => {
-    state.isDisabledAdd = true;
-    state.isDisabled = true;
     state.openModal = props.openModal;
+  }
+);
+
+watch(
+  () => props.isDisabled,
+  () => {
+    state.isDisabled = props.isDisabled;
   }
 );
 
@@ -278,17 +279,16 @@ const respons = (): void => {
     availableUnits,
     characteristics: selected.value.characteristics || null
   };
-  state.isDisabledAdd = false;
   if (add && !props.getOne) {
+    state.isDisabledAdd = false;
     state.list = [...state.list, defaultList];
-
-    state.isDisabled = true;
 
     emits('response-add', state.list);
 
     setIgnoreIdsList();
     return;
   } else if (add && props.getOne) {
+    state.isDisabledAdd = false;
     state.list = [defaultList];
     emits('response-add', state.list);
 
@@ -372,13 +372,12 @@ const deleteItem = id => {
   }
   state.list = state.list.filter(cb => cb.id != id);
   setIgnoreIdsList();
+  emits('response-add', state.list);
   state.isDelete = true;
 };
 
 const closeModal = (): void => {
   state.openModal = false;
-  state.isDisabledAdd = true;
-  state.isDisabled = true;
   emits('unmount');
 };
 
