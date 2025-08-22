@@ -7,8 +7,7 @@ const inventaryChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'inventary',
-    component: BaseInventary,
-    meta: { title: 'База техники и инвентаря' }
+    component: BaseInventary
   },
 
   {
@@ -29,7 +28,8 @@ const inventaryChildren: RouteRecordRaw[] = [
 
 const inventaryRoute: RouteRecordRaw = {
   path: '/inventary',
-  children: inventaryChildren
+  children: inventaryChildren,
+  meta: { title: 'База техники и инвентаря' }
 };
 
 export default inventaryRoute;

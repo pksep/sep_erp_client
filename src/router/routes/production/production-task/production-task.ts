@@ -9,8 +9,7 @@ const productionTaskChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'production-task',
-    component: ProductionTask,
-    meta: { title: 'Производственные задания' }
+    component: ProductionTask
   },
 
   {
@@ -33,7 +32,8 @@ const productionTaskChildren: RouteRecordRaw[] = [
 
 const productionTaskRoute: RouteRecordRaw = {
   path: 'production-task',
-  children: productionTaskChildren
+  children: productionTaskChildren,
+  meta: { title: 'Производственные задания' }
 };
 
 export default productionTaskRoute;

@@ -7,8 +7,7 @@ const equipmentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'baseequipment',
-    component: BaseEquipment,
-    meta: { title: 'База оборудования' }
+    component: BaseEquipment
   },
 
   {
@@ -29,7 +28,8 @@ const equipmentChildren: RouteRecordRaw[] = [
 
 const equipmentRoute: RouteRecordRaw = {
   path: '/baseequipment',
-  children: equipmentChildren
+  children: equipmentChildren,
+  meta: { title: 'База оборудования' }
 };
 
 export default equipmentRoute;

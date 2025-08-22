@@ -38,14 +38,14 @@ export const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'main',
-        component: WorkTable,
-        meta: { title: 'Главная' }
+        component: WorkTable
       },
 
       getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
       getMultyRoute(operationMetallRoute, 'operation-metall'),
       getMultyRoute(operationAssemblyRoute, 'operation-assemble')
-    ]
+    ],
+    meta: { title: 'Главная' }
   },
 
   {

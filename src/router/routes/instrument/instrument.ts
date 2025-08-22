@@ -7,8 +7,7 @@ const instrumentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'basetools',
-    component: BaseTools,
-    meta: { title: 'База инструмента и оснастки' }
+    component: BaseTools
   },
 
   {
@@ -30,7 +29,8 @@ const instrumentChildren: RouteRecordRaw[] = [
 
 const instrumentRoute: RouteRecordRaw = {
   path: '/basetools',
-  children: instrumentChildren
+  children: instrumentChildren,
+  meta: { title: 'База инструмента и оснастки' }
 };
 
 export default instrumentRoute;

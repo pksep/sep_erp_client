@@ -8,8 +8,7 @@ const assemblescladChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'assemblysclad',
-    component: AssemblySclad,
-    meta: { parent: '/sclad', title: $tt('views.assemblySclad.title') }
+    component: AssemblySclad
   },
 
   getMultyRoute(operationAssemblyRoute, 'assemblysclad-operation-assembly')
@@ -17,7 +16,8 @@ const assemblescladChildren: RouteRecordRaw[] = [
 
 const assemblescladRoute: RouteRecordRaw = {
   path: 'assemblesclad',
-  children: assemblescladChildren
+  children: assemblescladChildren,
+  meta: { title: $tt('views.assemblySclad.title') }
 };
 
 export default assemblescladRoute;

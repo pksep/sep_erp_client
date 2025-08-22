@@ -8,8 +8,7 @@ const baseDetalChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'basedetals',
-    component: BaseDetals,
-    meta: { title: 'База деталей' }
+    component: BaseDetals
   },
 
   productRoute,
@@ -21,7 +20,8 @@ const baseDetalChildren: RouteRecordRaw[] = [
 
 const baseDetalRoute: RouteRecordRaw = {
   path: '/basedetals',
-  children: baseDetalChildren
+  children: baseDetalChildren,
+  meta: { title: 'База деталей' }
 };
 
 export default baseDetalRoute;

@@ -64,8 +64,6 @@ const scaldChildren: RouteRecordRaw[] = [
     meta: { title: 'Расход всего' }
   },
 
-  rackRoute,
-
   {
     path: 'cuttinglist',
     name: 'cuttinglist',
@@ -217,10 +215,10 @@ const scaldChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'sclad',
-    component: Sclad,
-    meta: { title: 'Склад' }
+    component: Sclad
   },
 
+  rackRoute,
   metalloworkingscladRoute,
   assemblescladRoute,
 
@@ -230,7 +228,8 @@ const scaldChildren: RouteRecordRaw[] = [
 
 const scladRoute: RouteRecordRaw = {
   path: '/sclad',
-  children: scaldChildren
+  children: scaldChildren,
+  meta: { title: 'Склад' }
 };
 
 export default scladRoute;

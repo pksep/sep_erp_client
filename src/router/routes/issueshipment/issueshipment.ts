@@ -6,10 +6,7 @@ const issueshipmentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'issueshipment',
-    component: IssueShipment,
-    meta: {
-      title: 'Задачи на отгрузку'
-    }
+    component: IssueShipment
   },
 
   {
@@ -30,7 +27,10 @@ const issueshipmentChildren: RouteRecordRaw[] = [
 
 const issueshipmentRoute: RouteRecordRaw = {
   path: '/issueshipment',
-  children: issueshipmentChildren
+  children: issueshipmentChildren,
+  meta: {
+    title: 'Задачи на отгрузку'
+  }
 };
 
 export default issueshipmentRoute;

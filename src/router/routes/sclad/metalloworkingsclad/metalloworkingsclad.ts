@@ -7,8 +7,7 @@ const metalloworkinscladChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'metalloworkingsclad',
-    component: MetalloworkingSclad,
-    meta: { title: 'Заказ склада на металлообработку' }
+    component: MetalloworkingSclad
   },
 
   getMultyRoute(operationMetallRoute, 'metalloworkingsclad-operation-metall')
@@ -16,7 +15,8 @@ const metalloworkinscladChildren: RouteRecordRaw[] = [
 
 const metalloworkingscladRoute: RouteRecordRaw = {
   path: 'metalloworkingsclad',
-  children: metalloworkinscladChildren
+  children: metalloworkinscladChildren,
+  meta: { title: 'Заказ склада на металлообработку' }
 };
 
 export default metalloworkingscladRoute;

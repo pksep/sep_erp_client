@@ -8,8 +8,7 @@ const rackChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'racks',
-    component: Rack,
-    meta: { title: 'Стеллаж' }
+    component: Rack
   },
 
   {
@@ -29,7 +28,8 @@ const rackChildren: RouteRecordRaw[] = [
 
 const rackRoute: RouteRecordRaw = {
   path: 'racks',
-  children: rackChildren
+  children: rackChildren,
+  meta: { title: 'Стеллаж' }
 };
 
 export default rackRoute;

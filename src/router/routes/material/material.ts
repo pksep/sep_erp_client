@@ -7,8 +7,7 @@ const materialChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'basematerial',
-    component: BaseMaterial,
-    meta: { title: 'База Материалов' }
+    component: BaseMaterial
   },
 
   {
@@ -30,7 +29,8 @@ const materialChildren: RouteRecordRaw[] = [
 
 const materialRoute: RouteRecordRaw = {
   path: '/basematerial',
-  children: materialChildren
+  children: materialChildren,
+  meta: { title: 'База Материалов' }
 };
 
 export default materialRoute;
