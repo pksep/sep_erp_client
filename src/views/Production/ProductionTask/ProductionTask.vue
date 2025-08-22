@@ -117,6 +117,12 @@
         :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
       />
 
+      <ModalOneProductionTaskNew
+        :id="state.selectProductionTaskId"
+        :open="state.isShowProductionModal"
+        @close="unmountCloseModal"
+      />
+
       <ModalSelectProductionType
         v-if="state.modalProductionType"
         @click="selectedProductionType"
@@ -151,6 +157,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import Loader from '@/UI/Loader.vue';
+import ModalOneProductionTaskNew from '@/views/Production/ProductionTask/ModalOneProductionTaskNew.vue';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -170,11 +177,16 @@ const state = reactive({
   tOpeartionAssemblyList: [],
   status: null,
   modalProductionType: false,
+  isShowProductionModal: false,
 
   metaloworkings: [],
   assembles: [],
   loader: false
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowProductionModal = false;
+};
 
 const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   const productionOperationPos = item?.production_operation_pos;
@@ -214,9 +226,11 @@ const changeStatus = async (item: any): Promise<void> => {
 const dbClickRows = (item: any): void => {
   const { id: _id } = item;
   if (!_id) return showMessage('', 'Произошла ошибка', 'w');
-  setTimeout(() => {
-    state.selectProductionTaskId = _id;
-  }, 0);
+
+  state.selectProductionTaskId = _id;
+
+  // state.isShowProductionModal = true;
+
   state.modalProductionTaskKey = uuidv4();
 };
 

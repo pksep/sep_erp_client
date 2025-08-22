@@ -45,7 +45,8 @@ const emit = defineEmits<IAccordionEmit>();
 
 const accordionClass = computed(() => [
   {
-    accordion_white: props.type === 'white'
+    accordion_white: props.type === 'white',
+    accordion_open: opened.value
   }
 ]);
 const opened = ref(props.open);
@@ -82,7 +83,7 @@ onMounted(() => {
 .accordion {
   --size-accordion-button: 45px;
   --accordion-button-background-color: var(--white);
-  background-color: var(--blue18);
+  background-color: var(--blue15);
   padding: var(--accordion-padding, 15px);
   border-radius: 5px;
 }

@@ -123,6 +123,10 @@ const unmountUnmounted = (): void => emit('unmount-unmounted');
   flex: 1 1 0;
 }
 
+.template-right-modal__bottom > *:nth-child(2) {
+  justify-content: center;
+}
+
 .template-right-modal__bottom > *:last-child {
   justify-content: flex-end;
 }
