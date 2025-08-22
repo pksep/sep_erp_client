@@ -130,7 +130,7 @@ import {
   TUsersBlockType
 } from '@/components/Users/interfaces/interfaces';
 import getFormData from '@/utils/formData/get-form-data';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
 

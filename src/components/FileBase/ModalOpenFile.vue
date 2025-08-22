@@ -39,7 +39,7 @@
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
-          @click="printDocument(state.urlImg, state.typeDocument)"
+          @click="printDocument(state.urlImg)"
           :disabled="!printableFormats.includes(state.typeFile.name)"
         >
           <template v-slot:left-icon>
@@ -348,7 +348,7 @@
 
 import print from 'print-js';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes, FileType } from '@sep-erp-server/zod-shared';
@@ -460,12 +460,17 @@ const handleDownload = async (url: string): Promise<void> => {
     if (!response.ok)
       throw new Error(`Failed to fetch file: ${response.statusText}`);
 
+    // Извлекаем оригинальное имя из Content-Disposition
+    const disposition = response.headers.get('content-disposition') || '';
+    const filenameMatch = /filename\*?="?([^;"\n]+)"?/.exec(disposition);
+    const filename = filenameMatch ? decodeURIComponent(filenameMatch[1]) : url.split('/').pop();
+
     const blob = await response.blob();
     const blobUrl = URL.createObjectURL(blob);
 
     const anchor = document.createElement('a');
     anchor.href = blobUrl;
-    anchor.download = url.split('/').pop() || 'downloaded-file';
+    anchor.download = filename || 'downloaded-file';
     document.body.appendChild(anchor);
     anchor.click();
 
@@ -529,7 +534,7 @@ const update = async (): Promise<void> => {
   state.openModal = false;
 };
 
-const printDocument = image => {
+const printDocument = (image: string) => {
   try {
     state.loader = true;
     print({
@@ -570,7 +575,7 @@ const setState = async () => {
   state.responsibleName = props.parametrs.responible_user?.login;
 
   state.accessory = file;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.responsibleUserId
   )?.login;

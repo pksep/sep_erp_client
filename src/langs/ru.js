@@ -208,7 +208,6 @@ export default {
     workingTime: 'Учет рабочего времени',
     roles: 'Роли пользователей',
     positions: 'Должности сотрудников',
-    library: 'Разделы библиотеки',
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
     action: 'История действий'
@@ -217,7 +216,6 @@ export default {
     generalPage: 'Главная',
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
-    library: 'Библиотека',
     tasks: 'Задачи',
     unitDatabase: 'База сборочных единиц',
     partsDatabase: 'База деталей',

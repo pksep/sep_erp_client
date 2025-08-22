@@ -69,7 +69,7 @@
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { FileType, FileCategory } from '@sep-erp-server/zod-shared';
 import SelectFileTable from '@/components/FileBase/SelectFileTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';

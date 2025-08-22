@@ -116,15 +116,6 @@ const settingsChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: 'libbarysetting',
-    name: 'libbarysetting',
-    component: () => import('@/views/Settings/LibbaryPage'),
-    meta: {
-      title: 'Библиотека'
-    }
-  },
-
-  {
     path: 'pricehors',
     name: 'pricehors',
     component: () => import('@/views/Settings/PriceHorsPage'),

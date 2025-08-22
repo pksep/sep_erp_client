@@ -10,7 +10,6 @@ import Sclad from '@/views/Sclad/Sclad.vue';
 import IssueShipment from '@/views/IssueShipment/IssueShipment.vue';
 import Assembly from '@/views/Assembly/Assembly.vue';
 import Metalloworking from '@/views/Metalloworking/Metalloworking.vue';
-import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
 import Production from '@/views/Production/Production.vue';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask.vue';
@@ -282,11 +281,6 @@ export const routes: RouteRecordRaw[] = [
     path: '/resultwork',
     name: 'Результаты работ ',
     component: ResultWork
-  },
-  {
-    path: '/library',
-    name: 'Библиотека ',
-    component: Library
   },
   {
     path: '/metalloworking',

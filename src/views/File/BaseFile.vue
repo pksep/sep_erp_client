@@ -104,7 +104,7 @@ import Assign from '@/components/FileBase/Assign';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';

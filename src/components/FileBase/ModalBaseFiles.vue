@@ -160,7 +160,7 @@
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import { computed, onMounted, reactive } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
 

@@ -82,7 +82,7 @@
 import { eSelectSpan, getReversDate } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { reactive, onMounted, onUnmounted, ref, nextTick } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 
 const filesStore = useFilesStore();
 const state = reactive({
