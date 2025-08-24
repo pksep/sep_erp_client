@@ -94,39 +94,63 @@
         </template>
         <template #3>
           <div class="create-production-task step-3" style="margin-top: 10px">
-            <div
-              class="create-production-task__operation-block"
-              data-testid="CreateProductionTask-OperationBlock"
-            >
-              <OperationTable
-                :work-type="state.productionOperationType"
-                :title="
-                  state.productionOperationType === StockOrderType.ass
-                    ? 'Операции Сборки'
-                    : 'Операции Металлообркботки'
-                "
-                :operations="
-                  state.productionOperationType === StockOrderType.ass
-                    ? state.uniqueOperationsAss
-                    : state.uniqueOperationsMo
-                "
-                @remove-item="
-                  state.productionOperationType === StockOrderType.metall
-                    ? removeUniqueOperation
-                    : null
-                "
-                :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
-              />
-
-              <CreateProductionTaskFooter
-                @unmount-save-event="
-                  dueDate =>
-                    createProductionTask(dueDate, state.productionOperationType)
-                "
-                :data-testid="`CreateProductionTask-Footer-${state.productionOperationType}`"
-              />
+            <div class="create-production-task__content">
+              <div>
+                <OperationTable
+                  :work-type="state.productionOperationType"
+                  :title="
+                    state.productionOperationType === StockOrderType.ass
+                      ? 'Операции Сборки'
+                      : 'Операции Металлообркботки'
+                  "
+                  :operations="
+                    state.productionOperationType === StockOrderType.ass
+                      ? state.uniqueOperationsAss
+                      : state.uniqueOperationsMo
+                  "
+                  @remove-item="
+                    state.productionOperationType === StockOrderType.metall
+                      ? removeUniqueOperation
+                      : null
+                  "
+                  :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
+                />
+              </div>
+              <div>
+                <div class="left_block" style="gap: 10px; margin-bottom: 15px">
+                  <span data-testid="CreateProductionTask-DateLabel"
+                    >Дата выполнения ПЗ:
+                  </span>
+                  <YCalendar
+                    from-today-time
+                    is-small
+                    v-model="state.dueDate"
+                    size="small"
+                    data-testid="CreateProductionTask-DatePicter"
+                  />
+                </div>
+                <span data-testid="CreateProductionTask-TextareaLabel"
+                  >Описание/Примечание:
+                </span>
+                <YTextarea
+                  class="create-production-task__content__textarea"
+                  placeholder="Введите описание"
+                  maxlength="250"
+                  v-model="state.description"
+                  type="minor"
+                  data-testid="CreateProductionTask-Textarea"
+                />
+              </div>
             </div>
 
+            <YButton
+              @click="createProductionTask"
+              size="small"
+              class="create-production-task__button"
+              data-testid="CreateProductionTaskFooter-SaveButton"
+            >
+              Сохранить ПЗ
+            </YButton>
             <TaskByUsersTable
               v-if="state.userPositions.length"
               :user-positions="state.userPositions"
@@ -151,7 +175,6 @@ import {
   IDescriptionFilters
 } from './interfaces/interface';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable';
-import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter.vue';
 import { showMessage } from '@/utils/';
 import {
   CreateProductionTaskDtoZodType,
@@ -186,10 +209,11 @@ const state = reactive({
 
   productionOperationType: route.params.productionType as StockOrderType,
   historySearch: null,
-  description: null,
+  description: '',
   filterObject: null,
   onlyDeficit: false,
-  currentPage: 0
+  currentPage: 0,
+  dueDate: new Date()
 });
 
 const stepsRef = ref<InstanceType<(typeof PageSteps)['default']>>();
@@ -422,11 +446,35 @@ const removeUniqueOperation = (tOperationId: number): void => {
     }
   }
 
-  & .create-production-task__operation-block {
-    display: flex;
+  &.step-3 {
+    background-color: transparent;
+    padding: 0;
+
+    & .create-production-task__content {
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      height: fit-content;
+
+      & > div {
+        background-color: var(--white);
+        border-radius: 10px;
+        padding: 15px;
+      }
+
+      & .create-production-task__button {
+        margin: 15px 0 0 0;
+      }
+
+      & .create-production-task__content__textarea {
+        margin-top: 15px;
+      }
+    }
   }
 }
 
+.step-3 span,
 .create-production-task__title {
   padding: 0 0 10px;
   margin: 0;
@@ -435,6 +483,10 @@ const removeUniqueOperation = (tOperationId: number): void => {
   line-height: 100%;
   letter-spacing: 0;
   color: #181818;
+}
+
+.step-3 span {
+  padding: 0;
 }
 
 :deep(.create-production-task__table .scroll-wrapper) {
@@ -453,5 +505,9 @@ const removeUniqueOperation = (tOperationId: number): void => {
 :deep(.create-production-task .filter) {
   gap: 15px;
   margin-bottom: 15px;
+}
+
+:deep(fieldset.input-yui-kit .input-yui-kit__input) {
+  height: 111px !important;
 }
 </style>

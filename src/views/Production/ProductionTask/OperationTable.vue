@@ -1,5 +1,9 @@
 <template>
-  <div class="operations" :data-testid="props.dataTestid">
+  <div
+    v-if="!!state.operations.length"
+    class="operations"
+    :data-testid="props.dataTestid"
+  >
     <h3 data-testid="OperationTable-Title">{{ props.title }}</h3>
     <div class="block" data-testid="OperationTable-Block">
       <div
@@ -24,6 +28,9 @@
         </p>
       </div>
     </div>
+  </div>
+  <div v-else class="empty-content center_block">
+    Нет сформированных операций
   </div>
   <ModalOperation
     v-if="state.selectOperation"
@@ -62,6 +69,16 @@ const isNotSelectedUsers = (operation: any): boolean => {
 </script>
 
 <style scoped>
+.empty-content {
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 100%;
+  letter-spacing: 0;
+  color: var(--black3);
+  width: 100%;
+  height: 100%;
+}
+
 .block {
   display: flex;
   flex-wrap: wrap;
