@@ -51,7 +51,7 @@
           <h3 data-testid="ModalOneProductionTask-SelectedPositionsTitle">
             Выбранные позиции
           </h3>
-          <CommonTable
+          <CommonTableOld
             ref="commonTableRef"
             v-if="state.productionTask.workingPosition.length"
             :items="state.productionTask.workingPosition"
@@ -148,7 +148,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { IModalProductionTaskOneProps } from './interfaces/production-task';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
-import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
+import CommonTableOld from '@/views/Production/ProductionTask/CreateProductionTask/CommonTableOld.vue';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks.vue';
 import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
 import random from 'lodash';

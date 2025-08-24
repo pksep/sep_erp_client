@@ -12,14 +12,14 @@
       <div :style="hiddens" data-testid="ModalDetailsSorting-Hiddens">
         <h3 data-testid="ModalPTSort-Title">Выбрать позиции для ПЗ</h3>
         <div class="container__header">
-          <HeadFilter
+          <HeadFilterOld
             @unmount="unmountRefreshFilter"
             data-testid="ModalPTSort-HeadFilter"
           />
         </div>
 
         <div v-if="!state.loader" data-testid="ModalPTSort-Content">
-          <CommonTable
+          <CommonTableOld
             v-if="props.productionOperationType === StockOrderType.ass"
             :items="state.getProductionTaskAss"
             :key="state.getProductionTaskAss.length"
@@ -27,7 +27,7 @@
             @unmount-add-position="item => unmountPosition(item, true)"
             data-testid="ModalPTSort-CommonTable-Ass"
           />
-          <CommonTable
+          <CommonTableOld
             v-if="props.productionOperationType === StockOrderType.metall"
             :items="state.getProductionTaskMo"
             :type-working="StockOrderType.metall"
@@ -43,7 +43,7 @@
             <h3 data-testid="ModalPTSort-SelectedPositions-Title">
               Выбранные позиции
             </h3>
-            <CommonTable
+            <CommonTableOld
               :items="state.selectedPositionPO"
               :key="state.selectedPositionPO.length"
               :type-working="props.productionOperationType"
@@ -57,7 +57,7 @@
               v-if="state.uniqueOperations.length"
               data-testid="ModalPTSort-OperationBlock-Metall"
             >
-              <OperationTable
+              <OperationTableOld
                 :work-type="props.productionOperationType"
                 :title="'Операции'"
                 :operations="state.uniqueOperations"
@@ -92,16 +92,16 @@
 </template>
 
 <script setup lang="ts">
-import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
+import CommonTableOld from '@/views/Production/ProductionTask/CreateProductionTask/CommonTableOld.vue';
 import { reactive, computed } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
-import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter.vue';
+import HeadFilterOld from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilterOld.vue';
 import { IFilterObjectProdTask } from './CreateProductionTask/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { StockOrderType, copyObject } from '@sep-erp-server/zod-shared';
 import Loader from '@/UI/Loader.vue';
 import { IDataTestidProp } from '@/utils/types/types';
-import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
+import OperationTableOld from '@/views/Production/ProductionTask/OperationTableOld.vue';
 import { useModal } from '@/extensions/use-modal';
 import { showMessage } from '@/utils/';
 import { useFormatPosition } from '../../../extensions/production-task/use-format-position';
