@@ -31,8 +31,9 @@
     <template #body>
       <YTableRow
         v-for="(order, idx) in orders"
-        :key="idx"
         class="customer-order-table__row"
+        :key="order.id"
+        @click="handleClickRow(order.id)"
       >
         <!-- № -->
         <YTableTd class="customer-order-table__td center">
@@ -40,7 +41,7 @@
         </YTableTd>
 
         <!-- Выбранные заказы покупателя -->
-        <YTableTd class="customer-order-table__td">
+        <YTableTd class="customer-order-table__td link">
           {{ order.name }}
         </YTableTd>
 
@@ -54,12 +55,22 @@
           {{ order.dateShipment }}
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalShipments
+          :open="state.isShowShipmentModal"
+          :id-shipments="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { IProductionTaskConsumerOrder } from '@/views/Production/ProductionTask/interfaces/production-task';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'CustomerOrderTable'
@@ -68,6 +79,24 @@ defineOptions({
 defineProps<{
   orders: IProductionTaskConsumerOrder[];
 }>();
+
+const state = reactive<{
+  isShowShipmentModal: boolean;
+  selectedId: number | null;
+}>({
+  isShowShipmentModal: false,
+  selectedId: null
+});
+
+const unmountCloseModal = (): void => {
+  state.isShowShipmentModal = false;
+  state.selectedId = null;
+};
+
+const handleClickRow = (id: number): void => {
+  state.isShowShipmentModal = true;
+  state.selectedId = id;
+};
 </script>
 
 <style scoped>

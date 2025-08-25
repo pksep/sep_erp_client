@@ -52,13 +52,17 @@
         </div>
 
         <ContrastBlock class="modal-one-product-task__block">
-          <ProductionTaskPositionTable class="modal-one-product-task__table" />
+          <ProductionTaskPositionTable
+            class="modal-one-product-task__table"
+            :items="state.items"
+          />
         </ContrastBlock>
 
         <div class="modal-one-product-task__row">
           <Accordion
             class="modal-one-product-task__accordion modal-one-product-task__accordion_operations"
             title="Операции"
+            open
           >
             <div class="modal-one-product-task__cards">
               <router-link
@@ -84,22 +88,33 @@
           <Accordion
             class="modal-one-product-task__accordion modal-one-product-task__accordion_workers"
             title="Сотрудники"
+            open
           >
+            <TaskByUsersTable
+              v-if="state.task"
+              :production-task-id="state.task.id"
+              :user-positions="state.users"
+            />
             <div class="modal-one-product-task__table"></div>
           </Accordion>
         </div>
       </div>
     </template>
 
+    <!-- Обнуляем центральные кнопки -->
     <template #center-buttons>{{}}</template>
 
     <template #right-buttons>
       <div class="modal-one-product-task__buttons">
-        <YButton class="modal-one-product-task__button" type="outline">
+        <YButton
+          class="modal-one-product-task__button"
+          type="outline"
+          @click="handleRefresh"
+        >
           Обновить
         </YButton>
 
-        <YButton class="modal-one-product-task__button" type="outline">
+        <YButton class="modal-one-product-task__button" type="outline" disabled>
           <template #left-icon>
             <YIcon
               class="modal-one-product-task__icon"
@@ -112,15 +127,30 @@
           <template #default> Печать </template>
         </YButton>
 
-        <YButton class="modal-one-product-task__button" type="outline">
+        <YButton
+          class="modal-one-product-task__button"
+          type="outline"
+          @click="handleOpenNewProduction"
+        >
           Добавить позиции
         </YButton>
       </div>
+
+      <ModalPTSort
+        v-if="state.isShowCreateProductionModal"
+        :key="state.keyModal"
+        :production-task-id="state.task.id"
+        :production-operation-type="state.task.working_type"
+        @unmount="unmountCloseModal"
+      />
     </template>
   </TemplateRightModal>
 </template>
 
 <script setup lang="ts">
+import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
+import { IProductionTaskPosition } from '@/components/Production/interface';
+import ProductionTaskPositionTable from '@/components/Production/ProductionTaskPositionTable.vue';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useShipmentStore } from '@/stores/shipments';
@@ -134,9 +164,14 @@ import {
   IModalProductionTaskOneNewProps,
   IProductionTaskConsumerOrder
 } from '@/views/Production/ProductionTask/interfaces/production-task';
-import ProductionTaskPositionTable from '@/views/Production/ProductionTask/ProductionTaskPositionTable.vue';
-import { dateToFormat, ModelProductionTask } from '@sep-erp-server/zod-shared';
-import { reactive, watch } from 'vue';
+import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
+import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
+import {
+  dateToFormat,
+  ModelProductionTask,
+  ModelUser
+} from '@sep-erp-server/zod-shared';
+import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalOneProductionTaskNew'
@@ -145,22 +180,33 @@ defineOptions({
 const productionTaskStore = useProductionTaskStore();
 const userStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
+const { getTableItem } = useTableProductionTaskModal();
 
 const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
 });
 const emit = defineEmits<IModalProductionTaskOneEmit>();
 
+const users = computed(() => userStore.getUsers);
+
 const state = reactive<{
   loader: boolean;
-  task: ModelProductionTask | null;
+  task: (ModelProductionTask & { workingPosition: any[] }) | null;
   typeOperations: IGetOperarationListResponse[];
   orders: IProductionTaskConsumerOrder[];
+  isShowCreateProductionModal: boolean;
+  keyModal: number;
+  items: IProductionTaskPosition[];
+  users: (ModelUser & { positionLength: number })[];
 }>({
   loader: false,
   task: null,
   typeOperations: [],
-  orders: []
+  orders: [],
+  items: [],
+  users: [],
+  isShowCreateProductionModal: false,
+  keyModal: 0
 });
 
 const unmountClose = (): void => {
@@ -171,6 +217,28 @@ const unmountEndAnimation = (): void => {
   emit('unmount-end-animation');
 };
 
+const unmountCloseModal = (): void => {
+  state.isShowCreateProductionModal = false;
+};
+
+/**
+ * Открывает модалку создания производтсвенной задачи
+ */
+const handleOpenNewProduction = (): void => {
+  state.isShowCreateProductionModal = true;
+  state.keyModal++;
+};
+
+/**
+ * Обновляет данные
+ */
+const handleRefresh = async (): Promise<void> => {
+  await init();
+};
+
+/**
+ * Формирует массив типов операций
+ */
 const setTypeOperation = async (): Promise<void> => {
   if (!state.task) return;
 
@@ -180,6 +248,9 @@ const setTypeOperation = async (): Promise<void> => {
   });
 };
 
+/**
+ * Формирует массив заказов покупателей
+ */
 const setOrders = async (): Promise<void> => {
   if (!state.task) return;
 
@@ -194,10 +265,50 @@ const setOrders = async (): Promise<void> => {
 
   if (!shipments) return;
   state.orders = shipments.map(shipment => ({
+    id: shipment.id,
     name: shipment.number_order,
     dateShipment: dateToFormat(shipment.date_by_urgency),
     dateUrgency: dateToFormat(shipment.date_shipments)
   }));
+};
+
+/**
+ * Формирует массив выбранных позиций
+ */
+const setItems = (): void => {
+  if (!state.task) return;
+
+  state.items = state.task.workingPosition.map(item =>
+    getTableItem(item, state.task.working_type)
+  );
+};
+
+/**
+ * Формиурет массив пользователей, связанных с производственной задачей
+ */
+const setUsers = (): void => {
+  state.task.production_operation_pos.forEach(operationPos => {
+    const { operationPositions } = operationPos;
+
+    const usersId = new Set();
+
+    operationPositions.forEach(operation => {
+      operation.employeePositions.forEach(userPosition => {
+        usersId.add(userPosition.userId);
+      });
+    });
+
+    for (const userId of Array.from(usersId)) {
+      const findUser = state.users.find(el => userId === el.id);
+
+      if (!findUser) {
+        const user = users.value.find(el => el.id === userId);
+        if (user) {
+          state.users.push({ positionLength: 1, ...user });
+        }
+      } else findUser.positionLength++;
+    }
+  });
 };
 
 const init = async (): Promise<void> => {
@@ -215,12 +326,15 @@ const init = async (): Promise<void> => {
 
   await Promise.all(promises);
 
+  setItems();
+  setUsers();
   await Promise.all([setOrders(), setTypeOperation()]);
 
   state.loader = false;
 };
 
 const reset = (): void => {
+  state.isShowCreateProductionModal = false;
   state.task = null;
   state.typeOperations = [];
   state.orders = [];

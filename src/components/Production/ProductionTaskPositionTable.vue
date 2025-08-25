@@ -147,8 +147,8 @@
           <div class="production-task-position-table__wrapper">
             <TableImage
               class="production-task-position-table__image"
-              :ava-path="''"
-              :ava-alt="''"
+              :ava-path="item.image"
+              :ava-alt="item.name"
             />
           </div>
         </YTableTd>
@@ -159,8 +159,21 @@
         </YTableTd>
 
         <!-- Наименование -->
-        <YTableTd class="production-task-position-table__td link">
-          {{ item.name }}
+        <YTableTd
+          class="production-task-position-table__td link"
+          @click="handleClickName(item)"
+        >
+          <div class="production-task-position-table__name-wrapper">
+            <div class="production-task-position-table__name">
+              {{ item.name }}
+            </div>
+
+            <div class="production-task-position-table__state" @click.stop>
+              <AlertTriangle v-if="item.attention" :text="item.description" />
+
+              <DiscontinuedIcon v-if="item.discontinued" />
+            </div>
+          </div>
         </YTableTd>
 
         <!-- № заказа покупателя -->
@@ -194,7 +207,10 @@
         </YTableTd>
 
         <!-- Операции -->
-        <YTableTd class="production-task-position-table__td center link">
+        <YTableTd
+          class="production-task-position-table__td center link"
+          @click="handleOpenOperation(item)"
+        >
           {{ item.operations }}
         </YTableTd>
 
@@ -206,6 +222,7 @@
                 :percent="item.readness"
                 class="production-task-position-table__progress"
               />
+
               <div class="production-task-position-table__progress-value">
                 {{ item.readness }} %
               </div>
@@ -214,12 +231,12 @@
         </YTableTd>
 
         <!-- Дефицит -->
-        <YTableTd class="production-task-position-table__td">
+        <YTableTd class="production-task-position-table__td center">
           {{ item.deficit }}
         </YTableTd>
 
         <!-- Время изготовления 1 шт ч/мин -->
-        <YTableTd class="production-task-position-table__td">
+        <YTableTd class="production-task-position-table__td center">
           {{ item.timeToProduction }}
         </YTableTd>
 
@@ -236,28 +253,165 @@
         </YTableTd>
 
         <!-- Время изготовления СВОЕго ч/мин -->
-        <YTableTd class="production-task-position-table__td">
+        <YTableTd class="production-task-position-table__td center">
           {{ item.timeToProductionMyQuantity }}
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalDetal
+          :open="state.isShowDetalModal"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalProduct
+          :open="state.isShowProductModal"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalCbed
+          :open="state.isShowCbedModal"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          v-if="state.isShowMetalloworkinOperationModal"
+          :metaloworking-id="state.selectedId"
+          :key="state.keyModal"
+        />
+
+        <ModalOperationPath
+          :open="state.isShowAssembleOperationModal"
+          :assemble-id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import {
+  IProductionTaskPosition,
+  IProductionTaskPositionTableEmit,
+  IProductionTaskPositionTableProps,
+  IProductionTaskPositionWithAction
+} from '@/components/Production/interface';
 import usePopover from '@/extensions/popover/use-popover';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { IProductionTaskPositionWithAction } from '@/views/Production/ProductionTask/interfaces/production-task';
-import { reactive } from 'vue';
+import { StockOrderType, WorkingItemType } from '@sep-erp-server/zod-shared';
+import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ProductionTaskPositionTable'
 });
-
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
-const state = reactive<{ items: IProductionTaskPositionWithAction[] }>({
-  items: []
+const props = defineProps<IProductionTaskPositionTableProps>();
+const emit = defineEmits<IProductionTaskPositionTableEmit>();
+
+const state = reactive<{
+  items: IProductionTaskPositionWithAction[];
+  isShowDetalModal: boolean;
+  isShowProductModal: boolean;
+  isShowCbedModal: boolean;
+  isShowAssembleOperationModal: boolean;
+  isShowMetalloworkinOperationModal: boolean;
+  selectedEntityId: number | null;
+  selectedId: number | null;
+  keyModal: number;
+}>({
+  items: [],
+  isShowDetalModal: false,
+  isShowCbedModal: false,
+  isShowProductModal: false,
+  isShowAssembleOperationModal: false,
+  isShowMetalloworkinOperationModal: false,
+  selectedEntityId: null,
+  selectedId: null,
+  keyModal: 0
+});
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.isShowAssembleOperationModal = false;
+  state.isShowMetalloworkinOperationModal = false;
+  state.selectedEntityId = null;
+  state.selectedId = null;
+};
+
+watch(
+  () => props.items,
+  () => {
+    init();
+  },
+  {
+    deep: true
+  }
+);
+
+const handleOpenOperation = (item: IProductionTaskPositionWithAction): void => {
+  state.selectedId = item.id;
+
+  if (item.stockOrderType === StockOrderType.ass) {
+    state.isShowAssembleOperationModal = true;
+  }
+
+  if (item.stockOrderType === StockOrderType.metall) {
+    state.isShowMetalloworkinOperationModal = true;
+    state.keyModal++;
+  }
+};
+
+const handleClickName = (item: IProductionTaskPositionWithAction): void => {
+  state.selectedEntityId = item.entityId;
+  switch (item.entityType) {
+    case WorkingItemType.detal:
+      state.isShowDetalModal = true;
+      break;
+    case WorkingItemType.cbed:
+      state.isShowCbedModal = true;
+      break;
+    case WorkingItemType.product:
+      state.isShowProductModal = true;
+      break;
+  }
+};
+
+const init = (): void => {
+  state.items = props.items.map(getItemWithAction);
+};
+
+const getItemWithAction = (
+  item: IProductionTaskPosition
+): IProductionTaskPositionWithAction => {
+  return {
+    ...item,
+    popover: [
+      {
+        value: 'Заказы',
+        function: () => {
+          emit('unmount-delete', item.id);
+        }
+      }
+    ]
+  };
+};
+
+onMounted(() => {
+  init();
 });
 </script>
 
@@ -342,10 +496,25 @@ th.production-task-position-table__th {
 }
 
 .production-task-position-table__image {
+  --width: 85px;
+  --height: 76px;
 }
 
 .production-task-position-table__input {
   width: 100%;
+}
+
+.production-task-position-table__name-wrapper {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.production-task-position-table__name {
+}
+
+.production-task-position-table__state {
+  display: flex;
 }
 
 .center {

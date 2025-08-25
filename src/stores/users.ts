@@ -7,14 +7,14 @@ import {
   IPaginationReturnData,
   ModelUser
 } from '@sep-erp-server/zod-shared';
-import { IFullUser, IUser, IUserData } from '@/stores/interfaces/users';
+import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import AttachFileToUserDto from '@/stores/dto/users/attach-file-to-user.dto';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
-    _users: [] as IUser[] | IFullUser[],
-    _usersFromPaginate: [] as IUser[] | IFullUser[],
+    _users: [] as ModelUser[],
+    _usersFromPaginate: [] as ModelUser[],
     _userBan: [],
     _usersCount: 0,
 
@@ -68,11 +68,9 @@ export const useUsersStore = defineStore('users', {
     /**
      * Получаем и возвращаем всех актуальных пользователей
      * @param {GetAllUsersDto} data
-     * @returns {Promise<IUser[] | IFullUser[] | null>}
+     * @returns {Promise<ModelUser[] | null>}
      */
-    async getAllUsers(
-      data: GetAllUsersDto
-    ): Promise<IUser[] | IFullUser[] | null> {
+    async getAllUsers(data: GetAllUsersDto): Promise<ModelUser[] | null> {
       // Если пользователи уже есть - возвращаем созраненный результат
       const { light = false, checkedCache = false, includeRole = false } = data;
 
