@@ -113,14 +113,19 @@
               data-testid="CommonTable-Row-Select-Container"
               @click.stop
             >
-              <YCheckbox
+              <YTooltip
                 v-if="!props.deletePosition"
-                :model-value="item.isSelected"
-                :disabled="!item.myQuantity"
-                @update:model-value="toggleEntity(inx)"
-                data-testid="CommonTable-Row-Select-Checkbox"
-                size="small"
-              />
+                hint="Вы не можете ставить значение меньше единицы"
+                position="top-left"
+                :is-can-show="!item.myQuantity"
+              >
+                <YCheckbox
+                  :model-value="item.isSelected"
+                  :disabled="!item.myQuantity"
+                  @update:model-value="toggleEntity(inx)"
+                  data-testid="CommonTable-Row-Select-Checkbox"
+                  size="small"
+              /></YTooltip>
               <YButton
                 v-else
                 type="ghost"
@@ -504,9 +509,8 @@ const changeMyQuntity = (item, element): void => {
 };
 
 const toggleEntity = (index: any): void => {
-  if (state.items[index].myQuantity < 1) {
-    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
-  }
+  if (state.items[index].myQuantity < 1) return;
+
   state.items[index].isSelected = !state.items[index].isSelected;
 
   emitSelectPosition();

@@ -17,22 +17,22 @@
 
     <div class="page-steps__buttons">
       <YButton
-        class="page-steps__buttons__up center_block"
+        class="page-steps__button center_block"
         type="ghost"
         size="small"
         :disabled="activeStep === 1 || disabledPrevComputed"
         @click="prevStep"
       >
-        <YIcon width="24" height="24" name="arrow-up" />
+        <YIcon width="24" height="24" name="step-arrow-up" />
       </YButton>
       <YButton
-        class="page-steps__buttons__down center_block"
+        class="page-steps__button center_block"
         type="ghost"
         size="small"
         :disabled="activeStep === stepsCount || disabledNextComputed"
         @click="nextStep"
       >
-        <YIcon width="24" height="24" name="arrow-down" />
+        <YIcon width="24" height="24" name="step-arrow-down" />
       </YButton>
     </div>
   </div>
@@ -121,7 +121,7 @@ defineExpose({
   background-color: white;
   border-radius: 10px;
   position: fixed;
-  top: calc(50% - 50px);
+  top: calc(50vh - 50px);
   left: 220px;
   z-index: 99;
 }
@@ -130,6 +130,11 @@ defineExpose({
   min-height: 30px;
   height: 30px;
   padding: 3px;
+
+  &.disabled-yui-kit {
+    background: transparent;
+    color: var(--grey4);
+  }
 }
 
 /* Slide transitions */

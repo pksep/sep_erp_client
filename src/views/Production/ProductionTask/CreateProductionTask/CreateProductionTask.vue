@@ -34,7 +34,13 @@
               />
               <div class="create-production-task__table">
                 <CommonTable
-                  :items="state.items"
+                  :items="
+                    state.items.filter(item =>
+                      state.selectedPositionPO.every(
+                        selectedItem => selectedItem.id !== item.id
+                      )
+                    )
+                  "
                   :type-working="state.productionOperationType"
                   @unmount-change-position="items => unmountPosition(items)"
                   :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
@@ -46,8 +52,8 @@
             <YButton
               class="create-production-task__button"
               size="small"
-              :disabled="!state.selectedPositionPO.length"
-              @click="stepsRef?.nextStep()"
+              :disabled="!state.items.filter(item => item.isSelected).length"
+              @click="handleAddPositions"
             >
               <template v-slot:left-icon>
                 <YIcon width="16" height="16" name="plus" />
@@ -70,11 +76,11 @@
             >
               <div class="create-production-task__table">
                 <CommonTable
-                  :items="state.items"
+                  :items="state.selectedPositionPO"
                   :type-working="state.productionOperationType"
                   :change-priory-idx="true"
                   :delete-position="true"
-                  @unmount-change-position="items => unmountPosition(items)"
+                  @unmount-change-position="items => deletePosition(items)"
                   data-testid="CreateProductionTask-CommonTable-SelectedPositions"
                 />
               </div>
@@ -225,6 +231,17 @@ const arrayByWorkType = (typeWork: StockOrderType) =>
 
 const unmountPosition = (selectedItems: any[]): void => {
   state.items = selectedItems;
+};
+
+const handleAddPositions = (): void => {
+  state.selectedPositionPO = state.selectedPositionPO.concat(
+    state.items.filter(item => item.isSelected)
+  );
+  stepsRef.value?.nextStep();
+  state.items = state.items.map(item => ({ ...item, isSelected: false }));
+};
+
+const deletePosition = (selectedItems: any[]): void => {
   state.selectedPositionPO = selectedItems.filter(item => item.isSelected);
 
   if (
@@ -304,12 +321,9 @@ const callPagination = event => {
   });
 };
 
-const createProductionTask = async (
-  dueDate: string,
-  typeWork: StockOrderType
-) => {
+const createProductionTask = async () => {
   let productionOperations =
-    typeWork === StockOrderType.metall
+    state.productionOperationType === StockOrderType.metall
       ? state.metaloworkingPositions
       : state.assemblyPositions;
 
@@ -317,15 +331,15 @@ const createProductionTask = async (
   productionOperations.forEach((el, inx) => (el.idx = inx));
 
   const operations =
-    typeWork === StockOrderType.metall
+    state.productionOperationType === StockOrderType.metall
       ? state.uniqueOperationsMo
       : state.uniqueOperationsAss;
 
   productionOperations = useFormatPosition(productionOperations, operations);
 
   const data: CreateProductionTaskDtoZodType = {
-    dueDate,
-    typeWork,
+    dueDate: state.dueDate,
+    typeWork: state.productionOperationType,
     details_filters: state.historySearch,
     productionOperationPos: productionOperations.map(el => ({
       id: el.id,
@@ -347,7 +361,7 @@ const createProductionTask = async (
         'e'
       );
 
-  setTimeout(() => window.location.reload(), 1000);
+  // setTimeout(() => window.location.reload(), 1000);
   state.loader = false;
 };
 
@@ -469,6 +483,7 @@ const removeUniqueOperation = (tOperationId: number): void => {
 
       & .create-production-task__content__textarea {
         margin-top: 15px;
+        max-width: 510px;
       }
     }
   }
