@@ -40,12 +40,14 @@
             style="height: 30px"
             rowspan="2"
           />
+
           <YTableTh
             data-testid="OperationTableProduction-thNumber"
             style="height: 30px"
             rowspan="2"
             >№</YTableTh
           >
+
           <YTableTh
             data-testid="OperationTableProduction-th-number-order"
             style="height: 30px"
@@ -53,6 +55,7 @@
           >
             Номер ПЗ
           </YTableTh>
+
           <YTableTh
             data-testid="OperationTableProduction-th-date"
             style="height: 30px"
@@ -60,12 +63,14 @@
           >
             Дата выполнения
           </YTableTh>
+
           <YTableTh
             data-testid="OperationTableProduction-Prodoction-Popover"
             style="height: 30px"
             rowspan="2"
             class="no-print"
           />
+
           <YTableTh
             id="th8"
             data-testid="OperationTableProduction-thImage"
@@ -74,6 +79,7 @@
           >
             <p>Изображение</p>
           </YTableTh>
+
           <YTableTh
             data-testid="OperationTableProduction-thDesignation"
             style="height: 30px"
@@ -87,6 +93,7 @@
             rowspan="2"
             >Наименование</YTableTh
           >
+
           <YTableTh
             data-testid="OperationTableProduction-thType"
             style="height: 30px"
@@ -95,6 +102,7 @@
           >
             Тип
           </YTableTh>
+
           <YTableTh
             data-testid="OperationTableProduction-thUrgencyDate"
             style="height: 30px"
@@ -102,6 +110,7 @@
           >
             Дата по срочности
           </YTableTh>
+
           <YTableTh
             data-testid="OperationTableProduction-thPlanDate"
             style="height: 30px"
@@ -109,6 +118,7 @@
           >
             Дата плановой отгрузки
           </YTableTh>
+
           <YTableTh
             style="padding-inline: 5px; height: 30px"
             rowspan="2"
@@ -116,18 +126,21 @@
           >
             Заказано по ПЗ
           </YTableTh>
+
           <YTableTh
             data-testid="OperationTableProduction-thOrdered"
             style="height: 30px"
             rowspan="2"
             >Заказано</YTableTh
           >
+
           <YTableTh
             data-testid="OperationTableProduction-thOperations-count"
             style="height: 30px"
             rowspan="2"
             >Операции</YTableTh
           >
+
           <YTableTh
             data-testid="OperationTableProduction-thOperations"
             style="height: 30px"
@@ -136,14 +149,20 @@
           >
             Операции
           </YTableTh>
+
           <YTableTh
             data-testid="OperationTableProduction-thExecutionTime"
             style="height: 30px"
             colspan="3"
+            class="operation-table__th operation-table__th_time"
             >Время выполнения ч.</YTableTh
           >
         </YHeadTableRow>
-        <YHeadTableRow data-testid="OperationTableProduction-theadRow-2">
+
+        <YHeadTableRow
+          data-testid="OperationTableProduction-theadRow-2"
+          class="operation-table__head-row operation-table__head-row_time"
+        >
           <YTableTh
             style="
               color: var(--text-blue);
@@ -151,9 +170,11 @@
               border-left: 1px solid var(--border-grey);
             "
             data-testid="OperationTableProduction-thItemTime"
+            class="operation-table__th operation-table__cell_per-item"
           >
             1 шт
           </YTableTh>
+
           <YTableTh
             style="
               color: var(--text-blue);
@@ -161,9 +182,11 @@
               padding-inline: 22px !important;
             "
             data-testid="OperationTableProduction-thAllTime"
+            class="operation-table__th operation-table__cell_total"
           >
             Все по ПЗ
           </YTableTh>
+
           <YTableTh
             style="
               color: var(--text-blue);
@@ -171,6 +194,7 @@
               padding-inline: 15px !important;
             "
             data-testid="OperationTableProduction-thLeftTime"
+            class="operation-table__th operation-table__cell_left"
           >
             Осталось на ПЗ
           </YTableTh>
@@ -218,6 +242,7 @@
                 />
               </div>
             </YTableTd>
+
             <YTableTd
               :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdNumber"
@@ -225,6 +250,7 @@
             >
               {{ productionItem.number }}
             </YTableTd>
+
             <YTableTd
               :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdDesignation"
@@ -232,6 +258,7 @@
             >
               {{ productionItem.id }}
             </YTableTd>
+
             <YTableTd
               :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdDesignation"
@@ -261,6 +288,7 @@
                 />
               </div>
             </YTableTd>
+
             <YTableTd
               rowspan="1"
               data-testid="OperationTableProduction-tdImage"
@@ -283,12 +311,14 @@
                 />
               </div>
             </YTableTd>
+
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdDesignation"
             >
               {{ productionItem.entity?.designation }}
             </YTableTd>
+
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdName"
@@ -300,8 +330,10 @@
                 v-if="productionItem?.entity?.attention"
                 :text="productionItem?.entity?.description"
               />
+
               <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
             </YTableTd>
+
             <YTableTd
               style="padding: 0"
               :rowspan="1"
@@ -321,6 +353,7 @@
                 />
               </div>
             </YTableTd>
+
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdUrgencyDate"
@@ -328,6 +361,7 @@
             >
               {{ returnUrgencyDate(productionItem) }}
             </YTableTd>
+
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdPlanDate"
@@ -335,6 +369,7 @@
             >
               {{ returnFirstDate(productionItem) }}
             </YTableTd>
+
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-ActualCountByProduction"
@@ -342,12 +377,14 @@
             >
               {{ productionItem.actualCountByProduction }}
             </YTableTd>
+
             <YTableTd
               class="center"
               :data-testid="`OperationTableProduction-ActualCount`"
             >
               <span>{{ productionItem.actualCount }}</span>
             </YTableTd>
+
             <YTableTd
               class="center link"
               :data-testid="`OperationTableProduction-OperationsCell`"
@@ -355,6 +392,7 @@
             >
               {{ showOperationLength(productionItem) }}
             </YTableTd>
+
             <YTableTd
               :rowspan="1"
               data-testid="OperationTableProduction-tdOperations"
@@ -381,10 +419,12 @@
               }"
             >
               <p v-if="!productionItem.operations?.[operInx]">-</p>
+
               <div v-else>
                 <p>
                   {{ productionItem.operations?.[operInx]?.full_name }}
                 </p>
+
                 <span
                   >({{ productionItem.operations?.[operInx]?.markCreated }}/{{
                     productionItem.operations?.[operInx]?.actualCount
@@ -409,15 +449,17 @@
                 </div>
               </div>
             </YTableTd>
+
             <YTableTd
               data-testid="OperationTableProduction-tdItemTime"
-              class="center"
+              class="center operation-table__cell_per-item"
             >
               {{ getTimeFromMinute(getExecutionTime(productionItem)) }}
             </YTableTd>
+
             <YTableTd
               data-testid="OperationTableProduction-tdAllTime"
-              class="center"
+              class="center operation-table__cell_total"
             >
               {{
                 getTimeFromMinute(
@@ -426,13 +468,45 @@
                 )
               }}
             </YTableTd>
+
             <YTableTd
               data-testid="OperationTableProduction-tdLeftTime"
-              class="center"
+              class="center operation-table__cell_left"
             >
               {{ getTimeFromMinute(getLeftTime(productionItem)) }}
             </YTableTd>
           </template>
+        </YTableRow>
+
+        <YTableRow
+          data-testid="OperationTable-tbodyRow"
+          class="td-row operation-table__row operation-table__row_result"
+        >
+          <!-- Итого -->
+          <YTableTd
+            class="operation-table__td operation-table__td_result"
+            :colspan="dynamicCountColumn"
+          >
+            Итого:
+          </YTableTd>
+
+          <YTableTd
+            class="operation-table__td operation-table__cell operation-table__cell_per-item center"
+          >
+            {{ totalPerItem }}
+          </YTableTd>
+
+          <YTableTd
+            class="operation-table__td operation-table__cell operation-table__cell_total center"
+          >
+            {{ totalTime }}
+          </YTableTd>
+
+          <YTableTd
+            class="operation-table__td operation-table__cell operation-table__cell_left center"
+          >
+            {{ totalLeftTime }}
+          </YTableTd>
         </YTableRow>
       </template>
     </YTable>
@@ -518,6 +592,56 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IOperationTableProduction>(), {
   items: () => []
+});
+
+const dynamicCountColumn = computed<number>(() => {
+  let count = 13;
+  if (props.workingType === StockOrderType.ass) count += 1;
+
+  let countOperation = 1;
+
+  for (const item of props.items) {
+    countOperation = Math.max(countOperation, item?.operations?.length || 0);
+  }
+
+  count += countOperation;
+
+  return count;
+});
+
+const totalPerItem = computed<string>(() => {
+  let total = 0;
+
+  for (const item of props.items) {
+    if (!item.operations) continue;
+    total += getExecutionTime(item);
+  }
+
+  return getTimeFromMinute(total);
+});
+
+const totalTime = computed<string>(() => {
+  let total = 0;
+
+  for (const item of props.items) {
+    if (!item.operations) continue;
+
+    total += getExecutionTime(item) * item.actualCountByProduction;
+  }
+
+  return getTimeFromMinute(total);
+});
+
+const totalLeftTime = computed<string>(() => {
+  let total = 0;
+
+  for (const item of props.items) {
+    if (!item.operations) continue;
+
+    total += getLeftTime(item);
+  }
+
+  return getTimeFromMinute(total);
 });
 
 const state = reactive({
@@ -688,6 +812,11 @@ const handlePaginate = () => {
 <style scoped>
 .operation-table {
   max-height: calc(100vh - 415px);
+  color: var(--black3);
+}
+
+.operation-table :deep(.table__table) {
+  min-height: 242px;
 }
 
 .founded-operation {
@@ -724,5 +853,53 @@ td {
 
 th {
   padding-inline: 5px !important;
+}
+
+.operation-table__th_time,
+.operation-table__cell_left,
+.operation-table__cell_per-item,
+.operation-table__cell_total,
+.operation-table__row_result > * {
+  position: sticky;
+}
+
+td.operation-table__cell_total,
+td.operation-table__cell_per-item,
+td.operation-table__cell_left,
+.operation-table__row_result > * {
+  background: var(--white);
+  transition: all 0.2s ease;
+}
+
+.operation-table__row:hover
+  :is(
+    td.operation-table__cell_total,
+    td.operation-table__cell_per-item,
+    td.operation-table__cell_left,
+    .operation-table__row_result > *
+  ) {
+  background-color: var(--blue21);
+}
+
+.operation-table__th_time,
+.operation-table__cell_left {
+  right: 0;
+}
+
+.operation-table__cell_per-item {
+  right: 195px;
+}
+
+.operation-table__cell_total {
+  right: 105px;
+}
+
+.operation-table__row_result > td.operation-table__td {
+  bottom: 0;
+}
+
+.operation-table__td_result {
+  font-size: 16px;
+  font-weight: 700;
 }
 </style>

@@ -340,6 +340,37 @@
           {{ getTimeFromMinute(getLeftTime(item)) }}
         </YTableTd>
       </YTableRow>
+
+      <YTableRow
+        data-testid="OperationTable-tbodyRow"
+        class="td-row operation-table__row operation-table__row_result"
+      >
+        <!-- Итого -->
+        <YTableTd
+          class="operation-table__td operation-table__td_result"
+          :colspan="dynamicCountColumn"
+        >
+          Итого:
+        </YTableTd>
+
+        <YTableTd
+          class="operation-table__td operation-table__cell operation-table__cell_per-item center"
+        >
+          {{ totalPerItem }}
+        </YTableTd>
+
+        <YTableTd
+          class="operation-table__td operation-table__cell operation-table__cell_total center"
+        >
+          {{ totalTime }}
+        </YTableTd>
+
+        <YTableTd
+          class="operation-table__td operation-table__cell operation-table__cell_left center"
+        >
+          {{ totalLeftTime }}
+        </YTableTd>
+      </YTableRow>
     </template>
   </YTable>
 
@@ -416,6 +447,52 @@ const props = defineProps<IOperationTabelProps>();
 const emit = defineEmits(['unmount-pagination', 'unmount-search']);
 
 const productionTaskStore = useProductionTaskStore();
+
+const dynamicCountColumn = computed<number>(() => {
+  let count = 10;
+
+  if (props.workingType === StockOrderType.ass) count += 1;
+
+  let countOperation = 1;
+
+  for (const item of props.items) {
+    countOperation = Math.max(countOperation, item?.operations?.length || 0);
+  }
+
+  count += countOperation;
+
+  return count;
+});
+
+const totalPerItem = computed<string>(() => {
+  let total = 0;
+
+  for (const item of props.items) {
+    total += getExecutionTime(item);
+  }
+
+  return getTimeFromMinute(total);
+});
+
+const totalTime = computed<string>(() => {
+  let total = 0;
+
+  for (const item of props.items) {
+    total += getExecutionTime(item) * item.actualCount;
+  }
+
+  return getTimeFromMinute(total);
+});
+
+const totalLeftTime = computed<string>(() => {
+  let total = 0;
+
+  for (const item of props.items) {
+    total += getLeftTime(item);
+  }
+
+  return getTimeFromMinute(total);
+});
 
 const state = reactive({
   page: props.page,
@@ -587,6 +664,11 @@ const handlePaginate = () => {
 <style scoped>
 .operation-table {
   max-height: calc(100vh - 415px);
+  color: var(--black3);
+}
+
+.operation-table :deep(.table__table) {
+  min-height: 242px;
 }
 
 .founded-operation {
@@ -626,13 +708,15 @@ th {
 .operation-table__th_time,
 .operation-table__cell_left,
 .operation-table__cell_per-item,
-.operation-table__cell_total {
+.operation-table__cell_total,
+.operation-table__row_result > * {
   position: sticky;
 }
 
 td.operation-table__cell_total,
 td.operation-table__cell_per-item,
-td.operation-table__cell_left {
+td.operation-table__cell_left,
+.operation-table__row_result > * {
   background: var(--white);
   transition: all 0.2s ease;
 }
@@ -641,7 +725,8 @@ td.operation-table__cell_left {
   :is(
     td.operation-table__cell_total,
     td.operation-table__cell_per-item,
-    td.operation-table__cell_left
+    td.operation-table__cell_left,
+    .operation-table__row_result > *
   ) {
   background-color: var(--blue21);
 }
@@ -657,5 +742,14 @@ td.operation-table__cell_left {
 
 .operation-table__cell_total {
   right: 105px;
+}
+
+.operation-table__row_result > td.operation-table__td {
+  bottom: 0;
+}
+
+.operation-table__td_result {
+  font-size: 16px;
+  font-weight: 700;
 }
 </style>
