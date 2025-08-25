@@ -49,13 +49,12 @@ const isDisableSave = computed(
 );
 
 const unmountClose = () => {
-  console.log(props.operation.productionOperatioins);
   emits('unmount-close');
 };
 
 const unmountCancel = () => {
   emits('unmount-close');
-  props.operation.productionOperatioins.forEach((item, index) => {
+  props.operation?.productionOperatioins.forEach((item, index) => {
     item.selectedUsers = prevProductionOperatioins.value[index].selectedUsers;
   });
 };
