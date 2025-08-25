@@ -83,7 +83,7 @@ export const useMenuItems = [
   },
   {
     path: '/archive',
-    icon: 'archive',
+    icon: 'menu-archive',
     label: 'leftMenu.archive',
     accessKey: 'archive'
   }

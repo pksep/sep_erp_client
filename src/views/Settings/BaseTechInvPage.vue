@@ -61,6 +61,7 @@
             class="base-tech-inv-page__button"
             data-testid="BaseTechInvPage-Content-Buttons-Button-1"
             @click="create(TypeSubTypeEntities.type)"
+            size="small"
           >
             <template #left-icon>
               <YIcon
@@ -85,6 +86,7 @@
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
               data-testid="BaseTechInvPage-Content-Buttons-Button-2"
+              size="small"
             >
               <template #left-icon>
                 <YIcon
@@ -104,6 +106,7 @@
             :disabled="!state.typeId && !state.subTypeId"
             data-testid="BaseTechInvPage-Content-Buttons-Button-3"
             @click="edit()"
+            size="small"
           >
             <template #left-icon>
               <YIcon
@@ -122,6 +125,7 @@
             :disabled="!state.typeId && !state.subTypeId"
             data-testid="BaseTechInvPage-Content-Buttons-Button-4"
             @click="showConfirmRemove"
+            size="small"
           >
             <template #left-icon>
               <YIcon
@@ -393,6 +397,7 @@ const remove = async (): Promise<void> => {
   align-self: flex-end;
   display: flex;
   gap: 10px;
+  height: 40px;
 }
 
 .base-tech-inv-page .base-tech-inv-page__button {

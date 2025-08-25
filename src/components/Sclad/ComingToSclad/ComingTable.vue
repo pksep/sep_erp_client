@@ -1,54 +1,95 @@
 <template>
-  <YTableNew class="coming-table" @unmount-scroll="unmountScroll">
+  <YTableNew class="coming-table" :data-testid @unmount-scroll="unmountScroll">
     <template #head>
-      <YHeadTableRowNew class="coming-table__head-row">
-        <YTableTh class="coming-table__th coming-table__th_checkbox">
-          <div class="coming-table__wrapper">
+      <YHeadTableRowNew
+        class="coming-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
+        <YTableTh
+          class="coming-table__th coming-table__th_checkbox"
+          :data-testid="`${dataTestid}-HeadRow-Checkbox`"
+        >
+          <div
+            class="coming-table__wrapper"
+            :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper`"
+          >
             <YCheckbox
               class="coming-table__checkbox"
               v-model="state.isAllSelected"
               size="small"
               :disabled="!isTotalAvailable"
+              :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
               @change="handleChangeAllSelected"
             />
           </div>
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_popover" />
+        <YTableTh
+          class="coming-table__th coming-table__th_popover"
+          :data-testid="`${dataTestid}-HeadRow-ThPopover`"
+        />
 
-        <YTableTh class="coming-table__th coming-table__th_designation">
+        <YTableTh
+          class="coming-table__th coming-table__th_designation"
+          :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
+        >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_image">
+        <YTableTh
+          class="coming-table__th coming-table__th_image"
+          :data-testid="`${dataTestid}-HeadRow-ThImage`"
+        >
           Изображение
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_name">
+        <YTableTh
+          class="coming-table__th coming-table__th_name"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
+        >
           Наименование
         </YTableTh>
 
-        <YTableTh v-if="isCbed" class="coming-table__th coming-table__th_type">
+        <YTableTh
+          v-if="isCbed"
+          class="coming-table__th coming-table__th_type"
+          :data-testid="`${dataTestid}-HeadRow-ThType`"
+        >
           Тип
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_counts">
+        <YTableTh
+          class="coming-table__th coming-table__th_counts"
+          :data-testid="`${dataTestid}-HeadRow-ThCounts`"
+        >
           Заказано
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_count-parish">
+        <YTableTh
+          class="coming-table__th coming-table__th_count-parish"
+          :data-testid="`${dataTestid}-HeadRow-ThCountParish`"
+        >
           Кол-во на приход
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_max">
+        <YTableTh
+          class="coming-table__th coming-table__th_max"
+          :data-testid="`${dataTestid}-HeadRow-ThMax`"
+        >
           Макс. доступное по отметкам
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_procent">
+        <YTableTh
+          class="coming-table__th coming-table__th_procent"
+          :data-testid="`${dataTestid}-HeadRow-ThProcent`"
+        >
           Процент готовности
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_plane">
+        <YTableTh
+          class="coming-table__th coming-table__th_plane"
+          :data-testid="`${dataTestid}-HeadRow-ThPlane`"
+        >
           План. дата прихода
         </YTableTh>
       </YHeadTableRowNew>
@@ -59,6 +100,7 @@
         class="coming-table__search"
         show-history
         placeholder="Поиск по обозначению и наименованию"
+        :data-testid="`${dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -67,18 +109,26 @@
     <template #body>
       <YTableRowNew
         v-for="coming in state.comings"
-        :key="coming.id"
         class="coming-table__row"
+        :key="coming.id"
         :class="{ 'coming-table__row_disabled': !coming.maxCreateKol }"
+        :data-testid="`${dataTestid}-Row${coming.id}`"
         @mousedown="handleChangeSelected(coming, !coming.isSelected)"
       >
-        <YTableTd class="coming-table__td">
-          <div class="coming-table__wrapper">
+        <YTableTd
+          class="coming-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdCheckbox`"
+        >
+          <div
+            class="coming-table__wrapper"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdCheckbox-Wrapper`"
+          >
             <YCheckbox
               v-model="coming.isSelected"
               class="coming-table__checkbox"
               size="small"
               :disabled="!coming.maxCreateKol"
+              :data-testid="`${dataTestid}-Row${coming.id}-TdCheckbox-Wrapper-Checkbox`"
               @change="isSelected => handleChangeSelected(coming, isSelected)"
               @mousedown.stop
             />
@@ -87,76 +137,104 @@
 
         <YTableTd
           class="coming-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdPopover`"
           @click.stop="togglePopover(coming.id, $event)"
           @mousedown.stop
         >
-          <div class="coming-table__wrapper">
+          <div
+            class="coming-table__wrapper"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper`"
+          >
             <YPopover
               :is-show="statePopover.popoverOpen[coming.id]"
               :options="coming.popover"
               tooltip="Заказы, операции"
               class="coming-table__popver"
+              :data-testid="`${dataTestid}-Row${coming.id}-TdPopover-Wrapper-Popover`"
               @close="closePopover(coming.id)"
             />
           </div>
         </YTableTd>
 
         <!-- Обозначение -->
-        <YTableTd class="coming-table__td">
+        <YTableTd
+          class="coming-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdDesignation`"
+        >
           {{ coming.designation }}
         </YTableTd>
 
         <!-- Изображение -->
-        <YTableTd class="coming-table__td coming-table__td_center">
+        <YTableTd
+          class="coming-table__td coming-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdImage`"
+        >
           <img
             v-if="coming?.ava_path"
             :src="PATH_TO_FILE_CDN + coming?.ava_path"
-            alt=""
+            :alt="coming.name"
             class="coming-table__image"
-            data-testid="TableComplect-TableComplect-RowImage"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdImage-Image`"
           />
           <img
             v-else
             src="@/assets/img/not_fount_img.jpg"
             class="coming-table__image"
-            alt=""
-            data-testid="TableComplect-TableComplect-RowDefaultImage"
+            :alt="coming.name"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdImage-DefaultImage`"
           />
         </YTableTd>
 
         <!-- Наименование -->
         <YTableTd
           class="coming-table__td coming-table__td_link"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdName`"
           @click="handleClickName(coming)"
           @mousedown.stop
         >
-          <div class="coming-table__label">
+          <div
+            class="coming-table__label"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label`"
+          >
             {{ coming.name }}
 
-            <div class="coming-table__icons">
+            <div
+              class="coming-table__icons"
+              :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label-Icons`"
+            >
               <DiscontinuedIcon
                 v-if="returnComintEntity(coming)?.discontinued"
+                :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label-Icons-DiscontinuedIcon`"
               />
 
               <AlertTriangle
                 v-if="returnComintEntity(coming)?.attention"
                 :text="returnComintEntity(coming)?.description"
+                :data-testid="`${dataTestid}-Row${coming.id}-TdName-Label-Icons-AlertTriangle`"
               />
             </div>
           </div>
         </YTableTd>
 
         <!-- Тип -->
-        <YTableTd v-if="isCbed" class="coming-table__td">
+        <YTableTd
+          v-if="isCbed"
+          class="coming-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdType`"
+        >
           <YBadges
-            :text="$t(`entityType.${coming.type}`)"
             type="contrast-blue"
             disabled
+            :text="$t(`entityType.${coming.type}`)"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdType-Badges`"
           />
         </YTableTd>
 
         <!-- Заказано(все заказаны - сделанные) -->
-        <YTableTd class="coming-table__td coming-table__td_center">
+        <YTableTd
+          class="coming-table__td coming-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdShipment`"
+        >
           {{ coming.kolvo_shipments - coming.kolvo_create }}
         </YTableTd>
 
@@ -164,15 +242,17 @@
         <YTableTd
           v-if="isMetalloworking"
           class="coming-table__td coming-table__td_input"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdInput`"
         >
           <YInputNumber
+            v-model="coming.countParish"
             class="coming-table__input minor"
             size="small"
-            :disabled="isCbed"
             is-integer
+            :disabled="isCbed"
             :max="coming.maxCreateKol"
             :min="coming.maxCreateKol ? 1 : 0"
-            v-model="coming.countParish"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdInput-Input`"
             @mousedown.stop
           />
         </YTableTd>
@@ -180,6 +260,7 @@
         <YTableTd
           v-if="isCbed"
           class="coming-table__td coming-table__td_center coming-table__td_link"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdParish`"
           @click="handleClickOnParish(coming)"
           @mousedown.stop
         >
@@ -187,23 +268,41 @@
         </YTableTd>
 
         <!-- Макс. доступное по отметкам -->
-        <YTableTd class="coming-table__td coming-table__td_center">
+        <YTableTd
+          class="coming-table__td coming-table__td_center"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdMax`"
+        >
           {{ coming.maxCreateKol }}
         </YTableTd>
 
         <!-- Процент готовности -->
-        <YTableTd class="coming-table__td">
-          <div class="coming-table__wrapper coming-table__wrapper_percent">
-            <YCircularProgress :percent="precentWorksAsOperation(coming)" />
+        <YTableTd
+          class="coming-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdPercent`"
+        >
+          <div
+            class="coming-table__wrapper coming-table__wrapper_percent"
+            :data-testid="`${dataTestid}-Row${coming.id}-TdPercent-Wrapper`"
+          >
+            <YCircularProgress
+              :percent="precentWorksAsOperation(coming)"
+              :data-testid="`${dataTestid}-Row${coming.id}-TdPercent-Wrapper-CircularProgress`"
+            />
 
-            <div class="coming-table__percent">
+            <div
+              class="coming-table__percent"
+              :data-testid="`${dataTestid}-Row${coming.id}-TdPercent-Wrapper-Percent`"
+            >
               {{ precentWorksAsOperation(coming) }}%
             </div>
           </div>
         </YTableTd>
 
         <!-- План. дата прихода -->
-        <YTableTd class="coming-table__td">
+        <YTableTd
+          class="coming-table__td"
+          :data-testid="`${dataTestid}-Row${coming.id}-TdPlanDate`"
+        >
           {{ compareShipmentWorkingDate(coming) }}
         </YTableTd>
       </YTableRowNew>
@@ -214,11 +313,13 @@
           :id="state.selectedId"
           :key="state.keyOrders"
           :type="state.selectedType"
+          :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
         />
 
         <ModalOperationPath
           :open="state.isShowAssembleOperation"
           :assemble-id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalOperationPath`"
           @unmount-close="unmountCloseModal"
         />
 
@@ -226,23 +327,27 @@
           v-if="state.isShowMetalloworkingOperation"
           :key="state.keyMetalloworkingOperation"
           :metaloworking-id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
         />
 
         <ModalDetal
           v-if="state.isShowDetal"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalDetal`"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
           v-if="state.isShowProduct"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalProduct`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
           v-if="state.isShowCbed"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalCbed`"
           @unmount="unmountCloseModal"
         />
       </Teleport>
@@ -290,7 +395,9 @@ const isTotalAvailable = computed(() =>
   state.comings.some(coming => Boolean(coming.maxCreateKol))
 );
 
-const props = defineProps<IComingTableProps>();
+const props = withDefaults(defineProps<IComingTableProps>(), {
+  dataTestid: 'comingTable'
+});
 const emit = defineEmits<IComingTableEmit>();
 
 const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);

@@ -683,12 +683,13 @@ const state = reactive({
   assemblyBodyItems: []
 });
 
-const tableHeadersFiled = computed(() =>
-  state.assemblyTableHeaderItems.map(item => ({
+const tableHeadersFiled = computed(() => {
+  console.log(state.assemblyTableHeaderItems);
+  return state.assemblyTableHeaderItems.map(item => ({
     field: item.label,
     label: item.label
-  }))
-);
+  }));
+});
 
 const unmountUser = (user: TCroppedUser): void => {
   state.userInitials = [
@@ -1323,7 +1324,7 @@ td.assembly__td-type {
   th.assembly__table-name {
     width: 200px;
   }
-  th.assembly__table-datePlanOrered,
+  th.assembly__table-datePlanOrdered,
   th.assembly__table-ordered,
   th.assembly__table-dateByUrgency {
     width: 100px;

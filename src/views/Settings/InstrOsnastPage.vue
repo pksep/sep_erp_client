@@ -48,6 +48,7 @@
         >
           <YButton
             class="instr-osnast-page__button"
+            size="small"
             data-testid="InstOsnastPage-Content-Buttons-Button-1"
             @click="create(TypeSubTypeEntities.type)"
           >
@@ -71,6 +72,7 @@
           >
             <YButton
               class="instr-osnast-page__button"
+              size="small"
               :disabled="!state.typeId"
               @click="create(TypeSubTypeEntities.subtype)"
               data-testid="InstOsnastPage-Content-Buttons-Button-2"
@@ -90,6 +92,7 @@
 
           <YButton
             class="instr-osnast-page__button"
+            size="small"
             :disabled="!state.typeId && !state.subTypeId"
             data-testid="InstOsnastPage-Content-Buttons-Button-3"
             @click="edit()"
@@ -108,6 +111,7 @@
 
           <YButton
             class="instr-osnast-page__button"
+            size="small"
             :disabled="!state.typeId && !state.subTypeId"
             data-testid="InstOsnastPage-Content-Buttons-Button-4"
             @click="unmountsShowConfirmRemove"
@@ -413,6 +417,7 @@ onMounted(async () => {
   align-self: flex-end;
   display: flex;
   gap: 10px;
+  height: 40px;
 }
 
 .instr-osnast-page .instr-osnast-page__button {

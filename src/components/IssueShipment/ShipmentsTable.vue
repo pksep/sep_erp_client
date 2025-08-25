@@ -207,6 +207,7 @@
                 <YCheckbox
                   v-else
                   type="checkbox"
+                  size="small"
                   :model-value="isChecked(shipments.id)"
                   @update:model-value="checkShipments(shipments)"
                   @click.stop
@@ -492,7 +493,7 @@
         :data-testid="`${props.dataTestid}-ModalProduct`"
       />
       <ModalCompany
-        v-if="state.showModalBuyer"
+        :open="state.showModalBuyer"
         :id="state.modalBuyerId"
         @close="state.showModalBuyer = false"
         :data-testid="`${props.dataTestid}-ModalCompany`"
@@ -910,7 +911,7 @@ div.shipments-content {
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
-    height: calc(100vh - 298px);
+    height: calc(100vh - 290px);
     background-color: var(--white);
     border-radius: 10px;
 
@@ -958,13 +959,6 @@ div.shipments-content {
 .shipments-table__search {
   max-width: 590px;
   height: 40px !important;
-}
-
-.table-yui-kit__td input[type='checkbox'],
-.table-yui-kit__th input[type='checkbox'] {
-  cursor: pointer;
-  width: 16px;
-  height: 16px;
 }
 
 .table-yui-kit__wrapper {

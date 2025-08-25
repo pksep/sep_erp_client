@@ -1,272 +1,277 @@
 <template>
-  <main class="editor" v-if="Boolean(state.entity)">
-    <h3 class="editor__headings">{{ props.title }}</h3>
-    <div class="editor__layout">
-      <div class="editor__left">
-        <section class="editor__information">
-          <div class="editor__information-top">
-            <div class="editor__information-inputs">
-              <span>Наименование: </span>
-              <YInput
-                class="initial editor__information-input"
-                v-model="state.entity.name"
-                placeholder="Введите наименование"
-              />
+  <BasePage class="editor" v-if="Boolean(state.entity)">
+    <template #title>{{ props.title }}</template>
+    <template #default>
+      <div class="editor__layout">
+        <div class="editor__left">
+          <section class="editor__information">
+            <div class="editor__information-top">
+              <div class="editor__information-inputs">
+                <span>Наименование: </span>
+                <YInput
+                  class="initial editor__information-input"
+                  v-model="state.entity.name"
+                  placeholder="Введите наименование"
+                />
+              </div>
+              <YButton
+                :disabled="props.action !== ActionsEnum.update"
+                type="outline"
+                @click="state.modals.accessoryModal = true"
+              >
+                Принадлежность
+              </YButton>
+              <YButton
+                :disabled="props.action !== ActionsEnum.update"
+                type="outline"
+                @click="state.modals.historyModal = true"
+              >
+                История изменений
+              </YButton>
+              <div class="editor__information-attention">
+                <label
+                  class="editor__information-attention__label"
+                  for="attention"
+                  >Выделить в поиске
+                </label>
+                <YCheckbox
+                  size="big"
+                  v-model="state.entity.attention"
+                  id="attention"
+                />
+              </div>
             </div>
-            <YButton
-              :disabled="props.action !== ActionsEnum.update"
-              type="outline"
-              @click="state.modals.accessoryModal = true"
-            >
-              Принадлежность
-            </YButton>
-            <YButton
-              :disabled="props.action !== ActionsEnum.update"
-              type="outline"
-              @click="state.modals.historyModal = true"
-            >
-              История изменений
-            </YButton>
-            <div class="editor__information-attention">
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox
-                size="big"
-                v-model="state.entity.attention"
-                id="attention"
-              />
-            </div>
-          </div>
-        </section>
-        <section class="editor__specification">
-          <div class="editor__specification__header">
-            <h3 class="editor__headings">Выбор типа и подтипа</h3>
-            <YButton
-              size="small"
-              type="ghost"
-              @click="handleChangeParent"
-              :disabled="
-                !state.subtypeMaterial && props.action === ActionsEnum.create
-              "
-            >
-              {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
-            </YButton>
-          </div>
-          <div>
-            <SelectMaterialTypeTable
-              title="Тип (Тип профиля заготовки)"
-              :type="PaginationTableTypes.type"
-              :parent-id="state.entity.parentId"
-              :root-parent-id="state.entity.rootParentId"
-              @change="clickMaterialType"
-              :default-selected="
-                state.subtypeMaterial
-                  ? state.typeMaterial
-                  : !state.editedParent && props.action !== ActionsEnum.create
-                    ? state.getOneMaterial?.typeMaterial
-                    : null
-              "
-            />
-            <SelectMaterialTypeTable
-              title="Подтип (Материал заготовки)"
-              :type="PaginationTableTypes.subtype"
-              :parent-id="state.entity.parentId"
-              :root-parent-id="state.entity.rootParentId"
-              @change="clickMaterialSubtype"
-              :default-selected="
-                state.subtypeMaterial ||
-                (!state.editedParent && props.action !== ActionsEnum.create
-                  ? state.getOneMaterial?.subtypeMaterial
-                  : null)
-              "
-            />
-          </div>
-        </section>
-        <section class="editor__additional">
-          <div class="editor__characteristic" v-if="state.showCharacteristics">
-            <h3 class="editor__headings">Характеристики</h3>
-            <CharacteristicsMaterial v-model="state.characteristics" />
-          </div>
-
-          <div class="editor__parameters">
-            <h3 class="editor__headings">Параметры</h3>
-            <div>
-              <span>Единицы измерения:</span>
-              <label v-if="Boolean(state.entity.unitsMeasurement[0])"
-                ><span>Шт</span>
-                <YCheckbox
-                  v-model="state.entity.unitsMeasurement[0].used"
-                  size="big"
-              /></label>
-              <label v-if="Boolean(state.entity.unitsMeasurement[1])"
-                ><span>л</span>
-                <YCheckbox
-                  v-model="state.entity.unitsMeasurement[1].used"
-                  size="big"
-              /></label>
-              <label v-if="Boolean(state.entity.unitsMeasurement[2])"
-                ><span>кг</span>
-                <YCheckbox
-                  v-model="state.entity.unitsMeasurement[2].used"
-                  size="big"
-              /></label>
-              <label v-if="Boolean(state.entity.unitsMeasurement[3])"
-                ><span>м</span>
-                <YCheckbox
-                  v-model="state.entity.unitsMeasurement[3].used"
-                  size="big"
-              /></label>
-              <label v-if="Boolean(state.entity.unitsMeasurement[4])"
-                ><span>мКуб</span>
-                <YCheckbox
-                  v-model="state.entity.unitsMeasurement[4].used"
-                  size="big"
-              /></label>
-            </div>
-            <YTableSimple
-              class="table-yui-kit"
-              data-testid="CreatorMaterial-Table-Options"
-            >
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="42%">
-                    Наименование
-                  </th>
-                  <th class="table-yui-kit__th colored" width="22%">ЕИ</th>
-                  <th class="table-yui-kit__th colored" width="34%">
-                    Значение
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="table-yui-kit__tbody">
-                <tr class="table-yui-kit__tr">
-                  <td class="table-yui-kit__td">Срок поставки</td>
-                  <td class="table-yui-kit__td text-center">дн (дни)</td>
-                  <td class="table-yui-kit__td">
-                    <YInputNumber
-                      class="editor__parameters__input initial"
-                      size="small"
-                      is-integer
-                      v-model="state.entity.deliveryTime"
-                      min="0"
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </YTableSimple>
-          </div>
-
-          <div class="editor__providers">
-            <h3 class="editor__headings">Поставщики</h3>
-            <YTableSimple
-              class="table-yui-kit"
-              v-if="state.entity.providers.length > 0"
-            >
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="193">ИНН</th>
-                  <th class="table-yui-kit__th colored" width="275">
-                    Наименование
-                  </th>
-                  <th class="table-yui-kit__th colored" width="50"></th>
-                </tr>
-              </thead>
-              <tbody class="table-yui-kit__tbody">
-                <tr
-                  class="table-yui-kit__tr"
-                  v-for="provider of state.entity.providers"
-                  :key="provider.id"
-                >
-                  <td class="table-yui-kit__td">{{ provider.inn }}</td>
-                  <td class="table-yui-kit__td">{{ provider.name }}</td>
-                  <td class="table-yui-kit__td small center">
-                    <YButton
-                      type="ghost"
-                      size="small"
-                      @click="removeProvider(provider.id)"
-                    >
-                      <YIcon name="delete-small" />
-                    </YButton>
-                  </td>
-                </tr>
-              </tbody>
-            </YTableSimple>
-            <div
-              v-if="state.hasAccess"
-              :class="{ 'justify-end': state.entity.providers.length > 0 }"
-            >
-              <YButton @click="addProvider" size="small">
-                <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
-                </template>
-                Добавить из базы
+          </section>
+          <section class="editor__specification">
+            <div class="editor__specification__header">
+              <h3 class="editor__headings">Выбор типа и подтипа</h3>
+              <YButton
+                size="small"
+                type="ghost"
+                @click="handleChangeParent"
+                :disabled="
+                  !state.subtypeMaterial && props.action === ActionsEnum.create
+                "
+              >
+                {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
             </div>
-          </div>
-        </section>
+            <div>
+              <SelectMaterialTypeTable
+                title="Тип (Тип профиля заготовки)"
+                :type="PaginationTableTypes.type"
+                :parent-id="state.entity.parentId"
+                :root-parent-id="state.entity.rootParentId"
+                @change="clickMaterialType"
+                :default-selected="
+                  state.subtypeMaterial
+                    ? state.typeMaterial
+                    : !state.editedParent && props.action !== ActionsEnum.create
+                      ? state.getOneMaterial?.typeMaterial
+                      : null
+                "
+              />
+              <SelectMaterialTypeTable
+                title="Подтип (Материал заготовки)"
+                :type="PaginationTableTypes.subtype"
+                :parent-id="state.entity.parentId"
+                :root-parent-id="state.entity.rootParentId"
+                @change="clickMaterialSubtype"
+                :default-selected="
+                  state.subtypeMaterial ||
+                  (!state.editedParent && props.action !== ActionsEnum.create
+                    ? state.getOneMaterial?.subtypeMaterial
+                    : null)
+                "
+              />
+            </div>
+          </section>
+          <section class="editor__additional">
+            <div
+              class="editor__characteristic"
+              v-if="state.showCharacteristics"
+            >
+              <h3 class="editor__headings">Характеристики</h3>
+              <CharacteristicsMaterial v-model="state.characteristics" />
+            </div>
+
+            <div class="editor__parameters">
+              <h3 class="editor__headings">Параметры</h3>
+              <div>
+                <span>Единицы измерения:</span>
+                <label v-if="Boolean(state.entity.unitsMeasurement[0])"
+                  ><span>Шт</span>
+                  <YCheckbox
+                    v-model="state.entity.unitsMeasurement[0].used"
+                    size="big"
+                /></label>
+                <label v-if="Boolean(state.entity.unitsMeasurement[1])"
+                  ><span>л</span>
+                  <YCheckbox
+                    v-model="state.entity.unitsMeasurement[1].used"
+                    size="big"
+                /></label>
+                <label v-if="Boolean(state.entity.unitsMeasurement[2])"
+                  ><span>кг</span>
+                  <YCheckbox
+                    v-model="state.entity.unitsMeasurement[2].used"
+                    size="big"
+                /></label>
+                <label v-if="Boolean(state.entity.unitsMeasurement[3])"
+                  ><span>м</span>
+                  <YCheckbox
+                    v-model="state.entity.unitsMeasurement[3].used"
+                    size="big"
+                /></label>
+                <label v-if="Boolean(state.entity.unitsMeasurement[4])"
+                  ><span>мКуб</span>
+                  <YCheckbox
+                    v-model="state.entity.unitsMeasurement[4].used"
+                    size="big"
+                /></label>
+              </div>
+              <YTableSimple
+                class="table-yui-kit"
+                data-testid="CreatorMaterial-Table-Options"
+              >
+                <thead class="table-yui-kit__thead">
+                  <tr class="table-yui-kit__tr">
+                    <th class="table-yui-kit__th colored" width="42%">
+                      Наименование
+                    </th>
+                    <th class="table-yui-kit__th colored" width="22%">ЕИ</th>
+                    <th class="table-yui-kit__th colored" width="34%">
+                      Значение
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="table-yui-kit__tbody">
+                  <tr class="table-yui-kit__tr">
+                    <td class="table-yui-kit__td">Срок поставки</td>
+                    <td class="table-yui-kit__td text-center">дн (дни)</td>
+                    <td class="table-yui-kit__td">
+                      <YInputNumber
+                        class="editor__parameters__input initial"
+                        size="small"
+                        is-integer
+                        v-model="state.entity.deliveryTime"
+                        min="0"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </YTableSimple>
+            </div>
+
+            <div class="editor__providers">
+              <h3 class="editor__headings">Поставщики</h3>
+              <YTableSimple
+                class="table-yui-kit"
+                v-if="state.entity.providers.length > 0"
+              >
+                <thead class="table-yui-kit__thead">
+                  <tr class="table-yui-kit__tr">
+                    <th class="table-yui-kit__th colored" width="193">ИНН</th>
+                    <th class="table-yui-kit__th colored" width="275">
+                      Наименование
+                    </th>
+                    <th class="table-yui-kit__th colored" width="50"></th>
+                  </tr>
+                </thead>
+                <tbody class="table-yui-kit__tbody">
+                  <tr
+                    class="table-yui-kit__tr"
+                    v-for="provider of state.entity.providers"
+                    :key="provider.id"
+                  >
+                    <td class="table-yui-kit__td">{{ provider.inn }}</td>
+                    <td class="table-yui-kit__td">{{ provider.name }}</td>
+                    <td class="table-yui-kit__td small center">
+                      <YButton
+                        type="ghost"
+                        size="small"
+                        @click="removeProvider(provider.id)"
+                      >
+                        <YIcon name="delete-small" />
+                      </YButton>
+                    </td>
+                  </tr>
+                </tbody>
+              </YTableSimple>
+              <div
+                v-if="state.hasAccess"
+                :class="{ 'justify-end': state.entity.providers.length > 0 }"
+              >
+                <YButton @click="addProvider" size="small">
+                  <template v-slot:left-icon>
+                    <YIcon width="16" height="16" name="plus" />
+                  </template>
+                  Добавить из базы
+                </YButton>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="editor__right">
+          <section class="editor__description">
+            <h3 class="editor__description-headings">Описание / Примечание</h3>
+            <YTextarea
+              class="initial editor__description-textarea"
+              placeholder="Введите описание / примечание"
+              maxlength="250"
+              v-model.trim="state.entity.description"
+            />
+          </section>
+
+          <section class="editor__media">
+            <h3 class="editor__description-headings">Медиа файлы</h3>
+            <AttachFileComponent v-model="state.entity.documents" editable />
+          </section>
+        </div>
       </div>
+      <ButtonSaveAndCancel
+        @save="save"
+        exit-path="/basematerial"
+        :type="props.is"
+        :action="props.action"
+        :name="state.entity.name"
+      />
+      <ModalBaseFiles
+        v-if="state.modals.fileModal"
+        :fileArrModal="state.entity.documents"
+        @unmount="unmountFileModal"
+        @close="closeFileModal"
+        :search="state.entity.designation"
+      />
 
-      <div class="editor__right">
-        <section class="editor__description">
-          <h3 class="editor__description-headings">Описание / Примечание</h3>
-          <YTextarea
-            class="initial editor__description-textarea"
-            placeholder="Введите описание / примечание"
-            maxlength="250"
-            v-model.trim="state.entity.description"
-          />
-        </section>
+      <ModalListProvider
+        v-if="state.modals.showProvider"
+        @unmount="state.modals.showProvider = false"
+        :default-providers="state.entity.providers"
+        @change="unmountProviderModal"
+      />
 
-        <section class="editor__media">
-          <h3 class="editor__description-headings">Медиа файлы</h3>
-          <AttachFileComponent v-model="state.entity.documents" editable />
-        </section>
-      </div>
-    </div>
-    <ButtonSaveAndCancel
-      @save="save"
-      exit-path="/basematerial"
-      :type="props.is"
-      :action="props.action"
-      :name="state.entity.name"
-    />
-    <ModalBaseFiles
-      v-if="state.modals.fileModal"
-      :fileArrModal="state.entity.documents"
-      @unmount="unmountFileModal"
-      @close="closeFileModal"
-      :search="state.entity.designation"
-    />
+      <ModalHistoryAction
+        :open="state.modals.historyModal"
+        :type="props.is"
+        :entity-id="state.entity.id"
+        :name="state.historyActionName"
+        @unmount-close="state.modals.historyModal = false"
+      />
 
-    <ModalListProvider
-      v-if="state.modals.showProvider"
-      @unmount="state.modals.showProvider = false"
-      :default-providers="state.entity.providers"
-      @change="unmountProviderModal"
-    />
-
-    <ModalHistoryAction
-      :open="state.modals.historyModal"
-      :type="props.is"
-      :entity-id="state.entity.id"
-      :name="state.historyActionName"
-      @unmount-close="state.modals.historyModal = false"
-    />
-
-    <YModal
-      v-if="state.modals.accessoryModal"
-      width="655px"
-      height="649px"
-      class="editor__information-accessory"
-      :open="state.modals.accessoryModal"
-      @close="state.modals.accessoryModal = false"
-    >
-      <NodeTable :file="state.entity.accessory" />
-    </YModal>
-  </main>
+      <YModal
+        v-if="state.modals.accessoryModal"
+        width="655px"
+        height="649px"
+        class="editor__information-accessory"
+        :open="state.modals.accessoryModal"
+        @close="state.modals.accessoryModal = false"
+      >
+        <NodeTable :file="state.entity.accessory" />
+      </YModal>
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
@@ -294,6 +299,7 @@ import type {
   ModelTypeMaterial,
   ModelSubtypeMaterial
 } from '@sep-erp-server/zod-shared';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -614,7 +620,6 @@ onMounted(async () => {
     display: grid;
     align-content: start;
     gap: 15px;
-    margin-top: 20px;
 
     & .editor__parameters__input {
       --background: var(--blue9);
@@ -657,6 +662,7 @@ onMounted(async () => {
   & .editor__characteristic {
     display: grid;
     gap: 15px;
+    margin-bottom: 20px;
   }
 
   & .editor__providers {
@@ -828,17 +834,20 @@ onMounted(async () => {
   align-items: end;
   flex-wrap: wrap;
   gap: 15px;
+
+  & button {
+    min-height: 40px;
+  }
 }
 
 .editor__information-attention {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
-  padding-top: 20px;
   align-self: center;
   gap: 10px;
   height: 40px;
-  margin-left: 5px;
+  margin: auto 5px 2px;
 }
 
 .editor__information-attention__label {

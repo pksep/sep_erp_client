@@ -1,49 +1,64 @@
 <template>
-  <YTableNew class="coming-to-sclad-table" @unmount-scroll="unmountScroll">
+  <YTableNew
+    class="coming-to-sclad-table"
+    :data-testid="dataTestid"
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRowNew class="coming-to-sclad-table__head-row">
+      <YHeadTableRowNew
+        class="coming-to-sclad-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_popover"
+          :data-testid="`${dataTestid}-HeadRow-ThPopover`"
         />
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number-waybill"
+          :data-testid="`${dataTestid}-HeadRow-ThNumberWaybill`"
         >
           {{ $t('comingToSclad.table.headers.numberWaybill') }}
         </YTableTh>
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_date-arrival"
+          :data-testid="`${dataTestid}-HeadRow-ThDateArrival`"
         >
           {{ $t('comingToSclad.table.headers.dateArrival') }}
         </YTableTh>
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_number-order"
+          :data-testid="`${dataTestid}-HeadRow-ThNumberOrder`"
         >
           {{ $t('comingToSclad.table.headers.numberOrder') }}
         </YTableTh>
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_provider"
+          :data-testid="`${dataTestid}-HeadRow-ThProvider`"
         >
           {{ $t('comingToSclad.table.headers.provider') }}
         </YTableTh>
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_cause"
+          :data-testid="`${dataTestid}-HeadRow-ThCause`"
         >
           {{ $t('comingToSclad.table.headers.cause') }}
         </YTableTh>
 
         <YTableTh
           class="coming-to-sclad-table__th coming-to-sclad-table__th_sum"
+          :data-testid="`${dataTestid}-HeadRow-ThSum`"
         >
           {{ $t('comingToSclad.table.headers.sum') }}
         </YTableTh>
@@ -55,6 +70,7 @@
         class="coming-to-sclad-table__search"
         show-history
         :placeholder="$t('comingToSclad.table.search.placeholder')"
+        :data-testid="`${dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -65,23 +81,30 @@
         <ComingToScladTooltip
           :product="waybill.waybill_product"
           :type="waybill.type_сoming"
+          :data-testid="`${dataTestid}-Table-Body-Tooltip${idx}`"
         >
           <template #default="{ handleMouseEnter, handleMouseLeave }">
-            <YTableRowNew
+            <YTableRow
               class="coming-to-sclad-table__row"
+              :data-testid="`${dataTestid}-Table-Body-Row${idx}`"
               @mouseenter="handleMouseEnter"
               @mouseleave="handleMouseLeave"
               @dblclick="handleDblclick(waybill)"
             >
               <YTableTd
                 class="coming-to-sclad-table__td"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdPopover`"
                 @mousedown.stop
                 @click.stop="togglePopover(waybill.id, $event)"
               >
-                <div class="coming-to-sclad-table__wrapper">
+                <div
+                  class="coming-to-sclad-table__wrapper"
+                  :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdPopover-Wrapper`"
+                >
                   <YPopover
-                    :is-show="statePopover.popoverOpen[waybill.id]"
                     class="coming-to-sclad-table__popover"
+                    :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdPopover-Wrapper-Popover`"
+                    :is-show="statePopover.popoverOpen[waybill.id]"
                     :tooltip="$t('comingToSclad.table.tooltips.popover')"
                     :options="waybill.popover"
                     @close="closePopover"
@@ -92,30 +115,44 @@
               <!-- Номер -->
               <YTableTd
                 class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdNumber`"
               >
                 {{ idx + 1 }}
               </YTableTd>
 
               <!-- № Накладной -->
-              <YTableTd class="coming-to-sclad-table__td">
+              <YTableTd
+                class="coming-to-sclad-table__td"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdNumberWaybill`"
+              >
                 {{ waybill.name }}
               </YTableTd>
 
               <!-- Дата прихода -->
-              <YTableTd class="coming-to-sclad-table__td">
+              <YTableTd
+                class="coming-to-sclad-table__td"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdDateArrival`"
+              >
                 {{ waybill.arrivalDate }}
               </YTableTd>
 
               <!-- № Заказа -->
-              <YTableTd class="coming-to-sclad-table__td">
+              <YTableTd
+                class="coming-to-sclad-table__td"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdNumberOrder`"
+              >
                 {{ waybill.name }}
               </YTableTd>
 
               <!-- Поставщик -->
-              <YTableTd class="coming-to-sclad-table__td">
+              <YTableTd
+                class="coming-to-sclad-table__td"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdProvider`"
+              >
                 <YBadges
                   class="coming-to-sclad-table__badges"
                   disabled
+                  :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdProvider-Badges`"
                   :text="waybill.providerName"
                   :type="waybill.providerType"
                 />
@@ -124,6 +161,7 @@
               <!-- Основание -->
               <YTableTd
                 class="coming-to-sclad-table__td coming-to-sclad-table__td_link"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdBase`"
                 @click.stop="handleOpenFile(waybill.titleFile)"
                 @mousedown="handleMouseDownCause($event, waybill.titleFile)"
               >
@@ -133,10 +171,11 @@
               <!-- Сумма,руб -->
               <YTableTd
                 class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdSum`"
               >
                 {{ waybill.sum }}
               </YTableTd>
-            </YTableRowNew>
+            </YTableRow>
           </template>
         </ComingToScladTooltip>
       </template>
@@ -144,22 +183,23 @@
       <Teleport to="body">
         <ModalDescription
           :open="state.isShowDescrtiptionModal"
-          @unmount-close="unmountCloseDescription"
           :parametrs="state.description"
-          :data-testid="`ComingToSclad-Modal-Description${state.keyDescription}`"
+          :data-testid="`${dataTestid}-Modal-Description`"
+          @unmount-close="unmountCloseDescription"
         />
 
         <ModalUpComing
           :open="state.isShowUpComingModal"
           :order="state.dblclickWaybill"
+          :data-testid="`${dataTestid}-Modal-UpdateComing`"
           @unmount-close="unmountCloseUpComing"
         />
 
         <ModalOpenFile
-          :parametrs="state.itemFiles"
           v-if="state.itemFiles"
+          :parametrs="state.itemFiles"
           :key="state.keyWhenModalGenerateFileOpen"
-          :data-testid="`ComingToSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
+          :data-testid="`${dataTestid}-Modal-OpenFile`"
         />
       </Teleport>
     </template>
@@ -191,7 +231,9 @@ defineOptions({
 const { $tt } = useTransate();
 const { getWaybills } = useComingToSclad();
 const { state: statePopover, togglePopover, closePopover } = usePopover();
-const props = defineProps<IComingToScladTable>();
+const props = withDefaults(defineProps<IComingToScladTable>(), {
+  dataTestid: 'ComingToScladTable'
+});
 const emit = defineEmits<IComingToScladTableEmit>();
 
 const state = reactive<{

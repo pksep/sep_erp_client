@@ -1,6 +1,6 @@
 <template>
   <div class="attach-contact-component" :data-testid="props.dataTestid">
-    <YTableSimple
+    <YTable
       class="attach-contact-component__table"
       :data-testid="`${props.dataTestid}-Table`"
     >
@@ -108,7 +108,7 @@
           </YTableTd>
         </YTableRow>
       </template>
-    </YTableSimple>
+    </YTable>
 
     <YButton
       @click="state.showSelectContactModal = true"
@@ -124,7 +124,7 @@
     </YButton>
 
     <ModalContact
-      v-if="state.showModal"
+      :open="state.showModal"
       :id="state.selectedContactId"
       :data-testid="`${props.dataTestid}-ModalContact`"
       @close="closeModal"
@@ -191,6 +191,7 @@ const openContactInfo = (id: number): void => {
 
 const unmountContactsModal = (contacts: ModelContact[]): void => {
   state.entity.contacts = contacts;
+  entity.value = state.entity.contacts;
 };
 
 const addContact = () => {
@@ -200,6 +201,7 @@ const addContact = () => {
 
 const deleteContact = (index: number): void => {
   state.entity.contacts = state.entity.contacts.filter((_, i) => i !== index);
+  entity.value = state.entity.contacts;
 };
 
 const closeModal = () => {

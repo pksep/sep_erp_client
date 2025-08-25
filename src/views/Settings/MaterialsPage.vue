@@ -59,6 +59,7 @@
         >
           <YButton
             class="materials-page__button"
+            size="small"
             data-testid="MaterialsPage-Content-Buttons-Button-1"
             @click="createMat(MaterialTypeEnity.TYPE)"
           >
@@ -82,6 +83,7 @@
           >
             <YButton
               class="materials-page__button"
+              size="small"
               :disabled="isTypeMaterialId"
               @click="createMat(MaterialTypeEnity.SUBTYPE)"
               data-testid="MaterialsPage-Content-Buttons-Button-2"
@@ -101,6 +103,7 @@
 
           <YButton
             class="materials-page__button"
+            size="small"
             :disabled="isTypeMaterialId && isSubtypeId"
             data-testid="MaterialsPage-Content-Buttons-Button-3"
             @click="editMat()"
@@ -119,6 +122,7 @@
 
           <YButton
             class="materials-page__button"
+            size="small"
             :disabled="isTypeMaterialId && isSubtypeId"
             data-testid="MaterialsPage-Content-Buttons-Button-4"
             @click="showConfirmRemove"
@@ -479,6 +483,7 @@ onMounted(async () => {
 }
 
 .materials-page__buttons {
+  height: 40px;
   align-self: flex-end;
   display: flex;
   gap: 10px;

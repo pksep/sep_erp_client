@@ -5,7 +5,7 @@
       <col style="width: 190px" />
       <col style="width: 225px" />
       <col style="width: 180px" />
-      <col style="width: 152px" />
+      <col style="width: 149px" />
     </template>
     <template #head>
       <YHeadTableRow data-testid="TaskByUsersTable-Headr-TableRow">

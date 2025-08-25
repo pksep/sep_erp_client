@@ -1,308 +1,314 @@
 <template>
-  <main class="editor" :data-testid="props.dataTestid">
-    <h3 class="editor__headings" :data-testid="`${props.dataTestid}-Title`">
+  <BasePage class="editor" :data-testid="props.dataTestid">
+    <template #title>
       {{ props.title }}
-    </h3>
-    <section class="editor__layout" :data-testid="`${props.dataTestid}-Layout`">
-      <aside
-        class="editor__left"
-        :data-testid="`${props.dataTestid}-Layout-Left`"
+    </template>
+
+    <template #default>
+      <section
+        class="editor__layout"
+        :data-testid="`${props.dataTestid}-Layout`"
       >
-        <section
-          class="editor__information"
-          :data-testid="`${props.dataTestid}-Information`"
+        <aside
+          class="editor__left"
+          :data-testid="`${props.dataTestid}-Layout-Left`"
         >
-          <!-- row 1 -->
-          <div
-            class="editor__information-top"
-            :data-testid="`${props.dataTestid}-Information-Top`"
+          <section
+            class="editor__information"
+            :data-testid="`${props.dataTestid}-Information`"
           >
+            <!-- row 1 -->
             <div
-              v-if="props.is === ActionEntityTypes.product"
-              class="editor__information-inputs"
-              :data-testid="`${props.dataTestid}-Information-ArticleInput`"
+              class="editor__information-top"
+              :data-testid="`${props.dataTestid}-Information-Top`"
             >
-              <span :data-testid="`${props.dataTestid}-Article-Text`"
-                >Артикул:
-              </span>
-              <YInput
-                :data-testid="`${props.dataTestid}-Article-Input`"
-                class="initial editor__information-input"
-                v-model="state.entity.articl"
-                placeholder="Введите артикул"
-              />
-            </div>
-            <div
-              class="editor__information-inputs editor__information-inputs__designation"
-              :data-testid="`${props.dataTestid}-Information-Designation`"
-            >
-              <span :data-testid="`${props.dataTestid}-Designation-Title`"
-                >Обозначение:
-              </span>
-              <YInput
-                :data-testid="`${props.dataTestid}-Designation-Input`"
-                class="initial editor__information-input"
-                v-model="state.entity.designation"
-                placeholder="Введите обозначение"
-              />
-            </div>
-            <div
-              class="editor__information-inputs large"
-              :data-testid="`${props.dataTestid}-Name`"
-            >
-              <span :data-testid="`${props.dataTestid}-Name-Title`"
-                >Наименование:
-              </span>
-              <YInput
-                :data-testid="`${props.dataTestid}-Information-Input`"
-                class="initial editor__information-input"
-                v-model="state.entity.name"
-                placeholder="Введите наименование"
-              />
-            </div>
-          </div>
-          <!-- row 2 -->
-          <div
-            class="editor__information-btns"
-            :data-testid="`${props.dataTestid}-Information-Buttons`"
-          >
-            <template
-              v-for="(item, inx) in state.informationButtons"
-              :key="inx"
-            >
-              <YButton
-                v-if="!item.isHide"
-                :disabled="item.isDisabled"
-                type="outline"
-                :data-testid="`${props.dataTestid}-Buttons-${toPascalCase(item.label)}`"
-                @click="item.clickFn"
+              <div
+                v-if="props.is === ActionEntityTypes.product"
+                class="editor__information-inputs"
+                :data-testid="`${props.dataTestid}-Information-ArticleInput`"
               >
-                {{ $tt(item.label) }}
-              </YButton>
-            </template>
-          </div>
-          <!-- row 3 -->
-          <div
-            class="editor__information-btns"
-            :data-testid="`${props.dataTestid}-Buttons`"
-          >
+                <span :data-testid="`${props.dataTestid}-Article-Text`"
+                  >Артикул:
+                </span>
+                <YInput
+                  :data-testid="`${props.dataTestid}-Article-Input`"
+                  class="initial editor__information-input"
+                  v-model="state.entity.articl"
+                  placeholder="Введите артикул"
+                />
+              </div>
+              <div
+                class="editor__information-inputs editor__information-inputs__designation"
+                :data-testid="`${props.dataTestid}-Information-Designation`"
+              >
+                <span :data-testid="`${props.dataTestid}-Designation-Title`"
+                  >Обозначение:
+                </span>
+                <YInput
+                  :data-testid="`${props.dataTestid}-Designation-Input`"
+                  class="initial editor__information-input"
+                  v-model="state.entity.designation"
+                  placeholder="Введите обозначение"
+                />
+              </div>
+              <div
+                class="editor__information-inputs large"
+                :data-testid="`${props.dataTestid}-Name`"
+              >
+                <span :data-testid="`${props.dataTestid}-Name-Title`"
+                  >Наименование:
+                </span>
+                <YInput
+                  :data-testid="`${props.dataTestid}-Information-Input`"
+                  class="initial editor__information-input"
+                  v-model="state.entity.name"
+                  placeholder="Введите наименование"
+                />
+              </div>
+            </div>
+            <!-- row 2 -->
             <div
-              v-if="props.is === ActionEntityTypes.product"
-              class="editor__information-attention is_custom"
-              :data-testid="`${props.dataTestid}-Buttons-AttentionCustom`"
+              class="editor__information-btns"
+              :data-testid="`${props.dataTestid}-Information-Buttons`"
             >
-              <label
-                class="editor__information-attention__label"
-                for="custom"
-                :data-testid="`${props.dataTestid}-AttentionCustom-Product`"
-                >Кастомное изделие
-              </label>
-              <YCheckbox
-                id="custom"
-                v-model="state.entity.is_custom"
-                @change="handleChangeIsCustom"
-                :data-testid="`${props.dataTestid}-AttentionCustom-Checkbox`"
-              />
+              <template
+                v-for="(item, inx) in state.informationButtons"
+                :key="inx"
+              >
+                <YButton
+                  v-if="!item.isHide"
+                  :disabled="item.isDisabled"
+                  type="outline"
+                  :data-testid="`${props.dataTestid}-Buttons-${toPascalCase(item.label)}`"
+                  @click="item.clickFn"
+                >
+                  {{ $tt(item.label) }}
+                </YButton>
+              </template>
             </div>
+            <!-- row 3 -->
             <div
-              class="editor__information-attention"
-              :data-testid="`${props.dataTestid}-Attention`"
+              class="editor__information-btns"
+              :data-testid="`${props.dataTestid}-Buttons`"
             >
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                :data-testid="`${props.dataTestid}-Attention-Label`"
-                >Выделить в поиске
-              </label>
-              <YCheckbox
-                id="attention"
-                v-model="state.entity.attention"
-                :data-testid="`${props.dataTestid}-Attention-Checkbox`"
-              />
+              <div
+                v-if="props.is === ActionEntityTypes.product"
+                class="editor__information-attention is_custom"
+                :data-testid="`${props.dataTestid}-Buttons-AttentionCustom`"
+              >
+                <label
+                  class="editor__information-attention__label"
+                  for="custom"
+                  :data-testid="`${props.dataTestid}-AttentionCustom-Product`"
+                  >Кастомное изделие
+                </label>
+                <YCheckbox
+                  id="custom"
+                  v-model="state.entity.is_custom"
+                  @change="handleChangeIsCustom"
+                  :data-testid="`${props.dataTestid}-AttentionCustom-Checkbox`"
+                />
+              </div>
+              <div
+                class="editor__information-attention"
+                :data-testid="`${props.dataTestid}-Attention`"
+              >
+                <label
+                  class="editor__information-attention__label"
+                  for="attention"
+                  :data-testid="`${props.dataTestid}-Attention-Label`"
+                  >Выделить в поиске
+                </label>
+                <YCheckbox
+                  id="attention"
+                  v-model="state.entity.attention"
+                  :data-testid="`${props.dataTestid}-Attention-Checkbox`"
+                />
+              </div>
+              <div
+                v-if="props.action === ActionsEnum.update"
+                class="editor__information-attention ml-5"
+                :data-testid="`${props.dataTestid}-discontinued`"
+              >
+                <label
+                  class="editor__information-attention__label"
+                  for="discontinued"
+                  :data-testid="`${props.dataTestid}-discontinued-Label`"
+                  >Снято с производства
+                </label>
+                <YCheckbox
+                  id="discontinued"
+                  v-model="state.entity.discontinued"
+                  :data-testid="`${props.dataTestid}-discontinued-Checkbox`"
+                />
+              </div>
+              <div>
+                <YSelectFilter
+                  class="editor__information-responsible"
+                  :options="unwrapTitle(state.getUsers)"
+                  :default-option="defaultOptionResponsible"
+                  title="Ответственный:"
+                  @change="filterUsers"
+                  :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
+                />
+              </div>
             </div>
-            <div
-              v-if="props.action === ActionsEnum.update"
-              class="editor__information-attention ml-5"
-              :data-testid="`${props.dataTestid}-discontinued`"
+          </section>
+          <section
+            class="editor__specification"
+            :data-testid="`${props.dataTestid}-Specification`"
+          >
+            <Specification
+              :table-specification="state.tableSpecification"
+              :type="props.is"
+              :disabled="props.action !== ActionsEnum.update"
+              :izd="state.entity"
+              :key="state.entity.id"
+              data-testid="Editor-Specification"
+              @unmount-response-list="responseList"
+              @unmount-draggable-list="unmountDraggable"
+            />
+          </section>
+          <section
+            class="editor__characteristic"
+            :data-testid="`${props.dataTestid}-Characteristic-Section`"
+          >
+            <CharacteristicTable
+              :title="
+                props.is === ActionEntityTypes.detal
+                  ? 'Характеристики детали'
+                  : 'Характеристики'
+              "
+              :entity-type="props.is"
+              :data-testid="`${props.dataTestid}-Characteristic`"
+              v-model="state.entity.characteristic"
+              :style="props.style?.characteristics"
+            />
+
+            <CharacteristicBlanksTable
+              title="Характеристики заготовки"
+              v-if="props.is === ActionEntityTypes.detal"
+              :model-value="state.entity.workpieceCharacterization"
+              @change="val => (state.entity.workpieceCharacterization = val)"
+              :style="props.style?.characteristicsZag"
+              :mat-zag="state.entity.matZag"
+              :mat-zag-zam="state.entity.matZagZam"
+              :data-testid="`${props.dataTestid}-CharacteristicBlanks`"
+              @change-mat-zag="val => (state.entity.matZag = val)"
+              @change-mat-zag-zam="val => (state.entity.matZagZam = val)"
+              @check-variables-records="val => checkedDetalValues(val)"
+              :mass-detal="+state.entity.characteristic?.[0]?.znach || 0"
+            />
+
+            <ParameterDetailsTable
+              v-if="props.is === ActionEntityTypes.detal"
+              title="Параметры детали"
+              :data-testid="`${props.dataTestid}-Detail-Parameters`"
+              :model-value="state.entity.parametrs"
+            />
+
+            <CharacteristicTable
+              v-else
+              title="Параметры"
+              v-model="state.entity.parametrs"
+              :style="props.style?.parametrs"
+              :data-testid="`${props.dataTestid}-Detail-Characteristics`"
+            />
+          </section>
+        </aside>
+
+        <div
+          class="editor__right"
+          :data-testid="`${props.dataTestid}-Editor-Right`"
+        >
+          <section
+            class="editor__description"
+            :data-testid="`${props.dataTestid}-Editor-Description`"
+          >
+            <h3
+              class="editor__specification-headings"
+              :data-testid="`${props.dataTestid}-Description-Title`"
             >
-              <label
-                class="editor__information-attention__label"
-                for="discontinued"
-                :data-testid="`${props.dataTestid}-discontinued-Label`"
-                >Снято с производства
-              </label>
-              <YCheckbox
-                id="discontinued"
-                v-model="state.entity.discontinued"
-                :data-testid="`${props.dataTestid}-discontinued-Checkbox`"
-              />
-            </div>
-            <div>
-              <YSelectFilter
-                class="editor__information-responsible"
-                :options="unwrapTitle(state.getUsers)"
-                :default-option="defaultOptionResponsible"
-                title="Ответственный:"
-                @change="filterUsers"
-                :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
-              />
-            </div>
-          </div>
-        </section>
-        <section
-          class="editor__specification"
-          :data-testid="`${props.dataTestid}-Specification`"
-        >
-          <Specification
-            :table-specification="state.tableSpecification"
-            :type="props.is"
-            :disabled="props.action !== ActionsEnum.update"
-            :izd="state.entity"
-            :key="state.entity.id"
-            data-testid="Editor-Specification"
-            @unmount-response-list="responseList"
-            @unmount-draggable-list="unmountDraggable"
-          />
-        </section>
-        <section
-          class="editor__characteristic"
-          :data-testid="`${props.dataTestid}-Characteristic-Section`"
-        >
-          <CharacteristicTable
-            :title="
-              props.is === ActionEntityTypes.detal
-                ? 'Характеристики детали'
-                : 'Характеристики'
-            "
-            :entity-type="props.is"
-            :data-testid="`${props.dataTestid}-Characteristic`"
-            v-model="state.entity.characteristic"
-            :style="props.style?.characteristics"
-          />
-
-          <CharacteristicBlanksTable
-            title="Характеристики заготовки"
-            v-if="props.is === ActionEntityTypes.detal"
-            :model-value="state.entity.workpieceCharacterization"
-            @change="val => (state.entity.workpieceCharacterization = val)"
-            :style="props.style?.characteristicsZag"
-            :mat-zag="state.entity.matZag"
-            :mat-zag-zam="state.entity.matZagZam"
-            :data-testid="`${props.dataTestid}-CharacteristicBlanks`"
-            @change-mat-zag="val => (state.entity.matZag = val)"
-            @change-mat-zag-zam="val => (state.entity.matZagZam = val)"
-            @check-variables-records="val => checkedDetalValues(val)"
-            :mass-detal="+state.entity.characteristic?.[0]?.znach || 0"
-          />
-
-          <ParameterDetailsTable
-            v-if="props.is === ActionEntityTypes.detal"
-            title="Параметры детали"
-            :data-testid="`${props.dataTestid}-Detail-Parameters`"
-            :model-value="state.entity.parametrs"
-          />
-
-          <CharacteristicTable
-            v-else
-            title="Параметры"
-            v-model="state.entity.parametrs"
-            :style="props.style?.parametrs"
-            :data-testid="`${props.dataTestid}-Detail-Characteristics`"
-          />
-        </section>
-      </aside>
-
-      <div
-        class="editor__right"
-        :data-testid="`${props.dataTestid}-Editor-Right`"
-      >
-        <section
-          class="editor__description"
-          :data-testid="`${props.dataTestid}-Editor-Description`"
-        >
-          <h3
-            class="editor__specification-headings"
-            :data-testid="`${props.dataTestid}-Description-Title`"
+              Описание / Примечание
+            </h3>
+            <YTextarea
+              class="initial editor__specification-textarea"
+              placeholder="Введите описание / примечание"
+              maxlength="250"
+              :data-testid="`${props.dataTestid}-Description-Textarea`"
+              v-model.trim="state.entity.description"
+            />
+          </section>
+          <section
+            class="editor__specification-media"
+            :data-testid="`${props.dataTestid}-Specification-Media`"
           >
-            Описание / Примечание
-          </h3>
-          <YTextarea
-            class="initial editor__specification-textarea"
-            placeholder="Введите описание / примечание"
-            maxlength="250"
-            :data-testid="`${props.dataTestid}-Description-Textarea`"
-            v-model.trim="state.entity.description"
-          />
-        </section>
-        <section
-          class="editor__specification-media"
-          :data-testid="`${props.dataTestid}-Specification-Media`"
-        >
-          <h3
-            class="editor__specification-headings"
-            :data-testid="`${props.dataTestid}-Specification-Title`"
-          >
-            Медиа файлы
-          </h3>
-          <AttachFileComponent
-            v-model="state.entity.documents"
-            editable
-            :data-testid="`${props.dataTestid}-FileComponent`"
-          />
-        </section>
-      </div>
-    </section>
-    <ButtonSaveAndCancel
-      @save="save"
-      exit-path="/basedetals"
-      :type="props.is"
-      :action="props.action"
-      :name="state.entity.name"
-      :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
-    />
-    <YModal
-      v-if="state.parametrs.accessoryModal"
-      width="655px"
-      height="649px"
-      class="editor__information-accessory"
-      :open="state.parametrs.accessoryModal"
-      :key="state.parametrs.accessoryKey"
-      :data-testid="`${props.dataTestid}-Dialog`"
-      @close="hideAccessory"
-    >
-      <NodeTable
-        :file="state.entity.accessory"
-        :data-testid="`${props.dataTestid}-NodeTable`"
+            <h3
+              class="editor__specification-headings"
+              :data-testid="`${props.dataTestid}-Specification-Title`"
+            >
+              Медиа файлы
+            </h3>
+            <AttachFileComponent
+              v-model="state.entity.documents"
+              editable
+              :data-testid="`${props.dataTestid}-FileComponent`"
+            />
+          </section>
+        </div>
+      </section>
+      <ButtonSaveAndCancel
+        @save="save"
+        exit-path="/basedetals"
+        :type="props.is"
+        :action="props.action"
+        :name="state.entity.name"
+        :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
       />
-    </YModal>
-    <ModalBaseFiles
-      v-if="state.parametrs.fileModal"
-      :key="state.parametrs.fileKey"
-      :file-arr-modal="state.entity.documents"
-      @unmount="unmountFileModal"
-      :search="state.entity.designation"
-      :data-testid="`${props.dataTestid}-ModalBaseFiles`"
-    />
-    <ModalTechProcess
-      v-if="state.parametrs.techProcessesModal"
-      :entity-type="props.is"
-      @unmount="unmountTechProcess"
-      @close="state.parametrs.techProcessesModal = false"
-      :documents="state.entity.documents"
-      :tech-process-id="state.entity.techProcesses?.id"
-      :entity-id="state.entity.id"
-      :data-testid="`${props.dataTestid}-ModalTechProcess`"
-    />
-    <ModalHistoryAction
-      :type="props.is"
-      :open="state.parametrs.historyModal"
-      :entity-id="state.entity.id"
-      :name="state.parametrs.historyActionName"
-      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-      @unmount-close="state.parametrs.historyModal = false"
-    />
-    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
-  </main>
+      <YModal
+        v-if="state.parametrs.accessoryModal"
+        width="655px"
+        height="649px"
+        class="editor__information-accessory"
+        :open="state.parametrs.accessoryModal"
+        :key="state.parametrs.accessoryKey"
+        :data-testid="`${props.dataTestid}-Dialog`"
+        @close="hideAccessory"
+      >
+        <NodeTable
+          :file="state.entity.accessory"
+          :data-testid="`${props.dataTestid}-NodeTable`"
+        />
+      </YModal>
+      <ModalBaseFiles
+        v-if="state.parametrs.fileModal"
+        :key="state.parametrs.fileKey"
+        :file-arr-modal="state.entity.documents"
+        @unmount="unmountFileModal"
+        :search="state.entity.designation"
+        :data-testid="`${props.dataTestid}-ModalBaseFiles`"
+      />
+      <ModalTechProcess
+        v-if="state.parametrs.techProcessesModal"
+        :entity-type="props.is"
+        @unmount="unmountTechProcess"
+        @close="state.parametrs.techProcessesModal = false"
+        :documents="state.entity.documents"
+        :tech-process-id="state.entity.techProcesses?.id"
+        :entity-id="state.entity.id"
+        :data-testid="`${props.dataTestid}-ModalTechProcess`"
+      />
+      <ModalHistoryAction
+        :type="props.is"
+        :open="state.parametrs.historyModal"
+        :entity-id="state.entity.id"
+        :name="state.parametrs.historyActionName"
+        :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+        @unmount-close="state.parametrs.historyModal = false"
+      />
+      <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
@@ -340,6 +346,7 @@ import {
 } from '@/extensions/items/default-values';
 import { useTechProcess } from '@/stores/techprocess';
 import { specificationItemsType } from '@/extensions/interface/interface';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -548,7 +555,7 @@ const openAccessoryDialog = (): void => {
 
 const filterUsers = (val: string): void => {
   state.entity.responsible =
-    state.getUsers.find(item => item.initial === val)?.id || 0;
+    state.getUsers.find(item => item.login === val)?.id || 0;
 };
 
 const openHistoryChanges = (): void => {
@@ -598,10 +605,7 @@ const save = async (): Promise<void> => {
   if (props.is === ActionEntityTypes.product) {
     state.formData.append('articl', state.entity.articl);
   }
-  if (
-    props.is === ActionEntityTypes.product &&
-    props.action === ActionsEnum.copy
-  ) {
+  if (props.is === ActionEntityTypes.product) {
     state.formData.append('is_custom', state.entity.is_custom);
   }
   state.formData.append('discontinued', state.entity.discontinued);
@@ -1013,7 +1017,7 @@ onBeforeRouteUpdate(async () => {
   }
 
   & button.button-yui-kit {
-    height: 40px;
+    min-height: 40px;
     padding: 11.5px 13px;
     text-align: center;
     justify-content: center;

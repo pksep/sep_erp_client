@@ -766,7 +766,6 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: var(--order-filter-size) auto;
   gap: 10px;
-  margin-top: -10px;
   grid-template-areas:
     'filter filters'
     'table table'
