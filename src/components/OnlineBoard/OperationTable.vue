@@ -98,6 +98,7 @@
           data-testid="OperationTable-thOperations-count"
           >Операции</YTableTh
         >
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
@@ -106,15 +107,21 @@
         >
           Операции
         </YTableTh>
+
         <YTableTh
           style="height: 30px"
           data-testid="OperationTable-thExecutionTime"
           colspan="3"
+          class="operation-table__th operation-table__th_time"
         >
           Время выполнения, ч/мин
         </YTableTh>
       </YHeadTableRow>
-      <YHeadTableRow data-testid="OperationTable-theadRow-2">
+
+      <YHeadTableRow
+        data-testid="OperationTable-theadRow-2"
+        class="operation-table__head-row operation-table__head-row_time"
+      >
         <YTableTh
           style="
             color: var(--text-blue);
@@ -122,9 +129,11 @@
             border-left: 1px solid var(--border-grey);
           "
           data-testid="OperationTable-thItemTime"
+          class="operation-table__th operation-table__cell_per-item"
         >
           1 шт
         </YTableTh>
+
         <YTableTh
           style="
             color: var(--text-blue);
@@ -132,12 +141,14 @@
             padding-inline: 22px !important;
           "
           data-testid="OperationTable-thAllTime"
+          class="operation-table__th operation-table__cell_total"
         >
           Все
         </YTableTh>
         <YTableTh
           style="color: var(--text-blue); height: 50px"
           data-testid="OperationTable-thLeftTime"
+          class="operation-table__th operation-table__cell_left"
         >
           Оставшиеся
         </YTableTh>
@@ -161,7 +172,7 @@
         v-for="(item, inx) of items"
         :key="item.id"
         data-testid="OperationTable-tbodyRow"
-        class="td-row"
+        class="td-row operation-table__row"
       >
         <YTableTd
           data-testid="OperationTable-Popover"
@@ -183,9 +194,11 @@
             />
           </div>
         </YTableTd>
+
         <YTableTd data-testid="OperationTable-tdNumber" class="center">
           {{ inx + 1 }}
         </YTableTd>
+
         <YTableTd data-testid="OperationTable-tdImage" class="center">
           <img
             v-if="item.entity?.ava_path"
@@ -202,9 +215,11 @@
             alt=""
           />
         </YTableTd>
+
         <YTableTd data-testid="OperationTable-tdDesignation">
           {{ item.entity?.designation }}
         </YTableTd>
+
         <YTableTd
           class="link"
           data-testid="OperationTable-tdName"
@@ -217,6 +232,7 @@
           />
           <DiscontinuedIcon v-if="item.entity?.discontinued" />
         </YTableTd>
+
         <YTableTd
           data-testid="OperationTable-tdType"
           v-if="props.workingType === StockOrderType.ass"
@@ -231,18 +247,23 @@
             />
           </div>
         </YTableTd>
+
         <YTableTd data-testid="OperationTable-tdUrgencyDate">
           {{ returnUrgencyDate(item) }}
         </YTableTd>
+
         <YTableTd data-testid="OperationTable-tdPlanDate">
           {{ returnFirstDate(item) }}
         </YTableTd>
+
         <YTableTd data-testid="OperationTable-tdOrdered" class="center">
           {{ item.actualCountByProduction?.quantity || 0 }}
         </YTableTd>
+
         <YTableTd data-testid="OperationTable-tdOrdered-2" class="center">
           {{ item.actualCount }}
         </YTableTd>
+
         <YTableTd
           data-testid="OperationTable-tdOperations-count"
           class="center"
@@ -251,6 +272,7 @@
         >
           {{ item.operations.length }}
         </YTableTd>
+
         <YTableTd
           data-testid="OperationTable-tdOperations"
           v-for="(operation, operInx) of drawOperations(item)"
@@ -273,9 +295,11 @@
             <p>
               {{ operation.full_name }}
             </p>
+
             <span
               >({{ operation.markCreated }}/{{ operation.actualCount }})</span
             >
+
             <div class="center_block">
               <YTooltip
                 position="bottom-left"
@@ -285,6 +309,7 @@
                   <YIcon width="13" height="13" name="time" />
                 </div>
               </YTooltip>
+
               ({{
                 getTimeFromMinute(
                   operation.mainTime + operation.helperTime + operation.preTime
@@ -293,13 +318,25 @@
             </div>
           </div>
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdItemTime" class="center">
+
+        <YTableTd
+          data-testid="OperationTable-tdItemTime"
+          class="center operation-table__cell_per-item"
+        >
           {{ getTimeFromMinute(getExecutionTime(item)) }}
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdAllTime" class="center">
+
+        <YTableTd
+          data-testid="OperationTable-tdAllTime"
+          class="center operation-table__cell_total"
+        >
           {{ getTimeFromMinute(getExecutionTime(item) * item.actualCount) }}
         </YTableTd>
-        <YTableTd data-testid="OperationTable-tdLeftTime" class="center">
+
+        <YTableTd
+          data-testid="OperationTable-tdLeftTime"
+          class="center operation-table__cell_left"
+        >
           {{ getTimeFromMinute(getLeftTime(item)) }}
         </YTableTd>
       </YTableRow>
@@ -307,22 +344,22 @@
   </YTable>
 
   <ModalCbed
-    v-if="state.openCbed"
+    :open="state.openCbed"
     :id="state.selectCbed?.id"
-    @unmount="state.openCbed = false"
     :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
+    @unmount="state.openCbed = false"
   />
   <ModalProduct
-    v-if="state.openProduct"
+    :open="state.openProduct"
     :id="state.selectProduct?.id"
-    @unmount="state.openProduct = false"
     :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
+    @unmount="state.openProduct = false"
   />
   <ModalDetal
-    v-if="state.openDetal"
+    :open="state.openDetal"
     :id="state.selectDetal?.id"
-    @unmount="state.openDetal = false"
     :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
+    @unmount="state.openDetal = false"
   />
 
   <ModalShipmentsToIzed
@@ -584,5 +621,41 @@ td {
 
 th {
   padding-inline: 5px !important;
+}
+
+.operation-table__th_time,
+.operation-table__cell_left,
+.operation-table__cell_per-item,
+.operation-table__cell_total {
+  position: sticky;
+}
+
+td.operation-table__cell_total,
+td.operation-table__cell_per-item,
+td.operation-table__cell_left {
+  background: var(--white);
+  transition: all 0.2s ease;
+}
+
+.operation-table__row:hover
+  :is(
+    td.operation-table__cell_total,
+    td.operation-table__cell_per-item,
+    td.operation-table__cell_left
+  ) {
+  background-color: var(--blue21);
+}
+
+.operation-table__th_time,
+.operation-table__cell_left {
+  right: 0;
+}
+
+.operation-table__cell_per-item {
+  right: 195px;
+}
+
+.operation-table__cell_total {
+  right: 105px;
 }
 </style>
