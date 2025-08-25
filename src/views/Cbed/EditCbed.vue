@@ -2,8 +2,9 @@
   <Loader v-if="state.loader" />
   <Creator
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
     v-model="state.entity"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
+    route-name="cbed-edit"
     :is="ActionEntityTypes.cbed"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy

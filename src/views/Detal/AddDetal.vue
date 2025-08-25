@@ -3,6 +3,7 @@
     v-model="state.entity"
     data-testid="AddDetal"
     title="Создать деталь"
+    route-name="detal-edit"
     :is="ActionEntityTypes.detal"
     :action="ActionsEnum.create"
     :store="detalStore"

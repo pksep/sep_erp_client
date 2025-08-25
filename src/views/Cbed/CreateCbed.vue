@@ -1,6 +1,7 @@
 <template>
   <Creator
     title="Создание сборочной единицы"
+    route-name="cbed-edit"
     :is="ActionEntityTypes.cbed"
     :action="ActionsEnum.create"
     :store="cbedStore"

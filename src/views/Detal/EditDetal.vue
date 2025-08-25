@@ -2,8 +2,9 @@
   <Loader data-testid="EditDetal-Loader" v-if="state.loader" />
   <Creator
     v-else
-    data-testid="EditDetal"
     v-model="state.entity"
+    data-testid="EditDetal"
+    route-name="detal-edit"
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
     :is="ActionEntityTypes.detal"
     :action="
@@ -21,7 +22,7 @@ import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
-import Creator from '@/layouts/Creator';
+import Creator from '@/layouts/Creator.vue';
 import { useMaterialStore } from '@/stores/material';
 import Loader from '@/UI/Loader.vue';
 
