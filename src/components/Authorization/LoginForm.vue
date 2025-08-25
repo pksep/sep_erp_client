@@ -16,11 +16,6 @@
         </picture>
       </figure>
     </header>
-    <!-- <form -->
-    <!--   class="authorization__block__login" -->
-    <!--   data-testid="LoginForm-Block" -->
-    <!--   @submit.prevent="login" -->
-    <!-- > -->
     <div class="authorization__block__login" data-testid="LoginForm-Block">
       <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
         Вход в ERP-систему
@@ -224,7 +219,7 @@ watch(
 );
 
 const changeCombobox = (): void => {
-  if (!state.isDisabledLogin) {
+  if (!state.isDisabledLogin && document.activeElement.tagName !== 'INPUT') {
     buttonLoginRef.value?.$el?.focus();
   }
 };
