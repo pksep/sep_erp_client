@@ -35,10 +35,11 @@
               <div class="create-production-task__table">
                 <CommonTable
                   :items="
-                    state.items.filter(item =>
-                      state.selectedPositionPO.every(
-                        selectedItem => selectedItem.id !== item.id
-                      )
+                    state.items.filter(
+                      item =>
+                        !state.selectedPositionPO.some(
+                          selectedItem => selectedItem.id === item.id
+                        )
                     )
                   "
                   :type-working="state.productionOperationType"
@@ -109,16 +110,7 @@
                       ? 'Операции Сборки'
                       : 'Операции Металлообркботки'
                   "
-                  :operations="
-                    state.productionOperationType === StockOrderType.ass
-                      ? state.uniqueOperationsAss
-                      : state.uniqueOperationsMo
-                  "
-                  @remove-item="
-                    state.productionOperationType === StockOrderType.metall
-                      ? removeUniqueOperation
-                      : null
-                  "
+                  :operations="state.operations"
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
                 />
               </div>
@@ -150,6 +142,7 @@
             </div>
 
             <YButton
+              :disabled="!state.isOperationsWithUsers"
               @click="createProductionTask"
               size="small"
               class="create-production-task__button"
@@ -172,7 +165,7 @@
 
 <script setup lang="ts">
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
@@ -200,16 +193,28 @@ const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   loader: true,
   items: [],
+  getProductionTask: computed(() =>
+    state.productionOperationType === StockOrderType.metall
+      ? productionTaskStore.getProductionTaskMo
+      : productionTaskStore.getProductionTaskAss
+  ),
+  getProductionTaskCount: computed(() =>
+    state.productionOperationType === StockOrderType.metall
+      ? productionTaskStore.getProductionTaskMoCount
+      : productionTaskStore.getProductionTaskAssCount
+  ),
   allCount: 0,
   userPositions: [],
   // Список операций из металлообработки для ПЗ
   uniqueOperationsMo: [],
   // Список операций из Сборки для ПЗ
   uniqueOperationsAss: [],
-  // Выбранные металлообработки для ПЗ
-  metaloworkingPositions: [],
-  // Выбранные Сборки для ПЗ
-  assemblyPositions: [],
+
+  operations: computed(() =>
+    state.productionOperationType === StockOrderType.metall
+      ? state.uniqueOperationsMo
+      : state.uniqueOperationsAss
+  ),
   // Выбранные сборки / МО для приоритизации
   selectedPositionPO: [],
 
@@ -219,7 +224,12 @@ const state = reactive({
   filterObject: null,
   onlyDeficit: false,
   currentPage: 0,
-  dueDate: new Date()
+  dueDate: new Date(),
+  isOperationsWithUsers: computed(() =>
+    state.operations.every(item =>
+      item.productionOperatioins.every(item => item.selectedUsers.length > 0)
+    )
+  )
 });
 
 const stepsRef = ref<InstanceType<(typeof PageSteps)['default']>>();
@@ -290,15 +300,14 @@ const unmountRefreshFilter = async (
 
   state.historySearch = detailSorting;
 
-  const res = await productionTaskStore.fetchPlanForProductionTask(
-    state.filterObject
-  );
-  state.items = res.rows.map(item => ({
+  await productionTaskStore.fetchPlanForProductionTask(state.filterObject);
+
+  state.items = state.getProductionTask.map((item, index) => ({
     ...item,
-    isSelected: false,
+    isSelected: state.items[index]?.isSelected || false,
     typeIzd: item.type_izd || EntityTypes.detal
   }));
-  state.allCount = res.count;
+  state.allCount = state.getProductionTaskCount;
   state.loader = false;
 };
 
@@ -322,20 +331,15 @@ const callPagination = event => {
 };
 
 const createProductionTask = async () => {
-  let productionOperations =
-    state.productionOperationType === StockOrderType.metall
-      ? state.metaloworkingPositions
-      : state.assemblyPositions;
+  let productionOperations = state.selectedPositionPO;
 
   // Добавляем приоритет
   productionOperations.forEach((el, inx) => (el.idx = inx));
 
-  const operations =
-    state.productionOperationType === StockOrderType.metall
-      ? state.uniqueOperationsMo
-      : state.uniqueOperationsAss;
-
-  productionOperations = useFormatPosition(productionOperations, operations);
+  productionOperations = useFormatPosition(
+    productionOperations,
+    state.operations
+  );
 
   const data: CreateProductionTaskDtoZodType = {
     dueDate: state.dueDate,
@@ -353,15 +357,16 @@ const createProductionTask = async () => {
   state.loader = true;
   const result = await productionTaskStore.fetchCreateProductionTask(data);
 
-  result
-    ? showMessage('', 'Производственное задание успешно создано', 's')
-    : showMessage(
-        '',
-        'Произошла ошибка при создании производственного задания',
-        'e'
-      );
-
-  // setTimeout(() => window.location.reload(), 1000);
+  if (result) {
+    showMessage('', 'Производственное задание успешно создано', 's');
+    setTimeout(() => window.location.reload(), 1000);
+  } else {
+    showMessage(
+      '',
+      'Произошла ошибка при создании производственного задания',
+      'e'
+    );
+  }
   state.loader = false;
 };
 
@@ -370,12 +375,8 @@ const updateOperationList = (): void => {
   state.uniqueOperationsMo.length = 0;
 
   const useArrayOperations = arrayByWorkType(state.productionOperationType);
-  const useArray =
-    state.productionOperationType === StockOrderType.ass
-      ? state.assemblyPositions
-      : state.metaloworkingPositions;
 
-  for (const item of useArray) {
+  for (const item of state.selectedPositionPO) {
     const opers = item.entity?.techProcesses?.operations;
     if (!opers) continue;
 
@@ -406,25 +407,11 @@ const updateOperationList = (): void => {
 const clearAllState = (): void => {
   state.uniqueOperationsAss.length = 0;
   state.uniqueOperationsMo.length = 0;
-  state.assemblyPositions.length = 0;
-  state.metaloworkingPositions.length = 0;
 };
 
 const handleSwitch = async ({ index }) => {
   state.onlyDeficit = index === 1;
   await unmountRefreshFilter(state.filterObject);
-};
-
-const removeUniqueOperation = (tOperationId: number): void => {
-  if (state.productionOperationType === StockOrderType.ass) {
-    state.uniqueOperationsAss = state.uniqueOperationsAss.filter(
-      el => el.tOperationId !== tOperationId
-    );
-  } else {
-    state.uniqueOperationsMo = state.uniqueOperationsMo.filter(
-      el => el.tOperationId !== tOperationId
-    );
-  }
 };
 </script>
 

@@ -14,7 +14,7 @@ import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
 import Production from '@/views/Production/Production.vue';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask.vue';
-import CreateProductionTaskOld from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskOld.vue';
+import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
 import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
 import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation.vue';
 import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
@@ -592,7 +592,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/create-production-task/:productionType',
     name: 'Создание производственного задания',
-    component: CreateProductionTaskOld,
+    component: CreateProductionTask,
     props: true,
     meta: { parent: '/production-task' }
   },

@@ -5,45 +5,42 @@
     :data-testid="props.dataTestid"
   >
     <h3 data-testid="OperationTable-Title">{{ props.title }}</h3>
-    <div class="block" data-testid="OperationTable-Block">
-      <div
+    <div class="content" data-testid="OperationTable-Block">
+      <YTooltip
         v-for="item of state.operations"
         :key="item.tOperationId"
-        @click="openModalOperation(item)"
-        :class="{ 'type-operation': true, del: isNotSelectedUsers(item) }"
-        :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
+        hint="Исполнители не выбраны"
+        position="top-center"
+        :is-can-show="isNotSelectedUsers(item)"
       >
-        <p data-testid="OperationTable-OperationName">
+        <YCard
+          @click="openModalOperation(item)"
+          :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
+          :class="{
+            'type-operation': true,
+            'no-users': isNotSelectedUsers(item)
+          }"
+        >
           {{ item.full_name }} ({{ item.counts }})
-        </p>
-        <p data-testid="OperationTable-OperationDescription">
-          <span
-            class="del-descriptions"
-            v-if="isNotSelectedUsers(item)"
-            style="background: #c02626ab"
-            data-testid="OperationTable-OperationDescriptionSpan"
-          >
-            !Исполнители не выбраны
-          </span>
-        </p>
-      </div>
+        </YCard>
+      </YTooltip>
     </div>
   </div>
   <div v-else class="empty-content center_block">
     Нет сформированных операций
   </div>
+
   <ModalOperation
-    v-if="state.selectOperation"
+    :open="!!state.selectOperation"
     :operation="state.selectOperation"
     :work-type="props.workType"
-    :key="state.keyModalOperation"
-    :data-testid="`OperationTable-ModalOperation${state.keyModalOperation}`"
+    @unmount-close="state.selectOperation = null"
+    data-testid="OperationTable-ModalOperation"
   />
 </template>
 
 <script setup lang="ts">
 import { reactive, computed } from 'vue';
-import { v4 as uuidv4 } from 'uuid';
 import ModalOperation from '@/views/Production/ProductionTask/ModalOperation';
 import { IOperationTableProps } from './interfaces/operation-table';
 
@@ -51,12 +48,10 @@ const props = withDefaults(defineProps<IOperationTableProps>(), {});
 
 const state = reactive({
   selectOperation: null,
-  keyModalOperation: null,
   operations: computed(() => props.operations)
 });
 
 const openModalOperation = operation => {
-  state.keyModalOperation = uuidv4();
   state.selectOperation = operation;
 };
 
@@ -79,30 +74,36 @@ const isNotSelectedUsers = (operation: any): boolean => {
   height: 100%;
 }
 
-.block {
-  display: flex;
-  flex-wrap: wrap;
-}
-.del {
-  background: #c02626ab;
-}
-.del-descriptions {
-  font-size: 10px;
-}
+.operations {
+  & h3 {
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 100%;
+    letter-spacing: 0;
+    margin: 0;
+  }
 
-.type-operation {
-  position: relative;
-  flex-direction: column;
-}
+  & .content {
+    margin-top: 15px;
+    display: grid;
+    gap: 10px 15px;
+    grid-template-columns: repeat(3, 1fr);
 
-.type-operation p {
-  margin: 0px;
-  padding: 0px;
-}
+    & .type-operation {
+      margin: 0;
+      box-shadow: none;
+      background-color: var(--blue15);
+      width: 250px;
+      height: 75px;
+      text-align: center;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 18px;
 
-.del-icon {
-  position: absolute;
-  top: 2px;
-  right: 2px;
+      &.no-users {
+        background-color: var(--red3);
+      }
+    }
+  }
 }
 </style>

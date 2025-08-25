@@ -145,7 +145,7 @@
               <YPopover
                 tooltip="Заказы и др."
                 :is-show="statePopovers.popoverOpen[item.id]"
-                :options="item.popovers"
+                :options="getItemPopovers(item)"
                 data-testid="CommonTable-Row-Popover-Popover"
                 @close="closePopover(item.id)"
                 @click.stop="togglePopover(item.id, $event)"
@@ -331,7 +331,7 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { computed, reactive, ref, watchEffect } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -371,8 +371,7 @@ const props = defineProps<ICommonTableProps>();
 const emits = defineEmits(['unmount-change-position', 'scroll']);
 
 const state = reactive({
-  items: props.items,
-
+  items: computed(() => props.items),
   metalloworkingId: null,
   operationMetalloworkingKey: null,
   assemblyId: null,
@@ -414,64 +413,6 @@ const unmountCloseModal = (): void => {
   state.isShowDescription = false;
   state.isShowDocument = false;
 };
-
-watchEffect(
-  () =>
-    (state.items = props.items.map(item => {
-      return {
-        ...item,
-        popovers: [
-          {
-            value: 'Заказы',
-            function: () => {
-              state.selectEntityId = item.entity.id;
-              state.typeForShipment = item.typeIzd;
-              state.isShowOrders = true;
-            }
-          },
-          {
-            value: 'Документы',
-            function: async () => {
-              try {
-                if (item.typeIzd === EntityTypes.detal) {
-                  const { documents } = await detalStore.getOneDetal({
-                    id: item.entity.id,
-                    modelsInclude: [ModuleInclude.document]
-                  });
-                  state.selectedDocuments = documents;
-                } else if (item.typeIzd === EntityTypes.cbed) {
-                  const { documents } = await cbedStore.fetchIncludesCbed({
-                    id: item.entity.id,
-                    includes: [ModuleInclude.document]
-                  });
-                  state.selectedDocuments = documents;
-                } else if (item.typeIzd === EntityTypes.product) {
-                  const { documents } = await productStore.fetchIncludesProduct(
-                    {
-                      id: item.entity.id,
-                      includes: [ModuleInclude.document]
-                    }
-                  );
-                  state.selectedDocuments = documents;
-                }
-                state.isShowDocument = true;
-              } catch (error) {
-                console.error(error);
-              }
-            }
-          },
-          {
-            value: 'Примечание',
-            function: () => {
-              state.selectDescription = item.description;
-              state.isShowDescription = true;
-            }
-          }
-        ]
-      };
-    })),
-  {}
-);
 
 const showOperationLength = (entity): void =>
   entity?.techProcesses?.operations?.length || 0;
@@ -578,6 +519,55 @@ const dragleavePriory = (event, inx: number): void => {
 };
 
 const moreMinNull = (num: number): number => moreMinusNum(num);
+
+const getItemPopovers = (item: any) => {
+  return [
+    {
+      value: 'Заказы',
+      function: () => {
+        state.selectEntityId = item.entity.id;
+        state.typeForShipment = item.typeIzd;
+        state.isShowOrders = true;
+      }
+    },
+    {
+      value: 'Документы',
+      function: async () => {
+        try {
+          if (item.typeIzd === EntityTypes.detal) {
+            const { documents } = await detalStore.getOneDetal({
+              id: item.entity.id,
+              modelsInclude: [ModuleInclude.document]
+            });
+            state.selectedDocuments = documents;
+          } else if (item.typeIzd === EntityTypes.cbed) {
+            const { documents } = await cbedStore.fetchIncludesCbed({
+              id: item.entity.id,
+              includes: ['documents']
+            });
+            state.selectedDocuments = documents;
+          } else if (item.typeIzd === EntityTypes.product) {
+            const { documents } = await productStore.fetchIncludesProduct({
+              id: item.entity.id,
+              includes: ['documents']
+            });
+            state.selectedDocuments = documents;
+          }
+          state.isShowDocument = true;
+        } catch (error) {
+          console.error(error);
+        }
+      }
+    },
+    {
+      value: 'Примечание',
+      function: () => {
+        state.selectDescription = item.description;
+        state.isShowDescription = true;
+      }
+    }
+  ];
+};
 
 const callPagination = event => {
   emits('scroll', event);

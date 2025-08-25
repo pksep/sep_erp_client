@@ -5,6 +5,7 @@ import {
   ChangeDueDateDto,
   CreateProductionTaskDtoZodType,
   EnumSubdivision,
+  GetPercentCreatedByProductionTasksDtoZodType,
   GetProductionTaskByUserDtoZodType,
   GetProductionTaskDtoZodType,
   GetResultWorksDtoZodType,
@@ -22,7 +23,6 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
-  GetPercentCreatedByProductionTasksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType
 } from '@sep-erp-server/zod-shared';
 
@@ -116,7 +116,9 @@ export const useProductionTaskStore = defineStore('production_task', {
         this.refreshPlanProductionTask(result, data.workingType);
       }
 
-      return result;
+      return data.workingType === StockOrderType.metall
+        ? this._planProductionTaskMo
+        : this._planProductionTaskAss;
     },
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType

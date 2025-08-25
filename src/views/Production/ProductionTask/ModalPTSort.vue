@@ -48,7 +48,7 @@
               :key="state.selectedPositionPO.length"
               :type-working="props.productionOperationType"
               :change-priory-idx="true"
-              :delite-position="true"
+              delete-position
               @unmount-add-position="unmountRemovePosition"
               data-testid="ModalPTSort-CommonTable-SelectedPositions"
             />
