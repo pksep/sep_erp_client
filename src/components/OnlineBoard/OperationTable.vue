@@ -4,7 +4,7 @@
     class="operation-table"
     @unmount-scroll="handlePaginate"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 14 : 13) +
+      (props.workingType === StockOrderType.ass ? 15 : 14) +
       getMaxLengthOperation
     "
   >
@@ -22,6 +22,7 @@
       <col style="width: 100px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
+      <col style="width: 135px" />
       <col style="width: 90px" />
       <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
       <col style="width: 90px" />
@@ -36,30 +37,35 @@
           rowspan="2"
           data-testid="OperationTable-Popover"
         />
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thNumber"
           >№</YTableTh
         >
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thImage"
           >Изображение</YTableTh
         >
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thDesignation"
           >Обозначение</YTableTh
         >
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thName"
           >Наименование</YTableTh
         >
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
@@ -68,30 +74,43 @@
         >
           Тип
         </YTableTh>
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thUrgencyDate"
           >Дата по срочности</YTableTh
         >
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thPlanDate"
           >Дата плановой отгрузки</YTableTh
         >
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thOrdered"
           >Заказано по ПЗ</YTableTh
         >
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thOrdered"
           >Заказано</YTableTh
         >
+
+        <YTableTh
+          data-testid="OperationTable-thRendessToComplectation"
+          style="height: 30px"
+          rowspan="2"
+        >
+          Готово к комплектации
+        </YTableTh>
+
         <YTableTh
           style="height: 30px"
           rowspan="2"
@@ -174,6 +193,7 @@
         data-testid="OperationTable-tbodyRow"
         class="td-row operation-table__row"
       >
+        <!-- Действия -->
         <YTableTd
           data-testid="OperationTable-Popover"
           class="center no-print"
@@ -195,10 +215,12 @@
           </div>
         </YTableTd>
 
+        <!-- № -->
         <YTableTd data-testid="OperationTable-tdNumber" class="center">
           {{ inx + 1 }}
         </YTableTd>
 
+        <!-- Изображение -->
         <YTableTd data-testid="OperationTable-tdImage" class="center">
           <img
             v-if="item.entity?.ava_path"
@@ -216,10 +238,12 @@
           />
         </YTableTd>
 
+        <!-- Обозначение -->
         <YTableTd data-testid="OperationTable-tdDesignation">
           {{ item.entity?.designation }}
         </YTableTd>
 
+        <!-- Наименование -->
         <YTableTd
           class="link"
           data-testid="OperationTable-tdName"
@@ -233,6 +257,7 @@
           <DiscontinuedIcon v-if="item.entity?.discontinued" />
         </YTableTd>
 
+        <!-- Тип -->
         <YTableTd
           data-testid="OperationTable-tdType"
           v-if="props.workingType === StockOrderType.ass"
@@ -248,22 +273,36 @@
           </div>
         </YTableTd>
 
+        <!-- Дата по срочности -->
         <YTableTd data-testid="OperationTable-tdUrgencyDate">
           {{ returnUrgencyDate(item) }}
         </YTableTd>
 
+        <!-- Дата плановой отгрузки -->
         <YTableTd data-testid="OperationTable-tdPlanDate">
           {{ returnFirstDate(item) }}
         </YTableTd>
 
+        <!-- Заказано по ПЗ -->
         <YTableTd data-testid="OperationTable-tdOrdered" class="center">
           {{ item.actualCountByProduction?.quantity || 0 }}
         </YTableTd>
 
+        <!-- Заказано -->
         <YTableTd data-testid="OperationTable-tdOrdered-2" class="center">
           {{ item.actualCount }}
         </YTableTd>
 
+        <!-- Готово к комплектации -->
+        <YTableTd
+          :rowspan="1"
+          data-testid="OperationTable-rendessToComplectation"
+          class="center"
+        >
+          0
+        </YTableTd>
+
+        <!-- Операции -->
         <YTableTd
           data-testid="OperationTable-tdOperations-count"
           class="center"
@@ -273,6 +312,7 @@
           {{ item.operations.length }}
         </YTableTd>
 
+        <!-- Операции -->
         <YTableTd
           data-testid="OperationTable-tdOperations"
           v-for="(operation, operInx) of drawOperations(item)"
@@ -319,6 +359,7 @@
           </div>
         </YTableTd>
 
+        <!-- 1 шт -->
         <YTableTd
           data-testid="OperationTable-tdItemTime"
           class="center operation-table__cell_per-item"
@@ -326,6 +367,7 @@
           {{ getTimeFromMinute(getExecutionTime(item)) }}
         </YTableTd>
 
+        <!-- Все по ПЗ -->
         <YTableTd
           data-testid="OperationTable-tdAllTime"
           class="center operation-table__cell_total"
@@ -333,6 +375,7 @@
           {{ getTimeFromMinute(getExecutionTime(item) * item.actualCount) }}
         </YTableTd>
 
+        <!-- Осталось на ПЗ -->
         <YTableTd
           data-testid="OperationTable-tdLeftTime"
           class="center operation-table__cell_left"
@@ -350,7 +393,7 @@
           class="operation-table__td operation-table__td_result"
           :colspan="dynamicCountColumn"
         >
-          Итого:
+          Итого: 0
         </YTableTd>
 
         <YTableTd
@@ -449,7 +492,7 @@ const emit = defineEmits(['unmount-pagination', 'unmount-search']);
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 10;
+  let count = 11;
 
   if (props.workingType === StockOrderType.ass) count += 1;
 
