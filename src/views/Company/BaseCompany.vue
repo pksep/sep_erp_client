@@ -196,6 +196,7 @@ h3 {
 
   & .base_company__content__table {
     border-radius: 5px;
+    width: calc(100vw - 767px);
     background-color: var(--white);
     padding: 12px;
   }
