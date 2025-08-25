@@ -1057,7 +1057,7 @@ onMounted(async () => {
 
 .complect-kit__filters {
   display: flex;
-  height: 44px;
+  flex-wrap: wrap;
   gap: 10px;
 }
 

@@ -148,9 +148,9 @@ onMounted(async () => {
 
 .complect-idz__table-wrapper {
   width: 100%;
-  display: flex;
+  display: grid;
+  align-content: start;
   overflow-y: hidden;
-  flex-direction: column;
   grid-area: table;
   height: calc(100vh - 230px);
   padding: 10px;

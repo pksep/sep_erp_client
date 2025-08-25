@@ -317,6 +317,7 @@ onUnmounted(() => {
 
 .movement-object__table {
   height: calc(100vh - 305px);
+  width: calc(100vw - 337px);
 
   & .table-td {
     --td-vertical-padding: 11px;

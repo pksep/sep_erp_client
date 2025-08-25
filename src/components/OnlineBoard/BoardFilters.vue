@@ -1,52 +1,50 @@
 <template>
-  <div data-testid="BoardFilters-filter">
-    <div class="filter">
-      <div>
-        <YTooltip hint="Дата по срочности" position="top-center">
-          <YCalendar
-            is-range
-            @change="unmountDatepickerRange"
-            :data-testid="`BoardFilters-Calendar`"
-          />
-        </YTooltip>
-        <YBaseFilter
-          style="min-width: 146px; width: fit-content"
-          v-model="state.defaultOption"
-          title="Сотрудники:"
-          is-search
-          is-posible-to-clear
-          default-option="Все"
-          :options="unwrapTitle(getUsers as ModelUser[])"
-          @change="handleSelectUser"
+  <div class="filter" data-testid="BoardFilters-filter">
+    <div class="filter__top">
+      <YTooltip hint="Дата по срочности" position="top-center">
+        <YCalendar
+          is-range
+          @change="unmountDatepickerRange"
+          :data-testid="`BoardFilters-Calendar`"
         />
-        <YSelectFilter
-          style="width: 161px"
-          :options="state.operations"
-          title="Вид операции:"
-          no-option-text="Все"
-          @change="unmountWorkingOperation"
-          enable-clear-all
-        />
-      </div>
-      <div>
-        <OrderFilter
-          class="board-filters__order-filter"
-          data-testid="BoardFilters-OrderFilter"
-          @unmount-select="unmountSelectOrderFilter"
-          @unmount-type="typeOrderFiltering"
-          @unmount-open="unmountOpenOrderFilter"
-        />
-        <ParentFilter
-          @unmount-select="unmountParentFilter"
-          class="board-filters__parent-filter"
-          multiple
-        />
-        <ProductionFilter
-          class="board-filters__production-filter"
-          data-testid="BoardFilters-ProductionFilter"
-          @unmount-select="selectProductionTask"
-        />
-      </div>
+      </YTooltip>
+      <YBaseFilter
+        style="min-width: 146px; width: fit-content"
+        v-model="state.defaultOption"
+        title="Сотрудники:"
+        is-search
+        is-posible-to-clear
+        default-option="Все"
+        :options="unwrapTitle(getUsers as ModelUser[])"
+        @change="handleSelectUser"
+      />
+      <YSelectFilter
+        style="width: 161px"
+        :options="state.operations"
+        title="Вид операции:"
+        no-option-text="Все"
+        @change="unmountWorkingOperation"
+        enable-clear-all
+      />
+    </div>
+    <div class="filter__bottom">
+      <OrderFilter
+        class="board-filters__order-filter"
+        data-testid="BoardFilters-OrderFilter"
+        @unmount-select="unmountSelectOrderFilter"
+        @unmount-type="typeOrderFiltering"
+        @unmount-open="unmountOpenOrderFilter"
+      />
+      <ParentFilter
+        @unmount-select="unmountParentFilter"
+        class="board-filters__parent-filter"
+        multiple
+      />
+      <ProductionFilter
+        class="board-filters__production-filter"
+        data-testid="BoardFilters-ProductionFilter"
+        @unmount-select="selectProductionTask"
+      />
     </div>
   </div>
 </template>
@@ -246,7 +244,7 @@ onMounted(async () => {
   & > div {
     display: flex;
     gap: 10px;
-    height: 44px;
+    flex-wrap: wrap;
   }
 }
 
