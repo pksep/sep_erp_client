@@ -380,7 +380,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       this._allTaskForAllUser = result;
     },
     /**
-     * Устанавливает новую дату выполнения
+     * Устанавливает новую дату выполнения для задачи по id
      * @param id
      * @param date
      * @returns
@@ -390,7 +390,9 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       if (!task) return;
 
-      task.dueDate = date.toString();
+      task.due_data = date.toString();
+
+      console.log(this._productionTask);
     },
     addItemsForGoals(newItem: any, type: StockOrderType) {
       const items =

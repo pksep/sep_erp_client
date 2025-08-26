@@ -457,6 +457,12 @@ const getItemWithAction = (
         function: () => {
           emit('unmount-delete', item.id);
         }
+      },
+      {
+        value: 'Удалить',
+        function: () => {
+          emit('unmount-delete', item.id);
+        }
       }
     ]
   };

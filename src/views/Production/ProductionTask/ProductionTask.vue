@@ -34,15 +34,15 @@
           />
           <div style="margin-top: 15px">
             <TaskTable
-              @unmount-click="selectRows"
-              @unmount-dbclick="dbClickRows"
-              @change-status="changeStatus"
-              @update-data="filterByProductionTask"
+              data-testid="ProductionTask-TaskTable"
               :status="state.status"
               :production-operation-type="state.productionType"
               :show-status="state.status !== StatusProductionTaskEnum.archive"
               :style="'width: 100%'"
-              data-testid="ProductionTask-TaskTable"
+              @unmount-click="selectRows"
+              @unmount-dbclick="dbClickRows"
+              @change-status="changeStatus"
+              @update-data="filterByProductionTask"
             />
           </div>
         </div>
@@ -121,6 +121,7 @@
         :id="state.selectProductionTaskId"
         :open="state.isShowProductionModal"
         @unmount-close="unmountCloseModal"
+        @unmount-change-date="unmountChangeDate"
       />
 
       <ModalSelectProductionType
@@ -186,6 +187,13 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.isShowProductionModal = false;
+};
+
+const unmountChangeDate = (date: Date): void => {
+  productionTaskStore.setDueDateProductionTask(
+    state.selectProductionTaskId,
+    date
+  );
 };
 
 const selectRows = async (item?: ModelProductionTask): Promise<void> => {
