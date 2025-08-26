@@ -6,9 +6,10 @@
     :open-modal="state.openModal"
     :title
     :is-disabled="state.isDisabled"
-    :is-disabled-add="props.getOneMaterial && state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
     :list="getListMaterial"
     :get-one="props.getOneMaterial"
+    @response-add="response"
     @response="response"
     @unmount="closeModal"
     @setIgnoreIds="setIgnoreIds"
@@ -55,6 +56,7 @@ const getListMaterial = computed(() =>
 const state = reactive({
   material: null,
   isDisabled: true,
+  isDisabledAdd: true,
   materialList: [],
   pokDetList: [],
   openBanDialog: false,
@@ -75,11 +77,22 @@ const unmountSetMaterial = (
 ): void => {
   if (type === PaginationTableTypes.item) {
     state.material = newMaterial;
-    state.isDisabled = false;
+    if (props.getOneMaterial) {
+      state.isDisabledAdd = false;
+    } else {
+      state.isDisabled = false;
+    }
   }
 };
 
-const response = (list): void => emits('respons-material', list);
+const response = (list): void => {
+  emits('respons-material', list);
+  if (props.getOneMaterial) {
+    state.isDisabledAdd = true;
+  } else {
+    state.isDisabled = true;
+  }
+};
 
 const closeModal = (): void => {
   state.openModal = false;
