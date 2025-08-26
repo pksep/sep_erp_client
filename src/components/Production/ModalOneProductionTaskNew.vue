@@ -58,6 +58,7 @@
           <ProductionTaskPositionTable
             class="modal-one-product-task__table"
             :items="state.items"
+            @unmount-change-order="unmountChangeQuantity"
           />
         </ContrastBlock>
 
@@ -152,7 +153,10 @@
 
 <script setup lang="ts">
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
-import { IProductionTaskPosition } from '@/components/Production/interface';
+import {
+  IProductionTaskPosition,
+  IProductionTaskPositionQuantityItem
+} from '@/components/Production/interface';
 import ProductionTaskPositionTable from '@/components/Production/ProductionTaskPositionTable.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
@@ -214,6 +218,9 @@ const state = reactive<{
   keyModal: 0
 });
 
+/**
+ * Обрабатывает закрытие основного модального окна
+ */
 const unmountClose = (): void => {
   emit('unmount-close');
 };
@@ -222,6 +229,29 @@ const unmountEndAnimation = (): void => {
   emit('unmount-end-animation');
 };
 
+/**
+ * Обрабатывает смену позиций у производственной задачи
+ * @param items
+ */
+const unmountChangeQuantity = (
+  items: IProductionTaskPositionQuantityItem[]
+): void => {
+  if (!state.task) return;
+  // получаем все операции
+  const operationPos = state.task.production_operation_pos;
+
+  // для каждой операции меняем очередь на новую
+  operationPos.forEach(pos => {
+    pos.idx = items.findIndex(item => item.id === pos.id);
+  });
+
+  // Сортируем операции по очереди
+  operationPos.sort((a, b) => a.idx - b.idx);
+};
+
+/**
+ * Обрабатывает закрытие модальных окон
+ */
 const unmountCloseModal = (): void => {
   state.isShowCreateProductionModal = false;
 };
@@ -238,6 +268,7 @@ const handleOpenNewProduction = (): void => {
  * Обновляет данные
  */
 const handleRefresh = async (): Promise<void> => {
+  await updateProductionTask();
   await init();
 };
 
@@ -316,10 +347,24 @@ const setUsers = (): void => {
   });
 };
 
+/**
+ * устанавливает дату текущего производственного задания
+ */
 const setDate = (): void => {
   if (!state.task) return;
 
   date.value = new Date(state.task.due_data);
+};
+
+const updateProductionTask = async (): Promise<void> => {
+  if (!state.task) return;
+
+  await productionTaskStore.fetchUpdateProductionTask({
+    productionTaskId: state.task.id,
+    description: state.task?.description || '',
+    dueDate: state.task.due_data.toString(),
+    production_operation_pos: state.task.production_operation_pos
+  });
 };
 
 const init = async (): Promise<void> => {
