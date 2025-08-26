@@ -437,6 +437,10 @@ const handleClickName = (item: IProductionTaskPositionWithAction): void => {
   }
 };
 
+/**
+ * Обрабатывает событие клика по заказам
+ * @param item
+ */
 const handleClickOnOrders = (item: IProductionTaskPosition): void => {
   state.selectedId = item.entityId;
   state.selectedEntityType = EntityTypes[item.entityType];

@@ -61,6 +61,7 @@
             :items="state.items"
             @unmount-change-order="unmountChangeQueue"
             @unmount-change-quantity="unmountChangeQuantity"
+            @unmount-delete="unmountDeletePosition"
           />
         </ContrastBlock>
 
@@ -272,6 +273,33 @@ const unmountChangeQuantity = (id: number, quantity: number): void => {
  */
 const unmountCloseModal = (): void => {
   state.isShowCreateProductionModal = false;
+};
+
+/**
+ * Обрабатывает удаление элемента из списка
+ * @param id
+ */
+const unmountDeletePosition = (id: number): void => {
+  if (!state.task) return;
+
+  // Получаем операции
+  const operations = state.task.production_operation_pos;
+
+  // Убираем из списка операций для отправки данных на бэк
+  state.task.production_operation_pos = operations
+    .filter(operation => operation.id !== id)
+    .map((operation, idx) => ({
+      ...operation,
+      idx
+    }));
+
+  // удаляем позицию из данных для формирования таблицы
+  state.task.workingPosition = state.task.workingPosition.filter(
+    item => item.id !== id
+  );
+
+  // пересобираем массив для таблицы
+  setItems();
 };
 
 /**
