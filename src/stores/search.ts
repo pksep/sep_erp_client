@@ -95,6 +95,7 @@ export const useSearchStore = defineStore('search', {
 
           newResults.push({
             ...attributes,
+            icon: 'remains',
             nameArea,
             isRemain: true
           });
