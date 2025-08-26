@@ -73,6 +73,23 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    async fetchOnlineBoardItemsReadnessToComplectation(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<any> {
+      const result = await Reqi(`api/online-board/list/complect`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!result) return null;
+
+      return result;
+    },
+
     async fetchOnlineBoardProductionItems(
       data: OnlineBoardWorkingDtoZodType
     ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
@@ -93,6 +110,24 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
+
+    async fetchOnlineBoardProductionReadnessToComplectation(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<any> {
+      const result = await Reqi(`api/online-board/production/list/complect`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!result) return null;
+
+      return result;
+    },
+
     async fetchPlanForProductionTask(
       data: PlanForProductionTaskDtoZodType
     ): Promise<ModelMetaloworking[] | ModelAssemble[]> {

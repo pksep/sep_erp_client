@@ -129,8 +129,17 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
       state.filters.childrenByProductionTaskIds || [],
     userByProductioinTask: state.filters.userByProductioinTask
   };
-
+  /**
+   * todo переделать на promise.all
+   *  */
   await productionTaskStore.fetchOnlineBoardItems(parametrs);
+
+  const readnessArr =
+    await productionTaskStore.fetchOnlineBoardItemsReadnessToComplectation(
+      parametrs
+    );
+
+  console.log(readnessArr);
 
   state.loader = false;
 };

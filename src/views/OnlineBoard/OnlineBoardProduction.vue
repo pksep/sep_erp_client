@@ -163,7 +163,17 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
+  /**
+   * todo переделать на promise.all
+   *  */
   await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+
+  const readnessArr =
+    await productionTaskStore.fetchOnlineBoardProductionReadnessToComplectation(
+      parametrs
+    );
+
+  console.log(readnessArr);
 
   state.loader = false;
 };
