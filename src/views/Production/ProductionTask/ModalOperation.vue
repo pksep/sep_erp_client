@@ -1,27 +1,27 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalOperation-LeftDestroyModal"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalOperation-RightDestroyModal"
-    >
-      <div :style="hiddens" data-testid="ModalOperation-Hiddens">
-        <h3 data-testid="ModalOperation-Title">
-          Операция: {{ props.operation?.full_name }}
-        </h3>
-
-        <POTableByTypeOperation
-          :items="props.operation.productionOperatioins"
-          :type-operation-id="props.operation.tOperationId"
-          data-testid="ModalOperation-POTableByTypeOperation"
-        />
+  <ModalRight
+    @unmount-close="unmountCancel"
+    v-bind="props"
+    :data-testid="props.dataTestid"
+    width="1255px"
+  >
+    <template #title> Операция: {{ props.operation?.full_name }}</template>
+    <template #default>
+      <POTableByTypeOperation
+        :items="props.operation.productionOperatioins"
+        :type-operation-id="props.operation.tOperationId"
+        data-testid="ModalOperation-POTableByTypeOperation"
+      />
+    </template>
+    <template #bottom>
+      <div class="center_block" style="gap: 20px">
+        <YButton type="outline" @click="unmountCancel">Отменить</YButton>
+        <YButton @click="unmountClose" :disabled="isDisableSave"
+          >Добавить</YButton
+        >
       </div>
-    </div>
-  </div>
+    </template>
+  </ModalRight>
 </template>
 
 <script setup lang="ts">
@@ -31,93 +31,44 @@
  * [DiscoveryConditions]:
  * Выбрать мо или сборку, сформировать операции, нажать на любую операцию
  */
-import { useModal } from '@/extensions/use-modal';
 import { IModalOperationProps } from './interfaces/modal-operation';
 import POTableByTypeOperation from '@/views/Production/ProductionTask/POTableByTypeOperation';
+import ModalRight from '@/UI/ModalRight.vue';
+import { computed, ref, watch } from 'vue';
 
-const emits = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
+const emits = defineEmits(['unmount-close']);
+const props = defineProps<IModalOperationProps>();
 
-const props = withDefaults(defineProps<IModalOperationProps>(), {});
+const prevProductionOperatioins = ref(null);
+
+const isDisableSave = computed(
+  () =>
+    !props.operation.productionOperatioins.every(
+      item => item.selectedUsers.length > 0
+    )
+);
+
+const unmountClose = () => {
+  emits('unmount-close');
+};
+
+const unmountCancel = () => {
+  emits('unmount-close');
+  props.operation?.productionOperatioins.forEach((item, index) => {
+    item.selectedUsers = prevProductionOperatioins.value[index].selectedUsers;
+  });
+};
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      prevProductionOperatioins.value = JSON.parse(
+        JSON.stringify(props.operation.productionOperatioins)
+      );
+    }
+  }
+);
 </script>
 
-<style scoped>
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  width: 80%;
-}
-.left-block-modal {
-  width: 40%;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1vw;
-  }
-  to {
-    width: 80%;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 60%;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 40%;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 40%;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
-}
-</style>
+<style scoped></style>
