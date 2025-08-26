@@ -259,6 +259,10 @@
                   class="production-task-position-table__input minor"
                   size="small"
                   is-integer
+                  :min="1"
+                  @update:model-value="
+                    value => handleChangeQuantity(entity.id, value)
+                  "
                 />
               </div>
             </YTableTd>
@@ -430,10 +434,18 @@ const handleMovedPosition = (): void => {
   emit('unmount-change-order', quantities);
 };
 
+const handleChangeQuantity = (id: number, quantity: number): void => {
+  emit('unmount-change-quantity', id, quantity);
+};
+
 const init = (): void => {
   state.items = props.items.map(getItemWithAction);
 };
 
+/**
+ * Получаем объект с действием
+ * @param item
+ */
 const getItemWithAction = (
   item: IProductionTaskPosition
 ): IProductionTaskPositionWithAction => {

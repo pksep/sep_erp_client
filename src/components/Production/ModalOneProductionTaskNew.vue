@@ -58,7 +58,8 @@
           <ProductionTaskPositionTable
             class="modal-one-product-task__table"
             :items="state.items"
-            @unmount-change-order="unmountChangeQuantity"
+            @unmount-change-order="unmountChangeQueue"
+            @unmount-change-quantity="unmountChangeQuantity"
           />
         </ContrastBlock>
 
@@ -233,7 +234,7 @@ const unmountEndAnimation = (): void => {
  * Обрабатывает смену позиций у производственной задачи
  * @param items
  */
-const unmountChangeQuantity = (
+const unmountChangeQueue = (
   items: IProductionTaskPositionQueueItem[]
 ): void => {
   if (!state.task) return;
@@ -247,6 +248,15 @@ const unmountChangeQuantity = (
 
   // Сортируем операции по очереди
   operationPos.sort((a, b) => a.idx - b.idx);
+};
+
+const unmountChangeQuantity = (id: number, quantity: number): void => {
+  if (!state.task) return;
+  const operation = state.task.production_operation_pos.find(
+    operation => operation.id === id
+  );
+
+  operation.quantity = quantity;
 };
 
 /**

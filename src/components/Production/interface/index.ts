@@ -100,4 +100,5 @@ export interface IProductionTaskPositionTableEmit {
     e: 'unmount-change-order',
     quantities: IProductionTaskPositionQueueItem[]
   ): void;
+  (e: 'unmount-change-quantity', id: number, quantity: number): void;
 }
