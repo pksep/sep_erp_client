@@ -33,6 +33,10 @@ const useTableProductionTaskModal = () => {
     if (item.detal) entityType = WorkingItemType.detal;
     if (item.cbed) entityType = WorkingItemType.cbed;
 
+    const readness = Math.round(
+      (item.kolvo_create / item.kolvo_shipments) * 100
+    );
+
     return {
       id: item.id,
       idx: item.idx,
@@ -54,7 +58,7 @@ const useTableProductionTaskModal = () => {
       myQuantity: item.myQuantity,
       operations: entity?.techProcesses?.operations?.length || 0,
       ordered: moreMinusNum(item.kolvo_shipments - item.kolvo_create),
-      readness: 0,
+      readness,
       timeToProduction: getTimeFromMinute(item.operationExecutionTime),
       timeToProductionMyQuantity: getTimeFromMinute(
         item.operationExecutionTime * item.myQuantity
