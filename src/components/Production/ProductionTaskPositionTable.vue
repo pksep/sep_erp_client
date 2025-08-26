@@ -305,6 +305,13 @@
           :assemble-id="state.selectedId"
           @unmount="unmountCloseModal"
         />
+
+        <ModalShipmentsToIzed
+          :open="state.isShowOrdersModal"
+          :id="state.selectedId"
+          :type="state.selectedEntityType"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -323,11 +330,16 @@ import {
   IProductionTaskPositionTableProps,
   IProductionTaskPositionWithAction
 } from '@/components/Production/interface';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { StockOrderType, WorkingItemType } from '@sep-erp-server/zod-shared';
+import {
+  EntityTypes,
+  StockOrderType,
+  WorkingItemType
+} from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 import Draggable from 'vuedraggable';
 
@@ -346,7 +358,9 @@ const state = reactive<{
   isShowCbedModal: boolean;
   isShowAssembleOperationModal: boolean;
   isShowMetalloworkinOperationModal: boolean;
+  isShowOrdersModal: boolean;
   selectedEntityId: number | null;
+  selectedEntityType: EntityTypes | null;
   selectedId: number | null;
   keyModal: number;
 }>({
@@ -356,7 +370,9 @@ const state = reactive<{
   isShowProductModal: false,
   isShowAssembleOperationModal: false,
   isShowMetalloworkinOperationModal: false,
+  isShowOrdersModal: false,
   selectedEntityId: null,
+  selectedEntityType: null,
   selectedId: null,
   keyModal: 0
 });
@@ -367,7 +383,9 @@ const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
   state.isShowAssembleOperationModal = false;
   state.isShowMetalloworkinOperationModal = false;
+  state.isShowOrdersModal = false;
   state.selectedEntityId = null;
+  state.selectedEntityType = null;
   state.selectedId = null;
 };
 
@@ -419,6 +437,12 @@ const handleClickName = (item: IProductionTaskPositionWithAction): void => {
   }
 };
 
+const handleClickOnOrders = (item: IProductionTaskPosition): void => {
+  state.selectedId = item.entityId;
+  state.selectedEntityType = EntityTypes[item.entityType];
+  state.isShowOrdersModal = true;
+};
+
 /**
  * Обрабатывает событие перемещения позиции
  * Отправляет новый порядок в родительский компонент
@@ -455,13 +479,16 @@ const getItemWithAction = (
       {
         value: 'Заказы',
         function: () => {
-          emit('unmount-delete', item.id);
+          handleClickOnOrders(item);
         }
       },
       {
-        value: 'Удалить',
+        value: 'Удалить позицию',
         function: () => {
           emit('unmount-delete', item.id);
+        },
+        style: {
+          color: '#F42C2B'
         }
       }
     ]
