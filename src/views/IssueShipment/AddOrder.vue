@@ -1069,7 +1069,6 @@ onMounted(async () => {
 }
 .add-order__table-wrapper {
   margin-bottom: 100px;
-  //padding: 15px;
   border-radius: 10px;
   background-color: var(--white);
 }

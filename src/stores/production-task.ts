@@ -5,6 +5,7 @@ import {
   ChangeDueDateDto,
   CreateProductionTaskDtoZodType,
   EnumSubdivision,
+  GetPercentCreatedByProductionTasksDtoZodType,
   GetProductionTaskByUserDtoZodType,
   GetProductionTaskDtoZodType,
   GetResultWorksDtoZodType,
@@ -22,7 +23,6 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
-  GetPercentCreatedByProductionTasksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType
 } from '@sep-erp-server/zod-shared';
 
@@ -33,7 +33,9 @@ export const useProductionTaskStore = defineStore('production_task', {
     _onlineBoardProductionItems: [],
     _onlineBoardProductionCount: 0,
     _planProductionTaskMo: [],
+    _planProductionTaskMoCount: 0,
     _planProductionTaskAss: [],
+    _planProductionTaskAssCount: 0,
     _planSelected: [],
     _productionTask: [],
     _countProductionTask: 0,
@@ -46,6 +48,8 @@ export const useProductionTaskStore = defineStore('production_task', {
     getOnlineBoardProductionCount: state => state._onlineBoardProductionCount,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
+    getProductionTaskMoCount: state => state._planProductionTaskMoCount,
+    getProductionTaskAssCount: state => state._planProductionTaskAssCount,
     getProductionTask: state => state._productionTask,
     getProductionTaskCount: state => state._countProductionTask,
     getPlanSelected: state => state._planSelected,
@@ -94,7 +98,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     async fetchPlanForProductionTask(
       data: PlanForProductionTaskDtoZodType
-    ): Promise<ModelMetaloworking[] | ModelAssemble[]> {
+    ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> {
       const result = await Reqi(`api/production-task/by-plan`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -106,8 +110,15 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       if (!result) return null;
 
-      this.refreshPlanProductionTask(result, data.workingType);
-      return result;
+      if (data.page) {
+        this.pushPlanProductionTask(result, data.workingType);
+      } else {
+        this.refreshPlanProductionTask(result, data.workingType);
+      }
+
+      return data.workingType === StockOrderType.metall
+        ? this._planProductionTaskMo
+        : this._planProductionTaskAss;
     },
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType
@@ -314,9 +325,24 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
     refreshPlanProductionTask(result: any, wType: StockOrderType) {
-      wType === StockOrderType.ass
-        ? (this._planProductionTaskAss = result)
-        : (this._planProductionTaskMo = result);
+      if (wType === StockOrderType.ass) {
+        this._planProductionTaskAss = result.rows;
+        this._planProductionTaskAssCount = result.count;
+      } else {
+        this._planProductionTaskMo = result.rows;
+        this._planProductionTaskMoCount = result.count;
+      }
+    },
+    pushPlanProductionTask(result: any, wType: StockOrderType) {
+      if (wType === StockOrderType.ass) {
+        this._planProductionTaskAss = this._planProductionTaskAss.concat(
+          result.rows
+        );
+      } else {
+        this._planProductionTaskMo = this._planProductionTaskMo.concat(
+          result.rows
+        );
+      }
     },
     refreshOnlineBoardItems(
       result: ModelMetaloworking[] | ModelAssemble[],
