@@ -85,7 +85,7 @@
         >
         <YTableTh data-testid="CommonTable-Header-Deficit">Дефицит</YTableTh>
         <YTableTh data-testid="CommonTable-Header-ProductionTime">
-          Время изготовления 1 шт
+          {{ 'Время изготовления 1 шт' }}
         </YTableTh>
         <YTableTh
           style="padding-inline: 20px"
