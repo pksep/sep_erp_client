@@ -60,7 +60,10 @@
           Архив
         </YButton>
         <YButton
-          v-if="props.action === ActionsEnum.update"
+          v-if="
+            props.action === ActionsEnum.update &&
+            props.type === ActionEntityTypes.shipment
+          "
           type="outline"
           class="editor-buttons__button"
           @click="addOrderInProduct"

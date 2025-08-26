@@ -146,11 +146,12 @@
         </div>
       </div>
       <ButtonSaveAndCancel
+        exit-path="racks"
+        route-name="rack-edit"
+        id="editor-buttons"
         :type="ActionEntityTypes.rack"
         :action="props.type"
-        id="editor-buttons"
         :data-testid="`${props.dataTestid}-EditorButtons`"
-        exit-path="/racks"
         @print="printRack"
         @save="createRack"
       />
