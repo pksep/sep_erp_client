@@ -591,7 +591,9 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/create-production-task/:productionType',
     name: 'Создание производственного задания',
-    component: CreateProductionTask
+    component: CreateProductionTask,
+    props: true,
+    meta: { parent: '/production-task' }
   },
   {
     path: '/task-by-user/:taskId/:userId',
