@@ -223,7 +223,7 @@
         />
       </template>
 
-      <template #body>
+      <template v-if="items?.length" #body>
         <YTableRow
           data-testid="OperationTableProduction-tbodyRow"
           v-for="(productionItem, inx) of props.items"
@@ -523,7 +523,7 @@
             class="operation-table__td operation-table__td_result"
             :colspan="dynamicCountColumn"
           >
-            Итого: 0
+            Итого:
           </YTableTd>
 
           <!-- ИТОГО 1 шт -->
@@ -852,10 +852,6 @@ const handlePaginate = () => {
 .operation-table {
   max-height: calc(100vh - 415px);
   color: var(--black3);
-}
-
-.operation-table :deep(.table__table) {
-  min-height: 242px;
 }
 
 .founded-operation {
