@@ -1,6 +1,5 @@
 // Views
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
-import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
 import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
 import BaseTools from '@/views/Instrument/BaseTools.vue';
@@ -491,7 +490,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/materials/:instance',
     name: 'Материалы',
-    component: MaterialsPage,
+    component: () => import('@/views/Settings/MaterialsPage.vue'),
     beforeEnter: (to, from, next) => {
       const instance = to.params.instance;
       switch (instance) {
