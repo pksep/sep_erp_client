@@ -5,6 +5,7 @@
     @unmount-scroll="callPagination"
   >
     <template #colspan>
+      <col v-if="props.changePrioryIdx" style="width: 50px" />
       <col style="width: 50px" />
       <col style="width: 28px" />
       <col style="width: 68px" />
@@ -14,7 +15,7 @@
         style="width: 55px"
       />
       <col style="width: 140px" />
-      <col style="width: 414px" />
+      <col style="width: 200px" />
       <col style="width: 110px" />
       <col style="width: 100px" />
       <col style="width: 100px" />
@@ -30,6 +31,10 @@
     </template>
     <template #head>
       <YHeadTableRow data-testid="CommonTable-Header-Columns">
+        <YTableTh
+          v-if="props.changePrioryIdx"
+          data-testid="CommonTable-Header-Drag"
+        />
         <YTableTh
           style="cursor: pointer"
           data-testid="CommonTable-Header-Delete"
@@ -99,191 +104,223 @@
       </YHeadTableRow>
     </template>
     <template #body>
-      <YTableRow
-        v-for="(item, inx) of state.items"
-        :key="item.id"
-        class="td-row"
-        :draggable="!!props.changePrioryIdx"
-        @dragstart="e => dragstartPriory(e)"
-        @dragleave="e => dragleavePriory(e, inx)"
-        :data-testid="`CommonTable-Row${item.id}`"
-        @click="toggleEntity(inx)"
+      <Draggable
+        :disabled="!props.changePrioryIdx"
+        :list="state.items"
+        group="operations"
+        item-key="id"
+        tag="tbody"
+        handle=".drag-handle"
+        class="table-yui-kit__body"
+        style="display: contents"
+        :move="dragleavePriory"
       >
-        <template v-if="!props.deletePosition || item.isSelected">
-          <YTableTd class="center" data-testid="CommonTable-Row-Select">
-            <div
-              class="center_block checkbox_parent"
-              data-testid="CommonTable-Row-Select-Container"
-              @click.stop
-            >
-              <YTooltip
-                v-if="!props.deletePosition"
-                hint="Вы не можете ставить значение меньше единицы"
-                position="top-left"
-                :is-can-show="!item.myQuantity"
-              >
-                <YCheckbox
-                  :model-value="item.isSelected"
-                  :disabled="!item.myQuantity"
-                  @update:model-value="toggleEntity(inx)"
-                  data-testid="CommonTable-Row-Select-Checkbox"
-                  size="small"
-              /></YTooltip>
-              <YButton
-                v-else
-                type="ghost"
-                size="small"
-                data-testid="CommonTable-Row-Delete-Button"
-                @click="toggleEntity(inx)"
-              >
-                <YIcon name="delete-small" style="color: red" />
-              </YButton>
-            </div>
-          </YTableTd>
-          <YTableTd
-            data-testid="CommonTable-Row-Popover"
-            @click.stop="togglePopover(item.id, $event)"
+        <template #item="{ element: item, index: inx }">
+          <YTableRow
+            class="td-row"
+            :data-testid="`CommonTable-Row${item.id}`"
+            @click="!props.deletePosition && toggleEntity(inx)"
           >
-            <div class="center_block">
-              <YPopover
-                tooltip="Заказы и др."
-                :is-show="statePopovers.popoverOpen[item.id]"
-                :options="getItemPopovers(item)"
-                data-testid="CommonTable-Row-Popover-Popover"
-                @close="closePopover(item.id)"
+            <template v-if="!props.deletePosition || item.isSelected">
+              <YTableTd
+                v-if="props.changePrioryIdx"
+                class="drag-handle"
+                data-testid="CommonTable-Row-Select"
+              >
+                <div class="center_block" style="height: 100%">
+                  <YIcon name="move" color="var(--grey4)" />
+                </div>
+              </YTableTd>
+              <YTableTd class="center" data-testid="CommonTable-Row-Select">
+                <div
+                  class="center_block checkbox_parent"
+                  data-testid="CommonTable-Row-Select-Container"
+                  @click.stop
+                >
+                  <YTooltip
+                    v-if="!props.deletePosition"
+                    hint="Вы не можете ставить значение меньше единицы"
+                    position="top-left"
+                    :is-can-show="!item.myQuantity"
+                  >
+                    <YCheckbox
+                      :model-value="item.isSelected"
+                      :disabled="!item.myQuantity"
+                      @update:model-value="toggleEntity(inx)"
+                      data-testid="CommonTable-Row-Select-Checkbox"
+                      size="small"
+                  /></YTooltip>
+                  <YButton
+                    v-else
+                    type="ghost"
+                    size="small"
+                    data-testid="CommonTable-Row-Delete-Button"
+                    @click="toggleEntity(inx)"
+                  >
+                    <YIcon name="delete-small" style="color: red" />
+                  </YButton>
+                </div>
+              </YTableTd>
+              <YTableTd
+                data-testid="CommonTable-Row-Popover"
                 @click.stop="togglePopover(item.id, $event)"
-              />
-            </div>
-          </YTableTd>
-          <YTableTd class="center" data-testid="CommonTable-Row-Popover">
-            {{ inx + 1 }}
-          </YTableTd>
-          <YTableTd class="center" data-testid="CommonTable-Row-Image">
-            <AvaTable :document-path="item?.entity?.ava_path" />
-          </YTableTd>
-          <!-- Изображение -->
-          <YTableTd
-            class="center"
-            v-if="props.typeWorking === StockOrderType.ass"
-            data-testid="CommonTable-Row-Path"
-          >
-            <div class="center_block">
-              <YBadges
-                type="contrast-blue"
-                disabled
-                :text="item.typeIzd == IzdType.product ? 'ИЗД' : 'СБ'"
-              />
-            </div>
-          </YTableTd>
-          <!-- Изделие/Сборка -->
-          <YTableTd
-            @dblclick="openInformationModal(item)"
-            data-testid="CommonTable-Row-Article"
-          >
-            {{
-              item.type_izd === IzdType.product
-                ? item.entity?.articl
-                : item.entity?.designation
-            }}
-          </YTableTd>
-          <!-- Артикул/Обозначение -->
-          <YTableTd
-            class="link"
-            @click="openInformationModal(item)"
-            data-testid="CommonTable-Row-Name"
-          >
-            {{ item.entity?.name
-            }}<AlertTriangle
-              v-if="item.entity?.attention"
-              :text="item.entity?.description"
-            />
-            <DiscontinuedIcon v-if="item.entity?.discontinued" />
-          </YTableTd>
-          <!-- Наименование -->
-          <YTableTd class="center" data-testid="CommonTable-Row-UrgencyDate">
-            {{ item?.shipment?.number_order || '-' }}
-          </YTableTd>
-          <!--Заказы-->
-          <YTableTd class="center">
-            {{ dateToFormat(item?.shipment?.date_by_urgency) }}
-          </YTableTd>
-          <!-- Дата по срочности -->
-          <YTableTd
-            class="center"
-            data-testid="CommonTable-Row-PlannedShipmentDate"
-          >
-            {{
-              item?.shipment ? dateToFormat(item?.shipment.date_shipments) : '-'
-            }}
-          </YTableTd>
-          <!-- Дата плановой отгрузки -->
+              >
+                <div class="center_block">
+                  <YPopover
+                    tooltip="Заказы и др."
+                    :is-show="statePopovers.popoverOpen[item.id]"
+                    :options="getItemPopovers(item)"
+                    data-testid="CommonTable-Row-Popover-Popover"
+                    @close="closePopover(item.id)"
+                    @click.stop="togglePopover(item.id, $event)"
+                  />
+                </div>
+              </YTableTd>
+              <YTableTd class="center" data-testid="CommonTable-Row-Popover">
+                {{ inx + 1 }}
+              </YTableTd>
+              <YTableTd class="center" data-testid="CommonTable-Row-Image">
+                <AvaTable :document-path="item?.entity?.ava_path" />
+              </YTableTd>
+              <!-- Изображение -->
+              <YTableTd
+                class="center"
+                v-if="props.typeWorking === StockOrderType.ass"
+                data-testid="CommonTable-Row-Path"
+              >
+                <div class="center_block">
+                  <YBadges
+                    type="contrast-blue"
+                    disabled
+                    :text="item.typeIzd == IzdType.product ? 'ИЗД' : 'СБ'"
+                  />
+                </div>
+              </YTableTd>
+              <!-- Изделие/Сборка -->
+              <YTableTd
+                @dblclick="openInformationModal(item)"
+                data-testid="CommonTable-Row-Article"
+              >
+                {{
+                  item.type_izd === IzdType.product
+                    ? item.entity?.articl
+                    : item.entity?.designation
+                }}
+              </YTableTd>
+              <!-- Артикул/Обозначение -->
+              <YTableTd
+                class="link"
+                @click="openInformationModal(item)"
+                data-testid="CommonTable-Row-Name"
+              >
+                {{ item.entity?.name
+                }}<AlertTriangle
+                  v-if="item.entity?.attention"
+                  :text="item.entity?.description"
+                />
+                <DiscontinuedIcon v-if="item.entity?.discontinued" />
+              </YTableTd>
+              <!-- Наименование -->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-UrgencyDate"
+              >
+                {{ item?.shipment?.number_order || '-' }}
+              </YTableTd>
+              <!--Заказы-->
+              <YTableTd class="center">
+                {{ dateToFormat(item?.shipment?.date_by_urgency) }}
+              </YTableTd>
+              <!-- Дата по срочности -->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-PlannedShipmentDate"
+              >
+                {{
+                  item?.shipment
+                    ? dateToFormat(item?.shipment.date_shipments)
+                    : '-'
+                }}
+              </YTableTd>
+              <!-- Дата плановой отгрузки -->
 
-          <YTableTd class="center" data-testid="CommonTable-Row-Ordered">
-            {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
-          </YTableTd>
-          <!-- Заказано -->
-          <YTableTd class="center" data-testid="CommonTable-Row-PlannedByPZ">
-            <span>{{ item.countByProductionTask }}</span>
-          </YTableTd>
-          <!-- Запланировано по ПЗ -->
-          <YTableTd class="center" data-testid="CommonTable-Row-AvailableForPZ">
-            {{ item.maxAvailable || 0 }}
-          </YTableTd>
-          <!-- Доступно к планированию по ПЗ -->
-          <YTableTd
-            class="center link"
-            data-testid="CommonTable-Row-Operations"
-            @click="openOperationPath(item)"
-          >
-            {{ showOperationLength(item.entity) }}
-          </YTableTd>
-          <!-- Операции -->
-          <YTableTd class="center" data-testid="CommonTable-Row-Readiness">
-            <div
-              class="center_block"
-              style="gap: 10px"
-              data-testid="CommonTable-Row-Readiness-CircleProgress-Wrapper"
-            >
-              <YCircularProgress
-                :percent="item.precentCreated || 0"
-                data-testid="CommonTable-Row-Readiness-CircleProgress"
-              />
-              {{ item.precentCreated || 0 }}%
-            </div>
-          </YTableTd>
-          <!-- Готовность в % -->
-          <YTableTd class="center" data-testid="CommonTable-Row-Deficit">
-            {{ item.entity?.deficit }}
-          </YTableTd>
-          <!-- Дефицит-->
-          <YTableTd class="center" data-testid="CommonTable-Row-ProductionTime">
-            {{ item.operationExecutionTime }}
-          </YTableTd>
-          <!-- Время изготовления 1шт -->
-          <YTableTd
-            class="center"
-            contenteditable="true"
-            data-testid="CommonTable-Row-MyQuantity"
-          >
-            <YInputNumber
-              style="width: 52px"
-              v-model="item.myQuantity"
-              size="small"
-              class="minor"
-              :min="1"
-              :max="item.maxAvailable"
-            />
-          </YTableTd>
-          <!-- Свое кол-во -->
-          <YTableTd
-            class="center"
-            data-testid="CommonTable-Row-MyProductionTime"
-          >
-            {{ item.operationExecutionTime * item.myQuantity }}
-          </YTableTd>
-          <!-- Время изготовления СВОЕГО КОЛ-ВО -->
+              <YTableTd class="center" data-testid="CommonTable-Row-Ordered">
+                {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
+              </YTableTd>
+              <!-- Заказано -->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-PlannedByPZ"
+              >
+                <span>{{ item.countByProductionTask }}</span>
+              </YTableTd>
+              <!-- Запланировано по ПЗ -->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-AvailableForPZ"
+              >
+                {{ item.maxAvailable || 0 }}
+              </YTableTd>
+              <!-- Доступно к планированию по ПЗ -->
+              <YTableTd
+                class="center link"
+                data-testid="CommonTable-Row-Operations"
+                @click="openOperationPath(item)"
+              >
+                {{ showOperationLength(item.entity) }}
+              </YTableTd>
+              <!-- Операции -->
+              <YTableTd class="center" data-testid="CommonTable-Row-Readiness">
+                <div
+                  class="center_block"
+                  style="gap: 10px"
+                  data-testid="CommonTable-Row-Readiness-CircleProgress-Wrapper"
+                >
+                  <YCircularProgress
+                    :percent="item.precentCreated || 0"
+                    data-testid="CommonTable-Row-Readiness-CircleProgress"
+                  />
+                  {{ item.precentCreated || 0 }}%
+                </div>
+              </YTableTd>
+              <!-- Готовность в % -->
+              <YTableTd class="center" data-testid="CommonTable-Row-Deficit">
+                {{ item.entity?.deficit }}
+              </YTableTd>
+              <!-- Дефицит-->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-ProductionTime"
+              >
+                {{ item.operationExecutionTime }}
+              </YTableTd>
+              <!-- Время изготовления 1шт -->
+              <YTableTd
+                class="center"
+                contenteditable="true"
+                data-testid="CommonTable-Row-MyQuantity"
+              >
+                <YInputNumber
+                  style="width: 52px"
+                  v-model="item.myQuantity"
+                  size="small"
+                  class="minor"
+                  :min="1"
+                  :max="item.maxAvailable"
+                />
+              </YTableTd>
+              <!-- Свое кол-во -->
+              <YTableTd
+                class="center"
+                data-testid="CommonTable-Row-MyProductionTime"
+              >
+                {{ item.operationExecutionTime * item.myQuantity }}
+              </YTableTd>
+              <!-- Время изготовления СВОЕГО КОЛ-ВО -->
+            </template>
+          </YTableRow>
         </template>
-      </YTableRow>
+      </Draggable>
     </template>
   </YTable>
   <ModalOperationPathMetaloworking
@@ -368,6 +405,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
+import Draggable from 'vuedraggable';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -440,7 +478,6 @@ const openOperationPath = (item): void => {
 };
 
 const toggleEntity = (index: any): void => {
-  if (props.deletePosition) return;
   if (state.items[index].myQuantity < 1) return;
 
   state.items[index].isSelected = !state.items[index].isSelected;
