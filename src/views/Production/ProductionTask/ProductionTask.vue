@@ -120,14 +120,14 @@
       <ModalOneProductionTaskNew
         :id="state.selectProductionTaskId"
         :open="state.isShowProductionModal"
-        @close="unmountCloseModal"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalSelectProductionType
         v-if="state.modalProductionType"
+        :data-testid="`ProductionTask-ModalSelectProductionType`"
         @click="selectedProductionType"
         @close="state.modalProductionType = false"
-        :data-testid="`ProductionTask-ModalSelectProductionType`"
       />
     </div>
     <Loader v-if="state.loader" />

@@ -19,8 +19,9 @@
           </div>
 
           <YCalendar
-            :set-date="date"
             class="modal-one-product-task__calendar"
+            :set-date="date"
+            @change="handleChagneDate"
           />
         </div>
 
@@ -167,6 +168,7 @@ import { useUsersStore } from '@/stores/users';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import TemplateRightModal from '@/UI/Modal/TemplateRightModal.vue';
+import { showMessage } from '@/utils';
 import CustomerOrderTable from '@/views/Production/ProductionTask/CustomerOrderTable.vue';
 import {
   IModalProductionTaskOneEmit,
@@ -176,6 +178,7 @@ import {
 import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
 import {
+  DateMethods,
   dateToFormat,
   ModelProductionTask,
   ModelUser
@@ -190,7 +193,8 @@ const productionTaskStore = useProductionTaskStore();
 const userStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
 const { getTableItem } = useTableProductionTaskModal();
-const { date } = useCalendar();
+const { date, handleChange: handleChagneDate } = useCalendar();
+const dateMethods = new DateMethods();
 
 const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
@@ -228,6 +232,10 @@ const unmountClose = (): void => {
 
 const unmountEndAnimation = (): void => {
   emit('unmount-end-animation');
+};
+
+const unmountChangeDate = (date: Date): void => {
+  emit('unmount-change-date', date);
 };
 
 /**
@@ -366,15 +374,34 @@ const setDate = (): void => {
   date.value = new Date(state.task.due_data);
 };
 
+/**
+ * Отправляет запрос на обновление производственной задачи
+ */
 const updateProductionTask = async (): Promise<void> => {
   if (!state.task) return;
 
-  await productionTaskStore.fetchUpdateProductionTask({
+  // Првоеряем дату
+  if (!date.value) {
+    showMessage('', 'Выберите дату', 'w');
+    return;
+  }
+
+  // Отправляем запрос
+  const res = await productionTaskStore.fetchUpdateProductionTask({
     productionTaskId: state.task.id,
     description: state.task?.description || '',
-    dueDate: state.task.due_data.toString(),
+    dueDate: dateMethods.formatToPostgresTimeFromat(date.value),
     production_operation_pos: state.task.production_operation_pos
   });
+
+  // Выводим сообщение если произошла ошибка
+  if (!res) {
+    showMessage('', 'Произошла ошибка при обновлении задачи', 'e');
+    return;
+  }
+
+  // отправляем родителю событие об изменение даты
+  unmountChangeDate(date.value);
 };
 
 const init = async (): Promise<void> => {
@@ -441,7 +468,13 @@ watch(
   font-size: 18px;
 }
 
-.modal-one-product-task__calendar {
+:deep(.modal-one-product-task__calendar button) {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+:deep(.modal-one-product-task__calendar button button) {
+  display: none;
 }
 
 .modal-one-product-task__row {

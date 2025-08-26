@@ -55,9 +55,11 @@
         <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
           {{ item.id }}
         </YTableTd>
+
         <YTableTd class="center" data-testid="TaskTable-Td-DateCreate">
           {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
         </YTableTd>
+
         <YTableTd data-testid="TaskTable-Td-TaskType">
           <div class="center_block">
             <YBadges
@@ -68,10 +70,12 @@
             />
           </div>
         </YTableTd>
+
         <YTableTd class="center" data-testid="TaskTable-Td-ExecutionTime">
           {{ Number((item.commonTimeExecution / 60).toFixed(2)) }} /
           {{ item.commonTimeExecution }}
         </YTableTd>
+
         <YTableTd
           class="center"
           data-testid="TaskTable-Td-CompletionPercentage"
@@ -84,6 +88,7 @@
             {{ (item.percentCreated || 0) + '%' }}
           </div>
         </YTableTd>
+
         <YTableTd
           class="center"
           data-testid="TaskTable-Td-DueDate"
@@ -99,9 +104,11 @@
             data-testid="TaskTable-Td-DueCalendar"
           />
         </YTableTd>
+
         <YTableTd data-testid="TaskTable-Td-Description">{{
           item.description
         }}</YTableTd>
+
         <YTableTd
           class="center"
           v-if="props.showStatus"

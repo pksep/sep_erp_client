@@ -41,7 +41,7 @@
         </YTableTd>
 
         <!-- Выбранные заказы покупателя -->
-        <YTableTd class="customer-order-table__td link">
+        <YTableTd class="customer-order-table__td">
           {{ order.name }}
         </YTableTd>
 

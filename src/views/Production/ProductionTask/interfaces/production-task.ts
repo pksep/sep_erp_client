@@ -9,7 +9,9 @@ export interface IModalProductionTaskOneNewProps extends IYModal {
   id: number | null;
 }
 
-export interface IModalProductionTaskOneEmit extends IYModalEmit {}
+export interface IModalProductionTaskOneEmit extends IYModalEmit {
+  (e: 'unmount-change-date', value: Date): void;
+}
 
 export interface IProductionTaskConsumerOrder {
   id: number;

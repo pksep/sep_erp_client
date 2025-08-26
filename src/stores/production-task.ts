@@ -379,6 +379,19 @@ export const useProductionTaskStore = defineStore('production_task', {
     refreshAllTaskForAllUser(result: any) {
       this._allTaskForAllUser = result;
     },
+    /**
+     * Устанавливает новую дату выполнения
+     * @param id
+     * @param date
+     * @returns
+     */
+    setDueDateProductionTask(id: number, date: Date): void {
+      const task = this._productionTask.find(task => task.id === id);
+
+      if (!task) return;
+
+      task.dueDate = date.toString();
+    },
     addItemsForGoals(newItem: any, type: StockOrderType) {
       const items =
         type === StockOrderType.ass
