@@ -85,9 +85,11 @@
         >
         <YTableTh data-testid="CommonTable-Header-Deficit">Дефицит</YTableTh>
         <YTableTh data-testid="CommonTable-Header-ProductionTime">
-          Время изготовления 1шт
+          Время изготовления 1 шт
         </YTableTh>
-        <YTableTh data-testid="CommonTable-Header-MyQuantity"
+        <YTableTh
+          style="padding-inline: 20px"
+          data-testid="CommonTable-Header-MyQuantity"
           >СВОЕ кол-во</YTableTh
         >
         <YTableTh data-testid="CommonTable-Header-MyProductionTime">
@@ -220,7 +222,7 @@
           </YTableTd>
           <!-- Заказано -->
           <YTableTd class="center" data-testid="CommonTable-Row-PlannedByPZ">
-            <span class="href">{{ item.countByProductionTask }}</span>
+            <span>{{ item.countByProductionTask }}</span>
           </YTableTd>
           <!-- Запланировано по ПЗ -->
           <YTableTd class="center" data-testid="CommonTable-Row-AvailableForPZ">
@@ -260,10 +262,16 @@
           <YTableTd
             class="center"
             contenteditable="true"
-            @input="e => changeMyQuntity(item, e.target)"
             data-testid="CommonTable-Row-MyQuantity"
           >
-            {{ item.myQuantity }}
+            <YInputNumber
+              style="width: 52px"
+              v-model="item.myQuantity"
+              size="small"
+              class="minor"
+              :min="1"
+              :max="item.maxAvailable"
+            />
           </YTableTd>
           <!-- Свое кол-во -->
           <YTableTd
@@ -430,26 +438,8 @@ const openOperationPath = (item): void => {
   }
 };
 
-const changeMyQuntity = (item, element): void => {
-  const keyQuntity = Number(element.innerText);
-  if (
-    Number.isInteger(keyQuntity) &&
-    keyQuntity >= 1 &&
-    keyQuntity <= item.maxAvailable
-  ) {
-    item.myQuantity = keyQuntity;
-    element.innerText = keyQuntity;
-  } else {
-    showMessage(
-      '',
-      `Количество ПЗ для этой сущности не может превышать количество заказов склада.`,
-      'w'
-    );
-    element.innerText = item.myQuantity;
-  }
-};
-
 const toggleEntity = (index: any): void => {
+  if (props.deletePosition) return;
   if (state.items[index].myQuantity < 1) return;
 
   state.items[index].isSelected = !state.items[index].isSelected;

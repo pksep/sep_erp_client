@@ -92,9 +92,6 @@
               :disabled="!state.selectedPositionPO.length"
               @click="updateOperationList"
             >
-              <template v-slot:left-icon>
-                <YIcon width="16" height="16" name="plus" />
-              </template>
               Сформировать операции
             </YButton>
           </div>
@@ -105,11 +102,7 @@
               <div>
                 <OperationTable
                   :work-type="state.productionOperationType"
-                  :title="
-                    state.productionOperationType === StockOrderType.ass
-                      ? 'Операции Сборки'
-                      : 'Операции Металлообркботки'
-                  "
+                  title="Операции"
                   :operations="state.operations"
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
                 />
@@ -506,10 +499,10 @@ const handleSwitch = async ({ index }) => {
 
 :deep(.create-production-task .filter) {
   gap: 15px;
-  margin-bottom: 15px;
+  margin: 5px 0 15px;
 }
 
-:deep(fieldset.input-yui-kit .input-yui-kit__input) {
+:deep(.step-3 fieldset.input-yui-kit .input-yui-kit__input) {
   height: 111px !important;
 }
 </style>
