@@ -109,154 +109,167 @@
       </YHeadTableRow>
     </template>
 
-    <template #body>
-      <YTableRow
-        v-for="(item, idx) in state.items"
-        :key="item.id"
-        class="production-task-position-table__row"
+    <template #body-group>
+      <Draggable
+        :list="state.items"
+        item-key="id"
+        tag="tbody"
+        handle=".production-task-position-table__td_draggable"
+        @change="handleMovedPosition"
       >
-        <!-- Перетаскивание -->
-        <YTableTd class="production-task-position-table__td">
-          <div class="production-task-position-table__wrapper"></div>
-        </YTableTd>
-
-        <!-- popover -->
-        <YTableTd
-          class="production-task-position-table__td"
-          @click.stop="togglePopover(item.id, $event)"
-        >
-          <div class="production-task-position-table__wrapper">
-            <YPopover
-              class="production-task-position-table__popover"
-              tooltip="Заказы и др."
-              :is-show="statePopover.popoverOpen[item.id]"
-              :options="item.popover"
-              @close="closePopover(item.id)"
-              @click.stop="togglePopover(item.id, $event)"
-            />
-          </div>
-        </YTableTd>
-
-        <!-- № -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ idx }}
-        </YTableTd>
-
-        <!-- Изображение -->
-        <YTableTd class="production-task-position-table__td">
-          <div class="production-task-position-table__wrapper">
-            <TableImage
-              class="production-task-position-table__image"
-              :ava-path="item.image"
-              :ava-alt="item.name"
-            />
-          </div>
-        </YTableTd>
-
-        <!-- Обозначение -->
-        <YTableTd class="production-task-position-table__td">
-          {{ item.designation }}
-        </YTableTd>
-
-        <!-- Наименование -->
-        <YTableTd
-          class="production-task-position-table__td link"
-          @click="handleClickName(item)"
-        >
-          <div class="production-task-position-table__name-wrapper">
-            <div class="production-task-position-table__name">
-              {{ item.name }}
-            </div>
-
-            <div class="production-task-position-table__state" @click.stop>
-              <AlertTriangle v-if="item.attention" :text="item.description" />
-
-              <DiscontinuedIcon v-if="item.discontinued" />
-            </div>
-          </div>
-        </YTableTd>
-
-        <!-- № заказа покупателя -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.numberOrder }}
-        </YTableTd>
-
-        <!-- Дата по срочности -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.dateUrgency }}
-        </YTableTd>
-
-        <!-- Дата плановой отгрузки -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.dateShipment }}
-        </YTableTd>
-
-        <!-- Заказано -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.ordered }}
-        </YTableTd>
-
-        <!-- Запланировано по ПЗ -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.planedByProductionTask }}
-        </YTableTd>
-
-        <!-- Доступ к планированию по ПЗ -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.accessPlaned }}
-        </YTableTd>
-
-        <!-- Операции -->
-        <YTableTd
-          class="production-task-position-table__td center link"
-          @click="handleOpenOperation(item)"
-        >
-          {{ item.operations }}
-        </YTableTd>
-
-        <!-- Готовность в % -->
-        <YTableTd class="production-task-position-table__td">
-          <div class="production-task-position-table__wrapper">
-            <div class="production-task-position-table__progress-wrapper">
-              <YCircularProgress
-                :percent="item.readness"
-                class="production-task-position-table__progress"
-              />
-
-              <div class="production-task-position-table__progress-value">
-                {{ item.readness }} %
+        <template #item="{ element: entity, index: idx }">
+          <YTableRow class="production-task-position-table__row">
+            <!-- Перетаскивание -->
+            <YTableTd
+              class="production-task-position-table__td production-task-position-table__td_draggable"
+            >
+              <div class="production-task-position-table__wrapper">
+                <YIcon name="move" color="var(--grey4)" />
               </div>
-            </div>
-          </div>
-        </YTableTd>
+            </YTableTd>
 
-        <!-- Дефицит -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.deficit }}
-        </YTableTd>
+            <!-- popover -->
+            <YTableTd
+              class="production-task-position-table__td"
+              @click.stop="togglePopover(entity.id, $event)"
+            >
+              <div class="production-task-position-table__wrapper">
+                <YPopover
+                  class="production-task-position-table__popover"
+                  tooltip="Заказы и др."
+                  :is-show="statePopover.popoverOpen[entity.id]"
+                  :options="entity.popover"
+                  @close="closePopover(entity.id)"
+                  @click.stop="togglePopover(entity.id, $event)"
+                />
+              </div>
+            </YTableTd>
 
-        <!-- Время изготовления 1 шт ч/мин -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.timeToProduction }}
-        </YTableTd>
+            <!-- № -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ idx + 1 }}
+            </YTableTd>
 
-        <!-- СВОЕ кол-во -->
-        <YTableTd class="production-task-position-table__td">
-          <div class="production-task-position-table__wrapper">
-            <YInputNumber
-              v-model="item.myQuantity"
-              class="production-task-position-table__input minor"
-              size="small"
-              is-integer
-            />
-          </div>
-        </YTableTd>
+            <!-- Изображение -->
+            <YTableTd class="production-task-position-table__td">
+              <div class="production-task-position-table__wrapper">
+                <TableImage
+                  class="production-task-position-table__image"
+                  :ava-path="entity.image"
+                  :ava-alt="entity.name"
+                />
+              </div>
+            </YTableTd>
 
-        <!-- Время изготовления СВОЕго ч/мин -->
-        <YTableTd class="production-task-position-table__td center">
-          {{ item.timeToProductionMyQuantity }}
-        </YTableTd>
-      </YTableRow>
+            <!-- Обозначение -->
+            <YTableTd class="production-task-position-table__td">
+              {{ entity.designation }}
+            </YTableTd>
+
+            <!-- Наименование -->
+            <YTableTd
+              class="production-task-position-table__td link"
+              @click="handleClickName(entity)"
+            >
+              <div class="production-task-position-table__name-wrapper">
+                <div class="production-task-position-table__name">
+                  {{ entity.name }}
+                </div>
+
+                <div class="production-task-position-table__state" @click.stop>
+                  <AlertTriangle
+                    v-if="entity.attention"
+                    :text="entity.description"
+                  />
+
+                  <DiscontinuedIcon v-if="entity.discontinued" />
+                </div>
+              </div>
+            </YTableTd>
+
+            <!-- № заказа покупателя -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.numberOrder }}
+            </YTableTd>
+
+            <!-- Дата по срочности -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.dateUrgency }}
+            </YTableTd>
+
+            <!-- Дата плановой отгрузки -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.dateShipment }}
+            </YTableTd>
+
+            <!-- Заказано -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.ordered }}
+            </YTableTd>
+
+            <!-- Запланировано по ПЗ -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.planedByProductionTask }}
+            </YTableTd>
+
+            <!-- Доступ к планированию по ПЗ -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.accessPlaned }}
+            </YTableTd>
+
+            <!-- Операции -->
+            <YTableTd
+              class="production-task-position-table__td center link"
+              @click="handleOpenOperation(entity)"
+            >
+              {{ entity.operations }}
+            </YTableTd>
+
+            <!-- Готовность в % -->
+            <YTableTd class="production-task-position-table__td">
+              <div class="production-task-position-table__wrapper">
+                <div class="production-task-position-table__progress-wrapper">
+                  <YCircularProgress
+                    :percent="entity.readness"
+                    class="production-task-position-table__progress"
+                  />
+
+                  <div class="production-task-position-table__progress-value">
+                    {{ entity.readness }} %
+                  </div>
+                </div>
+              </div>
+            </YTableTd>
+
+            <!-- Дефицит -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.deficit }}
+            </YTableTd>
+
+            <!-- Время изготовления 1 шт ч/мин -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.timeToProduction }}
+            </YTableTd>
+
+            <!-- СВОЕ кол-во -->
+            <YTableTd class="production-task-position-table__td">
+              <div class="production-task-position-table__wrapper">
+                <YInputNumber
+                  v-model="entity.myQuantity"
+                  class="production-task-position-table__input minor"
+                  size="small"
+                  is-integer
+                />
+              </div>
+            </YTableTd>
+
+            <!-- Время изготовления СВОЕго ч/мин -->
+            <YTableTd class="production-task-position-table__td center">
+              {{ entity.timeToProductionMyQuantity }}
+            </YTableTd>
+          </YTableRow>
+        </template>
+      </Draggable>
 
       <Teleport to="body">
         <ModalDetal
@@ -301,6 +314,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import {
   IProductionTaskPosition,
+  IProductionTaskPositionQuantityItem,
   IProductionTaskPositionTableEmit,
   IProductionTaskPositionTableProps,
   IProductionTaskPositionWithAction
@@ -311,6 +325,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { StockOrderType, WorkingItemType } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
+import Draggable from 'vuedraggable';
 
 defineOptions({
   name: 'ProductionTaskPositionTable'
@@ -362,6 +377,11 @@ watch(
   }
 );
 
+/**
+ * Обрабатывает событие клика на операции
+ * Открывает модальное окно операций
+ * @param item
+ */
 const handleOpenOperation = (item: IProductionTaskPositionWithAction): void => {
   state.selectedId = item.id;
 
@@ -375,6 +395,11 @@ const handleOpenOperation = (item: IProductionTaskPositionWithAction): void => {
   }
 };
 
+/**
+ * Обрабатывает событие клика по названию
+ * Открывает модальное окно с краткой информацией сущности (Сборка, деталь, изделие)
+ * @param item
+ */
 const handleClickName = (item: IProductionTaskPositionWithAction): void => {
   state.selectedEntityId = item.entityId;
   switch (item.entityType) {
@@ -388,6 +413,21 @@ const handleClickName = (item: IProductionTaskPositionWithAction): void => {
       state.isShowProductModal = true;
       break;
   }
+};
+
+/**
+ * Обрабатывает событие перемещения позиции
+ * Отправляет новый порядок в родительский компонент
+ */
+const handleMovedPosition = (): void => {
+  const quantities: IProductionTaskPositionQuantityItem[] = state.items.map(
+    (item, idx) => ({
+      id: item.id,
+      quantity: idx
+    })
+  );
+
+  emit('unmount-change-order', quantities);
 };
 
 const init = (): void => {
@@ -473,7 +513,8 @@ th.production-task-position-table__th {
 .production-task-position-table__row {
 }
 
-.production-task-position-table__td {
+.production-task-position-table__td_draggable {
+  cursor: move;
 }
 
 .production-task-position-table__wrapper {

@@ -60,6 +60,7 @@ export interface ITableProductionResultWorkProps extends IDataTestidProp {
 
 export interface IProductionTaskPosition extends IStateEntity {
   id: number;
+  idx: number;
   entityId: number;
   entityType: WorkingItemType;
   stockOrderType: StockOrderType;
@@ -88,6 +89,15 @@ export interface IProductionTaskPositionTableProps {
   items: IProductionTaskPosition[];
 }
 
+export interface IProductionTaskPositionQuantityItem {
+  id: number;
+  quantity: number;
+}
+
 export interface IProductionTaskPositionTableEmit {
   (e: 'unmount-delete', id: number): void;
+  (
+    e: 'unmount-change-order',
+    quantities: IProductionTaskPositionQuantityItem[]
+  ): void;
 }

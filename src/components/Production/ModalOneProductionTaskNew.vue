@@ -18,7 +18,10 @@
             Дата выполнения:
           </div>
 
-          <YCalendar class="modal-one-product-task__calendar" />
+          <YCalendar
+            :set-date="date"
+            class="modal-one-product-task__calendar"
+          />
         </div>
 
         <div class="modal-one-product-task__row">
@@ -151,6 +154,7 @@
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
 import { IProductionTaskPosition } from '@/components/Production/interface';
 import ProductionTaskPositionTable from '@/components/Production/ProductionTaskPositionTable.vue';
+import useCalendar from '@/extensions/use-calendar';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useShipmentStore } from '@/stores/shipments';
@@ -181,6 +185,7 @@ const productionTaskStore = useProductionTaskStore();
 const userStore = useUsersStore();
 const shipmentsStore = useShipmentStore();
 const { getTableItem } = useTableProductionTaskModal();
+const { date } = useCalendar();
 
 const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
   dataTestid: 'ModalOneProductionTask'
@@ -191,7 +196,7 @@ const users = computed(() => userStore.getUsers);
 
 const state = reactive<{
   loader: boolean;
-  task: (ModelProductionTask & { workingPosition: any[] }) | null;
+  task: (ModelProductionTask & { workingPosition: any[]; idx: number }) | null;
   typeOperations: IGetOperarationListResponse[];
   orders: IProductionTaskConsumerOrder[];
   isShowCreateProductionModal: boolean;
@@ -278,9 +283,9 @@ const setOrders = async (): Promise<void> => {
 const setItems = (): void => {
   if (!state.task) return;
 
-  state.items = state.task.workingPosition.map(item =>
-    getTableItem(item, state.task.working_type)
-  );
+  state.items = state.task.workingPosition
+    .sort((a, b) => a.idx - b.idx)
+    .map(item => getTableItem(item, state.task.working_type));
 };
 
 /**
@@ -311,6 +316,12 @@ const setUsers = (): void => {
   });
 };
 
+const setDate = (): void => {
+  if (!state.task) return;
+
+  date.value = new Date(state.task.due_data);
+};
+
 const init = async (): Promise<void> => {
   if (!props.id) return;
 
@@ -326,6 +337,7 @@ const init = async (): Promise<void> => {
 
   await Promise.all(promises);
 
+  setDate();
   setItems();
   setUsers();
   await Promise.all([setOrders(), setTypeOperation()]);

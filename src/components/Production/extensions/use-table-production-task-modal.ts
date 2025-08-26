@@ -19,6 +19,7 @@ const useTableProductionTaskModal = () => {
       detal?: ModelDetal;
       cbed?: ModelCbed;
       myQuantity: number;
+      idx: number;
       operationExecutionTime: number;
       countByProductionTask: number;
       maxAvailable: number;
@@ -34,6 +35,7 @@ const useTableProductionTaskModal = () => {
 
     return {
       id: item.id,
+      idx: item.idx,
       entityId: entity.id,
       entityType,
       stockOrderType: stockOrderType,
