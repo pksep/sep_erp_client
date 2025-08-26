@@ -76,6 +76,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       }
       return result;
     },
+
     async fetchOnlineBoardProductionItems(
       data: OnlineBoardWorkingDtoZodType
     ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {

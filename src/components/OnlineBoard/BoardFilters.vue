@@ -27,6 +27,10 @@
           @change="unmountWorkingOperation"
           enable-clear-all
         />
+
+        <Chip name="rendess" :value="true" class="board-filters__redness">
+          По готовности (0)
+        </Chip>
       </div>
       <div>
         <OrderFilter
@@ -72,6 +76,7 @@ import { unwrapTitle } from '@/utils';
 import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -280,5 +285,9 @@ onMounted(async () => {
 :deep(.filter__header) {
   height: 44px;
   max-width: 310px !important;
+}
+
+.board-filters__redness {
+  align-self: center;
 }
 </style>
