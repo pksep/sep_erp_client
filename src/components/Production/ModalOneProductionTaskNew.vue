@@ -155,7 +155,7 @@
 import useTableProductionTaskModal from '@/components/Production/extensions/use-table-production-task-modal';
 import {
   IProductionTaskPosition,
-  IProductionTaskPositionQuantityItem
+  IProductionTaskPositionQueueItem
 } from '@/components/Production/interface';
 import ProductionTaskPositionTable from '@/components/Production/ProductionTaskPositionTable.vue';
 import useCalendar from '@/extensions/use-calendar';
@@ -234,7 +234,7 @@ const unmountEndAnimation = (): void => {
  * @param items
  */
 const unmountChangeQuantity = (
-  items: IProductionTaskPositionQuantityItem[]
+  items: IProductionTaskPositionQueueItem[]
 ): void => {
   if (!state.task) return;
   // получаем все операции
@@ -242,7 +242,7 @@ const unmountChangeQuantity = (
 
   // для каждой операции меняем очередь на новую
   operationPos.forEach(pos => {
-    pos.idx = items.findIndex(item => item.id === pos.id);
+    pos.idx = items.find(item => item.id === pos.id).queue;
   });
 
   // Сортируем операции по очереди

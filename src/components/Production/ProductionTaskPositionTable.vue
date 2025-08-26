@@ -314,7 +314,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import {
   IProductionTaskPosition,
-  IProductionTaskPositionQuantityItem,
+  IProductionTaskPositionQueueItem,
   IProductionTaskPositionTableEmit,
   IProductionTaskPositionTableProps,
   IProductionTaskPositionWithAction
@@ -420,10 +420,10 @@ const handleClickName = (item: IProductionTaskPositionWithAction): void => {
  * Отправляет новый порядок в родительский компонент
  */
 const handleMovedPosition = (): void => {
-  const quantities: IProductionTaskPositionQuantityItem[] = state.items.map(
+  const quantities: IProductionTaskPositionQueueItem[] = state.items.map(
     (item, idx) => ({
       id: item.id,
-      quantity: idx
+      queue: idx
     })
   );
 

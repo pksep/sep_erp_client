@@ -89,15 +89,15 @@ export interface IProductionTaskPositionTableProps {
   items: IProductionTaskPosition[];
 }
 
-export interface IProductionTaskPositionQuantityItem {
+export interface IProductionTaskPositionQueueItem {
   id: number;
-  quantity: number;
+  queue: number;
 }
 
 export interface IProductionTaskPositionTableEmit {
   (e: 'unmount-delete', id: number): void;
   (
     e: 'unmount-change-order',
-    quantities: IProductionTaskPositionQuantityItem[]
+    quantities: IProductionTaskPositionQueueItem[]
   ): void;
 }
