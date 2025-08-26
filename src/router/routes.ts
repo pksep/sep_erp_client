@@ -280,7 +280,10 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/resultwork',
     name: 'Результаты работ ',
-    component: ResultWork
+    component: ResultWork,
+    props: route => ({
+      userId: route.query.userId
+    })
   },
   {
     path: '/library',
