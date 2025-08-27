@@ -7,7 +7,7 @@
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
-          :type="OnlineBoardEnum.onlineBoard"
+          :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
           @unmount-open-order-filter="unmountOpenOrderFilter"
@@ -146,6 +146,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     employeIds: state.filters.employeIds,
     range: state.filters.range,
     searchStr: state.searchString,
+    productionIds: undefined,
     byParents: state.filters.byParents,
     byOrder: state.filters.byOrder,
     childrenByProductionTaskIds:
@@ -163,33 +164,18 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
-  await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
-
-  const readnessArr =
-    await productionTaskStore.fetchOnlineBoardProductionReadnessToComplectation(
-      parametrs
-    );
-
-  const promises = [];
-  promises.push(productionTaskStore.fetchOnlineBoardItems(parametrs));
-
-  if (state.workingType === StockOrderType.ass)
-    promises.push(
-      productionTaskStore.fetchOnlineBoardItemsReadnessToComplectation(
+  if (state.workingType === StockOrderType.ass) {
+    const reandessRes =
+      await productionTaskStore.fetchOnlineBoardProductionReadnessToComplectation(
         parametrs
-      )
-    );
+      );
 
-  await Promise.all(promises);
+    if (reandessRes && state.filters.isReadnessToComplectation) {
+      parametrs.productionIds = reandessRes;
+    }
+  }
 
-  // if (responses[1] && state.filters.isReadnessToComplectation) {
-  //   state.items = state.getOnlineBoardItems.filter(item =>
-  //     responses[1].includes(item.id)
-  //   );
-  // } else {
-  // }
-
-  console.log(readnessArr);
+  await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
 
   state.loader = false;
 };

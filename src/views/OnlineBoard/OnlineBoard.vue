@@ -22,7 +22,7 @@
       />
       <OperationTable
         data-testid="OnlineBoard-operationTable"
-        :items="state.items"
+        :items="state.getOnlineBoardItems"
         :key="state.keyOperationTable"
         :working-type="state.workingType"
         :page="state.page"
@@ -68,7 +68,7 @@ const state = reactive<{
   filters: IFilterObject | null;
   keyOperationTable: string;
   getOnlineBoardItems: any;
-  items: any[];
+  itemReadyToComplectationIds: number[];
   workingType: StockOrderType;
   historySearch: any;
   loader: boolean;
@@ -80,6 +80,7 @@ const state = reactive<{
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
   items: [],
+  itemReadyToComplectationIds: [],
   workingType: StockOrderType.metall,
   historySearch: null,
   loader: false,
@@ -136,31 +137,25 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     range: state.filters.range,
     searchStr: state.searchString,
     byParents: state.filters.byParents,
+    productionIds: undefined,
     byOrder: state.filters.byOrder,
     childrenByProductionTaskIds:
       state.filters.childrenByProductionTaskIds || [],
     userByProductioinTask: state.filters.userByProductioinTask
   };
 
-  const promises = [];
-  promises.push(productionTaskStore.fetchOnlineBoardItems(parametrs));
-
-  if (state.workingType === StockOrderType.ass)
-    promises.push(
-      productionTaskStore.fetchOnlineBoardItemsReadnessToComplectation(
+  if (state.workingType === StockOrderType.ass) {
+    const reandessRes =
+      await productionTaskStore.fetchOnlineBoardItemsReadnessToComplectation(
         parametrs
-      )
-    );
+      );
 
-  await Promise.all(promises);
+    if (reandessRes && state.filters.isReadnessToComplectation) {
+      parametrs.productionIds = reandessRes;
+    }
+  }
 
-  // if (responses[1] && state.filters.isReadnessToComplectation) {
-  //   state.items = state.getOnlineBoardItems.filter(item =>
-  //     responses[1].includes(item.id)
-  //   );
-  // } else {
-  // }
-  state.items = state.getOnlineBoardItems;
+  await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
   state.loader = false;
 };

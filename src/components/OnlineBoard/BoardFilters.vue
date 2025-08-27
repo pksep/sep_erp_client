@@ -35,7 +35,11 @@
           :value="true"
           class="board-filters__redness"
         >
-          По готовности ({{ countReandessToComplectation }})
+          По готовности ({{
+            props.type === OnlineBoardEnum.onlineBoard
+              ? countReandessToComplectation
+              : countProductionReandessToComplectation
+          }})
         </Chip>
       </div>
       <div>
@@ -85,6 +89,7 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import Chip from '@/UI/Chips/Chip.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { OnlineBoardEnum } from '@/utils/enums';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -98,6 +103,10 @@ const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
 const countReandessToComplectation = computed(
   () => productionTask.getOnlineBoardReandessToComplectation
+);
+
+const countProductionReandessToComplectation = computed(
+  () => productionTask.getOnlineBoardProductionReandessToComplectation
 );
 
 const state = reactive<IStateBoardFilter>({
