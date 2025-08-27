@@ -222,7 +222,6 @@
                 'attachments-item': true,
                 'attachments-empty': !state.base
               }"
-              style="height: 18px"
               :data-testid="`${props.dataTestid}-Base`"
             >
               <span
@@ -243,6 +242,27 @@
                 :data-testid="`${props.dataTestid}-Base-HandleOpenModalDocument`"
                 >{{ toShortText(state.base) }}</span
               >
+            </div>
+            <div
+              :class="{
+                'attachments-item': true,
+                'attachments-empty': !state.base
+              }"
+              :data-testid="`${props.dataTestid}-Base`"
+            >
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Base-Title`"
+                >Менеджер:</span
+              >
+              <YSelectFilter
+                class="addorder__select-filter"
+                :data-testid="`${props.dataTestid}-Base-SelectFilter`"
+                :options="state.userOptions"
+                :default-option="state.selectUser"
+                @change="handleManagerSelect"
+                title="Менеджер:"
+              />
             </div>
           </div>
           <div
@@ -386,6 +406,7 @@ import {
   IzdType
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
+import { useUsersStore } from '@/stores/users';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
@@ -405,6 +426,7 @@ const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const companyStore = useCompanyStore();
 const authStore = useAuthStore();
+const userStore = useUsersStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -447,12 +469,14 @@ const state = reactive({
       value: state.numberOrder
     }
   ]),
+  userOptions: [],
   changeKol: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   parentShipment: null,
+  selectUser: '',
   shipIdForChildren: null
 });
 
@@ -678,6 +702,10 @@ const handleOpenModalDocument = () => {
   }
 };
 
+const handleManagerSelect = (user: string): void => {
+  state.selectUser = state.userOptions.find(item => item.value === user)?.key;
+};
+
 const saveOrder = async () => {
   if (
     state.idWithThisDesignation !== Number(route.params.id) &&
@@ -707,7 +735,8 @@ const saveOrder = async () => {
     buyer: state.selectedCompany.id,
     is_custom_product: state.isCustomProduct,
     description: state.description,
-    name_custom_product: state.nameCustomProduct
+    name_custom_product: state.nameCustomProduct,
+    managerId: state.userOptions.find(item => item.used)?.id
   };
 
   data['documentsData'] = JSON.stringify(state.documentsData.map(d => d.id));
@@ -823,6 +852,10 @@ onMounted(async () => {
   state.listPokDet = [];
   state.materialList = [];
 
+  await userStore.getAllUsers({ light: true, checkedCache: false });
+
+  state.selectUser = authStore.getAuth?.login;
+
   if (edit === 'true') {
     await updateData();
   } else if (Number(parent_id)) {
@@ -848,8 +881,18 @@ onMounted(async () => {
       state.date_by_urgency = parentShipment.date_by_urgency;
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
+      if (parentShipment.manager) {
+        state.selectUser = parentShipment.manager?.login;
+      }
     }
   }
+
+  state.userOptions = userStore.getUsers.map(item => ({
+    key: item.login,
+    value: item.initial,
+    used: item.login === state.selectUser,
+    id: item.id
+  }));
   state.loader = false;
 });
 </script>

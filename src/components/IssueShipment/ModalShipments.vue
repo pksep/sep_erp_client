@@ -131,6 +131,16 @@
                 >{{ toShortText(state.getOneShipments.base) }}</span
               >
             </div>
+            <div :data-testid="`${props.dataTestid}-Manager`">
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Manager-Title`"
+                >Менеджер:</span
+              >
+              <span :data-testid="`${props.dataTestid}-Manager-Link`">{{
+                state.getOneShipments.manager?.login
+              }}</span>
+            </div>
           </div>
           <div
             class="description-section"
