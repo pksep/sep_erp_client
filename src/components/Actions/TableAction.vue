@@ -94,7 +94,16 @@
             class="table-action__td table-action__cell"
             :data-testid="`TableAction-${state.id}-row-${idx}-cell-5`"
           >
-            {{ action?.parsedActionsText?.join(', \n') }}
+            <template
+              v-for="(text, idx) in action.parsedActionsText"
+              :key="idx"
+            >
+              <div class="modal-history-action__text" v-html="text" />
+
+              <template v-if="idx !== action.parsedActionsText.length - 1"
+                >, <br
+              /></template>
+            </template>
           </YTableTd>
         </YTableRowNew>
       </template>
@@ -469,5 +478,9 @@ const getPopoverOptions = (action: ModelActions) => {
 
 :deep(.table-action__tooltip:has(.active-yui-kit) .tooltip-yui-kit__hint) {
   visibility: hidden;
+}
+
+.modal-history-action__text {
+  display: inline-block;
 }
 </style>
