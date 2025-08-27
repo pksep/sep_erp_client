@@ -1538,3 +1538,9 @@ table.table-yui-kit td {
 mark {
   background-color: transparent;
 }
+
+.drag-handle {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}

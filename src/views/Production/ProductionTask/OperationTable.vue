@@ -40,9 +40,12 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed } from 'vue';
+import { reactive, computed, watch } from 'vue';
 import ModalOperation from '@/views/Production/ProductionTask/ModalOperation';
 import { IOperationTableProps } from './interfaces/operation-table';
+import { useUsersStore } from '@/stores/users';
+
+const usersStore = useUsersStore();
 
 const props = withDefaults(defineProps<IOperationTableProps>(), {});
 
@@ -51,7 +54,7 @@ const state = reactive({
   operations: computed(() => props.operations)
 });
 
-const openModalOperation = operation => {
+const openModalOperation = async operation => {
   state.selectOperation = operation;
 };
 
@@ -61,6 +64,24 @@ const isNotSelectedUsers = (operation: any): boolean => {
   );
   return findNonSelectedUsers ? true : false;
 };
+
+watch(
+  () => props.operations.length,
+  async () => {
+    state.operations.forEach(operation => {
+      usersStore
+        .getUsersByTypeOperation(operation.tOperationId)
+        .then(result => {
+          if (result.length === 1) {
+            operation.productionOperatioins[0].selectedUsers = result.map(
+              user => user.id
+            );
+          }
+        });
+    });
+  },
+  { deep: true }
+);
 </script>
 
 <style scoped>
