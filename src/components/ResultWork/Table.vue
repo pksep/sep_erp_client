@@ -180,7 +180,9 @@
 
             <YTableTd data-testid="ResultWork-TbodyRow-PreTime" class="center">
               {{
-                getTimeFromHour(getTime(mark.operation_execution_time).preTime)
+                getTimeFromMinute(
+                  getTime(mark.operation_execution_time).preTime
+                )
               }}
             </YTableTd>
 
@@ -189,7 +191,7 @@
               class="center"
             >
               {{
-                getTimeFromHour(
+                getTimeFromMinute(
                   getTime(mark.operation_execution_time).helperTime
                 )
               }}
@@ -197,7 +199,9 @@
 
             <YTableTd data-testid="ResultWork-TbodyRow-MainTime" class="center">
               {{
-                getTimeFromHour(getTime(mark.operation_execution_time).mainTime)
+                getTimeFromMinute(
+                  getTime(mark.operation_execution_time).mainTime
+                )
               }}
             </YTableTd>
 
@@ -206,7 +210,9 @@
               class="center"
             >
               {{
-                getTimeFromHour(getTime(mark.operation_execution_time).preTime)
+                getTimeFromMinute(
+                  getTime(mark.operation_execution_time).preTime
+                )
               }}
             </YTableTd>
 
@@ -215,7 +221,7 @@
               class="center"
             >
               {{
-                getTimeFromHour(
+                getTimeFromMinute(
                   getTime(mark.operation_execution_time).helperTime * mark.kol
                 )
               }}
@@ -226,7 +232,7 @@
               class="center"
             >
               {{
-                getTimeFromHour(
+                getTimeFromMinute(
                   getTime(mark.operation_execution_time).mainTime * mark.kol
                 )
               }}
@@ -237,7 +243,7 @@
               class="center result-work__td_all-time"
             >
               {{
-                getTimeFromHour(
+                getTimeFromMinute(
                   getTime(mark.operation_execution_time).preTime +
                     (Number(getTime(mark.operation_execution_time).helperTime) +
                       Number(getTime(mark.operation_execution_time).mainTime)) *
@@ -263,7 +269,7 @@
               class="result-work__td result-work__td_all-time center"
               data-testid="ResultWork-TbodyRowTotal-AllTime"
             >
-              {{ getTimeFromHour(totalTimeHours) }}
+              {{ getTimeFromMinute(totalTimeHours) }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -341,7 +347,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { getTimeFromHour } from '@/utils/time';
+import { getTimeFromMinute } from '@/utils/time';
 
 const marksStore = useMarkStore();
 
