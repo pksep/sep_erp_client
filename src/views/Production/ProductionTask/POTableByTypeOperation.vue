@@ -191,6 +191,13 @@ onMounted(async () => {
       }
     }
 
+    if (responsibleUsers.length > 0) {
+      props.items.forEach(item => {
+        if (item.selectedUsers.length === 0)
+          item.selectedUsers = [responsibleUsers[0].id];
+      });
+    }
+
     state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers];
     defaultUser.value = props.items
       .map(item => item.selectedUsers)
