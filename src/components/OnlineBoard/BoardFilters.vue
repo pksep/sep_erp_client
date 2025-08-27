@@ -28,8 +28,14 @@
           enable-clear-all
         />
 
-        <Chip name="rendess" :value="true" class="board-filters__redness">
-          По готовности (0)
+        <Chip
+          v-if="props.workingType === StockOrderType.ass"
+          v-model="state.filterObject.isReadnessToComplectation"
+          name="rendess"
+          :value="true"
+          class="board-filters__redness"
+        >
+          По готовности ({{ countReandessToComplectation }})
         </Chip>
       </div>
       <div>
@@ -56,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import {
   IStateBoardFilter,
   IBoardFilterProps
@@ -68,7 +74,8 @@ import {
   DateMethods,
   EntityTypes,
   ModelOperation,
-  ModelUser
+  ModelUser,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -77,15 +84,21 @@ import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import Chip from '@/UI/Chips/Chip.vue';
+import { useProductionTaskStore } from '@/stores/production-task';
 
 const route = useRoute();
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
+const productionTask = useProductionTaskStore();
 const dateMethods = new DateMethods();
 
 const props = defineProps<IBoardFilterProps>();
 
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
+
+const countReandessToComplectation = computed(
+  () => productionTask.getOnlineBoardReandessToComplectation
+);
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
@@ -107,6 +120,7 @@ const state = reactive<IStateBoardFilter>({
       customer: null,
       orderId: null
     },
+    isReadnessToComplectation: false,
     userByProductioinTask: {
       filterIt: !!route.query.userIdByProductionTask,
       userId: Number(route.query.userIdByProductionTask),
@@ -138,6 +152,14 @@ watch(
     fetchOperations();
   },
   { immediate: true }
+);
+
+watch(
+  () => state.filterObject.isReadnessToComplectation,
+  async () => {
+    await nextTick();
+    emit('unmount', state.filterObject);
+  }
 );
 
 const unmountWorkingOperation = (oper: ModelOperation) => {

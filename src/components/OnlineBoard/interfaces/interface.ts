@@ -38,6 +38,7 @@ export interface IFilterObject {
   onlyDeficit?: boolean;
   range: IRange;
   userByProductioinTask: IFiltersByUserProductionTask;
+  isReadnessToComplectation: boolean;
 }
 
 export interface IRange {

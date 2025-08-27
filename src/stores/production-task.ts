@@ -37,6 +37,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     _planSelected: [],
     _productionTask: [],
     _countProductionTask: 0,
+    _countOnlineBoardReandessToComplectation: 0,
     _allTaskForAllUser: []
   }),
   getters: {
@@ -49,7 +50,9 @@ export const useProductionTaskStore = defineStore('production_task', {
     getProductionTask: state => state._productionTask,
     getProductionTaskCount: state => state._countProductionTask,
     getPlanSelected: state => state._planSelected,
-    getAllTaskForAllUser: state => state._allTaskForAllUser
+    getAllTaskForAllUser: state => state._allTaskForAllUser,
+    getOnlineBoardReandessToComplectation: state =>
+      state._countOnlineBoardReandessToComplectation
   },
   actions: {
     async fetchOnlineBoardItems(
@@ -75,7 +78,7 @@ export const useProductionTaskStore = defineStore('production_task', {
 
     async fetchOnlineBoardItemsReadnessToComplectation(
       data: OnlineBoardWorkingDtoZodType
-    ): Promise<any> {
+    ): Promise<number[]> {
       const result = await Reqi(`api/online-board/list/complect`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -86,6 +89,8 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
 
       if (!result) return null;
+
+      this._countOnlineBoardReandessToComplectation = result.length;
 
       return result;
     },

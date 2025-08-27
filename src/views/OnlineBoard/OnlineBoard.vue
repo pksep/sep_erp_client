@@ -22,7 +22,7 @@
       />
       <OperationTable
         data-testid="OnlineBoard-operationTable"
-        :items="state.getOnlineBoardItems"
+        :items="state.items"
         :key="state.keyOperationTable"
         :working-type="state.workingType"
         :page="state.page"
@@ -62,12 +62,24 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 
 const productionTaskStore = useProductionTaskStore();
-const state = reactive({
+const state = reactive<{
+  page: number;
+  searchString: string;
+  filters: IFilterObject | null;
+  keyOperationTable: string;
+  getOnlineBoardItems: any;
+  items: any[];
+  workingType: StockOrderType;
+  historySearch: any;
+  loader: boolean;
+  openOrderFilter: boolean;
+}>({
   page: 0,
   searchString: '',
   filters: null,
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
+  items: [],
   workingType: StockOrderType.metall,
   historySearch: null,
   loader: false,
@@ -129,17 +141,26 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
       state.filters.childrenByProductionTaskIds || [],
     userByProductioinTask: state.filters.userByProductioinTask
   };
-  /**
-   * todo переделать на promise.all
-   *  */
-  await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
-  const readnessArr =
-    await productionTaskStore.fetchOnlineBoardItemsReadnessToComplectation(
-      parametrs
+  const promises = [];
+  promises.push(productionTaskStore.fetchOnlineBoardItems(parametrs));
+
+  if (state.workingType === StockOrderType.ass)
+    promises.push(
+      productionTaskStore.fetchOnlineBoardItemsReadnessToComplectation(
+        parametrs
+      )
     );
 
-  console.log(readnessArr);
+  await Promise.all(promises);
+
+  // if (responses[1] && state.filters.isReadnessToComplectation) {
+  //   state.items = state.getOnlineBoardItems.filter(item =>
+  //     responses[1].includes(item.id)
+  //   );
+  // } else {
+  // }
+  state.items = state.getOnlineBoardItems;
 
   state.loader = false;
 };
