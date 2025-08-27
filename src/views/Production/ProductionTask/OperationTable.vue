@@ -72,11 +72,9 @@ watch(
       usersStore
         .getUsersByTypeOperation(operation.tOperationId)
         .then(result => {
-          if (result.length === 1) {
-            operation.productionOperatioins[0].selectedUsers = result.map(
-              user => user.id
-            );
-          }
+          operation.productionOperatioins.forEach(item => {
+            item.selectedUsers = result?.[0] ? [result[0].id] : [];
+          });
         });
     });
   },
