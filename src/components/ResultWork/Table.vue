@@ -180,7 +180,9 @@
 
             <YTableTd data-testid="ResultWork-TbodyRow-PreTime" class="center">
               {{
-                getTimeFromHour(getTime(mark.operation_execution_time).preTime)
+                getTimeFromMinute(
+                  getTime(mark.operation_execution_time).preTime
+                )
               }}
             </YTableTd>
 
@@ -189,7 +191,7 @@
               class="center"
             >
               {{
-                getTimeFromHour(
+                getTimeFromMinute(
                   getTime(mark.operation_execution_time).helperTime
                 )
               }}
@@ -197,7 +199,9 @@
 
             <YTableTd data-testid="ResultWork-TbodyRow-MainTime" class="center">
               {{
-                getTimeFromHour(getTime(mark.operation_execution_time).mainTime)
+                getTimeFromMinute(
+                  getTime(mark.operation_execution_time).mainTime
+                )
               }}
             </YTableTd>
 
@@ -206,7 +210,9 @@
               class="center"
             >
               {{
-                getTimeFromHour(getTime(mark.operation_execution_time).preTime)
+                getTimeFromMinute(
+                  getTime(mark.operation_execution_time).preTime
+                )
               }}
             </YTableTd>
 
@@ -215,7 +221,7 @@
               class="center"
             >
               {{
-                getTimeFromHour(
+                getTimeFromMinute(
                   getTime(mark.operation_execution_time).helperTime * mark.kol
                 )
               }}
@@ -226,7 +232,7 @@
               class="center"
             >
               {{
-                getTimeFromHour(
+                getTimeFromMinute(
                   getTime(mark.operation_execution_time).mainTime * mark.kol
                 )
               }}
@@ -236,14 +242,7 @@
               data-testid="ResultWork-TbodyRow-allTime"
               class="center result-work__td_all-time"
             >
-              {{
-                getTimeFromHour(
-                  getTime(mark.operation_execution_time).preTime +
-                    (Number(getTime(mark.operation_execution_time).helperTime) +
-                      Number(getTime(mark.operation_execution_time).mainTime)) *
-                      mark.kol
-                )
-              }}
+              {{ getTimeFromMinute(calculateTotalTimeMinutes(mark)) }}
             </YTableTd>
           </YTableRow>
 
@@ -263,7 +262,7 @@
               class="result-work__td result-work__td_all-time center"
               data-testid="ResultWork-TbodyRowTotal-AllTime"
             >
-              {{ getTimeFromHour(totalTimeHours) }}
+              {{ getTimeFromMinute(totalTimeMinutes) }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -328,6 +327,7 @@ import { getUTCDate } from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
   dateToFormat,
+  ModelMarks,
   OperationTime
 } from '@sep-erp-server/zod-shared';
 import { getLastTime, type IRangeForDatePicker } from 'sep-yui';
@@ -340,20 +340,20 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import TableImage from '@/UI/TableImage.vue';
-import { getTimeFromHour } from '@/utils/time';
+import { getTimeFromMinute } from '@/utils/time';
 
 const marksStore = useMarkStore();
 
 const props = defineProps<IResultWorkTableProps>();
 
-const totalTimeHours = computed(() =>
+const totalTimeMinutes = computed(() =>
   state.getMarks.reduce((acc, mark) => {
-    acc +=
-      getTime(mark.operation_execution_time).preTime +
-      (Number(getTime(mark.operation_execution_time).helperTime) +
-        Number(getTime(mark.operation_execution_time).mainTime)) *
-        mark.kol;
+    const operationTime = new OperationTime(
+      mark.operation_execution_time,
+      mark.kol
+    );
+
+    acc += operationTime.count;
     return acc;
   }, 0)
 );
@@ -411,6 +411,15 @@ const getTime = operation => {
   if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
   const ot = new OperationTime(operation);
   return ot;
+};
+
+const calculateTotalTimeMinutes = (mark: ModelMarks): number => {
+  const operationTime = new OperationTime(
+    mark.operation_execution_time,
+    mark.kol
+  );
+
+  return operationTime.count;
 };
 
 const clearPaginationData = () => {
