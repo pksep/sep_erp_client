@@ -407,7 +407,6 @@
       :data-testid="`${props.dataTestid}-ModalAddOperation`"
     />
     <ModalHistoryAction
-      v-if="state.historyShow"
       :open="state.historyShow"
       :entity-id="props.techProcessId"
       @unmount-close="state.historyShow = false"
@@ -738,12 +737,6 @@ th.table-yui-kit__th {
   grid-auto-flow: column;
   font-size: 14px;
   gap: 10px;
-}
-
-.drag-handle {
-  cursor: move;
-  touch-action: none;
-  user-select: none;
 }
 
 .attachment_links {

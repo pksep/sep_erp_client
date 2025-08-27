@@ -23,6 +23,7 @@
             <YButton
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
+              size="small"
               :disabled="!hasAccess"
               @click="unmountsChooseCreate"
             >
@@ -42,6 +43,7 @@
             <YButton
               :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
+              size="small"
               data-testid="UsersPage-Content-Buttons-Button-3"
               @click="unmountsChooseEdit"
             >
@@ -60,6 +62,7 @@
             <YButton
               :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
+              size="small"
               data-testid="UsersPage-Content-Buttons-Button-4"
               @click="showConfirm"
             >
@@ -434,6 +437,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  height: 40px;
 }
 
 .users-page__button {

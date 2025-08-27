@@ -114,7 +114,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
-  state.entity.documents = [];
+  state.entity = { documents: [] };
 });
 </script>
 

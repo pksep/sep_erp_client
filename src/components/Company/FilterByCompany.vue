@@ -29,13 +29,13 @@
     </YAccordion>
   </div>
   <ModalCompany
-    v-if="state.showModal"
+    :open="state.showModal"
     :id="state.selectedCompanyId"
     @close="closeModal"
   />
 
   <ModalListCompany
-    v-if="state.showSelectCompanyModal"
+    :open="state.showSelectCompanyModal"
     @unmount="handleUnmount"
     @change="unmountCompaniesModal"
     :default-companies="state.entity.companies"

@@ -83,7 +83,8 @@
               </span>
               <YInput
                 v-else
-                class="initial table-input"
+                size="small"
+                class="minor table-input"
                 v-model="har.name"
                 placeholder="Введите наименование"
                 :data-testid="`${props.dataTestid}-NameInput${inx}`"
@@ -127,7 +128,7 @@
               <template v-else>
                 <YInputNumber
                   size="small"
-                  class="initial table-input input-number"
+                  class="minor table-input"
                   v-model="har.znach"
                   @update:model-value="() => (model = state.characteristic)"
                   :min="0"
@@ -294,19 +295,9 @@ table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
   height: 32px !important;
   margin-left: 0;
-  --white: var(--blue15);
 
   & :deep(.input-yui-kit__input) {
-    font-size: 14px !important;
     padding: 6.5px 30px 6.5px 6.5px !important;
-  }
-
-  &.input-number {
-    --white: var(--blue9);
-
-    & :deep(.input-yui-kit__input) {
-      padding: 3px 6px !important;
-    }
   }
 }
 

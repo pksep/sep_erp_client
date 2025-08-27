@@ -1,36 +1,58 @@
 <template>
   <div data-testid="POTableByTypeOperation-Container">
-    <table data-testid="POTableByTypeOperation-Table">
-      <thead data-testid="POTableByTypeOperation-TableHead">
-        <tr data-testid="POTableByTypeOperation-TableHeadRow">
-          <th data-testid="POTableByTypeOperation-TableHeadNumber">№</th>
-          <th data-testid="POTableByTypeOperation-TableHeadImage">
+    <YTable
+      data-testid="POTableByTypeOperation-Table"
+      style="height: calc(100vh - 240px)"
+    >
+      <template #colspan>
+        <col style="width: 68px" />
+        <col style="width: 140px" />
+        <col style="width: 185px" />
+        <col style="width: 400px" />
+        <col style="width: 165px" />
+        <col />
+      </template>
+      <template #head>
+        <YHeadTableRow
+          style="height: 66px"
+          data-testid="POTableByTypeOperation-TableHeadRow"
+        >
+          <YTableTh data-testid="POTableByTypeOperation-TableHeadNumber"
+            >№</YTableTh
+          >
+          <YTableTh data-testid="POTableByTypeOperation-TableHeadImage">
             Изображение
-          </th>
-          <th data-testid="POTableByTypeOperation-TableHeadDesignation">
+          </YTableTh>
+          <YTableTh data-testid="POTableByTypeOperation-TableHeadDesignation">
             Обозначение
-          </th>
-          <th data-testid="POTableByTypeOperation-TableHeadName">
+          </YTableTh>
+          <YTableTh data-testid="POTableByTypeOperation-TableHeadName">
             Наименование
-          </th>
-          <th data-testid="POTableByTypeOperation-TableHeadQuantity">
+          </YTableTh>
+          <YTableTh data-testid="POTableByTypeOperation-TableHeadQuantity">
             Выбранное кол-во
-          </th>
-          <th data-testid="POTableByTypeOperation-TableHeadExecutors">
+          </YTableTh>
+          <YTableTh data-testid="POTableByTypeOperation-TableHeadExecutors">
             Исполнители
-          </th>
-        </tr>
-      </thead>
-      <tbody data-testid="POTableByTypeOperation-TableBody">
-        <tr
+          </YTableTh>
+        </YHeadTableRow>
+      </template>
+      <template #body>
+        <YTableRow
           v-for="(item, inx) of props.items"
           :key="item.id"
           :data-testid="`POTableByTypeOperation-TableRow${item.id}`"
         >
-          <td class="center" data-testid="POTableByTypeOperation-TableNumber">
+          <YTableTd
+            class="center"
+            data-testid="POTableByTypeOperation-TableNumber"
+          >
             {{ inx + 1 }}
-          </td>
-          <td class="center" data-testid="POTableByTypeOperation-TableImage">
+          </YTableTd>
+          <YTableTd
+            class="center"
+            data-testid="POTableByTypeOperation-TableImage"
+          >
             <img
               v-if="item.entity.ava_path"
               width="100"
@@ -47,76 +69,76 @@
               alt=""
               data-testid="POTableByTypeOperation-TableImageNotFound"
             />
-          </td>
-          <td
-            class="center"
-            data-testid="POTableByTypeOperation-TableDesignation"
-          >
+          </YTableTd>
+          <YTableTd data-testid="POTableByTypeOperation-TableDesignation">
             {{ item.entity.designation }}
-          </td>
-          <td class="center" data-testid="POTableByTypeOperation-TableName">
+          </YTableTd>
+          <YTableTd
+            data-testid="POTableByTypeOperation-TableName"
+            class="link"
+            @click="handleOpenEntityModal(item)"
+          >
             {{ item.entity.name
             }}<AlertTriangle
               v-if="item.entity?.attention"
               :text="item.entity?.description"
             />
             <DiscontinuedIcon v-if="item.entity.discontinued" />
-          </td>
-          <td class="center" data-testid="POTableByTypeOperation-TableQuantity">
+          </YTableTd>
+          <YTableTd
+            class="center"
+            data-testid="POTableByTypeOperation-TableQuantity"
+          >
             {{ item.myQuantity }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             class="center"
             data-testid="POTableByTypeOperation-TableExecutors"
           >
-            <multiselect
-              v-model="item.selectUser"
+            <YSelectFilter
+              style="width: max-content; margin: auto"
+              class="editor__information-responsible"
               :options="state.getUsersForMultiselect"
-              mode="single"
-              v-if="state.getUsersForMultiselect.length"
-              :close-on-select="false"
-              placeholder="Выбрать исполнителей"
-              :searchable="true"
-              class="tooltip"
-              @change="value => (item.selectedUsers = [value])"
+              :default-option="defaultUser?.[inx]?.login"
+              @change="val => handleSelectUser(val, item)"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
-            >
-              <template v-slot:option="{ option }">
-                <div
-                  :style="option.inOperation ? 'background: #73ff00;' : ''"
-                  data-testid="POTableByTypeOperation-TableExecutorsOption"
-                >
-                  {{ option.label }}
-                </div>
-              </template>
+            />
+          </YTableTd>
+        </YTableRow>
+      </template>
+    </YTable>
 
-              <template v-slot:multiplelabel="{ values }">
-                <div
-                  class="multiselect-multiple-label"
-                  data-testid="POTableByTypeOperation-TableExecutorsMultipleLabel"
-                >
-                  {{ values[0]?.label }}...
-                  <div
-                    class="tooltiptext"
-                    v-html="selectedUserList(values)"
-                    data-testid="POTableByTypeOperation-TableExecutorsTooltip"
-                  ></div>
-                </div>
-              </template>
-            </multiselect>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <ModalProduct
+      v-if="state.entityType === EntityTypes.product"
+      :id="state.entityId"
+      :data-testid="`CommonTable-ModalProduct${state.entityId}`"
+      @unmount="state.entityType = null"
+    />
+    <ModalCbed
+      v-if="state.entityType === EntityTypes.cbed"
+      :id="state.entityId"
+      :data-testid="`CommonTable-ModalCbed${state.entityId}`"
+      @unmount="state.entityType = null"
+    />
+    <ModalDetal
+      v-if="state.entityType === EntityTypes.detal"
+      :id="state.entityId"
+      :data-testid="`CommonTable-ModalDetal${state.entityId}`"
+      @unmount="state.entityType = null"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, reactive, computed } from 'vue';
+import { onMounted, reactive, computed, ref } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 interface IPOTableByTypeOperationProps {
   items: any[];
@@ -124,16 +146,25 @@ interface IPOTableByTypeOperationProps {
 }
 
 const usersStore = useUsersStore();
+const defaultUser = ref(null);
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {});
 
 const state = reactive({
   getUsersForMultiselect: [],
   pathCDN: computed(() => PATH_TO_FILE_CDN),
-  getUsers: computed(() => usersStore.getUsers)
+  getUsers: computed(() => usersStore.getUsers),
+  entityId: null,
+  entityType: null
 });
 
-const selectedUserList = values => {
-  return values.map(value => `<p>${value.label}</p>`).join(' ');
+const handleSelectUser = (val: string, item) => {
+  const user = state.getUsersForMultiselect.find(user => user.login === val);
+  item.selectedUsers = user ? [user.id] : [];
+};
+
+const handleOpenEntityModal = item => {
+  state.entityType = item.typeIzd;
+  state.entityId = item.entity.id;
 };
 
 onMounted(async () => {
@@ -141,47 +172,45 @@ onMounted(async () => {
     props.typeOperationId
   );
 
-  if (result && result.length) {
-    state.getUsersForMultiselect = result.map(user => ({
-      value: user.id,
-      label: user.login,
-      inOperation: true
-    }));
+  if (result) {
+    const userIds = result.map(user => user.id);
 
-    // Если исполнитель 1 - выставляем значение по умолчанию
-    if (state.getUsersForMultiselect.length === 1) {
-      props.items.forEach(item => {
-        if (!item.selectedUsers.length) {
-          item.selectedUsers = [state.getUsersForMultiselect[0]?.value];
-          item.selectUser = state.getUsersForMultiselect[0]?.value;
-        }
-      });
+    const responsibleUsers = [];
+    const otherUsers = [];
+
+    for (const user of state.getUsers) {
+      if (userIds.includes(user.id)) {
+        responsibleUsers.push({
+          ...user,
+          key: user.login,
+          value: user.login,
+          used: true
+        });
+      } else {
+        otherUsers.push({ ...user, key: user.login, value: user.login });
+      }
     }
-  }
 
-  for (const user of state.getUsers) {
-    if (state.getUsersForMultiselect.find(item => item.value === user.id))
-      continue;
-
-    state.getUsersForMultiselect.push({
-      value: user.id,
-      label: user.login,
-      inOperation: false
-    });
+    state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers];
+    defaultUser.value = props.items
+      .map(item => item.selectedUsers)
+      .map(item =>
+        state.getUsersForMultiselect.find(user => user.id === item[0])
+      );
   }
 });
 </script>
 
 <style scoped>
-table {
-  width: 100%;
+:deep(.select-list-yui-kit__list) {
+  transform: translateX(-285px);
+  text-align: left;
+  top: 180px;
 }
-.tooltiptext {
-  right: 220px;
-  width: 100%;
+:deep(.filter__header) {
+  padding: 6px 10px !important;
 }
-.tooltiptext p {
-  margin: 0px !important;
-  padding: 0px !important;
+:deep(.filter__header-title) {
+  display: none;
 }
 </style>

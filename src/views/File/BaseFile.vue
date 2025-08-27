@@ -1,97 +1,100 @@
 <template>
-  <main>
-    <h3 class="base-file__heading">База файлов</h3>
-    <div class="base-file-page">
-      <div>
-        <FileWindow
-          @get-files-to-click="getFilesToClick"
-          @db-push-file="dbPushFile"
-          @change-category-filter="changeBannedFilterType"
-        />
+  <BasePage>
+    <template #title>База файлов</template>
+
+    <template #default>
+      <div class="base-file-page">
         <div>
-          <div class="base-file-page__dnd">
-            <FileLoader @unmount="unmount" />
-          </div>
-          <div class="base-file-page__btns" v-if="state.hasAccess">
-            <YButton
-              @click="editFile"
-              :disabled="state.isDisabled"
-              size="small"
-            >
-              <template v-slot:left-icon>
-                <YIcon width="16" height="16" name="editing" />
-              </template>
-              Редактировать
-            </YButton>
-
-            <YButton
-              @click="state.showMiniModal = !state.showMiniModal"
-              :disabled="state.isDisabled"
-              size="small"
-            >
-              Присвоить
-            </YButton>
-            <template v-if="state.hasAccess">
-              <YButton
-                size="small"
-                :disabled="state.isDisabled"
-                v-if="state.isBanCategory === FileCategory.ban"
-                @click="changeBanned"
-              >
-                <template v-slot:left-icon>
-                  <YIcon name="archive" width="16" height="16" />
-                </template>
-                Вернуть из архива
-              </YButton>
-              <YButton
-                v-if="state.isBanCategory !== FileCategory.ban"
-                @click="changeBanned"
-                size="small"
-                :disabled="state.isDisabled"
-              >
-                <template v-slot:left-icon>
-                  <YIcon name="archive" width="18" height="18" />
-                </template>
-                Архив
-              </YButton>
-            </template>
-          </div>
-
-          <Assign
-            v-if="state.showMiniModal && state.itemFiles"
-            v-model="state.itemFiles"
-            @close="exitModalAttach"
-            data-testid="BaseFile-Assign"
+          <FileWindow
+            @get-files-to-click="getFilesToClick"
+            @db-push-file="dbPushFile"
+            @change-category-filter="changeBannedFilterType"
           />
-        </div>
-      </div>
-      <NodeTable
-        :key="state.nodeTableKey"
-        v-if="state.itemFiles"
-        :file="state.itemFiles"
-        :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
-      />
-    </div>
-    <ModalOpenFile
-      v-if="state.itemFiles && state.showModalOpenFile"
-      :parametrs="state.itemFiles"
-      editable
-      @unmount="unmount"
-    />
-    <ModalConfirm
-      :open="state.banDialogOpen"
-      @unmount-confirm="banned"
-      @unmount-close="state.banDialogOpen = false"
-    >
-      <template #title>Архив</template>
+          <div>
+            <div class="base-file-page__dnd">
+              <FileLoader @unmount="unmount" />
+            </div>
+            <div class="base-file-page__btns" v-if="state.hasAccess">
+              <YButton
+                @click="editFile"
+                :disabled="state.isDisabled"
+                size="small"
+              >
+                <template v-slot:left-icon>
+                  <YIcon width="16" height="16" name="editing" />
+                </template>
+                Редактировать
+              </YButton>
 
-      <template #default>
-        Вы уверены, что хотите {{ state.actionWord }} “{{
-          state.itemFiles?.name
-        }}”?
-      </template>
-    </ModalConfirm>
-  </main>
+              <YButton
+                @click="state.showMiniModal = !state.showMiniModal"
+                :disabled="state.isDisabled"
+                size="small"
+              >
+                Присвоить
+              </YButton>
+              <template v-if="state.hasAccess">
+                <YButton
+                  size="small"
+                  :disabled="state.isDisabled"
+                  v-if="state.isBanCategory === FileCategory.ban"
+                  @click="changeBanned"
+                >
+                  <template v-slot:left-icon>
+                    <YIcon name="archive" width="16" height="16" />
+                  </template>
+                  Вернуть из архива
+                </YButton>
+                <YButton
+                  v-if="state.isBanCategory !== FileCategory.ban"
+                  @click="changeBanned"
+                  size="small"
+                  :disabled="state.isDisabled"
+                >
+                  <template v-slot:left-icon>
+                    <YIcon name="archive" width="18" height="18" />
+                  </template>
+                  Архив
+                </YButton>
+              </template>
+            </div>
+
+            <Assign
+              v-if="state.showMiniModal && state.itemFiles"
+              v-model="state.itemFiles"
+              @close="exitModalAttach"
+              data-testid="BaseFile-Assign"
+            />
+          </div>
+        </div>
+        <NodeTable
+          :key="state.nodeTableKey"
+          v-if="state.itemFiles"
+          :file="state.itemFiles"
+          :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
+        />
+      </div>
+      <ModalOpenFile
+        v-if="state.itemFiles && state.showModalOpenFile"
+        :parametrs="state.itemFiles"
+        editable
+        @unmount="unmount"
+      />
+      <ModalConfirm
+        :open="state.banDialogOpen"
+        @unmount-confirm="banned"
+        @unmount-close="state.banDialogOpen = false"
+      >
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите {{ state.actionWord }} “{{
+            state.itemFiles?.name
+          }}”?
+        </template>
+      </ModalConfirm>
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -105,6 +108,7 @@ import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -213,10 +217,6 @@ div.base-file-page__dnd {
   margin-top: 10px;
 }
 
-:global(.dnd-yui-kit__label) {
-  margin: 0;
-}
-
 div.base-file-page__btns {
   display: flex;
   justify-content: flex-end;
@@ -228,5 +228,10 @@ div.base-file-page__btns {
     padding: 11.5px 13px;
     gap: 10px;
   }
+}
+
+:deep(.dnd-yui-kit__label) {
+  margin: 0;
+  --background: #ffffff;
 }
 </style>

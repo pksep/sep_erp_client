@@ -1,5 +1,9 @@
 <template>
-  <YModal v-bind="props" @close="closeModal" class="short-information__modal">
+  <ModalRight
+    v-bind="props"
+    @unmount-close="closeModal"
+    class="short-information__modal"
+  >
     <section
       class="short-information"
       v-if="state.getOneNameInstrument && state.getOneNameInstrument.name"
@@ -106,7 +110,7 @@
         />
       </div>
     </section>
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -118,6 +122,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const emits = defineEmits<IYModalEmit>();
 
@@ -147,7 +152,6 @@ watch(
   () => props.open,
   async () => {
     if (!props.id) return closeModal();
-
     await instrumentStore.fetchOneNameInstrument(props.id);
     state.getOneNameInstrument.documents = state.getOneNameInstrument?.documents
       ?.length
@@ -161,4 +165,7 @@ watch(
 </script>
 <style scoped>
 @import url('@/assets/style/short-information.css');
+.short-information {
+  padding: 0;
+}
 </style>
