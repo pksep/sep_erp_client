@@ -36,6 +36,11 @@ export type specificationItemsType = {
   title: string;
 };
 
+export interface ISwtichItem<T> {
+  label: string;
+  value: T;
+}
+
 export interface ISwitchEmitItem<T> {
   index: number;
   value: T;

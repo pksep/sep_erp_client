@@ -1,9 +1,12 @@
 import { RouteRecordRaw } from 'vue-router';
 
 const onlineBoardRoute: RouteRecordRaw = {
-  path: 'online-board/:userIdByProductionTask?',
+  path: 'online-board/',
   component: () => import('@/views/OnlineBoard/OnlineBoard'),
-  props: true,
+  props: route => ({
+    userIdByProductionTask: route.query.userIdByProductionTask,
+    orderType: route.query.orderType
+  }),
   meta: { title: 'Онлайн табло' }
 };
 
