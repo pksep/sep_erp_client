@@ -8,7 +8,7 @@
       <col v-if="props.changePrioryIdx" style="width: 50px" />
       <col style="width: 50px" />
       <col style="width: 28px" />
-      <col style="width: 68px" />
+      <col style="width: 32px" />
       <col style="width: 140px" />
       <col
         v-if="props.typeWorking === StockOrderType.ass"
@@ -40,17 +40,20 @@
           data-testid="CommonTable-Header-Delete"
         >
           <div
-            v-if="!props.deletePosition"
             class="center_block checkbox_parent"
             data-testid="CommonTable-Row-Select-Container"
             @click.stop
           >
             <YCheckbox
+              v-if="!props.deletePosition"
               :model-value="isCheckedAll()"
               @update:model-value="selectAllItem"
               data-testid="CommonTable-Row-Select-Checkbox"
               size="small"
             />
+            <div v-else>
+              <ResetButton @click="deleteAllItem" />
+            </div>
           </div>
         </YTableTh>
         <YTableTh data-testid="CommonTable-Header-Popover" />
@@ -150,15 +153,14 @@
                       data-testid="CommonTable-Row-Select-Checkbox"
                       size="small"
                   /></YTooltip>
-                  <YButton
+                  <YIcon
                     v-else
-                    type="ghost"
-                    size="small"
-                    data-testid="CommonTable-Row-Delete-Button"
                     @click="toggleEntity(inx)"
-                  >
-                    <YIcon name="delete-small" style="color: red" />
-                  </YButton>
+                    name="delete-small"
+                    style="color: red"
+                    width="20px"
+                    height="20px"
+                  />
                 </div>
               </YTableTd>
               <YTableTd
@@ -406,6 +408,7 @@ import { useProductStore } from '@/stores/product';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import Draggable from 'vuedraggable';
+import ResetButton from '@/UI/ResetButton.vue';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -497,6 +500,16 @@ const selectAllItem = (): void => {
   for (const item of state.items) {
     if (item.myQuantity >= 1) {
       item.isSelected = newVal;
+    }
+  }
+
+  emitSelectPosition();
+};
+
+const deleteAllItem = (): void => {
+  for (const item of state.items) {
+    if (item.myQuantity >= 1) {
+      item.isSelected = false;
     }
   }
 
