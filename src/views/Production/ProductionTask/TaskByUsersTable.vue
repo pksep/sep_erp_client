@@ -20,7 +20,7 @@
           Кол-во позиций
         </YTableTh>
         <YTableTh data-testid="TaskByUsersTable-TableHeader-RequiredTime">
-          Необходимое время на ПЗ
+          Необходимое время на ПЗ ч/мин
         </YTableTh>
       </YHeadTableRow>
     </template>

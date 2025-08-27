@@ -1,6 +1,8 @@
 <template>
   <div class="toperations" :data-testid="props.dataTestId ?? 'TOperationList'">
-    <h3 data-testid="TOperationList-Title">{{ props.title }}</h3>
+    <h3 v-if="props.title" data-testid="TOperationList-Title">
+      {{ props.title }}
+    </h3>
     <div class="block" data-testid="TOperationList-Block">
       <div
         v-for="item of state.operations"

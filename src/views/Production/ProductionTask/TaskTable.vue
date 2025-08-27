@@ -108,11 +108,13 @@
           data-testid="TaskTable-Td-Status"
           @dblclick.stop
         >
-          <SelectStatus
-            data-testid="TaskTable-Td-StatusSelect"
-            @change="changeStatus"
-            v-model="item.status"
-          />
+          <div class="task-table__wrapper">
+            <SelectStatus
+              data-testid="TaskTable-Td-StatusSelect"
+              @change="changeStatus"
+              v-model="item.status"
+            />
+          </div>
         </YTableTd>
       </YTableRow>
     </template>
@@ -291,5 +293,10 @@ onMounted(async () => {
   padding: 0;
   min-height: 24px;
   display: none;
+}
+
+.task-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
