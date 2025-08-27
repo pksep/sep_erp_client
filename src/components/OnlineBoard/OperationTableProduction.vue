@@ -496,12 +496,7 @@
               data-testid="OperationTableProduction-tdAllTime"
               class="center operation-table__cell_total"
             >
-              {{
-                getTimeFromMinute(
-                  getExecutionTime(productionItem) *
-                    productionItem.actualCountByProduction
-                )
-              }}
+              {{ getTimeFromMinute(getExecutionTime(productionItem, true)) }}
             </YTableTd>
 
             <!-- Осталось на ПЗ -->
@@ -665,7 +660,7 @@ const totalTime = computed<string>(() => {
   for (const item of props.items) {
     if (!item.operations) continue;
 
-    total += getExecutionTime(item) * item.actualCountByProduction;
+    total += getExecutionTime(item, true);
   }
 
   return getTimeFromMinute(total);
@@ -768,11 +763,17 @@ const openOperationPath = entity => {
   state.showOperationPathModal = true;
 };
 
-const getExecutionTime = (item: ModelMetaloworking | ModelAssemble) => {
+const getExecutionTime = (
+  item: ModelMetaloworking | ModelAssemble,
+  isMultyOperationCount: boolean = false
+) => {
   const operations = item.operations as ModelOperation[];
   return operations.reduce(
     (aggr, operation) =>
-      aggr + operation.preTime + operation.helperTime + operation.mainTime,
+      aggr +
+      operation.preTime +
+      (operation.helperTime + operation.mainTime) *
+        (isMultyOperationCount ? operation.actualCount : 1),
     0
   );
 };
@@ -782,8 +783,9 @@ const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   return operations.reduce(
     (aggr, operation) =>
       aggr +
+      operation.preTime +
       Math.max(item.actualCountByProduction - operation.markCreated, 0) *
-        (operation.preTime + operation.helperTime + operation.mainTime),
+        (operation.helperTime + operation.mainTime),
     0
   );
 };
