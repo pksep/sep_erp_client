@@ -23,7 +23,7 @@
         data-testid="IssueShipment-ActionsButtons-AddOrder"
       >
         <template v-slot:left-icon>
-          <YIcon :width="16" :height="16" name="plus16" />
+          <YIcon :width="16" :height="16" name="plus" />
         </template>
         Создать заказ
       </YButton>

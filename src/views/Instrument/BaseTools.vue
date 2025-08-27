@@ -1,53 +1,56 @@
 <template>
-  <main>
-    <h3>База инструмента и оснастки</h3>
-    <TableInstrumentList />
-    <div class="action-btns" v-if="state.hasAcess">
-      <YButton
-        size="small"
-        @click="$router.push({ path: '/instrument/add/create/' })"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
-        Создать
-      </YButton>
-      <YButton
-        size="small"
-        :disabled="!state.isSelected"
-        @click="
-          $router.push({
-            path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
-          })
-        "
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
-        Создать копированием
-      </YButton>
-      <YButton
-        size="small"
-        :disabled="!state.isSelected"
-        @click="
-          $router.push({
-            path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
-          })
-        "
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="editing" />
-        </template>
-        Редактировать
-      </YButton>
-      <YButton size="small" :disabled="!state.isSelected" @click="openBan">
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="archive" />
-        </template>
-        Архив
-      </YButton>
-    </div>
-  </main>
+  <BasePage>
+    <template #title>База инструмента и оснастки</template>
+
+    <template #default>
+      <TableInstrumentList />
+      <div class="action-btns" v-if="state.hasAcess">
+        <YButton
+          size="small"
+          @click="$router.push({ path: '/instrument/add/create/' })"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать
+        </YButton>
+        <YButton
+          size="small"
+          :disabled="!state.isSelected"
+          @click="
+            $router.push({
+              path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
+            })
+          "
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать копированием
+        </YButton>
+        <YButton
+          size="small"
+          :disabled="!state.isSelected"
+          @click="
+            $router.push({
+              path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
+            })
+          "
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="editing" />
+          </template>
+          Редактировать
+        </YButton>
+        <YButton size="small" :disabled="!state.isSelected" @click="openBan">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="archive" />
+          </template>
+          Архив
+        </YButton>
+      </div>
+    </template>
+  </BasePage>
   <ModalConfirm
     :open="state.banDialogOpen"
     @unmount-confirm="banned"
@@ -69,6 +72,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
@@ -125,5 +129,9 @@ h3 {
   display: flex;
   justify-content: end;
   gap: 10px;
+}
+
+:deep(.base-pagination-table) {
+  --base-pagination-table-height: calc(100vh - 336px);
 }
 </style>

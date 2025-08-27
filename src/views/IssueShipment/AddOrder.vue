@@ -282,7 +282,7 @@
           :data-testid="`${props.dataTestid}-TableSection-PositionInAccount`"
         >
           <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
-            Позиции по Счету:
+            Все позиции по заказу
           </h4>
           <div class="add-order__table-wrapper">
             <ShipmentsTable
@@ -331,7 +331,7 @@
       />
 
       <ModalCompany
-        v-if="state.openModalBuyer"
+        :open="state.openModalBuyer"
         :id="state.selectedCompany?.id"
         @close="state.openModalBuyer = false"
         :data-testid="`${props.dataTestid}-ModalCompany`"
@@ -1069,7 +1069,6 @@ onMounted(async () => {
 }
 .add-order__table-wrapper {
   margin-bottom: 100px;
-  padding: 15px;
   border-radius: 10px;
   background-color: var(--white);
 }

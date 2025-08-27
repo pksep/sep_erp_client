@@ -1,42 +1,62 @@
 <template>
-  <BasePage id="coming-to-sclad" class="coming-to-sclad">
+  <BasePage
+    id="coming-to-sclad"
+    class="coming-to-sclad"
+    data-testid="ComingToSclad"
+  >
     <template #title>
       {{ $t('sclad.warehouse') }}
     </template>
 
     <template #default>
-      <div class="coming-to-sclad__main">
-        <div class="coming-to-sclad__filters">
+      <div class="coming-to-sclad__main" data-testid="ComingToSclad-Main">
+        <div
+          class="coming-to-sclad__filters"
+          data-testid="ComingToSclad-Main-Filters"
+        >
           <YCalendar
             class="coming-to-sclad__calendar"
             is-range
+            data-testid="ComingToSclad-Main-Filters-Calendar"
             :range
             @change="handleRange"
           />
 
           <YFilterTag
+            class="coming-to-sclad__filter"
+            data-testid="ComingToSclad-Main-Filters-Type"
             :options="stateComingToSclad.optionsTypeComing"
             :title="`${$t('comingToSclad.filters.provider')}:`"
-            class="coming-to-sclad__filter"
             @change="unmountFilter"
           />
         </div>
 
-        <div class="coming-to-sclad__content">
-          <div class="coming-to-sclad__table-wrapper">
+        <div
+          class="coming-to-sclad__content"
+          data-testid="ComingToSclad-Content"
+        >
+          <div
+            class="coming-to-sclad__table-wrapper"
+            data-testid="ComingToSclad-Content-TableWrapper"
+          >
             <ComingToScladTable
               class="coming-to-sclad__table"
+              data-testid="ComingToSclad-Content-TableWrapper-Table"
               :waybills="state.getAllWaybills"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
             />
           </div>
 
-          <div class="coming-to-sclad__buttons">
+          <div
+            class="coming-to-sclad__buttons"
+            data-testid="ComingToSclad-Content-Buttons"
+          >
             <YButton
               class="coming-to-sclad__button"
               size="small"
               disabled
+              data-testid="ComingToSclad-Content-Buttons-Print"
               @click="handlePrint"
             >
               <template #left-icon>
@@ -45,6 +65,7 @@
                   width="16"
                   height="16"
                   name="printer"
+                  data-testid="ComingToSclad-Content-Buttons-Print-Icon"
                 />
               </template>
 
@@ -56,6 +77,7 @@
             <YButton
               class="coming-to-sclad__button"
               size="small"
+              data-testid="ComingToSclad-Content-Buttons-Parish"
               @click="handleComing"
             >
               {{ $t('comingToSclad.buttons.parish') }}
@@ -65,25 +87,26 @@
       </div>
 
       <ModalOpenFile
-        :parametrs="state.itemFiles"
         v-if="state.itemFiles"
+        data-testid="ComingToSclad-Modal-OpenFile"
+        :parametrs="state.itemFiles"
         :key="state.keyWhenModalGenerateFileOpen"
-        :data-testid="`ComingToSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
       />
       <ModalDescription
+        data-testid="ComingToSclad-Modal-Description"
         :open="state.isShowdescription"
         @unmount-close="unmountDescription"
         :parametrs="state.description"
-        :data-testid="`ComingToSclad-Modal-Description${state.key_description}`"
       />
       <ModalUpComing
+        data-testid="ComingToSclad-Modal-UpdateComing"
         :open="state.isShowWaybillModal"
         :order="state.order"
         @unmount-close="unmountCloseUpComing"
-        :data-testid="`ComingToSclad-Modal-UpdateComing${state.key_up_coming}`"
       />
 
       <ModalComing
+        data-testid="ComingToSclad-Modal-Coming"
         :open="state.isShowComingModal"
         :loader="true"
         @unmount-close="unmountCloseComing"

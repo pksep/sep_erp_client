@@ -89,6 +89,7 @@ ul.menu__list {
   grid-area: a;
   font-size: 14px;
   color: var(--text-black);
+  flex-shrink: 0;
 }
 
 .menu__list-item.active {

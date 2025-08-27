@@ -72,7 +72,7 @@
                 />
               </template>
 
-              <template #default> Печатать </template>
+              <template #default> Печать </template>
             </YButton>
           </div>
         </slot>

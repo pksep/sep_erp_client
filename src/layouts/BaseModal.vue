@@ -170,11 +170,7 @@
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
-        :disabled="
-          state.isDisabledAdd !== undefined
-            ? state.isDisabledAdd
-            : state.isDisabled && props.getOne
-        "
+        :disabled="state.isDisabledAdd"
       >
         {{ $tt('baseModal.add') }}
       </YButton>
@@ -182,7 +178,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onBeforeMount, reactive, watch, watchEffect } from 'vue';
+import { onBeforeMount, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import {
   IUnitsMeasurementStructure,
@@ -234,17 +230,26 @@ const state = reactive<IStateType>({
 const boxFileds = (title: string): boolean =>
   props.boxFields ? props.boxFields.includes(title) : true;
 
-watchEffect(() => {
-  state.isDisabled = props.isDisabled;
-});
+watch(
+  () => props.openModal,
+  () => {
+    state.openModal = props.openModal;
+  }
+);
 
-watch([() => props.isDisabledAdd, () => props.openModal], () => {
-  state.isDisabledAdd = props.isDisabledAdd;
-});
+watch(
+  () => props.isDisabled,
+  () => {
+    state.isDisabled = props.isDisabled;
+  }
+);
 
-watchEffect(() => {
-  state.openModal = props.openModal;
-});
+watch(
+  () => props.isDisabledAdd,
+  () => {
+    state.isDisabledAdd = props.isDisabledAdd;
+  }
+);
 
 watch(
   () => props.list,
@@ -275,15 +280,16 @@ const respons = (): void => {
     characteristics: selected.value.characteristics || null
   };
   if (add && !props.getOne) {
-    state.list = [...state.list, defaultList];
     state.isDisabledAdd = false;
+    state.list = [...state.list, defaultList];
+
     emits('response-add', state.list);
 
     setIgnoreIdsList();
     return;
   } else if (add && props.getOne) {
-    state.list = [defaultList];
     state.isDisabledAdd = false;
+    state.list = [defaultList];
     emits('response-add', state.list);
 
     setIgnoreIdsList();
@@ -322,7 +328,6 @@ const getUnits = <
 const returnList = (): void => {
   if (selected.value) {
     const add = !state.list.some(item => item.id === selected.value.id);
-
     if (add && props.getOne) state.list = [selected.value];
   }
 
@@ -359,14 +364,20 @@ const returnList = (): void => {
 
 const deleteItem = id => {
   state.list = state.list.filter(cb => cb.id != id);
+  if (state.list.length > 0) {
+    state.isDisabledAdd = false;
+    state.isDisabled = true;
+  } else {
+    state.isDisabledAdd = true;
+    state.isDisabled = true;
+  }
   setIgnoreIdsList();
+  emits('response-add', state.list);
   state.isDelete = true;
 };
 
 const closeModal = (): void => {
   state.openModal = false;
-  state.isDisabledAdd = true;
-  state.isDisabled = true;
   emits('unmount');
 };
 
@@ -500,7 +511,7 @@ table {
 
 .table-yui-kit__border {
   justify-self: start;
-  width: var(--table-width, 50%);
+  width: min-content;
 }
 
 .table-input {

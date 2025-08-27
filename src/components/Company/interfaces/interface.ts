@@ -10,7 +10,7 @@ import type { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
 import { TResource } from '@/utils/interface';
 
-export interface IModalCompany extends IDataTestidProp {
+export interface IModalCompany extends IDataTestidProp, IYModal {
   id?: number;
   viewOnly?: boolean;
 }

@@ -34,7 +34,8 @@
           />
         </div>
         <YButton
-          class="print-btn small"
+          class="print-btn"
+          size="small"
           @click="printComplit"
           :data-testid="`${props.dataTestid}-PrintComplit`"
         >
@@ -168,6 +169,7 @@ const closeModal = () => {
   }
 
   .print-btn {
+    height: 40px;
     margin-left: auto;
     margin-top: 10px;
     padding-block: 5px;

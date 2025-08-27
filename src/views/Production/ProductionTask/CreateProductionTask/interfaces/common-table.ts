@@ -4,5 +4,5 @@ export interface ICommonTableProps {
   items: any[];
   typeWorking: StockOrderType;
   changePrioryIdx?: boolean;
-  delitePosition?: boolean;
+  deletePosition?: boolean;
 }

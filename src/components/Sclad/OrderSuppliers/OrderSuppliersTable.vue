@@ -156,7 +156,7 @@
         />
 
         <ModalCompany
-          v-if="state.isShowCompanyModal"
+          :open="state.isShowCompanyModal"
           :id="state.selectedId"
           :key="state.ketCompany"
           :data-testid="`${props.dataTestid}-Modal-Company`"

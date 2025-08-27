@@ -27,6 +27,10 @@
           @change="unmountWorkingOperation"
           enable-clear-all
         />
+
+        <Chip name="rendess" :value="true" class="board-filters__redness">
+          По готовности (0)
+        </Chip>
       </div>
       <div>
         <OrderFilter
@@ -72,6 +76,7 @@ import { unwrapTitle } from '@/utils';
 import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -89,7 +94,9 @@ const state = reactive<IStateBoardFilter>({
     range: { start: null, end: null },
     productionWorkType: props.workingType,
     typeOperationId: null,
-    employeId: Number(route.query.userIdByProductionTask) || null,
+    employeIds: Number(route.query.userIdByProductionTask)
+      ? [Number(route.query.userIdByProductionTask)]
+      : [],
     searchStr: '',
     byParents: {
       productIds: [],
@@ -163,8 +170,17 @@ const unmountDatepickerRange = range => {
 };
 
 const handleSelectUser = (val: string) => {
-  state.filterObject.employeId =
-    getUsers.value.find(item => item.initial === val)?.id || null;
+  if (!val?.length) {
+    state.filterObject.employeIds = [];
+    emit('unmount', state.filterObject);
+    return;
+  }
+  const logins = new Set(val.split(','));
+
+  state.filterObject.employeIds = getUsers.value
+    .filter(item => logins.has(item.login))
+    .map(user => user?.id);
+
   emit('unmount', state.filterObject);
   state.keyModalUser = null;
 };
@@ -269,5 +285,9 @@ onMounted(async () => {
 :deep(.filter__header) {
   height: 44px;
   max-width: 310px !important;
+}
+
+.board-filters__redness {
+  align-self: center;
 }
 </style>

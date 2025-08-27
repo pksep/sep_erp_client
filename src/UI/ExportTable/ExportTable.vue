@@ -231,7 +231,13 @@ const handlePrint = (): void => {
       properties: columns,
       type: 'json',
       documentTitle: $tt(`${props.translationPrefix}.export.title`),
-      onPrintDialogClose: () => handleCancel()
+      onPrintDialogClose: () => handleCancel(),
+      style: `
+      @media print {
+        * {
+          text-align: center !important;
+        }
+    `
     });
   } else {
     emits('unmount-print');

@@ -1418,6 +1418,7 @@ input.input-yui-kit {
   float: right;
   position: static !important;
   color: var(--red5);
+  width: 16px;
   height: 16px;
   vertical-align: middle;
   margin-right: 2px !important;

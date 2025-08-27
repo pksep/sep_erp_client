@@ -1,6 +1,5 @@
 // Views
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
-import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
 import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
 import BaseTools from '@/views/Instrument/BaseTools.vue';
@@ -281,7 +280,10 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/resultwork',
     name: 'Результаты работ ',
-    component: ResultWork
+    component: ResultWork,
+    props: route => ({
+      userId: route.query.userId
+    })
   },
   {
     path: '/library',
@@ -491,7 +493,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/materials/:instance',
     name: 'Материалы',
-    component: MaterialsPage,
+    component: () => import('@/views/Settings/MaterialsPage.vue'),
     beforeEnter: (to, from, next) => {
       const instance = to.params.instance;
       switch (instance) {
@@ -592,7 +594,9 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/create-production-task/:productionType',
     name: 'Создание производственного задания',
-    component: CreateProductionTask
+    component: CreateProductionTask,
+    props: true,
+    meta: { parent: '/production-task' }
   },
   {
     path: '/task-by-user/:taskId/:userId',
