@@ -165,6 +165,7 @@ const isEqualItem = (arr1: any[], findItem): boolean => {
 const responsDetal = (detals: ModelDetal[]): void => {
   if (!detals || !files.value?.id) return;
   if (isEqualItems(detals, files.value.detals)) {
+    showMessage('', 'Документ уже прикреплен к детали(-ям)', 'i');
     exitModal();
     return;
   }
@@ -184,6 +185,7 @@ const responsDetal = (detals: ModelDetal[]): void => {
 const responsCbed = (cbeds: ModelCbed[]): void => {
   if (!cbeds || !files.value?.id) return;
   if (isEqualItems(cbeds, files.value.cbeds)) {
+    showMessage('', 'Документ уже прикреплен к сборке(-ам)', 'i');
     exitModal();
     return;
   }
@@ -204,6 +206,7 @@ const responsProduct = (product: ModelProduct): void => {
   state.show['addingFileToProduct'] = false;
   if (!product || !files.value?.id) return;
   if (isEqualItem(files.value.products, product)) {
+    showMessage('', 'Документ уже прикреплен к изделию(-ям)', 'i');
     exitModal();
     return;
   }
@@ -222,6 +225,7 @@ const responsEquipment = (eq: ModelEquipment): void => {
   state.show['addingFileToEquipment'] = false;
   if (!eq || !files.value?.id) return;
   if (isEqualItem(files.value.equipments, eq)) {
+    showMessage('', 'Документ уже прикреплен к оборудованию(-ям)', 'i');
     exitModal();
     return;
   }
@@ -275,6 +279,7 @@ const responsMaterials = (materials: ModelMaterial[]): void => {
 const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
   if (!companies || !files.value?.id) return;
   if (isEqualItems(companies, files.value.companies)) {
+    showMessage('', 'Документ уже прикреплен к компании(-ям)', 'i');
     exitModal();
     return;
   }
@@ -295,6 +300,7 @@ const responsInventary = (inventary: ModelInventary): void => {
   state.show['addingFileToInventary'] = false;
   if (!inventary || !files.value?.id) return;
   if (isEqualItem(files.value.inventary, inventary)) {
+    showMessage('', 'Документ уже прикреплен к инвентарю(-ям)', 'i');
     exitModal();
     return;
   }
@@ -312,6 +318,7 @@ const responsInventary = (inventary: ModelInventary): void => {
 const responsUser = (users: ModelUser[]): void => {
   if (!users || !files.value?.id) return;
   if (isEqualItems(users, files.value.users)) {
+    showMessage('', 'Документ уже прикреплен к пользователю(-ям)', 'i');
     exitModal();
     return;
   }
