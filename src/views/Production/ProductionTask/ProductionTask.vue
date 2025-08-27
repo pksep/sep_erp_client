@@ -258,6 +258,7 @@ const switchProductionOperationType = async ({ index }): Promise<void> => {
 const filterByProductionTask = async (
   onlyType?: StockOrderType
 ): Promise<void> => {
+  if (state.modalProductionTaskKey) return;
   state.userPositions = [];
   state.selectProductionTaskId = null;
 
