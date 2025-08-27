@@ -523,9 +523,6 @@ const openInformationModal = (item): void => {
   state.randomKeyDetalModal = uuidv4();
 };
 
-const dragstartPriory = event =>
-  event.screenY && (state.screenY = event.screenY);
-
 const dragleavePriory = (event, inx: number): void => {
   const movingData = {
     items: state.items,
