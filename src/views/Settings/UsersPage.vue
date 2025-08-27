@@ -44,7 +44,6 @@
               class="users-page__button"
               size="small"
               data-testid="UsersPage-Content-Buttons-Button-3"
-              size="small"
               :disabled="!isUserChoosen || !hasAccess"
               @click="unmountsChooseEdit"
             >
@@ -64,7 +63,6 @@
               class="users-page__button"
               size="small"
               data-testid="UsersPage-Content-Buttons-Button-4"
-              size="small"
               :disabled="!isUserChoosen || !hasAccess"
               @click="showConfirm"
             >
