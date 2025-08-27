@@ -139,22 +139,12 @@ const unmountsSaveUser = async (
       showMessage('', 'Ошибка обновления пользователя', 'e');
     }
 
-    if (files.deleteFiles) await deleteFiles(files.deleteFiles);
-
     state.loader = false;
   }
 };
 const saveFiles = async (formData: FormData): Promise<ModelDocuments[]> => {
   const res = await filesStore.pushDocuments(formData);
   return res;
-};
-
-const deleteFiles = async (files: ModelDocuments[]): Promise<void> => {
-  const requests = [];
-  files.forEach(file => {
-    requests.push(userStore.removeFileToUser(state.id, file.id));
-  });
-  await Promise.all(requests);
 };
 
 const getUserData = async (id: number): Promise<IUserData> => {

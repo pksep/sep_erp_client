@@ -7,7 +7,6 @@ import {
   IGetArchiveEntities,
   InstansTypeInstrument,
   InstrumentPaginationDtoType,
-  ModelDocuments,
   ModelInstrument,
   ModelNameInstrument,
   ModelPInstrument,
@@ -262,11 +261,6 @@ export const useInstrumentStore = defineStore('instrument', {
 
       return result;
     },
-    async removeFileInstrument(id: number): Promise<void> {
-      await Req(`api/instrument/file/${id}`, {
-        method: 'delete'
-      });
-    },
     async updateNameInstrument(
       data: UpdateNameInstrumentDtoType
     ): Promise<ModelNameInstrument> {
@@ -316,17 +310,6 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res.ok) return null;
       const result = await res.json();
       this.pushAllNameInstrument(result);
-    },
-    async attachFileToInstrument(data: {
-      instrumentIid: number;
-      fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/instrument/files/${data.instrumentIid}/${data.fileId}`
-      );
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
     },
 
     async banTInstrumen(id: number): Promise<ModelInstrument> {
