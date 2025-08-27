@@ -59,6 +59,9 @@ export const routes: RouteRecordRaw[] = [
     path: '/resultwork',
     name: 'resultwork',
     component: ResultWork,
+    props: route => ({
+      userId: route.query.userId
+    }),
     meta: { title: 'Результаты работ' }
   },
   {

@@ -331,6 +331,7 @@ const toGoCreateProductionPage = () => {
 };
 
 const selectedProductionType = (type: StockOrderType) => {
+  state.modalProductionType = false;
   router.push({
     name: 'create-production-task',
     params: {
