@@ -1547,3 +1547,9 @@ table.table-yui-kit td {
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
 }
+
+.drag-handle {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}

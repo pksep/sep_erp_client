@@ -96,6 +96,7 @@
             data-testid="POTableByTypeOperation-TableExecutors"
           >
             <YSelectFilter
+              style="width: max-content; margin: auto"
               class="editor__information-responsible"
               :options="state.getUsersForMultiselect"
               :default-option="defaultUser?.[inx]?.login"
@@ -202,7 +203,7 @@ onMounted(async () => {
 
 <style scoped>
 :deep(.select-list-yui-kit__list) {
-  transform: translateX(-345px);
+  transform: translateX(-285px);
   text-align: left;
   top: 180px;
 }

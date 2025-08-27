@@ -113,6 +113,7 @@
                     >Дата выполнения ПЗ:
                   </span>
                   <YCalendar
+                    class="create-production-task__content__calendar"
                     from-today-time
                     is-small
                     v-model="state.dueDate"
@@ -424,6 +425,16 @@ const handleSwitch = async ({ index }) => {
     & .create-production-task__switch {
       width: fit-content;
       margin-bottom: 10px;
+    }
+
+    & .create-production-task__content__calendar {
+      & :deep(.button-yui-kit) {
+        min-height: 24px;
+        padding: 5px;
+      }
+      & :deep(.date-picker-yui-kit__header-btn) {
+        padding-left: 10px;
+      }
     }
   }
 
