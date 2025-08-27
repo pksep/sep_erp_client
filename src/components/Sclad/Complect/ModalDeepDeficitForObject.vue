@@ -122,7 +122,7 @@
                     class="center"
                     data-testid="ModalDeepDeficitForObject-AssemblyDetailsTable-RequiredQuantityCell"
                   >
-                    {{ leftToDoIzd() }}
+                    {{ state.leftToDo }}
                   </td>
                 </tr>
               </tbody>
@@ -1423,7 +1423,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const state = reactive({
   izdel: null,
   loader: false,
-
+  leftToDo: 0,
   parametrs_detal: null,
   detalModalKey: null,
   parametrs_cbed: null,
@@ -1535,13 +1535,13 @@ const setObject = (entity: any, type: ActionEntityTypes): void => {
   }
 };
 
-const leftToDoIzd = (): number => {
+const leftToDoIzd = (): void => {
   const leftToDesignation =
     props.assembly?.kolvo_shipments -
     props.assembly?.kolvo_create -
     props.assembly?.collected;
 
-  return moreMinusNum(leftToDesignation);
+  state.leftToDo = moreMinusNum(leftToDesignation);
 };
 
 const freeQuantity = ({ quantity, in_kit }): number =>
@@ -1556,30 +1556,19 @@ const commonNeeds = ({ deficit_by_sclad }): number => {
   return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 };
 
-const morePlusNums = (nums: number): number => lessPlusNum(nums);
+const getDeficit = (item: any): number => {
+  const needByParent = item.count_to_obj * state.leftToDo;
+  const freeQuantityToUse = freeQuantity(item);
 
-const getDeficit = (item: any, type: ActionEntityTypes): number => {
-  let partСount = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
-  if (type !== ActionEntityTypes.cbed)
-    partСount = partСount * item.count_to_obj;
-
-  return morePlusNums(partСount - item.count_to_needs);
+  return lessPlusNum(freeQuantityToUse - needByParent);
 };
 
 const printConfiguration = (onlyDeficits = false): void => {
   if (onlyDeficits) {
-    state.izdel.cbs = state.izdel.cbs.filter(el =>
-      getDeficit(el, ActionEntityTypes.cbed)
-    );
-    state.izdel.dets = state.izdel.dets.filter(el =>
-      getDeficit(el, ActionEntityTypes.detal)
-    );
-    state.izdel.pds = state.izdel.pds.filter(el =>
-      getDeficit(el, ActionEntityTypes.material)
-    );
-    state.izdel.mats = state.izdel.mats.filter(el =>
-      getDeficit(el, ActionEntityTypes.material)
-    );
+    state.izdel.cbs = state.izdel.cbs.filter(el => getDeficit(el));
+    state.izdel.dets = state.izdel.dets.filter(el => getDeficit(el));
+    state.izdel.pds = state.izdel.pds.filter(el => getDeficit(el));
+    state.izdel.mats = state.izdel.mats.filter(el => getDeficit(el));
   }
 
   state.isPrintProcess = true;
@@ -1745,7 +1734,7 @@ const initFetch = async () => {
     });
 
     state.loader = false;
-
+    leftToDoIzd();
     const izd = { izd: state.izdel, type: props.assembly.type_izd };
     counAllKolvoIzd(izd);
     sortedShipmentsAndWorkings(izd, wokring);
