@@ -138,7 +138,7 @@
                 >Менеджер:</span
               >
               <span :data-testid="`${props.dataTestid}-Manager-Link`">{{
-                state.getOneShipments.manager?.login
+                state.getOneShipments.managers.login
               }}</span>
             </div>
           </div>

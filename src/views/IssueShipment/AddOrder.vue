@@ -627,6 +627,10 @@ const editVariable = async () => {
     state.selectedCompany = state.getOneShipments.company;
   }
 
+  if (state.getOneShipments?.manager_id) {
+    state.selectUser = state.getOneShipments.managers?.login;
+  }
+
   if (state.getOneShipments?.documents)
     state.documentsData = state.getOneShipments.documents;
   try {
@@ -704,6 +708,12 @@ const handleOpenModalDocument = () => {
 
 const handleManagerSelect = (user: string): void => {
   state.selectUser = state.userOptions.find(item => item.value === user)?.key;
+  state.userOptions = state.userOptions.map(item => ({
+    key: item.key,
+    value: item.value,
+    used: item.key === state.selectUser,
+    id: item.id
+  }));
 };
 
 const saveOrder = async () => {
@@ -736,7 +746,7 @@ const saveOrder = async () => {
     is_custom_product: state.isCustomProduct,
     description: state.description,
     name_custom_product: state.nameCustomProduct,
-    managerId: state.userOptions.find(item => item.used)?.id
+    manager_id: state.userOptions.find(item => item.used)?.id
   };
 
   data['documentsData'] = JSON.stringify(state.documentsData.map(d => d.id));
@@ -881,9 +891,7 @@ onMounted(async () => {
       state.date_by_urgency = parentShipment.date_by_urgency;
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
-      if (parentShipment.manager) {
-        state.selectUser = parentShipment.manager?.login;
-      }
+      state.selectUser = parentShipment.managers?.login;
     }
   }
 
