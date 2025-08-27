@@ -125,7 +125,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 type ModalListProduct = {
-  defaultProduct: ModelProduct;
+  defaultProduct: ModelProduct | null;
 };
 
 const props = withDefaults(defineProps<ModalListProduct>(), {

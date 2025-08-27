@@ -246,7 +246,7 @@
             <div
               :class="{
                 'attachments-item': true,
-                'attachments-empty': !state.base
+                'attachments-center': true
               }"
               :data-testid="`${props.dataTestid}-Base`"
             >
@@ -994,6 +994,10 @@ onMounted(async () => {
           display: flex;
           gap: 10px;
           align-items: start;
+
+          &.attachments-center {
+            align-items: center;
+          }
 
           &.attachments-empty {
             align-items: center;
