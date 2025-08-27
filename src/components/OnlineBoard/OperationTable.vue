@@ -372,7 +372,7 @@
           data-testid="OperationTable-tdAllTime"
           class="center operation-table__cell_total"
         >
-          {{ getTimeFromMinute(getExecutionTime(item) * item.actualCount) }}
+          {{ getTimeFromMinute(getExecutionTime(item, true)) }}
         </YTableTd>
 
         <!-- Осталось на ПЗ -->
@@ -521,7 +521,7 @@ const totalTime = computed<string>(() => {
   let total = 0;
 
   for (const item of props.items) {
-    total += getExecutionTime(item) * item.actualCount;
+    total += getExecutionTime(item, true);
   }
 
   return getTimeFromMinute(total);
@@ -574,22 +574,31 @@ const getMaxLengthOperation = computed(() => {
   return maxSize;
 });
 
-const getExecutionTime = (item: ModelMetaloworking | ModelAssemble) => {
+const getExecutionTime = (
+  item: ModelMetaloworking | ModelAssemble,
+  isMultyOperationCount: boolean = false
+) => {
   const operations = item.operations as ModelOperation[];
+
   return operations.reduce(
     (aggr, operation) =>
-      aggr + operation.preTime + operation.helperTime + operation.mainTime,
+      aggr +
+      operation.preTime +
+      (operation.helperTime + operation.mainTime) *
+        (isMultyOperationCount ? operation.actualCount : 1),
     0
   );
 };
 
 const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   const operations = item.operations as ModelOperation[];
+
   return operations.reduce(
     (aggr, operation) =>
       aggr +
+      operation.preTime +
       (operation.actualCount - operation.markCreated) *
-        (operation.preTime + operation.helperTime + operation.mainTime),
+        (operation.helperTime + operation.mainTime),
     0
   );
 };
