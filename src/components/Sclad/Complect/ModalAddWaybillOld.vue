@@ -133,7 +133,7 @@
                           :to="{
                             name: 'complect-kit',
                             params: {
-                              assembly_id: state.ass.id,
+                              assemblyId: state.ass.id,
                               childId: 'null',
                               childType: 'null'
                             }
@@ -651,7 +651,7 @@
                       :to="{
                         name: 'complect-kit',
                         params: {
-                          assembly_id: cbed.assemble.id,
+                          assemblyId: cbed.assemble.id,
                           childId: 'null',
                           childType: 'null'
                         }
@@ -725,7 +725,7 @@
                       :to="{
                         name: 'complect-kit',
                         params: {
-                          assembly_id: 0,
+                          assemblyId: 0,
                           childId: cbed.id,
                           childType: Neo4jEntityTypes.cbed
                         }
@@ -1130,7 +1130,7 @@
                       :to="{
                         name: 'complect-kit',
                         params: {
-                          assembly_id: 0,
+                          assemblyId: 0,
                           childId: det.id,
                           childType: Neo4jEntityTypes.detal
                         }

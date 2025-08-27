@@ -926,7 +926,7 @@ const banComplect = async () => {
 };
 
 const routerAssemblyId = () => {
-  return Number(route.params.assembly_id);
+  return Number(route.params.assemblyId);
 };
 
 const updateData = async () => {

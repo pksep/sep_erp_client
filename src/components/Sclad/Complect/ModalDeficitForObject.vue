@@ -163,7 +163,7 @@
                       :to="{
                         name: 'complect-kit',
                         params: {
-                          assembly_id: state.assembly.id,
+                          assemblyId: state.assembly.id,
                           childId: 'null',
                           childType: 'null'
                         }
