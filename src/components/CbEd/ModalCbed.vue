@@ -294,8 +294,10 @@ import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
+import { useRouter } from 'vue-router';
 
 const cbedStore = useCbedStore();
+const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalCbedProps>(), {});
@@ -324,7 +326,14 @@ const state = reactive({
 const mediaSliderRef = ref(null);
 
 const openInNewTabHandle = () => {
-  openInNewTab(`/cbed/edit/false/${state.selectedCbEd.id}`);
+  const route = router.resolve({
+    name: 'cbed-edit',
+    params: {
+      copy: 'false',
+      id: state.selectedCbEd.id
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 const unmount_tech_process = tp => {
   if (!tp?.id) return false;

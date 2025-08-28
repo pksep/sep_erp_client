@@ -2,10 +2,11 @@ import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { debounce } from 'lodash';
 import {
+  AttachDocumentToEntityDtoType,
   CreateArrDocumentsDtoType,
   ModelDocuments,
   QueryPaginationDtoType,
-  SetDetalForDocumentDtoType,
+  UnpinDocumentDtoType,
   UpdateDocumentDtoType
 } from '@sep-erp-server/zod-shared';
 
@@ -86,8 +87,9 @@ export const useFilesStore = defineStore('files', {
       if (!res.ok) {
         return { type: 'e', message: 'Произошла ошибка при изменении' };
       }
+
+      this.removeFileById(data.id);
       if (content.ban) {
-        this.removeFileById(data.id);
         return { type: 's', message: 'Файл отправлен в архив' };
       }
       return { type: 's', message: 'Файл возвращен из архива' };
@@ -124,15 +126,44 @@ export const useFilesStore = defineStore('files', {
       return updatedFile;
     },
 
-    async setDetalForFile(data: SetDetalForDocumentDtoType): Promise<void> {
-      await Req(`api/documents/setdetal/`, {
+    /**
+     * Прикрепляет файл к сущности по id сущности и id файла(-ов)
+     * @param data
+     */
+    async attachFileByIdToEntity(
+      data: AttachDocumentToEntityDtoType
+    ): Promise<ModelDocuments[] | null> {
+      const response = await Req(`api/documents/attach-to-entity/`, {
         headers: {
           'Content-Type': 'application/json'
         },
         method: 'PUT',
         body: JSON.stringify(data)
       });
+
+      return await response.json();
     },
+
+    /**
+     * Открепляет файл от сущности по id сущности и id файла(-ов)
+     * @param data
+     * @returns Файл(-ы)
+     */
+    async unpinFile(
+      data: UnpinDocumentDtoType
+    ): Promise<ModelDocuments[] | null> {
+      const response = await Req(`api/documents/unpin-documents`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      return await response.json();
+    },
+
     clearAllFiles() {
       this._filesByParams = [];
     },

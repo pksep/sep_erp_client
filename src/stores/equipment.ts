@@ -1,11 +1,10 @@
-import Req from '@/utils/req';
+import Req, { Reqi } from '@/utils/req';
 import {
   CheckNameUniqueEquipmentDtoZodType,
   CreateEquipmentDtoType,
   CreateEquipmentTypeDtoType,
   EquipmentPaginationDtoType,
   IGetArchiveEntities,
-  ModelDocuments,
   ModelEquipment,
   ModelEquipmentPType,
   ModelEquipmentType,
@@ -270,8 +269,7 @@ export const useEquipmentStore = defineStore('equipment', {
       return result;
     },
     async fetchOneEquipment(id: number): Promise<ModelEquipment> {
-      const res = await Req(`api/equipment/eq/${id}`);
-      const result = await res.json();
+      const result = await Reqi(`api/equipment/eq/${id}`);
       this.addOneEquipment(result);
       return result;
     },
@@ -329,17 +327,6 @@ export const useEquipmentStore = defineStore('equipment', {
       showMessage('Успешно', 'Оборудование успешно перенесено в архив', 's');
     },
 
-    async attachFileToEquipment(data: {
-      equipmentId: number;
-      fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/equipment/files/${data.equipmentId}/${data.fileId}`
-      );
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
-    },
     clearEquipment() {
       this._equipments = [];
       this._equipmentsCount = 0;

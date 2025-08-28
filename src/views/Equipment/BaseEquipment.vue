@@ -4,7 +4,7 @@
     <template #default>
       <TableEquipmentList />
       <div class="action-btns" v-if="state.hasAcess">
-        <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
+        <YButton size="small" @click="$router.push({ name: 'equipment-add' })">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
@@ -14,7 +14,13 @@
           size="small"
           :disabled="!state.isSelected"
           @click="
-            $router.push({ path: `/equipment/edit/true/${state.equipment.id}` })
+            $router.push({
+              name: 'equipment-edit',
+              params: {
+                copy: 'true',
+                id: state.equipment.id
+              }
+            })
           "
         >
           <template v-slot:left-icon>
@@ -27,7 +33,11 @@
           :disabled="!state.isSelected"
           @click="
             $router.push({
-              path: `/equipment/edit/false/${state.equipment.id}`
+              name: 'equipment-edit',
+              params: {
+                copy: 'false',
+                id: state.equipment.id
+              }
             })
           "
         >

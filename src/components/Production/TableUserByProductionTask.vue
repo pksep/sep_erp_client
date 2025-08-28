@@ -325,7 +325,7 @@ const init = (): void => {
         value: 'Онлайн табло по пользователю',
         function: () => {
           const { href } = router.resolve({
-            name: 'Онлайн табло по ПЗ',
+            name: 'production-online-board',
             query: {
               userIdByProductionTask: item.id,
               orderType: props.orderType
@@ -340,7 +340,11 @@ const init = (): void => {
         value: 'ПЗ по пользователю',
         function: () => {
           const { href } = router.resolve({
-            path: `/task-by-user/null/${item.id}`
+            name: 'task-by-user',
+            params: {
+              taskId: 'null',
+              userId: item.id
+            }
           });
           window.open(href, '_blank');
         }
