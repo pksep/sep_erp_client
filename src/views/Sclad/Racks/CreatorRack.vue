@@ -313,6 +313,10 @@ onBeforeMount(async () => {
   if (props.type === ActionsEnum.update) {
     state.loader = true;
     const res = await rackStore.getOneRack(Number(route.params.id));
+    if (!res) {
+      router.push('/404');
+      return;
+    }
     state.size.x = res.shelf[0]?.cells?.length;
     state.size.y = res.shelf?.length;
     state.shelfs = res.shelf;

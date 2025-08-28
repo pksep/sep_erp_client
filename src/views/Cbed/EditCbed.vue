@@ -213,6 +213,10 @@ const getCbed = async (id: number): Promise<void> => {
       ModuleInclude.document
     ]
   });
+  if (!res) {
+    router.push('/404');
+    return;
+  }
   cbedStore.setOneCbed(res);
   await updateForEdit();
 };

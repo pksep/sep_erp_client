@@ -91,7 +91,11 @@ const checkedUpdate = async () => {
 };
 
 const getInventory = async (id: number): Promise<void> => {
-  await inventaryStore.fetchOneInventary(id);
+  const res = await inventaryStore.fetchOneInventary(id);
+  if (!res) {
+    router.push('/404');
+    return;
+  }
   await checkedUpdate();
 };
 

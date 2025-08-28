@@ -127,6 +127,11 @@ const getDetal = async (id: number): Promise<void> => {
     ]
   });
 
+  if (!res) {
+    router.push('/404');
+    return;
+  }
+
   detalStore.addOneSelectDetal(res);
   await updateForEditDetal();
 };

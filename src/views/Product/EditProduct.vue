@@ -207,6 +207,12 @@ const getProduct = async (id: number): Promise<void> => {
       ModuleInclude.document
     ]
   });
+
+  if (!res) {
+    router.push('/404');
+    return;
+  }
+
   productStore.setOneProduct(res);
   await updateForEdit();
 };

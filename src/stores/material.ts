@@ -352,12 +352,11 @@ export const useMaterialStore = defineStore('material', {
       id: number;
       light: boolean;
     }): Promise<ModelMaterial> {
-      const res = await Req(
+      const result = await Reqi(
         `api/material/material/get/${data.id}/${data.light}`
       );
-      if (!res.ok) return null;
+      if (!result) return null;
 
-      const result = await res.json();
       this.addOneMaterial(result);
       return result;
     },
