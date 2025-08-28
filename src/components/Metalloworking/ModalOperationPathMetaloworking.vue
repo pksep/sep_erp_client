@@ -1,9 +1,9 @@
 <template>
   <ModalRight
-    :open="state.openModal"
-    @close="closeModal"
-    :data-testid="props.dataTestid"
     width="1633px"
+    :open
+    :data-testid="props.dataTestid"
+    @close="closeModal"
   >
     <template #title>Производственный путь</template>
     <MiniLoader
@@ -29,14 +29,14 @@
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
       >
         <OperationPathInfo
+          data-testid="ModalOperationPathMetaloworking-OperationTable"
+          v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
           ref="operationTable"
-          @unmount_mark="unmountSelectMark"
-          @unmount_operation="unmountSelectOperation"
           :tp="state.fetchedMetaloworkingProcess"
           :izdeles="state.fetchedMetaloworking"
-          v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
           :metaloworking-id="props.metaloworkingId"
-          data-testid="ModalOperationPathMetaloworking-OperationTable"
+          @unmount-mark="unmountSelectMark"
+          @unmount-operation="unmountSelectOperation"
         />
         <h3
           data-testid="ModalOperationPathMetaloworking-OperationTable-NotFound"
@@ -101,9 +101,12 @@
  * Кликнул на "Операции"
  */
 import OperationPathInfo from '@/components/Sclad/OperationPathInfo.vue';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { IModalOperationPathMetaloworkingProps } from '@/components/Metalloworking/interfaces/interfaces';
+import {
+  IModalOperationPathMetaloworkingEmit,
+  IModalOperationPathMetaloworkingProps
+} from '@/components/Metalloworking/interfaces/interfaces';
 import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
@@ -112,7 +115,7 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import MiniLoader from '@/UI/MiniLoader.vue';
 
 const metalworkingStore = useMetalworkingStore();
-const emit = defineEmits(['unmount']);
+const emit = defineEmits<IModalOperationPathMetaloworkingEmit>();
 
 const props = withDefaults(
   defineProps<IModalOperationPathMetaloworkingProps>(),
@@ -126,7 +129,6 @@ const state = reactive({
   shipments: null,
   komplect: [],
   mass_detal: 0,
-  openModal: false,
   markSelected: null,
   selectedOperation: null,
 
@@ -236,15 +238,21 @@ const initialize = async () => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
-  emit('unmount');
+  emit('unmount-close');
 };
 
-onMounted(async () => {
-  if (!props.metaloworkingId) return closeModal();
-  state.openModal = true;
-  await initialize();
-});
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      if (!props.metaloworkingId) return closeModal();
+      await initialize();
+    }
+  },
+  {
+    immediate: true
+  }
+);
 </script>
 
 <style scoped>

@@ -297,7 +297,10 @@ import { showMessage } from '@/utils';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
-import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interfaces';
+import {
+  IOperationPathInfoEmit,
+  IOperationPathInfoProps
+} from '@/components/Sclad/interfaces/interfaces';
 import { useTechProcess } from '@/stores/techprocess';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { getTimeFromMinute } from '@/utils/time';
@@ -309,7 +312,7 @@ const techProcessStore = useTechProcess();
 const props = withDefaults(defineProps<IOperationPathInfoProps>(), {
   isAssembly: false
 });
-const emit = defineEmits(['unmount_operation', 'unmount_mark']);
+const emit = defineEmits<IOperationPathInfoEmit>();
 
 const state = reactive({
   description: '',
@@ -396,6 +399,7 @@ const deleteMarkChild = async (): Promise<void> => {
   }
 
   showMessage('', 'Отметка успешно отправлена в архив', 's');
+  emit('unmount-ban-mark', res);
   await setTechProcess();
 };
 
@@ -446,13 +450,13 @@ const worksHorsHandle = (operation, kolvo_all = 1) => {
 const setOperation = (operation: ModelOperation): void => {
   state.selectedOperationId = operation.id;
   state.selectedMarkId = null;
-  emit('unmount_operation', operation);
+  emit('unmount-operation', operation);
 };
 
 const setMark = (mark: ModelMarks): void => {
   state.selectedOperationId = null;
   state.selectedMarkId = mark.id;
-  emit('unmount_mark', mark);
+  emit('unmount-mark', mark);
 };
 
 const openPopover = (id: number): void => {

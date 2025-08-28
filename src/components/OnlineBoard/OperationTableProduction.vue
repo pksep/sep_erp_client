@@ -572,11 +572,10 @@
     />
 
     <ModalOperationPathMetaloworking
-      @unmount="closeOperationModal"
       :metaloworking-id="state.metaloworkingId"
-      v-if="state.showOperationPathModal && state.metaloworkingId"
-      :key="state.keyOperationPathModal"
+      :open="state.showOperationPathModal && state.metaloworkingId"
       :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
+      @unmount-close="closeOperationModal"
     />
 
     <ModalOperationPath

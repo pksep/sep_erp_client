@@ -234,11 +234,10 @@
       />
 
       <ModalOperationPathMetaloworking
-        @unmount="unmountOperationPath"
         :metaloworking-id="state.metalloworkingId"
-        v-if="state.showOperationPathModal && state.metalloworkingId"
-        :key="state.keyOperationPathModal"
+        :open="state.showOperationPathModal"
         :data-testid="`ComplectationTable-OperationPathMetal${state.keyOperationPathModal}`"
+        @unmount-close="unmountOperationPath"
       />
 
       <ModalCbed

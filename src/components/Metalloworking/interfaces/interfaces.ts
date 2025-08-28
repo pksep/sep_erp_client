@@ -2,7 +2,8 @@ import {
   DetalWorkpieceCharacteristics,
   MetalloworkingStatus,
   ModelDetal,
-  ModelDocuments
+  ModelDocuments,
+  ModelMarks
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
@@ -10,12 +11,20 @@ import {
   ITableItemPopover,
   ITableItemSelected,
   ITableProps,
-  ITableSelectEmit
+  ITableSelectEmit,
+  IYModal,
+  IYModalEmit
 } from '@/UI/interfaces/interfaces';
 
-export interface IModalOperationPathMetaloworkingProps extends IDataTestidProp {
+export interface IModalOperationPathMetaloworkingProps
+  extends IYModal,
+    IDataTestidProp {
   metaloworkingId: number;
   detal?: ModelDetal;
+}
+
+export interface IModalOperationPathMetaloworkingEmit extends IYModalEmit {
+  (e: 'unmount-mark-ban', mark: ModelMarks): void;
 }
 
 export interface ITableOperationProps extends IDataTestidProp {

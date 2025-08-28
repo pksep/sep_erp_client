@@ -1,6 +1,8 @@
 import {
   EntityTypes,
   IzdType,
+  ModelMarks,
+  ModelOperation,
   ModelProductDeficit,
   ModelTypeOperation,
   ProductionOperationType,
@@ -134,6 +136,12 @@ export interface IOperationPathInfoProps extends IDataTestidProp {
   tp: any;
   izdeles: any;
   metaloworkingId?: number;
+}
+
+export interface IOperationPathInfoEmit {
+  (e: 'unmount-operation', operation: ModelOperation): void;
+  (e: 'unmount-mark', mark: ModelMarks): void;
+  (e: 'unmount-ban-mark', mark: ModelMarks): void;
 }
 
 export interface ISelectTypeComingProps extends IDataTestidProp {

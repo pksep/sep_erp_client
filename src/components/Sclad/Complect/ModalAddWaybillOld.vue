@@ -1867,11 +1867,10 @@
 
     <!-- Modals -->
     <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPathMo"
       :metaloworkingId="state.metalProps.id"
-      v-if="state.metalProps"
-      :key="state.keyOperationPathMetall"
+      :open="Boolean(state.metalProps)"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
+      @unmount-close="unmountOperationPathMo"
     />
     <ModalOperationPath
       @unmount="unmountOperationPath"
