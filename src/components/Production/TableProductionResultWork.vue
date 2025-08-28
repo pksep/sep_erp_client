@@ -55,8 +55,7 @@
         class="table-production-result-work__row"
         :key="item.id"
         :data-testid="`${dataTestid}-Row${item.id}`"
-        @click="handleClickRow(item.id)"
-        @click.middle="handleMiddleClickRow(item.id)"
+        @dblclick="handleDoubleClickRow(item.id)"
       >
         <!-- № -->
         <YTableTd
@@ -141,16 +140,7 @@ watch(
   }
 );
 
-const handleClickRow = (userId: number): void => {
-  router.push({
-    name: 'resultwork',
-    query: {
-      userId
-    }
-  });
-};
-
-const handleMiddleClickRow = (userId: number): void => {
+const handleDoubleClickRow = (userId: number): void => {
   const route = router.resolve({
     name: 'resultwork',
     query: {
