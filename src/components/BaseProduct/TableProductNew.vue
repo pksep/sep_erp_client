@@ -28,7 +28,6 @@
           Артикул
         </YTableTh>
         <YTableTh
-          width="55%"
           data-testid="TableProduct-TableHead-Name"
           class="table-product__name"
         >

@@ -213,4 +213,16 @@ h3 {
 .base_company__content__table {
   height: calc(100vh - 217px);
 }
+
+@media screen and (width <= 1000px) {
+  .base_company__content {
+    display: grid;
+    & .base_company__content__filter {
+      width: 100%;
+    }
+    & .base_company__content__table {
+      width: calc(100vw - 265px);
+    }
+  }
+}
 </style>

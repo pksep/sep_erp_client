@@ -215,4 +215,16 @@ h3 {
 .base_contact__table {
   height: calc(100vh - 241px);
 }
+
+@media screen and (width <= 1000px) {
+  .base_contact__content {
+    display: grid;
+    & .base_contact__content__filter {
+      width: 100%;
+    }
+    & .base_contact__content__table {
+      width: calc(100vw - 265px);
+    }
+  }
+}
 </style>

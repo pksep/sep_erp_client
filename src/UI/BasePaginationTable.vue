@@ -243,4 +243,10 @@ defineExpose({
   --td-vertical-padding: 11.5px;
   --td-horizontal-padding: 8px;
 }
+
+@media screen and (width<=1000px) {
+  .base-pagination-table__wrapper {
+    width: auto;
+  }
+}
 </style>

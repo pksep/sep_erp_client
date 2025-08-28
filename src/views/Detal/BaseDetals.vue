@@ -373,4 +373,10 @@ const banned = async () => {
   height: 2.85rem;
   margin-right: 5px;
 }
+
+@media screen and (width<=1000px) {
+  .detailsdb__tables {
+    grid-template-columns: repeat(1, 0.8fr);
+  }
+}
 </style>
