@@ -7,7 +7,6 @@ import {
   IGetArchiveEntities,
   InstansTypeInstrument,
   InstrumentPaginationDtoType,
-  ModelDocuments,
   ModelInstrument,
   ModelNameInstrument,
   ModelPInstrument,
@@ -243,10 +242,10 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstruments();
       return result;
     },
-    async fetchOneNameInstrument(id: number): Promise<void> {
-      const res = await Req(`api/instrument/name/${id}`);
-      const result = await res.json();
+    async fetchOneNameInstrument(id: number): Promise<ModelNameInstrument> {
+      const result = await Reqi(`api/instrument/name/${id}`);
       this.addOneNameInstrument(result);
+      return result;
     },
 
     async getOneInstrumentType(_id: number): Promise<ModelInstrument> {
@@ -261,11 +260,6 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
 
       return result;
-    },
-    async removeFileInstrument(id: number): Promise<void> {
-      await Req(`api/instrument/file/${id}`, {
-        method: 'delete'
-      });
     },
     async updateNameInstrument(
       data: UpdateNameInstrumentDtoType
@@ -316,17 +310,6 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res.ok) return null;
       const result = await res.json();
       this.pushAllNameInstrument(result);
-    },
-    async attachFileToInstrument(data: {
-      instrumentIid: number;
-      fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/instrument/files/${data.instrumentIid}/${data.fileId}`
-      );
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
     },
 
     async banTInstrumen(id: number): Promise<ModelInstrument> {

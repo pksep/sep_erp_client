@@ -122,7 +122,7 @@
                     class="center"
                     data-testid="ModalDeepDeficitForObject-AssemblyDetailsTable-RequiredQuantityCell"
                   >
-                    {{ leftToDoIzd() }}
+                    {{ state.leftToDo }}
                   </td>
                 </tr>
               </tbody>
@@ -1406,6 +1406,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 import { useCompanyStore } from '@/stores/company';
+import { useRouter } from 'vue-router';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
@@ -1414,6 +1415,7 @@ const authStore = useAuthStore();
 const companyStore = useCompanyStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalDeepDeficitForObjectProps>(), {});
 const emit = defineEmits(['unmount']);
@@ -1423,7 +1425,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const state = reactive({
   izdel: null,
   loader: false,
-
+  leftToDo: 0,
   parametrs_detal: null,
   detalModalKey: null,
   parametrs_cbed: null,
@@ -1506,7 +1508,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const pushingComplect = async () => {
@@ -1535,13 +1544,13 @@ const setObject = (entity: any, type: ActionEntityTypes): void => {
   }
 };
 
-const leftToDoIzd = (): number => {
+const leftToDoIzd = (): void => {
   const leftToDesignation =
     props.assembly?.kolvo_shipments -
     props.assembly?.kolvo_create -
     props.assembly?.collected;
 
-  return moreMinusNum(leftToDesignation);
+  state.leftToDo = moreMinusNum(leftToDesignation);
 };
 
 const freeQuantity = ({ quantity, in_kit }): number =>
@@ -1556,30 +1565,19 @@ const commonNeeds = ({ deficit_by_sclad }): number => {
   return deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
 };
 
-const morePlusNums = (nums: number): number => lessPlusNum(nums);
+const getDeficit = (item: any): number => {
+  const needByParent = item.count_to_obj * state.leftToDo;
+  const freeQuantityToUse = freeQuantity(item);
 
-const getDeficit = (item: any, type: ActionEntityTypes): number => {
-  let partСount = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
-  if (type !== ActionEntityTypes.cbed)
-    partСount = partСount * item.count_to_obj;
-
-  return morePlusNums(partСount - item.count_to_needs);
+  return lessPlusNum(freeQuantityToUse - needByParent);
 };
 
 const printConfiguration = (onlyDeficits = false): void => {
   if (onlyDeficits) {
-    state.izdel.cbs = state.izdel.cbs.filter(el =>
-      getDeficit(el, ActionEntityTypes.cbed)
-    );
-    state.izdel.dets = state.izdel.dets.filter(el =>
-      getDeficit(el, ActionEntityTypes.detal)
-    );
-    state.izdel.pds = state.izdel.pds.filter(el =>
-      getDeficit(el, ActionEntityTypes.material)
-    );
-    state.izdel.mats = state.izdel.mats.filter(el =>
-      getDeficit(el, ActionEntityTypes.material)
-    );
+    state.izdel.cbs = state.izdel.cbs.filter(el => getDeficit(el));
+    state.izdel.dets = state.izdel.dets.filter(el => getDeficit(el));
+    state.izdel.pds = state.izdel.pds.filter(el => getDeficit(el));
+    state.izdel.mats = state.izdel.mats.filter(el => getDeficit(el));
   }
 
   state.isPrintProcess = true;
@@ -1661,9 +1659,15 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
 
   if (assemble?.length) {
     const assemblyId = assemble[0].id;
-    window.open(
-      `${window.location.origin}/complect_kit/${assemblyId}/null/null`
-    );
+    const { href } = router.resolve({
+      name: 'complect-kit',
+      params: {
+        id: assemblyId,
+        childId: 'null',
+        childType: 'null'
+      }
+    });
+    openInNewTab(href);
   } else {
     showMessage('', 'Изделие не отправлено на сборку', 'i');
   }
@@ -1745,7 +1749,7 @@ const initFetch = async () => {
     });
 
     state.loader = false;
-
+    leftToDoIzd();
     const izd = { izd: state.izdel, type: props.assembly.type_izd };
     counAllKolvoIzd(izd);
     sortedShipmentsAndWorkings(izd, wokring);

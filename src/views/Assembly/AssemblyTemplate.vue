@@ -684,7 +684,6 @@ const state = reactive({
 });
 
 const tableHeadersFiled = computed(() => {
-  console.log(state.assemblyTableHeaderItems);
   return state.assemblyTableHeaderItems.map(item => ({
     field: item.label,
     label: item.label

@@ -309,10 +309,12 @@ import {
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import Loader from '@/UI/Loader.vue';
+import { useRouter } from 'vue-router';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const marksStore = useMarkStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalMarkProps>(), {
   maxByComplect: null,
@@ -392,13 +394,40 @@ const changeMarkKol = (event): void => {
 const openChangeEntityPage = (): void => {
   switch (state.izd.entityType) {
     case ActionEntityTypes.detal:
-      openInNewTab(`/detal/edit/false/${state.izd.entityId}`);
+      {
+        const route = router.resolve({
+          name: 'detal-edit',
+          params: {
+            copy: 'false',
+            id: state.izd.entityId
+          }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     case ActionEntityTypes.product:
-      openInNewTab(`/product/edit/false/${state.izd.entityId}`);
+      {
+        const route = router.resolve({
+          name: 'product-edit',
+          params: {
+            copy: 'false',
+            id: state.izd.entityId
+          }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     case ActionEntityTypes.cbed:
-      openInNewTab(`/cbed/edit/false/${state.izd.entityId}`);
+      {
+        const route = router.resolve({
+          name: 'cbed-edit',
+          params: {
+            copy: 'false',
+            id: state.izd.entityId
+          }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
   }
 };

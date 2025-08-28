@@ -66,7 +66,11 @@ const saveMaterial = async (formData: FormData): Promise<void> => {
 
       setTimeout(() => {
         router.push({
-          path: `/material/edit/false/${res.id}`
+          name: 'material-edit',
+          params: {
+            copy: 'false',
+            id: res.id
+          }
         });
       }, 1000);
     }
@@ -117,10 +121,15 @@ const checkedUpdate = async (id: number) => {
  */
 
 const getMaterial = async (id: number): Promise<void> => {
-  await materialStore.fetchGetOneMaterial({
+  const res = await materialStore.fetchGetOneMaterial({
     id,
     light: true
   });
+
+  if (!res) {
+    router.push('/404');
+    return;
+  }
 
   await checkedUpdate(id);
 };

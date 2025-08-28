@@ -15,11 +15,9 @@ const useWorkersForIzdTable = (options?: {
   const state = reactive<{
     items: IWorkersForIzdTableItem[];
     oldItems: IWorkersForIzdTableItem[];
-    deletedIds: number[];
   }>({
     items: [],
-    oldItems: [],
-    deletedIds: []
+    oldItems: []
   });
 
   const unmountChange = (id: number, countShipments: number): void => {
@@ -53,19 +51,18 @@ const useWorkersForIzdTable = (options?: {
   const archiveWorkersForIzd = (ids: number[]): void => {
     for (const id of ids) {
       state.items = state.items.filter(item => item.id !== id);
-      state.deletedIds = state.deletedIds.concat(ids);
     }
   };
 
-  const fetchDeletedItems = async (): Promise<void> => {
+  const fetchDeletedItems = async (ids: number[]): Promise<void> => {
     const promises = [];
-    for (const id of state.deletedIds) {
+    for (const id of ids) {
       promises.push(stockOrderStore.fetchStockOrderItemDelete(id));
     }
 
     await Promise.all(promises);
 
-    state.deletedIds = [];
+    archiveWorkersForIzd(ids);
   };
 
   const fetchUpdateItems = async (): Promise<void> => {
@@ -102,8 +99,6 @@ const useWorkersForIzdTable = (options?: {
           }
         }
 
-        await fetchDeletedItems();
-
         await fetchUpdateItems();
       } catch (error) {
         throw new Error(error.message);
@@ -131,6 +126,7 @@ const useWorkersForIzdTable = (options?: {
   return {
     fetchWorkersForIzd,
     archiveWorkersForIzd,
+    fetchDeletedItems,
     handleSave,
     unmountChange,
     state

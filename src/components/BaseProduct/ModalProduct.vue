@@ -290,8 +290,10 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
+import { useRouter } from 'vue-router';
 
 const productStore = useProductStore();
+const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalProductProps>(), {
@@ -327,7 +329,14 @@ const unmount_tech_process = tp => {
   state.selectedProduct.techProcesses.operations = tp.opers;
 };
 const openInNewTabHandle = () => {
-  openInNewTab(`/product/edit/false/${state.selectedProduct.id}`);
+  const route = router.resolve({
+    name: 'product-edit',
+    params: {
+      copy: 'false',
+      id: state.selectedProduct.id
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const createTechProcess = () => {

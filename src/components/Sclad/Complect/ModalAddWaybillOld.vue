@@ -131,7 +131,12 @@
                       >
                         <router-link
                           :to="{
-                            path: `/complect_kit/${state.ass.id}/null/null`
+                            name: 'complect-kit',
+                            params: {
+                              assemblyId: state.ass.id,
+                              childId: 'null',
+                              childType: 'null'
+                            }
                           }"
                           target="_blank"
                           data-testid="ModalAddWaybill-WaybillDetails-KitCollectionLink"
@@ -644,7 +649,12 @@
                   >
                     <router-link
                       :to="{
-                        path: `/complect_kit/${cbed.assemble.id}/null/null`
+                        name: 'complect-kit',
+                        params: {
+                          assemblyId: cbed.assemble.id,
+                          childId: 'null',
+                          childType: 'null'
+                        }
                       }"
                       target="_blank"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsLink`"
@@ -713,7 +723,12 @@
                   >
                     <router-link
                       :to="{
-                        path: `/complect_kit/0/${cbed.id}/${Neo4jEntityTypes.cbed}`
+                        name: 'complect-kit',
+                        params: {
+                          assemblyId: 0,
+                          childId: cbed.id,
+                          childType: Neo4jEntityTypes.cbed
+                        }
                       }"
                       target="_blank"
                       data-testid="ModalAddWaybill-WaybillDetails-InKitsCell-Link"
@@ -1113,7 +1128,12 @@
                   >
                     <router-link
                       :to="{
-                        path: `/complect_kit/0/${det.id}/${Neo4jEntityTypes.detal}`
+                        name: 'complect-kit',
+                        params: {
+                          assemblyId: 0,
+                          childId: det.id,
+                          childType: Neo4jEntityTypes.detal
+                        }
                       }"
                       target="_blank"
                       data-testid="ModalAddWaybill-WaybillDetails-InKitsCell-Link"
@@ -2001,6 +2021,7 @@ import {
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { useRouter } from 'vue-router';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
@@ -2008,6 +2029,7 @@ const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 const metalWorkingStore = useMetalworkingStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalAddWaybillProps>(), {
   type_open: 'see'
@@ -2198,7 +2220,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const falseStatus = () => {
