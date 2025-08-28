@@ -8,7 +8,7 @@
         <YButton
           size="small"
           type="primary"
-          @click="$router.push({ path: '/inventary/create/' })"
+          @click="$router.push({ name: 'inventary-create' })"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
@@ -21,7 +21,8 @@
           :disabled="!state.isSelected"
           @click="
             $router.push({
-              path: `/inventary/edit/true/${state.getOneInventary.id}`
+              name: 'inventary-edit',
+              params: { copy: 'true', id: state.getOneInventary.id }
             })
           "
         >
@@ -36,7 +37,8 @@
           :disabled="!state.isSelected"
           @click="
             $router.push({
-              path: `/inventary/edit/false/${state.getOneInventary.id}`
+              name: 'inventary-edit',
+              params: { copy: 'false', id: state.getOneInventary.id }
             })
           "
         >

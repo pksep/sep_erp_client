@@ -2,11 +2,13 @@
   <BaseModal
     :openModal="state.openModal"
     title="База деталей"
-    :is-disabled="stateSelect.isDisabled"
+    :is-disabled="state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
     :list="props.listDetal"
     :data-testid="props.dataTestid"
     v-model="stateSelect.selected"
     @response="response"
+    @response-add="responseAdd"
     @setIgnoreIds="setIgnoreIds"
     @unmount="closeMainModal"
   >
@@ -86,6 +88,7 @@ const {
 } = useDetalsSelection();
 
 const state = reactive({
+  isDisabledAdd: false,
   detalList: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -100,6 +103,15 @@ const setIgnoreIds = (newIdsToIgnore: number[]): void => {
 
 const response = (list: IListType[]): void => {
   emits('unmount-response-detal', list);
+};
+
+const responseAdd = (): void => {
+  if (props.get_one) {
+    state.isDisabledAdd = true;
+  } else {
+    stateSelect.isDisabled = true;
+    state.isDisabledAdd = true;
+  }
 };
 
 onMounted(async () => {

@@ -179,7 +179,8 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/basetools"
+        exit-path="basetools"
+        route-name="instrument-edit"
         :type="props.is"
         :action="props.action"
         :name="state.entity.name"
@@ -228,7 +229,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useInstrumentStore } from '@/stores/instrument';
 
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';

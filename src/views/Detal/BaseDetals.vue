@@ -113,7 +113,7 @@
     <template v-for="(element, inx) in createDialogElements" :key="inx">
       <RouterLink
         class="detailsdb-dialog__link"
-        :to="element.href"
+        :to="{ name: element.name }"
         :data-testid="`BaseDetals-CreateLink-${element.icon}`"
       >
         <YCard
@@ -195,19 +195,25 @@ const createDialogElements = [
   {
     text: 'Изделие',
     icon: 'the-base-of-the-tool',
-    href: '/createproduct'
+    name: 'product-add'
   },
   {
     text: 'Сборочную единицу',
     icon: 'base-of-assembly-units',
-    href: '/cbed/create'
+    name: 'cbed-add'
   },
   {
     text: 'Деталь',
     icon: 'base-detail',
-    href: '/detal/add'
+    name: 'detal-add'
   }
 ];
+
+const editRouteName = {
+  detal: 'detal-edit',
+  cbed: 'cbed-edit',
+  product: 'product-edit'
+};
 
 const state = reactive({
   loader: false,
@@ -258,14 +264,20 @@ const unmountCloseConfirm = (): void => {
 const createCopy = () => {
   const type = stateSelect.selected.type;
   if (stateSelect.status[type] !== 'passive') {
-    router.push({ path: `/${type}/edit/true/${stateSelect.selected.id}` });
+    router.push({
+      name: editRouteName[type],
+      params: { copy: 'true', id: stateSelect.selected.id }
+    });
   }
 };
 
 const edit = () => {
   const type = stateSelect.selected.type;
   if (stateSelect.status[type] !== 'passive') {
-    router.push({ path: `/${type}/edit/false/${stateSelect.selected.id}` });
+    router.push({
+      name: editRouteName[type],
+      params: { copy: 'false', id: stateSelect.selected.id }
+    });
   }
 };
 

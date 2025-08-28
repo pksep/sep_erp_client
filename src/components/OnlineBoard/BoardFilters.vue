@@ -1,6 +1,6 @@
 <template>
-  <div class="filter" data-testid="BoardFilters-filter">
-    <div class="filter__top">
+  <div data-testid="BoardFilters-filter">
+    <div class="filter">
       <YTooltip hint="Дата по срочности" position="top-center">
         <YCalendar
           is-range
@@ -26,8 +26,12 @@
         @change="unmountWorkingOperation"
         enable-clear-all
       />
+
+      <Chip name="rendess" :value="true" class="board-filters__redness">
+        По готовности (0)
+      </Chip>
     </div>
-    <div class="filter__bottom">
+    <div>
       <OrderFilter
         class="board-filters__order-filter"
         data-testid="BoardFilters-OrderFilter"
@@ -70,6 +74,7 @@ import { unwrapTitle } from '@/utils';
 import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const route = useRoute();
 const userStore = useUsersStore();
@@ -222,12 +227,13 @@ onMounted(async () => {
     : null;
 
   await userStore.getAllUsers({ light: true, checkedCache: false });
-
   await fetchOperations();
 
   const initialUser = userStore.getUsers.find(
-    user => user.id === state.filterObject.employeId
+    user => user.id === state.userInformation?.id
   );
+
+  console.log('initialUser', initialUser);
 
   if (initialUser) {
     state.defaultOption = initialUser.login;
@@ -278,5 +284,9 @@ onMounted(async () => {
 :deep(.filter__header) {
   height: 44px;
   max-width: 310px !important;
+}
+
+.board-filters__redness {
+  align-self: center;
 }
 </style>

@@ -3,11 +3,13 @@
     title="База сборочных единиц"
     :open-modal="state.openModal"
     :is-disabled="stateSelect.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
     :list="props.listCbed"
     :data-testid="props.dataTestid"
     v-model="stateSelect.selected"
     :relative-cbed-id="props.relativeCbedId"
     @response="response"
+    @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
     @unmount="closeMainModal"
   >
@@ -80,6 +82,7 @@ const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
 });
 
 const state = reactive({
+  isDisabledAdd: true,
   units: ['шт', 'л', 'кг', 'м', 'м.куб'],
   selectedItem: {
     id: null,
@@ -99,6 +102,15 @@ const setIgnoreIds = (newIdsToIgnore: number[]): void => {
 
 const response = (list): void => {
   emits('responsCbed', list);
+};
+
+const responseAdd = (): void => {
+  if (props.getOne) {
+    state.isDisabledAdd = true;
+  } else {
+    stateSelect.isDisabled = true;
+    state.isDisabledAdd = true;
+  }
 };
 
 onMounted(() => {

@@ -7,10 +7,7 @@ import {
   ModelCompany,
   UpdateCompanyDtoZodType
 } from '@sep-erp-server/zod-shared/dist/company';
-import {
-  IPaginationReturnData,
-  ModelDocuments
-} from '@sep-erp-server/zod-shared';
+import { IPaginationReturnData } from '@sep-erp-server/zod-shared';
 
 export const useCompanyStore = defineStore('company', {
   state: () => ({
@@ -153,21 +150,6 @@ export const useCompanyStore = defineStore('company', {
       this._companies = this._companies.filter(c => !ids.includes(c.id));
       this._oneCompany = null;
       return true;
-    },
-    async attachFileToCompany(
-      companyId: number,
-      documentId: number
-    ): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/companies/attach-document/${companyId}/${documentId}`,
-        {
-          method: 'put'
-        }
-      );
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      return result;
     },
 
     addCompanyPagination(result: IPaginationReturnData<ModelCompany>) {

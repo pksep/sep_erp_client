@@ -3,7 +3,6 @@
     v-bind="props"
     @unmount-close="closeModal"
     class="short-information__modal"
-    width=""
   >
     <section
       class="short-information"
@@ -71,7 +70,8 @@
           type="outline"
           @click="
             $router.push({
-              path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
+              name: 'instrument-edit',
+              params: { copy: 'false', id: state.getOneNameInstrument.id }
             })
           "
         >
@@ -152,13 +152,15 @@ const closeModal = (): void => {
 watch(
   () => props.open,
   async () => {
-    if (!props.open) return closeModal();
-
+    if (!props.id) return closeModal();
     await instrumentStore.fetchOneNameInstrument(props.id);
     state.getOneNameInstrument.documents = state.getOneNameInstrument?.documents
       ?.length
       ? state.getOneNameInstrument.documents
       : [];
+  },
+  {
+    immediate: true
   }
 );
 </script>

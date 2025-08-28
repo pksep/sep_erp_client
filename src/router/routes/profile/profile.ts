@@ -6,9 +6,7 @@ const profileChildrens: RouteRecordRaw[] = [
     path: ':id',
     name: 'profile',
     component: () => import('@/views/Profile/ProfilePage.vue'),
-    meta: {
-      title: 'Мой профиль'
-    },
+
     props: true,
     beforeEnter: to => {
       const authStore = useAuthStore();
@@ -26,7 +24,10 @@ const profileChildrens: RouteRecordRaw[] = [
 
 const profileRoute: RouteRecordRaw = {
   path: '/profile',
-  children: profileChildrens
+  children: profileChildrens,
+  meta: {
+    title: 'Мой профиль'
+  }
 };
 
 export default profileRoute;

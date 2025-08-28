@@ -4,10 +4,7 @@ const settingsChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'settings',
-    component: () => import('@/views/Settings'),
-    meta: {
-      title: 'Настройки'
-    }
+    component: () => import('@/views/Settings')
   },
   {
     path: 'materials/:instance',
@@ -145,7 +142,10 @@ const settingsChildren: RouteRecordRaw[] = [
 
 const settingsRoute: RouteRecordRaw = {
   path: '/settings',
-  children: settingsChildren
+  children: settingsChildren,
+  meta: {
+    title: 'Настройки'
+  }
 };
 
 export default settingsRoute;

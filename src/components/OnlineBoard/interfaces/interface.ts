@@ -23,6 +23,7 @@ export interface IOperationTabelProps {
 export interface IFilterObject {
   productionWorkType: StockOrderType;
   typeOperationId: number | null;
+  typeOperationIds?: number[] | null;
   employeIds: number[];
   searchStr: string;
   byParents: {

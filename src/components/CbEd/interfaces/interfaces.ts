@@ -9,7 +9,7 @@ export interface IListCbedType extends IListType {}
 export interface IModalBaseCbedProps extends IDataTestidProp, IYModal {
   getListCbed?: boolean;
   listCbed?: IListCbedType[];
-  get_one?: boolean;
+  getOne?: boolean;
   relativeCbedId: number;
   parentCbeds?: ModelCbed[];
 }

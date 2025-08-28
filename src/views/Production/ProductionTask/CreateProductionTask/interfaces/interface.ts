@@ -1,5 +1,7 @@
 import { SortReadinesEnum, StockOrderType } from '@sep-erp-server/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
+import { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IFilterObjectProdTask {
   byParents: {
@@ -13,20 +15,15 @@ export interface IFilterObjectProdTask {
     orderId: number | null | number[];
   };
   childrenByProductionTaskIds: number[] | null;
-  onlyDeficit: boolean;
+  onlyDeficit?: boolean;
   searchStr: string;
   range: { start: string; end: string } | null;
   typeOperationIds: number[];
 }
 
 export interface IProdTaskState {
-  productionOperationType: StockOrderType;
   filterObject: IFilterObjectProdTask;
-  shipmentsModalKey: string | null;
-  productionTaskModalKey: string | null;
-  keyDataPickter: number;
-  getTypeOperations: any;
-  operationFilterOptions: any[];
+  operations: any[];
 }
 
 export interface IDescriptionFilters {
@@ -42,3 +39,10 @@ export interface IDescriptionFilters {
   };
   typeOperationIds: number[];
 }
+
+export interface ICreateProductionTask extends IDataTestidProp {
+  productionOperationType?: StockOrderType;
+  productionTaskId?: number;
+}
+
+export interface IModalPTSortProps extends ICreateProductionTask, IYModal {}

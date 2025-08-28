@@ -1,6 +1,7 @@
 <template>
   <Creator
     title="Создание изделия"
+    route-name="product-edit"
     :is="ActionEntityTypes.product"
     :action="ActionsEnum.create"
     :store="productStore"
@@ -27,7 +28,11 @@ const saveProduct = async (
     done();
     setTimeout(() => {
       router.push({
-        path: `/product/edit/false/${res.id}`
+        name: 'product-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }
