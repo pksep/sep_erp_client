@@ -770,7 +770,7 @@ const markActualisation = (): void => {
   state.actualKol = state.currentMark.kol;
   state.quantityShipped = state.currentMark.quantity_shipped;
   state.brak = state.currentMark.brak;
-  state.date = state.currentMark.date_build;
+  state.date = new Date(state.currentMark.date_build);
 
   state.executionTime = state.currentMark.execution_time || 0;
 };
