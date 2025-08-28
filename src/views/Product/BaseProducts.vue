@@ -1,47 +1,53 @@
 <template>
-  <Loader v-if="state.loader" data-testid="BaseDetals-Loader" />
-  <BasePage class="detailsdb" data-testid="BaseDetals-Container-MainContainer">
+  <Loader v-if="state.loader" data-testid="BaseProducts-Loader" />
+  <BasePage
+    class="productsdb"
+    data-testid="BaseProducts-Container-MainContainer"
+  >
     <template #title>База изделий, сборок и деталей</template>
 
     <template #default>
-      <div class="detailsdb__header" data-testid="BaseDetals-Header-Container">
+      <div
+        class="productsdb__header"
+        data-testid="BaseProducts-Header-Container"
+      >
         <Filter
           @unmount="unmountFilterParams"
           disable-sort-by-own
           add-filter-by-discontinued
-          data-testid="BaseDetals-Filter-Component"
+          data-testid="BaseProducts-Filter-Component"
         />
       </div>
       <section
-        class="detailsdb__tables"
-        data-testid="BaseDetals-Tables-Container"
+        class="productsdb__tables"
+        data-testid="BaseProducts-Tables-Container"
       >
         <TableProduct
-          data-testid="BaseDetals-Table-Product"
+          data-testid="BaseProducts-Table-Product"
           @unmount_set_product="setProduct"
           @unmount_db_set_product="infoModalProduct"
           :filter-params="state.filterParams"
         />
         <TableCbed
-          data-testid="BaseDetals-Table-Cbed"
+          data-testid="BaseProducts-Table-Cbed"
           @unmount_set_cbed="setCbed"
           @unmount_db_set_cbed="infoModalCbed"
           :filter-params="state.filterParams"
           :listCbed="state.oneProductListCbed"
         />
         <TableDetal
-          data-testid="BaseDetals-Table-Detal"
+          data-testid="BaseProducts-Table-Detal"
           @unmount_set_detal="setDetals"
           @unmount_db_set_detal="infoDetal"
           :filter-params="state.filterParams"
           :listDetal="state.oneProductListDetal"
         />
       </section>
-      <div class="detailsdb__editing" v-if="state.hasAcess">
+      <div class="productsdb__editing" v-if="state.hasAcess">
         <YButton
           size="small"
           type="primary"
-          data-testid="BaseDetals-Button-Create"
+          data-testid="BaseProducts-Button-Create"
           @click="state.dialogOpen = true"
         >
           <template v-slot:left-icon>
@@ -53,7 +59,7 @@
           size="small"
           :disabled="state.isDisabled"
           @click="createCopy"
-          data-testid="BaseDetals-Button-CreateCopy"
+          data-testid="BaseProducts-Button-CreateCopy"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
@@ -61,7 +67,7 @@
           Создать копированием
         </YButton>
         <YButton
-          data-testid="BaseDetals-Button-Edit"
+          data-testid="BaseProducts-Button-Edit"
           size="small"
           :disabled="state.isDisabled"
           @click="edit"
@@ -75,7 +81,7 @@
           size="small"
           :disabled="state.isDisabled"
           @click="openBanDialog"
-          data-testid="BaseDetals-Button-Archive"
+          data-testid="BaseProducts-Button-Archive"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="archive" />
@@ -100,8 +106,8 @@
     </template>
   </ModalConfirm>
   <YDialog
-    data-testid="BaseDetals-Dialog-CreateOptions"
-    class="detailsdb-dialog"
+    data-testid="BaseProducts-Dialog-CreateOptions"
+    class="productsdb-dialog"
     v-show="state.dialogOpen"
     :open="state.dialogOpen"
     height="260px"
@@ -109,21 +115,21 @@
   >
     <template v-for="(element, inx) in createDialogElements" :key="inx">
       <RouterLink
-        class="detailsdb-dialog__link"
+        class="productsdb-dialog__link"
         :to="{ name: element.name }"
-        :data-testid="`BaseDetals-CreateLink-${element.icon}`"
+        :data-testid="`BaseProducts-CreateLink-${element.icon}`"
       >
         <YCard
-          class="detailsdb-dialog__card"
-          :data-testid="`BaseDetals-CreatLink-Card${element.icon}`"
+          class="productsdb-dialog__card"
+          :data-testid="`BaseProducts-CreatLink-Card${element.icon}`"
         >
           <YIcon
-            class="detailsdb-dialog__icon"
+            class="productsdb-dialog__icon"
             :name="element.icon"
             color="#77A6FF"
-            :data-testid="`BaseDetals-CreatLink-Card${element.icon}`"
+            :data-testid="`BaseProducts-CreatLink-Card${element.icon}`"
           />
-          <span :data-testid="`BaseDetals-CreatLink-Title${element.icon}`">
+          <span :data-testid="`BaseProducts-CreatLink-Title${element.icon}`">
             {{ element.text }}
           </span>
         </YCard>
@@ -131,19 +137,19 @@
     </template>
   </YDialog>
   <ModalDetal
-    :data-testid="`BaseDetals-Modal-Detal${state.detalModalKey}`"
+    :data-testid="`BaseProducts-Modal-Detal${state.detalModalKey}`"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
     @unmount="state.parametrs_detal = null"
   />
   <ModalCbed
-    :data-testid="`BaseDetals-Modal-Cbed${state.cbedModalKey}`"
+    :data-testid="`BaseProducts-Modal-Cbed${state.cbedModalKey}`"
     :id="state.parametrs_cbed"
     v-if="state.parametrs_cbed"
     @unmount="state.parametrs_cbed = null"
   />
   <ModalProduct
-    :data-testid="`BaseDetals-Modal-Product${state.productModalKey}`"
+    :data-testid="`BaseProducts-Modal-Product${state.productModalKey}`"
     v-if="state.parametrs_product"
     :id="state.parametrs_product"
     @unmount="state.parametrs_product = null"
@@ -152,16 +158,16 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { computed, reactive, watch } from 'vue';
-import Filter from '@/UI/Filter';
+import Filter from '@/UI/Filter.vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import TableCbed from '@/components/CbEd/TableCbed';
-import TableDetal from '@/components/BaseDetal/TableDetal';
-import TableProduct from '@/components/BaseProduct/TableProduct';
+import TableCbed from '@/components/CbEd/TableCbed.vue';
+import TableDetal from '@/components/BaseDetal/TableDetal.vue';
+import TableProduct from '@/components/BaseProduct/TableProduct.vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -242,7 +248,7 @@ const state = reactive({
   },
   getAuth: computed(() => authStore.getAuth),
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
 
@@ -453,7 +459,7 @@ const banned = async () => {
 :global(.container) {
   margin-left: 240px;
 }
-.detailsdb {
+.productsdb {
   display: grid;
   justify-content: start;
 }
@@ -462,12 +468,12 @@ const banned = async () => {
   background: #f8f8f9;
 }
 
-.detailsdb__title {
+.productsdb__title {
   margin: 8px 0 15px;
   font-size: 18px;
 }
 
-.detailsdb__tables {
+.productsdb__tables {
   display: grid;
   grid-template-columns: repeat(3, 0.8fr);
   justify-items: center;
@@ -475,14 +481,14 @@ const banned = async () => {
   gap: 10px;
 }
 
-.detailsdb__editing {
+.productsdb__editing {
   display: flex;
   gap: 10px;
   margin-top: 10px;
   justify-content: flex-end;
 }
 
-.detailsdb-dialog__link {
+.productsdb-dialog__link {
   &:first-child {
     margin-left: 24px;
   }
@@ -495,7 +501,7 @@ const banned = async () => {
   gap: 20px;
 }
 
-.detailsdb-dialog__card {
+.productsdb-dialog__card {
   padding: 50px 30px !important;
   & span {
     max-width: 62px;
@@ -503,7 +509,7 @@ const banned = async () => {
   }
 }
 
-.detailsdb-dialog__icon {
+.productsdb-dialog__icon {
   width: 2.85rem;
   height: 2.85rem;
   margin-right: 5px;
