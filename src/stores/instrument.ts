@@ -286,6 +286,7 @@ export const useInstrumentStore = defineStore('instrument', {
         return null;
       }
       showMessage('Успешно', 'Инструмент успешно перенесён в архив', 's');
+      this._nameInstrument = null;
       this.hideNameInstrument(id);
     },
     async fetchAllInstruments(): Promise<void> {
