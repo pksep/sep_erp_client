@@ -5,10 +5,7 @@
     <template #default>
       <TableInstrumentList />
       <div class="action-btns" v-if="state.hasAcess">
-        <YButton
-          size="small"
-          @click="$router.push({ path: '/instrument/add/create/' })"
-        >
+        <YButton size="small" @click="$router.push({ name: 'instrument-add' })">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
@@ -19,7 +16,11 @@
           :disabled="!state.isSelected"
           @click="
             $router.push({
-              path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
+              name: 'instrument-edit',
+              params: {
+                copy: 'true',
+                id: state.getOneNameInstrument.id
+              }
             })
           "
         >
@@ -33,7 +34,11 @@
           :disabled="!state.isSelected"
           @click="
             $router.push({
-              path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
+              name: 'instrument-edit',
+              params: {
+                copy: 'false',
+                id: state.getOneNameInstrument.id
+              }
             })
           "
         >

@@ -259,7 +259,8 @@
       </section>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/basedetals"
+        exit-path="basedetals"
+        :route-name
         :type="props.is"
         :action="props.action"
         :name="state.entity.name"

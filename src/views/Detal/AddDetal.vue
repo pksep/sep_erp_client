@@ -3,6 +3,7 @@
     v-model="state.entity"
     data-testid="AddDetal"
     title="Создать деталь"
+    route-name="detal-edit"
     :is="ActionEntityTypes.detal"
     :action="ActionsEnum.create"
     :store="detalStore"
@@ -62,7 +63,11 @@ const saveDetal = async (
     done();
     setTimeout(() => {
       router.push({
-        path: `/detal/edit/false/${res.id}`
+        name: 'detal-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }

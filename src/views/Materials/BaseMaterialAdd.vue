@@ -99,7 +99,11 @@ const saveMaterial = async (formData: FormData): Promise<void> => {
     showMessage('', `Материал успешно Создана.`, 's');
     setTimeout(() => {
       router.push({
-        path: `/material/edit/false/${res.id}`
+        name: 'material-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }

@@ -95,7 +95,7 @@ onMounted(async () => {
   router.beforeEach(async (to, from, next) => {
     if (state.getRoleAccesses) {
       const assets = await accessesFunction(
-        to.path,
+        String(to.name ?? ''),
         state.getRoleAccesses.accesses
       );
       if (!assets) {

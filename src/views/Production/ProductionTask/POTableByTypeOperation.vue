@@ -96,6 +96,7 @@
             data-testid="POTableByTypeOperation-TableExecutors"
           >
             <YSelectFilter
+              style="width: max-content; margin: auto"
               class="editor__information-responsible"
               :options="state.getUsersForMultiselect"
               :default-option="defaultUser?.[inx]?.login"
@@ -190,6 +191,13 @@ onMounted(async () => {
       }
     }
 
+    if (responsibleUsers.length > 0) {
+      props.items.forEach(item => {
+        if (item.selectedUsers.length === 0)
+          item.selectedUsers = [responsibleUsers[0].id];
+      });
+    }
+
     state.getUsersForMultiselect = [...responsibleUsers, ...otherUsers];
     defaultUser.value = props.items
       .map(item => item.selectedUsers)
@@ -202,7 +210,7 @@ onMounted(async () => {
 
 <style scoped>
 :deep(.select-list-yui-kit__list) {
-  transform: translateX(-345px);
+  transform: translateX(-285px);
   text-align: left;
   top: 180px;
 }

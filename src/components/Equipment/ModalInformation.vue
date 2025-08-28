@@ -64,7 +64,8 @@
           type="outline"
           @click="
             $router.push({
-              path: `/equipment/edit/false/${state.equipment.id}`
+              name: 'equipment-edit',
+              params: { copy: 'false', id: state.equipment.id }
             })
           "
         >

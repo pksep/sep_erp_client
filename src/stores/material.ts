@@ -8,7 +8,6 @@ import {
   GetMaterialsProviderPaginateDtoZodType,
   IGetArchiveEntities,
   IPaginationReturnData,
-  ModelDocuments,
   ModelMaterial,
   ModelSubtypeMaterial,
   ModelTypeMaterial,
@@ -353,12 +352,11 @@ export const useMaterialStore = defineStore('material', {
       id: number;
       light: boolean;
     }): Promise<ModelMaterial> {
-      const res = await Req(
+      const result = await Reqi(
         `api/material/material/get/${data.id}/${data.light}`
       );
-      if (!res.ok) return null;
+      if (!result) return null;
 
-      const result = await res.json();
       this.addOneMaterial(result);
       return result;
     },
@@ -501,12 +499,6 @@ export const useMaterialStore = defineStore('material', {
       return [];
     },
 
-    async attachFileToMaterial(data: {
-      materialId: number;
-      fileId: number;
-    }): Promise<ModelDocuments> {
-      return await Reqi(`api/material/files/${data.materialId}/${data.fileId}`);
-    },
     /**
      *
      * @param {*} data {

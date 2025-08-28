@@ -64,7 +64,11 @@ const saveInventary = async (formData: FormData): Promise<void> => {
 
     setTimeout(() => {
       router.push({
-        path: `/inventary/edit/false/${res.id}`
+        name: 'inventary-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }
@@ -91,7 +95,11 @@ const checkedUpdate = async () => {
 };
 
 const getInventory = async (id: number): Promise<void> => {
-  await inventaryStore.fetchOneInventary(id);
+  const res = await inventaryStore.fetchOneInventary(id);
+  if (!res) {
+    router.push('/404');
+    return;
+  }
   await checkedUpdate();
 };
 

@@ -51,7 +51,7 @@ const state = reactive({
   operations: computed(() => props.operations)
 });
 
-const openModalOperation = operation => {
+const openModalOperation = async operation => {
   state.selectOperation = operation;
 };
 

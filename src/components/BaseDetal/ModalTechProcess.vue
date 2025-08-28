@@ -739,12 +739,6 @@ th.table-yui-kit__th {
   gap: 10px;
 }
 
-.drag-handle {
-  cursor: move;
-  touch-action: none;
-  user-select: none;
-}
-
 .attachment_links {
   padding: 0;
 

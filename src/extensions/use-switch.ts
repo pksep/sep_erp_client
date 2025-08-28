@@ -1,10 +1,10 @@
-import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import { ref } from 'vue';
 
 /**
  * Composable функция для обработки YSwitch компонента с заменой значение на другое имя
  */
-const useSwitch = <T>(arrSwitchEntity: { label: string; value: T }[]) => {
+const useSwitch = <T>(arrSwitchEntity: ISwtichItem<T>[]) => {
   /**
    * Из возвращаем необходимое значение при событии
    * @param choosed
