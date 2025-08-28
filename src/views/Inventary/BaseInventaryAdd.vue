@@ -25,7 +25,11 @@ const saveInventary = async (formData: FormData): Promise<void> => {
 
     setTimeout(() => {
       router.push({
-        path: `/inventary/edit/false/${res.id}`
+        name: 'inventary-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }

@@ -118,9 +118,7 @@
                   <YTableTd
                     class="center link"
                     data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
-                    @click="
-                      openInNewTab(`/complect_kit/${state.ass.id}/null/null`)
-                    "
+                    @click="handleOpenComplect(state.ass.id)"
                   >
                     {{ state.ass.collected }}
                   </YTableTd>
@@ -663,11 +661,7 @@
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsCell`"
-                      @click="
-                        openInNewTab(
-                          `/complect_kit/${cbed.assemble.id}/null/null`
-                        )
-                      "
+                      @click="handleOpenComplect(cbed.assemble.id)"
                     >
                       {{ cbed?.assemble?.collected || 0 }}
                     </YTableTd>
@@ -728,9 +722,7 @@
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-InKitsCell`"
                       @click="
-                        openInNewTab(
-                          `/complect_kit/0/${cbed.id}/${Neo4jEntityTypes.cbed}`
-                        )
+                        handleOpenComplect(0, cbed.id, Neo4jEntityTypes.cbed)
                       "
                     >
                       {{ cbed.in_kit }}
@@ -1109,9 +1101,7 @@
                       class="center link"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-InKitsCell`"
                       @click="
-                        openInNewTab(
-                          `/complect_kit/0/${det.id}/${Neo4jEntityTypes.detal}`
-                        )
+                        handleOpenComplect(0, det.id, Neo4jEntityTypes.detal)
                       "
                     >
                       {{ det.in_kit }}
@@ -1901,6 +1891,7 @@ import { useMaterialStore } from '@/stores/material';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
+import { useRouter } from 'vue-router';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -1910,6 +1901,7 @@ const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const productStore = useProductStore();
 const metalWorkingStore = useMetalworkingStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
@@ -2036,6 +2028,22 @@ const unmountOperationPathMo = async metall => {
   state.metalProps = null;
 };
 
+const handleOpenComplect = (
+  id: number,
+  childId: string = 'null',
+  childType: string = 'null'
+): void => {
+  const route = router.resolve({
+    name: 'complect-kit',
+    params: {
+      id,
+      childId,
+      childType
+    }
+  });
+  openInNewTab(route.fullPath);
+};
+
 const getPrecentComplect = (ass: any): number => {
   if (!ass?.collected) return 0;
 
@@ -2067,7 +2075,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const falseStatus = () => {

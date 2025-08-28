@@ -135,7 +135,8 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/baseequipment"
+        exit-path="baseequipment"
+        route-name="equipment-edit"
         :type="props.is"
         :action="props.action"
         :name="state.entity.name"
@@ -166,7 +167,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ModelEquipment } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ICreatorProps } from '@/layouts/interfaces/interfaces';

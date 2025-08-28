@@ -143,7 +143,7 @@ watch(
 
 const handleClickRow = (userId: number): void => {
   router.push({
-    name: 'Результаты работ ',
+    name: 'resultwork',
     query: {
       userId
     }
@@ -152,7 +152,7 @@ const handleClickRow = (userId: number): void => {
 
 const handleMiddleClickRow = (userId: number): void => {
   const route = router.resolve({
-    name: 'Результаты работ ',
+    name: 'resultwork',
     query: {
       userId
     }

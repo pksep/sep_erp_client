@@ -18,7 +18,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import CreatorInstrument from '@/views/Instrument/CreatorInstrument';
+import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
 import Loader from '@/UI/Loader.vue';
 
 const route = useRoute();
@@ -64,7 +64,11 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
     const res = await instrumentStore.addNameInstrument(formData);
     setTimeout(() => {
       router.push({
-        path: `/instrument/edit/false/${res.id}`
+        name: 'instrument-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }

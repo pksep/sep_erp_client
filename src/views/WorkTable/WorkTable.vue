@@ -14,7 +14,7 @@
             <Card
               class="card"
               v-for="operation of state.getTypeOperations"
-              :key="operation"
+              :key="operation.id"
               @click="openWorkerByOperation(operation)"
             >
               {{ operation.name }} ({{ operation.countWorking }})
@@ -49,11 +49,14 @@ const state = reactive({
 });
 
 const openWorkerByOperation = oper => {
-  const str =
-    state.isWorker === 0
-      ? '/metalloworking/operation-metall/'
-      : '/assembly/operation-assemble/';
-  router.push({ path: `${str}${oper.id}/${oper.name}` });
+  const str = state.isWorker === 0 ? 'operation-metall' : 'operation-assemble';
+  router.push({
+    name: str,
+    params: {
+      operationId: oper.id,
+      operationName: oper.name
+    }
+  });
 };
 
 const filterTypeWorkers = async ({ index }) => {

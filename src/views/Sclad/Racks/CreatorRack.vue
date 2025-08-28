@@ -146,11 +146,12 @@
         </div>
       </div>
       <ButtonSaveAndCancel
+        exit-path="racks"
+        route-name="rack-edit"
+        id="editor-buttons"
         :type="ActionEntityTypes.rack"
         :action="props.type"
-        id="editor-buttons"
         :data-testid="`${props.dataTestid}-EditorButtons`"
-        exit-path="/racks"
         @print="printRack"
         @save="createRack"
       />
@@ -279,9 +280,13 @@ const createRack = async (): Promise<void> => {
     });
     if (res.id) {
       showMessage('', 'Стеллаж создан успешно', 's');
+      const route = router.resolve({
+        name: 'rack-edit',
+        params: { id: res.id }
+      });
       setTimeout(() => {
         router.push({
-          path: `/racks/edit/${res.id}`
+          path: route.fullPath
         });
       }, 3000);
     }
@@ -297,7 +302,7 @@ const createRack = async (): Promise<void> => {
       // state.isRackChanged = false;
       setTimeout(() => {
         router.push({
-          path: `/racks/edit/${res.id}`
+          path: route.fullPath
         });
       }, 1000);
     }

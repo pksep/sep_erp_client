@@ -19,7 +19,12 @@
         size="small"
         type="primary"
         class="action-btns__btn"
-        @click="router.push(`/addorder/false/false/${0}`)"
+        @click="
+          router.push({
+            name: 'issueshipment-add-order',
+            params: { edit: 'false', parent: 'null', id: 'null' }
+          })
+        "
         data-testid="IssueShipment-ActionsButtons-AddOrder"
       >
         <template v-slot:left-icon>
@@ -33,7 +38,12 @@
         type="primary"
         @click="
           router.push({
-            path: `/addorder/true/false/${state.selectShipments.id}`
+            name: 'issueshipment-edit-order',
+            params: {
+              edit: 'true',
+              parent: 'false',
+              id: state.selectShipments.id
+            }
           })
         "
         :disabled="!state.selectShipments"

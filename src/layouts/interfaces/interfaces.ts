@@ -1,6 +1,7 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes, UnitsEnum } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { RouteRecordName } from 'vue-router';
 
 export interface ICreatorProps extends IDataTestidProp {
   title: string;
@@ -8,6 +9,7 @@ export interface ICreatorProps extends IDataTestidProp {
   action: ActionsEnum;
   store?: any;
   style?: any;
+  routeName: RouteRecordName;
 }
 
 export interface IListType {

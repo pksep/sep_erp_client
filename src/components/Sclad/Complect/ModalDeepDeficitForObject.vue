@@ -1406,6 +1406,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 import { useCompanyStore } from '@/stores/company';
+import { useRouter } from 'vue-router';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
@@ -1414,6 +1415,7 @@ const authStore = useAuthStore();
 const companyStore = useCompanyStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalDeepDeficitForObjectProps>(), {});
 const emit = defineEmits(['unmount']);
@@ -1506,7 +1508,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const pushingComplect = async () => {
@@ -1650,9 +1659,15 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
 
   if (assemble?.length) {
     const assemblyId = assemble[0].id;
-    window.open(
-      `${window.location.origin}/complect_kit/${assemblyId}/null/null`
-    );
+    const { href } = router.resolve({
+      name: 'complect-kit',
+      params: {
+        id: assemblyId,
+        childId: 'null',
+        childType: 'null'
+      }
+    });
+    openInNewTab(href);
   } else {
     showMessage('', 'Изделие не отправлено на сборку', 'i');
   }

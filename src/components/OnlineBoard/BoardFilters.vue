@@ -229,12 +229,13 @@ onMounted(async () => {
     : null;
 
   await userStore.getAllUsers({ light: true, checkedCache: false });
-
   await fetchOperations();
 
   const initialUser = userStore.getUsers.find(
-    user => user.id === state.filterObject.employeId
+    user => user.id === state.userInformation?.id
   );
+
+  console.log('initialUser', initialUser);
 
   if (initialUser) {
     state.defaultOption = initialUser.login;

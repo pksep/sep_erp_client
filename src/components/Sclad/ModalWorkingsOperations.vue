@@ -80,11 +80,19 @@ const showOperation = (oper: ModelTypeOperation) => {
 
   if (props.isType === ProductionOperationType.assembly)
     router.replace({
-      path: `/assembly/operation-assemble/${oper.id}/${oper.name}`
+      name: 'assemblysclad-operation-assembly',
+      params: {
+        operationId: oper.id,
+        operationName: oper.name
+      }
     });
   if (props.isType === ProductionOperationType.metalworking)
-    router.replace({
-      path: `/metalloworking/operation-metall/${oper.id}/${oper.name}`
+    router.push({
+      name: 'metalloworkingsclad-operation-metall',
+      params: {
+        operationId: oper.id,
+        operationName: oper.name
+      }
     });
 };
 

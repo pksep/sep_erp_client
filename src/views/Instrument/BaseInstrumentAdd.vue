@@ -36,7 +36,11 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
   if (res) {
     setTimeout(() => {
       router.push({
-        path: `/instrument/edit/false/${res.id}`
+        name: 'instrument-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }

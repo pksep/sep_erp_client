@@ -70,7 +70,8 @@
           type="outline"
           @click="
             $router.push({
-              path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
+              name: 'instrument-edit',
+              params: { copy: 'false', id: state.getOneNameInstrument.id }
             })
           "
         >
