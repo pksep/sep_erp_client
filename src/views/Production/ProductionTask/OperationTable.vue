@@ -4,7 +4,9 @@
     class="operations"
     :data-testid="props.dataTestid"
   >
-    <h3 data-testid="OperationTable-Title">{{ props.title }}</h3>
+    <h3 data-testid="OperationTable-Title" v-if="!props.inModal">
+      {{ props.title }}
+    </h3>
     <div class="content" data-testid="OperationTable-Block">
       <YTooltip
         v-for="item of state.operations"
@@ -18,7 +20,8 @@
           :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
           :class="{
             'type-operation': true,
-            'no-users': isNotSelectedUsers(item)
+            'no-users': isNotSelectedUsers(item),
+            'in-modal': props.inModal
           }"
         >
           {{ item.full_name }} ({{ item.counts }})
@@ -71,6 +74,7 @@ const isNotSelectedUsers = (operation: any): boolean => {
   letter-spacing: 0;
   color: var(--black3);
   width: 100%;
+  min-height: 105px;
   height: 100%;
 }
 
@@ -80,14 +84,13 @@ const isNotSelectedUsers = (operation: any): boolean => {
     font-size: 18px;
     line-height: 100%;
     letter-spacing: 0;
-    margin: 0;
+    margin: 0 0 15px;
   }
 
   & .content {
-    margin-top: 15px;
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px 15px;
-    grid-template-columns: repeat(3, 1fr);
 
     & .type-operation {
       margin: 0;
@@ -99,6 +102,10 @@ const isNotSelectedUsers = (operation: any): boolean => {
       font-weight: 400;
       font-size: 14px;
       line-height: 18px;
+
+      &.in-modal {
+        background-color: var(--white);
+      }
 
       &.no-users {
         background-color: var(--red3);
