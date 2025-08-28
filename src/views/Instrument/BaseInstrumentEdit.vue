@@ -101,7 +101,7 @@ onMounted(async () => {
   state.loader = true;
   const res = await instrumentStore.fetchOneNameInstrument(+route.params.id);
   if (!res) {
-    router.push('/404');
+    router.push({ name: 'not-found' });
     return;
   }
   await checkedUpdate();
