@@ -91,11 +91,11 @@ import TableContacts from '@/views/Contact/TableContacts.vue';
 import ModalContact from '@/components/Contact/ModalContact.vue';
 import { useContactsStore } from '@/stores/contacts';
 import FilterType from '@/UI/FilterType.vue';
-import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import FilterByCompany from '@/components/Company/FilterByCompany.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { ModelCompany } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const state = reactive({

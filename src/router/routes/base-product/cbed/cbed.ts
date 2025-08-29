@@ -7,14 +7,14 @@ const cbedChildren: RouteRecordRaw[] = [
     path: '/cbed/edit/:copy/:id',
     name: 'cbed-edit',
     component: EditCbed,
-    meta: { parent: '/basedetals', title: 'Редактирование сборочной единицы' }
+    meta: { parent: '/baseproduct', title: 'Редактирование сборочной единицы' }
   },
 
   {
     path: 'add',
     name: 'cbed-add',
     component: CreateCbed,
-    meta: { parent: '/basedetals', title: 'Создание сборочной единицы' }
+    meta: { parent: '/baseproduct', title: 'Создание сборочной единицы' }
   }
 ];
 

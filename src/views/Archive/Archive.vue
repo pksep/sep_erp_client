@@ -51,7 +51,6 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
-
 const state = reactive({
   loader: false,
   searchString: '',

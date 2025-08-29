@@ -387,11 +387,12 @@ import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import AttachContactComponent from '@/components/Contact/AttachContactComponent.vue';
 import SelectAttachment from '@/components/Company/SelectAttachment.vue';
-import { EnumCompanyType, ModelDocuments } from '@sep-erp-server/zod-shared';
 import {
+  EnumCompanyType,
+  ModelDocuments,
   CreateCompanyDtoZodType,
   UpdateCompanyDtoZodType
-} from '@sep-erp-server/zod-shared/dist/company';
+} from '@sep-erp-server/zod-shared';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';

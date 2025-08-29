@@ -220,7 +220,7 @@ export default {
     library: 'Библиотека',
     tasks: 'Задачи',
     unitDatabase: 'База сборочных единиц',
-    partsDatabase: 'База деталей',
+    partsDatabase: 'База продукции',
     material: 'База материалов',
     equipment: 'База инструмента и оснастки',
     base: 'База оборудования',
