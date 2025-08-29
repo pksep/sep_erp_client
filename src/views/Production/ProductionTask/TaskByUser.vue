@@ -43,8 +43,10 @@ import {
   ModelOperation,
   moreMinusNum,
   ProductionOperationType,
-  StockOrderType
+  StockOrderType,
+  worksHors
 } from '@sep-erp-server/zod-shared';
+import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 
 const route = useRoute();
 const router = useRouter();
@@ -101,9 +103,7 @@ const getTaskByUserItem = (
       ? getOperation(item.userOperations.after, item.myQuantity)
       : null,
     marks: item.userOperations?.current?.marks?.map(getMark) || [],
-    timeToPrepare: getTimeFromMinuts(
-      item.operationExecutionTime * item.myQuantity
-    ),
+    timeToPrepare: getTimeToProduction(item),
     productionTaskId,
     productionOperationType: operationTypeAssign[stockOrderType]
   };
@@ -159,31 +159,21 @@ const getOperation = (
   };
 };
 
+const getTimeToProduction = (item: any): string => {
+  const operation = item.userOperations?.current;
+  if (!operation) return '0 / 0';
+  const timeInMinute = worksHors(operation, item.myQuantity);
+
+  return getTimeFromMinute(timeInMinute);
+};
+
 const getMark = (mark: ModelMarks): IExecutiveMark => {
   return {
     id: mark.id,
     countComplited: mark.kol,
     dateExecution: dateToFormat(mark.date_build),
-    timeExecution: getTime(mark.execution_time)
+    timeExecution: getTimeFromHour(mark.execution_time)
   };
-};
-
-/**
- * Получаем строку времени по часу
- * @param hour
- */
-const getTime = (hour: number): string => {
-  const minuts = hour * 60;
-
-  const hourLabel = Number(hour.toFixed(2));
-  const minutsLabel = Number(minuts.toFixed(2));
-
-  return `${hourLabel} / ${minutsLabel}`;
-};
-
-const getTimeFromMinuts = (minuts: number): string => {
-  const hour = minuts / 60;
-  return getTime(hour);
 };
 
 const getProductionTaskProps = (position: any): IExecutiveBodyProps => {

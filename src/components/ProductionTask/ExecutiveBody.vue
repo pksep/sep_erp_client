@@ -110,7 +110,7 @@ const state = reactive<{
 }
 
 .executive-body__description {
-  max-width: 490px;
+  max-width: 510px;
   width: 100%;
 }
 
