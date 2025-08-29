@@ -29,13 +29,29 @@ const state = reactive({
 const chooseResult = async (value: ResultSearchType) => {
   await router.push(`/`);
   if (value.banned) {
-    await router.push(`/archive?type=${value.type}&q=${value.searchResult}`);
+    await router.push({
+      name: 'archive',
+      query: {
+        type: value.type,
+        q: value.searchResult
+      }
+    });
   } else if (value.isRemain) {
-    await router.push(
-      `/ostatokprod?type=${value.type}&q=${value.searchResult}`
-    );
+    await router.push({
+      name: 'ostatokprod',
+      query: {
+        type: value.type,
+        q: value.searchResult
+      }
+    });
   } else {
-    await router.push(`/${value.type}/edit/false/${value.id}`);
+    await router.push({
+      name: `${value.type}-edit`,
+      params: {
+        copy: 'false',
+        id: value.id
+      }
+    });
   }
   state.query = '';
   searchStore.setResults([]);
