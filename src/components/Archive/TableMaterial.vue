@@ -27,10 +27,12 @@
       </tr>
       <tr data-testid="TableMaterial-SearchRow">
         <td colspan="2" data-testid="TableMaterial-Search">
-          <Search
+          <YSearch
             :placeholder="'Поиск по Наименованию'"
-            @unmount="keySearch"
             data-testid="TableMaterial-SearchInput"
+            show-history
+            @enter="keySearch"
+            :default-value="state.searchString"
           />
         </td>
       </tr>
@@ -70,7 +72,7 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { computed, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 
 const materialStore = useMaterialStore();
@@ -79,8 +81,11 @@ const state = reactive({
   selected: null,
   tr: null,
   loader: false,
+  searchString: '',
   getAllMaterials: computed(() => materialStore.getAllMaterials)
 });
+
+const searchParams = new URLSearchParams(window.location.search);
 
 const setObject = (mat, e) => {
   state.selected = mat;
@@ -92,6 +97,14 @@ const keySearch = async (str: string): Promise<void> => {
   await materialStore.fetchGetArchiveMaterials({ searchString: str });
   state.loader = false;
 };
+
+onMounted(() => {
+  state.searchString = searchParams.get('q') || '';
+  if (searchParams.get('q')) {
+    const url = new URL(window.location.href);
+    window.history.replaceState({}, '', `${url.pathname}`);
+  }
+});
 </script>
 <style>
 .table_content {

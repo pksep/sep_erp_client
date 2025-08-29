@@ -103,7 +103,7 @@ const state = reactive<{
       values: [
         'baseFile',
         'toolsAndAccessories',
-        'baseDetal',
+        'baseProduct',
         'baseMaterial',
         'baseTech',
         'baseEquipment'

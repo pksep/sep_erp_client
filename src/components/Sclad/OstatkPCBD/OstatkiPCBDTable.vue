@@ -107,6 +107,8 @@ import type {
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
+const searchParams = new URLSearchParams(window.location.search);
+
 const emits = defineEmits<IOstatkiPCBDTableEmits>();
 
 const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
@@ -221,12 +223,14 @@ const callPagination = event => {
     itemsCount: props.itemsCount,
     itemsLength: props.items.length,
     state: state,
-    scrollElement: `.ostatkipcbd-table__table`
+    scrollElement: `.ostatkipcbd-table__tWable`
   });
 };
 
 onMounted(async () => {
-  state.searchString = '';
+  if (searchParams.get('type') === props.type) {
+    state.searchString = searchParams.get('q') || '';
+  }
   clearPaginationData();
   await updateData();
 });
