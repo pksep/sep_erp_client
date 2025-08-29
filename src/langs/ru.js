@@ -583,6 +583,14 @@ export default {
     }
   },
   archiveTable: {
+    title: {
+      [ActionEntityTypes.product]: 'Изделие',
+      [ActionEntityTypes.cbed]: 'Сборочная единица (Тип СБ)',
+      [ActionEntityTypes.detal]: 'Деталь (Тип Д)',
+      [ActionEntityTypes.material]: 'Материалы',
+      [ActionEntityTypes.user]: 'Сотрудники',
+      [ActionEntityTypes.instrument]: 'Инструмент'
+    },
     name: 'Наименование',
     designation: 'Обозначение',
     articl: 'Артикул',

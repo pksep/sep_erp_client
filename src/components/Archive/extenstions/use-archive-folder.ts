@@ -10,6 +10,7 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 interface IArchiveTableState extends ITable {
   open: boolean;
   parameter: number | null;
+  count: null | number;
 }
 
 export const useArchiveTable = <T>(data: {
@@ -25,6 +26,7 @@ export const useArchiveTable = <T>(data: {
     open: false,
     parameter: null,
     body: [],
+    count: null,
     header: []
   });
 
@@ -47,6 +49,7 @@ export const useArchiveTable = <T>(data: {
   });
 
   state.body = body;
+  state.count = body.length;
   state.header = data.header;
 
   const openModal = (id: number): void => {

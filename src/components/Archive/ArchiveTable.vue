@@ -1,76 +1,91 @@
 <template>
-  <div class="archive-table" :data-testid="`${props.dataTestid}`">
-    <YTable
-      class="archive-table__table"
-      :data-testid="`${props.dataTestid}-Table`"
-      @unmount-scroll="unmountScroll"
+  <div :data-testid="`${props.dataTestid}`" class="archive-table">
+    <div
+      class="archive-table__data-items"
+      :data-testid="`${props.dataTestid}-Count`"
     >
-      <template #head>
-        <YHeadTableRow
-          class="archive-table__head-row"
-          :data-testid="`${props.dataTestid}-TableRow`"
-        >
-          <template v-for="item of state.header" :key="item.label">
-            <YTableTh
-              :class="`archive-table__th archive-table__${item.label}`"
-              :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
-            >
-              {{ $tt(`archiveTable.${item.label}`) }}
-            </YTableTh>
-          </template>
-        </YHeadTableRow>
-      </template>
-      <template #search>
-        <YSearch
-          :search-string="props.search?.string"
-          show-history
-          @unmount="unmountSearch"
+      <span> Кол-во: </span>
+      <span>
+        {{ state.count }}
+      </span>
+    </div>
+    <div
+      class="archive-table__wrapper"
+      :data-testid="`${props.dataTestid}-Wrapper`"
+    >
+      <h3>{{ $tt(`archiveTable.title.${props.data.type}`) }}</h3>
+      <YTable
+        class="archive-table__table"
+        :data-testid="`${props.dataTestid}-Table`"
+        @unmount-scroll="unmountScroll"
+      >
+        <template #head>
+          <YHeadTableRow
+            class="archive-table__head-row"
+            :data-testid="`${props.dataTestid}-TableRow`"
+          >
+            <template v-for="item of state.header" :key="item.label">
+              <YTableTh
+                :class="`archive-table__th archive-table__${item.label}`"
+                :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
+              >
+                {{ $tt(`archiveTable.${item.label}`) }}
+              </YTableTh>
+            </template>
+          </YHeadTableRow>
+        </template>
+        <template #search>
+          <YSearch
+            :search-string="props.search?.string"
+            show-history
+            @unmount="unmountSearch"
+          />
+        </template>
+
+        <template #body>
+          <YTableRow
+            v-for="item in state.body"
+            :key="item.id"
+            class="archive-table__row"
+            :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
+            @click.stop="openModal(item.id as number)"
+          >
+            <template v-for="entity of state.header" :key="entity.label">
+              <YTableTd
+                class="archive-table__td"
+                :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
+              >
+                {{ item[entity.label] }}
+              </YTableTd>
+            </template>
+          </YTableRow>
+        </template>
+      </YTable>
+    </div>
+    <Teleport to="body">
+      <template v-if="props.data.type === ActionEntityTypes.detal">
+        <ModalDetal
+          :open="state.open"
+          :id="state.parameter"
+          @unmount="closeModal"
         />
       </template>
-
-      <template #body>
-        <YTableRow
-          v-for="item in state.body"
-          :key="item.id"
-          class="archive-table__row"
-          :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
-          @click.stop="openModal(item.id as number)"
-        >
-          <template v-for="entity of state.header" :key="entity.label">
-            <YTableTd
-              class="archive-table__td"
-              :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
-            >
-              {{ item[entity.label] }}
-            </YTableTd>
-          </template>
-        </YTableRow>
+      <template v-if="props.data.type === ActionEntityTypes.product">
+        <ModalProduct
+          :open="state.open"
+          :id="state.parameter"
+          @unmount="closeModal"
+        />
       </template>
-    </YTable>
+      <template v-if="props.data.type === ActionEntityTypes.cbed">
+        <ModalCbed
+          :open="state.open"
+          :id="state.parameter"
+          @unmount="closeModal"
+        />
+      </template>
+    </Teleport>
   </div>
-  <Teleport to="body">
-    <template v-if="props.data.type === ActionEntityTypes.detal">
-      <ModalDetal
-        :open="state.open"
-        :id="state.parameter"
-        @unmount="closeModal"
-      />
-    </template>
-    <template v-if="props.data.type === ActionEntityTypes.product">
-      <ModalProduct
-        :open="state.open"
-        :id="state.parameter"
-        @unmount="closeModal"
-      />
-    </template>
-    <template v-if="props.data.type === ActionEntityTypes.cbed">
-      <ModalCbed
-        :open="state.open"
-        :id="state.parameter"
-        @unmount="closeModal"
-      />
-    </template>
-  </Teleport>
 </template>
 
 <script setup lang="ts" generic="T">
@@ -115,7 +130,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.archive-table {
+.archive-table__wrapper {
   padding: 15px 6px 15px 15px;
   border-radius: 5px;
   color: #181818;
