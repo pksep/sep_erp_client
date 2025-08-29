@@ -232,7 +232,7 @@
           {{ $tt('sclad.revision') }}
         </router-link>
         <router-link
-          v-if="hasRoleAcess('sclad', 'read', 'wasteStorage', true)"
+          v-if="false && hasRoleAcess('sclad', 'read', 'wasteStorage', true)"
           :to="{ name: 'scladtrash' }"
           data-testid="Sclad-wasteStorage"
         >
@@ -246,7 +246,6 @@
           {{ $tt('sclad.office') }}
         </router-link>
         <router-link
-          v-if="false"
           :to="{ name: 'sclad-online-board' }"
           data-testid="Sclad-onlineBoardLink"
         >
