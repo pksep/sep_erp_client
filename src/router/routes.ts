@@ -17,7 +17,7 @@ import productionRoute from '@/router/routes/production/production';
 import scladRoute from '@/router/routes/sclad/sclad';
 import issueshipmentRoute from '@/router/routes/issueshipment/issueshipment';
 import inventaryRoute from '@/router/routes/inventary/inventary';
-import baseDetalRoute from '@/router/routes/base-detal/base-detal';
+import baseProductRoute from '@/router/routes/base-product/base-product';
 import equipmentRoute from '@/router/routes/equipment/equipment';
 import instrumentRoute from '@/router/routes/instrument/instrument';
 import materialRoute from '@/router/routes/material/material';
@@ -119,8 +119,8 @@ export const routes: RouteRecordRaw[] = [
   issueshipmentRoute,
   // Склад
   scladRoute,
-  // База деталей
-  baseDetalRoute,
+  // База продукции
+  baseProductRoute,
   // База оборудования
   equipmentRoute,
   // База инструмента и оснастки

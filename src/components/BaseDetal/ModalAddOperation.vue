@@ -311,7 +311,7 @@ const state = reactive({
   description: '',
   id: null,
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   ),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
