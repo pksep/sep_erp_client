@@ -17,10 +17,10 @@ export const useMenuItems: {
     accessKey: 'workResult'
   },
   {
-    name: 'basedetals',
-    icon: 'baseDetail',
+    name: 'baseproduct',
+    icon: 'baseProduct',
     label: 'leftMenu.partsDatabase',
-    accessKey: 'baseDetal'
+    accessKey: 'baseProduct'
   },
   {
     name: 'basematerial',

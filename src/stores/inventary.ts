@@ -329,6 +329,7 @@ export const useInventaryStore = defineStore('inventary', {
         );
         return;
       }
+      this._nameInventary = null;
       showMessage('Успешно', 'Инвентарь успешно перенесён в архив', 's');
       this.banInventaryMutation(id);
     },

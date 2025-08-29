@@ -109,11 +109,13 @@
           @dblclick.stop
           @click.stop
         >
-          <SelectStatus
-            data-testid="TaskTable-Td-StatusSelect"
-            @change="newVal => changeStatus(item.id, newVal)"
-            v-model="item.status"
-          />
+          <div class="task-table__wrapper">
+            <SelectStatus
+              data-testid="TaskTable-Td-StatusSelect"
+              @change="newVal => changeStatus(item.id, newVal)"
+              v-model="item.status"
+            />
+          </div>
         </YTableTd>
       </YTableRow>
     </template>
@@ -292,5 +294,10 @@ onMounted(async () => {
   padding: 0;
   min-height: 24px;
   display: none;
+}
+
+.task-table__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

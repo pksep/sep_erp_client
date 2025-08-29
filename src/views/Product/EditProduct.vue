@@ -214,7 +214,7 @@ const getProduct = async (id: number): Promise<void> => {
   });
 
   if (!res) {
-    router.push('/404');
+    router.push({ name: 'not-found' });
     return;
   }
 
