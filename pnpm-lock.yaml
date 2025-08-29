@@ -57,7 +57,7 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.20(typescript@5.6.3))
       sep-yui:
-        specifier: ^0.1.85
+        specifier: ^0.1.86
         version: 0.1.86(@floating-ui/utils@0.2.10)(@types/react@19.1.12)(typescript@5.6.3)(vue@3.5.20(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
