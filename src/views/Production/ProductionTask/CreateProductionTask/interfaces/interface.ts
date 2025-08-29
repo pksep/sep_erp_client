@@ -1,5 +1,7 @@
-import { SortReadinesEnum } from '@sep-erp-server/zod-shared';
+import { SortReadinesEnum, StockOrderType } from '@sep-erp-server/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
+import { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IFilterObjectProdTask {
   byParents: {
@@ -37,3 +39,10 @@ export interface IDescriptionFilters {
   };
   typeOperationIds: number[];
 }
+
+export interface ICreateProductionTask extends IDataTestidProp {
+  productionOperationType?: StockOrderType;
+  productionTaskId?: number;
+}
+
+export interface IModalPTSortProps extends ICreateProductionTask, IYModal {}

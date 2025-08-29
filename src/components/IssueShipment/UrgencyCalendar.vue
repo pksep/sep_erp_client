@@ -1,5 +1,9 @@
 <template>
-  <YCalendar is-small :set-date="state.date" @change="openModalUrgency" />
+  <YCalendar
+    is-small
+    :set-date="state.date ? new Date(state.date) : null"
+    @change="openModalUrgency"
+  />
 
   <YDialog
     :open="state.showModal"

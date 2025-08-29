@@ -1,19 +1,27 @@
 <template>
   <BasePage data-testid="CreateProductionTask-Container">
     <template #default>
+      <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
       <PageSteps
+        :translate-x="state.inModal ? -20 : 220"
+        :class="{ 'in-modal': state.inModal }"
         ref="stepsRef"
         :disabled-next="!state.selectedPositionPO.length"
       >
         <template #1>
           <h3
+            v-if="!state.inModal"
             class="create-production-task__title"
             style="padding-block: 10px 15px"
           >
             Создание производственного задания
           </h3>
+          <h3 v-else class="create-production-task__title-modal">
+            Выбрать позиции для ПЗ
+          </h3>
           <div class="create-production-task">
             <h3
+              v-if="!state.inModal"
               class="create-production-task__title"
               data-testid="CreateProductionTask-title"
             >
@@ -47,6 +55,10 @@
                   :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
                   @scroll="callPagination"
                 />
+                <MiniLoader
+                  v-if="state.loader && state.items.length === 0"
+                  data-testid="CreateProductionTask-ModalLoader"
+                />
               </div>
             </div>
 
@@ -66,6 +78,7 @@
         <template #2>
           <div class="create-production-task step-2" style="margin-top: 10px">
             <h3
+              v-if="!state.inModal"
               class="create-production-task__title"
               data-testid="CreateProductionTask-title"
             >
@@ -75,6 +88,13 @@
               class="create-production-task__content create-production-task__selected-content"
               data-testid="CreateProductionTask-SelectedContent"
             >
+              <h3
+                v-if="state.inModal"
+                class="create-production-task__title"
+                data-testid="CreateProductionTask-title"
+              >
+                Выбранные позиции
+              </h3>
               <div class="create-production-task__table">
                 <CommonTable
                   :items="state.selectedPositionPO"
@@ -97,17 +117,24 @@
           </div>
         </template>
         <template #3>
-          <div class="create-production-task step-3" style="margin-top: 10px">
-            <div class="create-production-task__content">
+          <div
+            class="create-production-task step-3"
+            :style="{ 'margin-top': state.inModal ? 0 : '10px' }"
+          >
+            <div
+              class="create-production-task__content"
+              :style="{ display: state.inModal ? 'block' : 'grid' }"
+            >
               <div>
                 <OperationTable
+                  :in-modal="state.inModal"
                   :work-type="state.productionOperationType"
                   title="Операции"
                   :operations="state.operations"
                   :data-testid="`CreateProductionTask-OperationTable-${state.productionOperationType}`"
                 />
               </div>
-              <div>
+              <div v-if="!state.inModal">
                 <div class="left_block" style="gap: 10px; margin-bottom: 15px">
                   <span data-testid="CreateProductionTask-DateLabel"
                     >Дата выполнения ПЗ:
@@ -136,6 +163,7 @@
             </div>
 
             <YButton
+              v-if="!state.inModal"
               :disabled="!state.isOperationsWithUsers"
               @click="createProductionTask"
               size="small"
@@ -144,6 +172,27 @@
             >
               Сохранить ПЗ
             </YButton>
+            <div
+              v-else
+              class="create-production-task__action-buttons center_block"
+            >
+              <YButton
+                type="outline"
+                @click="() => stepsRef.prevStep()"
+                class="create-production-task__button"
+                data-testid="CreateProductionTaskFooter-SaveButton"
+              >
+                Отменить
+              </YButton>
+              <YButton
+                :disabled="!state.isOperationsWithUsers"
+                @click="addingProductionTask"
+                class="create-production-task__button"
+                data-testid="CreateProductionTaskFooter-SaveButton"
+              >
+                Сохранить ПЗ
+              </YButton>
+            </div>
             <TaskByUsersTable
               v-if="state.userPositions.length"
               :user-positions="state.userPositions"
@@ -154,7 +203,6 @@
       </PageSteps>
     </template>
   </BasePage>
-  <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
 </template>
 
 <script setup lang="ts">
@@ -165,12 +213,12 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import {
   IFilterObjectProdTask,
-  IDescriptionFilters
+  IDescriptionFilters,
+  ICreateProductionTask
 } from './interfaces/interface';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable';
 import { showMessage } from '@/utils/';
 import {
-  CreateProductionTaskDtoZodType,
   StockOrderType,
   copyObject,
   EntityTypes
@@ -180,9 +228,13 @@ import { useFormatPosition } from '@/extensions/production-task/use-format-posit
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { handleScroll } from '@/utils/pagination';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
+import MiniLoader from '@/UI/MiniLoader.vue';
 
 const route = useRoute();
 const productionTaskStore = useProductionTaskStore();
+
+const emits = defineEmits(['unmount-add-position']);
+const props = defineProps<ICreateProductionTask>();
 
 const state = reactive({
   loader: true,
@@ -212,7 +264,8 @@ const state = reactive({
   // Выбранные сборки / МО для приоритизации
   selectedPositionPO: [],
 
-  productionOperationType: route.params.productionType as StockOrderType,
+  productionOperationType: (props.productionOperationType ||
+    route.params.productionType) as StockOrderType,
   historySearch: null,
   description: '',
   filterObject: null,
@@ -223,7 +276,8 @@ const state = reactive({
     state.operations.every(item =>
       item.productionOperatioins.every(item => item.selectedUsers.length > 0)
     )
-  )
+  ),
+  inModal: !!props.productionTaskId
 });
 
 const stepsRef = ref<InstanceType<(typeof PageSteps)['default']>>();
@@ -324,45 +378,47 @@ const callPagination = event => {
   });
 };
 
-const createProductionTask = async () => {
-  let productionOperations = state.selectedPositionPO;
-
-  // Добавляем приоритет
-  productionOperations.forEach((el, inx) => (el.idx = inx));
-
-  productionOperations = useFormatPosition(
-    productionOperations,
+const saveProductionTask = async (isNew = true) => {
+  const productionOperationPos = useFormatPosition(
+    state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
     state.operations
-  );
+  ).map(({ id, idx, myQuantity, operationPositions }) => ({
+    id,
+    idx,
+    quantity: myQuantity,
+    operationPositions
+  }));
 
-  const data: CreateProductionTaskDtoZodType = {
-    dueDate: state.dueDate,
-    typeWork: state.productionOperationType,
-    details_filters: state.historySearch,
-    productionOperationPos: productionOperations.map(el => ({
-      id: el.id,
-      idx: el.idx,
-      quantity: el.myQuantity,
-      operationPositions: el.operationPositions
-    })),
-    description: state.description
-  };
+  const data = isNew
+    ? {
+        dueDate: state.dueDate,
+        typeWork: state.productionOperationType,
+        details_filters: state.historySearch,
+        description: state.description,
+        productionOperationPos
+      }
+    : { productionTaskId: props.productionTaskId, productionOperationPos };
 
   state.loader = true;
-  const result = await productionTaskStore.fetchCreateProductionTask(data);
+  const result = await (isNew
+    ? productionTaskStore.fetchCreateProductionTask(data)
+    : productionTaskStore.addingProductionTask(data));
 
-  if (result) {
-    showMessage('', 'Производственное задание успешно создано', 's');
-    setTimeout(() => window.location.reload(), 1000);
-  } else {
-    showMessage(
-      '',
-      'Произошла ошибка при создании производственного задания',
-      'e'
-    );
-  }
-  state.loader = false;
+  showMessage(
+    '',
+    result ? 'Производственное задание успешно создано' : 'Ошибка при создании',
+    result ? 's' : 'e'
+  );
+
+  if (isNew && result) setTimeout(() => window.location.reload(), 1000);
+  if (!isNew) emits('unmount-add-position');
+
+  setTimeout(() => (state.loader = false), 1000);
 };
+
+// Использование:
+const createProductionTask = () => saveProductionTask(true);
+const addingProductionTask = () => saveProductionTask(false);
 
 const updateOperationList = (): void => {
   state.uniqueOperationsAss.length = 0;
@@ -411,16 +467,17 @@ const handleSwitch = async ({ index }) => {
 
 <style scoped>
 .create-production-task {
+  --height: calc(100vh - 170px);
   padding: 15px;
   background-color: var(--white);
   border-radius: 10px;
-  height: calc(100vh - 170px);
+  height: var(--height);
 
   & .create-production-task__content {
     padding: 10px;
     background-color: var(--blue15);
     border-radius: 10px;
-    height: calc(100vh - 396px);
+    height: calc(var(--height) - 226px);
 
     & .create-production-task__switch {
       width: fit-content;
@@ -444,9 +501,10 @@ const handleSwitch = async ({ index }) => {
   }
 
   &.step-2 {
-    height: calc(100vh - 138px);
+    height: calc(var(--height) + 32px);
+
     & .create-production-task__content {
-      height: calc(100vh - 256px);
+      height: calc(var(--height) - 81px);
       margin-top: 10px;
     }
   }
@@ -477,6 +535,20 @@ const handleSwitch = async ({ index }) => {
         max-width: 510px;
       }
     }
+
+    & .create-production-task__action-buttons {
+      position: absolute;
+      bottom: 30px;
+      width: 100%;
+      gap: 20px;
+      box-shadow: 0 0 22px 0 #00000012;
+      padding: 15px;
+
+      & button {
+        margin: 0;
+        min-height: 50px;
+      }
+    }
   }
 }
 
@@ -495,12 +567,44 @@ const handleSwitch = async ({ index }) => {
   padding: 0;
 }
 
+.in-modal {
+  position: relative;
+  & .create-production-task {
+    padding: 0;
+    --height: calc(100vh - 40px);
+  }
+  & .create-production-task__title-modal {
+    font-weight: 700;
+    margin: 0 0 15px;
+  }
+
+  & .step-2 {
+    margin-top: 0 !important;
+
+    & .create-production-task__content {
+      margin-top: 0 !important;
+    }
+  }
+
+  & .step-3 .create-production-task__content {
+    margin-top: 0 !important;
+
+    & > div {
+      background-color: var(--blue15);
+    }
+  }
+}
+
 :deep(.create-production-task__table .scroll-wrapper) {
-  max-height: calc(100vh - 465px);
+  max-height: calc(var(--height) - 295px);
 }
 
 :deep(.create-production-task__selected-content .scroll-wrapper) {
-  max-height: calc(100vh - 279px);
+  max-height: calc(var(--height) - 109px);
+}
+
+:deep(.in-modal .create-production-task__selected-content .scroll-wrapper) {
+  max-height: calc(var(--height) - 135px);
 }
 
 :deep(.create-production-task__table .table-th) {

@@ -136,7 +136,7 @@
                 class="result-work__table-image"
                 data-testid="ResultWork-TbodyRow-Image"
                 :ava-alt="mark.entity?.name || 'Enitity Image'"
-                :ava-path="mark.entity?.ava.path"
+                :ava-path="mark.entity?.ava?.path"
               />
             </YTableTd>
 
@@ -341,6 +341,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { getTimeFromMinute } from '@/utils/time';
+import TableImage from '@/UI/TableImage.vue';
 
 const marksStore = useMarkStore();
 

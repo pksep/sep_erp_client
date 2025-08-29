@@ -281,7 +281,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import ModalMark from '@/components/Sclad/ModalMark';
+import ModalMark from '@/components/Sclad/ModalMark.vue';
 import {
   ProductionOperationType,
   moreMinusNum,
@@ -444,15 +444,15 @@ const worksHorsHandle = (operation, kolvo_all = 1) => {
 };
 
 const setOperation = (operation: ModelOperation): void => {
-  emit('unmount_operation', operation);
   state.selectedOperationId = operation.id;
   state.selectedMarkId = null;
+  emit('unmount_operation', operation);
 };
 
-const setMark = (mark: ModelMarks) => {
-  emit('unmount_mark', mark);
+const setMark = (mark: ModelMarks): void => {
   state.selectedOperationId = null;
   state.selectedMarkId = mark.id;
+  emit('unmount_mark', mark);
 };
 
 const openPopover = (id: number): void => {
