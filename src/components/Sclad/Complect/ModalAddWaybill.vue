@@ -1751,7 +1751,7 @@
     <!-- Modals -->
     <ModalOperationPathMetaloworking
       :metaloworkingId="state.metalProps.id"
-      :open="Boolean(state.metalProps)"
+      :open="state.isShowMetalloworkinOperationModal"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
       @unmount-close="unmountOperationPathMo"
     />
@@ -1946,6 +1946,7 @@ const state = reactive({
   modalMaterialId: null,
   isShowShipmentModal: false,
   isShowAssembleModal: false,
+  isShowMetalloworkinOperationModal: false,
   shipmentsId: null,
   isShowAddWaybillModal: false,
   selectedAssembleId: null,
@@ -2020,11 +2021,9 @@ const unmountCloseModal = (): void => {
   state.isShowAddWaybillModal = false;
 };
 
-const unmountOperationPathMo = async metall => {
-  if (metall?.id) {
-    metalWorkingStore.updateProcessMetallworking(metall);
-  }
+const unmountOperationPathMo = () => {
   state.metalProps = null;
+  state.isShowMetalloworkinOperationModal = false;
 };
 
 const handleOpenComplect = (
@@ -2113,7 +2112,7 @@ const openOperationPathMetall = (detal: any): void => {
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
 
   state.metalProps = metal;
-  state.keyOperationPathMetall = random(1, 999);
+  state.isShowMetalloworkinOperationModal = true;
 };
 
 const morePlusNums = nums => {

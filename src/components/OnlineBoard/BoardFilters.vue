@@ -235,8 +235,6 @@ onMounted(async () => {
     user => user.id === state.userInformation?.id
   );
 
-  console.log('initialUser', initialUser);
-
   if (initialUser) {
     state.defaultOption = initialUser.login;
   }

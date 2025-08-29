@@ -327,6 +327,7 @@
           :open="state.isShowMetalloworkingOperation"
           :metaloworking-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
