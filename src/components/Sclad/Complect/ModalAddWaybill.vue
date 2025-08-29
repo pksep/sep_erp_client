@@ -1862,7 +1862,6 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
   moreMinusNum,
@@ -1899,7 +1898,6 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const productStore = useProductStore();
-const metalWorkingStore = useMetalworkingStore();
 const router = useRouter();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
