@@ -108,17 +108,42 @@ const loadData = async (searchString: string = '') => {
         break;
       case ActionEntityTypes.material:
         await materialStore.fetchGetArchiveMaterials({ searchString });
+        state.data = {
+          type: state.chooseOptions,
+          header: [{ label: 'type' }, { label: 'name' }],
+          body: computed(() => materialStore.getAllMaterials).value
+        };
         break;
       case ActionEntityTypes.user:
         await usersStore.getAllUsersArchive({ searchString });
+        state.data = {
+          type: state.chooseOptions,
+          header: [{ label: 'designation' }, { label: 'name' }],
+          body: computed(() => materialStore.getAllMaterials).value
+        };
         break;
       case ActionEntityTypes.instrument:
         await instrumentStore.getAllNameInstrumentArchive({ searchString });
+        state.data = {
+          type: state.chooseOptions,
+          header: [{ label: 'designation' }, { label: 'name' }],
+          body: computed(() => materialStore.getAllMaterials).value
+        };
         break;
       case ActionEntityTypes.equipment:
         await equipmentStore.fetchAllEquipmentArchive({ searchString });
+        state.data = {
+          type: state.chooseOptions,
+          header: [{ label: 'designation' }, { label: 'name' }],
+          body: computed(() => materialStore.getAllMaterials).value
+        };
         break;
       case ActionEntityTypes.inventary:
+        state.data = {
+          type: state.chooseOptions,
+          header: [{ label: 'designation' }, { label: 'name' }],
+          body: computed(() => materialStore.getAllMaterials).value
+        };
         await inventaryStore.fetchAllNameInventaryArchive({ searchString });
         break;
       default:

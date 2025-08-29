@@ -582,6 +582,18 @@ export default {
       }
     }
   },
+  archiveTable: {
+    name: 'Наименование',
+    designation: 'Обозначение',
+    articl: 'Артикул',
+    type: 'Тип',
+    tabelNumber: 'Табельный номер',
+    initial: 'Инициалы',
+    jobTitle: 'Должность',
+    date: 'Дата',
+    number: '№',
+    description: 'Примечание'
+  },
   comingToSclad: {
     filters: {
       provider: 'Поставщик'
