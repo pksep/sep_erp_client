@@ -3,6 +3,7 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   IFiltersByUserProductionTask,
   ModelAssemble,
+  ModelMarks,
   ModelMetaloworking,
   ModelOperation,
   ModelProductionTask,
@@ -18,6 +19,17 @@ export interface IOperationTabelProps {
   workingType: StockOrderType;
   items: ModelMetaloworking[] | ModelAssemble[];
   typeOperationId?: number | null;
+}
+
+export interface IOperationTableEmit {
+  (e: 'unmount-search', value: string): void;
+  (e: 'unmount-pagination', page: number): void;
+  (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
+  (
+    e: 'unmount-change-operations',
+    newOperations: ModelOperation[],
+    taskId: number
+  ): void;
 }
 
 export interface IFilterObject {
@@ -58,6 +70,18 @@ export interface IOperationTableProduction {
   searchString?: string;
   page: number;
   typeOperationId?: number | null;
+}
+
+export interface IOperationTableProductionEmit {
+  (e: 'unmount-dbclick', item: any): void;
+  (e: 'unmount-search', value: string): void;
+  (e: 'unmount-pagination', page: number): void;
+  (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
+  (
+    e: 'unmount-change-operations',
+    newOperations: ModelOperation[],
+    taskId: number
+  ): void;
 }
 
 export interface IStateBoardFilter {

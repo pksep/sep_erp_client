@@ -1746,11 +1746,10 @@
 
     <!-- Modals -->
     <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPathMo"
-      :metaloworkingId="state.metalProps.id"
-      v-if="state.metalProps"
-      :key="state.keyOperationPathMetall"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
+      :metaloworkingId="state.metalProps?.id"
+      :open="state.isShowMetalloworkinOperationModal"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps?.id}`"
+      @unmount-close="unmountOperationPathMo"
     />
     <ModalOperationPath
       :open="!!state.assemblyProps"
@@ -1859,7 +1858,6 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
   moreMinusNum,
@@ -1895,7 +1893,6 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const productStore = useProductStore();
-const metalWorkingStore = useMetalworkingStore();
 const router = useRouter();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
@@ -1942,6 +1939,7 @@ const state = reactive({
   modalMaterialId: null,
   isShowShipmentModal: false,
   isShowAssembleModal: false,
+  isShowMetalloworkinOperationModal: false,
   shipmentsId: null,
   isShowAddWaybillModal: false,
   selectedAssembleId: null,
@@ -2016,11 +2014,9 @@ const unmountCloseModal = (): void => {
   state.isShowAddWaybillModal = false;
 };
 
-const unmountOperationPathMo = async metall => {
-  if (metall?.id) {
-    metalWorkingStore.updateProcessMetallworking(metall);
-  }
+const unmountOperationPathMo = () => {
   state.metalProps = null;
+  state.isShowMetalloworkinOperationModal = false;
 };
 
 const handleOpenComplect = (
@@ -2031,7 +2027,7 @@ const handleOpenComplect = (
   const route = router.resolve({
     name: 'complect-kit',
     params: {
-      id,
+      assembly_id: id,
       childId,
       childType
     }
@@ -2105,7 +2101,7 @@ const openOperationPathMetall = (detal: any): void => {
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
 
   state.metalProps = metal;
-  state.keyOperationPathMetall = random(1, 999);
+  state.isShowMetalloworkinOperationModal = true;
 };
 
 const morePlusNums = nums => {

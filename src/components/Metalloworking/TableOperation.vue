@@ -465,10 +465,9 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowOperationPathModal"
           :metaloworkingId="state.selectedMetalloworkingId"
-          :key="state.keyModal"
-          @unmount="unmountCloseModal"
+          :open="state.isShowOperationPathModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalAttachFileComponent

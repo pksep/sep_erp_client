@@ -327,9 +327,9 @@
   </YTable>
   <ModalOperationPathMetaloworking
     :metaloworking-id="state.metalloworkingId"
-    v-if="state.metalloworkingId"
-    :key="state.operationMetalloworkingKey"
+    :open="state.isShowMetalloworkinOperationModal"
     :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
+    @unmount-close="unmountCloseModal"
   />
   <ModalOperationPath
     :open="state.isShowAssembleOpearationModal"
@@ -382,7 +382,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, reactive, ref } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { useUsersStore } from '@/stores/users';
 import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -423,7 +423,7 @@ const emits = defineEmits(['unmount-change-position', 'scroll']);
 const state = reactive({
   items: computed(() => props.items),
   metalloworkingId: null,
-  operationMetalloworkingKey: null,
+  isShowMetalloworkinOperationModal: false,
   assemblyId: null,
   isShowAssembleOpearationModal: null,
 
@@ -462,6 +462,8 @@ const unmountCloseModal = (): void => {
   state.isShowOrders = false;
   state.isShowDescription = false;
   state.isShowDocument = false;
+  state.isShowMetalloworkinOperationModal = false;
+  state.metalloworkingId = null;
 };
 
 const showOperationLength = (entity): void =>
@@ -473,7 +475,7 @@ const openOperationPath = (item): void => {
 
   if (item.detal_id) {
     state.metalloworkingId = item.id;
-    state.operationMetalloworkingKey = uuidv4();
+    state.isShowMetalloworkinOperationModal = true;
   } else {
     state.assemblyId = item.id;
     state.isShowAssembleOpearationModal = uuidv4();

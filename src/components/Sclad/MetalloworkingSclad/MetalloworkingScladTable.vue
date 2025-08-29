@@ -427,7 +427,7 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowOperations"
+          :open="state.isShowOperations"
           :metaloworkingId="state.selectedMetalloworkingId"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalOperationPathMetaloworking`"
