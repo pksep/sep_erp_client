@@ -1328,7 +1328,7 @@ td.assembly__td-type {
   th.assembly__table-dateByUrgency {
     width: 100px;
   }
-  th.assembly__table-operation {
+  th.assembly__table-operations {
     width: 95px;
   }
   th.assembly__table-completionPercent {
