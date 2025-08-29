@@ -19,7 +19,7 @@ const instrumentChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: 'add/:type',
+    path: 'add',
     name: 'instrument-add',
     component: BaseInstrumentAdd,
     props: true,

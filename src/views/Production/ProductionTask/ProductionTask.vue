@@ -64,6 +64,7 @@
       >
         <Accordion
           open
+          type="white"
           class="accordion"
           title="Операции по металлообработке"
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
@@ -82,6 +83,7 @@
         <Accordion
           open
           class="accordion"
+          type="white"
           title="Операции по сборке"
           data-testid="ProductionTask-AssemblyTOperation-Container"
         >
@@ -99,6 +101,7 @@
         <Accordion
           open
           class="accordion"
+          type="white"
           title="Исполнители"
           data-testid="ProductionTask-Empl-Container"
         >

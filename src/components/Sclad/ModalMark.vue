@@ -42,12 +42,12 @@
           >
         </div>
         <div data-testid="ModalMark-HeadBlock-Date">
-          <span data-testid="ModalMark-DateLabel" class="title"
-            >Дата отметки:</span
+          <span data-testid="ModalMark-DateLabel" class="title">
+            Дата отметки:</span
           >
-          <span data-testid="ModalMark-DateValue">{{
-            new Date().toLocaleString('ru-RU').split(',')[0]
-          }}</span>
+          <span data-testid="ModalMark-DateValue">
+            {{ dateCreatedMark }}
+          </span>
         </div>
         <div class="operations" data-testid="ModalMark-HeadBlock-Operations">
           <span class="title" data-testid="ModalMark-OperationLabel"
@@ -568,6 +568,14 @@ const props = withDefaults(defineProps<IModalMarkProps>(), {
 const emit = defineEmits(['unmount', 'close']);
 
 const defaultOptionResponsible = ref(null);
+
+const dateCreatedMark = computed(() => {
+  if (props.update && props.markId) {
+    if (state?.izd?.createdAt) return dateToFormat(state.izd.createdAt);
+  }
+
+  return new Date().toLocaleString('ru-RU').split(',')[0];
+});
 
 const state = reactive({
   loader: false,

@@ -31,7 +31,7 @@ const router = useRouter();
 const route = useRoute();
 
 const goBack = () => {
-  if (route.path === '/404') {
+  if (route.name === 'not-found') {
     router.go(-2);
   } else {
     router.go(-1);

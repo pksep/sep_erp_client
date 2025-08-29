@@ -319,7 +319,7 @@ onBeforeMount(async () => {
     state.loader = true;
     const res = await rackStore.getOneRack(Number(route.params.id));
     if (!res) {
-      router.push('/404');
+      router.push({ name: 'not-found' });
       return;
     }
     state.size.x = res.shelf[0]?.cells?.length;

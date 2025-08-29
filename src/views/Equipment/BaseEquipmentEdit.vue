@@ -99,7 +99,7 @@ const checkedUpdate = async () => {
 const getEquipment = async (id: number): Promise<void> => {
   const res = await equipmentStore.fetchOneEquipment(id);
   if (!res) {
-    router.push('/404');
+    router.push({ name: 'not-found' });
     return;
   }
   await checkedUpdate();

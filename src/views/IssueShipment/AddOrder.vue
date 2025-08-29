@@ -868,7 +868,7 @@ onMounted(async () => {
       state.description = parentShipment.description;
     }
   } else {
-    router.push('/404');
+    router.push({ name: 'not-found' });
     return;
   }
   state.loader = false;

@@ -324,6 +324,7 @@ export const useEquipmentStore = defineStore('equipment', {
       }
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
+      this._equipment = null;
       showMessage('Успешно', 'Оборудование успешно перенесено в архив', 's');
     },
 
