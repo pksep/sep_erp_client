@@ -5,20 +5,35 @@
     class="task-table"
   >
     <template #colspan>
-      <col style="width: 70px" />
-      <col style="width: 100px" />
-      <col style="width: 80px" />
-      <col style="width: 110px" />
-      <col style="width: 110px" />
-      <col style="width: 182px" />
-      <col style="width: 150px" />
-      <col v-if="props.showStatus" style="width: 154px" />
+      <col v-if="props.inModal" style="width: 50px" />
+      <col v-if="props.inModal" style="width: 65px" />
+      <col :style="{ width: props.inModal ? '75px' : '70px' }" />
+      <col :style="{ width: props.inModal ? '90px' : '100px' }" />
+      <col :style="{ width: props.inModal ? '70px' : '80px' }" />
+      <col :style="{ width: props.inModal ? '110px' : '110px' }" />
+      <col :style="{ width: props.inModal ? '115px' : '110px' }" />
+      <col :style="{ width: props.inModal ? '110px' : '182px' }" />
+      <col :style="{ width: props.inModal ? '350px' : '150px' }" />
+      <col
+        v-if="props.showStatus"
+        :style="{ width: props.inModal ? '128px' : '154px' }"
+      />
     </template>
     <template #head>
       <YHeadTableRow data-testid="TaskTable-Tr">
-        <YTableTh data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</YTableTh>
+        <YTableTh v-if="props.inModal" data-testid="TaskTable-Th-Checkbox" />
+        <YTableTh v-if="props.inModal" data-testid="TaskTable-Th-Number"
+          >№</YTableTh
+        >
+        <YTableTh
+          data-testid="TaskTable-Th-NumberPZ"
+          :style="{ 'padding-inline': props.inModal ? '10px' : 0 }"
+          >Номер ПЗ</YTableTh
+        >
         <YTableTh data-testid="TaskTable-Th-DateCreate">Дата создания</YTableTh>
-        <YTableTh data-testid="TaskTable-Th-TypePZ">ПЗ на сборку/МО</YTableTh>
+        <YTableTh data-testid="TaskTable-Th-TypePZ" style="padding-inline: 10px"
+          >ПЗ на СБ/МО</YTableTh
+        >
         <YTableTh
           data-testid="TaskTable-Th-TimeExecution"
           style="padding-inline: 10px"
@@ -30,10 +45,10 @@
         </YTableTh>
         <YTableTh
           data-testid="TaskTable-Th-DateDone"
-          style="padding-inline: 40px"
+          :style="{ 'padding-inline': props.inModal ? 0 : '40px' }"
           >Дата выполнения</YTableTh
         >
-        <YTableTh data-testid="TaskTable-Th-Description">Описание</YTableTh>
+        <YTableTh data-testid="TaskTable-Th-Description">Примечание</YTableTh>
         <YTableTh v-if="props.showStatus" data-testid="TaskTable-Th-Status">
           Статус
         </YTableTh>
@@ -52,10 +67,33 @@
         @click="click(item)"
         data-testid="TaskTable-Tbody-Tr"
       >
+        <YTableTd
+          v-if="props.inModal"
+          class="center"
+          data-testid="TaskTable-Td-Number"
+          @click.stop
+        >
+          <YCheckbox
+            size="small"
+            :model-value="state.selectItem?.id === item.id"
+            @update:model-value="() => click(item)"
+          />
+        </YTableTd>
+        <YTableTd
+          v-if="props.inModal"
+          class="center"
+          data-testid="TaskTable-Td-Number"
+        >
+          {{ inx + 1 }}
+        </YTableTd>
         <YTableTd class="center" data-testid="TaskTable-Td-NumberPZ">
           {{ item.id }}
         </YTableTd>
-        <YTableTd class="center" data-testid="TaskTable-Td-DateCreate">
+        <YTableTd
+          class="center"
+          data-testid="TaskTable-Td-DateCreate"
+          style="padding-inline: 0"
+        >
           {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
         </YTableTd>
         <YTableTd data-testid="TaskTable-Td-TaskType">
@@ -89,7 +127,7 @@
           data-testid="TaskTable-Td-DueDate"
           @dblclick.stop
         >
-          <span v-if="!props.showStatus">
+          <span v-if="!props.showStatus || props.inModal">
             {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}</span
           >
           <DueCalendar
@@ -109,7 +147,21 @@
           @dblclick.stop
           @click.stop
         >
+          <div v-if="props.inModal">
+            <YBadges
+              disabled
+              :type="
+                item.status === StatusProductionTaskEnum.active
+                  ? 'green'
+                  : item.status === StatusProductionTaskEnum.inactive
+                    ? 'red'
+                    : 'pink'
+              "
+              :text="item.status"
+            />
+          </div>
           <SelectStatus
+            v-else
             data-testid="TaskTable-Td-StatusSelect"
             @change="newVal => changeStatus(item.id, newVal)"
             v-model="item.status"
@@ -141,13 +193,15 @@ interface ITaskTableProps {
   style?: string;
   responsibleUserIds?: number | number[];
   productionOperationType?: StockOrderType;
+  inModal?: boolean;
 }
 
 const productionTaskStore = useProductionTaskStore();
 
 const props = withDefaults(defineProps<ITaskTableProps>(), {
   showStatus: true,
-  status: StatusProductionTaskEnum.active
+  status: StatusProductionTaskEnum.active,
+  inModal: false
 });
 
 const state = reactive({
@@ -190,7 +244,7 @@ watch(
       await fetchTaskList();
     }
   },
-  { deep: true }
+  { deep: true, immediate: true }
 );
 
 watch(
