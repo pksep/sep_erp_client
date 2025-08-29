@@ -5,13 +5,9 @@
     :data-testid="props.dataTestid"
     width="1880px"
   >
-    <template #title>
+    <template #title v-if="!!state.ass">
       Накладная на комплектацию
-      {{
-        state.ass?.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия'
-      }}
-      № от
-      {{ dataReturn() }}
+      {{ state.ass.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия' }}
     </template>
 
     <MiniLoader
@@ -1872,7 +1868,6 @@ import {
   ActionEntityTypes,
   openInNewTab,
   EntityTypes,
-  dataFormat,
   dateToFormat,
   compressJson,
   Neo4jEntityTypes,
@@ -2057,10 +2052,6 @@ const openNeedsShipmentsToSclad = (izd, type) => {
 
   state.typeSelectIzd = type;
   state.isShowBelongin = true;
-};
-
-const dataReturn = () => {
-  return dataFormat();
 };
 
 const returnDeficit = (needs, kolvo) => {
