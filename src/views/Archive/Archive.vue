@@ -42,6 +42,7 @@ import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { useFilesStore } from '@/stores/files';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -51,6 +52,8 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
+const documentStore = useFilesStore();
+
 const state = reactive({
   loader: false,
   searchString: '',
@@ -118,33 +121,50 @@ const loadData = async (searchString: string = '') => {
         await usersStore.getAllUsersArchive({ searchString });
         state.data = {
           type: state.chooseOptions,
-          header: [{ label: 'designation' }, { label: 'name' }],
-          body: computed(() => materialStore.getAllMaterials).value
+          header: [
+            { label: 'initial' },
+            { label: 'tabel' },
+            { label: 'roleName' }
+          ],
+          body: computed(() => usersStore.getUsers).value
         };
         break;
       case ActionEntityTypes.instrument:
         await instrumentStore.getAllNameInstrumentArchive({ searchString });
         state.data = {
           type: state.chooseOptions,
-          header: [{ label: 'designation' }, { label: 'name' }],
-          body: computed(() => materialStore.getAllMaterials).value
+          header: [{ label: 'type' }, { label: 'name' }],
+          body: computed(() => instrumentStore.allInstruments).value
         };
         break;
       case ActionEntityTypes.equipment:
         await equipmentStore.fetchAllEquipmentArchive({ searchString });
         state.data = {
           type: state.chooseOptions,
-          header: [{ label: 'designation' }, { label: 'name' }],
-          body: computed(() => materialStore.getAllMaterials).value
+          header: [{ label: 'name' }],
+          body: computed(() => equipmentStore.allEquipment).value
         };
         break;
       case ActionEntityTypes.inventary:
+        await inventaryStore.fetchAllNameInventaryArchive({ searchString });
         state.data = {
           type: state.chooseOptions,
-          header: [{ label: 'designation' }, { label: 'name' }],
-          body: computed(() => materialStore.getAllMaterials).value
+          header: [{ label: 'name' }],
+          body: computed(() => inventaryStore.getInventary).value
         };
-        await inventaryStore.fetchAllNameInventaryArchive({ searchString });
+        break;
+      case ActionEntityTypes.document:
+        documentStore.fetchFilesByParams({ searchString, ban: true });
+        state.data = {
+          type: state.chooseOptions,
+          header: [
+            { label: 'number' },
+            { label: 'name' },
+            { label: 'date' },
+            { label: 'description' }
+          ],
+          body: computed(() => documentStore.filesByParams).value
+        };
         break;
       default:
         break;
@@ -156,44 +176,10 @@ const loadData = async (searchString: string = '') => {
   }
 };
 
-/*
-const handleNavigationChange = (number: number) => {
-  state.selectItem = number;
-  state.selectedType = number;
-  loadData(state.searchString);
-};
- */
-
-const handleSearch = (searchString: string) => {
+const handleSearch = (searchString: string): void => {
   state.searchString = searchString;
   loadData(searchString);
 };
-
-/*
-const resetFilters = (): void => {
-  state.searchString = '';
-  state.selectedType = 1;
-  state.selectItem = 1;
-  state.isDefaultValue = true;
-  loadData('');
-};
-
-// Проверка, являются ли фильтры значениями по умолчанию
-const checkDefaultValues = (): void => {
-  let isDefault = true;
-
-  if (isDefault) isDefault = state.selectedType === 1;
-  if (isDefault) isDefault = state.searchString === '';
-
-  state.isDefaultValue = isDefault;
-};
-
-// Слежу за изменениями фильтров
-watch([() => state.selectedType, () => state.searchString], () => {
-  checkDefaultValues();
-});
-
-*/
 
 watch(
   () => state.chooseOptions,

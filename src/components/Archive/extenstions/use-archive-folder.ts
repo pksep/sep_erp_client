@@ -5,6 +5,7 @@ import type {
   TableBodyItem,
   ITable
 } from '@/components/Archive/interfaces/interfaces';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 interface IArchiveTableState extends ITable {
   open: boolean;
@@ -12,6 +13,7 @@ interface IArchiveTableState extends ITable {
 }
 
 export const useArchiveTable = <T>(data: {
+  type: ActionEntityTypes;
   header: TableHeaderItem[];
   body: T[];
 }): {
@@ -31,6 +33,11 @@ export const useArchiveTable = <T>(data: {
 
     const headers = [...data.header, { label: 'id' }];
     headers.forEach(header => {
+      if (item['role'] && header.label === 'roleName') {
+        const value = item['role']?.name;
+        bodyItem[header.label] = value;
+        return bodyItem;
+      }
       const value = item[header.label];
 
       bodyItem[header.label] = value;
@@ -45,7 +52,6 @@ export const useArchiveTable = <T>(data: {
   const openModal = (id: number): void => {
     state.open = true;
     state.parameter = id;
-    console.log('get-a-parameter', id);
   };
 
   const closeModal = () => {

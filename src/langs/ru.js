@@ -587,9 +587,9 @@ export default {
     designation: 'Обозначение',
     articl: 'Артикул',
     type: 'Тип',
-    tabelNumber: 'Табельный номер',
+    tabel: 'Табельный номер',
     initial: 'Инициалы',
-    jobTitle: 'Должность',
+    roleName: 'Должность',
     date: 'Дата',
     number: '№',
     description: 'Примечание'
