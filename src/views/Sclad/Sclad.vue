@@ -21,7 +21,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'deficitProduction', true)"
               class="type-operation"
-              @click="router.push({ path: '/deficitizd' })"
+              @click="router.push({ name: 'deficitizd' })"
               data-testid="Sclad-deficitProduction-deficitProduction"
             >
               {{ $tt('sclad.deficit') }}
@@ -29,7 +29,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'deficitCbed', true)"
               class="type-operation"
-              @click="router.push({ path: '/deficitcbed' })"
+              @click="router.push({ name: 'deficitcbed' })"
               data-testid="Sclad-deficitCbed-deficitCbed"
             >
               {{ $tt('sclad.assemblies') }}
@@ -37,7 +37,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'deficitDetal', true)"
               class="type-operation"
-              @click="router.push({ path: '/deficitdetal' })"
+              @click="router.push({ name: 'deficitdetal' })"
               data-testid="Sclad-deficitDetal-deficitDetal"
             >
               {{ $tt('sclad.partsDeficit') }}
@@ -45,7 +45,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'residuals', true)"
               class="type-operation"
-              @click="router.push({ path: '/ostatokprod' })"
+              @click="router.push({ name: 'ostatokprod' })"
               data-testid="Sclad-residuals-residuals"
             >
               {{ $tt('sclad.balances') }}
@@ -53,7 +53,15 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'revision', true)"
               class="type-operation"
-              @click="router.push({ path: '/revision/null/null' })"
+              @click="
+                router.push({
+                  name: 'revision',
+                  params: {
+                    entityType: 'null',
+                    entityId: 'null'
+                  }
+                })
+              "
               data-testid="Sclad-revision-revision"
             >
               {{ $tt('sclad.revision') }}
@@ -61,7 +69,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'movement', true)"
               class="type-operation"
-              @click="router.push({ path: '/movement-object' })"
+              @click="router.push({ name: 'movement-object' })"
               data-testid="Sclad-movement-movement"
             >
               {{ $tt('sclad.movement') }}
@@ -81,7 +89,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'deficitMaterial', true)"
               class="type-operation"
-              @click="router.push({ path: '/deficitmaterial' })"
+              @click="router.push({ name: 'deficitmaterial' })"
               data-testid="Sclad-deficitMaterial-deficitMaterial"
             >
               {{ $tt('sclad.materialdeficit') }}
@@ -89,7 +97,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'residualsMaterial', true)"
               class="type-operation"
-              @click="router.push({ path: '/ostatolmat' })"
+              @click="router.push({ name: 'ostatolmat' })"
               data-testid="Sclad-residualsMaterial"
             >
               {{ $tt('sclad.balancesInStock') }}
@@ -97,7 +105,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'orderingSuppliers', true)"
               class="type-operation"
-              @click="router.push({ path: '/ordersuppliers' })"
+              @click="router.push({ name: 'ordersuppliers' })"
               data-testid="Sclad-orderingSuppliers"
             >
               {{ $tt('sclad.suppliers') }}
@@ -105,7 +113,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'orderedWay', true)"
               class="type-operation"
-              @click="router.push({ path: '/ordertoway' })"
+              @click="router.push({ name: 'ordertoway' })"
               data-testid="Sclad-orderedWay"
             >
               {{ $tt('sclad.transit') }}
@@ -113,7 +121,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'ordersShipped', true)"
               class="type-operation"
-              @click="router.push({ path: '/ordercomplit' })"
+              @click="router.push({ name: 'ordercomplit' })"
               data-testid="Sclad-ordersShipped"
             >
               {{ $tt('sclad.shipped') }}
@@ -123,7 +131,7 @@
                 hasRoleAcess('sclad', 'read', 'stockOrderMetalworking', true)
               "
               class="type-operation"
-              @click="router.push({ path: '/metalloworkingsclad' })"
+              @click="router.push({ name: 'metalloworkingsclad' })"
               data-testid="Sclad-stockOrderMetalworking"
             >
               {{ $tt('sclad.metalworking') }}
@@ -131,7 +139,7 @@
             <div
               v-if="hasRoleAcess('sclad', 'read', 'stockOrderAssembly', true)"
               class="type-operation"
-              @click="router.push({ path: '/assemblysclad' })"
+              @click="router.push({ name: 'assemblysclad' })"
               data-testid="Sclad-stockOrderAssembly"
             >
               {{ $tt('sclad.stockOrder') }}
@@ -145,7 +153,7 @@
       >
         <div
           class="type-operation"
-          @click="router.push({ path: '/racks' })"
+          @click="router.push({ name: 'racks' })"
           data-testid="Sclad-racks"
         >
           {{ $tt('sclad.racks') }}
@@ -153,7 +161,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'averageConsumption', true)"
           class="type-operation"
-          @click="router.push({ path: '/consumptionall' })"
+          @click="router.push({ name: 'consumptionall' })"
           data-testid="Sclad-averageConsumption"
         >
           {{ $tt('sclad.consumption') }}
@@ -168,7 +176,7 @@
             )
           "
           class="type-operation"
-          @click="router.push({ path: '/comingsclad' })"
+          @click="router.push({ name: 'comingsclad' })"
           data-testid="Sclad-receiptsWarehouseForSuppliersAndProduction"
         >
           {{ $tt('sclad.warehouse') }}
@@ -176,7 +184,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'warehouseConsumption', true)"
           class="type-operation"
-          @click="router.push({ path: '/consumptionsclad' })"
+          @click="router.push({ name: 'consumptionsclad' })"
           data-testid="Sclad-warehouseConsumption"
         >
           {{ $tt('sclad.consumptionFromWarehouse') }}
@@ -184,7 +192,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'relocation', true)"
           class="type-operation"
-          @click="router.push({ path: '/movingorder' })"
+          @click="router.push({ name: 'movingorder' })"
           data-testid="Sclad-relocation"
         >
           {{ $tt('sclad.office') }}
@@ -192,7 +200,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'wasteStorage', true)"
           class="type-operation"
-          @click="router.push({ path: '/scladtrash' })"
+          @click="router.push({ name: 'scladtrash' })"
           data-testid="Sclad-wasteStorage"
         >
           {{ $tt('sclad.wasteWarehouse') }}
@@ -207,7 +215,7 @@
         <div
           class="type-operation"
           v-if="hasRoleAcess('sclad', 'read', 'shippingTasks', true)"
-          @click="router.push({ path: '/issuetopull' })"
+          @click="router.push({ name: 'issuetopull' })"
           data-testid="Sclad-shippingTasks"
         >
           {{ $tt('sclad.shipmentTasks') }}
@@ -215,7 +223,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'materialDeficitOnPlanMO', true)"
           class="type-operation"
-          @click="router.push({ path: '/defmatplan' })"
+          @click="router.push({ name: 'defmatplan' })"
           data-testid="Sclad-materialDeficitOnPlanMO"
         >
           {{ $tt('sclad.shortageOnPlan') }}
@@ -225,7 +233,7 @@
             hasRoleAcess('sclad', 'read', 'materialDeficitOnPlanAssembly', true)
           "
           class="type-operation"
-          @click="router.push({ path: '/defmatplanass' })"
+          @click="router.push({ name: 'defmatplanass' })"
           data-testid="Sclad-materialDeficitOnPlanAssembly"
         >
           {{ $tt('sclad.deficitPerPlan') }}
@@ -237,7 +245,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'circleProfileCutting', true)"
           class="small-width-div type-operation"
-          @click="router.push({ path: '/cuttingcircle' })"
+          @click="router.push({ name: 'cuttingcircle' })"
           data-testid="Sclad-circleProfileCutting"
         >
           {{ $tt('sclad.profileCutting') }}
@@ -245,7 +253,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'sheetCutting', true)"
           class="small-width-div type-operation"
-          @click="router.push({ path: '/cuttinglist' })"
+          @click="router.push({ name: 'cuttinglist' })"
           data-testid="Sclad-sheetCutting"
         >
           {{ $tt('sclad.sheetCutting') }}
@@ -253,7 +261,7 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'metalworkingPackage', true)"
           class="small-width-div type-operation"
-          @click="router.push({ path: '/complectmetall' })"
+          @click="router.push({ name: 'complectmetall' })"
           data-testid="Sclad-metalworkingPackage"
         >
           {{ $tt('sclad.assemblyMetalworking') }}
@@ -268,7 +276,7 @@
           <div
             v-if="hasRoleAcess('sclad', 'read', 'completionCbedPlan', true)"
             class="type-operation"
-            @click="router.push({ path: '/completcbed' })"
+            @click="router.push({ name: 'completcbed' })"
             data-testid="Sclad-completionCbedPlan"
           >
             {{ $tt('sclad.kittingPerPlan') }}
@@ -276,7 +284,7 @@
           <div
             v-if="hasRoleAcess('sclad', 'read', 'completionProductPlan', true)"
             class="type-operation"
-            @click="router.push({ path: '/complectizd' })"
+            @click="router.push({ name: 'complectizd' })"
             data-testid="Sclad-completionProductPlan"
           >
             {{ $tt('sclad.kittingToPlan') }}
@@ -285,7 +293,16 @@
         <div
           v-if="hasRoleAcess('sclad', 'read', 'completeSets', true)"
           class="small-width-div type-operation"
-          @click="router.push({ path: '/complect_kit/0/null/null' })"
+          @click="
+            router.push({
+              name: 'complect-kit',
+              params: {
+                assembly_id: 0,
+                childId: 'null',
+                childType: 'null'
+              }
+            })
+          "
           data-testid="Sclad-completeSets"
         >
           {{ $tt('sclad.sets') }}
@@ -297,14 +314,14 @@
         <div class="block" data-testid="Sclad-onlineBoard-block">
           <div
             class="type-operation"
-            @click="router.push({ path: '/online-board' })"
+            @click="router.push({ name: 'sclad-online-board' })"
             data-testid="Sclad-onlineBoardLink"
           >
             {{ $tt('sclad.onlineBoard') }}
           </div>
           <div
             class="type-operation"
-            @click="router.push({ path: '/board-production' })"
+            @click="router.push({ name: 'sclad-board-production' })"
             data-testid="Sclad-onlineBoardLink"
           >
             {{ $tt('sclad.onlineBoardProduction') }}

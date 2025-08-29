@@ -1,220 +1,224 @@
 <template>
-  <main class="editor">
-    <h3 class="editor__headings">{{ props.title }}</h3>
-    <div class="editor__layout">
-      <div class="editor__left">
-        <section class="editor__information">
-          <div class="editor__information-top">
-            <div class="editor__information-inputs">
-              <span>Наименование: </span>
-              <YInput
-                class="initial editor__information-input"
-                v-model="state.entity.name"
-                placeholder="Введите наименование"
-              />
-            </div>
-            <YButton
-              type="outline"
-              :disabled="props.action !== ActionsEnum.update"
-              @click="state.modals.accessoryModal = true"
-            >
-              Принадлежность
-            </YButton>
-            <YButton
-              :disabled="props.action !== ActionsEnum.update"
-              type="outline"
-              @click="state.modals.historyModal = true"
-            >
-              История изменений
-            </YButton>
-            <div class="editor__information-attention">
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox
-                size="big"
-                v-model="state.entity.attention"
-                id="attention"
-              />
-            </div>
-          </div>
-        </section>
-        <section class="editor__specification">
-          <div class="editor__specification__header">
-            <h3 class="editor__headings">Выбор типа и подтипа</h3>
-            <YButton
-              size="small"
-              type="ghost"
-              :disabled="!state.entity.parentId && !state.editedParent"
-              @click="handleChangeParent"
-            >
-              {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
-            </YButton>
-          </div>
-          <div>
-            <DynamicComponentTableNew
-              :title="'Тип (инструмента или оснастки)'"
-              :items="getRootParentItems"
-              @search="serhType"
-              @clickMat="clickTInstrument"
-              :selected-item-id="state.entity.rootParentId"
-            />
-            <DynamicComponentTableNew
-              :title="'Подтип'"
-              :items="getParentItems"
-              @search="serhPType"
-              @clickMat="clickPTInstrument"
-              :selected-item-id="state.entity.parentId"
-            />
-          </div>
-        </section>
-        <section class="editor__additional">
-          <div class="editor__parameters">
-            <h3 class="editor__headings">Параметры</h3>
-            <div>
-              <span>Ответственный:</span>
-              <YSelectFilter
-                class="editor__information-responsible"
-                :options="unwrapTitle(state.getUsers)"
-                :default-option="defaultOptionResponsible"
-                title="Ответственный:"
-                @change="filterUsers"
-              />
-            </div>
-            <div>
-              <span>Срок поставки в днях:</span>
-              <YInputNumber
-                class="editor__parameters__input initial"
-                v-model="state.entity.deliveryTime"
-                :min="0"
-              />
-            </div>
-            <div>
-              <span>Среднестатистическое мес. потребление: </span>
-              <YInputNumber
-                class="editor__parameters__input initial"
-                v-model="state.entity.mountUsed"
-                :min="0"
-              />
-            </div>
-            <div>
-              <span>Минимальный остаток на складе: </span>
-              <YInputNumber
-                class="editor__parameters__input initial"
-                v-model="state.entity.min_remaining"
-                :min="0"
-              />
-            </div>
-          </div>
+  <BasePage class="editor">
+    <template #title>{{ props.title }}</template>
 
-          <div class="editor__providers">
-            <h3 class="editor__headings">Поставщики</h3>
-            <YTableSimple
-              class="table-yui-kit"
-              v-if="state.entity.providers.length > 0"
-            >
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="193">ИНН</th>
-                  <th class="table-yui-kit__th colored" width="275">
-                    Наименование
-                  </th>
-                  <th class="table-yui-kit__th colored" width="50"></th>
-                </tr>
-              </thead>
-              <tbody class="table-yui-kit__tbody">
-                <tr
-                  class="table-yui-kit__tr"
-                  v-for="provider of state.entity.providers"
-                  :key="provider.id"
-                >
-                  <td class="table-yui-kit__td">{{ provider.inn }}</td>
-                  <td class="table-yui-kit__td">{{ provider.name }}</td>
-                  <td class="table-yui-kit__td small center">
-                    <YButton
-                      type="ghost"
-                      size="small"
-                      @click="unselectProvider(provider.id)"
-                    >
-                      <YIcon name="delete-small" />
-                    </YButton>
-                  </td>
-                </tr>
-              </tbody>
-            </YTableSimple>
-            <div
-              v-if="state.hasAccess"
-              :class="{ 'justify-end': state.entity.providers.length > 0 }"
-            >
-              <YButton @click="addProvider" size="small">
-                <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
-                </template>
-                Добавить из базы
+    <template #default>
+      <div class="editor__layout">
+        <div class="editor__left">
+          <section class="editor__information">
+            <div class="editor__information-top">
+              <div class="editor__information-inputs">
+                <span>Наименование: </span>
+                <YInput
+                  class="initial editor__information-input"
+                  v-model="state.entity.name"
+                  placeholder="Введите наименование"
+                />
+              </div>
+              <YButton
+                type="outline"
+                :disabled="props.action !== ActionsEnum.update"
+                @click="state.modals.accessoryModal = true"
+              >
+                Принадлежность
+              </YButton>
+              <YButton
+                :disabled="props.action !== ActionsEnum.update"
+                type="outline"
+                @click="state.modals.historyModal = true"
+              >
+                История изменений
+              </YButton>
+              <div class="editor__information-attention">
+                <label
+                  class="editor__information-attention__label"
+                  for="attention"
+                  >Выделить в поиске
+                </label>
+                <YCheckbox
+                  size="big"
+                  v-model="state.entity.attention"
+                  id="attention"
+                />
+              </div>
+            </div>
+          </section>
+          <section class="editor__specification">
+            <div class="editor__specification__header">
+              <h3 class="editor__headings">Выбор типа и подтипа</h3>
+              <YButton
+                size="small"
+                type="ghost"
+                :disabled="!state.entity.parentId && !state.editedParent"
+                @click="handleChangeParent"
+              >
+                {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
             </div>
-          </div>
-        </section>
-      </div>
+            <div>
+              <DynamicComponentTableNew
+                :title="'Тип (инструмента или оснастки)'"
+                :items="getRootParentItems"
+                @search="serhType"
+                @clickMat="clickTInstrument"
+                :selected-item-id="state.entity.rootParentId"
+              />
+              <DynamicComponentTableNew
+                :title="'Подтип'"
+                :items="getParentItems"
+                @search="serhPType"
+                @clickMat="clickPTInstrument"
+                :selected-item-id="state.entity.parentId"
+              />
+            </div>
+          </section>
+          <section class="editor__additional">
+            <div class="editor__parameters">
+              <h3 class="editor__headings">Параметры</h3>
+              <div>
+                <span>Ответственный:</span>
+                <YSelectFilter
+                  class="editor__information-responsible"
+                  :options="unwrapTitle(state.getUsers)"
+                  :default-option="defaultOptionResponsible"
+                  title="Ответственный:"
+                  @change="filterUsers"
+                />
+              </div>
+              <div>
+                <span>Срок поставки в днях:</span>
+                <YInputNumber
+                  class="editor__parameters__input initial"
+                  v-model="state.entity.deliveryTime"
+                  :min="0"
+                />
+              </div>
+              <div>
+                <span>Среднестатистическое мес. потребление: </span>
+                <YInputNumber
+                  class="editor__parameters__input initial"
+                  v-model="state.entity.mountUsed"
+                  :min="0"
+                />
+              </div>
+              <div>
+                <span>Минимальный остаток на складе: </span>
+                <YInputNumber
+                  class="editor__parameters__input initial"
+                  v-model="state.entity.min_remaining"
+                  :min="0"
+                />
+              </div>
+            </div>
 
-      <div class="editor__right">
-        <section class="editor__description">
-          <h3 class="editor__description-headings">Описание / Примечание</h3>
-          <YTextarea
-            class="initial editor__description-textarea"
-            placeholder="Введите описание / примечание"
-            maxlength="250"
-            v-model.trim="state.entity.description"
-          />
-        </section>
-        <section class="editor__media">
-          <h3 class="editor__description-headings">Медиа файлы</h3>
-          <AttachFileComponent v-model="state.entity.documents" editable />
-        </section>
-      </div>
-    </div>
-    <ButtonSaveAndCancel
-      @save="save"
-      exit-path="/basetools"
-      :type="props.is"
-      :action="props.action"
-      :name="state.entity.name"
-    />
-    <ModalBaseFiles
-      v-if="state.modals.fileModal"
-      :fileArrModal="state.entity.documents"
-      @unmount="unmountFileModal"
-      @close="closeFileModal"
-      :search="state.entity.designation"
-    />
+            <div class="editor__providers">
+              <h3 class="editor__headings">Поставщики</h3>
+              <YTableSimple
+                class="table-yui-kit"
+                v-if="state.entity.providers.length > 0"
+              >
+                <thead class="table-yui-kit__thead">
+                  <tr class="table-yui-kit__tr">
+                    <th class="table-yui-kit__th colored" width="193">ИНН</th>
+                    <th class="table-yui-kit__th colored" width="275">
+                      Наименование
+                    </th>
+                    <th class="table-yui-kit__th colored" width="50"></th>
+                  </tr>
+                </thead>
+                <tbody class="table-yui-kit__tbody">
+                  <tr
+                    class="table-yui-kit__tr"
+                    v-for="provider of state.entity.providers"
+                    :key="provider.id"
+                  >
+                    <td class="table-yui-kit__td">{{ provider.inn }}</td>
+                    <td class="table-yui-kit__td">{{ provider.name }}</td>
+                    <td class="table-yui-kit__td small center">
+                      <YButton
+                        type="ghost"
+                        size="small"
+                        @click="unselectProvider(provider.id)"
+                      >
+                        <YIcon name="delete-small" />
+                      </YButton>
+                    </td>
+                  </tr>
+                </tbody>
+              </YTableSimple>
+              <div
+                v-if="state.hasAccess"
+                :class="{ 'justify-end': state.entity.providers.length > 0 }"
+              >
+                <YButton @click="addProvider" size="small">
+                  <template v-slot:left-icon>
+                    <YIcon width="16" height="16" name="plus" />
+                  </template>
+                  Добавить из базы
+                </YButton>
+              </div>
+            </div>
+          </section>
+        </div>
 
-    <ModalListProvider
-      v-if="state.modals.showProvider"
-      @unmount="state.modals.showProvider = false"
-      :default-providers="state.entity.providers"
-      @change="unmountProviderModal"
-    />
-    <Loader v-if="state.loader" />
-    <ModalHistoryAction
-      :open="state.modals.historyModal"
-      :type="props.is"
-      :entity-id="state.entity.id"
-      :name="state.historyActionName"
-      @unmount-close="state.modals.historyModal = false"
-    />
-    <YModal
-      width="655px"
-      height="649px"
-      class="editor__information-accessory"
-      animate-type="fade"
-      :open="state.modals.accessoryModal"
-      @close="state.modals.accessoryModal = false"
-    >
-      <NodeTable :file="state.entity" />
-    </YModal>
-  </main>
+        <div class="editor__right">
+          <section class="editor__description">
+            <h3 class="editor__description-headings">Описание / Примечание</h3>
+            <YTextarea
+              class="initial editor__description-textarea"
+              placeholder="Введите описание / примечание"
+              maxlength="250"
+              v-model.trim="state.entity.description"
+            />
+          </section>
+          <section class="editor__media">
+            <h3 class="editor__description-headings">Медиа файлы</h3>
+            <AttachFileComponent v-model="state.entity.documents" editable />
+          </section>
+        </div>
+      </div>
+      <ButtonSaveAndCancel
+        @save="save"
+        exit-path="basetools"
+        route-name="instrument-edit"
+        :type="props.is"
+        :action="props.action"
+        :name="state.entity.name"
+      />
+      <ModalBaseFiles
+        v-if="state.modals.fileModal"
+        :fileArrModal="state.entity.documents"
+        @unmount="unmountFileModal"
+        @close="closeFileModal"
+        :search="state.entity.designation"
+      />
+
+      <ModalListProvider
+        v-if="state.modals.showProvider"
+        @unmount="state.modals.showProvider = false"
+        :default-providers="state.entity.providers"
+        @change="unmountProviderModal"
+      />
+      <Loader v-if="state.loader" />
+      <ModalHistoryAction
+        :open="state.modals.historyModal"
+        :type="props.is"
+        :entity-id="state.entity.id"
+        :name="state.historyActionName"
+        @unmount-close="state.modals.historyModal = false"
+      />
+      <YModal
+        width="655px"
+        height="649px"
+        class="editor__information-accessory"
+        animate-type="fade"
+        :open="state.modals.accessoryModal"
+        @close="state.modals.accessoryModal = false"
+      >
+        <NodeTable :file="state.entity" />
+      </YModal>
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
@@ -225,7 +229,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useInstrumentStore } from '@/stores/instrument';
 
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
@@ -238,6 +242,7 @@ import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.sch
 import type { ModelInstrument } from '@sep-erp-server/zod-shared';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type { OptionsObject } from 'sep-yui';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -683,17 +688,20 @@ onMounted(async () => {
   align-items: end;
   flex-wrap: wrap;
   gap: 15px;
+
+  & button {
+    min-height: 40px;
+  }
 }
 
 .editor__information-attention {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
-  padding-top: 20px;
   align-self: center;
   gap: 10px;
   height: 40px;
-  margin-left: 5px;
+  margin: auto 5px 2px;
 }
 
 .editor__information-attention__label {

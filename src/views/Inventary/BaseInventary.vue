@@ -1,62 +1,67 @@
 <template>
-  <main>
-    <h3>База техники и инвентаря</h3>
-    <TableInventaryList />
-    <div class="action-btns" v-if="state.hasAcess">
-      <YButton
-        size="small"
-        type="primary"
-        @click="$router.push({ path: '/inventary/create/' })"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
-        Создать
-      </YButton>
-      <YButton
-        size="small"
-        type="primary"
-        :disabled="!state.isSelected"
-        @click="
-          $router.push({
-            path: `/inventary/edit/true/${state.getOneInventary.id}`
-          })
-        "
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
-        Создать копированием
-      </YButton>
-      <YButton
-        size="small"
-        type="primary"
-        :disabled="!state.isSelected"
-        @click="
-          $router.push({
-            path: `/inventary/edit/false/${state.getOneInventary.id}`
-          })
-        "
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="editing" />
-        </template>
-        Редактировать
-      </YButton>
-      <YButton
-        size="small"
-        type="primary"
-        :disabled="!state.isSelected"
-        @click="openBan"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="archive" />
-        </template>
-        Архив
-      </YButton>
-    </div>
-    <Loader v-if="state.loader" />
-  </main>
+  <BasePage>
+    <template #title>База техники и инвентаря</template>
+
+    <template #default>
+      <TableInventaryList />
+      <div class="action-btns" v-if="state.hasAcess">
+        <YButton
+          size="small"
+          type="primary"
+          @click="$router.push({ name: 'inventary-create' })"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать
+        </YButton>
+        <YButton
+          size="small"
+          type="primary"
+          :disabled="!state.isSelected"
+          @click="
+            $router.push({
+              name: 'inventary-edit',
+              params: { copy: 'true', id: state.getOneInventary.id }
+            })
+          "
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать копированием
+        </YButton>
+        <YButton
+          size="small"
+          type="primary"
+          :disabled="!state.isSelected"
+          @click="
+            $router.push({
+              name: 'inventary-edit',
+              params: { copy: 'false', id: state.getOneInventary.id }
+            })
+          "
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="editing" />
+          </template>
+          Редактировать
+        </YButton>
+        <YButton
+          size="small"
+          type="primary"
+          :disabled="!state.isSelected"
+          @click="openBan"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="archive" />
+          </template>
+          Архив
+        </YButton>
+      </div>
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
   <ModalConfirm
     :open="state.banDialogOpen"
     @unmount-confirm="banned"
@@ -79,6 +84,7 @@ import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();

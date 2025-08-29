@@ -48,11 +48,11 @@ export const useAssembleTable = ({
   const assemblyTablePartialItems = [
     { label: 'ordered' },
     { label: 'dateByUrgency' },
-    { label: 'datePlanOrered' }
+    { label: 'datePlanOrdered' }
   ];
 
   const assemblyTableEndItems = [
-    { label: 'operation' },
+    { label: 'operations' },
     { label: 'completionPercent' }
   ];
 

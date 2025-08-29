@@ -1,62 +1,73 @@
 <template>
-  <main>
-    <h3>База материалов</h3>
-    <MaterialTableList light @set="unmountSetMaterial" />
-    <div class="action-btns" v-if="state.hasAcess">
-      <YButton
-        size="small"
-        type="primary"
-        @click="$router.push({ path: '/material/add' })"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
-        Создать
-      </YButton>
-      <YButton
-        size="small"
-        type="primary"
-        @click="
-          $router.push({
-            path: `/material/edit/true/${state.selectedMaterial?.id}`
-          })
-        "
-        :disabled="!state.isSelected"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
-        Создать копированием
-      </YButton>
-      <YButton
-        size="small"
-        type="primary"
-        @click="
-          router.push({
-            path: `/material/edit/false/${state.selectedMaterial?.id}`
-          })
-        "
-        :disabled="!state.isSelected"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="editing" />
-        </template>
-        Редактировать
-      </YButton>
-      <YButton
-        size="small"
-        type="primary"
-        @click="openBan"
-        :disabled="!state.isSelected"
-      >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="archive" />
-        </template>
-        Архив
-      </YButton>
-    </div>
-    <Loader v-if="state.loader" />
-  </main>
+  <BasePage>
+    <template #title>База материалов</template>
+
+    <template #default>
+      <MaterialTableList light @set="unmountSetMaterial" />
+      <div class="action-btns" v-if="state.hasAcess">
+        <YButton
+          size="small"
+          type="primary"
+          @click="$router.push({ name: 'material-add' })"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать
+        </YButton>
+        <YButton
+          size="small"
+          type="primary"
+          @click="
+            $router.push({
+              name: 'material-edit',
+              params: {
+                copy: 'true',
+                id: state.selectedMaterial?.id
+              }
+            })
+          "
+          :disabled="!state.isSelected"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="plus" />
+          </template>
+          Создать копированием
+        </YButton>
+        <YButton
+          size="small"
+          type="primary"
+          @click="
+            router.push({
+              name: 'material-edit',
+              params: {
+                copy: 'false',
+                id: state.selectedMaterial?.id
+              }
+            })
+          "
+          :disabled="!state.isSelected"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="editing" />
+          </template>
+          Редактировать
+        </YButton>
+        <YButton
+          size="small"
+          type="primary"
+          @click="openBan"
+          :disabled="!state.isSelected"
+        >
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="archive" />
+          </template>
+          Архив
+        </YButton>
+      </div>
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
   <ModalConfirm
     :open="state.banDialogOpen"
     @unmount-confirm="banMaterial"
@@ -81,6 +92,7 @@ import { useMaterialStore } from '@/stores/material';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ModelMaterial } from '@sep-erp-server/zod-shared';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();

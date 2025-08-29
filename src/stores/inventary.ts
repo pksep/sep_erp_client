@@ -1,11 +1,10 @@
-import Req from '@/utils/req';
+import Req, { Reqi } from '@/utils/req';
 import {
   CheckNameUniqueInventaryDtoZodType,
   CreateInventaryDtoType,
   CreatePTInventaryDtoType,
   IGetArchiveEntities,
   InventaryPaginationDtoType,
-  ModelDocuments,
   ModelInventary,
   ModelPInventary,
   ModelPTInventary,
@@ -253,10 +252,7 @@ export const useInventaryStore = defineStore('inventary', {
       return result;
     },
     async fetchOneInventary(id: number): Promise<ModelInventary> {
-      const res = await Req(`api/inventary/name/${id}`);
-      if (!res.ok) return null;
-
-      const result = await res.json();
+      const result = await Reqi(`api/inventary/name/${id}`);
       this.addOneInventaryMytation(result);
       return result;
     },
@@ -336,18 +332,7 @@ export const useInventaryStore = defineStore('inventary', {
       showMessage('Успешно', 'Инвентарь успешно перенесён в архив', 's');
       this.banInventaryMutation(id);
     },
-    async attachFileToInventary(data: {
-      inventaryId: number;
-      fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/inventary/files/${data.inventaryId}/${data.fileId}`
-      );
-      if (!res.ok) return null;
 
-      const result = await res.json();
-      return result;
-    },
     pushAllTInventary(inventary) {
       this._inventaryType = inventary;
     },

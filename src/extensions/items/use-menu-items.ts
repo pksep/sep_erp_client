@@ -1,89 +1,94 @@
-export const useMenuItems = [
+export const useMenuItems: {
+  name: string;
+  icon: string;
+  label: string;
+  accessKey?: string;
+}[] = [
   {
-    path: '/',
+    name: 'main',
     icon: 'mainPage',
     label: 'leftMenu.generalPage',
     accessKey: 'baseProduct'
   },
   {
-    path: '/resultwork',
+    name: 'resultwork',
     icon: 'chartLine',
     label: 'leftMenu.results',
     accessKey: 'workResult'
   },
   {
-    path: '/basedetals',
+    name: 'basedetals',
     icon: 'baseDetail',
     label: 'leftMenu.partsDatabase',
     accessKey: 'baseDetal'
   },
   {
-    path: '/basematerial',
+    name: 'basematerial',
     icon: 'theDatabaseOfMaterials',
     label: 'leftMenu.material',
     accessKey: 'baseMaterial'
   },
   {
-    path: '/basetools',
+    name: 'basetools',
     icon: 'theBaseOfTheTool',
     label: 'leftMenu.equipment',
     accessKey: 'baseTools'
   },
   {
-    path: '/baseequipment',
+    name: 'baseequipment',
     icon: 'equipmentBase',
     label: 'leftMenu.base',
     accessKey: 'baseEquipment'
   },
   {
-    path: '/inventary',
+    name: 'inventary',
     icon: 'baseOfEquipmentAndInventory',
     label: 'leftMenu.machinery',
     accessKey: 'baseTech'
   },
   {
-    path: '/filebase',
+    name: 'filebase',
     icon: 'fileDatabase',
     label: 'leftMenu.file',
     accessKey: 'baseFile'
   },
   {
-    path: '/contactbase',
+    name: 'contactbase',
     icon: 'usersGroup',
     label: 'leftMenu.contacts'
   },
   {
-    path: '/companybase',
+    name: 'companybase',
     icon: 'company',
     label: 'leftMenu.companies'
   },
   {
-    path: '/issueshipment',
+    name: 'issueshipment',
     icon: 'shippingTasks',
     label: 'leftMenu.issueShipments',
     accessKey: 'issueShipments'
   },
   {
-    path: '/sclad',
+    name: 'sclad',
     icon: 'warehouse',
     label: 'leftMenu.warehouse',
     accessKey: 'sclad'
   },
   {
-    path: '/production',
+    name: 'production',
     icon: 'production',
     label: 'leftMenu.production',
     accessKey: 'production'
   },
   {
-    path: '/actions',
+    name: 'actions',
     icon: 'action',
     label: 'leftMenu.actions',
     accessKey: 'actions'
   },
   {
-    path: '/archive',
-    icon: 'archive',
+    name: 'archive',
+    icon: 'menu-archive',
     label: 'leftMenu.archive',
     accessKey: 'archive'
   }

@@ -1,8 +1,5 @@
 <template>
-  <div class="toperations" :data-testid="props.dataTestId ?? 'TOperationList'">
-    <h3 v-if="props.title" data-testid="TOperationList-Title">
-      {{ props.title }}
-    </h3>
+  <div class="toperations" :data-testid="props.dataTestid ?? 'TOperationList'">
     <div class="block" data-testid="TOperationList-Block">
       <div
         v-for="item of state.operations"
@@ -39,7 +36,7 @@ const selectTypeOperation = (tOperationId: number) => {
     query.productionOperationType = props.productionType;
 
   router.push({
-    path: '/task-by-toperation',
+    name: 'production-task-by-toperation',
     query
   });
 

@@ -17,7 +17,6 @@ import {
   ModelProductDeficit,
   ModelProduct,
   IPaginationReturnData,
-  ModelDocuments,
   sortProductionItems
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
@@ -225,18 +224,6 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async attachFileToProduct(data: {
-      productId: number;
-      fileId: number;
-    }): Promise<ModelDocuments> {
-      const res = await Req(
-        `api/product/files/${data.productId}/${data.fileId}`
-      );
-      if (!res.ok) return null;
-
-      const result = await res.json();
-      return result;
-    },
     async fetchAllProductOperation(): Promise<ModelProduct[]> {
       const res = await Req(`api/product/operation`);
       if (!res.ok) {

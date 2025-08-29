@@ -1,73 +1,83 @@
 <template>
-  <main class="base_company">
-    <h3>База компаний</h3>
-    <section class="base_company__content">
-      <div class="base_company__content__filter">
-        <h3>Фильтрация</h3>
+  <BasePage class="base_company">
+    <template #title>База компаний</template>
+
+    <template #default>
+      <section class="base_company__content">
+        <div class="base_company__content__filter">
+          <h3>Фильтрация</h3>
+          <div>
+            <FilterType
+              label="По типу:"
+              placeholder="Тип:"
+              is="companyType"
+              @change="unmountFilterTypes"
+            />
+            <FilterByFeatures
+              class="base_company__content__filter_component"
+              @unmount="unmountFilterParams"
+              label="По особенностям:"
+              disable-sort-by-own
+            />
+            <div class="divider" />
+            <FilterByAttachment
+              @unmount="unmountFilterByAttachment"
+              label="По поставке/покупке:"
+            />
+          </div>
+        </div>
         <div>
-          <FilterType
-            label="По типу:"
-            placeholder="Тип:"
-            is="companyType"
-            @change="unmountFilterTypes"
+          <TableCompany
+            class="base_company__content__table"
+            @select="handleSelectCompanies"
+            :params="state.params"
           />
-          <FilterByFeatures
-            class="base_company__content__filter_component"
-            @unmount="unmountFilterParams"
-            label="По особенностям:"
-            disable-sort-by-own
-          />
-          <div class="divider" />
-          <FilterByAttachment
-            @unmount="unmountFilterByAttachment"
-            label="По поставке/покупке:"
-          />
+          <div class="base_company__content__buttons">
+            <YButton
+              size="small"
+              type="primary"
+              @click="state.showModal = true"
+            >
+              <template v-slot:left-icon>
+                <YIcon width="16" height="16" name="plus" />
+              </template>
+              Создать
+            </YButton>
+            <YButton
+              size="small"
+              type="primary"
+              :disabled="!state.selectedIds.length"
+              @click="state.banDialogOpen = true"
+            >
+              <template v-slot:left-icon>
+                <YIcon width="16" height="16" name="archive" />
+              </template>
+              Архив
+            </YButton>
+          </div>
         </div>
-      </div>
-      <div>
-        <TableCompany
-          class="base_company__content__table"
-          @select="handleSelectCompanies"
-          :params="state.params"
+
+        <ModalCompany
+          :open="state.showModal"
+          @close="state.showModal = false"
         />
-        <div class="base_company__content__buttons">
-          <YButton size="small" type="primary" @click="state.showModal = true">
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus" />
-            </template>
-            Создать
-          </YButton>
-          <YButton
-            size="small"
-            type="primary"
-            :disabled="!state.selectedIds.length"
-            @click="state.banDialogOpen = true"
-          >
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="archive" />
-            </template>
-            Архив
-          </YButton>
-        </div>
-      </div>
 
-      <ModalCompany v-if="state.showModal" @close="state.showModal = false" />
+        <ModalConfirm
+          :open="state.banDialogOpen"
+          @unmount-confirm="banCompanies"
+          @unmount-close="state.banDialogOpen = false"
+        >
+          <template #title>Архив</template>
 
-      <ModalConfirm
-        :open="state.banDialogOpen"
-        @unmount-confirm="banCompanies"
-        @unmount-close="state.banDialogOpen = false"
-      >
-        <template #title>Архив</template>
+          <template #default>
+            Вы уверены, что хотите перенести в архив “компании”?
+          </template>
+        </ModalConfirm>
+      </section>
+    </template>
+  </BasePage>
 
-        <template #default>
-          Вы уверены, что хотите перенести в архив “компании”?
-        </template>
-      </ModalConfirm>
-    </section>
-
-    <Loader v-if="state.loader" />
-  </main>
+  <Loader v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
@@ -81,6 +91,7 @@ import FilterType from '@/UI/FilterType.vue';
 import FilterByAttachment from '@/components/Company/FilterByAttachment.vue';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const companyStore = useCompanyStore();
@@ -199,6 +210,6 @@ h3 {
 }
 
 .base_company__content__table {
-  height: calc(100vh - 228px);
+  height: calc(100vh - 217px);
 }
 </style>

@@ -25,12 +25,21 @@
 </template>
 
 <script setup>
+import { useRoute, useRouter } from 'vue-router';
+
+const router = useRouter();
+const route = useRoute();
+
 const goBack = () => {
-  window.history.back();
+  if (route.path === '/404') {
+    router.go(-2);
+  } else {
+    router.go(-1);
+  }
 };
 </script>
 
-<style scope>
+<style scoped>
 .wrapper {
   width: 100vw;
   height: 100vh;

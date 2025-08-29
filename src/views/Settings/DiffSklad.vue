@@ -51,6 +51,7 @@
           <YButton
             :disabled="isOldValues || !state.hasAcess"
             class="diff-sclad__button"
+            size="small"
             data-testid="diffSclad-Content-Column-Main-Button"
             @click="unmountsSetUpdate"
           >
@@ -189,5 +190,6 @@ onMounted(async () => {
 .diff-sclad__button {
   align-self: flex-end;
   padding: 11.5px 13px;
+  height: 40px;
 }
 </style>

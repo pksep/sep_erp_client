@@ -51,10 +51,11 @@
 
     <template #body>
       <YTableRow
-        v-for="(item, idx) in items"
+        v-for="(item, idx) in props.items"
         class="table-production-result-work__row"
         :key="item.id"
         :data-testid="`${dataTestid}-Row${item.id}`"
+        @dblclick="handleDoubleClickRow(item.id)"
       >
         <!-- № -->
         <YTableTd
@@ -110,12 +111,16 @@
 
 <script setup lang="ts">
 import { ITableProductionResultWorkProps } from '@/components/Production/interface';
+import { openInNewTab } from '@sep-erp-server/zod-shared';
 import { Table } from 'sep-yui';
 import { useTemplateRef, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
 defineOptions({
   name: 'TableProductionResultWork'
 });
+
+const router = useRouter();
 
 const props = withDefaults(defineProps<ITableProductionResultWorkProps>(), {
   dataTestid: 'TableProductionResultWork'
@@ -134,6 +139,17 @@ watch(
     deep: true
   }
 );
+
+const handleDoubleClickRow = (userId: number): void => {
+  const route = router.resolve({
+    name: 'resultwork',
+    query: {
+      userId
+    }
+  });
+
+  openInNewTab(route.href);
+};
 </script>
 
 <style scoped>

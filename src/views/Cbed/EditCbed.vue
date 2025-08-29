@@ -2,8 +2,9 @@
   <Loader v-if="state.loader" />
   <Creator
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
     v-model="state.entity"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
+    route-name="cbed-edit"
     :is="ActionEntityTypes.cbed"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -195,7 +196,11 @@ const saveCbed = async (
       setTimeout(() => {
         router
           .push({
-            path: `/cbed/edit/false/${res.id}`
+            name: 'cbed-edit',
+            params: {
+              copy: 'false',
+              id: res.id
+            }
           })
           .then(() => window.location.reload());
       }, 3000);
@@ -213,6 +218,10 @@ const getCbed = async (id: number): Promise<void> => {
       ModuleInclude.document
     ]
   });
+  if (!res) {
+    router.push('/404');
+    return;
+  }
   cbedStore.setOneCbed(res);
   await updateForEdit();
 };

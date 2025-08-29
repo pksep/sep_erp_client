@@ -207,6 +207,7 @@
                 <YCheckbox
                   v-else
                   type="checkbox"
+                  size="small"
                   :model-value="isChecked(shipments.id)"
                   @update:model-value="checkShipments(shipments)"
                   @click.stop
@@ -390,7 +391,7 @@
                 />
               </YTableTd>
               <YTableTd
-                class="table-yui-kit__td left"
+                class="table-yui-kit__td left calendar__td"
                 :width="props.inModal ? '157' : '181'"
                 :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
               >
@@ -492,7 +493,7 @@
         :data-testid="`${props.dataTestid}-ModalProduct`"
       />
       <ModalCompany
-        v-if="state.showModalBuyer"
+        :open="state.showModalBuyer"
         :id="state.modalBuyerId"
         @close="state.showModalBuyer = false"
         :data-testid="`${props.dataTestid}-ModalCompany`"
@@ -910,7 +911,7 @@ div.shipments-content {
   }
 
   &:not(:has(.is-sclad)):not(:has(.in-modal)) {
-    height: calc(100vh - 298px);
+    height: calc(100vh - 290px);
     background-color: var(--white);
     border-radius: 10px;
 
@@ -960,13 +961,6 @@ div.shipments-content {
   height: 40px !important;
 }
 
-.table-yui-kit__td input[type='checkbox'],
-.table-yui-kit__th input[type='checkbox'] {
-  cursor: pointer;
-  width: 16px;
-  height: 16px;
-}
-
 .table-yui-kit__wrapper {
   display: flex;
   align-items: center;
@@ -983,5 +977,9 @@ div.shipments-content {
 
 :deep(.badge .badges-text) {
   padding: 2px 4px 4px 5px;
+}
+
+td.calendar__td {
+  hyphens: auto;
 }
 </style>
