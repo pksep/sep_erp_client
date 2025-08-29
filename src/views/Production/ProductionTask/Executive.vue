@@ -386,9 +386,9 @@
     />
     <ModalOperationPathMetaloworking
       :metaloworking-id="state.metaloworkingId"
-      v-if="state.keyMoOperationPathModal"
-      :key="state.keyMoOperationPathModal"
+      :open="state.isShowMetalloworkinOperationModal"
       :data-testid="`Executive-Modal-OperationPathMetal${state.metaloworkingId}`"
+      @unmount-close="unmountOperationPath"
     />
 
     <ModalOperationPath
@@ -417,7 +417,7 @@ import {
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 
 interface IExecutiveProps {
@@ -441,7 +441,7 @@ const state = reactive({
   entityId: null,
 
   metaloworkingId: null,
-  keyMoOperationPathModal: null,
+  isShowMetalloworkinOperationModal: false,
   assemblyId: null,
   keyAssemblyOperationPathModal: null
 });
@@ -454,7 +454,7 @@ const unmountMarksCreate = (newMark: any): void => {
 const unmountOperationPath = () => {
   state.assemblyId = null;
   state.metaloworkingId = null;
-  state.keyMoOperationPathModal = null;
+  state.isShowMetalloworkinOperationModal = false;
   state.keyAssemblyOperationPathModal = null;
 };
 
@@ -531,7 +531,7 @@ const openOperationPath = (productionOperation: any) => {
 
   if (props.task.working_type === StockOrderType.metall) {
     state.metaloworkingId = productionOperation.id;
-    state.keyMoOperationPathModal = random(1, 999);
+    state.isShowMetalloworkinOperationModal = true;
   }
 
   if (props.task.working_type === StockOrderType.ass) {

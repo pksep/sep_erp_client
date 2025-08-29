@@ -1007,11 +1007,10 @@
       :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalDeepDeficitForObject${state.keyDeepDeficitForObject}`"
     />
     <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPathMetal"
-      :metaloworking-id="state.metalProps.id"
-      v-if="state.metalProps"
-      :key="state.keyOperationPathMetall"
-      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking${state.metalProps.id}`"
+      :metaloworking-id="state.metalProps?.id"
+      :open="state.isShowMetalloworkinOperationModal"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking${state.metalProps?.id}`"
+      @unmount-close="unmountCloseModal"
     />
     <ModalOperationPath
       :open="state.isShowAssembleOperationModal"
@@ -1112,6 +1111,7 @@ const state = reactive({
   metalProps: null,
   keyOperationPathMetall: null,
   isShowAssembleOperationModal: false,
+  isShowMetalloworkinOperationModal: false,
 
   assembly: null,
   hasAcess: computed(() =>
@@ -1141,12 +1141,8 @@ const unmountOperationPath = async assemble => {
 const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
   state.isShowBelongin = false;
-};
-
-const unmountOperationPathMetal = async metall => {
-  if (metall?.id) {
-    metalWorkingStore.updateProcessMetallworking(metall);
-  }
+  state.isShowMetalloworkinOperationModal = false;
+  state.metalProps = null;
 };
 
 const commonNeeds = ({ deficit_by_sclad }): number => {

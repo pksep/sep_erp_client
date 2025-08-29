@@ -1750,9 +1750,9 @@
 
     <!-- Modals -->
     <ModalOperationPathMetaloworking
-      :metaloworkingId="state.metalProps.id"
+      :metaloworkingId="state.metalProps?.id"
       :open="state.isShowMetalloworkinOperationModal"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps?.id}`"
       @unmount-close="unmountOperationPathMo"
     />
     <ModalOperationPath
@@ -2032,7 +2032,7 @@ const handleOpenComplect = (
   const route = router.resolve({
     name: 'complect-kit',
     params: {
-      id,
+      assembly_id: id,
       childId,
       childType
     }
