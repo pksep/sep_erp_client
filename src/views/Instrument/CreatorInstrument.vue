@@ -238,8 +238,7 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
-import type { ModelInstrument } from '@sep-erp-server/zod-shared';
+import type { ModelInstrument, ModelUser } from '@sep-erp-server/zod-shared';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type { OptionsObject } from 'sep-yui';
 import BasePage from '@/components/BasePage/BasePage.vue';

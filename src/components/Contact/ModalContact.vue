@@ -196,10 +196,12 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachCompanyComponent from '@/components/Company/AttachCompanyComponent.vue';
-import { CreateContactDtoZodType } from '@sep-erp-server/zod-shared/dist/contact';
-import { UpdateCompanyDtoZodType } from '@sep-erp-server/zod-shared/dist/company';
 import { showMessage } from '@/utils';
 import ModalRight from '@/UI/ModalRight.vue';
+import {
+  CreateContactDtoZodType,
+  UpdateCompanyDtoZodType
+} from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
