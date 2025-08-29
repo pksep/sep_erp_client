@@ -58,9 +58,11 @@ export const useProductionTaskStore = defineStore('production_task', {
       state._countOnlineBoardProductionReandessToComplectation
   },
   actions: {
-    async fetchOnlineBoardItems(
-      data: OnlineBoardWorkingDtoZodType
-    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
+    async fetchOnlineBoardItems(data: OnlineBoardWorkingDtoZodType): Promise<
+      IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
+        complect: number[];
+      }
+    > {
       const result = await Reqi(`api/online-board/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -70,6 +72,8 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
       if (!result) return null;
+
+      this._countOnlineBoardReandessToComplectation = result.complect.length;
 
       if (data.page) {
         this.pushOnlineBoardItems(result.rows);
@@ -396,6 +400,10 @@ export const useProductionTaskStore = defineStore('production_task', {
     cleanProductionTask() {
       this._productionTask = [];
       this._countProductionTask = 0;
+    },
+    clearOnlineBoardProductionItems() {
+      this._onlineBoardProductionItems = [];
+      this._onlineBoardProductionCount = 0;
     },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);

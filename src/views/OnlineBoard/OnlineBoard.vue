@@ -79,7 +79,6 @@ const state = reactive<{
   filters: null,
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
-  items: [],
   itemReadyToComplectationIds: [],
   workingType: StockOrderType.metall,
   historySearch: null,
@@ -145,17 +144,21 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   };
 
   if (state.workingType === StockOrderType.ass) {
-    const reandessRes =
-      await productionTaskStore.fetchOnlineBoardItemsReadnessToComplectation(
-        parametrs
-      );
-
-    if (reandessRes && state.filters.isReadnessToComplectation) {
-      parametrs.productionIds = reandessRes;
+    if (state.filters.isReadnessToComplectation) {
+      if (!state.itemReadyToComplectationIds.length) {
+        productionTaskStore.clearOnlineBoardProductionItems();
+        return;
+      } else {
+        parametrs.productionIds = state.itemReadyToComplectationIds;
+      }
     }
   }
 
-  await productionTaskStore.fetchOnlineBoardItems(parametrs);
+  const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
+
+  if (res) {
+    state.itemReadyToComplectationIds = res.complect;
+  }
 
   state.loader = false;
 };
