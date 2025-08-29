@@ -227,7 +227,7 @@
       />
 
       <ModalOperationPath
-        :open="Boolean(state.showOperationPathModal && state.assembleId)"
+        :open="state.isShowAssembleOperationPathModal"
         :assemble-id="state.assembleId"
         :data-testid="`ComplectationTable-PrintControls-ModalOperationPath${state.assembleId}`"
         @unmount-close="unmountOperationPath"
@@ -310,6 +310,7 @@ const state = reactive({
   needByParent: 0,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
+  isShowAssembleOperationPathModal: false,
   assembleId: null,
   metalloworkingId: null,
   komplect: [],
@@ -359,16 +360,22 @@ const openOperationPath = async (item): Promise<void> => {
 
   if (!productionItem?.id) return showMessage('', 'Сущность не заказана!', 'w');
 
-  state.assembleId = item.type === 'СБ' ? productionItem.id : null;
-  state.metalloworkingId = item.type === 'СБ' ? null : productionItem.id;
+  if (item.type === 'СБ') {
+    state.assembleId = productionItem.id;
+    state.isShowAssembleOperationPathModal = true;
+  } else {
+    state.metalloworkingId = productionItem.id;
+    state.showOperationPathModal = true;
+  }
+
   state.keyOperationPathModal = random(1, 999);
-  state.showOperationPathModal = true;
 };
 
 const unmountOperationPath = (): void => {
   state.assembleId = null;
   state.metalloworkingId = null;
-  state.keyOperationPathModal = null;
+  state.showOperationPathModal = false;
+  state.isShowAssembleOperationPathModal = false;
 };
 
 const getPercentComplect = (

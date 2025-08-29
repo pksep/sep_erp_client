@@ -573,9 +573,11 @@
 
     <ModalOperationPathMetaloworking
       :metaloworking-id="state.metaloworkingId"
-      :open="state.showOperationPathModal && state.metaloworkingId"
+      :open="state.showOperationPathModal"
       :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
       @unmount-close="closeOperationModal"
+      @unmount-mark-ban="unmountBanMark"
+      @unmount-change-operations="unmountChangeOperations"
     />
 
     <ModalOperationPath
@@ -596,14 +598,18 @@ import {
   ActionEntityTypes,
   ModelMetaloworking,
   ModelAssemble,
-  ModelOperation
+  ModelOperation,
+  ModelMarks
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { IOperationTableProduction } from './interfaces/interface';
+import {
+  IOperationTableProduction,
+  IOperationTableProductionEmit
+} from './interfaces/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -614,18 +620,14 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
 
-const emit = defineEmits([
-  'unmount-dbclick',
-  'unmount-search',
-  'unmount-pagination'
-]);
-
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IOperationTableProduction>(), {
   items: () => []
 });
+
+const emit = defineEmits<IOperationTableProductionEmit>();
 
 const dynamicCountColumn = computed<number>(() => {
   let count = 14;
@@ -677,6 +679,15 @@ const totalLeftTime = computed<string>(() => {
   return getTimeFromMinute(total);
 });
 
+const getMaxLengthOperation = computed(() => {
+  let maxSize = 1;
+  for (const item of props.items) {
+    const size = item.operations?.length || 0;
+    if (maxSize < size) maxSize = size;
+  }
+
+  return maxSize;
+});
 const state = reactive({
   page: props.page,
   selectCbed: null,
@@ -704,15 +715,20 @@ const state = reactive({
   getAllCount: computed(() => productionTaskStore.getOnlineBoardProductionCount)
 });
 
-const getMaxLengthOperation = computed(() => {
-  let maxSize = 1;
-  for (const item of props.items) {
-    const size = item.operations?.length || 0;
-    if (maxSize < size) maxSize = size;
-  }
+const unmountBanMark = (mark: ModelMarks): void => {
+  if (state.metaloworkingId)
+    emit('unmount-ban-mark', mark, state.metaloworkingId);
 
-  return maxSize;
-});
+  if (state.assembleId) emit('unmount-ban-mark', mark, state.assembleId);
+};
+
+const unmountChangeOperations = (operations: ModelOperation[]): void => {
+  if (state.metaloworkingId)
+    emit('unmount-change-operations', operations, state.metaloworkingId);
+
+  if (state.assembleId)
+    emit('unmount-change-operations', operations, state.assembleId);
+};
 
 const openPopover = (id: number): void => {
   if (!state.openPopover[id]) {

@@ -446,14 +446,14 @@
   <ModalOperationPath
     @close="closeOperationModal"
     :assemble-id="state.assembleId"
-    :open="state.showOperationPathModal && state.assembleId"
-    :data-testid="`OperationTable-PrintControls-ModalOperation${state.keyOperationPathModal}`"
+    :open="state.showAssembleOperationPathModal"
+    :data-testid="`OperationTable-PrintControls-ModalOperation`"
   />
 
   <ModalOperationPathMetaloworking
     :metaloworking-id="state.metaloworkingId"
     :open="state.showOperationPathModal"
-    :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
+    :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
     @unmount-close="closeOperationModal"
     @unmount-mark-ban="unmountBanMark"
     @unmount-change-operations="unmountChangeOperations"
@@ -576,7 +576,8 @@ const state = reactive({
   metaloworkingId: null,
   assembleId: null,
   keyOperationPathModal: random(1, 999),
-  showOperationPathModal: false
+  showOperationPathModal: false,
+  showAssembleOperationPathModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -698,6 +699,7 @@ const closeOperationModal = () => {
   state.assembleId = null;
   state.keyOperationPathModal = null;
   state.showOperationPathModal = false;
+  state.showAssembleOperationPathModal = false;
 };
 
 const openOperationPath = entity => {
@@ -706,12 +708,11 @@ const openOperationPath = entity => {
 
   if (props.workingType === StockOrderType.ass) {
     state.assembleId = entity?.id;
+    state.showAssembleOperationPathModal = true;
   } else if (props.workingType === StockOrderType.metall) {
     state.metaloworkingId = entity?.id;
+    state.showOperationPathModal = true;
   }
-
-  state.keyOperationPathModal = random(1, 999);
-  state.showOperationPathModal = true;
 };
 
 const handleSearch = (val: string) => {

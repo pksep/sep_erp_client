@@ -21,8 +21,8 @@
       >
         <OperationTable
           ref="refsOperationTable"
-          @unmount_mark="unmountSelectMark"
-          @unmount_operation="unmountSelectOperation"
+          @unmount-mark="unmountSelectMark"
+          @unmount-operation="unmountSelectOperation"
           :is-assembly="true"
           :tp="state.fetchedAssembleTechProcess"
           :izdeles="state.fetchedAssemble"

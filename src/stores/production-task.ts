@@ -454,14 +454,14 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
 
     /**
-     * Обновляет операции в ПЗ по новым операциям
+     * Обновляет операции в онлайн табло по новым операциям
      * @param newOperations
      * @param taskId
      * @returns
      */
     updateOnlineBoardItemOperation(
       newOperations: ModelOperation[],
-      taskId
+      taskId: number
     ): void {
       const task = this._onlineBoardItems.find(el => el.id === taskId);
       if (!task) return;
@@ -484,6 +484,54 @@ export const useProductionTaskStore = defineStore('production_task', {
           markCreated
         };
       });
+    },
+
+    /**
+     * Обновляет операции в онлайн табло ПЗ по новым операциям
+     * @param newOperations
+     * @param productionId
+     * @returns
+     */
+    updateOnlineBoardProductionItemOpeartion(
+      newOperations: ModelOperation[],
+      productionId: number
+    ): void {
+      // Получаем массив ПЗ с обновленными операциями
+      const items = this._onlineBoardProductionItems.filter(item =>
+        item.production.find(production => production.id === productionId)
+      );
+      if (productionId === 0) return;
+
+      // Получаем массив сущностей с обновленными операциями
+      const productions = [];
+
+      items.forEach(item => {
+        const production = item.production.find(el => el.id === productionId);
+        if (!production) return;
+
+        productions.push(production);
+      });
+
+      for (const production of productions) {
+        production.operations = production.operations.map(operation => {
+          const newOperation = newOperations.find(el => el.id === operation.id);
+          if (!newOperation)
+            return {
+              ...operation
+            };
+
+          operation.marks = newOperation.marks;
+
+          const markCreated = newOperation.marks.reduce((acc, mark) => {
+            if (!mark.ban) return (acc += mark.kol);
+          }, 0);
+
+          return {
+            ...operation,
+            markCreated
+          };
+        });
+      }
     }
   }
 });

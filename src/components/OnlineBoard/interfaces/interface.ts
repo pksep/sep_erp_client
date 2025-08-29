@@ -72,6 +72,18 @@ export interface IOperationTableProduction {
   typeOperationId?: number | null;
 }
 
+export interface IOperationTableProductionEmit {
+  (e: 'unmount-dbclick', item: any): void;
+  (e: 'unmount-search', value: string): void;
+  (e: 'unmount-pagination', page: number): void;
+  (e: 'unmount-ban-mark', mark: ModelMarks, taskId: number): void;
+  (
+    e: 'unmount-change-operations',
+    newOperations: ModelOperation[],
+    taskId: number
+  ): void;
+}
+
 export interface IStateBoardFilter {
   defaultOption?: string;
   operationModalKey?: string | null;
