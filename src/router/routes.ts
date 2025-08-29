@@ -104,9 +104,19 @@ export const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/404',
+    name: 'not-found',
+    component: NotFound,
+    meta: {
+      title: 'Страница не найдена'
+    }
+  },
+  {
     path: '/:catchAll(.*)',
-    name: 'Страница не найдена',
-    component: NotFound
+    component: NotFound,
+    meta: {
+      title: 'Страница не найдена'
+    }
   },
 
   // Настройки

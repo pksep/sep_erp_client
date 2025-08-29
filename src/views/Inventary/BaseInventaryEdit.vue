@@ -97,7 +97,7 @@ const checkedUpdate = async () => {
 const getInventory = async (id: number): Promise<void> => {
   const res = await inventaryStore.fetchOneInventary(id);
   if (!res) {
-    router.push('/404');
+    router.push({ name: 'not-found' });
     return;
   }
   await checkedUpdate();
