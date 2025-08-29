@@ -31,6 +31,7 @@
         :type-operation-id="state.filters?.typeOperationId"
         @unmount-search="handleSearch"
         @unmount-pagination="handlePaginate"
+        @unmount-change-operations="unmountChangeOperations"
       />
     </div>
 
@@ -56,7 +57,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -97,25 +98,6 @@ const state = reactive({
     ? swtichItems.find(item => item.value === props.orderType).label
     : StockOrderType.metall
 });
-
-const handleSearch = (q: string) => {
-  state.searchString = q.trim();
-  state.page = 0;
-  unmountRefreshFilter();
-};
-
-const handlePaginate = (page: number) => {
-  state.page = page;
-  unmountRefreshFilter();
-};
-
-const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
-  state.workingType = handleSwitch(item);
-  state.keyOperationTable = uuidv4();
-  state.page = 0;
-  await unmountRefreshFilter();
-};
-
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
 };
@@ -157,6 +139,31 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
   state.loader = false;
+};
+
+const unmountChangeOperations = (
+  newOperations: ModelOperation[],
+  taskId: number
+): void => {
+  productionTaskStore.updateOnlineBoardItemOperation(newOperations, taskId);
+};
+
+const handleSearch = (q: string) => {
+  state.searchString = q.trim();
+  state.page = 0;
+  unmountRefreshFilter();
+};
+
+const handlePaginate = (page: number) => {
+  state.page = page;
+  unmountRefreshFilter();
+};
+
+const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
+  state.workingType = handleSwitch(item);
+  state.keyOperationTable = uuidv4();
+  state.page = 0;
+  await unmountRefreshFilter();
 };
 
 const printPage = () => {

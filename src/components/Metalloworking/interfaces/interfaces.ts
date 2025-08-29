@@ -3,7 +3,8 @@ import {
   MetalloworkingStatus,
   ModelDetal,
   ModelDocuments,
-  ModelMarks
+  ModelMarks,
+  ModelOperation
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
@@ -19,12 +20,13 @@ import {
 export interface IModalOperationPathMetaloworkingProps
   extends IYModal,
     IDataTestidProp {
-  metaloworkingId: number;
+  metaloworkingId: number | null | undefined;
   detal?: ModelDetal;
 }
 
 export interface IModalOperationPathMetaloworkingEmit extends IYModalEmit {
   (e: 'unmount-mark-ban', mark: ModelMarks): void;
+  (e: 'unmount-change-operations', newOperations: ModelOperation[]): void;
 }
 
 export interface ITableOperationProps extends IDataTestidProp {

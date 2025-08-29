@@ -452,9 +452,11 @@
 
   <ModalOperationPathMetaloworking
     :metaloworking-id="state.metaloworkingId"
-    :open="state.showOperationPathModal && state.metaloworkingId"
+    :open="state.showOperationPathModal"
     :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
     @unmount-close="closeOperationModal"
+    @unmount-mark-ban="unmountBanMark"
+    @unmount-change-operations="unmountChangeOperations"
   />
 </template>
 
@@ -467,7 +469,8 @@ import {
   ActionEntityTypes,
   ModelAssemble,
   ModelMetaloworking,
-  ModelOperation
+  ModelOperation,
+  ModelMarks
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -475,7 +478,10 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import { IOperationTabelProps } from '@/components/OnlineBoard/interfaces/interface';
+import {
+  IOperationTabelProps,
+  IOperationTableEmit
+} from '@/components/OnlineBoard/interfaces/interface';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -486,7 +492,7 @@ import { getTimeFromMinute } from '@/utils/time';
 
 const props = defineProps<IOperationTabelProps>();
 
-const emit = defineEmits(['unmount-pagination', 'unmount-search']);
+const emit = defineEmits<IOperationTableEmit>();
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -536,6 +542,16 @@ const totalLeftTime = computed<string>(() => {
   return getTimeFromMinute(total);
 });
 
+const getMaxLengthOperation = computed(() => {
+  let maxSize = 1;
+  for (const item of props.items) {
+    const size = item.operations?.length;
+    if (maxSize < size) maxSize = size;
+  }
+
+  return maxSize;
+});
+
 const state = reactive({
   page: props.page,
   searchString: props.searchString,
@@ -563,15 +579,20 @@ const state = reactive({
   showOperationPathModal: false
 });
 
-const getMaxLengthOperation = computed(() => {
-  let maxSize = 1;
-  for (const item of props.items) {
-    const size = item.operations?.length;
-    if (maxSize < size) maxSize = size;
-  }
+const unmountBanMark = (mark: ModelMarks): void => {
+  if (state.metaloworkingId)
+    emit('unmount-ban-mark', mark, state.metaloworkingId);
 
-  return maxSize;
-});
+  if (state.assembleId) emit('unmount-ban-mark', mark, state.assembleId);
+};
+
+const unmountChangeOperations = (operations: ModelOperation[]): void => {
+  if (state.metaloworkingId)
+    emit('unmount-change-operations', operations, state.metaloworkingId);
+
+  if (state.assembleId)
+    emit('unmount-change-operations', operations, state.assembleId);
+};
 
 const getExecutionTime = (
   item: ModelMetaloworking | ModelAssemble,

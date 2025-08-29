@@ -142,6 +142,7 @@ export interface IOperationPathInfoEmit {
   (e: 'unmount-operation', operation: ModelOperation): void;
   (e: 'unmount-mark', mark: ModelMarks): void;
   (e: 'unmount-ban-mark', mark: ModelMarks): void;
+  (e: 'unmount-change-operations', newOperations: ModelOperation[]): void;
 }
 
 export interface ISelectTypeComingProps extends IDataTestidProp {

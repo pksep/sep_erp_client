@@ -251,7 +251,7 @@
       :update="true"
       :max-by-complect="state.complectOperation ? state.maxByComplect : null"
       :markId="state.markId"
-      @unmount="unmount_marks_update"
+      @unmount="unmountMarksUpdate"
       :data-testid="`OperationPathInfo-Modal-MarkUpdate${state.markId}`"
     />
     <ModalMark
@@ -262,7 +262,7 @@
       :id="props.izdeles.id || props.metaloworkingId"
       :tOperationId="state.objOperationId"
       :typeIzd="state.typeIzd"
-      @unmount="unmount_marks_create"
+      @unmount="unmountMarksCreate"
       :data-testid="`OperationPathInfo-ModalMark-Create${state.objId}`"
     />
   </div>
@@ -347,14 +347,16 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers)
 });
 
-const unmount_marks_update = async (res): Promise<void> => {
+const unmountMarksUpdate = async (res): Promise<void> => {
   if (!res || res == 'closed') return null;
   await setTechProcess();
+  emit('unmount-change-operations', state.operation_list);
 };
 
-const unmount_marks_create = async (result): Promise<void> => {
+const unmountMarksCreate = async (result): Promise<void> => {
   if (!result || result == 'closed') return null;
   if (result) await setTechProcess();
+  emit('unmount-change-operations', state.operation_list);
 };
 
 const addMark = operation => {
@@ -401,6 +403,7 @@ const deleteMarkChild = async (): Promise<void> => {
   showMessage('', 'Отметка успешно отправлена в архив', 's');
   emit('unmount-ban-mark', res);
   await setTechProcess();
+  emit('unmount-change-operations', state.operation_list);
 };
 
 const returnKolvoCreateMark = (oper, brak = true) => {

@@ -14,12 +14,14 @@ import {
   IUnicalUsers,
   ModelAssemble,
   ModelMetaloworking,
+  ModelOperation,
   ModelProductionTask,
   OnlineBoardWorkingDtoZodType,
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   ProductionTaskByTypeOperationDtoZodType,
   ResultWorksData,
+  returnKolvoCreateWorking,
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
@@ -426,6 +428,63 @@ export const useProductionTaskStore = defineStore('production_task', {
           el => el.id !== removeItem.id
         );
       }
+    },
+
+    /**
+     * Удаляет отметку из ПЗ
+     * @param markId
+     * @param taksId
+     * @returns
+     */
+    deleteMarkInOnlineBoardItem(markId: number, taksId: number): void {
+      const task = this._onlineBoardItems.find(el => el.id === taksId);
+
+      if (!task) return;
+
+      const operation = task.operations.find(operation =>
+        operation.marks.find(mark => mark.id === markId)
+      );
+
+      if (!operation) return;
+
+      operation.marks = operation.marks.filter(mark => mark.id !== markId);
+
+      operation.markCreated = operation.marks.reduce((acc, mark) => {
+        if (!mark.ban) return (acc += mark.kol);
+      }, 0);
+    },
+
+    /**
+     * Обновляет операции в ПЗ по новым операциям
+     * @param newOperations
+     * @param taskId
+     * @returns
+     */
+    updateOnlineBoardItemOperation(
+      newOperations: ModelOperation[],
+      taskId
+    ): void {
+      const task = this._onlineBoardItems.find(el => el.id === taskId);
+      if (!task) return;
+
+      task.operations = task.operations.map(operation => {
+        const newOperation = newOperations.find(el => el.id === operation.id);
+        if (!newOperation)
+          return {
+            ...operation
+          };
+
+        operation.marks = newOperation.marks;
+
+        const markCreated = newOperation.marks.reduce((acc, mark) => {
+          if (!mark.ban) return (acc += mark.kol);
+        }, 0);
+
+        return {
+          ...operation,
+          markCreated
+        };
+      });
     }
   }
 });

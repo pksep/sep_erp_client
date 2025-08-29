@@ -37,6 +37,8 @@
           :metaloworking-id="props.metaloworkingId"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
+          @unmount-ban-mark="unmountBanMark"
+          @unmount-change-operations="unmountChangeOperations"
         />
         <h3
           data-testid="ModalOperationPathMetaloworking-OperationTable-NotFound"
@@ -111,7 +113,11 @@ import print from 'print-js';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
 import ComplectationTable from '@/components/Assembly/ComplectationTable.vue';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  ModelMarks,
+  ModelOperation
+} from '@sep-erp-server/zod-shared';
 import MiniLoader from '@/UI/MiniLoader.vue';
 
 const metalworkingStore = useMetalworkingStore();
@@ -142,18 +148,26 @@ const state = reactive({
 
 const operationTable = ref();
 
-const unmountSelectOperation = operation => {
+const unmountSelectOperation = (operation: ModelOperation): void => {
   if (!operation.id) return;
 
   state.markSelected = null;
   state.selectedOperation = operation;
 };
 
-const unmountSelectMark = mark => {
+const unmountSelectMark = (mark: ModelMarks): void => {
   if (!mark.id) return;
 
   state.selectedOperation = null;
   state.markSelected = mark;
+};
+
+const unmountBanMark = (mark: ModelMarks): void => {
+  emit('unmount-mark-ban', mark);
+};
+
+const unmountChangeOperations = (opreations: ModelOperation[]): void => {
+  emit('unmount-change-operations', opreations);
 };
 
 const addMarkChild = () => {
