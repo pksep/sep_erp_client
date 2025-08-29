@@ -2,12 +2,12 @@ import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import {
+  IPaginationReturnData,
   CompaniesPaginationDtoZodType,
   CreateCompanyDtoZodType,
   ModelCompany,
   UpdateCompanyDtoZodType
-} from '@sep-erp-server/zod-shared/dist/company';
-import { IPaginationReturnData } from '@sep-erp-server/zod-shared';
+} from '@sep-erp-server/zod-shared';
 
 export const useCompanyStore = defineStore('company', {
   state: () => ({
