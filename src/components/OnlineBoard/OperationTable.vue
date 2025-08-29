@@ -444,10 +444,11 @@
   />
 
   <ModalOperationPath
-    @close="closeOperationModal"
     :assemble-id="state.assembleId"
     :open="state.showAssembleOperationPathModal"
     :data-testid="`OperationTable-PrintControls-ModalOperation`"
+    @unmount-close="closeOperationModal"
+    @unmount-change-options="unmountChangeOperations"
   />
 
   <ModalOperationPathMetaloworking
@@ -614,14 +615,18 @@ const getExecutionTime = (
 const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   const operations = item.operations as ModelOperation[];
 
-  return operations.reduce(
-    (aggr, operation) =>
-      aggr +
-      operation.preTime +
-      (operation.actualCount - operation.markCreated) *
-        (operation.helperTime + operation.mainTime),
-    0
-  );
+  return operations.reduce((aggr, operation) => {
+    const count = operation.actualCount - operation.markCreated;
+    if (count) {
+      return (
+        aggr +
+        operation.preTime +
+        count * (operation.helperTime + operation.mainTime)
+      );
+    }
+
+    return aggr;
+  }, 0);
 };
 
 const drawOperations = ({ operations }) => {

@@ -581,10 +581,11 @@
     />
 
     <ModalOperationPath
-      :open="Boolean(state.showOperationPathModal && state.assembleId)"
+      :open="state.isShowAssembleOperationModal"
       :assembleId="state.assembleId"
       :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
       @unmount-close="closeOperationModal"
+      @unmount-change-options="unmountChangeOperations"
     />
   </div>
 </template>
@@ -612,7 +613,7 @@ import {
 } from './interfaces/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -702,6 +703,7 @@ const state = reactive({
   metaloworkingId: null,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
+  isShowAssembleOperationModal: false,
   assembleId: null,
 
   tdSelect: null,
@@ -770,12 +772,13 @@ const openOperationPath = entity => {
 
   if (props.workingType === StockOrderType.ass) {
     state.assembleId = entity?.id;
+    state.isShowAssembleOperationModal = true;
   } else if (props.workingType === StockOrderType.metall) {
     state.metaloworkingId = entity?.id;
+    state.showOperationPathModal = true;
   }
 
   state.keyOperationPathModal = random(1, 999);
-  state.showOperationPathModal = true;
 };
 
 const getExecutionTime = (
@@ -795,14 +798,19 @@ const getExecutionTime = (
 
 const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   const operations = item.operations as ModelOperation[];
-  return operations.reduce(
-    (aggr, operation) =>
-      aggr +
-      operation.preTime +
-      Math.max(item.actualCountByProduction - operation.markCreated, 0) *
-        (operation.helperTime + operation.mainTime),
-    0
-  );
+  return operations.reduce((aggr, operation) => {
+    const count = Math.max(operation.actualCount - operation.markCreated, 0);
+
+    if (count) {
+      return (
+        aggr +
+        operation.preTime +
+        (operation.helperTime + operation.mainTime) * count
+      );
+    } else {
+      return aggr;
+    }
+  }, 0);
 };
 
 const handleSearch = (val: string) => {
