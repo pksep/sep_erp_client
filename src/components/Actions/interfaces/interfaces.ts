@@ -36,3 +36,7 @@ export interface IAction
   action?: string[];
   user?: Pick<IUser, 'id' | 'login'>;
 }
+
+export interface ICategoriesFiltersProps extends IDataTestidProp {
+  includeCategory?: ActionEntityTypes[];
+}
