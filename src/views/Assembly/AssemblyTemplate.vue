@@ -1309,7 +1309,7 @@ td.assembly__td-type {
     width: 28px;
   }
   th.assembly__table-number {
-    width: 70px;
+    width: 45px;
   }
   th.assembly__table-image {
     width: 140px;

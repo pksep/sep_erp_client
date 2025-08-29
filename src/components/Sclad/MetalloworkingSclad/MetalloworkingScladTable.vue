@@ -698,7 +698,7 @@ th.metalloworking-sclad-table__th {
 }
 
 .metalloworking-sclad-table__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .metalloworking-sclad-table__th_image,

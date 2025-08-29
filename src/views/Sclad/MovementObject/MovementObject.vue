@@ -328,7 +328,7 @@ onUnmounted(() => {
   }
 
   & th.movement-object-table__th-number {
-    width: 65px;
+    width: 45px;
   }
 
   & th.movement-object-table__th-dateTime {

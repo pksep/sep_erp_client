@@ -784,7 +784,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .table-operation-new__th_create-mark {
