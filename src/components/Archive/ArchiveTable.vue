@@ -84,6 +84,34 @@
           @unmount="closeModal"
         />
       </template>
+      <template v-if="props.data.type === ActionEntityTypes.material">
+        <ModalMaterialInformation
+          :open="state.open"
+          :id="state.parameter"
+          @unmount-close="closeModal"
+        />
+      </template>
+      <template v-if="props.data.type === ActionEntityTypes.equipment">
+        <ModalEquipmentInformation
+          :open="state.open"
+          :id="state.parameter"
+          @unmount-close="closeModal"
+        />
+      </template>
+      <template v-if="props.data.type === ActionEntityTypes.inventary">
+        <ModalInventaryInformation
+          :open="state.open"
+          :id="state.parameter"
+          @unmount-close="closeModal"
+        />
+      </template>
+      <template v-if="props.data.type === ActionEntityTypes.document">
+        <ModalOpenFile
+          :open="state.open"
+          :parametrs="state.parameter"
+          @unmount="closeModal"
+        />
+      </template>
     </Teleport>
   </div>
 </template>
@@ -101,6 +129,10 @@ import type {
   IArchiveTableEmits
 } from './interfaces/interfaces';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
+import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 
 const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
