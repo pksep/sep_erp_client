@@ -45,4 +45,8 @@ export interface ICreateProductionTask extends IDataTestidProp {
   productionTaskId?: number;
 }
 
+export interface IModalProductionTaskProps extends IYModal {
+  productionOperationType?: StockOrderType;
+}
+
 export interface IModalPTSortProps extends ICreateProductionTask, IYModal {}
