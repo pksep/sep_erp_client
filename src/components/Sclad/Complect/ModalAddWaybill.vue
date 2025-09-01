@@ -1062,7 +1062,9 @@
                     <!-- Дефицит = Кол-во - потребность -->
                     <YTableTd
                       class="center link"
-                      @click="openNeedsShipmentsToSclad(det, 'detal')"
+                      @click="
+                        openNeedsShipmentsToSclad(det, ActionEntityTypes.detal)
+                      "
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ScladNeedCell`"
                     >
                       {{ det.deficit_by_sclad }}
@@ -2169,7 +2171,7 @@ const printInit = () => {
           height: auto !important;
         }
         body {
-          zoom: 0.7;
+          zoom: 0.8;
         }
       }
     `
