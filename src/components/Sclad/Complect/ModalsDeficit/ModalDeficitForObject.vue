@@ -61,7 +61,6 @@ import {
   dateToFormat,
   IzdType,
   ModelAssemble,
-  ModelCbed,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';

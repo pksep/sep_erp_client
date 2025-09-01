@@ -540,14 +540,14 @@
           @unmount-close="unmountCloseModal"
         />
 
-        <!-- <ModalDeficitForObject
-          v-if="state.isShowDeficit"
+        <ModalDeficitForObject
+          v-if="false"
           :assemblyIdProps="state.selectedId"
           :key="state.keyModal"
           :prev-izd="[]"
           :data-testid="`${props.dataTestid}-ModalDeficitForObject${state.keyModal}`"
           @unmount="unmountCloseModal"
-        /> -->
+        />
 
         <ModalDeficitForObjectNew
           :open="state.isShowDeficit"
