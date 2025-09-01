@@ -15,10 +15,7 @@ export interface IArchiveTableProps<T> extends IDataTestidProp {
     type: ActionEntityTypes;
     header: TableHeaderItem[];
     body: T[];
-  };
-  search?: {
-    string: string;
-    placeholder: string;
+    searchPlaceholder: string;
   };
 }
 

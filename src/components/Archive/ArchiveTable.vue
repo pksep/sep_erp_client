@@ -1,11 +1,14 @@
 <template>
-  <div :data-testid="`${props.dataTestid}`" class="archive-table">
+  <div
+    :data-testid="`${props.dataTestid}`"
+    :class="`archive-table archive-table__${props.data.type}`"
+  >
     <div
       class="archive-table__data-items"
       :data-testid="`${props.dataTestid}-Count`"
     >
       <span> Кол-во: </span>
-      <span>
+      <span class="data-items__count">
         {{ state.count }}
       </span>
     </div>
@@ -13,7 +16,9 @@
       class="archive-table__wrapper"
       :data-testid="`${props.dataTestid}-Wrapper`"
     >
-      <h3>{{ $tt(`archiveTable.title.${props.data.type}`) }}</h3>
+      <h3 class="archive-table__title">
+        {{ $tt(`archiveTable.title.${props.data.type}`) }}
+      </h3>
       <YTable
         class="archive-table__table"
         :data-testid="`${props.dataTestid}-Table`"
@@ -36,9 +41,10 @@
         </template>
         <template #search>
           <YSearch
-            :search-string="props.search?.string"
+            v-model="state.searchString"
+            :placeholder="props.data.searchPlaceholder"
             show-history
-            @unmount="unmountSearch"
+            @enter="unmountSearch"
           />
         </template>
 
@@ -117,7 +123,7 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { onUnmounted } from 'vue';
+import { onUnmounted, watch, onMounted } from 'vue';
 import { useArchiveTable } from './extenstions/use-archive-folder';
 import { toPascalCase } from '@/utils';
 
@@ -138,7 +144,7 @@ const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
-const { state, openModal, closeModal } = useArchiveTable(props.data);
+const { state, openModal, closeModal, processTableData } = useArchiveTable();
 
 const emits = defineEmits<IArchiveTableEmits>();
 
@@ -156,81 +162,66 @@ const unmountSearch = (str: string): void => {
   emits('unmount-search', str);
 };
 
+watch(
+  () => props.data,
+  () => {
+    clearState();
+    processTableData(props.data);
+  }
+);
+
 onUnmounted(() => {
   clearState();
+});
+
+onMounted(() => {
+  clearState();
+  processTableData(props.data);
 });
 </script>
 
 <style scoped>
-.archive-table__wrapper {
-  padding: 15px 6px 15px 15px;
+.archive-table__data-items {
+  display: flex;
+  background-color: var(--white);
+  margin-bottom: 10px;
   border-radius: 5px;
-  color: #181818;
-  background-color: white;
-  align-self: flex-start;
+  padding: 10px 15px;
+  gap: 10px;
+
+  & .data-items__count {
+    color: black;
+  }
+
+  & span {
+    color: var(--text-grey);
+    font-size: 16px;
+  }
 }
 
-.archive-table__table {
-  height: var(--archive-table-height, 80vh);
+.archive-table__wrapper {
+  padding: 15px;
+  padding-right: 6px;
+  border-radius: 5px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  height: calc(100vh - 207px);
+  gap: 15px;
+  color: var(--text-black);
+  background-color: var(--white);
 }
 
-.archive-table__th {
-  --th-vertical-padding: 25.5px;
-  --th-horizontal-padding: 0px;
+h3.archive-table__title {
+  font-size: 16px;
+  color: var(--text-blue);
+  font-weight: bold;
+  margin: 0;
 }
 
 :deep(.archive-table__th.table-th) {
   line-height: 100%;
-}
-
-.archive-table__th:first-child {
-  --th-horizontal-padding: 0px;
-  --th-vertical-padding: 0px;
-}
-
-.archive-table__cell {
-  word-wrap: break-word;
-}
-
-.archive-table__cell:first-child {
-  width: 28px;
-  min-width: 28px;
-}
-
-.archive-table__cell:nth-child(2) {
-  min-width: 200px;
-  width: 30%;
-}
-
-.archive-table__cell:nth-child(3) {
-  min-width: 150px;
-  width: 20%;
-}
-
-.archive-table__cell:nth-child(4) {
-  min-width: 160px;
-  width: 20%;
-}
-
-.archive-table__cell:nth-child(5) {
-  min-width: 150px;
-  width: 30%;
-}
-
-.archive-table__row {
-  min-height: 40px;
-}
-
-.archive-table__td:first-child {
-  --td-vertical-padding: 0px;
-  --td-horizontal-padding: 0px;
-}
-
-.archive-table__popover {
-  margin: 0 6px;
-}
-
-:deep(.tooltip-yui-kit__hint_top-left) {
-  transform: translate(-7.5%);
+  --th-vertical-padding: 26px;
+  --th-horizontal-padding: 8px;
 }
 </style>

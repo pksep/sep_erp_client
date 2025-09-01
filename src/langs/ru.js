@@ -589,7 +589,27 @@ export default {
       [ActionEntityTypes.detal]: 'Деталь (Тип Д)',
       [ActionEntityTypes.material]: 'Материалы',
       [ActionEntityTypes.user]: 'Сотрудники',
-      [ActionEntityTypes.instrument]: 'Инструмент'
+      [ActionEntityTypes.instrument]: 'Инструмент',
+      [ActionEntityTypes.inventary]: 'Инвентарь',
+      [ActionEntityTypes.equipment]: 'Оборудование',
+      [ActionEntityTypes.document]: 'Файлы'
+    },
+    categories: {
+      [ActionEntityTypes.product]: 'Изделия',
+      [ActionEntityTypes.cbed]: 'Сборки',
+      [ActionEntityTypes.detal]: 'Детали',
+      [ActionEntityTypes.material]: 'Материалы',
+      [ActionEntityTypes.instrument]: 'Инструмент и остнастка',
+      [ActionEntityTypes.inventary]: 'Техника и инвентарь',
+      [ActionEntityTypes.equipment]: 'Оборудование',
+      [ActionEntityTypes.document]: 'Файлы',
+      [ActionEntityTypes.user]: 'Пользователи'
+    },
+    placeholders: {
+      [ActionEntityTypes.product]:
+        'Поиск по обозначению, артиклу и наименованию',
+      designationAndName: 'Поиск по обозначению и наименованию',
+      name: 'Поиск по наименованию'
     },
     name: 'Наименование',
     designation: 'Обозначение',

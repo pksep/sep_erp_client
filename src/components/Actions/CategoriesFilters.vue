@@ -36,6 +36,8 @@ const emit = defineEmits<ICategoriesFiltersEmit>();
 
 const props = withDefaults(defineProps<ICategoriesFiltersProps>(), {
   dataTestid: 'CategoriesFilters',
+  i18nName: 'entityNames',
+  defaultValue: 'all',
   includeCategory: [
     ActionEntityTypes.product,
     ActionEntityTypes.cbed,
@@ -76,14 +78,15 @@ const state = reactive<{
   instance: getCurrentInstance(),
   options: computed(() => {
     const result: IOption<TChooseActionEntityTypes>[] = [];
-    // const available: ActionEntityTypes[] =
 
-    result.push({
-      key: 'all',
-      value: $tt('entityNames.all')
-    });
+    if (!props.i18nName.startsWith('archiveTable')) {
+      result.push({
+        key: 'all',
+        value: $tt(`${props.i18nName}.all`)
+      });
+    }
     for (const key of Object.keys(ActionEntityTypes)) {
-      const i18nValue = $tt('entityNames', key);
+      const i18nValue = $tt(props.i18nName, key);
 
       if (
         i18nValue === key ||
@@ -93,7 +96,7 @@ const state = reactive<{
 
       result.push({
         key: ActionEntityTypes[key],
-        value: $tt('entityNames', key)
+        value: $tt(props.i18nName, key)
       });
     }
 
@@ -101,7 +104,9 @@ const state = reactive<{
   })
 });
 
-const model = defineModel<TChooseActionEntityTypes>({ default: 'all' });
+const model = defineModel<TChooseActionEntityTypes>({
+  default: 'all'
+});
 
 const $tt = state.instance.appContext.config.globalProperties.$tt;
 

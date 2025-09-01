@@ -4,22 +4,19 @@
 
     <template #default>
       <section class="archive__content">
-        <div class="archive__row">
-          <CategoriesFilters
-            ref="categoriesRef"
-            class="actions__categories"
-            :include-category="includeCategory"
-            v-model="state.chooseOptions"
-          />
+        <CategoriesFilters
+          ref="categoriesRef"
+          class="actions__categories"
+          i18n-name="archiveTable.categories"
+          :include-category="includeCategory"
+          v-model="state.chooseOptions"
+        />
 
-          <div class="archive__table-container">
-            <ArchiveTable
-              v-if="state.data !== null"
-              :data="state.data"
-              @unmount-search="handleSearch"
-            />
-          </div>
-        </div>
+        <ArchiveTable
+          v-if="state.data !== null"
+          :data="state.data"
+          @unmount-search="handleSearch"
+        />
       </section>
 
       <Loader data-testid="Archive-Loader" v-if="state.loader" />
@@ -43,6 +40,7 @@ import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useFilesStore } from '@/stores/files';
+import { $tt } from '@/utils/translate';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -56,7 +54,6 @@ const documentStore = useFilesStore();
 
 const state = reactive({
   loader: false,
-  searchString: '',
   data: null,
   chooseOptions: ActionEntityTypes.product
 });
@@ -90,6 +87,7 @@ const loadData = async (searchString: string = '') => {
             { label: 'articl' },
             { label: 'name' }
           ],
+          placeholder: $tt(`archiveTable.placeholders.${state.chooseOptions}`),
           body: computed(() => productStore.allProduct).value
         };
         break;
@@ -98,6 +96,7 @@ const loadData = async (searchString: string = '') => {
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'designation' }, { label: 'name' }],
+          placeholder: $tt(`archiveTable.placeholders.designationAndName`),
           body: computed(() => cbedStore.allCbed).value
         };
         break;
@@ -106,6 +105,7 @@ const loadData = async (searchString: string = '') => {
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'designation' }, { label: 'name' }],
+          placeholder: $tt(`archiveTable.placeholders.designationAndName`),
           body: computed(() => detalStore.allDetal).value
         };
         break;
@@ -114,6 +114,7 @@ const loadData = async (searchString: string = '') => {
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'type' }, { label: 'name' }],
+          placeholder: $tt(`archiveTable.placeholders.name`),
           body: computed(() => materialStore.getAllMaterials).value
         };
         break;
@@ -126,6 +127,7 @@ const loadData = async (searchString: string = '') => {
             { label: 'tabel' },
             { label: 'roleName' }
           ],
+          placeholder: $tt(`archiveTable.placeholders.name`),
           body: computed(() => usersStore.getUsers).value
         };
         break;
@@ -134,6 +136,7 @@ const loadData = async (searchString: string = '') => {
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'type' }, { label: 'name' }],
+          placeholder: $tt(`archiveTable.placeholders.name`),
           body: computed(() => instrumentStore.allInstruments).value
         };
         break;
@@ -142,6 +145,7 @@ const loadData = async (searchString: string = '') => {
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'name' }],
+          placeholder: $tt(`archiveTable.placeholders.name`),
           body: computed(() => equipmentStore.allEquipment).value
         };
         break;
@@ -150,6 +154,7 @@ const loadData = async (searchString: string = '') => {
         state.data = {
           type: state.chooseOptions,
           header: [{ label: 'name' }],
+          placeholder: $tt(`archiveTable.placeholders.name`),
           body: computed(() => inventaryStore.getInventary).value
         };
         break;
@@ -157,6 +162,7 @@ const loadData = async (searchString: string = '') => {
         documentStore.fetchFilesByParams({ searchString, ban: true });
         state.data = {
           type: state.chooseOptions,
+          placeholder: $tt(`archiveTable.placeholders.name`),
           header: [
             { label: 'number' },
             { label: 'name' },
@@ -177,7 +183,6 @@ const loadData = async (searchString: string = '') => {
 };
 
 const handleSearch = (searchString: string): void => {
-  state.searchString = searchString;
   loadData(searchString);
 };
 
@@ -200,56 +205,12 @@ onMounted(async () => {
 }
 
 .archive__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 0.16fr 0.93fr;
   gap: 15px;
 }
 
-.archive__filters {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.archive__table-container {
-  flex: 1;
-  overflow: auto;
-  height: 700px;
-}
-
-.archive__row {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-
-.archive__navigation {
-  min-height: 395px;
-  height: 100%;
-  max-height: calc(100vh - 217px);
-  width: 236px;
-  flex-shrink: 0;
-}
-
-.archive__select {
-  --filter-padding: 11px 10px;
-  width: auto;
-}
-
-.archive__select :deep(.filter__options) {
-  display: none;
-}
-
-.archive__button {
-  padding: 10.5px 13px;
-}
-
-.archive :deep(.table_content) {
-  margin-left: 0;
-  width: 100%;
-}
-
-.archive :deep(.table_content table) {
-  width: 100%;
+.actions__categories {
+  height: max-content;
 }
 </style>

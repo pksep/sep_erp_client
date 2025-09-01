@@ -9,20 +9,24 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 interface IArchiveTableState extends ITable {
   open: boolean;
+  searchString: string;
   parameter: number | null;
   count: null | number;
 }
-
-export const useArchiveTable = <T>(data: {
+interface IDataType<T> {
   type: ActionEntityTypes;
   header: TableHeaderItem[];
   body: T[];
-}): {
+}
+
+export const useArchiveTable = <T>(): {
   state: IArchiveTableState;
+  processTableData: (data: IDataType<T>) => void;
   openModal: (id: number) => void;
   closeModal: () => void;
 } => {
   const state = reactive<IArchiveTableState>({
+    searchString: '',
     open: false,
     parameter: null,
     body: [],
@@ -30,27 +34,27 @@ export const useArchiveTable = <T>(data: {
     header: []
   });
 
-  const body: TableBodyItem[] = data.body.map(item => {
-    const bodyItem: TableBodyItem = {};
-
+  const processTableData = (data: IDataType<T>): void => {
     const headers = [...data.header, { label: 'id' }];
-    headers.forEach(header => {
-      if (item['role'] && header.label === 'roleName') {
-        const value = item['role']?.name;
-        bodyItem[header.label] = value;
-        return bodyItem;
-      }
-      const value = item[header.label];
+    const body = data.body.map(item => {
+      const bodyItem: TableBodyItem = {};
 
-      bodyItem[header.label] = value;
+      headers.forEach(header => {
+        if (header.label === 'roleName') {
+          if (item['role'] && item['role'].name !== undefined) {
+            bodyItem[header.label] = item['role'].name;
+          }
+        } else {
+          bodyItem[header.label] = item[header.label];
+        }
+      });
+      return bodyItem;
     });
 
-    return bodyItem;
-  });
-
-  state.body = body;
-  state.count = body.length;
-  state.header = data.header;
+    state.body = body;
+    state.count = body.length;
+    state.header = data.header;
+  };
 
   const openModal = (id: number): void => {
     state.open = true;
@@ -64,6 +68,7 @@ export const useArchiveTable = <T>(data: {
 
   return {
     state,
+    processTableData,
     openModal,
     closeModal
   };
