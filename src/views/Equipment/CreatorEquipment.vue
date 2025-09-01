@@ -272,6 +272,7 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickType = (equipment: ModelEquipment) => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
   state.entity.parentId = 0;
   if (state.entity.rootParentId === equipment.id) {
     state.entity.rootParentId = 0;
