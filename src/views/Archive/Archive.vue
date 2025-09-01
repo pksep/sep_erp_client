@@ -140,7 +140,7 @@ const loadData = async (searchString: string = '') => {
             { label: 'initial' }
           ],
           placeholder: $tt(
-            `archiveTable.placeholders${ActionEntityTypes.user}`
+            `archiveTable.placeholders.${ActionEntityTypes.user}`
           ),
           body: computed(() => usersStore.getUsers).value
         };
@@ -225,6 +225,12 @@ const fetchDocuments = async (searchString: string = ''): Promise<void> => {
   state.loader = true;
   documentStore.clearAllFiles();
   await state.parametrs.update();
+  setTimeout(() => {
+    state.parametrs.updateItemsCount({
+      count: computed(() => documentStore.filesByParamsCount).value,
+      length: computed(() => documentStore.filesByParams).value.length
+    });
+  }, 500);
   state.loader = false;
 };
 

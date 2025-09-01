@@ -52,7 +52,11 @@
             :key="item.id"
             class="archive-table__row"
             :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
-            @click.stop="openModal(item.id as number)"
+            @click.stop="
+              props.data.type !== ActionEntityTypes.document
+                ? openModal(item.id as number)
+                : null
+            "
           >
             <template v-for="entity of state.header" :key="entity.label">
               <YTableTd

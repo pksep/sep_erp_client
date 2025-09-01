@@ -6,6 +6,7 @@ import type {
   ITable
 } from '@/components/Archive/interfaces/interfaces';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 interface IArchiveTableState extends ITable {
   open: boolean;
@@ -13,6 +14,7 @@ interface IArchiveTableState extends ITable {
   parameter: number | null;
   count: null | number;
 }
+
 interface IDataType<T> {
   type: ActionEntityTypes;
   header: TableHeaderItem[];
@@ -40,12 +42,16 @@ export const useArchiveTable = <T>(): {
       const bodyItem: TableBodyItem = {};
 
       headers.forEach(header => {
-        if (header.label === 'roleName') {
-          if (item['role'] && item['role'].name !== undefined) {
+        switch (header.label) {
+          case 'roleName':
             bodyItem[header.label] = item['role'].name;
-          }
-        } else {
-          bodyItem[header.label] = item[header.label];
+            break;
+          case 'updatedAt':
+            bodyItem[header.label] = getLocalDate(item['updatedAt']);
+            break;
+          default:
+            bodyItem[header.label] = item[header.label];
+            break;
         }
       });
 

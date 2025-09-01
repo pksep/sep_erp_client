@@ -6,23 +6,16 @@ interface PaginationReturn {
   update?: () => Promise<void>;
   callPagination: (event: Event) => void;
   fetchData: () => Promise<void>;
+  updateItemsCount: (props: { count: number; length: number }) => void;
 }
 
 export const usePagination = (props: PaginationProps): PaginationReturn => {
-  /*
-  const scrollToTop = (): void => {
-    if (props.tableRef.value) {
-      (
-        props.tableRef.value as unknown as { scrollToTop: () => void }
-      )?.scrollToTop();
-    }
-  };
-   */
-
   const state = reactive({
     page: 0,
     isActive: false,
-    isTableScrolling: false
+    isTableScrolling: false,
+    itemsCount: props.itemsCount,
+    itemsLength: props.itemsLength
   });
 
   const fetchData = async (page: number = 0): Promise<void> => {
@@ -35,7 +28,6 @@ export const usePagination = (props: PaginationProps): PaginationReturn => {
   };
 
   const update = async (): Promise<void> => {
-    // scrollToTop();
     clearPaginationData();
     await fetchData();
   };
@@ -44,12 +36,17 @@ export const usePagination = (props: PaginationProps): PaginationReturn => {
     state.page = 0;
   };
 
+  const updateItemsCount = (items: { count: number; length: number }): void => {
+    state.itemsCount = items.count;
+    state.itemsLength = items.length;
+  };
+
   const callPagination = (event: Event): void => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: props.itemsCount,
-      itemsLength: props.itemsLength,
+      itemsCount: state.itemsCount,
+      itemsLength: state.itemsLength,
       state: state,
       scrollElement: `.${props.type} .scroll-wrapper__slot`
     });
@@ -57,6 +54,7 @@ export const usePagination = (props: PaginationProps): PaginationReturn => {
 
   return {
     update,
+    updateItemsCount,
     fetchData,
     callPagination
   };
