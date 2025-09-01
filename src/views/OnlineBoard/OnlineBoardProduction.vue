@@ -266,6 +266,15 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   margin-bottom: 15px;
+  max-height: 100px;
+
+  @media screen and (width <= 1500px) {
+    max-height: 150px;
+  }
+
+  @media screen and (width <= 1080px) {
+    max-height: 200px;
+  }
 }
 
 .header-block > div:first-child {
