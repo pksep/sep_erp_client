@@ -17,12 +17,20 @@ export interface IGlobalSearchSchema {
   child_id?: string;
 }
 
-export const client = new Typesense.Client({
-  nodes: [
-    {
-      url: TYPESENSE_URL
-    }
-  ],
-  apiKey: TYPESENSE_API_KEY, // Search-only API key
-  connectionTimeoutSeconds: TYPESENSE_TIMEOUT_SECONDS
-});
+let client;
+
+try {
+  client = new Typesense.Client({
+    nodes: [
+      {
+        url: TYPESENSE_URL
+      }
+    ],
+    apiKey: TYPESENSE_API_KEY, // Search-only API key
+    connectionTimeoutSeconds: TYPESENSE_TIMEOUT_SECONDS
+  });
+} catch (error) {
+  console.error('❌ Failed to initialize Typesense client:', error);
+}
+
+export { client };
