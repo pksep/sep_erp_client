@@ -463,7 +463,9 @@ const handleDownload = async (url: string): Promise<void> => {
     // Извлекаем оригинальное имя из Content-Disposition
     const disposition = response.headers.get('content-disposition') || '';
     const filenameMatch = /filename\*?="?([^;"\n]+)"?/.exec(disposition);
-    const filename = filenameMatch ? decodeURIComponent(filenameMatch[1]) : url.split('/').pop();
+    const filename = filenameMatch
+      ? decodeURIComponent(filenameMatch[1])
+      : url.split('/').pop();
 
     const blob = await response.blob();
     const blobUrl = URL.createObjectURL(blob);
