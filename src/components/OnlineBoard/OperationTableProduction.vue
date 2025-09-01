@@ -5,7 +5,7 @@
       data-testid="OperationTableProduction-table"
       @unmount-scroll="handlePaginate"
       :column-count="
-        (props.workingType === StockOrderType.ass ? 18 : 17) +
+        (props.workingType === StockOrderType.ass ? 18 : 16) +
         getMaxLengthOperation
       "
     >
@@ -26,7 +26,10 @@
         <col style="width: 100px" />
         <col style="width: 90px" />
         <col style="width: 90px" />
-        <col style="width: 135px" />
+        <col
+          v-if="props.workingType === StockOrderType.ass"
+          style="width: 135px"
+        />
         <col style="width: 90px" />
         <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
         <col style="width: 90px" />
@@ -136,6 +139,7 @@
           >
 
           <YTableTh
+            v-if="props.workingType === StockOrderType.ass"
             data-testid="OperationTableProduction-thRendessToComplectation"
             style="height: 30px"
             rowspan="2"
@@ -225,8 +229,9 @@
 
       <template v-if="items?.length" #body>
         <YTableRow
-          data-testid="OperationTableProduction-tbodyRow"
           v-for="(productionItem, inx) of props.items"
+          data-testid="OperationTableProduction-tbodyRow"
+          class="td-row operation-table__row"
           :key="productionItem.id"
         >
           <template v-if="productionItem.productionCount">
@@ -409,11 +414,12 @@
 
             <!-- Готово к комплектации -->
             <YTableTd
+              v-if="props.workingType === StockOrderType.ass"
               :rowspan="1"
               data-testid="OperationTableProduction-rendessToComplectation"
               class="center"
             >
-              0
+              {{ productionItem.quantityToComplect || 0 }}
             </YTableTd>
 
             <!-- Операции -->
@@ -631,8 +637,8 @@ const props = withDefaults(defineProps<IOperationTableProduction>(), {
 const emit = defineEmits<IOperationTableProductionEmit>();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 14;
-  if (props.workingType === StockOrderType.ass) count += 1;
+  let count = 13;
+  if (props.workingType === StockOrderType.ass) count += 2;
 
   let countOperation = 1;
 
