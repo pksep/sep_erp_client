@@ -208,6 +208,7 @@ const printPage = () => {
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
+  /*height: calc(100vh - 340px);*/
 
   &.content-block-small {
     margin-left: 390px;

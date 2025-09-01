@@ -1,54 +1,56 @@
 <template>
   <div data-testid="BoardFilters-filter">
     <div class="filter">
-      <YTooltip hint="Дата по срочности" position="top-center">
-        <YCalendar
-          is-range
-          @change="unmountDatepickerRange"
-          :data-testid="`BoardFilters-Calendar`"
+      <div>
+        <YTooltip hint="Дата по срочности" position="top-center">
+          <YCalendar
+            is-range
+            @change="unmountDatepickerRange"
+            :data-testid="`BoardFilters-Calendar`"
+          />
+        </YTooltip>
+        <YBaseFilter
+          style="min-width: 146px; width: fit-content"
+          v-model="state.defaultOption"
+          title="Сотрудники:"
+          is-search
+          is-posible-to-clear
+          default-option="Все"
+          :options="unwrapTitle(getUsers as ModelUser[])"
+          @change="handleSelectUser"
         />
-      </YTooltip>
-      <YBaseFilter
-        style="min-width: 146px; width: fit-content"
-        v-model="state.defaultOption"
-        title="Сотрудники:"
-        is-search
-        is-posible-to-clear
-        default-option="Все"
-        :options="unwrapTitle(getUsers as ModelUser[])"
-        @change="handleSelectUser"
-      />
-      <YSelectFilter
-        style="width: 161px"
-        :options="state.operations"
-        title="Вид операции:"
-        no-option-text="Все"
-        @change="unmountWorkingOperation"
-        enable-clear-all
-      />
+        <YSelectFilter
+          style="width: 161px"
+          :options="state.operations"
+          title="Вид операции:"
+          no-option-text="Все"
+          @change="unmountWorkingOperation"
+          enable-clear-all
+        />
 
-      <Chip name="rendess" :value="true" class="board-filters__redness">
-        По готовности (0)
-      </Chip>
-    </div>
-    <div>
-      <OrderFilter
-        class="board-filters__order-filter"
-        data-testid="BoardFilters-OrderFilter"
-        @unmount-select="unmountSelectOrderFilter"
-        @unmount-type="typeOrderFiltering"
-        @unmount-open="unmountOpenOrderFilter"
-      />
-      <ParentFilter
-        @unmount-select="unmountParentFilter"
-        class="board-filters__parent-filter"
-        multiple
-      />
-      <ProductionFilter
-        class="board-filters__production-filter"
-        data-testid="BoardFilters-ProductionFilter"
-        @unmount-select="selectProductionTask"
-      />
+        <Chip name="rendess" :value="true" class="board-filters__redness">
+          По готовности (0)
+        </Chip>
+      </div>
+      <div>
+        <OrderFilter
+          class="board-filters__order-filter"
+          data-testid="BoardFilters-OrderFilter"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="typeOrderFiltering"
+          @unmount-open="unmountOpenOrderFilter"
+        />
+        <ParentFilter
+          @unmount-select="unmountParentFilter"
+          class="board-filters__parent-filter"
+          multiple
+        />
+        <ProductionFilter
+          class="board-filters__production-filter"
+          data-testid="BoardFilters-ProductionFilter"
+          @unmount-select="selectProductionTask"
+        />
+      </div>
     </div>
   </div>
 </template>

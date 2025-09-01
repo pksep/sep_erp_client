@@ -1256,7 +1256,7 @@ td.assembly__td-type {
 
 .order-filter__section {
   grid-column: table;
-  padding: 15px;
+  padding: 10px;
   background: var(--white);
   overflow-x: hidden;
   max-width: calc(100vw - 265px - var(--offset));
