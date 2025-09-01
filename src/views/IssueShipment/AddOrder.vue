@@ -658,7 +658,7 @@ const updateData = async (id = Number(route.params.id)) => {
   });
   if (!shipments) {
     state.loader = false;
-    return router.back();
+    return router.push({ name: 'not-found' });
   }
   shipmentsStore.setOneShipment(shipments);
   await editVariable();
@@ -866,7 +866,7 @@ onMounted(async () => {
   const { parent: parent_id, edit, id: params_id } = route.params;
 
   if (edit === 'true' && !params_id) {
-    return router.back();
+    return router.push({ name: 'not-found' });
   }
 
   state.loader = true;
@@ -911,9 +911,6 @@ onMounted(async () => {
       state.description = parentShipment.description;
       state.selectUser = parentShipment.managers?.login;
     }
-  } else {
-    router.push({ name: 'not-found' });
-    return;
   }
 
   state.userOptions = userStore.getUsers.map(item => ({
