@@ -23,10 +23,12 @@
       </tr>
       <tr data-testid="TableCbed-Thead2-SearchRow">
         <td data-testid="TableCbed-Thead2-SearchTableCell" colspan="2">
-          <Search
+          <YSearch
             data-testid="TableCbed-Thead2-SearchInput"
             :placeholder="'Поиск по Обозначению и Наименованию'"
-            @unmount="keySearch"
+            show-history
+            @enter="keySearch"
+            :default-value="state.searchString"
           />
         </td>
       </tr>
@@ -62,7 +64,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import { computed, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -76,8 +78,11 @@ const state = reactive({
   loader: false,
   openCbed: null,
   cbedModalKey: null,
+  searchString: '',
   allCbed: computed(() => cbedStore.allCbed)
 });
+
+const searchParams = new URLSearchParams(window.location.search);
 
 const setObject = (cbed, e) => {
   state.selected = cbed;
@@ -93,6 +98,14 @@ const keySearch = async (str: string): Promise<void> => {
   await cbedStore.getAllCbedArchive({ searchString: str });
   state.loader = false;
 };
+
+onMounted(() => {
+  state.searchString = searchParams.get('q') || '';
+  if (searchParams.get('q')) {
+    const url = new URL(window.location.href);
+    window.history.replaceState({}, '', `${url.pathname}`);
+  }
+});
 </script>
 
 <style>

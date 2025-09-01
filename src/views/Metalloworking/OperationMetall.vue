@@ -24,8 +24,8 @@ const state = reactive({
   typeOperationId: null
 });
 onMounted(async () => {
-  state.typeOperationId = Number(route.params.operation);
-  state.nameOperaiton = route.params.name_operation;
+  state.typeOperationId = Number(route.params.operationId);
+  state.nameOperaiton = route.params.operationName;
   if (!state.typeOperationId || !state.nameOperaiton) return router.back();
 });
 </script>

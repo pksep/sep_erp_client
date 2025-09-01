@@ -1,6 +1,6 @@
 <template>
   <ModalRight
-    :open="state.openModal"
+    :open="props.open"
     @close="closeModal"
     :data-testid="props.dataTestid"
     width="1663px"
@@ -20,14 +20,15 @@
         data-testid="ModalOperationPath-OperationTable-Wrapper"
       >
         <OperationTable
+          v-if="state.fetchedAssembleTechProcess"
           ref="refsOperationTable"
-          @unmount_mark="unmountSelectMark"
-          @unmount_operation="unmountSelectOperation"
+          data-testid="ModalOperationPath-OperationTable"
           :is-assembly="true"
           :tp="state.fetchedAssembleTechProcess"
           :izdeles="state.fetchedAssemble"
-          v-if="state.fetchedAssembleTechProcess"
-          data-testid="ModalOperationPath-OperationTable"
+          @unmount-mark="unmountSelectMark"
+          @unmount-operation="unmountSelectOperation"
+          @unmount-change-operations="unmountChangeOperations"
         />
         <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
           У данной сборки нет активного тех процесса
@@ -102,21 +103,23 @@ import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { reactive, ref, watch } from 'vue';
 import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
-import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
+import {
+  IModalOperationPathEmit,
+  IModalOperationPathProps
+} from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelOperation } from '@sep-erp-server/zod-shared';
 
 const assembleStore = useAssembleStore();
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits<IModalOperationPathEmit>();
 
 const props = withDefaults(defineProps<IModalOperationPathProps>(), {});
 
 const refsOperationTable = ref(null);
 
 const state = reactive({
-  openModal: false,
   tp: null,
 
   loader: false,
@@ -135,6 +138,10 @@ const unmountSelectOperation = operation => {
 
   state.markSelected = null;
   state.selectedOperation = operation;
+};
+
+const unmountChangeOperations = (newOperations: ModelOperation[]): void => {
+  emits('unmount-change-options', newOperations);
 };
 
 const unmountSelectMark = mark => {
@@ -194,19 +201,16 @@ const initialize = async () => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
-  emits('unmount');
+  emits('unmount-close');
 };
 
 watch(
   () => props.open,
   async () => {
     if (!props.open) {
-      state.openModal = false;
       return;
     }
     if (!props.assembleId) return closeModal();
-    state.openModal = true;
     await initialize();
   }
 );

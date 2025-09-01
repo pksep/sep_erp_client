@@ -25,7 +25,11 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
 
     setTimeout(() => {
       router.push({
-        path: `/equipment/edit/false/${res.id}`
+        name: 'equipment-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }

@@ -42,12 +42,12 @@
           >
         </div>
         <div data-testid="ModalMark-HeadBlock-Date">
-          <span data-testid="ModalMark-DateLabel" class="title"
-            >Дата отметки:</span
+          <span data-testid="ModalMark-DateLabel" class="title">
+            Дата отметки:</span
           >
-          <span data-testid="ModalMark-DateValue">{{
-            new Date().toLocaleString('ru-RU').split(',')[0]
-          }}</span>
+          <span data-testid="ModalMark-DateValue">
+            {{ dateCreatedMark }}
+          </span>
         </div>
         <div class="operations" data-testid="ModalMark-HeadBlock-Operations">
           <span class="title" data-testid="ModalMark-OperationLabel"
@@ -552,10 +552,12 @@ import Loader from '@/UI/Loader.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { getFirstTime } from 'sep-yui';
+import { useRouter } from 'vue-router';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const marksStore = useMarkStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalMarkProps>(), {
   maxByComplect: null,
@@ -566,6 +568,14 @@ const props = withDefaults(defineProps<IModalMarkProps>(), {
 const emit = defineEmits(['unmount', 'close']);
 
 const defaultOptionResponsible = ref(null);
+
+const dateCreatedMark = computed(() => {
+  if (props.update && props.markId) {
+    if (state?.izd?.createdAt) return dateToFormat(state.izd.createdAt);
+  }
+
+  return new Date().toLocaleString('ru-RU').split(',')[0];
+});
 
 const state = reactive({
   loader: false,
@@ -663,13 +673,40 @@ const closeModal = (): void => {
 const openChangeEntityPage = (): void => {
   switch (state.izd.entityType) {
     case ActionEntityTypes.detal:
-      openInNewTab(`/detal/edit/false/${state.izd.entityId}`);
+      {
+        const route = router.resolve({
+          name: 'detal-edit',
+          params: {
+            copy: 'false',
+            id: state.izd.entityId
+          }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     case ActionEntityTypes.product:
-      openInNewTab(`/product/edit/false/${state.izd.entityId}`);
+      {
+        const route = router.resolve({
+          name: 'product-edit',
+          params: {
+            copy: 'false',
+            id: state.izd.entityId
+          }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     case ActionEntityTypes.cbed:
-      openInNewTab(`/cbed/edit/false/${state.izd.entityId}`);
+      {
+        const route = router.resolve({
+          name: 'cbed-edit',
+          params: {
+            copy: 'false',
+            id: state.izd.entityId
+          }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
   }
 };
@@ -741,7 +778,7 @@ const markActualisation = (): void => {
   state.actualKol = state.currentMark.kol;
   state.quantityShipped = state.currentMark.quantity_shipped;
   state.brak = state.currentMark.brak;
-  state.date = state.currentMark.date_build;
+  state.date = new Date(state.currentMark.date_build);
 
   state.executionTime = state.currentMark.execution_time || 0;
 };

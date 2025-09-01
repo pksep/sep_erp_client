@@ -51,7 +51,7 @@
           <h3 data-testid="ModalOneProductionTask-SelectedPositionsTitle">
             Выбранные позиции
           </h3>
-          <CommonTable
+          <CommonTableOld
             ref="commonTableRef"
             v-if="state.productionTask.workingPosition.length"
             :items="state.productionTask.workingPosition"
@@ -123,11 +123,13 @@
     </div>
     <Loader v-if="state.loader" data-testid="ModalOneProductionTask-Loader" />
     <ModalPTSort
-      :key="state.modalPTSortKey"
-      v-if="state.modalPTSortKey"
+      v-if="!!state.productionTask"
+      :open="state.modalPTSortOpen"
       :production-task-id="state.productionTask.id"
       :production-operation-type="state.productionTask.working_type"
       @unmount="unmountSelectPosition"
+      @unmount-close="closeProductionTaskModal"
+      @unmount-add-position="destroyModalF('unmount')"
     />
   </div>
 </template>
@@ -148,10 +150,9 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { IModalProductionTaskOneProps } from './interfaces/production-task';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
-import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
+import CommonTableOld from '@/views/Production/ProductionTask/CreateProductionTask/CommonTableOld.vue';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks.vue';
 import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
-import random from 'lodash';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -170,7 +171,7 @@ const state = reactive({
   getUsers: computed(() => {
     return usersStore.getUsers;
   }),
-  modalPTSortKey: null
+  modalPTSortOpen: false
 });
 
 const commonTableRef = ref(null);
@@ -244,7 +245,11 @@ const changeDatePicter = (date: Date): void => {
 };
 
 const openProductionTaskModal = () => {
-  state.modalPTSortKey = random(1, 999);
+  state.modalPTSortOpen = true;
+};
+
+const closeProductionTaskModal = () => {
+  state.modalPTSortOpen = false;
 };
 
 const unmountSelectPosition = async () => {
@@ -387,10 +392,5 @@ onMounted(async () => {
   to {
     opacity: 0;
   }
-}
-
-:deep(.date-picker-yui-kit__header-btn) {
-  height: 44px;
-  margin-right: 20px;
 }
 </style>

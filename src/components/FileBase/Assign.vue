@@ -95,15 +95,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 
 import { useAuthStore } from '@/stores/auth';
-import { useMaterialStore } from '@/stores/material';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
-import { useEquipmentStore } from '@/stores/equipment';
 import { useFilesStore } from '@/stores/files';
-import { useInstrumentStore } from '@/stores/instrument';
-import { useInventaryStore } from '@/stores/inventary';
-import { useUsersStore } from '@/stores/users';
-import { useCompanyStore } from '@/stores/company';
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
@@ -116,30 +108,23 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct.vue';
 import ModalListCompany from '@/components/Company/ModalListCompany.vue';
 
-import type {
-  ModelCbed,
-  ModelDetal,
-  ModelEquipment,
-  ModelInstrument,
-  ModelInventary,
-  ModelProduct,
-  ModelCompany,
-  ModelUser,
-  ModelMaterial,
-  ModelDocuments
+import {
+  type ModelCbed,
+  type ModelDetal,
+  type ModelEquipment,
+  type ModelInstrument,
+  type ModelInventary,
+  type ModelProduct,
+  type ModelCompany,
+  type ModelUser,
+  type ModelMaterial,
+  type ModelDocuments,
+  ModuleIncludeForDocumentEnum
 } from '@sep-erp-server/zod-shared';
 import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 
-const usersStore = useUsersStore();
-const inventaryStore = useInventaryStore();
-const instrumentStore = useInstrumentStore();
 const filesStore = useFilesStore();
-const equipmentStore = useEquipmentStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const materialStore = useMaterialStore();
 const authStore = useAuthStore();
-const companyStore = useCompanyStore();
 
 const props = withDefaults(defineProps<IAssignProps>(), {});
 
@@ -180,15 +165,17 @@ const isEqualItem = (arr1: any[], findItem): boolean => {
 const responsDetal = (detals: ModelDetal[]): void => {
   if (!detals || !files.value?.id) return;
   if (isEqualItems(detals, files.value.detals)) {
+    showMessage('', 'Документ уже прикреплен к детали(-ям)', 'i');
     exitModal();
     return;
   }
   for (const entity of detals) {
     files.value.detals.push(entity);
     filesStore
-      .setDetalForFile({
-        idDetal: entity.id,
-        idDocument: files.value?.id
+      .attachFileByIdToEntity({
+        idEntity: entity.id,
+        idDocument: files.value?.id,
+        typeEntity: ModuleIncludeForDocumentEnum.detal
       })
       .then(() => showMessage('', messageTest, 's'));
   }
@@ -198,15 +185,17 @@ const responsDetal = (detals: ModelDetal[]): void => {
 const responsCbed = (cbeds: ModelCbed[]): void => {
   if (!cbeds || !files.value?.id) return;
   if (isEqualItems(cbeds, files.value.cbeds)) {
+    showMessage('', 'Документ уже прикреплен к сборке(-ам)', 'i');
     exitModal();
     return;
   }
   for (const entity of cbeds) {
     files.value.cbeds.push(entity);
-    cbedStore
-      .attachFileToCbed({
-        cbedId: entity.id,
-        fileId: files.value?.id
+    filesStore
+      .attachFileByIdToEntity({
+        idEntity: entity.id,
+        idDocument: files.value?.id,
+        typeEntity: ModuleIncludeForDocumentEnum.cbed
       })
       .then(() => showMessage('', messageTest, 's'));
   }
@@ -217,14 +206,16 @@ const responsProduct = (product: ModelProduct): void => {
   state.show['addingFileToProduct'] = false;
   if (!product || !files.value?.id) return;
   if (isEqualItem(files.value.products, product)) {
+    showMessage('', 'Документ уже прикреплен к изделию(-ям)', 'i');
     exitModal();
     return;
   }
   files.value.products.push(product);
-  productStore
-    .attachFileToProduct({
-      productId: product.id,
-      fileId: files.value?.id
+  filesStore
+    .attachFileByIdToEntity({
+      idEntity: product.id,
+      idDocument: files.value?.id,
+      typeEntity: ModuleIncludeForDocumentEnum.product
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -234,14 +225,16 @@ const responsEquipment = (eq: ModelEquipment): void => {
   state.show['addingFileToEquipment'] = false;
   if (!eq || !files.value?.id) return;
   if (isEqualItem(files.value.equipments, eq)) {
+    showMessage('', 'Документ уже прикреплен к оборудованию(-ям)', 'i');
     exitModal();
     return;
   }
   files.value.equipments.push(eq);
-  equipmentStore
-    .attachFileToEquipment({
-      equipmentId: eq.id,
-      fileId: files.value?.id
+  filesStore
+    .attachFileByIdToEntity({
+      idDocument: files.value?.id,
+      idEntity: eq.id,
+      typeEntity: ModuleIncludeForDocumentEnum.equipment
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -250,13 +243,14 @@ const responsEquipment = (eq: ModelEquipment): void => {
 const responsTools = async (instruments: ModelInstrument): Promise<void> => {
   state.show['addingFileToTools'] = false;
   if (!instruments || !files.value?.id) return;
-  const documentInsturment = await instrumentStore.attachFileToInstrument({
-    instrumentIid: instruments.id,
-    fileId: files.value?.id
+  const documentInsturment = await filesStore.attachFileByIdToEntity({
+    idDocument: files.value?.id,
+    idEntity: instruments.id,
+    typeEntity: ModuleIncludeForDocumentEnum.instrument
   });
-  if (documentInsturment?.id) {
-    filesStore.setOneSelectedFile(documentInsturment);
-    files.value.instrument = documentInsturment.instrument;
+  if (documentInsturment.length && documentInsturment[0]?.id) {
+    filesStore.setOneSelectedFile(documentInsturment[0]);
+    files.value.instrument = documentInsturment[0].instrument;
 
     showMessage('', messageTest, 's');
   }
@@ -271,10 +265,11 @@ const responsMaterials = (materials: ModelMaterial[]): void => {
   }
   for (const entity of materials) {
     files.value.materials.push(entity);
-    materialStore
-      .attachFileToMaterial({
-        materialId: entity.id,
-        fileId: files.value?.id
+    filesStore
+      .attachFileByIdToEntity({
+        idDocument: files.value?.id,
+        idEntity: entity.id,
+        typeEntity: ModuleIncludeForDocumentEnum.material
       })
       .then(() => showMessage('', messageTest, 's'));
   }
@@ -284,16 +279,18 @@ const responsMaterials = (materials: ModelMaterial[]): void => {
 const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
   if (!companies || !files.value?.id) return;
   if (isEqualItems(companies, files.value.companies)) {
+    showMessage('', 'Документ уже прикреплен к компании(-ям)', 'i');
     exitModal();
     return;
   }
   for (const entity of companies) {
     files.value.companies.push(entity);
-    const fileFromCompany = await companyStore.attachFileToCompany(
-      entity.id,
-      files.value?.id
-    );
-    filesStore.setOneSelectedFile(fileFromCompany);
+    const fileFromCompany = await filesStore.attachFileByIdToEntity({
+      idDocument: files.value?.id,
+      idEntity: entity.id,
+      typeEntity: ModuleIncludeForDocumentEnum.company
+    });
+    if (fileFromCompany[0]) filesStore.setOneSelectedFile(fileFromCompany[0]);
   }
   showMessage('', messageTest, 's');
   exitModal();
@@ -303,14 +300,16 @@ const responsInventary = (inventary: ModelInventary): void => {
   state.show['addingFileToInventary'] = false;
   if (!inventary || !files.value?.id) return;
   if (isEqualItem(files.value.inventary, inventary)) {
+    showMessage('', 'Документ уже прикреплен к инвентарю(-ям)', 'i');
     exitModal();
     return;
   }
   files.value.inventary.push(inventary);
-  inventaryStore
-    .attachFileToInventary({
-      inventaryId: inventary.id,
-      fileId: files.value?.id
+  filesStore
+    .attachFileByIdToEntity({
+      idEntity: inventary.id,
+      idDocument: files.value?.id,
+      typeEntity: ModuleIncludeForDocumentEnum.inventary
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
@@ -319,15 +318,17 @@ const responsInventary = (inventary: ModelInventary): void => {
 const responsUser = (users: ModelUser[]): void => {
   if (!users || !files.value?.id) return;
   if (isEqualItems(users, files.value.users)) {
+    showMessage('', 'Документ уже прикреплен к пользователю(-ям)', 'i');
     exitModal();
     return;
   }
   for (const entity of users) {
     files.value.users.push(entity);
-    usersStore
-      .attachFileToUser({
-        userId: entity.id,
-        fileId: files.value?.id
+    filesStore
+      .attachFileByIdToEntity({
+        idEntity: entity.id,
+        idDocument: files.value?.id,
+        typeEntity: ModuleIncludeForDocumentEnum.user
       })
       .then(() => showMessage('', messageTest, 's'));
   }

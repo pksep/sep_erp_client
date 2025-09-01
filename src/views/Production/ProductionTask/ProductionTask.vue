@@ -64,6 +64,7 @@
       >
         <Accordion
           open
+          type="white"
           class="accordion"
           title="Операции по металлообработке"
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
@@ -82,6 +83,7 @@
         <Accordion
           open
           class="accordion"
+          type="white"
           title="Операции по сборке"
           data-testid="ProductionTask-AssemblyTOperation-Container"
         >
@@ -99,6 +101,7 @@
         <Accordion
           open
           class="accordion"
+          type="white"
           title="Исполнители"
           data-testid="ProductionTask-Empl-Container"
         >
@@ -258,6 +261,7 @@ const switchProductionOperationType = async ({ index }): Promise<void> => {
 const filterByProductionTask = async (
   onlyType?: StockOrderType
 ): Promise<void> => {
+  if (state.modalProductionTaskKey) return;
   state.userPositions = [];
   state.selectProductionTaskId = null;
 
@@ -331,8 +335,12 @@ const toGoCreateProductionPage = () => {
 };
 
 const selectedProductionType = (type: StockOrderType) => {
+  state.modalProductionType = false;
   router.push({
-    path: `/create-production-task/${type}`
+    name: 'create-production-task',
+    params: {
+      productionType: type
+    }
   });
 };
 

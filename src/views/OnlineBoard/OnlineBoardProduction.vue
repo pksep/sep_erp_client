@@ -25,7 +25,6 @@
           :default-value="state.defaultWorkingLabel"
         />
         <OperationTableProduction
-          @unmount-dbclick="dbClickRows"
           data-testid="OnlineBoard-operationTable"
           :items="getOnlineBoardItems"
           :key="state.keyOperationTable"
@@ -33,8 +32,10 @@
           :page="state.page"
           :search-string="state.searchString"
           :type-operation-id="state.filters?.typeOperationId"
+          @unmount-dbclick="dbClickRows"
           @unmount-search="handleSearch"
           @unmount-pagination="handlePaginate"
+          @unmount-change-operations="unmountChangeOperations"
         />
       </div>
 
@@ -65,8 +66,8 @@ import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onMounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
-import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
+import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
+import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
@@ -122,6 +123,16 @@ const state = reactive({
   filters: null,
   openOrderFilter: false
 });
+
+const unmountChangeOperations = (
+  newOperations: ModelOperation[],
+  taskId: number
+): void => {
+  productionTaskStore.updateOnlineBoardProductionItemOpeartion(
+    newOperations,
+    taskId
+  );
+};
 
 const dbClickRows = (item: any): void => {
   const { id: _id } = item;
