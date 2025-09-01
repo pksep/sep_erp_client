@@ -304,7 +304,7 @@
           data-testid="OperationTable-rendessToComplectation"
           class="center"
         >
-          {{ item?.quantityToComplect }}
+          {{ item?.quantityToComplect || 0 }}
         </YTableTd>
 
         <!-- Операции -->

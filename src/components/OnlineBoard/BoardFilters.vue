@@ -159,6 +159,7 @@ watch(
   () => props.workingType,
   async () => {
     fetchOperations();
+    state.filterObject.isReadnessToComplectation = false;
   },
   { immediate: true }
 );

@@ -115,6 +115,7 @@ const state = reactive({
     (route.query.orderType as StockOrderType) || StockOrderType.metall,
   defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
+  itemReadyToComplectationIds: [],
   loader: true,
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
@@ -165,17 +166,24 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   }
 
   if (state.workingType === StockOrderType.ass) {
-    const reandessRes =
-      await productionTaskStore.fetchOnlineBoardProductionReadnessToComplectation(
-        parametrs
-      );
+    if (state.filters.isReadnessToComplectation) {
+      console.log(state.itemReadyToComplectationIds);
 
-    if (reandessRes && state.filters.isReadnessToComplectation) {
-      parametrs.productionIds = reandessRes;
+      if (!state.itemReadyToComplectationIds.length) {
+        productionTaskStore.clearOnlineBoardProductionItems();
+        return;
+      } else {
+        parametrs.productionIds = state.itemReadyToComplectationIds;
+      }
     }
   }
 
-  await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+  const res =
+    await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+
+  if (res) {
+    state.itemReadyToComplectationIds = res.complect;
+  }
 
   state.loader = false;
 };
