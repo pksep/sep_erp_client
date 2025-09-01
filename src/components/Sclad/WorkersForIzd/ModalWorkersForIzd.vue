@@ -247,7 +247,7 @@ const state = reactive<{
 });
 
 const unmountClose = (): void => {
-  emit('unmount-update', props.izd.id);
+  if (props.izd?.id) emit('unmount-update', props.izd.id);
   emit('unmount-close');
 };
 
