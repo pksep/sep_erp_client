@@ -2161,7 +2161,18 @@ const printInit = () => {
     documentTitle: 'Комплектация сборки',
     font_size: '10pt',
     maxWidth: '100%',
-    ignoreElements: ['btnelement']
+    ignoreElements: ['btnelement'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
   } as any);
 
   style.remove();
