@@ -17,7 +17,7 @@ export interface IGlobalSearchSchema {
   child_id?: string;
 }
 
-let client;
+let client = null;
 
 try {
   client = new Typesense.Client({
