@@ -90,7 +90,7 @@
               <col style="width: 140px" />
               <col style="width: 70px" />
               <col style="width: 140px" />
-              <col style="width: 356px" />
+              <col style="width: 256px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
@@ -430,7 +430,7 @@
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Employee"
                     class="link"
-                    @click="openInNewTab(`/profile/${kit?.responsible_id}`)"
+                    @click="handleOpenProfile(kit?.responsible_id)"
                   >
                     {{ showUserInitial(kit?.responsible_id) }}
                   </YTableTd>
@@ -602,7 +602,7 @@ import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybi
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -619,6 +619,7 @@ const assembleStore = useAssembleStore();
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const route = useRoute();
+const router = useRouter();
 const scrollRef = ref(null);
 
 const state = reactive({
@@ -719,6 +720,16 @@ watch(
 
 const selectAssemblyKit = (kit): void => {
   state.selectedAssemblyKit = kit.actual_spetificatoin ? null : kit;
+};
+
+const handleOpenProfile = (id: number): void => {
+  const route = router.resolve({
+    name: 'profile',
+    params: {
+      id
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const clearAssembleFilters = async () => {
@@ -915,7 +926,7 @@ const banComplect = async () => {
 };
 
 const routerAssemblyId = () => {
-  return Number(route.params.assembly_id);
+  return Number(route.params.assemblyId);
 };
 
 const updateData = async () => {
@@ -1057,7 +1068,7 @@ onMounted(async () => {
 
 .complect-kit__filters {
   display: flex;
-  height: 44px;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -1080,8 +1091,11 @@ onMounted(async () => {
 .complect-kit__order-filter {
   width: 380px;
   overflow: hidden;
-  padding-block: 12.5px;
+  padding-block: 9px;
   --order-filter-table-height: calc(100vh - 306px);
+  &.order-filter_open {
+    padding-block: 12.5px;
+  }
 }
 
 .complect-table {

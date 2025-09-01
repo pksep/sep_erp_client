@@ -5,13 +5,9 @@
     :data-testid="props.dataTestid"
     width="1880px"
   >
-    <template #title>
+    <template #title v-if="!!state.ass">
       Накладная на комплектацию
-      {{
-        state.ass?.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия'
-      }}
-      № от
-      {{ dataReturn() }}
+      {{ state.ass.type_izd === ActionEntityTypes.cbed ? 'Сборки' : 'Изделия' }}
     </template>
 
     <MiniLoader
@@ -118,9 +114,7 @@
                   <YTableTd
                     class="center link"
                     data-testid="ModalAddWaybill-WaybillDetails-CollectedQuantityCell"
-                    @click="
-                      openInNewTab(`/complect_kit/${state.ass.id}/null/null`)
-                    "
+                    @click="handleOpenComplect(state.ass.id)"
                   >
                     {{ state.ass.collected }}
                   </YTableTd>
@@ -636,7 +630,7 @@
                       {{ cbed.designation }}
                     </YTableTd>
                     <YTableTd
-                      class="link left"
+                      class="link left modal-add-waybill__name"
                       @click.stop="openCbed(cbed)"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                     >
@@ -663,11 +657,7 @@
                     <YTableTd
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsCell`"
-                      @click="
-                        openInNewTab(
-                          `/complect_kit/${cbed.assemble.id}/null/null`
-                        )
-                      "
+                      @click="handleOpenComplect(cbed.assemble.id)"
                     >
                       {{ cbed?.assemble?.collected || 0 }}
                     </YTableTd>
@@ -728,9 +718,7 @@
                       class="center link"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-InKitsCell`"
                       @click="
-                        openInNewTab(
-                          `/complect_kit/0/${cbed.id}/${Neo4jEntityTypes.cbed}`
-                        )
+                        handleOpenComplect(0, cbed.id, Neo4jEntityTypes.cbed)
                       "
                     >
                       {{ cbed.in_kit }}
@@ -1109,9 +1097,7 @@
                       class="center link"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-InKitsCell`"
                       @click="
-                        openInNewTab(
-                          `/complect_kit/0/${det.id}/${Neo4jEntityTypes.detal}`
-                        )
+                        handleOpenComplect(0, det.id, Neo4jEntityTypes.detal)
                       "
                     >
                       {{ det.in_kit }}
@@ -1760,11 +1746,10 @@
 
     <!-- Modals -->
     <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPathMo"
-      :metaloworkingId="state.metalProps.id"
-      v-if="state.metalProps"
-      :key="state.keyOperationPathMetall"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
+      :metaloworkingId="state.metalProps?.id"
+      :open="state.isShowMetalloworkinOperationModal"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps?.id}`"
+      @unmount-close="unmountOperationPathMo"
     />
     <ModalOperationPath
       :open="!!state.assemblyProps"
@@ -1873,7 +1858,6 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
   moreMinusNum,
@@ -1882,7 +1866,6 @@ import {
   ActionEntityTypes,
   openInNewTab,
   EntityTypes,
-  dataFormat,
   dateToFormat,
   compressJson,
   Neo4jEntityTypes,
@@ -1901,6 +1884,7 @@ import { useMaterialStore } from '@/stores/material';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
+import { useRouter } from 'vue-router';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -1909,7 +1893,7 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const productStore = useProductStore();
-const metalWorkingStore = useMetalworkingStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
@@ -1955,6 +1939,7 @@ const state = reactive({
   modalMaterialId: null,
   isShowShipmentModal: false,
   isShowAssembleModal: false,
+  isShowMetalloworkinOperationModal: false,
   shipmentsId: null,
   isShowAddWaybillModal: false,
   selectedAssembleId: null,
@@ -2029,11 +2014,25 @@ const unmountCloseModal = (): void => {
   state.isShowAddWaybillModal = false;
 };
 
-const unmountOperationPathMo = async metall => {
-  if (metall?.id) {
-    metalWorkingStore.updateProcessMetallworking(metall);
-  }
+const unmountOperationPathMo = () => {
   state.metalProps = null;
+  state.isShowMetalloworkinOperationModal = false;
+};
+
+const handleOpenComplect = (
+  id: number,
+  childId: string = 'null',
+  childType: string = 'null'
+): void => {
+  const route = router.resolve({
+    name: 'complect-kit',
+    params: {
+      assembly_id: id,
+      childId,
+      childType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const getPrecentComplect = (ass: any): number => {
@@ -2051,10 +2050,6 @@ const openNeedsShipmentsToSclad = (izd, type) => {
   state.isShowBelongin = true;
 };
 
-const dataReturn = () => {
-  return dataFormat();
-};
-
 const returnDeficit = (needs, kolvo) => {
   return -moreMinusNum(needs - kolvo);
 };
@@ -2067,7 +2062,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const falseStatus = () => {
@@ -2099,7 +2101,7 @@ const openOperationPathMetall = (detal: any): void => {
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
 
   state.metalProps = metal;
-  state.keyOperationPathMetall = random(1, 999);
+  state.isShowMetalloworkinOperationModal = true;
 };
 
 const morePlusNums = nums => {

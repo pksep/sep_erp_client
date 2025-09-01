@@ -316,7 +316,8 @@
 
       <ButtonSaveAndCancel
         @save="saveOrder"
-        exit-path="/issueshipment"
+        exit-path="issueshipment"
+        route-name="issueshipment-edit"
         :type="ActionEntityTypes.shipment"
         :action="
           route.params.edit === 'true' ? ActionsEnum.update : ActionsEnum.create
@@ -403,7 +404,8 @@ import { useShipmentStore } from '@/stores/shipments';
 import {
   ActionEntityTypes,
   EnumCompanyType,
-  IzdType
+  IzdType,
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import { useUsersStore } from '@/stores/users';
@@ -689,8 +691,14 @@ const changeDateByUrgency = date => {
 };
 
 const copyProduct = () => {
-  const url = `/product/edit/true/${state.selectedProduct.id}`;
-  window.open(url, '_blank');
+  const { href } = router.resolve({
+    name: 'product-edit',
+    params: {
+      id: state.selectedProduct.id,
+      copy: 'true'
+    }
+  });
+  openInNewTab(href);
 };
 
 const openBuyersModal = () => {
@@ -790,14 +798,19 @@ const saveOrder = async () => {
     if (res) {
       state.loader = true;
       showMessage('', 'Заказ успешно создан!', 's');
+
+      const route = router.resolve({
+        name: 'issueshipment-edit-order',
+        params: {
+          edit: 'true',
+          parent: 'false',
+          id: res.id
+        }
+      });
       setTimeout(() => {
-        router
-          .push({
-            path: `/addorder/true/false/${res.id}`
-          })
-          .then(() => {
-            window.location.reload();
-          });
+        router.push(route.fullPath).then(() => {
+          window.location.reload();
+        });
       }, 1500);
       state.loader = false;
     } else {
@@ -817,7 +830,12 @@ const saveOrder = async () => {
         setTimeout(() => {
           router
             .push({
-              path: `/addorder/true/false/${res.id}`
+              name: 'issueshipment-edit-order',
+              params: {
+                edit: 'true',
+                parent: 'false',
+                id: res.id
+              }
             })
             .then(() => {
               window.location.reload();
@@ -893,6 +911,9 @@ onMounted(async () => {
       state.description = parentShipment.description;
       state.selectUser = parentShipment.managers?.login;
     }
+  } else {
+    router.push({ name: 'not-found' });
+    return;
   }
 
   state.userOptions = userStore.getUsers.map(item => ({

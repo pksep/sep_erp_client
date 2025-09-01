@@ -141,7 +141,8 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/inventary"
+        exit-path="inventary"
+        route-name="inventary-edit"
         :type="props.is"
         :action="props.action"
         :name="state.entity.name"
@@ -176,7 +177,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ICreatorProps } from '@/layouts/interfaces/interfaces';
@@ -312,7 +313,10 @@ const handleChangeParent = () => {
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.entity.name);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+  if (
+    state.hashObjet[hash] &&
+    Object.prototype.hasOwnProperty.call(state.hashObjet, hash)
+  ) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await inventaryStore.checkNameUniq(state.entity.name);

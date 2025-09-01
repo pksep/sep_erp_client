@@ -285,7 +285,7 @@ th.order-suppliers-table__th {
 }
 
 .order-suppliers-table__th_name {
-  width: 570px;
+  width: 300px;
 }
 
 .order-suppliers-table__th,

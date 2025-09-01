@@ -161,7 +161,12 @@
                   >
                     <router-link
                       :to="{
-                        path: `/complect_kit/${state.assembly.id}/null/null`
+                        name: 'complect-kit',
+                        params: {
+                          assemblyId: state.assembly.id,
+                          childId: 'null',
+                          childType: 'null'
+                        }
                       }"
                       target="_blank"
                       data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsLink"
@@ -1002,11 +1007,10 @@
       :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalDeepDeficitForObject${state.keyDeepDeficitForObject}`"
     />
     <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPathMetal"
-      :metaloworking-id="state.metalProps.id"
-      v-if="state.metalProps"
-      :key="state.keyOperationPathMetall"
-      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking${state.metalProps.id}`"
+      :metaloworking-id="state.metalProps?.id"
+      :open="state.isShowMetalloworkinOperationModal"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking${state.metalProps?.id}`"
+      @unmount-close="unmountCloseModal"
     />
     <ModalOperationPath
       :open="state.isShowAssembleOperationModal"
@@ -1069,6 +1073,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
+import { useRouter } from 'vue-router';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1078,6 +1083,7 @@ const metalWorkingStore = useMetalworkingStore();
 const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
   prevIzd: () => []
@@ -1105,6 +1111,7 @@ const state = reactive({
   metalProps: null,
   keyOperationPathMetall: null,
   isShowAssembleOperationModal: false,
+  isShowMetalloworkinOperationModal: false,
 
   assembly: null,
   hasAcess: computed(() =>
@@ -1134,12 +1141,8 @@ const unmountOperationPath = async assemble => {
 const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
   state.isShowBelongin = false;
-};
-
-const unmountOperationPathMetal = async metall => {
-  if (metall?.id) {
-    metalWorkingStore.updateProcessMetallworking(metall);
-  }
+  state.isShowMetalloworkinOperationModal = false;
+  state.metalProps = null;
 };
 
 const commonNeeds = ({ deficit_by_sclad }): number => {
@@ -1293,7 +1296,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const setObject = (entity, type) => {

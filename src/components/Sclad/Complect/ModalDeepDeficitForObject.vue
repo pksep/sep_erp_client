@@ -1331,11 +1331,10 @@
       @unmount-close="unmountCloseModal"
     />
     <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPathMetal"
-      :metaloworkingId="state.metal_props.id"
-      v-if="state.metal_props"
-      :key="state.keyOperationPathMetall"
-      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPathMetaloworking${state.keyOperationPathMetall}`"
+      @unmount-close="unmountCloseModal"
+      :metaloworkingId="state.metalProps?.id"
+      :open="state.isShowMetalloworkingOperationModal"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPathMetaloworking`"
     />
     <ModalOperationPath
       :open="state.isShowAssembleModal"
@@ -1352,7 +1351,7 @@
       @unmount-close="unmountCloseModal"
     />
     <ModalWorker
-      :stock-order-id="state.select_worker_id"
+      :stock-order-id="state.selectWorkerId"
       :open="state.isShowWorkerModal"
       :acess="state.hasAcess"
       data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalWorker"
@@ -1398,7 +1397,6 @@ import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
-import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useAssembleStore } from '@/stores/assemble';
@@ -1406,14 +1404,15 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
 import { useCompanyStore } from '@/stores/company';
+import { useRouter } from 'vue-router';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 const companyStore = useCompanyStore();
-const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalDeepDeficitForObjectProps>(), {});
 const emit = defineEmits(['unmount']);
@@ -1454,14 +1453,14 @@ const state = reactive({
   isPrintProcess: false,
 
   assembly_props: null,
-  metal_props: null,
-  keyOperationPathMetall: null,
+  metalProps: null,
   isShowAssembleModal: false,
+  isShowMetalloworkingOperationModal: false,
 
   isShowShipmentModal: false,
   shipmentsId: null,
 
-  select_worker_id: null,
+  selectWorkerId: null,
   isShowWorkerModal: false,
 
   stockOrders: [],
@@ -1492,21 +1491,27 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd, ReturnCountIzdType } =
 const unmountOperationPath = (assemble: any): void =>
   assemble?.id && assembleStore.updateProcessAssemble(assemble);
 
-const unmountOperationPathMetal = (metall: any): void =>
-  metall?.id && metalWorkingStore.updateProcessMetallworking(metall);
-
 const unmountCloseModal = (): void => {
   state.isShowWorkerModal = false;
   state.isShowShipmentModal = false;
   state.isShowAssembleModal = false;
   state.isShowBelongin = false;
+  state.isShowMetalloworkingOperationModal = false;
+  state.metalProps = null;
 };
 
 const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const pushingComplect = async () => {
@@ -1628,8 +1633,8 @@ const openOperationPathMetall = async (detal: any): Promise<void> => {
   if (metaloworking?.detal?.techProcesses)
     metaloworking.tech_process = metaloworking.detal.techProcesses;
 
-  state.metal_props = metaloworking;
-  state.keyOperationPathMetall = random(1, 999);
+  state.metalProps = metaloworking;
+  state.isShowMetalloworkingOperationModal = true;
 };
 
 const openComplectInTab = async ({ parent_id, parent_type }) => {
@@ -1650,9 +1655,15 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
 
   if (assemble?.length) {
     const assemblyId = assemble[0].id;
-    window.open(
-      `${window.location.origin}/complect_kit/${assemblyId}/null/null`
-    );
+    const { href } = router.resolve({
+      name: 'complect-kit',
+      params: {
+        id: assemblyId,
+        childId: 'null',
+        childType: 'null'
+      }
+    });
+    openInNewTab(href);
   } else {
     showMessage('', 'Изделие не отправлено на сборку', 'i');
   }
@@ -1686,7 +1697,7 @@ const getBuyer = (buyerId: number): string => {
 const openScladShipments = work => {
   if (work?.id) return false;
 
-  state.select_worker_id = work.id;
+  state.selectWorkerId = work.id;
   state.isShowWorkerModal = true;
 };
 

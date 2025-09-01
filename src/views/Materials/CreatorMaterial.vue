@@ -232,7 +232,8 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/basematerial"
+        exit-path="basematerial"
+        route-name="material-edit"
         :type="props.is"
         :action="props.action"
         :name="state.entity.name"
@@ -283,7 +284,7 @@ import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import { useMaterialStore } from '@/stores/material';
 
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import SelectMaterialTypeTable from '@/views/Materials/SelectMaterialTypeTable.vue';
@@ -475,7 +476,10 @@ const handleChangeParent = () => {
 
 const checkNameUniq = async () => {
   const hash = sha256(state.entity.name);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+  if (
+    state.hashObjet[hash] &&
+    Object.prototype.hasOwnProperty.call(state.hashObjet, hash)
+  ) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await materialStore.checkNameUniq(state.entity.name);

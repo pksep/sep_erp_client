@@ -15,7 +15,7 @@
       </Transition>
     </div>
 
-    <div class="page-steps__buttons">
+    <div class="page-steps__buttons" :style="{ left: `${props.translateX}px` }">
       <YButton
         class="page-steps__button center_block"
         type="ghost"
@@ -40,6 +40,7 @@
 
 <script setup lang="ts">
 import { ref, computed, useSlots } from 'vue';
+import { IPageStepsProps } from '@/components/BasePage/interfaces/interfaces';
 
 const slots = useSlots();
 const stepsCount = Object.keys(slots).length;
@@ -52,9 +53,8 @@ const emit = defineEmits<{
   (e: 'stepChange', step: number): void;
 }>();
 
-const props = defineProps({
-  disabledNext: Boolean,
-  disabledPrev: Boolean
+const props = withDefaults(defineProps<IPageStepsProps>(), {
+  translateX: 0
 });
 
 const slotConfigs: Record<
@@ -120,9 +120,8 @@ defineExpose({
   height: 75px;
   background-color: white;
   border-radius: 10px;
-  position: fixed;
+  position: absolute;
   top: calc(50vh - 50px);
-  left: 220px;
   z-index: 99;
 }
 .page-steps__buttons > button {

@@ -4,7 +4,9 @@
     class="operations"
     :data-testid="props.dataTestid"
   >
-    <h3 data-testid="OperationTable-Title">{{ props.title }}</h3>
+    <h3 data-testid="OperationTable-Title" v-if="!props.inModal">
+      {{ props.title }}
+    </h3>
     <div class="content" data-testid="OperationTable-Block">
       <YTooltip
         v-for="item of state.operations"
@@ -18,7 +20,8 @@
           :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
           :class="{
             'type-operation': true,
-            'no-users': isNotSelectedUsers(item)
+            'no-users': isNotSelectedUsers(item),
+            'in-modal': props.inModal
           }"
         >
           {{ item.full_name }} ({{ item.counts }})
@@ -40,12 +43,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, watch } from 'vue';
+import { reactive, computed } from 'vue';
 import ModalOperation from '@/views/Production/ProductionTask/ModalOperation';
 import { IOperationTableProps } from './interfaces/operation-table';
-import { useUsersStore } from '@/stores/users';
-
-const usersStore = useUsersStore();
 
 const props = withDefaults(defineProps<IOperationTableProps>(), {});
 
@@ -64,22 +64,6 @@ const isNotSelectedUsers = (operation: any): boolean => {
   );
   return findNonSelectedUsers ? true : false;
 };
-
-watch(
-  () => props.operations.length,
-  async () => {
-    state.operations.forEach(operation => {
-      usersStore
-        .getUsersByTypeOperation(operation.tOperationId)
-        .then(result => {
-          operation.productionOperatioins.forEach(item => {
-            item.selectedUsers = result?.[0] ? [result[0].id] : [];
-          });
-        });
-    });
-  },
-  { deep: true }
-);
 </script>
 
 <style scoped>
@@ -90,6 +74,7 @@ watch(
   letter-spacing: 0;
   color: var(--black3);
   width: 100%;
+  min-height: 105px;
   height: 100%;
 }
 
@@ -99,14 +84,13 @@ watch(
     font-size: 18px;
     line-height: 100%;
     letter-spacing: 0;
-    margin: 0;
+    margin: 0 0 15px;
   }
 
   & .content {
-    margin-top: 15px;
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px 15px;
-    grid-template-columns: repeat(3, 1fr);
 
     & .type-operation {
       margin: 0;
@@ -118,6 +102,10 @@ watch(
       font-weight: 400;
       font-size: 14px;
       line-height: 18px;
+
+      &.in-modal {
+        background-color: var(--white);
+      }
 
       &.no-users {
         background-color: var(--red3);

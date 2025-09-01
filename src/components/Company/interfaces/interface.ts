@@ -1,5 +1,5 @@
-import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import {
+  ModelCompany,
   ModelEquipment,
   ModelInstrument,
   ModelInventary,

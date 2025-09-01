@@ -107,6 +107,8 @@ import type {
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
+const searchParams = new URLSearchParams(window.location.search);
+
 const emits = defineEmits<IOstatkiPCBDTableEmits>();
 
 const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
@@ -221,12 +223,14 @@ const callPagination = event => {
     itemsCount: props.itemsCount,
     itemsLength: props.items.length,
     state: state,
-    scrollElement: `.ostatkipcbd-table__table`
+    scrollElement: `.ostatkipcbd-table__tWable`
   });
 };
 
 onMounted(async () => {
-  state.searchString = '';
+  if (searchParams.get('type') === props.type) {
+    state.searchString = searchParams.get('q') || '';
+  }
   clearPaginationData();
   await updateData();
 });
@@ -281,8 +285,7 @@ td.ostatkipcbd-table__body-center {
     width: 100px;
   }
   & th.ostatki-table__th-name {
-    min-width: 160px;
-    max-width: 175px;
+    width: 175px;
   }
   & th.ostatki-table__th-stock {
     width: 85px;

@@ -351,9 +351,12 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { ActionEntityTypes, FileType } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  FileType,
+  ModelUser
+} from '@sep-erp-server/zod-shared';
 import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OptionsObject } from '@/utils/types/types';

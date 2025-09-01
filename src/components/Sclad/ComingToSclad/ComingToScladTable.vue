@@ -388,7 +388,7 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__th_number {
-  width: 65px;
+  width: 45px;
 }
 
 .coming-to-sclad-table__th_number-waybill {

@@ -135,7 +135,8 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/baseequipment"
+        exit-path="baseequipment"
+        route-name="equipment-edit"
         :type="props.is"
         :action="props.action"
         :name="state.entity.name"
@@ -163,14 +164,13 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { ModelEquipment } from '@sep-erp-server/zod-shared';
+import { ModelEquipment, ModelUser } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ICreatorProps } from '@/layouts/interfaces/interfaces';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from '@/utils/types/types';
 import { sha256 } from 'js-sha256';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
@@ -332,7 +332,10 @@ const handleChangeParent = () => {
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.entity.name);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+  if (
+    state.hashObjet[hash] &&
+    Object.prototype.hasOwnProperty.call(state.hashObjet, hash)
+  ) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await equipmentStore.checkNameUniq(state.entity.name);

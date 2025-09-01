@@ -5,7 +5,7 @@
       data-testid="OperationTableProduction-table"
       @unmount-scroll="handlePaginate"
       :column-count="
-        (props.workingType === StockOrderType.ass ? 18 : 17) +
+        (props.workingType === StockOrderType.ass ? 18 : 16) +
         getMaxLengthOperation
       "
     >
@@ -26,7 +26,10 @@
         <col style="width: 100px" />
         <col style="width: 90px" />
         <col style="width: 90px" />
-        <col style="width: 135px" />
+        <col
+          v-if="props.workingType === StockOrderType.ass"
+          style="width: 135px"
+        />
         <col style="width: 90px" />
         <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
         <col style="width: 90px" />
@@ -136,6 +139,7 @@
           >
 
           <YTableTh
+            v-if="props.workingType === StockOrderType.ass"
             data-testid="OperationTableProduction-thRendessToComplectation"
             style="height: 30px"
             rowspan="2"
@@ -225,8 +229,9 @@
 
       <template v-if="items?.length" #body>
         <YTableRow
-          data-testid="OperationTableProduction-tbodyRow"
           v-for="(productionItem, inx) of props.items"
+          data-testid="OperationTableProduction-tbodyRow"
+          class="td-row operation-table__row"
           :key="productionItem.id"
         >
           <template v-if="productionItem.productionCount">
@@ -409,11 +414,12 @@
 
             <!-- Готово к комплектации -->
             <YTableTd
+              v-if="props.workingType === StockOrderType.ass"
               :rowspan="1"
               data-testid="OperationTableProduction-rendessToComplectation"
               class="center"
             >
-              0
+              {{ productionItem.quantityToComplect || 0 }}
             </YTableTd>
 
             <!-- Операции -->
@@ -572,18 +578,20 @@
     />
 
     <ModalOperationPathMetaloworking
-      @unmount="closeOperationModal"
       :metaloworking-id="state.metaloworkingId"
-      v-if="state.showOperationPathModal && state.metaloworkingId"
-      :key="state.keyOperationPathModal"
+      :open="state.showOperationPathModal"
       :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
+      @unmount-close="closeOperationModal"
+      @unmount-mark-ban="unmountBanMark"
+      @unmount-change-operations="unmountChangeOperations"
     />
 
     <ModalOperationPath
-      :open="Boolean(state.showOperationPathModal && state.assembleId)"
+      :open="state.isShowAssembleOperationModal"
       :assembleId="state.assembleId"
       :data-testid="`OperationTable-PrintControls-ModalOperationPath${state.assembleId}`"
       @unmount-close="closeOperationModal"
+      @unmount-change-options="unmountChangeOperations"
     />
   </div>
 </template>
@@ -597,29 +605,27 @@ import {
   ActionEntityTypes,
   ModelMetaloworking,
   ModelAssemble,
-  ModelOperation
+  ModelOperation,
+  ModelMarks
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { IOperationTableProduction } from './interfaces/interface';
+import {
+  IOperationTableProduction,
+  IOperationTableProductionEmit
+} from './interfaces/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { showMessage } from '@/utils';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalOperationPathMetaloworking from '../Metalloworking/ModalOperationPathMetaloworking.vue';
 import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
-
-const emit = defineEmits([
-  'unmount-dbclick',
-  'unmount-search',
-  'unmount-pagination'
-]);
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -628,9 +634,11 @@ const props = withDefaults(defineProps<IOperationTableProduction>(), {
   items: () => []
 });
 
+const emit = defineEmits<IOperationTableProductionEmit>();
+
 const dynamicCountColumn = computed<number>(() => {
-  let count = 14;
-  if (props.workingType === StockOrderType.ass) count += 1;
+  let count = 13;
+  if (props.workingType === StockOrderType.ass) count += 2;
 
   let countOperation = 1;
 
@@ -678,6 +686,15 @@ const totalLeftTime = computed<string>(() => {
   return getTimeFromMinute(total);
 });
 
+const getMaxLengthOperation = computed(() => {
+  let maxSize = 1;
+  for (const item of props.items) {
+    const size = item.operations?.length || 0;
+    if (maxSize < size) maxSize = size;
+  }
+
+  return maxSize;
+});
 const state = reactive({
   page: props.page,
   selectCbed: null,
@@ -692,6 +709,7 @@ const state = reactive({
   metaloworkingId: null,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
+  isShowAssembleOperationModal: false,
   assembleId: null,
 
   tdSelect: null,
@@ -705,15 +723,20 @@ const state = reactive({
   getAllCount: computed(() => productionTaskStore.getOnlineBoardProductionCount)
 });
 
-const getMaxLengthOperation = computed(() => {
-  let maxSize = 1;
-  for (const item of props.items) {
-    const size = item.operations?.length || 0;
-    if (maxSize < size) maxSize = size;
-  }
+const unmountBanMark = (mark: ModelMarks): void => {
+  if (state.metaloworkingId)
+    emit('unmount-ban-mark', mark, state.metaloworkingId);
 
-  return maxSize;
-});
+  if (state.assembleId) emit('unmount-ban-mark', mark, state.assembleId);
+};
+
+const unmountChangeOperations = (operations: ModelOperation[]): void => {
+  if (state.metaloworkingId)
+    emit('unmount-change-operations', operations, state.metaloworkingId);
+
+  if (state.assembleId)
+    emit('unmount-change-operations', operations, state.assembleId);
+};
 
 const openPopover = (id: number): void => {
   if (!state.openPopover[id]) {
@@ -755,12 +778,13 @@ const openOperationPath = entity => {
 
   if (props.workingType === StockOrderType.ass) {
     state.assembleId = entity?.id;
+    state.isShowAssembleOperationModal = true;
   } else if (props.workingType === StockOrderType.metall) {
     state.metaloworkingId = entity?.id;
+    state.showOperationPathModal = true;
   }
 
   state.keyOperationPathModal = random(1, 999);
-  state.showOperationPathModal = true;
 };
 
 const getExecutionTime = (
@@ -780,14 +804,19 @@ const getExecutionTime = (
 
 const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   const operations = item.operations as ModelOperation[];
-  return operations.reduce(
-    (aggr, operation) =>
-      aggr +
-      operation.preTime +
-      Math.max(item.actualCountByProduction - operation.markCreated, 0) *
-        (operation.helperTime + operation.mainTime),
-    0
-  );
+  return operations.reduce((aggr, operation) => {
+    const count = Math.max(operation.actualCount - operation.markCreated, 0);
+
+    if (count) {
+      return (
+        aggr +
+        operation.preTime +
+        (operation.helperTime + operation.mainTime) * count
+      );
+    } else {
+      return aggr;
+    }
+  }, 0);
 };
 
 const handleSearch = (val: string) => {

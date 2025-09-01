@@ -146,11 +146,12 @@
         </div>
       </div>
       <ButtonSaveAndCancel
+        exit-path="racks"
+        route-name="rack-edit"
+        id="editor-buttons"
         :type="ActionEntityTypes.rack"
         :action="props.type"
-        id="editor-buttons"
         :data-testid="`${props.dataTestid}-EditorButtons`"
-        exit-path="/racks"
         @print="printRack"
         @save="createRack"
       />
@@ -279,9 +280,13 @@ const createRack = async (): Promise<void> => {
     });
     if (res.id) {
       showMessage('', 'Стеллаж создан успешно', 's');
+      const route = router.resolve({
+        name: 'rack-edit',
+        params: { id: res.id }
+      });
       setTimeout(() => {
         router.push({
-          path: `/racks/edit/${res.id}`
+          path: route.fullPath
         });
       }, 3000);
     }
@@ -297,7 +302,7 @@ const createRack = async (): Promise<void> => {
       // state.isRackChanged = false;
       setTimeout(() => {
         router.push({
-          path: `/racks/edit/${res.id}`
+          path: route.fullPath
         });
       }, 1000);
     }
@@ -313,6 +318,10 @@ onBeforeMount(async () => {
   if (props.type === ActionsEnum.update) {
     state.loader = true;
     const res = await rackStore.getOneRack(Number(route.params.id));
+    if (!res) {
+      router.push({ name: 'not-found' });
+      return;
+    }
     state.size.x = res.shelf[0]?.cells?.length;
     state.size.y = res.shelf?.length;
     state.shelfs = res.shelf;

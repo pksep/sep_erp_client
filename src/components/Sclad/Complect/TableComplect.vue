@@ -779,7 +779,7 @@ th.table-complect__th {
 }
 
 .table-complect__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .table-complect__th_image,
@@ -788,7 +788,7 @@ th.table-complect__th {
 }
 
 .table-complect__th_name {
-  width: 356px;
+  width: 250px;
 }
 
 .table-complect__th_ordered,

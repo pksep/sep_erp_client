@@ -168,9 +168,13 @@
     </div>
     <ModalInstrumentInformation
       :open="state.showModalInformation"
-      :id="state.PPTInstrument.id"
-      @unmount="state.showModalInformation = false"
-      :data-testid="`ModalBaseTool-ModalInstrumentInformation${state.PPTInstrument.id}`"
+      :id="state.PPTInstrument?.id"
+      @unmount="
+        () => {
+          state.showModalInformation = false;
+        }
+      "
+      :data-testid="`ModalBaseTool-ModalInstrumentInformation${state.PPTInstrument?.id}`"
       @unmount-close="unmountCloseModal"
     />
     <Loader v-if="state.loader" data-testid="ModalBaseTool-Loader" />

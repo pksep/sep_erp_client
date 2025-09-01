@@ -2,7 +2,8 @@ import {
   ActionEntityTypes,
   AssembleStatus,
   EntityTypes,
-  ModelAssemble
+  ModelAssemble,
+  ModelOperation
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
@@ -20,6 +21,7 @@ export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
 
 export interface IModalOperationPathEmit extends IYModalEmit {
   (e: 'unmount-save', assemble: ModelAssemble): void;
+  (e: 'unmount-change-options', operations: ModelOperation[]): void;
 }
 
 export interface ITableOperationProps extends IDataTestidProp {
