@@ -184,7 +184,7 @@
     @unmount="state.parametrs.detalId = null"
   />
   <ModalMaterialInformation
-    v-if="Boolean(state.parametrs.materialId)"
+    :open="Boolean(state.parametrs.materialId)"
     :id="state.parametrs.materialId"
     :data-testid="`ModalMaterialInformation`"
     @unmount-close="state.parametrs.materialId = null"
