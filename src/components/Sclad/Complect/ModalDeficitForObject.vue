@@ -161,7 +161,12 @@
                   >
                     <router-link
                       :to="{
-                        path: `/complect_kit/${state.assembly.id}/null/null`
+                        name: 'complect-kit',
+                        params: {
+                          assemblyId: state.assembly.id,
+                          childId: 'null',
+                          childType: 'null'
+                        }
                       }"
                       target="_blank"
                       data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-CollectedSetsLink"
@@ -175,7 +180,7 @@
                     class="center"
                     data-testid="ModalDeepDeficitForObject-DeficitSummaryTableBody-RequiredQuantityCell"
                   >
-                    {{ leftToDoIzd() }}
+                    {{ state.leftToDo }}
                   </td>
                 </tr>
               </tbody>
@@ -370,7 +375,7 @@
                   class="center"
                   data-testid="ModalDeepDeficitForObject-CBSRows-DeficitCell"
                 >
-                  {{ getDeficit(item, ActionEntityTypes.cbed) }}
+                  {{ getDeficit(item) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
                 <td
@@ -523,7 +528,7 @@
                   class="center"
                   data-testid="ModalDeepDeficitForObject-DetailsRows-DeficitCell"
                 >
-                  {{ getDeficit(item, ActionEntityTypes.detal) }}
+                  {{ getDeficit(item) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
                 <td
@@ -680,7 +685,7 @@
                   class="center"
                   data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsDeficitCell"
                 >
-                  {{ getDeficit(item, ActionEntityTypes.material) }}
+                  {{ getDeficit(item) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
                 <td
@@ -720,7 +725,7 @@
                   class="center"
                   data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsDeficitCell"
                 >
-                  {{ getDeficit(item, ActionEntityTypes.material) }}
+                  {{ getDeficit(item) }}
                 </td>
                 <!-- Дефицит -->
                 <td
@@ -832,7 +837,7 @@
                   class="center"
                   data-testid="ModalDeepDeficitForObject-MaterialsRows-DeficitCell"
                 >
-                  {{ getDeficit(item, ActionEntityTypes.material) }}
+                  {{ getDeficit(item) }}
                 </td>
                 <!-- Дефицит по Комплектации -->
                 <td
@@ -867,7 +872,7 @@
                   class="center"
                   data-testid="ModalDeepDeficitForObject-MaterialsRows-DeficitColumn"
                 >
-                  {{ getDeficit(item, ActionEntityTypes.material) }}
+                  {{ getDeficit(item) }}
                 </td>
                 <!-- Дефицит -->
                 <td
@@ -1002,11 +1007,10 @@
       :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalDeepDeficitForObject${state.keyDeepDeficitForObject}`"
     />
     <ModalOperationPathMetaloworking
-      @unmount="unmountOperationPathMetal"
-      :metaloworking-id="state.metalProps.id"
-      v-if="state.metalProps"
-      :key="state.keyOperationPathMetall"
-      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking${state.metalProps.id}`"
+      :metaloworking-id="state.metalProps?.id"
+      :open="state.isShowMetalloworkinOperationModal"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking${state.metalProps?.id}`"
+      @unmount-close="unmountCloseModal"
     />
     <ModalOperationPath
       :open="state.isShowAssembleOperationModal"
@@ -1069,6 +1073,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
+import { useRouter } from 'vue-router';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1078,6 +1083,7 @@ const metalWorkingStore = useMetalworkingStore();
 const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
+const router = useRouter();
 
 const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
   prevIzd: () => []
@@ -1090,7 +1096,7 @@ const state = reactive({
   izdel: null,
   loader: true,
   prevIzdArray: [],
-
+  leftToDo: 0,
   parametrsDetal: null,
   detalModalKey: null,
   parametrsCbed: null,
@@ -1105,6 +1111,7 @@ const state = reactive({
   metalProps: null,
   keyOperationPathMetall: null,
   isShowAssembleOperationModal: false,
+  isShowMetalloworkinOperationModal: false,
 
   assembly: null,
   hasAcess: computed(() =>
@@ -1134,12 +1141,8 @@ const unmountOperationPath = async assemble => {
 const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
   state.isShowBelongin = false;
-};
-
-const unmountOperationPathMetal = async metall => {
-  if (metall?.id) {
-    metalWorkingStore.updateProcessMetallworking(metall);
-  }
+  state.isShowMetalloworkinOperationModal = false;
+  state.metalProps = null;
 };
 
 const commonNeeds = ({ deficit_by_sclad }): number => {
@@ -1293,7 +1296,14 @@ const openRevisionPage = (
   entityId: number,
   entityType: ActionEntityTypes
 ): void => {
-  openInNewTab(`/revision/${entityType}/${entityId}`);
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId,
+      entityType
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const setObject = (entity, type) => {
@@ -1312,23 +1322,17 @@ const setObject = (entity, type) => {
 /**
  * Отображает сколько осталось собрать с учетом уже собранных наборов
  */
-const leftToDoIzd = (): number => {
-  const leftToDesignation =
+const leftToDoIzd = (): void => {
+  state.leftToDo = moreMinusNum(
     state.assembly?.kolvo_shipments -
-    state.assembly?.kolvo_create -
-    state.assembly?.collected;
-  return moreMinusNum(leftToDesignation);
-};
-
-const freeQuantity = ({ quantity, in_kit }) => {
-  return moreMinusNum(quantity - in_kit);
+      state.assembly?.kolvo_create -
+      state.assembly?.collected
+  );
 };
 
 const falseStatus = (): string => 'Не заказано';
 
 const trueStatus = (): string => 'Заказано';
-
-const morePlusNums = (nums: number) => lessPlusNum(nums);
 
 const printInit = async () => {
   await nextTick();
@@ -1396,18 +1400,20 @@ const openDeepDeficit = () => {
  * Потребность это реальная потребность, т.е в данныый момент на объект родителя
  */
 const needs = item => {
-  const needToParent = leftToDoIzd() * item.count_to_obj;
+  const needToParent = state.leftToDo * item.count_to_obj;
   const commonNeedsResult = commonNeeds(item);
   return commonNeedsResult < needToParent ? commonNeedsResult : needToParent;
 };
 
-const getDeficit = (item: any, type: ActionEntityTypes): number => {
-  let partСount = freeQuantity(item) + (item?.collected || 0);
-  if (type !== ActionEntityTypes.cbed)
-    partСount = partСount * item.count_to_obj;
+const freeQuantity = ({ quantity, in_kit }) => {
+  return moreMinusNum(quantity - in_kit);
+};
 
-  const partNeeds = needs(item);
-  return morePlusNums(partСount - partNeeds);
+const getDeficit = (item: any): number => {
+  const needByParent = item.count_to_obj * state.leftToDo;
+  const freeQuantityToUse = freeQuantity(item);
+
+  return lessPlusNum(freeQuantityToUse - needByParent);
 };
 
 const openOperationPathAssembly = async cbed => {
@@ -1472,7 +1478,7 @@ const initFetch = async () => {
   } catch (err) {
     console.error('err: ', err);
   }
-
+  leftToDoIzd();
   state.loader = false;
 };
 

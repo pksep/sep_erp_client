@@ -8,7 +8,7 @@
         <YButton
           size="small"
           type="primary"
-          @click="$router.push({ path: '/inventary/create/' })"
+          @click="$router.push({ name: 'inventary-create' })"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
@@ -18,10 +18,11 @@
         <YButton
           size="small"
           type="primary"
-          :disabled="!state.isSelected"
+          :disabled="!state.getOneInventary"
           @click="
             $router.push({
-              path: `/inventary/edit/true/${state.getOneInventary.id}`
+              name: 'inventary-edit',
+              params: { copy: 'true', id: state.getOneInventary.id }
             })
           "
         >
@@ -33,10 +34,11 @@
         <YButton
           size="small"
           type="primary"
-          :disabled="!state.isSelected"
+          :disabled="!state.getOneInventary"
           @click="
             $router.push({
-              path: `/inventary/edit/false/${state.getOneInventary.id}`
+              name: 'inventary-edit',
+              params: { copy: 'false', id: state.getOneInventary.id }
             })
           "
         >
@@ -48,7 +50,7 @@
         <YButton
           size="small"
           type="primary"
-          :disabled="!state.isSelected"
+          :disabled="!state.getOneInventary"
           @click="openBan"
         >
           <template v-slot:left-icon>
@@ -77,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
@@ -93,7 +95,6 @@ const state = reactive({
   showProviders: false,
   banDialogOpen: false,
   loader: false,
-  isSelected: false,
 
   getOneInventary: computed(() => inventaryStore.getOneInventary),
   hasRoleAcess: computed(() => authStore.hasRoleAccess),
@@ -111,15 +112,7 @@ const banned = async () => {
   if (!state.getOneInventary) return 0;
   await inventaryStore.banInventary(state.getOneInventary.id);
   state.banDialogOpen = false;
-  state.isSelected = false;
 };
-
-watch(
-  () => state.getOneInventary,
-  () => {
-    if (state.getOneInventary) state.isSelected = true;
-  }
-);
 </script>
 
 <style scoped>

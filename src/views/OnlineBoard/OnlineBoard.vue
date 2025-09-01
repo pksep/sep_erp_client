@@ -17,7 +17,8 @@
     >
       <YSwitch
         class="switch"
-        :items="['Металлообработка', 'Сборка']"
+        :items="types"
+        :default-value="state.switchDefaulValue"
         @change="filterTypeWorkers"
       />
       <OperationTable
@@ -30,6 +31,7 @@
         :type-operation-id="state.filters?.typeOperationId"
         @unmount-search="handleSearch"
         @unmount-pagination="handlePaginate"
+        @unmount-change-operations="unmountChangeOperations"
       />
     </div>
 
@@ -53,45 +55,49 @@
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
-import OperationTable from '@/components/OnlineBoard/OperationTable';
+import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
+import useSwitch from '@/extensions/use-switch';
+import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 
 const productionTaskStore = useProductionTaskStore();
+
+const swtichItems: ISwtichItem<StockOrderType>[] = [
+  {
+    label: 'Металлообработка',
+    value: StockOrderType.metall
+  },
+  {
+    label: 'Сборка',
+    value: StockOrderType.ass
+  }
+];
+
+const { types, handleSwitch } = useSwitch(swtichItems);
+
+const props = defineProps<{
+  orderType?: StockOrderType;
+}>();
+
 const state = reactive({
   page: 0,
   searchString: '',
   filters: null,
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
-  workingType: StockOrderType.metall,
+  workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
   loader: false,
-  openOrderFilter: false
+  openOrderFilter: false,
+  switchDefaulValue: props.orderType
+    ? swtichItems.find(item => item.value === props.orderType).label
+    : StockOrderType.metall
 });
-
-const handleSearch = (q: string) => {
-  state.searchString = q.trim();
-  state.page = 0;
-  unmountRefreshFilter();
-};
-
-const handlePaginate = (page: number) => {
-  state.page = page;
-  unmountRefreshFilter();
-};
-
-const filterTypeWorkers = async ({ index }) => {
-  state.workingType = [StockOrderType.metall, StockOrderType.ass][index];
-  state.keyOperationTable = uuidv4();
-  state.page = 0;
-  await unmountRefreshFilter();
-};
-
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
 };
@@ -133,6 +139,31 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
   state.loader = false;
+};
+
+const unmountChangeOperations = (
+  newOperations: ModelOperation[],
+  taskId: number
+): void => {
+  productionTaskStore.updateOnlineBoardItemOperation(newOperations, taskId);
+};
+
+const handleSearch = (q: string) => {
+  state.searchString = q.trim();
+  state.page = 0;
+  unmountRefreshFilter();
+};
+
+const handlePaginate = (page: number) => {
+  state.page = page;
+  unmountRefreshFilter();
+};
+
+const filterTypeWorkers = async (item: ISwitchEmitItem<StockOrderType>) => {
+  state.workingType = handleSwitch(item);
+  state.keyOperationTable = uuidv4();
+  state.page = 0;
+  await unmountRefreshFilter();
 };
 
 const printPage = () => {

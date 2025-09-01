@@ -307,11 +307,7 @@
                     <span
                       class="link left"
                       v-if="!!shipmentShildren?.builder?.login"
-                      @click="
-                        openInNewTab(
-                          `/profile/${shipmentShildren?.builder?.id}`
-                        )
-                      "
+                      @click="handleOpenProfile(shipmentShildren?.builder?.id)"
                     >
                       {{ shipmentShildren?.builder?.login }}
                     </span>
@@ -342,9 +338,7 @@
                       class="link left"
                       v-if="!!shipmentShildren?.controller?.login"
                       @click="
-                        openInNewTab(
-                          `/profile/${shipmentShildren?.controller?.id}`
-                        )
+                        handleOpenProfile(shipmentShildren?.controller?.id)
                       "
                     >
                       {{ shipmentShildren?.controller?.login }}
@@ -530,10 +524,12 @@ import print from 'print-js';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { useRouter } from 'vue-router';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const usersStore = useUsersStore();
+const router = useRouter();
 
 const emits = defineEmits(['close']);
 
@@ -609,6 +605,16 @@ const unmountUserModal = data => {
 
   state.selectShippedId = null;
   state.typeOpen = '';
+};
+
+const handleOpenProfile = (id: number): void => {
+  const route = router.resolve({
+    name: 'profile',
+    params: {
+      id
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const filterUsers = (

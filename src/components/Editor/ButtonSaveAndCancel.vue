@@ -60,7 +60,10 @@
           Архив
         </YButton>
         <YButton
-          v-if="props.action === ActionsEnum.update"
+          v-if="
+            props.action === ActionsEnum.update &&
+            props.type === ActionEntityTypes.shipment
+          "
           type="outline"
           class="editor-buttons__button"
           @click="addOrderInProduct"
@@ -151,7 +154,7 @@ const id = ref(+route.params.id);
 const emits = defineEmits(['save', 'print']);
 
 const exit = (): void => {
-  router.push(props.exitPath);
+  router.push({ name: props.exitPath });
   navigationStore.delitPathNavigate(route.path);
 };
 
@@ -166,15 +169,25 @@ const banned = () => {
 };
 
 const createCopy = async () => {
-  await router.push({ path: `/` });
-  await router.push({ path: `/${props.type}/edit/true/${id.value}` });
+  await router.push({
+    name: props.routeName,
+    params: {
+      copy: 'true',
+      id: id.value
+    }
+  });
 };
 
 const addOrderInProduct = async () => {
   const id = +route.params.id;
   await router.push({ path: `/` });
   await router.push({
-    path: `/addorder/false/${props.parentId || id}/0`
+    name: 'issueshipment-add-order',
+    params: {
+      edit: 'false',
+      parent: props.parentId || id,
+      id: 0
+    }
   });
 };
 

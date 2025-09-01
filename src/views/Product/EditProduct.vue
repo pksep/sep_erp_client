@@ -2,8 +2,9 @@
   <Loader v-if="state.loader" />
   <Creator
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
     v-model="state.entity"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
+    route-name="product-edit"
     :is="ActionEntityTypes.product"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -190,7 +191,11 @@ const saveProduct = async (
       setTimeout(() => {
         router
           .push({
-            path: `/product/edit/false/${res.id}`
+            name: 'product-edit',
+            params: {
+              copy: 'false',
+              id: res.id
+            }
           })
           .then(() => window.location.reload());
       }, 1000);
@@ -207,6 +212,12 @@ const getProduct = async (id: number): Promise<void> => {
       ModuleInclude.document
     ]
   });
+
+  if (!res) {
+    router.push({ name: 'not-found' });
+    return;
+  }
+
   productStore.setOneProduct(res);
   await updateForEdit();
 };

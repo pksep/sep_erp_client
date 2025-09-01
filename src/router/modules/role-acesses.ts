@@ -20,7 +20,7 @@ const routesAcesses = async (
     next(from.path);
   } else {
     const hasAccess = accessesFunction(
-      to.path,
+      String(to.name ?? ''),
       authStore.getRoleAccesses.accesses
     );
 

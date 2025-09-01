@@ -9,7 +9,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
-import AttachFileToUserDto from '@/stores/dto/users/attach-file-to-user.dto';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -163,23 +162,6 @@ export const useUsersStore = defineStore('users', {
 
       const respons = await res.json();
       return respons;
-    },
-    async attachFileToUser(data: AttachFileToUserDto) {
-      const res = await Req(`api/users/files/${data.userId}/${data.fileId}`);
-      if (!res.ok) return;
-
-      const result = await res.json();
-      return result;
-    },
-
-    async removeFileToUser(userId: number, documentId: number): Promise<void> {
-      const res = await Req(`api/users/files/${userId}/${documentId}`, {
-        method: 'delete'
-      });
-      if (!res.ok) return;
-
-      const result = await res.json();
-      return result;
     },
     async getUsersByTypeOperation(typeOperationId: number) {
       const result = await Reqi(

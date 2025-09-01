@@ -158,9 +158,7 @@
                       <span
                         class="link left"
                         v-if="!!kit?.receiving_user_id"
-                        @click="
-                          openInNewTab(`/profile/${kit?.receiving_user_id}`)
-                        "
+                        @click="handleOpenProfile(kit?.receiving_user_id)"
                       >
                         {{ showReceivingInitial(kit) }}
                       </span>
@@ -283,10 +281,13 @@ import { IModalComplectKitProps } from '@/components/Sclad/Complect/interfaces/i
 import { ModelUser, openInNewTab } from '@sep-erp-server/zod-shared';
 import { ModelAssembleKit } from '@sep-erp-server/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
+import { useRouter } from 'vue-router';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
+const router = useRouter();
+
 const emit = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalComplectKitProps>(), {});
 
@@ -364,6 +365,16 @@ const startToWokring = async (): Promise<void> => {
   } else {
     closeModal(false);
   }
+};
+
+const handleOpenProfile = (id: number): void => {
+  const route = router.resolve({
+    name: 'profile',
+    params: {
+      id
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 watch(

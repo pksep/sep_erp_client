@@ -46,10 +46,9 @@
   </div>
 
   <ModalProductionTask
-    :production-operation-type="StockOrderType.ass"
-    v-if="state.productionTaskModal"
+    :open="state.productionTaskModal"
     @select="selectProductionTask"
-    @unmount="() => (state.productionTaskModal = false)"
+    @unmount-close="state.productionTaskModal = false"
   />
 </template>
 
@@ -58,11 +57,7 @@ import {
   IOrderFilterEmit,
   IOrderFilterProps
 } from '@/UI/OrderFilter/interface';
-import {
-  ModelProductionTask,
-  OrderTypeEnum,
-  StockOrderType
-} from '@sep-erp-server/zod-shared';
+import { ModelProductionTask, OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';

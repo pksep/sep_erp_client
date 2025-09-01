@@ -5,10 +5,7 @@
     <template #default>
       <TableInstrumentList />
       <div class="action-btns" v-if="state.hasAcess">
-        <YButton
-          size="small"
-          @click="$router.push({ path: '/instrument/add/create/' })"
-        >
+        <YButton size="small" @click="$router.push({ name: 'instrument-add' })">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
@@ -16,10 +13,14 @@
         </YButton>
         <YButton
           size="small"
-          :disabled="!state.isSelected"
+          :disabled="!state.getOneNameInstrument"
           @click="
             $router.push({
-              path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
+              name: 'instrument-edit',
+              params: {
+                copy: 'true',
+                id: state.getOneNameInstrument.id
+              }
             })
           "
         >
@@ -30,10 +31,14 @@
         </YButton>
         <YButton
           size="small"
-          :disabled="!state.isSelected"
+          :disabled="!state.getOneNameInstrument"
           @click="
             $router.push({
-              path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
+              name: 'instrument-edit',
+              params: {
+                copy: 'false',
+                id: state.getOneNameInstrument.id
+              }
             })
           "
         >
@@ -42,7 +47,11 @@
           </template>
           Редактировать
         </YButton>
-        <YButton size="small" :disabled="!state.isSelected" @click="openBan">
+        <YButton
+          size="small"
+          :disabled="!state.getOneNameInstrument"
+          @click="openBan"
+        >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="archive" />
           </template>
@@ -67,7 +76,7 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
@@ -85,7 +94,6 @@ const state = reactive({
   showProviders: false,
   span: null,
   loader: false,
-  isSelected: false,
 
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
@@ -101,15 +109,7 @@ const banned = async (): Promise<void> => {
   if (!state.getOneNameInstrument) return;
   await instrumentStore.banNameInstrument(state.getOneNameInstrument.id);
   state.banDialogOpen = false;
-  state.isSelected = false;
 };
-
-watch(
-  () => state.getOneNameInstrument,
-  () => {
-    if (state.getOneNameInstrument) state.isSelected = true;
-  }
-);
 </script>
 
 <style scoped>

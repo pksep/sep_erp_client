@@ -434,11 +434,11 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowOperations"
           :metaloworkingId="state.selectedMetalloworkingId"
+          :open="state.isShowOperations"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalOperationPathMetaloworking${state?.selectedMetalloworkingId}`"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
