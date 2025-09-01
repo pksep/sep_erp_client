@@ -127,9 +127,14 @@
 
     <template #body>
       <template v-for="(items, idx) in state.items" :key="idx">
-        <YTableRow class="deficit-complectation-table__row" colspan="16">
-          <YTableTd class="YTableTd deficit-complectation-table__title">
-            {{ items.label }}
+        <YTableRow class="deficit-complectation-table__row">
+          <YTableTd
+            class="YTableTd deficit-complectation-table__td deficit-complectation-table__td_title"
+            colspan="16"
+          >
+            <div class="deficit-complectation-table__title">
+              {{ items.label }}
+            </div>
           </YTableTd>
         </YTableRow>
 
@@ -139,11 +144,18 @@
           class="deficit-complectation-table__row"
         >
           <!-- popover -->
-          <YTableTd class="deficit-complectation-table__td">
+          <YTableTd
+            class="deficit-complectation-table__td"
+            @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
+          >
             <div class="deficit-complectation-table__wrapper">
               <YPopover
                 class="deficit-complectation-table__popover"
                 tooltip="Операции"
+                :is-show="statePopover.popoverOpen[`${idx}-${item.id}`]"
+                :options="item.popover"
+                @close="closePopover(`${idx}-${item.id}`)"
+                @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
               />
             </div>
           </YTableTd>
@@ -187,7 +199,7 @@
 
           <!-- Общий дефицит -->
           <YTableTd class="deficit-complectation-table__td center">
-            {{ item.TotalDeficit }}
+            {{ item.totalDeficit }}
           </YTableTd>
 
           <!-- свободное кол-во -->
@@ -246,6 +258,7 @@ import {
   IDeficitComplectationArrItems,
   IDeficitComplectationItemWithAction
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
+import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { onMounted, reactive, watch } from 'vue';
@@ -253,6 +266,8 @@ import { onMounted, reactive, watch } from 'vue';
 defineOptions({
   name: 'DeficitComplectationTable'
 });
+
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = defineProps<IDeficitCompectationTableProps>();
 
@@ -392,6 +407,17 @@ th.deficit-complectation-table__th {
 .deficit-complectation-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.deficit-complectation-table__td_title {
+  position: relative;
+}
+
+.deficit-complectation-table__title {
+  position: sticky;
+  display: inline-block;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .deficit-complectation-table__wrapper {

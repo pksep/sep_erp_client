@@ -27,7 +27,9 @@
           type="minor"
           open
         >
-          <DeficitComplectationTable :items="state.complectationItems" />
+          <DeficitComplectationTable
+            :items="stateComplectation.complectations"
+          />
         </Accordion>
       </div>
     </template>
@@ -62,15 +64,12 @@
 <script setup lang="ts">
 import DeficitComplectationTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitComplectationTable.vue';
 import DeficitObjectTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitObjectTable.vue';
+import useDeficitComplectation from '@/components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation';
 import {
-  IDeficitCompectationItem,
-  IDeficitComplectationArrItems,
   IDeficitObjectItem,
   IModalDeficitForObjectProps
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import { useAssembleStore } from '@/stores/assemble';
-import { useDetalStore } from '@/stores/detal';
-import { useScladStore } from '@/stores/sclad';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -79,9 +78,7 @@ import {
   dateToFormat,
   IzdType,
   ModelAssemble,
-  ModuleInclude,
-  moreMinusNum,
-  SpetificationEntityKeys
+  moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
 
@@ -90,8 +87,8 @@ defineOptions({
 });
 
 const assebleStore = useAssembleStore();
-const detalStore = useDetalStore();
-const scladStore = useScladStore();
+const { setComplectations, state: stateComplectation } =
+  useDeficitComplectation();
 
 const props = defineProps<IModalDeficitForObjectProps>();
 const emit = defineEmits<IYModalEmit>();
@@ -100,12 +97,10 @@ const state = reactive<{
   loader: boolean;
   assembly: ModelAssemble | null;
   izd: IDeficitObjectItem | null;
-  complectationItems: IDeficitComplectationArrItems<IDeficitCompectationItem>[];
 }>({
   loader: false,
   assembly: null,
-  izd: null,
-  complectationItems: []
+  izd: null
 });
 
 const unmountClose = () => emit('unmount-close');
@@ -155,77 +150,8 @@ const setIzd = (): void => {
 };
 
 /**
- * Устанавливает список деталей
+ * Инициализация
  */
-const setDetals = async (): Promise<void> => {
-  // провекра на наличие детали в комплектации
-
-  if (
-    !state.assembly ||
-    !state.assembly.cbed ||
-    !state.assembly.cbed.listDetal ||
-    !state.assembly.cbed.listDetal.length
-  )
-    return;
-
-  const items: IDeficitCompectationItem[] = [];
-  const promises = [];
-
-  // оборачиаем в промис функцию для того, чтобы не блокировать поток
-  const getDetalItemPromise = async (id: number): Promise<void> => {
-    const detal = await detalStore.getOneDetal({
-      id: id,
-      modelsInclude: ['metaloworking']
-    });
-    if (!detal) return;
-
-    // const metalloworking = JSON.parse(JSON.stringify(detal.metaloworking));
-    // detal.metaloworking = null;
-
-    const demandByParents = await scladStore.fetchNeedsByParent({
-      type: IzdType.detal,
-      id: id,
-      parentId: state.izd.id,
-      parentType: state.izd.type
-    });
-
-    items.push({
-      type: SpetificationEntityKeys.listDetal,
-      count: 0,
-      countPerUnit: 0,
-      deficitByComplectation: 0,
-      demand: 0,
-      designation: detal.designation,
-      ei: 'f',
-      freeCount: 0,
-      id: detal.id,
-      inKits: detal.in_kit,
-      name: detal.name,
-      orderedOnProduction: 0,
-      pleace: 0,
-      reandess: 10,
-      status: '',
-      totalDeficit: 0,
-      totalDemand: demandByParents.needs_by_parent_scald_orders,
-      attention: detal.attention,
-      description: detal.description,
-      discontinued: detal.discontinued
-    });
-  };
-
-  for (const detal of state.assembly.cbed.listDetal) {
-    promises.push(getDetalItemPromise(detal.id));
-  }
-
-  await Promise.all(promises);
-
-  if (items.length)
-    state.complectationItems.push({
-      label: 'Детали',
-      items: items
-    });
-};
-
 const init = async (): Promise<void> => {
   if (!props.assembleId) return;
   state.loader = true;
@@ -244,12 +170,7 @@ const init = async (): Promise<void> => {
   // Устанавливаем изделие из сборки
   setIzd();
 
-  // инициалзируем массив промисов
-  const promises = [];
-
-  // инициализурем сборку всех сущностей в комплектации
-  promises.push(setDetals());
-  await Promise.all(promises);
+  await setComplectations(assembly);
 
   console.log(assembly);
 
@@ -263,6 +184,9 @@ watch(
       await init();
     } else {
       state.loader = false;
+      state.assembly = null;
+      state.izd = null;
+      stateComplectation.complectations = [];
     }
   }
 );

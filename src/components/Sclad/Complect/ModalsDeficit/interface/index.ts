@@ -55,7 +55,8 @@ export interface IDeficitComplectationItemWithAction
 export type TDeficitComplectationItemLabel =
   | 'Сборки'
   | 'Детали'
-  | 'Покупные детали';
+  | 'Покупные детали'
+  | 'Материалы';
 
 export interface IDeficitComplectationArrItems<T> {
   label: TDeficitComplectationItemLabel;
