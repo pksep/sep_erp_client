@@ -540,13 +540,19 @@
           @unmount-close="unmountCloseModal"
         />
 
-        <ModalDeficitForObject
+        <!-- <ModalDeficitForObject
           v-if="state.isShowDeficit"
           :assemblyIdProps="state.selectedId"
           :key="state.keyModal"
           :prev-izd="[]"
           :data-testid="`${props.dataTestid}-ModalDeficitForObject${state.keyModal}`"
           @unmount="unmountCloseModal"
+        /> -->
+
+        <ModalDeficitForObjectNew
+          :open="state.isShowDeficit"
+          :assemble-id="state.selectedId"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -567,6 +573,7 @@ import {
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject.vue';
+import ModalDeficitForObjectNew from '@/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';

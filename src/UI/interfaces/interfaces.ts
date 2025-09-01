@@ -57,6 +57,11 @@ export interface ITableItemPopover {
   }[];
 }
 
+export interface ITableItemState {
+  attention?: boolean;
+  discontinued?: boolean;
+}
+
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;

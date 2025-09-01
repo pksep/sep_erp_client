@@ -1658,7 +1658,7 @@ const openComplectInTab = async ({ parent_id, parent_type }) => {
     const { href } = router.resolve({
       name: 'complect-kit',
       params: {
-        id: assemblyId,
+        assembly_id: assemblyId,
         childId: 'null',
         childType: 'null'
       }
