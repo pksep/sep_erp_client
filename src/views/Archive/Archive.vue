@@ -13,10 +13,12 @@
         />
 
         <ArchiveTable
+          ref="tableRef"
           data-testid="Archive-Content-Table"
           class="archive__table"
           v-if="state.data !== null"
           :data="state.data"
+          @unmount-scroll="callPagination"
           @unmount-search="handleSearch"
         />
       </section>
@@ -30,7 +32,14 @@
 import BasePage from '@/components/BasePage/BasePage.vue';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import ArchiveTable from '@/components/Archive/ArchiveTable.vue';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  onMounted,
+  reactive,
+  watch,
+  useTemplateRef,
+  type Ref
+} from 'vue';
 import Loader from '@/UI/Loader.vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
@@ -40,9 +49,10 @@ import { useInventaryStore } from '@/stores/inventary';
 import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, FileCategory } from '@sep-erp-server/zod-shared';
 import { useFilesStore } from '@/stores/files';
 import { $tt } from '@/utils/translate';
+import { usePagination } from '@/extensions/use-pagination';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -57,8 +67,11 @@ const documentStore = useFilesStore();
 const state = reactive({
   loader: false,
   data: null,
+  parametrs: null,
   chooseOptions: ActionEntityTypes.product
 });
+
+const tableRef = useTemplateRef('tableRef');
 
 const includeCategory = computed(() => [
   ActionEntityTypes.product,
@@ -122,9 +135,9 @@ const loadData = async (searchString: string = '') => {
         state.data = {
           type: state.chooseOptions,
           header: [
-            { label: 'initial' },
             { label: 'tabel' },
-            { label: 'roleName' }
+            { label: 'roleName' },
+            { label: 'initial' }
           ],
           placeholder: $tt(
             `archiveTable.placeholders${ActionEntityTypes.user}`
@@ -160,17 +173,7 @@ const loadData = async (searchString: string = '') => {
         };
         break;
       case ActionEntityTypes.document:
-        documentStore.fetchFilesByParams({ searchString, ban: true });
-        state.data = {
-          type: state.chooseOptions,
-          placeholder: $tt(`archiveTable.placeholders.name`),
-          header: [
-            { label: 'name' },
-            { label: 'date' },
-            { label: 'description' }
-          ],
-          body: computed(() => documentStore.filesByParams).value
-        };
+        await fetchDocuments(searchString);
         break;
       default:
         break;
@@ -180,6 +183,49 @@ const loadData = async (searchString: string = '') => {
   } finally {
     state.loader = false;
   }
+};
+
+const callPagination = (event: Event | null): void => {
+  if (!event || state.parametrs === null) return;
+  state.parametrs.callPagination(event);
+};
+
+const fetchDocuments = async (searchString: string = ''): Promise<void> => {
+  const filesByParams = computed(() => documentStore.filesByParams).value;
+
+  state.parametrs = usePagination({
+    tableRef: tableRef.value?.table as Ref<HTMLElement>,
+    type: state.chooseOptions,
+    itemsCount: computed(() => documentStore.filesByParamsCount).value,
+    itemsLength: filesByParams.length,
+    paginationFunction: async ({ page }) => {
+      documentStore.fetchFilesByParams({
+        searchString,
+        page,
+        filterOptions: {
+          category: FileCategory.ban,
+          typeFile: null
+        }
+      });
+      setTimeout(() => {
+        state.data = {
+          type: state.chooseOptions,
+          placeholder: $tt(`archiveTable.placeholders.name`),
+          header: [
+            { label: 'type' },
+            { label: 'name' },
+            { label: 'updatedAt' },
+            { label: 'description' }
+          ],
+          body: computed(() => documentStore.filesByParams).value
+        };
+      }, 500);
+    }
+  });
+  state.loader = true;
+  documentStore.clearAllFiles();
+  await state.parametrs.update();
+  state.loader = false;
 };
 
 const handleSearch = (searchString: string): void => {
@@ -211,6 +257,12 @@ onMounted(async () => {
 }
 
 :deep(.archive-table) {
+  & th.archive-table__th.archive-table__number {
+    width: 68px;
+  }
+  & td.archive-table__td.archive-table__number {
+    text-align: center;
+  }
   & th.archive-table__th.archive-table__designation,
   th.archive-table__th.archive-table__type {
     width: 200px;
@@ -222,23 +274,54 @@ onMounted(async () => {
     width: 200px;
   }
   & th.archive-table__th.archive-table__name {
-    width: 820px;
+    width: 814px;
   }
 }
 
 :deep(.archive-table__cbed),
 :deep(.archive-table__detal) {
   & th.archive-table__th.archive-table__name {
-    width: 1073px;
+    width: 1014px;
   }
 }
 
-:deep(.archive-table__material) {
+:deep(.archive-table__material),
+:deep(.archive-table__equipment),
+:deep(.archive-table__inventary),
+:deep(.archive-table__instrument) {
   & th.archive-table__th.archive-table__name {
-    width: 1073px;
+    width: 980px;
   }
 }
 
-:deep(.archive-table__material) {
+:deep(.archive-table__user) {
+  & th.archive-table__th.archive-table__tabel {
+    width: 200px;
+  }
+  & th.archive-table__th.archive-table__roleName {
+    width: 300px;
+  }
+  & th.archive-table__th.archive-table__initial {
+    width: 714px;
+  }
+}
+
+:deep(.archive-table__document) {
+  & td.archive-table__td.archive-table__type {
+    text-align: center;
+  }
+  & td.archive-table__td.archive-table__updatedAt {
+    text-align: center;
+  }
+
+  & th.archive-table__th.archive-table__name {
+    width: 430px;
+  }
+  & th.archive-table__th.archive-table__updatedAt {
+    width: 200px;
+  }
+  & th.archive-table__th.archive-table__description {
+    width: 375px;
+  }
 }
 </style>

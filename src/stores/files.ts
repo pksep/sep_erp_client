@@ -43,7 +43,7 @@ export const useFilesStore = defineStore('files', {
       return true;
     },
 
-    fetchFilesByParams(data, deleteOlds = false) {
+    fetchFilesByParams(data: QueryPaginationDtoType, deleteOlds = false) {
       if (!debouncedFetch) {
         debouncedFetch = debounce(this._fetchFilesByParams, 300);
       }

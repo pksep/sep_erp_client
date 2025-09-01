@@ -588,7 +588,7 @@ export default {
       [ActionEntityTypes.cbed]: 'Сборки',
       [ActionEntityTypes.detal]: 'Детали',
       [ActionEntityTypes.material]: 'Материалы',
-      [ActionEntityTypes.instrument]: 'Инструмент и остнастка',
+      [ActionEntityTypes.instrument]: 'Инструмент и оснастка',
       [ActionEntityTypes.inventary]: 'Техника и инвентарь',
       [ActionEntityTypes.equipment]: 'Оборудование',
       [ActionEntityTypes.document]: 'Файлы',
@@ -608,7 +608,7 @@ export default {
     tabel: 'Табельный номер',
     initial: 'Инициалы',
     roleName: 'Должность',
-    date: 'Дата',
+    updatedAt: 'Дата',
     number: '№',
     description: 'Примечание'
   },

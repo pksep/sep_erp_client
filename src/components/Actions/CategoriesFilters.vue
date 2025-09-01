@@ -85,14 +85,10 @@ const state = reactive<{
         value: $tt(`${props.i18nName}.all`)
       });
     }
-    for (const key of Object.keys(ActionEntityTypes)) {
+    for (const key of props.includeCategory) {
       const i18nValue = $tt(props.i18nName, key);
 
-      if (
-        i18nValue === key ||
-        !props.includeCategory.includes(ActionEntityTypes[key])
-      )
-        continue;
+      if (i18nValue === key || !props.includeCategory.includes(key)) continue;
 
       result.push({
         key: ActionEntityTypes[key],

@@ -33,11 +33,10 @@ export const useArchiveTable = <T>(): {
     count: null,
     header: []
   });
-  // { label: 'number' },
 
   const processTableData = (data: IDataType<T>): void => {
     const headers = [...data.header, { label: 'id' }];
-    const body = data.body.map(item => {
+    const body = data.body.map((item, inx) => {
       const bodyItem: TableBodyItem = {};
 
       headers.forEach(header => {
@@ -49,12 +48,15 @@ export const useArchiveTable = <T>(): {
           bodyItem[header.label] = item[header.label];
         }
       });
+
+      bodyItem['number'] = inx + 1;
+
       return bodyItem;
     });
 
     state.body = body;
     state.count = body.length;
-    state.header = data.header;
+    state.header = [{ label: 'number' }, ...data.header];
   };
 
   const openModal = (id: number): void => {

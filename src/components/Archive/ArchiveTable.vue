@@ -17,7 +17,8 @@
       :data-testid="`${props.dataTestid}-Wrapper`"
     >
       <YTable
-        class="archive-table__table"
+        :class="`archive-table__table ${props.data.type}`"
+        ref="tableRef"
         :data-testid="`${props.dataTestid}-Table`"
         @unmount-scroll="unmountScroll"
       >
@@ -39,7 +40,7 @@
         <template #search>
           <YSearch
             v-model="state.searchString"
-            :placeholder="props.data.searchPlaceholder"
+            :placeholder="props.data.placeholder"
             show-history
             @enter="unmountSearch"
           />
@@ -55,7 +56,7 @@
           >
             <template v-for="entity of state.header" :key="entity.label">
               <YTableTd
-                class="archive-table__td"
+                :class="`archive-table__td archive-table__${entity.label}`"
                 :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
               >
                 {{ item[entity.label] }}
@@ -136,12 +137,15 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import { useTemplateRef } from 'vue';
 
 const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
 const { state, openModal, closeModal, processTableData } = useArchiveTable();
+
+const tableRef = useTemplateRef('tableRef');
 
 const emits = defineEmits<IArchiveTableEmits>();
 
@@ -174,6 +178,10 @@ onUnmounted(() => {
 onMounted(() => {
   clearState();
   processTableData(props.data);
+});
+
+defineExpose({
+  table: tableRef
 });
 </script>
 
