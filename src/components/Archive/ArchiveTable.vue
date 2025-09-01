@@ -16,9 +16,6 @@
       class="archive-table__wrapper"
       :data-testid="`${props.dataTestid}-Wrapper`"
     >
-      <h3 class="archive-table__title">
-        {{ $tt(`archiveTable.title.${props.data.type}`) }}
-      </h3>
       <YTable
         class="archive-table__table"
         :data-testid="`${props.dataTestid}-Table`"
@@ -206,10 +203,14 @@ onMounted(() => {
   display: grid;
   align-content: start;
   justify-items: center;
-  height: calc(100vh - 207px);
+  height: calc(100vh - 209px);
   gap: 15px;
   color: var(--text-black);
   background-color: var(--white);
+}
+
+.archive-table__table {
+  width: calc(100vw - 636px);
 }
 
 h3.archive-table__title {

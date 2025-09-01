@@ -583,19 +583,8 @@ export default {
     }
   },
   archiveTable: {
-    title: {
-      [ActionEntityTypes.product]: 'Изделие',
-      [ActionEntityTypes.cbed]: 'Сборочная единица (Тип СБ)',
-      [ActionEntityTypes.detal]: 'Деталь (Тип Д)',
-      [ActionEntityTypes.material]: 'Материалы',
-      [ActionEntityTypes.user]: 'Сотрудники',
-      [ActionEntityTypes.instrument]: 'Инструмент',
-      [ActionEntityTypes.inventary]: 'Инвентарь',
-      [ActionEntityTypes.equipment]: 'Оборудование',
-      [ActionEntityTypes.document]: 'Файлы'
-    },
     categories: {
-      [ActionEntityTypes.product]: 'Изделия',
+      [ActionEntityTypes.product]: 'Изделие',
       [ActionEntityTypes.cbed]: 'Сборки',
       [ActionEntityTypes.detal]: 'Детали',
       [ActionEntityTypes.material]: 'Материалы',
@@ -608,6 +597,7 @@ export default {
     placeholders: {
       [ActionEntityTypes.product]:
         'Поиск по обозначению, артиклу и наименованию',
+      [ActionEntityTypes.user]: 'Поиск по инициалам',
       designationAndName: 'Поиск по обозначению и наименованию',
       name: 'Поиск по наименованию'
     },

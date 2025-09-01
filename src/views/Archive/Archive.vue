@@ -1,18 +1,20 @@
 <template>
-  <BasePage class="archive" data-testid="Archive-Container">
+  <BasePage class="archive" data-testid="Archive">
     <template #title>Архив</template>
 
     <template #default>
-      <section class="archive__content">
+      <section class="archive__content" data-testid="Archive-Content">
         <CategoriesFilters
-          ref="categoriesRef"
-          class="actions__categories"
+          data-testid="Archive-Content-Category"
+          class="archive__categories"
           i18n-name="archiveTable.categories"
           :include-category="includeCategory"
           v-model="state.chooseOptions"
         />
 
         <ArchiveTable
+          data-testid="Archive-Content-Table"
+          class="archive__table"
           v-if="state.data !== null"
           :data="state.data"
           @unmount-search="handleSearch"
@@ -28,7 +30,7 @@
 import BasePage from '@/components/BasePage/BasePage.vue';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import ArchiveTable from '@/components/Archive/ArchiveTable.vue';
-import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import Loader from '@/UI/Loader.vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
@@ -69,9 +71,6 @@ const includeCategory = computed(() => [
   ActionEntityTypes.inventary,
   ActionEntityTypes.document
 ]);
-
-const categoriesRef =
-  useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
 
 const loadData = async (searchString: string = '') => {
   state.loader = true;
@@ -127,7 +126,9 @@ const loadData = async (searchString: string = '') => {
             { label: 'tabel' },
             { label: 'roleName' }
           ],
-          placeholder: $tt(`archiveTable.placeholders.name`),
+          placeholder: $tt(
+            `archiveTable.placeholders${ActionEntityTypes.user}`
+          ),
           body: computed(() => usersStore.getUsers).value
         };
         break;
@@ -164,7 +165,6 @@ const loadData = async (searchString: string = '') => {
           type: state.chooseOptions,
           placeholder: $tt(`archiveTable.placeholders.name`),
           header: [
-            { label: 'number' },
             { label: 'name' },
             { label: 'date' },
             { label: 'description' }
@@ -200,17 +200,45 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.archive {
-  --base-page-font-size: 16px;
-}
-
 .archive__content {
   display: grid;
-  grid-template-columns: 0.16fr 0.93fr;
+  grid-template-columns: 320px 1fr;
   gap: 15px;
 }
 
-.actions__categories {
+.archive__categories {
   height: max-content;
+}
+
+:deep(.archive-table) {
+  & th.archive-table__th.archive-table__designation,
+  th.archive-table__th.archive-table__type {
+    width: 200px;
+  }
+}
+
+:deep(.archive-table__product) {
+  th.archive-table__th.archive-table__articl {
+    width: 200px;
+  }
+  & th.archive-table__th.archive-table__name {
+    width: 820px;
+  }
+}
+
+:deep(.archive-table__cbed),
+:deep(.archive-table__detal) {
+  & th.archive-table__th.archive-table__name {
+    width: 1073px;
+  }
+}
+
+:deep(.archive-table__material) {
+  & th.archive-table__th.archive-table__name {
+    width: 1073px;
+  }
+}
+
+:deep(.archive-table__material) {
 }
 </style>

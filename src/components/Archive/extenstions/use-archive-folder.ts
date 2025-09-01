@@ -33,6 +33,7 @@ export const useArchiveTable = <T>(): {
     count: null,
     header: []
   });
+  // { label: 'number' },
 
   const processTableData = (data: IDataType<T>): void => {
     const headers = [...data.header, { label: 'id' }];
