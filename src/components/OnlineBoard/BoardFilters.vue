@@ -250,7 +250,7 @@ onMounted(async () => {
   & > div {
     display: flex;
     gap: 10px;
-    height: 44px;
+    flex-wrap: wrap;
   }
 }
 

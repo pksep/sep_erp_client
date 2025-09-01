@@ -168,8 +168,7 @@ onMounted(async () => {
 
 <style scoped>
 .table-operation-body {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 15px;
 }
 .table-operation-body__content {
@@ -182,7 +181,7 @@ onMounted(async () => {
     'table table table'
     'buttons buttons buttons';
 
-  align-items: flex-start;
+  align-items: start;
 }
 
 .table-operation-body__content:has(.order-filter_open) {
@@ -220,6 +219,7 @@ onMounted(async () => {
 .table-operation-body__filters {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
   grid-area: filter;
 }
 
@@ -258,5 +258,43 @@ onMounted(async () => {
 
 :deep(.parent-filter) {
   --width: 400px;
+}
+
+@media screen and (width < 1280px) {
+  .table-operation-body__content {
+    grid-template-areas:
+      'order order order'
+      'filter filter filter'
+      'table table table'
+      'buttons buttons buttons';
+  }
+  .table-operation-body__content:has(.order-filter_open) {
+    grid-template-areas:
+      'order order order'
+      'order filter filter'
+      'order table table'
+      'order buttons buttons';
+  }
+
+  .table-operation-body__content:has(.export-table) {
+    grid-template-areas:
+      'order order columns'
+      'filter filter columns'
+      'table table columns'
+      'buttons buttons columns';
+  }
+
+  .table-operation-body__content:has(.order-filter_open) {
+    & .table-operation-body__content:has(.export-table) {
+      grid-template-areas:
+        'order order order'
+        'order filter filter'
+        'order table columns'
+        'order buttons columns';
+    }
+    & .table-operation-body__select-сolumn {
+      margin-top: 113px;
+    }
+  }
 }
 </style>

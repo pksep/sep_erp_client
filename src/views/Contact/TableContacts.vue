@@ -1,18 +1,13 @@
 <template>
   <YTable ref="table" class="table-contacts" @unmount-scroll="callPagination">
     <template #colspan>
-      <col width="52" />
-
-      <col width="250" />
-
-      <col width="285" />
-
-      <col width="158" />
-
-      <col width="248" />
-      <col width="134" />
+      <col class="table-contacts__checkbox" />
+      <col class="table-contacts__initials" />
+      <col class="table-contacts__company" />
+      <col class="table-contacts__mail" />
+      <col class="table-contacts__type" />
+      <col class="table-contacts__date" />
     </template>
-
     <template #head>
       <YHeadTableRow>
         <YTableTh class="table-contacts__th">
@@ -400,9 +395,36 @@ watch(
 
 .table-contacts__th {
   --th-vertical-padding: 19px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .table-contacts__td {
   --td-vertical-padding: 10px;
+}
+
+.table-contacts__checkbox {
+  width: 52px;
+}
+
+.table-contacts__initials {
+  width: 250px;
+}
+
+.table-contacts__company {
+  min-width: 100px;
+  max-width: 285px;
+}
+
+.table-contacts__mail {
+  width: 158px;
+}
+
+.table-contacts__type {
+  width: 245px;
+}
+
+.table-contacts__date {
+  width: 130px;
 }
 </style>

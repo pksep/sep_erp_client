@@ -302,7 +302,7 @@ th.workers-for-izd-table__th {
 }
 
 .workers-for-izd-table__th_number {
-  width: 70px;
+  width: 45px;
 }
 
 .workers-for-izd-table__th_order-number {

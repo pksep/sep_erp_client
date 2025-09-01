@@ -630,7 +630,7 @@
                       {{ cbed.designation }}
                     </YTableTd>
                     <YTableTd
-                      class="link left"
+                      class="link left modal-add-waybill__name"
                       @click.stop="openCbed(cbed)"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                     >

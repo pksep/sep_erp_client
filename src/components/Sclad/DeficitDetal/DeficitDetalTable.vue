@@ -812,7 +812,7 @@ onUnmounted(() => {
 }
 
 .deficit-detal-table__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .deficit-detal-table__th_designation {
