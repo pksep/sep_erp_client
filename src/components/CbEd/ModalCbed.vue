@@ -1,6 +1,6 @@
 <template>
   <YModal
-    :open="state.openModal"
+    :open="props.open"
     @close="closeModal"
     class="short-information__modal"
     :data-testid="props.dataTestid"

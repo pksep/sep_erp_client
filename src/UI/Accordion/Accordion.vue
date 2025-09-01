@@ -35,7 +35,10 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import { checlMinusTd } from '@/workers';
-import { BadAccordionProps, IAccordionEmit } from './interfaces/interfaces';
+import {
+  BadAccordionProps,
+  IAccordionEmit
+} from '@/UI/Accordion/interfaces/interfaces';
 
 const props = withDefaults(defineProps<BadAccordionProps>(), {
   dataTestid: 'AccordionNoNative',
@@ -47,7 +50,8 @@ const emit = defineEmits<IAccordionEmit>();
 
 const accordionClass = computed(() => [
   {
-    accordion_white: props.type === 'white'
+    accordion_white: props.type === 'white',
+    accordion_minor: props.type === 'minor'
   }
 ]);
 const opened = ref(props.open);
@@ -109,8 +113,18 @@ onMounted(() => {
   --accordion-delimetr-color: var(--grey13);
 }
 
+.accordion_minor {
+  background-color: var(--blue18);
+  --accordion-button-background-color: var(--white);
+}
+
 .accordion_white h3 {
   color: var(--black);
+}
+
+.accordion_minor h3 {
+  color: var(--black);
+  font-weight: 400;
 }
 
 .accordion__content hr {

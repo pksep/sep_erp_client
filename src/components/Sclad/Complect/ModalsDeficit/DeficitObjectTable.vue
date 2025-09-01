@@ -74,7 +74,13 @@
           class="deficit-object-table__td link"
           @click="handleClickName"
         >
-          {{ item.name }}
+          <TableNameCell
+            :attention="item.attention"
+            :description="item.description"
+            :discontinued="item.discontinued"
+          >
+            {{ item.name }}
+          </TableNameCell>
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -128,6 +134,7 @@
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import { IDeficitObjectTableProps } from '@/components/Sclad/Complect/ModalsDeficit/interface';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { IzdType, openInNewTab } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
@@ -226,6 +233,8 @@ th.deficit-object-table__th {
 
 .deficit-object-table__td {
   height: 85px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .deficit-object-table__wrapper {

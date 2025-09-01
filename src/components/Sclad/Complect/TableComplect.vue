@@ -493,17 +493,15 @@
         />
 
         <ModalCbed
-          v-if="state.isShowCbed"
+          :open="state.isShowCbed"
           :id="state.selectedId"
-          :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalCbed${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          v-if="state.isShowProduct"
+          :open="state.isShowProduct"
           :id="state.selectedId"
-          :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalProduct${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
