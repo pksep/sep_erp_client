@@ -17,6 +17,7 @@ import { reactive } from 'vue';
 import { ResultSearchType } from '@/UI/types/header-search';
 import { useRouter } from 'vue-router';
 import { useSearchStore } from '@/stores/search';
+import { client } from '@/services/typesense-client';
 
 const router = useRouter();
 const searchStore = useSearchStore();
@@ -83,7 +84,7 @@ const search = async (value: string) => {
   }
 
   try {
-    await searchStore.fetchSearchData(state.query, state.page);
+    if (client) await searchStore.fetchSearchData(state.query, state.page);
   } catch (err) {
     console.error(err);
   }
