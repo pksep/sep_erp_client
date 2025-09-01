@@ -9,7 +9,7 @@ export interface ICreatorProps extends IDataTestidProp {
   action: ActionsEnum;
   store?: any;
   style?: any;
-  routeName: RouteRecordName;
+  routeName?: RouteRecordName;
 }
 
 export interface IListType {
