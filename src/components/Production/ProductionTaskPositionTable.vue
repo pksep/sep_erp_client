@@ -295,15 +295,15 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowMetalloworkinOperationModal"
+          :open="state.isShowMetalloworkinOperationModal"
           :metaloworking-id="state.selectedId"
-          :key="state.keyModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath
           :open="state.isShowAssembleOperationModal"
           :assemble-id="state.selectedId"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
@@ -362,7 +362,6 @@ const state = reactive<{
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes | null;
   selectedId: number | null;
-  keyModal: number;
 }>({
   items: [],
   isShowDetalModal: false,
@@ -373,8 +372,7 @@ const state = reactive<{
   isShowOrdersModal: false,
   selectedEntityId: null,
   selectedEntityType: null,
-  selectedId: null,
-  keyModal: 0
+  selectedId: null
 });
 
 const unmountCloseModal = (): void => {
@@ -413,7 +411,6 @@ const handleOpenOperation = (item: IProductionTaskPositionWithAction): void => {
 
   if (item.stockOrderType === StockOrderType.metall) {
     state.isShowMetalloworkinOperationModal = true;
-    state.keyModal++;
   }
 };
 

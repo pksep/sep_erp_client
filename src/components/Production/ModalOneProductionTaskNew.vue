@@ -77,7 +77,7 @@
                 class="modal-one-product-task__link"
                 :key="type.tOperationId"
                 :to="{
-                  name: 'Производственные задания по операции',
+                  name: 'production-task-by-toperation',
                   query: {
                     productionTaskIds: state.task.id,
                     tOperationId: type.tOperationId,
@@ -143,13 +143,15 @@
         </YButton>
       </div>
 
-      <ModalPTSort
-        v-if="state.isShowCreateProductionModal"
-        :key="state.keyModal"
-        :production-task-id="state.task.id"
-        :production-operation-type="state.task.working_type"
-        @unmount="unmountCloseModal"
-      />
+      <Teleport to="body">
+        <ModalPTSort
+          :open="state.isShowCreateProductionModal"
+          :production-task-id="state.task?.id"
+          :production-operation-type="state.task?.working_type"
+          @unmount-close="unmountCloseModal"
+          @unmount-add-position="unmountAddPosition"
+        />
+      </Teleport>
     </template>
   </TemplateRightModal>
 </template>
@@ -237,6 +239,13 @@ const unmountEndAnimation = (): void => {
 
 const unmountChangeDate = (date: Date): void => {
   emit('unmount-change-date', date);
+};
+
+/**
+ * Обновляет данные в модальном окне при добавление позиции
+ */
+const unmountAddPosition = async (): Promise<void> => {
+  await init();
 };
 
 /**
@@ -432,15 +441,18 @@ const updateProductionTask = async (): Promise<void> => {
   unmountChangeDate(date.value);
 };
 
+/**
+ * Устанавливает в task данные производственной задачи
+ */
+const getProductionTaskFunc = async () => {
+  state.task = await productionTaskStore.fetchProductionTaskById(props.id);
+};
+
 const init = async (): Promise<void> => {
   if (!props.id) return;
 
   state.loader = true;
   const promises = [];
-
-  const getProductionTaskFunc = async () => {
-    state.task = await productionTaskStore.fetchProductionTaskById(props.id);
-  };
 
   promises.push(getProductionTaskFunc());
   promises.push(userStore.getAllUsers({ light: true, checkedCache: false }));
