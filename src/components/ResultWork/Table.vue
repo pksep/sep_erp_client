@@ -619,7 +619,7 @@ col.result-work__table-tr2__col-count {
     width: 28px;
   }
   & th.result-work__table-number {
-    width: 68px;
+    width: 45px;
   }
 
   & th.result-work__table-tabelNumber {

@@ -90,7 +90,7 @@
               <col style="width: 140px" />
               <col style="width: 70px" />
               <col style="width: 140px" />
-              <col style="width: 356px" />
+              <col style="width: 256px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
@@ -1068,7 +1068,7 @@ onMounted(async () => {
 
 .complect-kit__filters {
   display: flex;
-  height: 44px;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -1091,8 +1091,11 @@ onMounted(async () => {
 .complect-kit__order-filter {
   width: 380px;
   overflow: hidden;
-  padding-block: 12.5px;
+  padding-block: 9px;
   --order-filter-table-height: calc(100vh - 306px);
+  &.order-filter_open {
+    padding-block: 12.5px;
+  }
 }
 
 .complect-table {

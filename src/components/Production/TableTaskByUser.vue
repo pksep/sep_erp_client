@@ -195,7 +195,7 @@ th.table-task-by-user__th {
   height: 80px;
 }
 .table-task-by-user__th_number {
-  width: 70px;
+  width: 45px;
 }
 
 .table-task-by-user__th_number-pt,

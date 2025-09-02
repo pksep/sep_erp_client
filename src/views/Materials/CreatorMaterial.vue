@@ -416,6 +416,8 @@ const removeProvider = (providerId: number): void => {
 };
 
 const clickMaterialType = (type: ModelTypeMaterial): void => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
+
   if (state.entity.rootParentId === type.id) {
     state.typeMaterial = null;
     state.subtypeMaterial = null;
@@ -476,7 +478,10 @@ const handleChangeParent = () => {
 
 const checkNameUniq = async () => {
   const hash = sha256(state.entity.name);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+  if (
+    state.hashObjet[hash] &&
+    Object.prototype.hasOwnProperty.call(state.hashObjet, hash)
+  ) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await materialStore.checkNameUniq(state.entity.name);

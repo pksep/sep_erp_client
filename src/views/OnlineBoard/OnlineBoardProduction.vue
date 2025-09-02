@@ -7,7 +7,7 @@
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
-          :type="OnlineBoardEnum.onlineBoard"
+          :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
           @unmount-open-order-filter="unmountOpenOrderFilter"
@@ -116,6 +116,7 @@ const state = reactive({
     (route.query.orderType as StockOrderType) || StockOrderType.metall,
   defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
+  itemReadyToComplectationIds: [],
   loader: true,
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
@@ -157,6 +158,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     employeIds: state.filters.employeIds,
     range: state.filters.range,
     searchStr: state.searchString,
+    productionIds: undefined,
     byParents: state.filters.byParents,
     byOrder: state.filters.byOrder,
     childrenByProductionTaskIds:
@@ -174,7 +176,25 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
-  await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+  if (state.workingType === StockOrderType.ass) {
+    if (state.filters.isReadnessToComplectation) {
+      console.log(state.itemReadyToComplectationIds);
+
+      if (!state.itemReadyToComplectationIds.length) {
+        productionTaskStore.clearOnlineBoardProductionItems();
+        return;
+      } else {
+        parametrs.productionIds = state.itemReadyToComplectationIds;
+      }
+    }
+  }
+
+  const res =
+    await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+
+  if (res) {
+    state.itemReadyToComplectationIds = res.complect;
+  }
 
   state.loader = false;
 };
@@ -246,6 +266,15 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   margin-bottom: 15px;
+  max-height: 100px;
+
+  @media screen and (width <= 1500px) {
+    max-height: 150px;
+  }
+
+  @media screen and (width <= 1080px) {
+    max-height: 200px;
+  }
 }
 
 .header-block > div:first-child {

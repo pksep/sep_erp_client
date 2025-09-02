@@ -22,7 +22,6 @@ export interface IModalCbedProps extends IDataTestidProp {
 export interface ITableCbedProps extends IDataTestidProp {
   listCbed?: IListCbedType[];
   idsToIgnore?: number[];
-  width?: string;
   filterParams?: IFilterBaseDetal;
   light?: boolean;
   status?: 'active' | 'passive' | null;
