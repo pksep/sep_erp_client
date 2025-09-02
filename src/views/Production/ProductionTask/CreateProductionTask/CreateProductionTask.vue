@@ -27,13 +27,17 @@
             >
               Формирование списка сборок/деталей
             </h3>
-            <HeadFilter
-              @unmount="unmountRefreshFilter"
-              data-testid="CreateProductionTask-HeadFilter"
-            />
+            <div class="header-block">
+              <HeadFilter
+                @unmount="unmountRefreshFilter"
+                data-testid="CreateProductionTask-HeadFilter"
+                @unmount-open-order-filter="unmountOpenOrderFilter"
+              />
+            </div>
             <div
               class="create-production-task__content"
               data-testid="CreateProductionTask-Content"
+              :style="state.openOrderFilter ? { marginLeft: '390px' } : {}"
             >
               <YSwitch
                 class="create-production-task__switch"
@@ -239,6 +243,7 @@ const props = defineProps<ICreateProductionTask>();
 const state = reactive({
   loader: true,
   items: [],
+  openOrderFilter: false,
   getProductionTask: computed(() =>
     state.productionOperationType === StockOrderType.metall
       ? productionTaskStore.getProductionTaskMo
@@ -308,6 +313,10 @@ const deletePosition = (selectedItems: any[]): void => {
   ) {
     stepsRef.value?.prevStep();
   }
+};
+
+const unmountOpenOrderFilter = (open: boolean): void => {
+  state.openOrderFilter = open;
 };
 
 const unmountRefreshFilter = async (
@@ -595,6 +604,21 @@ const handleSwitch = async ({ index }) => {
   }
 }
 
+.header-block {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  max-height: 100px;
+
+  @media screen and (width <= 1500px) {
+    max-height: 150px;
+  }
+
+  @media screen and (width <= 1080px) {
+    max-height: 200px;
+  }
+}
+
 :deep(.create-production-task__table .scroll-wrapper) {
   max-height: calc(var(--height) - 295px);
 }
@@ -619,5 +643,9 @@ const handleSwitch = async ({ index }) => {
 
 :deep(.step-3 fieldset.input-yui-kit .input-yui-kit__input) {
   height: 111px !important;
+}
+
+:deep(.order-filter-settings__table) {
+  height: calc(100vh - 400px);
 }
 </style>
