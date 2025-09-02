@@ -322,12 +322,20 @@ const useDeficitComplectation = () => {
 
     // Процент готовности
     let reandess = 0;
+
+    let assembleId,
+      metalloworkingId = undefined;
+
     if (data.type === SpetificationEntityKeys.listDetal) {
       if (data.entity.metaloworking[0]) {
+        const metalloworkingEntity = data.entity.metaloworking[0];
         const metalloworking = await metaloworkingStore.fetchMetaloworkingById(
-          data.entity.metaloworking[0].id
+          metalloworkingEntity.id
         );
 
+        metalloworkingId = metalloworkingEntity.id;
+
+        // Получаем процент готовности
         if ('precentCreated' in metalloworking) {
           reandess = +metalloworking.precentCreated;
         }
@@ -336,10 +344,14 @@ const useDeficitComplectation = () => {
 
     if (data.type === SpetificationEntityKeys.listCbed) {
       if (data.entity.assemble[0]) {
+        const assembleEntity = data.entity.assemble[0];
         const assemble = await assembleStore.fetchAssembleById(
-          data.entity.assemble[0].id
+          assembleEntity.id
         );
 
+        assembleId = assembleEntity.id;
+
+        // Получаем процент готовности
         if ('precentCreated' in assemble) {
           reandess = +assemble.precentCreated;
         }
@@ -348,6 +360,8 @@ const useDeficitComplectation = () => {
 
     return {
       type: data.type,
+      metalloworkingId,
+      assembleId,
       count: entity.quantity,
       countPerUnit: data.quantity,
       deficitByComplectation,

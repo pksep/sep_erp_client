@@ -33,6 +33,8 @@ export type TDeficitComplectationStatus = 'green' | 'red';
 
 export interface IDeficitCompectationItem extends ITableItemState {
   id: number;
+  assembleId?: number;
+  metalloworkingId?: number;
   type: SpetificationEntityKeys;
   name: string;
   designation: string;

@@ -145,6 +145,10 @@
         >
           <!-- popover -->
           <YTableTd
+            v-if="
+              item.type === SpetificationEntityKeys.listCbed ||
+              item.type === SpetificationEntityKeys.listDetal
+            "
             class="deficit-complectation-table__td"
             @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
           >
@@ -160,14 +164,24 @@
             </div>
           </YTableTd>
 
+          <YTableTd v-else class="deficit-complectation-table__td" />
+
           <!-- обозначение -->
           <YTableTd class="deficit-complectation-table__td">
             {{ item.designation }}
           </YTableTd>
 
           <!-- Наименование -->
-          <YTableTd class="deficit-complectation-table__td link">
-            <TableNameCell class="deficit-complectation-table">
+          <YTableTd
+            class="deficit-complectation-table__td link"
+            @click="handleClickName(item)"
+          >
+            <TableNameCell
+              class="deficit-complectation-table"
+              :attention="item.attention"
+              :discontinued="item.discontinued"
+              :description="item.description"
+            >
               {{ item.name }}
             </TableNameCell>
           </YTableTd>
@@ -248,11 +262,47 @@
           </YTableTd>
         </YTableRow>
       </template>
+
+      <Teleport to="body">
+        <ModalCbed
+          :open="state.isShowCbedModal"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalDetal
+          :open="state.isShowDetalModal"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalMaterialInformation
+          :open="state.isShowMatertialModal"
+          :id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          :metaloworking-id="state.selectedId"
+          :open="state.isShowMetalloworkinOperationModal"
+          @unmount-close="unmountCloseModal"
+        />
+        <ModalOperationPath
+          :open="state.isShowAssembleOperationModal"
+          :assemble-id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import {
   IDeficitCompectationItem,
   IDeficitCompectationTableProps,
@@ -262,6 +312,8 @@ import {
 import usePopover from '@/extensions/popover/use-popover';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
+import { showMessage } from '@/utils';
+import { SpetificationEntityKeys } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -276,9 +328,30 @@ const state = reactive<{
   items:
     | IDeficitComplectationArrItems<IDeficitComplectationItemWithAction>[]
     | null;
+  isShowCbedModal: boolean;
+  isShowDetalModal: boolean;
+  isShowMatertialModal: boolean;
+  isShowMetalloworkinOperationModal: boolean;
+  isShowAssembleOperationModal: boolean;
+  selectedId: number | null;
 }>({
-  items: null
+  items: null,
+  isShowCbedModal: false,
+  isShowDetalModal: false,
+  isShowMatertialModal: false,
+  isShowAssembleOperationModal: false,
+  isShowMetalloworkinOperationModal: false,
+  selectedId: null
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowMatertialModal = false;
+  state.isShowAssembleOperationModal = false;
+  state.isShowMetalloworkinOperationModal = false;
+  state.selectedId = null;
+};
 
 watch(
   () => props.items,
@@ -290,6 +363,34 @@ watch(
   }
 );
 
+const handleClickName = (item: IDeficitComplectationItemWithAction): void => {
+  state.selectedId = item.id;
+  switch (item.type) {
+    case SpetificationEntityKeys.listCbed:
+      state.isShowCbedModal = true;
+      break;
+
+    case SpetificationEntityKeys.listDetal:
+      state.isShowDetalModal = true;
+      break;
+
+    case SpetificationEntityKeys.listPokDet:
+      state.isShowMatertialModal = true;
+      break;
+
+    case SpetificationEntityKeys.materialList:
+      state.isShowMatertialModal = true;
+      break;
+
+    default:
+      break;
+  }
+};
+
+/**
+ * Возвращает элемент с действиями
+ * @param item
+ */
 const getItemWithAction = (
   item: IDeficitCompectationItem
 ): IDeficitComplectationItemWithAction => {
@@ -299,7 +400,25 @@ const getItemWithAction = (
       {
         value: 'Операции',
         function: () => {
-          console.log('Открываем список заказов');
+          if (item.type === SpetificationEntityKeys.listDetal) {
+            if (!item.metalloworkingId) {
+              showMessage('', 'Деталь не отправлена на сборку', 'i');
+              return;
+            }
+
+            state.selectedId = item.metalloworkingId;
+            state.isShowMetalloworkinOperationModal = true;
+          }
+
+          if (item.type === SpetificationEntityKeys.listCbed) {
+            if (!item.assembleId) {
+              showMessage('', 'Сборка не отправлена на сборку', 'i');
+              return;
+            }
+
+            state.selectedId = item.assembleId;
+            state.isShowAssembleOperationModal = true;
+          }
         }
       }
     ]
@@ -412,6 +531,9 @@ th.deficit-complectation-table__th {
 
 .deficit-complectation-table__td_title {
   position: relative;
+  color: var(--blue1);
+  font-weight: 700;
+  font-size: 14px;
 }
 
 .deficit-complectation-table__title {
