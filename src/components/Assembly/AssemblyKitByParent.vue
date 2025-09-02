@@ -1,18 +1,13 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="old-modals"
-    data-testid="AssemblyKitByParent-Container-RightMenuModal"
+  <ModalRight
+    v-bind="props"
+    @unmount-close="closeModal"
+    @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-unmounted="$emit('unmount-unmounted')"
   >
-    <div
-      class="kits"
-      v-if="state.entity"
-      data-testid="AssemblyKitByParent-Section-Kits"
-    >
-      <h3 data-testid="AssemblyKitByParent-Header-NaboriPoRoditelyam">
-        Наборы по родителям
-      </h3>
+    <template #title> Набо по родителям </template>
+
+    <template #default>
       <table data-testid="AssemblyKitByParent-Table-ParentKits">
         <thead data-testid="AssemblyKitByParent-Thead-ParentKitsHeader">
           <tr data-testid="AssemblyKitByParent-Thead-TableRow">
@@ -154,21 +149,21 @@
           </tr>
         </tbody>
       </table>
-    </div>
-    <Loader
-      v-if="state.loader"
-      data-testid="AssemblyKitByParent-Component-Loader" />
-    <ModalCbed
-      :id="state.cbedIdModal"
-      v-if="state.cbedIdModal"
-      @unmount="state.cbedIdModal = null"
-      :data-testid="`AssemblyKitByParent-Component-ModalCbed${state.cbedIdModal}`" />
-    <ModalProduct
-      :id="state.productIdModal"
-      v-if="state.productIdModal"
-      @unmount="state.productIdModal = null"
-      :data-testid="`AssemblyKitByParent-Component-ModalProduct${state.productIdModal}`"
-  /></YModal>
+
+      <ModalCbed
+        :id="state.cbedIdModal"
+        v-if="state.cbedIdModal"
+        @unmount="state.cbedIdModal = null"
+        :data-testid="`AssemblyKitByParent-Component-ModalCbed${state.cbedIdModal}`"
+      />
+      <ModalProduct
+        :id="state.productIdModal"
+        v-if="state.productIdModal"
+        @unmount="state.productIdModal = null"
+        :data-testid="`AssemblyKitByParent-Component-ModalProduct${state.productIdModal}`"
+      />
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -178,21 +173,23 @@
  * Кликнул на "задачу, колонку с датой, где прочерк" => "Заказ, Примечание и т д"
  */
 
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { IAssemblyKitByParent } from './interfaces/interfaces';
 import { useAssembleStore } from '@/stores/assemble';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalRight from '@/UI/ModalRight.vue';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 const assemblyStore = useAssembleStore();
 
 const props = withDefaults(defineProps<IAssemblyKitByParent>(), {});
+const emits = defineEmits<IYModalEmit>();
 const state = reactive({
   parentKitList: [],
   entity: null,
   loader: false,
-  openModal: false,
   cbedIdModal: null,
   productIdModal: null
 });
@@ -208,26 +205,35 @@ const openModalEntity = (item: any): void => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
+  emits('unmount-close');
 };
 
-onMounted(async () => {
-  try {
-    state.loader = true;
-    const data = await assemblyStore.getKitsByParents(
-      props.entityId,
-      props.entityType
-    );
-    state.loader = false;
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      try {
+        state.loader = true;
+        const data = await assemblyStore.getKitsByParents(
+          props.entityId,
+          props.entityType
+        );
+        state.loader = false;
 
-    if (!data) return closeModal();
-    state.openModal = true;
-    state.parentKitList = data.parentKitList;
-    state.entity = data.entity;
-  } catch (error) {
-    console.error(error);
+        if (!data) return closeModal();
+        state.parentKitList = data.parentKitList;
+        state.entity = data.entity;
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  },
+  {
+    immediate: true
   }
-});
+);
+
+onMounted(async () => {});
 </script>
 
 <style scoped>

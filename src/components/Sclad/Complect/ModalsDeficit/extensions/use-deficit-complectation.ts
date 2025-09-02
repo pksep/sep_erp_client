@@ -10,6 +10,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useMaterialStore } from '@/stores/material';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import {
+  ActionEntityTypes,
   EntityCommonSpecification,
   lessPlusNum,
   ModelAssemble,
@@ -323,10 +324,17 @@ const useDeficitComplectation = () => {
     // Процент готовности
     let reandess = 0;
 
-    let assembleId,
-      metalloworkingId = undefined;
+    let assembleId: number,
+      metalloworkingId: number = undefined;
+
+    let entityType:
+      | ActionEntityTypes.detal
+      | ActionEntityTypes.cbed
+      | ActionEntityTypes.material = ActionEntityTypes.material;
 
     if (data.type === SpetificationEntityKeys.listDetal) {
+      entityType = ActionEntityTypes.detal;
+
       if (data.entity.metaloworking[0]) {
         const metalloworkingEntity = data.entity.metaloworking[0];
         const metalloworking = await metaloworkingStore.fetchMetaloworkingById(
@@ -343,6 +351,8 @@ const useDeficitComplectation = () => {
     }
 
     if (data.type === SpetificationEntityKeys.listCbed) {
+      entityType = ActionEntityTypes.cbed;
+
       if (data.entity.assemble[0]) {
         const assembleEntity = data.entity.assemble[0];
         const assemble = await assembleStore.fetchAssembleById(
@@ -362,6 +372,7 @@ const useDeficitComplectation = () => {
       type: data.type,
       metalloworkingId,
       assembleId,
+      entityType,
       count: entity.quantity,
       countPerUnit: data.quantity,
       deficitByComplectation,

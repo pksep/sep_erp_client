@@ -5,7 +5,11 @@ import {
   IYModal
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { IzdType, SpetificationEntityKeys } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  SpetificationEntityKeys
+} from '@sep-erp-server/zod-shared';
 
 export interface IDeficitObjectItem extends ITableItemState {
   id: number;
@@ -36,6 +40,10 @@ export interface IDeficitCompectationItem extends ITableItemState {
   assembleId?: number;
   metalloworkingId?: number;
   type: SpetificationEntityKeys;
+  entityType:
+    | ActionEntityTypes.cbed
+    | ActionEntityTypes.material
+    | ActionEntityTypes.detal;
   name: string;
   designation: string;
   ei: string;

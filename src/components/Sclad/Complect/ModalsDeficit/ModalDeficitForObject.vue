@@ -11,14 +11,22 @@
     <template #title> Краткий дефицит на комплектацию </template>
 
     <template #default>
-      <YButton class="modal-deficit-for-object__button" type="outline">
+      <YButton
+        class="modal-deficit-for-object__button"
+        type="outline"
+        :data-testid="`${props.dataTestid}-ButtonFullDeficit`"
+      >
         Сформировать полный дефицит
       </YButton>
 
-      <div class="modal-deficit-for-object__content">
+      <div
+        class="modal-deficit-for-object__content"
+        :data-testid="`${props.dataTestid}-Content`"
+      >
         <DeficitObjectTable
-          :item="state.izd"
           class="modal-deficit-for-object__table"
+          :item="state.izd"
+          :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
         />
 
         <Accordion
@@ -26,17 +34,27 @@
           class="modal-deficit-for-object__accordion"
           type="minor"
           open
+          :data-testid="`${props.dataTestid}-Content-AccordionComplectation`"
         >
           <DeficitComplectationTable
             :items="stateComplectation.complectations"
+            :data-testid="`${props.dataTestid}-Content-AccordionComplectation-DeficitComplectationTable`"
           />
         </Accordion>
       </div>
     </template>
 
     <template #bottom>
-      <div class="modal-deficit-for-object__buttons">
-        <YButton class="modal-deficit-for-object__button" type="outline">
+      <div
+        class="modal-deficit-for-object__buttons"
+        :data-testid="`${props.dataTestid}-Buttons`"
+      >
+        <YButton
+          class="modal-deficit-for-object__button"
+          type="outline"
+          :data-testid="`${props.dataTestid}-ButtonRefresh`"
+          @click="handleRefresh"
+        >
           Обновить
         </YButton>
 
@@ -44,6 +62,7 @@
           class="modal-deficit-for-object__button"
           disabled
           type="outline"
+          :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
         >
           <template #left-icon>
             <YIcon
@@ -51,6 +70,7 @@
               width="16"
               height="16"
               name="printer"
+              :data-testid="`${props.dataTestid}-ButtonPrintDeficit-Icon`"
             />
           </template>
 
@@ -90,7 +110,9 @@ const assebleStore = useAssembleStore();
 const { setComplectations, state: stateComplectation } =
   useDeficitComplectation();
 
-const props = defineProps<IModalDeficitForObjectProps>();
+const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
+  dataTestid: 'ModalDeficitForObject'
+});
 const emit = defineEmits<IYModalEmit>();
 
 const state = reactive<{
@@ -147,6 +169,10 @@ const setIzd = (): void => {
     discontinued: cbed.discontinued,
     description: cbed.description
   };
+};
+
+const handleRefresh = async (): Promise<void> => {
+  init();
 };
 
 /**

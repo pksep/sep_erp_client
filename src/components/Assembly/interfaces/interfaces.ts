@@ -37,9 +37,9 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   setResponsibleUsers?: boolean;
 }
 
-export interface IAssemblyKitByParent extends IDataTestidProp {
-  entityId: number;
-  entityType: ActionEntityTypes;
+export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {
+  entityId: number | null | undefined;
+  entityType: ActionEntityTypes | null | undefined;
 }
 export interface ITableOperationEmits {
   (e: 'unmount-search', str: string): void;
