@@ -263,7 +263,12 @@
 
           <!-- Общая потребность на склад -->
           <YTableTd
-            class="deficit-complectation-table__td center link"
+            class="deficit-complectation-table__td center"
+            :class="{
+              link:
+                item.type === SpetificationEntityKeys.listCbed ||
+                item.type === SpetificationEntityKeys.listDetal
+            }"
             :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TotalDemand`"
             @click="handleClickOnStorage(item)"
           >
@@ -298,7 +303,12 @@
 
           <!-- В наборах -->
           <YTableTd
-            class="deficit-complectation-table__td center link"
+            class="deficit-complectation-table__td center"
+            :class="{
+              link:
+                item.type === SpetificationEntityKeys.listCbed ||
+                item.type === SpetificationEntityKeys.listDetal
+            }"
             :data-testid="`${dataTestid}-TableRow${idx}${item.id}-InKits`"
             @click="handleClickOnKits(item)"
           >

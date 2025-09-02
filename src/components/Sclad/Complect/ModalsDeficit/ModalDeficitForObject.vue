@@ -12,8 +12,9 @@
 
     <template #default>
       <YButton
-        class="modal-deficit-for-object__button"
+        class="modal-deficit-for-object__button modal-deficit-for-object__button_full"
         type="outline"
+        size="small"
         :data-testid="`${props.dataTestid}-ButtonFullDeficit`"
       >
         Сформировать полный дефицит
@@ -172,6 +173,7 @@ const setIzd = (): void => {
 };
 
 const handleRefresh = async (): Promise<void> => {
+  reset();
   init();
 };
 
@@ -203,6 +205,12 @@ const init = async (): Promise<void> => {
   state.loader = false;
 };
 
+const reset = (): void => {
+  state.assembly = null;
+  state.izd = null;
+  stateComplectation.complectations = [];
+};
+
 watch(
   () => props.open,
   async () => {
@@ -210,9 +218,7 @@ watch(
       await init();
     } else {
       state.loader = false;
-      state.assembly = null;
-      state.izd = null;
-      stateComplectation.complectations = [];
+      reset();
     }
   }
 );
@@ -244,6 +250,10 @@ watch(
 
 button.modal-deficit-for-object__button {
   gap: 10px;
+}
+
+.modal-deficit-for-object__button_full {
+  align-self: flex-start;
 }
 
 :deep(button.modal-deficit-for-object__button span) {

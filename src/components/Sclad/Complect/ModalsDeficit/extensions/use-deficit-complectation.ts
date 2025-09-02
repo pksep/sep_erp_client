@@ -368,6 +368,11 @@ const useDeficitComplectation = () => {
       }
     }
 
+    let discontinued = false;
+
+    if ('discontinued' in entity) {
+      discontinued = entity.discontinued;
+    }
     return {
       type: data.type,
       metalloworkingId,
@@ -390,6 +395,7 @@ const useDeficitComplectation = () => {
       totalDeficit,
       totalDemand,
       attention: entity.attention,
+      discontinued,
       description: entity.description,
       designation
     };
