@@ -39,6 +39,7 @@
         </template>
         <template #search>
           <YSearch
+            class="large-table__search"
             v-model="state.searchString"
             :placeholder="props.data.placeholder"
             show-history
