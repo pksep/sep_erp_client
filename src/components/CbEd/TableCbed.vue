@@ -4,73 +4,56 @@
       ref="basePaginationTable"
       title="Сборочная единица (Тип СБ)"
       type="cbed"
-      @unmount-pagination="unmountPagination"
       :is-show-responsibleFilter="false"
       :items-length="state.allCbed?.length || 0"
-      @clear-all-items-mutation="cbedStore.clearAllCbed()"
       :total-items-count="cbedStore.totalCbedCount"
-      :with-operations-items-count="state.cbedsWithOperations"
+      :with-operations-items-count="state.withOperationsCbedCount.length"
       :list-cbed="props.listCbed"
       :loader="state.loader"
       :light="props.light"
+      @clear-all-items-mutation="cbedStore.clearAllCbed()"
+      @unmount-pagination="unmountPagination"
     >
       <template v-slot:header>
-        <tr
-          class="table-yui-kit__tr"
-          data-testid="TableCbed-TableHead-TableRow"
+        <YTableTh
+          class="table-cbed__designation"
+          data-testid="TableCbed-TableHead-Designation"
         >
-          <th
-            class="table-yui-kit__th colored"
-            data-testid="TableCbed-TableHead-Designation"
-            width="36%"
-          >
-            Обозначение
-          </th>
-          <th
-            class="table-yui-kit__th colored"
-            width="66%"
-            data-testid="TableCbed-TableHead-Name"
-          >
-            Наименование
-          </th>
-        </tr>
+          Обозначение
+        </YTableTh>
+        <YTableTh
+          class="table-cbed__name"
+          data-testid="TableCbed-TableHead-Name"
+        >
+          Наименование
+        </YTableTh>
       </template>
       <template v-slot:table-body>
-        <tr
+        <YTableRow
           v-for="cb in state.allCbed"
           :key="cb"
-          class="table-yui-kit__tr"
-          @click="
-            e =>
-              emit('unmount_set_cbed', {
-                cbed: cb,
-                e: (e.target as HTMLElement).parentElement
-              })
-          "
-          @dblclick="
-            () => {
-              emit('unmount_db_set_cbed', { cb });
-            }
-          "
+          :class="['table-yui-kit__tr', activateElement(cb.id)]"
+          @click="umountSetElements(cb)"
+          @dblclick="unmountDbClick(cb)"
           :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
         >
-          <td
+          <YTableTd
             class="table-yui-kit__td"
             width="36%"
             :data-testid="`TableCbed-TableBody-Designation${cb.id}`"
           >
             {{ cb.designation }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             class="table-yui-kit__td"
             width="66%"
             :data-testid="`TableCbed-TableBody-Name${cb.id}`"
           >
             {{ cb.name }}
-            <AlertTriangle v-if="cb?.attention" :text="cb.description" />
-            <DiscontinuedIcon v-if="cb?.discontinued" />
-          </td>
-        </tr>
+            <AlertTriangle v-if="cb.attention" :text="cb.description" />
+            <DiscontinuedIcon v-if="cb.discontinued" />
+          </YTableTd>
+        </YTableRow>
       </template>
     </BasePaginationTable>
   </div>
@@ -82,27 +65,33 @@ import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { ModelCbed } from '@sep-erp-server/zod-shared';
+import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
+import { useActiveElements } from '@/extensions/use-active-elements';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const cbedStore = useCbedStore();
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
-  width: '540px',
   idsToIgnore: () => []
 });
 
-const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
+const emits = defineEmits<IBasePaginationTableNewEmits<ModelCbed>>();
 
 const basePaginationTable = ref(null);
 
 const state = reactive({
+  withOperationsCbedCount: [],
   allCbed: computed(() =>
-    cbedStore.allCbed.filter(item => !props.idsToIgnore.includes(item.id))
+    cbedStore.allCbed.filter(item =>
+      props.idsToIgnore.length > 0 ? !props.idsToIgnore.includes(item.id) : item
+    )
   ),
-  cbedsWithOperations: computed(() => cbedStore.cbedsWithOperations),
   unmountPaginationData: null,
   loader: false
 });
+
+const { entity, activateElement } = useActiveElements(props);
 
 watch(
   () => props.filterParams,
@@ -119,6 +108,15 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   await updateDataFetch();
 };
 
+const umountSetElements = (cb: ModelCbed): void => {
+  entity.id = cb.id;
+  emits('unmountSet', cb);
+};
+
+const unmountDbClick = (cb: ModelCbed): void => {
+  emits('unmountDbSet', cb);
+};
+
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
     ...state.unmountPaginationData,
@@ -126,19 +124,24 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn,
     isDiscontinued: props.filterParams?.isDiscontinued,
-    enableIsDiscontinuedView: props.enableDiscontinuedView,
-    idsToIgnore: props.idsToIgnore || []
+    idsToIgnore: props.idsToIgnore || [],
+    enableIsDiscontinuedView: props.enableDiscontinuedView
   };
-  await cbedStore.getAllCbedPagination(parametrs, deleteOlds);
+  cbedStore.getAllCbedPagination(parametrs, deleteOlds);
 };
 
 onMounted(async () => {
   state.loader = true;
-  await cbedStore.getCbEdOperations();
+  state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
   state.loader = false;
 });
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
+.table-cbed__designation {
+  width: 181px;
+}
+.table-cbed__name {
+  width: 340px;
+}
 </style>

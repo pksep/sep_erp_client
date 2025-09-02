@@ -169,8 +169,8 @@ import { useDetalsSelection } from '@/extensions/use-detals-selection';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 
 import Filter from '@/UI/Filter.vue';
-import TableCbed from '@/components/CbEd/TableCbedNew.vue';
-import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
+import TableCbed from '@/components/CbEd/TableCbed.vue';
+import TableDetal from '@/components/BaseDetal/TableDetal.vue';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';

@@ -80,7 +80,7 @@ import type {
 } from './interfaces/parent-filter';
 
 import ParentFilterTable from './ParentFilterTable.vue';
-import ModalBaseProduct from '@/components/BaseProduct/ModalBaseProductNew.vue';
+import ModalBaseProduct from '@/components/BaseProduct/ModalBaseProduct.vue';
 
 const props = withDefaults(defineProps<IParentFilterType>(), {
   dataTestid: 'ParentFilter',

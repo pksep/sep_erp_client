@@ -56,7 +56,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { onMounted, reactive } from 'vue';
 import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
-import TableCbed from '@/components/CbEd/TableCbedNew.vue';
+import TableCbed from '@/components/CbEd/TableCbed.vue';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { useDetalsSelection } from '@/extensions/use-detals-selection';
 import { EntityTypes } from '@sep-erp-server/zod-shared';

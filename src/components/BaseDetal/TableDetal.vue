@@ -9,99 +9,91 @@
       type="detal"
       @clear-all-items-mutation="detalStore.clearDetal()"
       :total-items-count="detalStore.allDetalCount"
-      :with-operations-items-count="state.detalsWithOperations"
+      :with-operations-items-count="state.withOperationsDetalCount.length"
       :loader="state.loader"
       :light="props.light"
       :list-detal="props.listDetal"
     >
       <template v-slot:header>
-        <tr
-          class="table-yui-kit__tr"
-          data-testid="TableDetal-TableHead-TableRow"
+        <YTableTh
+          class="table-detal__designation"
+          data-testid="TableDetal-TableHead-Designation"
         >
-          <th
-            class="table-yui-kit__th colored"
-            width="36%"
-            data-testid="TableDetal-TableHead-Designation"
-          >
-            Обозначение
-          </th>
-          <th
-            class="table-yui-kit__th colored"
-            width="66%"
-            data-testid="TableDetal-TableHead-Name"
-          >
-            Наименование
-          </th>
-        </tr>
+          Обозначение
+        </YTableTh>
+        <YTableTh
+          class="table-detal__name"
+          data-testid="TableDetal-TableHead-Name"
+        >
+          Наименование
+        </YTableTh>
       </template>
       <template v-slot:table-body>
-        <tr
+        <YTableRow
           v-for="detal in state.allDetal"
           :key="detal"
-          class="table-yui-kit__tr"
-          @click="
-            e =>
-              emit('unmount_set_detal', {
-                detal,
-                e: (e.target as HTMLElement).parentElement
-              })
-          "
-          @dblclick="
-            () => {
-              emit('unmount_db_set_detal', detal);
-            }
-          "
+          :class="[activateElement(detal.id)]"
+          @click="umountSetElements(detal)"
+          @dblclick="unmountDbClick(detal)"
           :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
         >
-          <td
+          <YTableTd
             class="table-yui-kit__td"
             width="36%"
             :data-testid="`TableDetal-TableBody-Designation${detal.id}`"
           >
             {{ detal.designation }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             class="table-yui-kit__td"
             width="66%"
             :data-testid="`TableDetal-TableBody-Name${detal.id}`"
           >
             {{ detal.name }}
+
             <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
             <DiscontinuedIcon v-if="detal.discontinued" />
-          </td>
-        </tr>
+          </YTableTd>
+        </YTableRow>
       </template>
     </BasePaginationTable>
   </div>
 </template>
 <script setup lang="ts">
-import BasePaginationTable from '@/UI/BasePaginationTable';
 import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useDetalStore } from '@/stores/detal';
-import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
-import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
+import { useActiveElements } from '@/extensions/use-active-elements';
+import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+
+import type { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
+import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
+import type { ModelDetal } from '@sep-erp-server/zod-shared';
+import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<ITableDetalProps>(), {
-  light: false,
-  idsToIgnore: () => []
+  light: false
 });
 
-const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
+const emits = defineEmits<IBasePaginationTableNewEmits<ModelDetal>>();
 
 const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
-  detalsWithOperations: computed(() => detalStore.detalsWithOperations),
   allDetal: computed(() =>
-    detalStore.allDetal.filter(item => !props.idsToIgnore.includes(item.id))
+    detalStore.allDetal.filter(item =>
+      props.idsToIgnore !== undefined
+        ? !props.idsToIgnore.includes(item.id)
+        : item
+    )
   ),
   unmountPaginationData: null
 });
+
+const { entity, activateElement } = useActiveElements(props);
 
 const basePaginationTable = ref(null);
 
@@ -120,13 +112,22 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
   await updateDataFetch();
 };
 
+const umountSetElements = (detal: ModelDetal): void => {
+  entity.id = detal.id;
+  emits('unmountSet', detal);
+};
+
+const unmountDbClick = (detal: ModelDetal): void =>
+  emits('unmountDbSet', detal);
+
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn,
-    isDiscontinued: props.filterParams?.isDiscontinued
+    isDiscontinued: props.filterParams?.isDiscontinued,
+    enableIsDiscontinuedView: props.enableDiscontinuedView
   };
 
   await detalStore.getAllDetalPagination(parametrs, deleteOlds);
@@ -134,11 +135,16 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  await detalStore.fetchAllDetalOperation();
+  state.withOperationsDetalCount = await detalStore.fetchAllDetalOperation();
   state.loader = false;
 });
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
+.table-detal__designation {
+  width: 181px;
+}
+.table-detal__name {
+  width: 340px;
+}
 </style>
