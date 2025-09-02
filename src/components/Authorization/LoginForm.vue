@@ -123,6 +123,7 @@ const state = reactive({
     login: null,
     password: null,
     logins: [],
+    profiles: [],
     tabels: []
   },
   isSaveSession: true,
@@ -148,14 +149,16 @@ const findData = (): void => {
   return;
 };
 
-const getLogin = (val: string): void => {
-  state.data.login = val;
-  state.data.tabel = state.data.tabels[state.data.logins.indexOf(val)] || '';
+const getLogin = (login: string): void => {
+  state.data.login = login;
+  state.data.tabel =
+    state.data.profiles.find(profile => profile.login === login)?.tabel || '';
 };
 
 const getTabel = (tabel: string): void => {
   state.data.tabel = tabel;
-  state.data.login = state.data.logins[state.data.tabels.indexOf(tabel)] || '';
+  state.data.login =
+    state.data.profiles.find(profile => profile.tabel === tabel)?.login || '';
 };
 
 watch(
