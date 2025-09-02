@@ -2,7 +2,7 @@
   <BaseModal
     :openModal="state.openModal"
     title="База деталей"
-    :is-disabled="state.isDisabled"
+    :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listDetal"
     :data-testid="props.dataTestid"

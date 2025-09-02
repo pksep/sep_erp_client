@@ -57,8 +57,8 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.20(typescript@5.6.3))
       sep-yui:
-        specifier: ^0.1.89
-        version: 0.1.89(@floating-ui/utils@0.2.10)(@types/react@19.1.12)(typescript@5.6.3)(vue@3.5.20(typescript@5.6.3))
+        specifier: ^0.1.90
+        version: 0.1.90(@floating-ui/utils@0.2.10)(@types/react@19.1.12)(typescript@5.6.3)(vue@3.5.20(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -2951,8 +2951,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@0.1.89:
-    resolution: {integrity: sha512-Id9h1DIR5femcOixvJlh5BbbhgXB8EssUMFthy9b4R8DfZLlY2ixcF4bpo5OMrrroOH+OlZyE4bgcGuBY7Iaqw==}
+  sep-yui@0.1.90:
+    resolution: {integrity: sha512-pFcmUtwsOgxFG4yMnHZX9Fc5xoPlkRKWnYLOUQZXiHrmswdGGjJYWf7vMkzqetgF6Rs5/am2m6EkNLDkHCs46w==}
     peerDependencies:
       vue: '>=3'
 
@@ -6758,7 +6758,7 @@ snapshots:
 
   semver@7.7.2: {}
 
-  sep-yui@0.1.89(@floating-ui/utils@0.2.10)(@types/react@19.1.12)(typescript@5.6.3)(vue@3.5.20(typescript@5.6.3)):
+  sep-yui@0.1.90(@floating-ui/utils@0.2.10)(@types/react@19.1.12)(typescript@5.6.3)(vue@3.5.20(typescript@5.6.3)):
     dependencies:
       '@fontsource-variable/inter': 5.2.6
       '@fontsource/source-sans-pro': 5.2.5

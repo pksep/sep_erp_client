@@ -340,6 +340,7 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickTInstrument = (instrument: ModelInstrument) => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
   state.entity.parentId = 0;
   if (state.entity.rootParentId === instrument.id) {
     state.entity.rootParentId = 0;
@@ -355,7 +356,7 @@ const clickPTInstrument = PTInstrument => {
     state.entity.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
   } else {
     state.entity.rootParentId =
-      PTInstrument.instruments[0].NodePtTInstrument.instrumentId;
+      PTInstrument.instruments?.[0].NodePtTInstrument.instrumentId;
   }
 };
 
