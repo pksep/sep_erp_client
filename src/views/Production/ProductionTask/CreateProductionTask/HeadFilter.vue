@@ -2,8 +2,13 @@
   <div data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
-        <YTooltip hint="Дата по срочности" position="top-center">
+        <YTooltip
+          hint="Дата по срочности"
+          position="top-center"
+          style="z-index: 999"
+        >
           <YCalendar
+            :range="state.filterObject.range"
             is-range
             @change="unmountDatepickerRange"
             :data-testid="`BoardFilters-Calendar`"
@@ -18,6 +23,7 @@
           is-posible-to-clear
           data-testid="ModalOperationTeh-Content-Block-3-Filter"
           class="modal-operation-teh__filter"
+          style="width: max-content"
           @change="unmountWorkingOperation"
         />
       </div>
@@ -48,21 +54,17 @@
 import { onMounted, reactive } from 'vue';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import {
-  DateMethods,
-  EntityTypes,
-  SortReadinesEnum
-} from '@sep-erp-server/zod-shared';
+import { EntityTypes, SortReadinesEnum } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IProdTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
+import type { IRangeForDatePicker } from 'sep-yui';
 
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
-const dateMethods = new DateMethods();
 
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
@@ -105,20 +107,8 @@ const selectProductionTask = (ids: number[]): void => {
   return emit('unmount', state.filterObject);
 };
 
-const unmountDatepickerRange = range => {
-  const newStart = range.start
-    ? dateMethods.formatToPostgresTimeFromat(
-        dateMethods.toJsDateFormat(range.start)
-      )
-    : null;
-
-  const newEnd = range.end
-    ? dateMethods.formatToPostgresTimeFromat(
-        dateMethods.toJsDateFormat(range.end)
-      )
-    : null;
-
-  state.filterObject.range = { start: newStart, end: newEnd };
+const unmountDatepickerRange = (range: IRangeForDatePicker) => {
+  state.filterObject.range = range;
   emit('unmount', state.filterObject);
 };
 
@@ -176,7 +166,11 @@ onMounted(async () => {
   & > div {
     display: flex;
     gap: 10px;
-    height: 44px;
+    flex-wrap: wrap;
+
+    @media screen and (width <= 1500px) {
+      flex-wrap: wrap-reverse;
+    }
   }
 }
 

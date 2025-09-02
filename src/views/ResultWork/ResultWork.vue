@@ -64,7 +64,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import TableResultWorkers from '@/components/ResultWork/Table.vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
-import { getDefaultDate, areDatesEqual } from '@/utils';
+import { areDatesEqual } from '@/utils';
 
 import { useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
@@ -72,19 +72,15 @@ import { useUsersStore } from '@/stores/users';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { getFirstTime } from 'sep-yui';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
 
-const dateRange = getDefaultDate();
-const startDate = getFirstTime(new Date());
-
 const { range, handleChange } = useCalendar({
   defaultRange: {
-    start: startDate,
-    end: dateRange.end
+    start: new Date(),
+    end: new Date()
   }
 });
 
@@ -113,8 +109,8 @@ watch(
   () => {
     if (
       state.selectTypeOperation === 'Все' &&
-      areDatesEqual(startDate, range.value.start) &&
-      areDatesEqual(dateRange.end, range.value.end) &&
+      areDatesEqual(new Date(), range.value.start) &&
+      areDatesEqual(new Date(), range.value.end) &&
       state.userInitials.length === 0
     ) {
       state.isClearDisabled = true;
@@ -149,8 +145,8 @@ const clearResponsibleUser = (): void => {
   state.choosenUsers = [];
   state.entity.typeOperation = null;
   range.value = {
-    start: startDate,
-    end: dateRange.end
+    start: new Date(),
+    end: new Date()
   };
   state.isClearDisabled = true;
 };

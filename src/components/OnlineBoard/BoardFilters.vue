@@ -2,7 +2,11 @@
   <div data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
-        <YTooltip hint="Дата по срочности" position="top-center">
+        <YTooltip
+          hint="Дата по срочности"
+          position="top-center"
+          style="z-index: 999"
+        >
           <YCalendar
             is-range
             @change="unmountDatepickerRange"
@@ -75,7 +79,6 @@ import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
-  DateMethods,
   EntityTypes,
   ModelOperation,
   ModelUser,
@@ -90,12 +93,12 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import Chip from '@/UI/Chips/Chip.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { OnlineBoardEnum } from '@/utils/enums';
+import type { IRangeForDatePicker } from 'sep-yui';
 
 const route = useRoute();
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
 const productionTask = useProductionTaskStore();
-const dateMethods = new DateMethods();
 
 const props = defineProps<IBoardFilterProps>();
 
@@ -184,20 +187,8 @@ const selectProductionTask = (ids: number[]): void => {
   return emit('unmount', state.filterObject);
 };
 
-const unmountDatepickerRange = range => {
-  const newStart = range.start
-    ? dateMethods.formatToPostgresTimeFromat(
-        dateMethods.toJsDateFormat(range.start)
-      )
-    : null;
-
-  const newEnd = range.end
-    ? dateMethods.formatToPostgresTimeFromat(
-        dateMethods.toJsDateFormat(range.end)
-      )
-    : null;
-
-  state.filterObject.range = { start: newStart, end: newEnd };
+const unmountDatepickerRange = (range: IRangeForDatePicker) => {
+  state.filterObject.range = range;
   emit('unmount', state.filterObject);
 };
 

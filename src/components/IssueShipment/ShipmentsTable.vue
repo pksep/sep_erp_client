@@ -527,6 +527,7 @@ import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -785,7 +786,7 @@ const updateData = async () => {
   await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
     status: props.shipmentStatus,
-    dateRange: state.range,
+    dateRange: getTimeForRequest(state.range),
     companyId: state.buyerIdFromProps,
     searchStr: state.searchString
   });

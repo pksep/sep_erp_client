@@ -13,13 +13,11 @@ import useTransate from '@/extensions/use-translate';
 import { useDeliveriesStore } from '@/stores/deliveries';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { showMessage } from '@/utils';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   AllDeliveryPaginationDtoZodType,
   AllStockOrderPaginationDtoZodType,
-  DateRangeType,
   dateToFormat,
   EnumEntityDeliveryItem,
   EnumStatusDelivery,
@@ -30,6 +28,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const stockOrderStore = useStockOrderStore();
@@ -97,14 +96,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const fetchOrderSuppliers = async (): Promise<void> => {
     const isArchive = state.type === 5;
     const func = async (): Promise<void> => {
-      const date: DateRangeType = {
-        start: range.value.start
-          ? getUTCDate(range.value.start)
-          : getUTCDate(new Date(2000, 0, 1)),
-        end: range.value.end
-          ? getUTCDate(range.value.end)
-          : getUTCDate(new Date(2100, 0, 1))
-      };
+      const date = getTimeForRequest(range.value);
       let stocks = [];
 
       if (state.type !== 2)

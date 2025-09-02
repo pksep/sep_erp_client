@@ -66,30 +66,18 @@ import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
-import {
-  computed,
-  onMounted,
-  reactive,
-  toRaw,
-  useTemplateRef,
-  watch
-} from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
-import { isEqual } from 'lodash';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableAction from '@/components/Actions/TableAction.vue';
-import { getDefaultDate } from '@/utils';
 import type { TCroppedUser } from '@/stores/interfaces/users';
-import type { IRangeForDatePicker, OptionsObject } from 'sep-yui';
-
-const defaultDate: IRangeForDatePicker = getDefaultDate(2000);
-
-const startNowDate: Date = new Date(new Date().setHours(0, 0, 0, 0));
+import type { OptionsObject } from 'sep-yui';
+import { areDatesEqual } from '@/utils';
 
 const { range, handleChange } = useCalendar({
   defaultRange: {
-    start: startNowDate,
-    end: defaultDate.end
+    start: new Date(),
+    end: new Date()
   }
 });
 
@@ -113,8 +101,7 @@ const state = reactive<{
 
 const { clearActions, fetchActions, callPagination, getActions } =
   useActionTable({
-    loader: state.loader,
-    dateRange: range.value
+    loader: state.loader
   });
 
 const categoriesRef =
@@ -165,10 +152,9 @@ watch(
     let isDefault = true;
     if (isDefault) isDefault = state.choosenCategory === 'all';
     if (isDefault)
-      isDefault = isEqual(toRaw(range.value), {
-        start: startNowDate,
-        end: defaultDate.end
-      });
+      isDefault =
+        areDatesEqual(new Date(), range.value.start) &&
+        areDatesEqual(new Date(), range.value.end);
     if (isDefault) isDefault = state.choosenUser.length === 0;
     state.isDefaultValue = isDefault;
     changeFilters();
@@ -190,8 +176,8 @@ const formatedCallPagination = (event: Event): void => {
 
 const resetFilters = (): void => {
   range.value = {
-    start: startNowDate,
-    end: defaultDate.end
+    start: new Date(),
+    end: new Date()
   };
 
   state.choosenUser = [];
@@ -203,7 +189,8 @@ onMounted(async () => {
   state.loader = true;
   clearActions();
   await fetchActions({
-    type_object: null
+    type_object: null,
+    rangeDate: range.value
   });
 
   state.loader = false;

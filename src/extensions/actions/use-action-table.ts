@@ -1,11 +1,10 @@
 import { IOptionsUseActionTable } from '@/extensions/actions/interface';
 import { useActionsStore } from '@/stores/actions';
 import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import { handleScroll } from '@/utils/pagination';
 import { storeToRefs } from 'pinia';
-import { IRangeForDatePicker } from 'sep-yui';
 import { reactive, ref } from 'vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const useActionTable = (options?: IOptionsUseActionTable) => {
   const actionStore = useActionsStore();
@@ -14,25 +13,12 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
   const state = reactive<{
     isScrolling: boolean;
     page: number;
-    rangeDate: IRangeForDatePicker;
   }>({
     isScrolling: false,
-    page: 0,
-    rangeDate: null
+    page: 0
   });
 
   const fetchActions = async (data: ActionsByParamDto): Promise<void> => {
-    if (data.rangeDate) {
-      state.rangeDate = {
-        start:
-          data.rangeDate?.start !== null
-            ? getUTCDate(data.rangeDate.start)
-            : getUTCDate(new Date(0)),
-        end:
-          data.rangeDate?.end !== null ? data.rangeDate?.end : new Date(8.64e15)
-      };
-    }
-
     await actionStore.fetchActionsByObject({
       typeObject: data.type_object,
       offset: state.page,
@@ -40,7 +26,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       operationId: data.operationId,
       responsibleId: data.responsible_id,
       searchString: data.searchString || searchString.value,
-      rangeDate: state.rangeDate || options.dateRange
+      rangeDate: getTimeForRequest(data.rangeDate)
     });
   };
 

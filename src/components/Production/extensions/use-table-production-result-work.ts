@@ -3,15 +3,10 @@ import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { getTimeMinutes } from '@/utils/date/default-date';
-import { getUTCDate } from '@/utils/date/get-utc-date';
+import { getTimeForRequest, getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import {
-  DateRangeType,
-  EnumSubdivision,
-  ResultWorksData
-} from '@sep-erp-server/zod-shared';
+import { EnumSubdivision, ResultWorksData } from '@sep-erp-server/zod-shared';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const useTableProductionResultWork = (options?: IExtenstionOptions) => {
@@ -56,14 +51,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
 
   const fetchTasks = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
-      const date: DateRangeType = {
-        start: range.value.start
-          ? getUTCDate(range.value.start)
-          : getUTCDate(new Date(2000, 0, 1)),
-        end: range.value.end
-          ? getUTCDate(range.value.end)
-          : getUTCDate(new Date(2100, 0, 1))
-      };
+      const date = getTimeForRequest(range.value);
 
       const res = await productionTaskStore.fetchGetResultWorks({
         dateRange: date,

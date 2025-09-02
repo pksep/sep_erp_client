@@ -77,6 +77,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useRoute } from 'vue-router';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
@@ -156,7 +157,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: state.filters.range,
+    range: getTimeForRequest(state.filters.range),
     searchStr: state.searchString,
     productionIds: undefined,
     byParents: state.filters.byParents,
@@ -178,8 +179,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (state.workingType === StockOrderType.ass) {
     if (state.filters.isReadnessToComplectation) {
-      console.log(state.itemReadyToComplectationIds);
-
       if (!state.itemReadyToComplectationIds.length) {
         productionTaskStore.clearOnlineBoardProductionItems();
         return;
