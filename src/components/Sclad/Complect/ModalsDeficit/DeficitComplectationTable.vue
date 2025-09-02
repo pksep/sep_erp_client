@@ -228,11 +228,12 @@
               class="deficit-complectation-table__badges"
               disabled
               :text="item.status"
+              :type="item.statusType"
             />
           </YTableTd>
 
           <!-- Заказано на производство -->
-          <YTableTd class="deficit-complectation-table__td">
+          <YTableTd class="deficit-complectation-table__td center">
             {{ item.orderedOnProduction }}
           </YTableTd>
 
@@ -384,7 +385,7 @@ th.deficit-complectation-table__th {
 }
 
 .deficit-complectation-table__th_status {
-  width: 100px;
+  width: 105px;
 }
 
 .deficit-complectation-table__th_readness {

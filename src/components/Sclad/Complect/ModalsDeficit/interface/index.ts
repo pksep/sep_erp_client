@@ -4,8 +4,8 @@ import {
   ITableItemState,
   IYModal
 } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 import { IzdType, SpetificationEntityKeys } from '@sep-erp-server/zod-shared';
-import { IDataTestIdProp } from 'sep-yui/dist/common/dataTestidProps';
 
 export interface IDeficitObjectItem extends ITableItemState {
   id: number;
@@ -21,13 +21,15 @@ export interface IDeficitObjectItem extends ITableItemState {
   requiredKits: number;
 }
 
-export interface IDeficitObjectTableProps extends IDataTestIdProp {
+export interface IDeficitObjectTableProps extends IDataTestidProp {
   item?: IDeficitObjectItem;
 }
 
 export interface IModalDeficitForObjectProps extends IYModal {
   assembleId?: number;
 }
+
+export type TDeficitComplectationStatus = 'green' | 'red';
 
 export interface IDeficitCompectationItem extends ITableItemState {
   id: number;
@@ -45,6 +47,7 @@ export interface IDeficitCompectationItem extends ITableItemState {
   inKits: number;
   pleace: number;
   status: string;
+  statusType: TDeficitComplectationStatus;
   orderedOnProduction: number;
   reandess: number;
 }
@@ -57,6 +60,6 @@ export interface IDeficitComplectationArrItems<T> {
   label: DeficitComplectationEnum;
   items: T[] | undefined | null;
 }
-export interface IDeficitCompectationTableProps extends IDataTestIdProp {
+export interface IDeficitCompectationTableProps extends IDataTestidProp {
   items?: IDeficitComplectationArrItems<IDeficitCompectationItem>[];
 }

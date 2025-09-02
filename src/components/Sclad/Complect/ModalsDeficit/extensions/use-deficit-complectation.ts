@@ -1,11 +1,14 @@
 import { DeficitComplectationEnum } from '@/components/Sclad/Complect/ModalsDeficit/enum';
 import {
   IDeficitCompectationItem,
-  IDeficitComplectationArrItems
+  IDeficitComplectationArrItems,
+  TDeficitComplectationStatus
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
+import { useAssembleStore } from '@/stores/assemble';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useMaterialStore } from '@/stores/material';
+import { useMetalworkingStore } from '@/stores/metaloworking';
 import {
   EntityCommonSpecification,
   lessPlusNum,
@@ -13,6 +16,7 @@ import {
   ModelCbed,
   ModelDetal,
   ModelMaterial,
+  ModuleInclude,
   moreMinusNum,
   returnEzName,
   SpetificationEntityKeys
@@ -23,6 +27,8 @@ const useDeficitComplectation = () => {
   const detalStore = useDetalStore();
   const cbedStore = useCbedStore();
   const materialStore = useMaterialStore();
+  const metaloworkingStore = useMetalworkingStore();
+  const assembleStore = useAssembleStore();
 
   const state = reactive<{
     assembly: ModelAssemble | null;
@@ -57,7 +63,7 @@ const useDeficitComplectation = () => {
     ): Promise<void> => {
       const detal = await detalStore.getOneDetal({
         id: specDetal.id,
-        modelsInclude: ['metaloworking']
+        modelsInclude: [ModuleInclude.metaloworking]
       });
       if (!detal) return;
 
@@ -109,7 +115,7 @@ const useDeficitComplectation = () => {
     ): Promise<void> => {
       const cbed = await cbedStore.getOneCbEdById({
         id: specCbed.id,
-        modelsInclude: ['assemble']
+        modelsInclude: [ModuleInclude.assemble]
       });
 
       if (!cbed) return;
@@ -127,7 +133,6 @@ const useDeficitComplectation = () => {
 
     for (const cbed of state.assembly.cbed.listCbed) {
       promises.push(getCbedItemPromise(cbed));
-      console.log('cbed in list', cbed);
     }
 
     await Promise.all(promises);
@@ -237,6 +242,11 @@ const useDeficitComplectation = () => {
     }
   };
 
+  /**
+   * Возвращает отформатированную позицию комплектации
+   * @param data
+   * @returns
+   */
   const getDeficitComplectation = async (
     data: (
       | {
@@ -260,7 +270,8 @@ const useDeficitComplectation = () => {
     }
   ): Promise<IDeficitCompectationItem> => {
     const entity = data.entity;
-    let totalDemand = 0;
+
+    // Общий дефицит
     const totalDeficit = entity.deficit;
     // свободное кол-во = кол-во на единицу - кол-во в наборах
     const freeCount = moreMinusNum(entity.quantity - entity.in_kit);
@@ -273,19 +284,24 @@ const useDeficitComplectation = () => {
       freeCount - requiredToParentCount
     );
 
+    // Обозначение
     let designation = '-';
     if ('designation' in entity) {
       designation = entity.designation;
     }
 
+    // Общая потребность склада
+    let totalDemand = 0;
     if ('deficit_by_sclad' in entity) {
       const { deficit_by_sclad } = entity;
       totalDemand = deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
     }
 
+    // потребность на позицию
     const demand =
       totalDemand < requiredToParentCount ? totalDemand : requiredToParentCount;
 
+    // Заказано на производстве
     let orderedOnProduction = 0;
 
     if ('deliveries_kolvo' in entity) {
@@ -296,27 +312,39 @@ const useDeficitComplectation = () => {
       orderedOnProduction = entity.production_ordered;
     }
 
-    // if (data.type === SpetificationEntityKeys.listDetal) {
-    //   const demandByParents = await scladStore.fetchNeedsByParent({
-    //     type: IzdType.detal,
-    //     id: entity.id,
-    //     parentId: state.assembly.cbed.id,
-    //     parentType: IzdType[state.assembly.type_izd]
-    //   });
+    // Статус
+    let status = 'Не заказано';
+    let statusType: TDeficitComplectationStatus = 'red';
+    if (orderedOnProduction > 0) {
+      status = 'Заказано';
+      statusType = 'green';
+    }
 
-    //   totalDeficit = demandByParents.needs_by_parent_scald_orders;
-    // }
+    // Процент готовности
+    let reandess = 0;
+    if (data.type === SpetificationEntityKeys.listDetal) {
+      if (data.entity.metaloworking[0]) {
+        const metalloworking = await metaloworkingStore.fetchMetaloworkingById(
+          data.entity.metaloworking[0].id
+        );
 
-    // if (data.type === SpetificationEntityKeys.listCbed) {
-    //   const demandByParents = await scladStore.fetchNeedsByParent({
-    //     type: IzdType.cbed,
-    //     id: entity.id,
-    //     parentId: state.assembly.cbed.id,
-    //     parentType: IzdType[state.assembly.type_izd]
-    //   });
+        if ('precentCreated' in metalloworking) {
+          reandess = +metalloworking.precentCreated;
+        }
+      }
+    }
 
-    //   totalDeficit = demandByParents.needs_by_parent_scald_orders;
-    // }
+    if (data.type === SpetificationEntityKeys.listCbed) {
+      if (data.entity.assemble[0]) {
+        const assemble = await assembleStore.fetchAssembleById(
+          data.entity.assemble[0].id
+        );
+
+        if ('precentCreated' in assemble) {
+          reandess = +assemble.precentCreated;
+        }
+      }
+    }
 
     return {
       type: data.type,
@@ -331,8 +359,9 @@ const useDeficitComplectation = () => {
       name: entity.name,
       orderedOnProduction,
       pleace: 0,
-      reandess: 10,
-      status: '',
+      reandess,
+      status,
+      statusType,
       totalDeficit,
       totalDemand,
       attention: entity.attention,
