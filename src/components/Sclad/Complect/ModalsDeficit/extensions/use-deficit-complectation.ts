@@ -1,3 +1,4 @@
+import { DeficitComplectationEnum } from '@/components/Sclad/Complect/ModalsDeficit/enum';
 import {
   IDeficitCompectationItem,
   IDeficitComplectationArrItems
@@ -7,8 +8,14 @@ import { useDetalStore } from '@/stores/detal';
 import { useMaterialStore } from '@/stores/material';
 import { useScladStore } from '@/stores/sclad';
 import {
-  IzdType,
+  EntityCommonSpecification,
+  lessPlusNum,
   ModelAssemble,
+  ModelCbed,
+  ModelDetal,
+  ModelMaterial,
+  moreMinusNum,
+  returnEzName,
   SpetificationEntityKeys
 } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
@@ -22,9 +29,11 @@ const useDeficitComplectation = () => {
   const state = reactive<{
     assembly: ModelAssemble | null;
     complectations: IDeficitComplectationArrItems<IDeficitCompectationItem>[];
+    leftToDo: number;
   }>({
     assembly: null,
-    complectations: []
+    complectations: [],
+    leftToDo: 0
   });
 
   /**
@@ -45,58 +54,40 @@ const useDeficitComplectation = () => {
     const promises = [];
 
     // оборачиаем в промис функцию для того, чтобы не блокировать поток
-    const getDetalItemPromise = async (id: number): Promise<void> => {
+    const getDetalItemPromise = async (
+      specDetal: EntityCommonSpecification
+    ): Promise<void> => {
       const detal = await detalStore.getOneDetal({
-        id: id,
+        id: specDetal.id,
         modelsInclude: ['metaloworking']
       });
       if (!detal) return;
 
-      // const metalloworking = JSON.parse(JSON.stringify(detal.metaloworking));
-      // detal.metaloworking = null;
-
-      const demandByParents = await scladStore.fetchNeedsByParent({
-        type: IzdType.detal,
-        id: id,
-        parentId: state.assembly.cbed.id,
-        parentType: IzdType[state.assembly.type_izd]
-      });
-
-      items.push({
-        type: SpetificationEntityKeys.listDetal,
-        count: 0,
-        countPerUnit: 0,
-        deficitByComplectation: 0,
-        demand: 0,
-        designation: detal.designation,
-        ei: 'f',
-        freeCount: 0,
-        id: detal.id,
-        inKits: detal.in_kit,
-        name: detal.name,
-        orderedOnProduction: 0,
-        pleace: 0,
-        reandess: 10,
-        status: '',
-        totalDeficit: 0,
-        totalDemand: demandByParents.needs_by_parent_scald_orders,
-        attention: detal.attention,
-        description: detal.description,
-        discontinued: detal.discontinued
-      });
+      items.push(
+        await getDeficitComplectation({
+          assemble: state.assembly,
+          entity: detal,
+          quantity: specDetal.quantity,
+          type: SpetificationEntityKeys.listDetal,
+          unit: specDetal.units
+        })
+      );
     };
 
     for (const detal of state.assembly.cbed.listDetal) {
-      promises.push(getDetalItemPromise(detal.id));
+      promises.push(getDetalItemPromise(detal));
     }
 
     await Promise.all(promises);
 
-    if (items.length)
+    if (items.length) {
+      const sorterdItems = items.sort((a, b) => a.name.localeCompare(b.name));
+
       state.complectations.push({
-        label: 'Детали',
-        items: items
+        label: DeficitComplectationEnum.detal,
+        items: sorterdItems
       });
+    }
   };
 
   /**
@@ -115,53 +106,41 @@ const useDeficitComplectation = () => {
     const items: IDeficitCompectationItem[] = [];
     const promises = [];
 
-    const getCbedItemPromise = async (id: number): Promise<void> => {
+    const getCbedItemPromise = async (
+      specCbed: EntityCommonSpecification
+    ): Promise<void> => {
       const cbed = await cbedStore.getOneCbEdById({
-        id: id,
+        id: specCbed.id,
         modelsInclude: ['assemble']
       });
 
-      console.log('cbed', cbed);
-
       if (!cbed) return;
 
-      items.push({
-        type: SpetificationEntityKeys.listCbed,
-        count: 0,
-        countPerUnit: 0,
-        deficitByComplectation: 0,
-        demand: 0,
-        designation: cbed.designation,
-        ei: 'f',
-        freeCount: 0,
-        id: cbed.id,
-        inKits: cbed.in_kit,
-        name: cbed.name,
-        orderedOnProduction: 0,
-        pleace: 0,
-        reandess: 10,
-        status: '',
-        totalDeficit: 0,
-        totalDemand: 0,
-        attention: cbed.attention,
-        description: cbed.description,
-        discontinued: cbed.discontinued
-      });
+      items.push(
+        await getDeficitComplectation({
+          assemble: state.assembly,
+          entity: cbed,
+          quantity: specCbed.quantity,
+          type: SpetificationEntityKeys.listCbed,
+          unit: specCbed.units
+        })
+      );
     };
 
     for (const cbed of state.assembly.cbed.listCbed) {
-      promises.push(getCbedItemPromise(cbed.id));
+      promises.push(getCbedItemPromise(cbed));
+      console.log('cbed in list', cbed);
     }
 
     await Promise.all(promises);
 
-    console.log('items', items);
-
-    if (items.length)
+    if (items.length) {
+      const sorterdItems = items.sort((a, b) => a.name.localeCompare(b.name));
       state.complectations.push({
-        label: 'Сборки',
-        items: items
+        label: DeficitComplectationEnum.cbed,
+        items: sorterdItems
       });
+    }
   };
 
   /**
@@ -179,46 +158,39 @@ const useDeficitComplectation = () => {
     const items: IDeficitCompectationItem[] = [];
     const promises = [];
 
-    const getPokDetalItemPromise = async (id: number): Promise<void> => {
+    const getPokDetalItemPromise = async (
+      specMaterial: EntityCommonSpecification
+    ): Promise<void> => {
       const material = await materialStore.fetchGetOneMaterial({
-        id: id,
+        id: specMaterial.id,
         light: true
       });
 
-      items.push({
-        type: SpetificationEntityKeys.listPokDet,
-        count: 0,
-        countPerUnit: 0,
-        deficitByComplectation: 0,
-        demand: 0,
-        designation: '-',
-        ei: 'f',
-        freeCount: 0,
-        id: material.id,
-        inKits: material.in_kit,
-        name: material.name,
-        orderedOnProduction: 0,
-        pleace: 0,
-        reandess: 10,
-        status: '',
-        totalDeficit: 0,
-        totalDemand: 0,
-        attention: material.attention,
-        description: material.description
-      });
+      items.push(
+        await getDeficitComplectation({
+          type: SpetificationEntityKeys.listPokDet,
+          entity: material,
+          assemble: state.assembly,
+          unit: specMaterial.units,
+          quantity: specMaterial.quantity
+        })
+      );
     };
 
     for (const pokDetal of state.assembly.cbed.listPokDet) {
-      promises.push(getPokDetalItemPromise(pokDetal.id));
+      promises.push(getPokDetalItemPromise(pokDetal));
     }
 
     await Promise.all(promises);
 
-    if (items.length)
+    if (items.length) {
+      const sorterdItems = items.sort((a, b) => a.name.localeCompare(b.name));
+
       state.complectations.push({
-        label: 'Покупные детали',
-        items: items
+        label: DeficitComplectationEnum.pokDetal,
+        items: sorterdItems
       });
+    }
   };
 
   const setMaterials = async (): Promise<void> => {
@@ -233,55 +205,186 @@ const useDeficitComplectation = () => {
     const items: IDeficitCompectationItem[] = [];
     const promises = [];
 
-    const getMaterialItemPromise = async (id: number): Promise<void> => {
+    const getMaterialItemPromise = async (
+      specMaterial: EntityCommonSpecification
+    ): Promise<void> => {
       const material = await materialStore.fetchGetOneMaterial({
-        id: id,
+        id: specMaterial.id,
         light: true
       });
 
-      items.push({
-        type: SpetificationEntityKeys.materialList,
-        count: 0,
-        countPerUnit: 0,
-        deficitByComplectation: 0,
-        demand: 0,
-        ei: 'f',
-        freeCount: 0,
-        id: material.id,
-        inKits: material.in_kit,
-        name: material.name,
-        orderedOnProduction: 0,
-        pleace: 0,
-        reandess: 10,
-        status: '',
-        totalDeficit: 0,
-        totalDemand: 0,
-        attention: material.attention,
-        description: material.description,
-        designation: '-'
-      });
+      items.push(
+        await getDeficitComplectation({
+          assemble: state.assembly,
+          entity: material,
+          quantity: specMaterial.quantity,
+          type: SpetificationEntityKeys.materialList,
+          unit: specMaterial.units
+        })
+      );
     };
 
     for (const material of state.assembly.cbed.materialList) {
-      promises.push(getMaterialItemPromise(material.id));
+      promises.push(getMaterialItemPromise(material));
     }
 
     await Promise.all(promises);
 
-    if (items.length)
+    if (items.length) {
+      const sorterdItems = items.sort((a, b) => a.name.localeCompare(b.name));
       state.complectations.push({
-        label: 'Материалы',
-        items: items
+        label: DeficitComplectationEnum.material,
+        items: sorterdItems
       });
+    }
   };
 
+  const getDeficitComplectation = async (
+    data: (
+      | {
+          type: SpetificationEntityKeys.listCbed;
+          entity: ModelCbed;
+        }
+      | {
+          type: SpetificationEntityKeys.listDetal;
+          entity: ModelDetal;
+        }
+      | {
+          type:
+            | SpetificationEntityKeys.listPokDet
+            | SpetificationEntityKeys.materialList;
+          entity: ModelMaterial;
+        }
+    ) & {
+      assemble: ModelAssemble;
+      unit: number;
+      quantity: number;
+    }
+  ): Promise<IDeficitCompectationItem> => {
+    const entity = data.entity;
+    let totalDemand = 0;
+    const totalDeficit = entity.deficit;
+    // свободное кол-во = кол-во на единицу - кол-во в наборах
+    const freeCount = moreMinusNum(entity.quantity - entity.in_kit);
+
+    // Кол-во на единицу * кол-во оставшихся
+    const requiredToParentCount = data.quantity * state.leftToDo;
+
+    // Дефит по комплектации = свободное кол-во - кол-во на единицу * кол-во оставшихся сделать
+    const deficitByComplectation = lessPlusNum(
+      freeCount - requiredToParentCount
+    );
+
+    let designation = '-';
+    if ('designation' in entity) {
+      designation = entity.designation;
+    }
+
+    if ('deficit_by_sclad' in entity) {
+      const { deficit_by_sclad } = entity;
+      totalDemand = deficit_by_sclad > 0 ? deficit_by_sclad : -deficit_by_sclad;
+    }
+
+    const demand =
+      totalDemand < requiredToParentCount ? totalDemand : requiredToParentCount;
+
+    let orderedOnProduction = 0;
+
+    if ('deliveries_kolvo' in entity) {
+      orderedOnProduction = entity.deliveries_kolvo;
+    }
+
+    if ('production_ordered' in entity) {
+      orderedOnProduction = entity.production_ordered;
+    }
+
+    // if (data.type === SpetificationEntityKeys.listDetal) {
+    //   const demandByParents = await scladStore.fetchNeedsByParent({
+    //     type: IzdType.detal,
+    //     id: entity.id,
+    //     parentId: state.assembly.cbed.id,
+    //     parentType: IzdType[state.assembly.type_izd]
+    //   });
+
+    //   totalDeficit = demandByParents.needs_by_parent_scald_orders;
+    // }
+
+    // if (data.type === SpetificationEntityKeys.listCbed) {
+    //   const demandByParents = await scladStore.fetchNeedsByParent({
+    //     type: IzdType.cbed,
+    //     id: entity.id,
+    //     parentId: state.assembly.cbed.id,
+    //     parentType: IzdType[state.assembly.type_izd]
+    //   });
+
+    //   totalDeficit = demandByParents.needs_by_parent_scald_orders;
+    // }
+
+    return {
+      type: data.type,
+      count: entity.quantity,
+      countPerUnit: data.quantity,
+      deficitByComplectation,
+      demand,
+      ei: returnEzName(data.unit),
+      freeCount,
+      id: entity.id,
+      inKits: entity.in_kit,
+      name: entity.name,
+      orderedOnProduction,
+      pleace: 0,
+      reandess: 10,
+      status: '',
+      totalDeficit,
+      totalDemand,
+      attention: entity.attention,
+      description: entity.description,
+      designation
+    };
+  };
+
+  /**
+   * Устанавливает в state кол-во единици, сколько осталось собрать с учетом уже собранных наборов
+   * @param assemble
+   */
+  const setLeftToDo = (assemble: ModelAssemble): void => {
+    state.leftToDo = moreMinusNum(
+      assemble.kolvo_shipments - assemble.kolvo_create - assemble.collected
+    );
+  };
+
+  /**
+   * Получает и сортирует комплектации по сборке
+   *
+   * Сортирует типы комплектации (сборки - детали - покупные детали - материалы)
+   * @param assembly
+   */
   const setComplectations = async (assembly: ModelAssemble): Promise<void> => {
+    // Получаем сборку
     state.assembly = assembly;
 
+    // Считаем сколько осталось собрать
+    setLeftToDo(assembly);
+
+    // Кладем все функции получения элементов комлпектации в массив для promises
     const promises = [];
     promises.push(setDetals(), setCbeds(), setPokDetal(), setMaterials());
 
+    // Дожидаемся завершение всех функций
     await Promise.all(promises);
+
+    // формируем массив для сортировки
+    const sortedArr = [
+      DeficitComplectationEnum.cbed,
+      DeficitComplectationEnum.detal,
+      DeficitComplectationEnum.pokDetal,
+      DeficitComplectationEnum.material
+    ];
+
+    // Сортиурем комплектации по типу
+    state.complectations.sort((a, b) => {
+      return sortedArr.indexOf(a.label) - sortedArr.indexOf(b.label);
+    });
   };
 
   return {

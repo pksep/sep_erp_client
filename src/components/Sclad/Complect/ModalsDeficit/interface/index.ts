@@ -1,3 +1,4 @@
+import { DeficitComplectationEnum } from '@/components/Sclad/Complect/ModalsDeficit/enum';
 import {
   ITableItemPopover,
   ITableItemState,
@@ -52,14 +53,8 @@ export interface IDeficitComplectationItemWithAction
   extends ITableItemPopover,
     IDeficitCompectationItem {}
 
-export type TDeficitComplectationItemLabel =
-  | 'Сборки'
-  | 'Детали'
-  | 'Покупные детали'
-  | 'Материалы';
-
 export interface IDeficitComplectationArrItems<T> {
-  label: TDeficitComplectationItemLabel;
+  label: DeficitComplectationEnum;
   items: T[] | undefined | null;
 }
 export interface IDeficitCompectationTableProps extends IDataTestIdProp {
