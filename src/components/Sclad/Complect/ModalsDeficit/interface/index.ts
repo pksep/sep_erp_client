@@ -1,6 +1,7 @@
 import { DeficitComplectationEnum } from '@/components/Sclad/Complect/ModalsDeficit/enum';
 import {
   ITableItemPopover,
+  ITableItemSelected,
   ITableItemState,
   IYModal
 } from '@/UI/interfaces/interfaces';
@@ -64,6 +65,7 @@ export interface IDeficitCompectationItem extends ITableItemState {
 
 export interface IDeficitComplectationItemWithAction
   extends ITableItemPopover,
+    ITableItemSelected,
     IDeficitCompectationItem {}
 
 export interface IDeficitComplectationArrItems<T> {
@@ -71,5 +73,7 @@ export interface IDeficitComplectationArrItems<T> {
   items: T[] | undefined | null;
 }
 export interface IDeficitCompectationTableProps extends IDataTestidProp {
-  items?: IDeficitComplectationArrItems<IDeficitCompectationItem>[];
+  items: IDeficitComplectationArrItems<IDeficitCompectationItem>[] | undefined;
+  isFull?: boolean;
+  isSelect?: boolean;
 }

@@ -6,10 +6,37 @@
         :data-testid="`${dataTestid}-HeadRow `"
       >
         <YTableTh
+          v-if="isSelect"
+          class="deficit-complectation-table__th deficit-complectation-table__th_checkbox"
+          rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow-Checkbox`"
+        >
+          <div
+            class="deficit-complectation-table__wrapper"
+            :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper`"
+          >
+            <YCheckbox
+              class="deficit-complectation-table__checkbox"
+              size="small"
+              :data-testid="`${dataTestid}-HeadRow-Checkbox-Checkbox`"
+            />
+          </div>
+        </YTableTh>
+
+        <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_popover"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Popover`"
         />
+
+        <YTableTh
+          v-if="isFull"
+          class="deficit-complectation-table__th deficit-complectation-table__th_belongin"
+          colspan="2"
+          :data-testid="`${dataTestid}-HeadRow-Belongin`"
+        >
+          Принадлежность
+        </YTableTh>
 
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_designation"
@@ -57,6 +84,15 @@
           :data-testid="`${dataTestid}-HeadRow-DeficitByComplectation`"
         >
           Дефицит по комплектации
+        </YTableTh>
+
+        <YTableTh
+          v-if="isFull"
+          class="deficit-complectation-table__th deficit-complectation-table__th_complited-by-parent"
+          rowspan="2"
+          :data-testid="`${dataTestid}-HeadRow-ComplitedByParent`"
+        >
+          Собрано наборов родителя
         </YTableTh>
 
         <YTableTh
@@ -113,8 +149,23 @@
         :data-testid="`${dataTestid}-HeadRowSub`"
       >
         <YTableTh
+          v-if="isFull"
+          class="deficit-complectation-table__th deficit-complectation-table__th_sub-designation"
+          :data-testid="`${dataTestid}-HeadRowSub-Designation`"
+        >
+          Обозначение
+        </YTableTh>
+
+        <YTableTh
+          v-if="isFull"
+          class="deficit-complectation-table__th deficit-complectation-table__th_sub-name"
+          :data-testid="`${dataTestid}-HeadRowSub-Name`"
+        >
+          Наименование
+        </YTableTh>
+
+        <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_free-count"
-          rowspan="2"
           :data-testid="`${dataTestid}-HeadRowSub-FreeCount`"
         >
           Свободное кол-во
@@ -122,7 +173,6 @@
 
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_count"
-          rowspan="2"
           :data-testid="`${dataTestid}-HeadRowSub-Count`"
         >
           Кол-во
@@ -130,7 +180,6 @@
 
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_in-kits"
-          rowspan="2"
           :data-testid="`${dataTestid}-HeadRowSub-InKits`"
         >
           В наборах
@@ -138,7 +187,6 @@
 
         <YTableTh
           class="deficit-complectation-table__th deficit-complectation-table__th_pleace"
-          rowspan="2"
           :data-testid="`${dataTestid}-HeadRowSub-Pleace`"
         >
           Место
@@ -172,6 +220,24 @@
           :key="`${idx}-${item.id}`"
           :data-testid="`${dataTestid}-TableRow${idx}${item.id}`"
         >
+          <!-- checkbox -->
+          <YTableTd
+            v-if="isSelect"
+            class="deficit-complectation-table__td"
+            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox`"
+          >
+            <div
+              class="deficit-complectation-table__wrapper"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox-WrapperCheckbox`"
+            >
+              <YCheckbox
+                class="deficit-complectation-table__checkbox"
+                size="small"
+                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox-WrapperCheckbox-Checkbox`"
+              />
+            </div>
+          </YTableTd>
+
           <!-- popover -->
           <YTableTd
             v-if="
@@ -203,6 +269,33 @@
             class="deficit-complectation-table__td"
             :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
           />
+
+          <!-- обозначение принадлежности -->
+          <YTableTd
+            v-if="isFull"
+            class="deficit-complectation-table__td"
+            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubDesignation`"
+          >
+            item.designation
+          </YTableTd>
+
+          <!-- Наименование принадлежности -->
+          <YTableTd
+            v-if="isFull"
+            class="deficit-complectation-table__td link"
+            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SUBName`"
+            @click="handleClickName(item)"
+          >
+            <TableNameCell
+              class="deficit-complectation-table"
+              :attention="item.attention"
+              :discontinued="item.discontinued"
+              :description="item.description"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubName-NameCell`"
+            >
+              item.name
+            </TableNameCell>
+          </YTableTd>
 
           <!-- обозначение -->
           <YTableTd
@@ -259,6 +352,15 @@
             :data-testid="`${dataTestid}-TableRow${idx}${item.id}-DeficitByComplectation`"
           >
             {{ item.deficitByComplectation }}
+          </YTableTd>
+
+          <!-- Собрано наборов родителя -->
+          <YTableTd
+            v-if="isFull"
+            class="deficit-complectation-table__td center"
+            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-CollectedSetsOfParent`"
+          >
+            1-1
           </YTableTd>
 
           <!-- Общая потребность на склад -->
@@ -455,7 +557,9 @@ const { closePopover, togglePopover, state: statePopover } = usePopover();
 const router = useRouter();
 
 const props = withDefaults(defineProps<IDeficitCompectationTableProps>(), {
-  dataTestid: 'DeficitComplectationTable'
+  dataTestid: 'DeficitComplectationTable',
+  isFull: false,
+  isSelect: false
 });
 
 const state = reactive<{
@@ -601,6 +705,7 @@ const getItemWithAction = (
 ): IDeficitComplectationItemWithAction => {
   return {
     ...item,
+    isSelected: false,
     popover: [
       {
         value: 'Операции',
@@ -659,18 +764,22 @@ onMounted(() => {
 th.deficit-complectation-table__th {
   line-height: 100%;
   height: 30px;
+  border-bottom: 0.5px solid var(--border-grey);
 }
 
 .deficit-complectation-table
   .deficit-complectation-table__head-row_sub
   th.deficit-complectation-table__th {
   height: 50px;
-  border-bottom: 0.5px solid transparent;
 }
 
 .deficit-complectation-table__head-row_sub
   th.deficit-complectation-table__th:first-child {
   border-left: 0.5px solid var(--border-grey);
+}
+
+.deficit-complectation-table__th_checkbox {
+  width: 50px;
 }
 
 .deficit-complectation-table__th_popover {
@@ -707,12 +816,30 @@ th.deficit-complectation-table__th {
   width: 90px;
 }
 
-.deficit-complectation-table__th_on-storage {
+th.deficit-complectation-table__th_on-storage {
   width: 340px;
+  border-bottom: 0.5px solid transparent;
 }
 
 .deficit-complectation-table__th_status {
   width: 105px;
+}
+
+th.deficit-complectation-table__th_belongin {
+  width: 285px;
+  border-bottom: 0.5px solid transparent;
+}
+
+.deficit-complectation-table__th_sub-designation {
+  width: 135px;
+}
+
+.deficit-complectation-table__th_sub-name {
+  width: 150px;
+}
+
+.deficit-complectation-table__th_complited-by-parent {
+  width: 110px;
 }
 
 .deficit-complectation-table__th_readness {
