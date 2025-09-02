@@ -412,8 +412,7 @@ watch(
 }
 
 .table-contacts__company {
-  min-width: 100px;
-  max-width: 285px;
+  width: 285px;
 }
 
 .table-contacts__mail {
@@ -421,7 +420,7 @@ watch(
 }
 
 .table-contacts__type {
-  width: 245px;
+  width: 93px;
 }
 
 .table-contacts__date {
