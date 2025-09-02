@@ -6,7 +6,6 @@ import {
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useMaterialStore } from '@/stores/material';
-import { useScladStore } from '@/stores/sclad';
 import {
   EntityCommonSpecification,
   lessPlusNum,
@@ -22,7 +21,6 @@ import { reactive } from 'vue';
 
 const useDeficitComplectation = () => {
   const detalStore = useDetalStore();
-  const scladStore = useScladStore();
   const cbedStore = useCbedStore();
   const materialStore = useMaterialStore();
 
