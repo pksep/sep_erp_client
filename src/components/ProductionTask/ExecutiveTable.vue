@@ -431,16 +431,15 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowMetalloworkingOperationModal"
-          :key="state.keyModal"
+          :open="state.isShowMetalloworkingOperationModal"
           :metaloworking-id="state.selectedId"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath
           :open="state.isShowAssembleOperationModal"
           :assemble-id="state.selectedId"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalMark
