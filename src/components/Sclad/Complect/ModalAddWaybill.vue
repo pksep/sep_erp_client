@@ -2171,7 +2171,7 @@ const printInit = () => {
           height: auto !important;
         }
         body {
-          zoom: 0.8;
+          zoom: 0.7;
         }
       }
     `
