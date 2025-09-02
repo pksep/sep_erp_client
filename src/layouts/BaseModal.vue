@@ -88,6 +88,7 @@
                     v-if="props.isDesignationPossibleToEdit"
                     type="text"
                     v-model="item.designation"
+                    @update:model-value="() => (state.isDisabledAdd = false)"
                     class="table-input initial"
                     :data-testid="`${props.dataTestid}-Designation-Input`"
                     placeholder="Введите обозначение"
@@ -381,6 +382,7 @@ const closeModal = (): void => {
 };
 
 const changeKolvo = (value: string, item: IListType): void => {
+  state.isDisabledAdd = false;
   const newValue = Number(value);
 
   if (item.units === 1) {
