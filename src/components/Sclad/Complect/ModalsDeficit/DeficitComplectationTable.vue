@@ -16,9 +16,12 @@
             :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper`"
           >
             <YCheckbox
+              v-model="state.isTotalSelect"
               class="deficit-complectation-table__checkbox"
               size="small"
               :data-testid="`${dataTestid}-HeadRow-Checkbox-Checkbox`"
+              :disabled="isDisabledTotalCheckbox"
+              @change="handleTotalSelect"
             />
           </div>
         </YTableTh>
@@ -225,15 +228,19 @@
             v-if="isSelect"
             class="deficit-complectation-table__td"
             :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox`"
+            @click="handleSelect(item, !item.isSelected)"
           >
             <div
               class="deficit-complectation-table__wrapper"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox-WrapperCheckbox`"
             >
               <YCheckbox
+                v-model="item.isSelected"
                 class="deficit-complectation-table__checkbox"
                 size="small"
                 :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox-WrapperCheckbox-Checkbox`"
+                @change="value => handleSelect(item, value)"
+                @click.stop
               />
             </div>
           </YTableTd>
@@ -533,7 +540,8 @@ import {
   IDeficitCompectationItem,
   IDeficitCompectationTableProps,
   IDeficitComplectationArrItems,
-  IDeficitComplectationItemWithAction
+  IDeficitComplectationItemWithAction,
+  IDeficitComplectationTableEmit
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import usePopover from '@/extensions/popover/use-popover';
@@ -546,7 +554,7 @@ import {
   openInNewTab,
   SpetificationEntityKeys
 } from '@sep-erp-server/zod-shared';
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 defineOptions({
@@ -562,10 +570,29 @@ const props = withDefaults(defineProps<IDeficitCompectationTableProps>(), {
   isSelect: false
 });
 
+const emit = defineEmits<IDeficitComplectationTableEmit>();
+
+const selectedItemsIds = computed<IDeficitComplectationArrItems<number>[]>(
+  () => {
+    return state.items.map(itemsType => ({
+      label: itemsType.label,
+      items: itemsType.items
+        .filter(item => item.isSelected)
+        .map(item => item.id)
+    }));
+  }
+);
+
+const isDisabledTotalCheckbox = computed(
+  () =>
+    state.items.flatMap(items => items.items.map(item => item.id)).length === 0
+);
+
 const state = reactive<{
   items:
     | IDeficitComplectationArrItems<IDeficitComplectationItemWithAction>[]
     | null;
+  isTotalSelect: boolean;
   isShowCbedModal: boolean;
   isShowDetalModal: boolean;
   isShowMatertialModal: boolean;
@@ -576,7 +603,8 @@ const state = reactive<{
   selectedId: number | null;
   selectedType: ActionEntityTypes | null;
 }>({
-  items: null,
+  items: [],
+  isTotalSelect: false,
   isShowCbedModal: false,
   isShowDetalModal: false,
   isShowMatertialModal: false,
@@ -694,6 +722,45 @@ const handleClickOnCount = (
   });
 
   openInNewTab(route.fullPath);
+};
+
+/**
+ * Обрабатывает событие выбора элемента
+ * @param item
+ * @param isSeleced
+ */
+const handleSelect = (
+  item: IDeficitComplectationItemWithAction,
+  isSeleced: boolean
+): void => {
+  item.isSelected = isSeleced;
+
+  checkAndSetTotalSelect();
+
+  emit('unmount-select', selectedItemsIds.value);
+};
+
+const checkAndSetTotalSelect = (): void => {
+  let isSelect = state.items.length === 0 ? false : true;
+
+  if (isSelect)
+    isSelect = state.items
+      .flatMap(items => items.items.map(item => item))
+      .every(item => item.isSelected);
+
+  state.isTotalSelect = isSelect;
+};
+
+const handleTotalSelect = (isSelected: boolean): void => {
+  state.isTotalSelect = isSelected;
+
+  state.items.forEach(itemsType => {
+    itemsType.items.forEach(item => {
+      item.isSelected = isSelected;
+    });
+  });
+
+  emit('unmount-select', selectedItemsIds.value);
 };
 
 /**

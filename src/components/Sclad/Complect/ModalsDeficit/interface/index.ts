@@ -77,3 +77,7 @@ export interface IDeficitCompectationTableProps extends IDataTestidProp {
   isFull?: boolean;
   isSelect?: boolean;
 }
+
+export interface IDeficitComplectationTableEmit {
+  (e: 'unmount-select', items: IDeficitComplectationArrItems<number>[]): void;
+}
