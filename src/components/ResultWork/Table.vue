@@ -180,7 +180,11 @@
             </YTableTd>
 
             <YTableTd data-testid="ResultWork-TbodyRow-PreTime" class="center">
-              {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
+              {{
+                getTimeFromMinute(
+                  getTime(mark.operation_execution_time).preTime
+                )
+              }}
             </YTableTd>
             <YTableTd
               data-testid="ResultWork-TbodyRow-HelperTime"
