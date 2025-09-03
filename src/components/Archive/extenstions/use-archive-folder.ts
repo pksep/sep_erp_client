@@ -49,6 +49,15 @@ export const useArchiveTable = <T>(): {
           case 'updatedAt':
             bodyItem[header.label] = getLocalDate(item['updatedAt']);
             break;
+          case 'type':
+            if (data.type === ActionEntityTypes.instrument) {
+              bodyItem[header.label] = item['instrumentType']?.name ?? '';
+            } else if (data.type === ActionEntityTypes.material) {
+              bodyItem[header.label] = item['typeMaterial']?.name ?? '';
+            } else {
+              bodyItem[header.label] = item[header.label];
+            }
+            break;
           default:
             bodyItem[header.label] = item[header.label];
             break;

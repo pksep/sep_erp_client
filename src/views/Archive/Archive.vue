@@ -298,7 +298,7 @@ onMounted(async () => {
     width: 300px;
   }
   & th.uni-table__th.uni-table__initial {
-    width: 714px;
+    width: 811px;
   }
 }
 
