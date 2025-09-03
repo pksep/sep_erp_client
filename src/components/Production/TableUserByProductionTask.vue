@@ -135,7 +135,7 @@
             >
               <YPopover
                 class="table-user-by-production-task__popover"
-                tooltip="Онлайн табло по пользователю и др."
+                tooltip="Онлайн табло по ПЗ и др."
                 :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
                 :options="item.popover"
                 :is-show="statePopover.popoverOpen[item.id]"
@@ -322,7 +322,7 @@ const init = (): void => {
     ...item,
     popover: [
       {
-        value: 'Онлайн табло по пользователю',
+        value: 'Онлайн табло по ПЗ',
         function: () => {
           const { href } = router.resolve({
             name: 'production-online-board',
