@@ -106,6 +106,15 @@
         </YTableTh>
       </YHeadTableRow>
     </template>
+    <template #search v-if="!props.deletePosition">
+      <YSearch
+        placeholder="Поиск по обозначению и наименованию"
+        style="width: 580px"
+        show-history
+        data-testid="CommonTable-Thead-SearchInput"
+        @enter="handleSearch"
+      />
+    </template>
     <template #body>
       <Draggable
         :disabled="!props.changePrioryIdx"
@@ -418,7 +427,7 @@ const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const props = defineProps<ICommonTableProps>();
 
-const emits = defineEmits(['unmount-change-position', 'scroll']);
+const emits = defineEmits(['unmount-change-position', 'scroll', 'search']);
 
 const state = reactive({
   items: computed(() => props.items),
@@ -612,6 +621,14 @@ const getItemPopovers = (item: any) => {
 const callPagination = event => {
   emits('scroll', event);
 };
+
+const handleSearch = (q: string): void => {
+  emits('search', q);
+};
 </script>
 
-<style scoped></style>
+<style scoped>
+:deep(.table__search-th) {
+  height: 50px !important;
+}
+</style>
