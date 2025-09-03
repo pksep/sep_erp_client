@@ -24,7 +24,7 @@ interface IDataType<T> {
 export const useArchiveTable = <T>(): {
   state: IArchiveTableState;
   processTableData: (data: IDataType<T>) => void;
-  openModal: (id: number) => void;
+  openModal: <T extends { id: number }>(id: T) => void;
   closeModal: () => void;
 } => {
   const state = reactive<IArchiveTableState>({
@@ -65,9 +65,9 @@ export const useArchiveTable = <T>(): {
     state.header = [{ label: 'number' }, ...data.header];
   };
 
-  const openModal = (id: number): void => {
+  const openModal = <T extends { id: number }>(item: T): void => {
+    state.parameter = item?.id;
     state.open = true;
-    state.parameter = id;
   };
 
   const closeModal = () => {

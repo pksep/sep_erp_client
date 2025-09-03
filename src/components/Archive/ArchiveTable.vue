@@ -12,65 +12,17 @@
         {{ state.count }}
       </span>
     </div>
-    <div
-      class="archive-table__wrapper"
-      :data-testid="`${props.dataTestid}-Wrapper`"
-    >
-      <YTable
-        :class="`archive-table__table ${props.data.type}`"
-        ref="tableRef"
-        :data-testid="`${props.dataTestid}-Table`"
-        @unmount-scroll="unmountScroll"
-      >
-        <template #head>
-          <YHeadTableRow
-            class="archive-table__head-row"
-            :data-testid="`${props.dataTestid}-TableRow`"
-          >
-            <template v-for="item of state.header" :key="item.label">
-              <YTableTh
-                :class="`archive-table__th archive-table__${item.label}`"
-                :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
-              >
-                {{ $tt(`archiveTable.${item.label}`) }}
-              </YTableTh>
-            </template>
-          </YHeadTableRow>
-        </template>
-        <template #search>
-          <YSearch
-            class="large-table__search"
-            v-model="state.searchString"
-            :placeholder="props.data.placeholder"
-            show-history
-            @enter="unmountSearch"
-          />
-        </template>
-
-        <template #body>
-          <YTableRow
-            v-for="item in state.body"
-            :key="item.id"
-            class="archive-table__row"
-            :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
-            @click.stop="
-              props.data.type !== ActionEntityTypes.document
-                ? openModal(item.id as number)
-                : null
-            "
-          >
-            <template v-for="entity of state.header" :key="entity.label">
-              <YTableTd
-                :class="`archive-table__td archive-table__${entity.label}`"
-                :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
-              >
-                {{ item[entity.label] }}
-              </YTableTd>
-            </template>
-          </YTableRow>
-        </template>
-      </YTable>
-    </div>
+    <UniTable
+      :data="{
+        ...state,
+        type: props.data.type,
+        placeholder: props.data.placeholder
+      }"
+      @unmount-click="openModal"
+      @unmount-scroll="unmountScroll"
+      @unmount-search="unmountSearch"
+      class="archive-table__table"
+    />
     <Teleport to="body">
       <template v-if="props.data.type === ActionEntityTypes.detal">
         <ModalDetal
@@ -128,7 +80,6 @@
 <script setup lang="ts" generic="T">
 import { onUnmounted, watch, onMounted } from 'vue';
 import { useArchiveTable } from './extenstions/use-archive-folder';
-import { toPascalCase } from '@/utils';
 
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -142,15 +93,13 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import { useTemplateRef } from 'vue';
+import UniTable from '@/UI/UniTable.vue';
 
 const props = withDefaults(defineProps<IArchiveTableProps<T>>(), {
   dataTestid: `TableArchive`
 });
 
 const { state, openModal, closeModal, processTableData } = useArchiveTable();
-
-const tableRef = useTemplateRef('tableRef');
 
 const emits = defineEmits<IArchiveTableEmits>();
 
@@ -184,10 +133,6 @@ onMounted(() => {
   clearState();
   processTableData(props.data);
 });
-
-defineExpose({
-  table: tableRef
-});
 </script>
 
 <style scoped>
@@ -209,7 +154,7 @@ defineExpose({
   }
 }
 
-.archive-table__wrapper {
+:deep(.uni-table__wrapper) {
   padding: 15px;
   padding-right: 6px;
   border-radius: 5px;
@@ -222,8 +167,8 @@ defineExpose({
   background-color: var(--white);
 }
 
-.archive-table__table {
-  width: calc(100vw - 636px);
+:deep(.uni-table__table) {
+  width: calc(100vw - 547px);
 }
 
 h3.archive-table__title {
@@ -233,7 +178,7 @@ h3.archive-table__title {
   margin: 0;
 }
 
-:deep(.archive-table__th.table-th) {
+:deep(.uni-table__th.table-th) {
   line-height: 100%;
   --th-vertical-padding: 26px;
   --th-horizontal-padding: 8px;
