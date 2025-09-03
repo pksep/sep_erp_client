@@ -270,14 +270,14 @@ onMounted(async () => {
     width: 200px;
   }
   & th.uni-table__th.uni-table__name {
-    width: 814px;
+    width: 911px;
   }
 }
 
 :deep(.archive-table__cbed),
 :deep(.archive-table__detal) {
   & th.uni-table__th.uni-table__name {
-    width: 1014px;
+    width: 1111x;
   }
 }
 
@@ -286,7 +286,7 @@ onMounted(async () => {
 :deep(.archive-table__inventary),
 :deep(.archive-table__instrument) {
   & th.uni-table__th.uni-table__name {
-    width: 980px;
+    width: 1311px;
   }
 }
 
@@ -314,13 +314,13 @@ onMounted(async () => {
   }
 
   & th.uni-table__th.uni-table__name {
-    width: 430px;
+    width: 593px;
   }
   & th.uni-table__th.uni-table__updatedAt {
     width: 200px;
   }
   & th.uni-table__th.uni-table__description {
-    width: 375px;
+    width: 360px;
   }
 }
 </style>
