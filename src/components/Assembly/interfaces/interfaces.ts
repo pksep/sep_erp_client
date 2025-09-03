@@ -85,3 +85,22 @@ export interface IAssemblyTableOperationBodyItem {
     maxCreateByComplect: number;
   };
 }
+
+export interface ITableAssemblyKit {
+  id: number;
+  numberKit: string;
+  complited: number;
+  received: number;
+}
+
+export interface ITableAssemblyKitItem {
+  id: number;
+  designation: string;
+  name: string;
+  type: string;
+  kits: ITableAssemblyKit[];
+}
+
+export interface ITableAssemblyKitProps extends IDataTestidProp {
+  items: ITableAssemblyKitItem[];
+}

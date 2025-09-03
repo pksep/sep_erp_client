@@ -225,21 +225,10 @@ watch(
 </script>
 
 <style scoped>
-.modal-deficit-for-object {
-}
-.modal-deficit-for-object__button {
-}
-
 .modal-deficit-for-object__content {
   display: flex;
   flex-direction: column;
   gap: 20px;
-}
-
-.modal-deficit-for-object__table {
-}
-
-.modal-deficit-for-object__accordion {
 }
 
 .modal-deficit-for-object__buttons {

@@ -235,8 +235,6 @@ const getRoute = (): RouteLocationResolvedGeneric =>
 .deficit-object-table {
   color: var(--black3);
 }
-.deficit-object-table__head-row {
-}
 
 th.deficit-object-table__th {
   line-height: 100%;
@@ -272,16 +270,10 @@ th.deficit-object-table__th {
   width: 135px;
 }
 
-.deficit-object-table__row {
-}
-
 .deficit-object-table__td {
   height: 85px;
   hyphens: auto;
   overflow-wrap: anywhere;
-}
-
-.deficit-object-table__wrapper {
 }
 
 .deficit-object-table__image {

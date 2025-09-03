@@ -740,6 +740,13 @@ const handleSelect = (
   emit('unmount-select', selectedItemsIds.value);
 };
 
+/**
+ * Устанавливает состояние для глобального чекбокаса таблицы
+ *
+ * Если элементов нет, то сбрасывает состояние глобального чекбокса
+ *
+ * Если все элементы выбраны, то устанавливает состояние глобального чекбокса
+ */
 const checkAndSetTotalSelect = (): void => {
   let isSelect = state.items.length === 0 ? false : true;
 
@@ -751,6 +758,12 @@ const checkAndSetTotalSelect = (): void => {
   state.isTotalSelect = isSelect;
 };
 
+/**
+ * Обрабатывает событие изменения глобального чекбокса таблицы
+ *
+ * Изменяет состояние чекбоксов всех элементов
+ * @param isSelected
+ */
 const handleTotalSelect = (isSelected: boolean): void => {
   state.isTotalSelect = isSelected;
 
@@ -820,8 +833,6 @@ onMounted(() => {
 <style scoped>
 .deficit-complectation-table {
   color: var(--black3);
-}
-.deficit-complectation-table__head-row {
 }
 
 .deficit-complectation-table__head-row_sub {
@@ -923,9 +934,6 @@ th.deficit-complectation-table__th_belongin {
   width: 80px;
 }
 
-.deficit-complectation-table__row {
-}
-
 .deficit-complectation-table__td {
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -948,19 +956,5 @@ th.deficit-complectation-table__th_belongin {
 .deficit-complectation-table__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.deficit-complectation-table__popover {
-}
-
-.deficit-complectation-table__badges {
-}
-
-.deficit-complectation-table__progress {
-}
-
-.link {
-}
-.center {
 }
 </style>
