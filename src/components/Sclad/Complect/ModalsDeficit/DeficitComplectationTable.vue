@@ -198,280 +198,295 @@
     </template>
 
     <template #body>
-      <template v-for="(items, idx) in state.items" :key="idx">
-        <YTableRow
-          class="deficit-complectation-table__row"
-          :data-testid="`${dataTestid}-RowTitle${idx}`"
-        >
-          <YTableTd
-            class="YTableTd deficit-complectation-table__td deficit-complectation-table__td_title"
-            colspan="16"
-            :data-testid="`${dataTestid}-RowTitle${idx}-TdTitle`"
+      <template v-if="state.items.length">
+        <template v-for="(items, idx) in state.items" :key="idx">
+          <YTableRow
+            class="deficit-complectation-table__row"
+            :data-testid="`${dataTestid}-RowTitle${idx}`"
           >
-            <div
-              class="deficit-complectation-table__title"
-              :data-testid="`${dataTestid}-RowTitle${idx}-Title`"
+            <YTableTd
+              class="YTableTd deficit-complectation-table__td deficit-complectation-table__td_title"
+              :colspan="columnCount"
+              :data-testid="`${dataTestid}-RowTitle${idx}-TdTitle`"
             >
-              {{ items.label }}
-            </div>
-          </YTableTd>
-        </YTableRow>
+              <div
+                class="deficit-complectation-table__title"
+                :data-testid="`${dataTestid}-RowTitle${idx}-Title`"
+              >
+                {{ items.label }}
+              </div>
+            </YTableTd>
+          </YTableRow>
 
-        <YTableRow
-          v-for="item in items.items"
-          class="deficit-complectation-table__row"
-          :key="`${idx}-${item.id}`"
-          :data-testid="`${dataTestid}-TableRow${idx}${item.id}`"
-        >
-          <!-- checkbox -->
-          <YTableTd
-            v-if="isSelect"
-            class="deficit-complectation-table__td"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox`"
-            @click="handleSelect(item, !item.isSelected)"
+          <YTableRow
+            v-for="item in items.items"
+            class="deficit-complectation-table__row"
+            :key="`${idx}-${item.id}`"
+            :data-testid="`${dataTestid}-TableRow${idx}${item.id}`"
           >
-            <div
-              class="deficit-complectation-table__wrapper"
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox-WrapperCheckbox`"
+            <!-- checkbox -->
+            <YTableTd
+              v-if="isSelect"
+              class="deficit-complectation-table__td"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox`"
+              @click="handleSelect(item, !item.isSelected)"
             >
-              <YCheckbox
-                v-model="item.isSelected"
-                class="deficit-complectation-table__checkbox"
-                size="small"
-                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox-WrapperCheckbox-Checkbox`"
-                @change="value => handleSelect(item, value)"
-                @click.stop
-              />
-            </div>
-          </YTableTd>
+              <div
+                class="deficit-complectation-table__wrapper"
+                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox-WrapperCheckbox`"
+              >
+                <YCheckbox
+                  v-model="item.isSelected"
+                  class="deficit-complectation-table__checkbox"
+                  size="small"
+                  :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox-WrapperCheckbox-Checkbox`"
+                  @change="value => handleSelect(item, value)"
+                  @click.stop
+                />
+              </div>
+            </YTableTd>
 
-          <!-- popover -->
-          <YTableTd
-            v-if="
-              item.type === SpetificationEntityKeys.listCbed ||
-              item.type === SpetificationEntityKeys.listDetal
-            "
-            class="deficit-complectation-table__td"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
-            @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
-          >
-            <div
-              class="deficit-complectation-table__wrapper"
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover`"
-            >
-              <YPopover
-                class="deficit-complectation-table__popover"
-                tooltip="Операции"
-                :is-show="statePopover.popoverOpen[`${idx}-${item.id}`]"
-                :options="item.popover"
-                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover-Popover`"
-                @close="closePopover(`${idx}-${item.id}`)"
-                @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
-              />
-            </div>
-          </YTableTd>
-
-          <YTableTd
-            v-else
-            class="deficit-complectation-table__td"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
-          />
-
-          <!-- обозначение принадлежности -->
-          <YTableTd
-            v-if="isFull"
-            class="deficit-complectation-table__td"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubDesignation`"
-          >
-            item.designation
-          </YTableTd>
-
-          <!-- Наименование принадлежности -->
-          <YTableTd
-            v-if="isFull"
-            class="deficit-complectation-table__td link"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SUBName`"
-            @click="handleClickName(item)"
-          >
-            <TableNameCell
-              class="deficit-complectation-table"
-              :attention="item.attention"
-              :discontinued="item.discontinued"
-              :description="item.description"
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubName-NameCell`"
-            >
-              item.name
-            </TableNameCell>
-          </YTableTd>
-
-          <!-- обозначение -->
-          <YTableTd
-            class="deficit-complectation-table__td"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Designation`"
-          >
-            {{ item.designation }}
-          </YTableTd>
-
-          <!-- Наименование -->
-          <YTableTd
-            class="deficit-complectation-table__td link"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name`"
-            @click="handleClickName(item)"
-          >
-            <TableNameCell
-              class="deficit-complectation-table"
-              :attention="item.attention"
-              :discontinued="item.discontinued"
-              :description="item.description"
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-NameCell`"
-            >
-              {{ item.name }}
-            </TableNameCell>
-          </YTableTd>
-
-          <!-- ЕИ -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Ei`"
-          >
-            {{ item.ei }}
-          </YTableTd>
-
-          <!-- Кол-во на ед. -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-CountPerUnit`"
-          >
-            {{ item.countPerUnit }}
-          </YTableTd>
-
-          <!-- Потребность -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Demand`"
-          >
-            {{ item.demand }}
-          </YTableTd>
-
-          <!-- Дефицит по комплектации -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-DeficitByComplectation`"
-          >
-            {{ item.deficitByComplectation }}
-          </YTableTd>
-
-          <!-- Собрано наборов родителя -->
-          <YTableTd
-            v-if="isFull"
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-CollectedSetsOfParent`"
-          >
-            1-1
-          </YTableTd>
-
-          <!-- Общая потребность на склад -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :class="{
-              link:
+            <!-- popover -->
+            <YTableTd
+              v-if="
                 item.type === SpetificationEntityKeys.listCbed ||
                 item.type === SpetificationEntityKeys.listDetal
-            }"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TotalDemand`"
-            @click="handleClickOnStorage(item)"
-          >
-            {{ item.totalDemand }}
-          </YTableTd>
+              "
+              class="deficit-complectation-table__td"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
+              @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
+            >
+              <div
+                class="deficit-complectation-table__wrapper"
+                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover`"
+              >
+                <YPopover
+                  class="deficit-complectation-table__popover"
+                  tooltip="Операции"
+                  :is-show="statePopover.popoverOpen[`${idx}-${item.id}`]"
+                  :options="item.popover"
+                  :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover-WrapperPopover-Popover`"
+                  @close="closePopover(`${idx}-${item.id}`)"
+                  @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
+                />
+              </div>
+            </YTableTd>
 
-          <!-- Общий дефицит -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TotalDeficit`"
-          >
-            {{ item.totalDeficit }}
-          </YTableTd>
-
-          <!-- свободное кол-во -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-FreeCount`"
-          >
-            {{ item.freeCount }}
-          </YTableTd>
-
-          <!-- Кол-во -->
-          <YTableTd
-            class="deficit-complectation-table__td center link"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Count`"
-            @click="handleClickOnCount(item)"
-            @click.middle="handleClickOnCount(item)"
-          >
-            {{ item.count }}
-          </YTableTd>
-
-          <!-- В наборах -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :class="{
-              link:
-                item.type === SpetificationEntityKeys.listCbed ||
-                item.type === SpetificationEntityKeys.listDetal
-            }"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-InKits`"
-            @click="handleClickOnKits(item)"
-          >
-            {{ item.inKits }}
-          </YTableTd>
-
-          <!-- Место -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Pleace`"
-          >
-            {{ item.pleace }}
-          </YTableTd>
-
-          <!-- Статус -->
-          <YTableTd
-            class="deficit-complectation-table__td"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Status`"
-          >
-            <YBadges
-              class="deficit-complectation-table__badges"
-              disabled
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Status-Badges`"
-              :text="item.status"
-              :type="item.statusType"
+            <YTableTd
+              v-else
+              class="deficit-complectation-table__td"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
             />
-          </YTableTd>
 
-          <!-- Заказано на производство -->
-          <YTableTd
-            class="deficit-complectation-table__td center"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-OrderedOnProduction`"
-          >
-            {{ item.orderedOnProduction }}
-          </YTableTd>
-
-          <!-- Процент готовности -->
-          <YTableTd
-            class="deficit-complectation-table__td"
-            :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess`"
-          >
-            <div
-              class="deficit-complectation-table__wrapper"
-              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess-wrapper`"
+            <!-- обозначение принадлежности -->
+            <YTableTd
+              v-if="isFull"
+              class="deficit-complectation-table__td"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubDesignation`"
             >
-              <TableProgressCell
-                class="deficit-complectation-table__progress"
-                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess-progress`"
-                :percent="item.reandess"
+              {{ item?.parent?.designation }}
+            </YTableTd>
+
+            <!-- Наименование принадлежности -->
+            <YTableTd
+              v-if="isFull"
+              class="deficit-complectation-table__td link"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SUBName`"
+              @click="handleClickParentName(item)"
+            >
+              <TableNameCell
+                class="deficit-complectation-table"
+                :attention="item?.parent?.attention"
+                :discontinued="item?.parent?.discontinued"
+                :description="item?.parent?.description"
+                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-SubName-NameCell`"
+              >
+                {{ item?.parent?.name }}
+              </TableNameCell>
+            </YTableTd>
+
+            <!-- обозначение -->
+            <YTableTd
+              class="deficit-complectation-table__td"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Designation`"
+            >
+              {{ item.designation }}
+            </YTableTd>
+
+            <!-- Наименование -->
+            <YTableTd
+              class="deficit-complectation-table__td link"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name`"
+              @click="handleClickName(item)"
+            >
+              <TableNameCell
+                class="deficit-complectation-table"
+                :attention="item.attention"
+                :discontinued="item.discontinued"
+                :description="item.description"
+                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Name-NameCell`"
+              >
+                {{ item.name }}
+              </TableNameCell>
+            </YTableTd>
+
+            <!-- ЕИ -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Ei`"
+            >
+              {{ item.ei }}
+            </YTableTd>
+
+            <!-- Кол-во на ед. -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-CountPerUnit`"
+            >
+              {{ item.countPerUnit }}
+            </YTableTd>
+
+            <!-- Потребность -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Demand`"
+            >
+              {{ item.demand }}
+            </YTableTd>
+
+            <!-- Дефицит по комплектации -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-DeficitByComplectation`"
+            >
+              {{ item.deficitByComplectation }}
+            </YTableTd>
+
+            <!-- Собрано наборов родителя -->
+            <YTableTd
+              v-if="isFull"
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-CollectedSetsOfParent`"
+            >
+              {{ item?.parent?.countCompleted || 0 }}
+            </YTableTd>
+
+            <!-- Общая потребность на склад -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :class="{
+                link:
+                  item.type === SpetificationEntityKeys.listCbed ||
+                  item.type === SpetificationEntityKeys.listDetal
+              }"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TotalDemand`"
+              @click="handleClickOnStorage(item)"
+            >
+              {{ item.totalDemand }}
+            </YTableTd>
+
+            <!-- Общий дефицит -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TotalDeficit`"
+            >
+              {{ item.totalDeficit }}
+            </YTableTd>
+
+            <!-- свободное кол-во -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-FreeCount`"
+            >
+              {{ item.freeCount }}
+            </YTableTd>
+
+            <!-- Кол-во -->
+            <YTableTd
+              class="deficit-complectation-table__td center link"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Count`"
+              @click="handleClickOnCount(item)"
+              @click.middle="handleClickOnCount(item)"
+            >
+              {{ item.count }}
+            </YTableTd>
+
+            <!-- В наборах -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :class="{
+                link:
+                  item.type === SpetificationEntityKeys.listCbed ||
+                  item.type === SpetificationEntityKeys.listDetal
+              }"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-InKits`"
+              @click="handleClickOnKits(item)"
+            >
+              {{ item.inKits }}
+            </YTableTd>
+
+            <!-- Место -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Pleace`"
+            >
+              {{ item.pleace }}
+            </YTableTd>
+
+            <!-- Статус -->
+            <YTableTd
+              class="deficit-complectation-table__td"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Status`"
+            >
+              <YBadges
+                class="deficit-complectation-table__badges"
+                disabled
+                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Status-Badges`"
+                :text="item.status"
+                :type="item.statusType"
               />
-            </div>
-          </YTableTd>
-        </YTableRow>
+            </YTableTd>
+
+            <!-- Заказано на производство -->
+            <YTableTd
+              class="deficit-complectation-table__td center"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-OrderedOnProduction`"
+            >
+              {{ item.orderedOnProduction }}
+            </YTableTd>
+
+            <!-- Процент готовности -->
+            <YTableTd
+              class="deficit-complectation-table__td"
+              :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess`"
+            >
+              <div
+                class="deficit-complectation-table__wrapper"
+                :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess-wrapper`"
+              >
+                <TableProgressCell
+                  class="deficit-complectation-table__progress"
+                  :data-testid="`${dataTestid}-TableRow${idx}${item.id}-Reandess-progress`"
+                  :percent="item.reandess"
+                />
+              </div>
+            </YTableTd>
+          </YTableRow>
+        </template>
       </template>
+
+      <YTableRow
+        v-else
+        class="deficit-complectation-table__row"
+        :data-testid="`${dataTestid}-TableRowEmpty`"
+      >
+        <YTableTd
+          class="deficit-complectation-table__td"
+          :colspan="columnCount"
+        >
+          <div class="deficit-complectation-table__title">Нет данных</div>
+        </YTableTd>
+      </YTableRow>
 
       <Teleport to="body">
         <ModalCbed
@@ -550,6 +565,7 @@ import TableProgressCell from '@/UI/Table/TableProgressCell.vue';
 import { showMessage } from '@/utils';
 import {
   ActionEntityTypes,
+  EntityTypes,
   IzdType,
   openInNewTab,
   SpetificationEntityKeys
@@ -588,6 +604,19 @@ const isDisabledTotalCheckbox = computed(
     state.items.flatMap(items => items.items.map(item => item.id)).length === 0
 );
 
+const columnCount = computed(() => {
+  // минимальный размер
+  let count = 16;
+
+  // Добавляем колонку выбора
+  if (props.isSelect) count += 1;
+
+  // Добавляем колонки из полного представления
+  if (props.isFull) count += 3;
+
+  return count;
+});
+
 const state = reactive<{
   items:
     | IDeficitComplectationArrItems<IDeficitComplectationItemWithAction>[]
@@ -596,6 +625,7 @@ const state = reactive<{
   isShowCbedModal: boolean;
   isShowDetalModal: boolean;
   isShowMatertialModal: boolean;
+  isShowProductModal: boolean;
   isShowMetalloworkinOperationModal: boolean;
   isShowAssembleOperationModal: boolean;
   isShowKitsByParents: boolean;
@@ -609,6 +639,7 @@ const state = reactive<{
   isShowDetalModal: false,
   isShowMatertialModal: false,
   isShowAssembleOperationModal: false,
+  isShowProductModal: false,
   isShowMetalloworkinOperationModal: false,
   isShowKitsByParents: false,
   isShowBelongin: false,
@@ -621,6 +652,7 @@ const unmountCloseModal = (): void => {
   state.isShowDetalModal = false;
   state.isShowMatertialModal = false;
   state.isShowAssembleOperationModal = false;
+  state.isShowProductModal = false;
   state.isShowMetalloworkinOperationModal = false;
   state.isShowKitsByParents = false;
   state.isShowBelongin = false;
@@ -664,6 +696,22 @@ const handleClickName = (item: IDeficitComplectationItemWithAction): void => {
       break;
 
     default:
+      break;
+  }
+};
+
+const handleClickParentName = (
+  item: IDeficitComplectationItemWithAction
+): void => {
+  if (!item.parent) return;
+  state.selectedId = item.parent.id;
+  switch (item.parent.type) {
+    case EntityTypes.cbed:
+      state.isShowCbedModal = true;
+      break;
+
+    case EntityTypes.product:
+      state.isShowProductModal = true;
       break;
   }
 };
@@ -833,6 +881,11 @@ onMounted(() => {
 <style scoped>
 .deficit-complectation-table {
   color: var(--black3);
+}
+
+.deficit-complectation-table__head-row {
+  position: sticky;
+  top: 0;
 }
 
 .deficit-complectation-table__head-row_sub {

@@ -41,6 +41,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_ordered"
           :data-testid="`${dataTestid}-HeadRow-Ordered`"
         >
@@ -48,6 +49,7 @@
         </YTableTh>
 
         <YTableTh
+          v-if="isFull"
           class="deficit-object-table__th deficit-object-table__th_completed-kits"
           :data-testid="`${dataTestid}-HeadRow-CompletedKits`"
         >
@@ -128,6 +130,7 @@
 
         <!-- Заказано -->
         <YTableTd
+          v-if="isFull"
           class="deficit-object-table__td center"
           :data-testid="`${dataTestid}-Row-Ordered`"
         >
@@ -136,6 +139,7 @@
 
         <!-- Собрано наборов -->
         <YTableTd
+          v-if="isFull"
           class="deficit-object-table__td center link"
           :data-testid="`${dataTestid}-Row-CompletedKits`"
           @click="handleClickOrdered"
@@ -150,6 +154,20 @@
           :data-testid="`${dataTestid}-Row-RequiredKits`"
         >
           {{ item.requiredKits }}
+        </YTableTd>
+      </YTableRow>
+
+      <YTableRow
+        v-else
+        class="deficit-object-table__row"
+        :data-testid="`${dataTestid}-RowEmpty`"
+      >
+        <YTableTd
+          class="deficit-object-table__td center"
+          :colspan="countColumn"
+          :data-testid="`${dataTestid}-RowEmpty-Td`"
+        >
+          Нет данных
         </YTableTd>
       </YTableRow>
 
@@ -179,7 +197,7 @@ import { IDeficitObjectTableProps } from '@/components/Sclad/Complect/ModalsDefi
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { IzdType, openInNewTab } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { RouteLocationResolvedGeneric, useRouter } from 'vue-router';
 
 defineOptions({
@@ -189,7 +207,16 @@ defineOptions({
 const router = useRouter();
 
 const props = withDefaults(defineProps<IDeficitObjectTableProps>(), {
-  dataTestid: 'DeficitObjectTable'
+  dataTestid: 'DeficitObjectTable',
+  isFull: false
+});
+
+const countColumn = computed<number>(() => {
+  let count = 6;
+
+  if (props.isFull) count += 2;
+
+  return count;
 });
 
 const state = reactive<{

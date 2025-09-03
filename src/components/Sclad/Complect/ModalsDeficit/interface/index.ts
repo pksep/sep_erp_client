@@ -8,7 +8,9 @@ import {
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   ActionEntityTypes,
+  EntityTypes,
   IzdType,
+  ModelAssemble,
   SpetificationEntityKeys
 } from '@sep-erp-server/zod-shared';
 
@@ -21,13 +23,14 @@ export interface IDeficitObjectItem extends ITableItemState {
   designation: string;
   dateUrgency: string;
   dateShipment: string;
-  ordered: number;
-  completedKits: number;
+  ordered?: number;
+  completedKits?: number;
   requiredKits: number;
 }
 
 export interface IDeficitObjectTableProps extends IDataTestidProp {
   item?: IDeficitObjectItem;
+  isFull?: boolean;
 }
 
 export interface IModalDeficitForObjectProps extends IYModal {
@@ -36,8 +39,17 @@ export interface IModalDeficitForObjectProps extends IYModal {
 
 export type TDeficitComplectationStatus = 'green' | 'red';
 
+export interface IParentDeficitComplectation extends ITableItemState {
+  id: number;
+  type: EntityTypes;
+  name: string;
+  designation: string;
+  countCompleted?: number;
+}
+
 export interface IDeficitCompectationItem extends ITableItemState {
   id: number;
+  parent?: IParentDeficitComplectation;
   assembleId?: number;
   metalloworkingId?: number;
   type: SpetificationEntityKeys;
@@ -80,4 +92,8 @@ export interface IDeficitCompectationTableProps extends IDataTestidProp {
 
 export interface IDeficitComplectationTableEmit {
   (e: 'unmount-select', items: IDeficitComplectationArrItems<number>[]): void;
+}
+
+export interface IDeepDeficitForObjectProps extends IYModal {
+  assembly: ModelAssemble | null | undefined;
 }

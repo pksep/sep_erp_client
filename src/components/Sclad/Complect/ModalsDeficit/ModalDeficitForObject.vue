@@ -16,6 +16,7 @@
         type="outline"
         size="small"
         :data-testid="`${props.dataTestid}-ButtonFullDeficit`"
+        @click="handleClickOnDeepDeficit"
       >
         Сформировать полный дефицит
       </YButton>
@@ -26,6 +27,7 @@
       >
         <DeficitObjectTable
           class="modal-deficit-for-object__table"
+          is-full
           :item="state.izd"
           :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
         />
@@ -43,6 +45,12 @@
           />
         </Accordion>
       </div>
+
+      <ModalDeepDeficitForObject
+        :assembly="state.assembly"
+        :open="state.isShowDeepDeficitModal"
+        @unmount-close="unmountCloseModal"
+      />
     </template>
 
     <template #bottom>
@@ -90,6 +98,7 @@ import {
   IDeficitObjectItem,
   IModalDeficitForObjectProps
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
+import ModalDeepDeficitForObject from '@/components/Sclad/Complect/ModalsDeficit/ModalDeepDeficitForObject.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
@@ -108,8 +117,11 @@ defineOptions({
 });
 
 const assebleStore = useAssembleStore();
-const { setComplectations, state: stateComplectation } =
-  useDeficitComplectation();
+const {
+  setComplectations,
+  state: stateComplectation,
+  resetComplectations
+} = useDeficitComplectation();
 
 const props = withDefaults(defineProps<IModalDeficitForObjectProps>(), {
   dataTestid: 'ModalDeficitForObject'
@@ -120,15 +132,25 @@ const state = reactive<{
   loader: boolean;
   assembly: ModelAssemble | null;
   izd: IDeficitObjectItem | null;
+  isShowDeepDeficitModal: boolean;
 }>({
   loader: false,
   assembly: null,
-  izd: null
+  izd: null,
+  isShowDeepDeficitModal: false
 });
 
 const unmountClose = () => emit('unmount-close');
 const unmountEndAnimation = () => emit('unmount-end-animation');
 const unmountUnmounted = () => emit('unmount-unmounted');
+
+const unmountCloseModal = (): void => {
+  state.isShowDeepDeficitModal = false;
+};
+
+const handleClickOnDeepDeficit = (): void => {
+  state.isShowDeepDeficitModal = true;
+};
 
 /**
  * Получает, форматирует и устанавливает изделие
@@ -208,7 +230,7 @@ const init = async (): Promise<void> => {
 const reset = (): void => {
   state.assembly = null;
   state.izd = null;
-  stateComplectation.complectations = [];
+  resetComplectations();
 };
 
 watch(
