@@ -539,6 +539,7 @@ export default {
       date: 'Дата',
       operation: 'Операция',
       essence: 'Сущность',
+      timeInMark: 'Время в отметке н-ч/мин',
       oneItem: 'За 1 шт.',
       party: 'За партию',
       allTime: 'Всего н-ч/мин',
