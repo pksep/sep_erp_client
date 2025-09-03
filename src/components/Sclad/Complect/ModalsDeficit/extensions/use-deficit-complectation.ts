@@ -344,7 +344,7 @@ const useDeficitComplectation = () => {
         metalloworkingId = metalloworkingEntity.id;
 
         // Получаем процент готовности
-        if ('precentCreated' in metalloworking) {
+        if (metalloworking && 'precentCreated' in metalloworking) {
           reandess = +metalloworking.precentCreated;
         }
       }
@@ -362,7 +362,7 @@ const useDeficitComplectation = () => {
         assembleId = assembleEntity.id;
 
         // Получаем процент готовности
-        if ('precentCreated' in assemble) {
+        if (assemble && 'precentCreated' in assemble) {
           reandess = +assemble.precentCreated;
         }
       }
