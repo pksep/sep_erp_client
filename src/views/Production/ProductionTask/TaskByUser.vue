@@ -3,11 +3,29 @@
     <template #title> Производственные задания для пользователя </template>
 
     <template #default>
-      <div class="task-by-user__content">
+      <div class="task-by-user__content" id="task-by-user-content">
         <div class="task-by-user__label">
           <div class="task-by-user__label-title">Сотрудник:</div>
           <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
         </div>
+
+        <YButton
+          class="task-by-user__button"
+          id="task-by-user-print"
+          size="small"
+          @click="handlePrint"
+        >
+          <template #left-icon>
+            <YIcon
+              class="task-by-user__icon"
+              name="printer"
+              width="16"
+              height="16"
+            />
+          </template>
+
+          <template #default> Печать </template>
+        </YButton>
 
         <div v-if="!state.loader" class="task-by-user__list">
           <ExecutiveBody
@@ -47,6 +65,7 @@ import {
   worksHors
 } from '@sep-erp-server/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
+import printJS from 'print-js';
 
 const route = useRoute();
 const router = useRouter();
@@ -189,6 +208,36 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
   };
 };
 
+const handlePrint = (): void => {
+  printJS({
+    printable: 'task-by-user-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Производственная задание',
+    ignoreElements: [
+      'task-by-user-print',
+      'executive-table__th_mark',
+      'executive-table__td_mark'
+    ],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+
+        .link {
+          color: black !important;
+          text-decoration:none !important;
+        }
+      }
+    `
+  });
+};
+
 onMounted(async () => {
   const userId = Number(route.params.userId);
   const taskId = Number(route.params.taskId);
@@ -212,24 +261,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.operation-table {
-  width: 40%;
-}
-
-.btn-control {
-  margin-top: 34px;
-}
-
-.add-time-btn {
-  margin: 0px;
-  padding: 0px;
-  width: 200px;
-  height: 25px;
-}
-
-.task-by-user {
-}
-
 .task-by-user__content,
 .task-by-user__list {
   display: flex;
@@ -242,11 +273,12 @@ onMounted(async () => {
   font-size: 18px;
 }
 
-.task-by-user__label-title {
-}
-
 .task-by-user__employee {
   color: var(--blue1);
   font-weight: 700;
+}
+
+.task-by-user__button {
+  align-self: flex-start;
 }
 </style>
