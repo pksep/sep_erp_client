@@ -49,7 +49,6 @@
  * Кликнул на селект "Добавить" - "Сборочную единицу (тип СБ)"
  */
 // import { ModuleInclude } from '@sep-erp-server/zod-shared';
-import { random } from 'lodash';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
