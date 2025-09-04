@@ -3,6 +3,7 @@ import {
   ActionEntityTypes,
   GetResultWorkingPaginationDto
 } from '@sep-erp-server/zod-shared';
+import { Ref } from 'vue';
 
 export enum StatusKitsEnum {
   work = 'В работе',
@@ -44,4 +45,12 @@ export interface ISwtichItem<T> {
 export interface ISwitchEmitItem<T> {
   index: number;
   value: T;
+}
+
+export interface PaginationProps {
+  paginationFunction: (params: { page: number }) => Promise<void>;
+  itemsCount: number;
+  itemsLength: number;
+  tableRef?: Ref<{ scrollToTop: () => void } | unknown>;
+  type: ActionEntityTypes;
 }

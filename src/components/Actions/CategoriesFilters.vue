@@ -15,6 +15,7 @@
 <script setup lang="ts">
 import {
   ICategoriesFiltersEmit,
+  ICategoriesFiltersProps,
   TChooseActionEntityTypes
 } from '@/components/Actions/interfaces/interfaces';
 import { IOption } from '@/components/interface';
@@ -33,6 +34,43 @@ defineOptions({
 
 const emit = defineEmits<ICategoriesFiltersEmit>();
 
+const props = withDefaults(defineProps<ICategoriesFiltersProps>(), {
+  dataTestid: 'CategoriesFilters',
+  i18nName: 'entityNames',
+  defaultValue: 'all',
+  includeCategory: [
+    ActionEntityTypes.product,
+    ActionEntityTypes.cbed,
+    ActionEntityTypes.rack,
+    ActionEntityTypes.shcomplit,
+    ActionEntityTypes.detal,
+    ActionEntityTypes.equipment,
+    ActionEntityTypes.provider,
+    ActionEntityTypes.document,
+    ActionEntityTypes.material,
+    ActionEntityTypes.instrument,
+    ActionEntityTypes.shipment,
+    ActionEntityTypes.tech_process,
+    ActionEntityTypes.buyer,
+    ActionEntityTypes.inventary,
+    ActionEntityTypes.metaloworking,
+    ActionEntityTypes.ass,
+    ActionEntityTypes.assembly_kit,
+    ActionEntityTypes.stock_order,
+    ActionEntityTypes.stock_order_item,
+    ActionEntityTypes.operation,
+    ActionEntityTypes.mark,
+    ActionEntityTypes.user,
+    ActionEntityTypes.role,
+    ActionEntityTypes.issue,
+    ActionEntityTypes.movement_object,
+    ActionEntityTypes.waybill,
+    ActionEntityTypes.deliveries,
+    ActionEntityTypes.production_task,
+    ActionEntityTypes.type_operation
+  ]
+});
+
 const state = reactive<{
   instance: ComponentInternalInstance;
   options: ComputedRef<IOption<TChooseActionEntityTypes>[]>;
@@ -40,51 +78,21 @@ const state = reactive<{
   instance: getCurrentInstance(),
   options: computed(() => {
     const result: IOption<TChooseActionEntityTypes>[] = [];
-    const availeble: ActionEntityTypes[] = [
-      ActionEntityTypes.product,
-      ActionEntityTypes.cbed,
-      ActionEntityTypes.rack,
-      ActionEntityTypes.shcomplit,
-      ActionEntityTypes.detal,
-      ActionEntityTypes.equipment,
-      ActionEntityTypes.provider,
-      ActionEntityTypes.document,
-      ActionEntityTypes.material,
-      ActionEntityTypes.instrument,
-      ActionEntityTypes.shipment,
-      ActionEntityTypes.tech_process,
-      ActionEntityTypes.buyer,
-      ActionEntityTypes.inventary,
-      ActionEntityTypes.metaloworking,
-      ActionEntityTypes.ass,
-      ActionEntityTypes.assembly_kit,
-      ActionEntityTypes.stock_order,
-      ActionEntityTypes.stock_order_item,
-      ActionEntityTypes.operation,
-      ActionEntityTypes.mark,
-      ActionEntityTypes.user,
-      ActionEntityTypes.role,
-      ActionEntityTypes.issue,
-      ActionEntityTypes.movement_object,
-      ActionEntityTypes.waybill,
-      ActionEntityTypes.deliveries,
-      ActionEntityTypes.production_task,
-      ActionEntityTypes.type_operation
-    ];
 
-    result.push({
-      key: 'all',
-      value: $tt('entityNames.all')
-    });
-    for (const key of Object.keys(ActionEntityTypes)) {
-      const i18nValue = $tt('entityNames', key);
+    if (!props.i18nName.startsWith('archiveTable')) {
+      result.push({
+        key: 'all',
+        value: $tt(`${props.i18nName}.all`)
+      });
+    }
+    for (const key of props.includeCategory) {
+      const i18nValue = $tt(props.i18nName, key);
 
-      if (i18nValue === key || !availeble.includes(ActionEntityTypes[key]))
-        continue;
+      if (i18nValue === key || !props.includeCategory.includes(key)) continue;
 
       result.push({
         key: ActionEntityTypes[key],
-        value: $tt('entityNames', key)
+        value: $tt(props.i18nName, key)
       });
     }
 
@@ -92,7 +100,9 @@ const state = reactive<{
   })
 });
 
-const model = defineModel<TChooseActionEntityTypes>({ default: 'all' });
+const model = defineModel<TChooseActionEntityTypes>({
+  default: 'all'
+});
 
 const $tt = state.instance.appContext.config.globalProperties.$tt;
 

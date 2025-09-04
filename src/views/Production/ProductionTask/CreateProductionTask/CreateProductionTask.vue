@@ -58,6 +58,7 @@
                   @unmount-change-position="items => unmountPosition(items)"
                   :data-testid="`CreateProductionTask-CommonTable-${state.productionOperationType}`"
                   @scroll="callPagination"
+                  @search="handleSearch"
                 />
                 <MiniLoader
                   v-if="state.loader && state.items.length === 0"
@@ -385,6 +386,10 @@ const callPagination = event => {
     scrollElement: '.scroll-wrapper__slot',
     doc: document
   });
+};
+
+const handleSearch = async (searchStr: string): Promise<void> => {
+  await unmountRefreshFilter({ ...state.filterObject, searchStr });
 };
 
 const saveProductionTask = async (isNew = true) => {
