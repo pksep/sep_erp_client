@@ -19,7 +19,11 @@
             :data-testid="`${props.dataTestid}-Content-DeficitObjectTable`"
           />
 
-          <div class="modal-deep-deficit-for-object__info"></div>
+          <TableAssemblyOrdes
+            class="modal-deep-deficit-for-object__info"
+            :shipemnt-orders="stateOrders.shipmentOrders"
+            :storage-orders="[]"
+          />
         </div>
 
         <div class="modal-deep-deficit-for-object__complectation-content">
@@ -56,6 +60,8 @@
 </template>
 
 <script setup lang="ts">
+import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
+import TableAssemblyOrdes from '@/components/Assembly/TableAssemblyOrdes.vue';
 import DeficitComplectationTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitComplectationTable.vue';
 import DeficitObjectTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitObjectTable.vue';
 import useDeficitComplectation from '@/components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation';
@@ -78,6 +84,8 @@ import { reactive, watch } from 'vue';
 defineOptions({
   name: 'ModalDeepDeficitForObject'
 });
+
+const { setOrders, state: stateOrders } = useAssemblyOrders();
 
 const {
   setDeepComplectations,
@@ -154,13 +162,17 @@ const init = async (): Promise<void> => {
 
   state.loader = true;
 
-  await setDeepComplectations(props.assembly);
+  const promises = [
+    setOrders(state.assembly),
+    setDeepComplectations(props.assembly)
+  ];
+
+  await Promise.all(promises);
 
   state.loader = false;
 };
 
 const reset = (): void => {
-  state.izd = null;
   resetComplectations();
 };
 
@@ -193,6 +205,7 @@ watch(
 .modal-deep-deficit-for-object__row {
   display: flex;
   gap: 15px;
+  align-items: flex-start;
 }
 
 .modal-deep-deficit-for-object__complectation-content,
@@ -201,6 +214,7 @@ watch(
 }
 
 .modal-deep-deficit-for-object__info {
+  width: 552px;
 }
 
 .modal-deep-deficit-for-object__complectation-content {

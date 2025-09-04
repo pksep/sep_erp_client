@@ -632,8 +632,6 @@ const useDeficitComplectation = () => {
 
     if (!res) return;
 
-    console.log(res);
-
     const promises = [
       setDeepDeficitItems(assembly, res.cbs, SpetificationEntityKeys.listCbed),
       setDeepDeficitItems(
