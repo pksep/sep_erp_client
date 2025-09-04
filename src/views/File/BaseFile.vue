@@ -208,7 +208,7 @@ h3.base-file__heading {
 
 div.base-file-page {
   display: grid;
-  grid-template-columns: 0.7fr 0.5fr;
+  grid-template-columns: 0.7fr 1fr;
   gap: 20px;
 }
 
@@ -233,5 +233,12 @@ div.base-file-page__btns {
 :deep(.dnd-yui-kit__label) {
   margin: 0;
   --background: #ffffff;
+}
+
+@media screen and (width <= 1300px) {
+  div.base-file-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
 }
 </style>

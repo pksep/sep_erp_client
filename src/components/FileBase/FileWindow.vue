@@ -20,13 +20,13 @@
     </div>
 
     <div
+      v-if="props.inModal"
       :class="[
         { 'in-modal': props.inModal, 'file-window__table-wrapper': true }
       ]"
       :data-testid="`${props.dataTestid}-FileTable-Wrapper`"
     >
       <SelectFileTable
-        v-if="props.inModal"
         ref="refTable"
         class="file-window__table"
         :documents="filteredDocuments"
@@ -37,22 +37,22 @@
         @select="setChecked"
         :data-testid="`${props.dataTestid}-FileTable`"
       />
-      <Tables
-        v-else
-        ref="refTable"
-        class="file-window__table"
-        :data-testid="`${props.dataTestid}-Table`"
-        :documents="state.filesByParams"
-        @push-file="getFilesToClick"
-        @db-push-file="dbPushFile"
-        @key-search="keySearch"
-        @pagination="callPagination"
-      />
     </div>
+    <UniTable
+      v-else
+      class="file-window__table-wrapper"
+      :data-testid="`${props.dataTestid}-Table`"
+      translation-prefix="fileTable"
+      :data="state.data"
+      @unmount-click="getFilesToClick"
+      @unmount-dbl-click="dbPushFile"
+      @unmount-search="keySearch"
+      @unmount-scroll="callPagination"
+    />
 
     <YButton
       size="small"
-      class="add_button"
+      class="button__add"
       @click="setSelected"
       v-if="props.inModal"
       :data-testid="`${props.dataTestid}-AddButton`"
@@ -66,13 +66,18 @@
   </div>
 </template>
 <script setup lang="ts">
-import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useFilesStore } from '@/stores/files';
-import { FileType, FileCategory } from '@sep-erp-server/zod-shared';
+import {
+  FileType,
+  FileCategory,
+  ActionEntityTypes
+} from '@sep-erp-server/zod-shared';
 import SelectFileTable from '@/components/FileBase/SelectFileTable.vue';
+import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
+import { useFileTable } from './extenstions/use-file-table';
 
 const filesStore = useFilesStore();
 
@@ -112,10 +117,22 @@ const state = reactive({
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
   category: ['Все', 'Архив', 'Без связи', 'Без типа'],
-  defaultCategory: 0,
-  dropdownDefaultValue: '',
+  defaultCategory: '0',
+  dropdownDefaultValue: '' as '' | FileType,
   selectedDocuments: [],
-  checkedDocuments: []
+  checkedDocuments: [],
+  data: {
+    type: ActionEntityTypes.document,
+    placeholder: 'Поиск по наименованию',
+    header: [
+      { label: 'number' },
+      { label: 'type' },
+      { label: 'name' },
+      { label: 'updatedAt' },
+      { label: 'description' }
+    ],
+    body: []
+  }
 });
 
 const filteredDocuments = computed(() =>
@@ -126,8 +143,6 @@ const filteredDocuments = computed(() =>
 
 const allFilesLink = ref();
 
-const refTable = ref(null);
-
 const getFilesToClick = file => {
   emits('getFilesToClick', file);
 };
@@ -136,15 +151,19 @@ const dbPushFile = file => {
   emits('dbPushFile', file);
 };
 
-const fetchFiles = async filterOptions => {
-  await filesStore.fetchFilesByParams({
+const fetchFiles = async (filterOptions: {
+  typeFile: FileType | null;
+  category: FileCategory | null;
+}): Promise<void> => {
+  await filesStore._fetchFilesByParams({
     searchString: state.searchData,
     page: state.currentPage,
     filterOptions
   });
+  state.data = { ...state.data, ...useFileTable(state) };
 };
 
-const getType = (item: string): FileType =>
+const getType = (item: '' | FileType): FileType | '' =>
   Object.keys(state.fileTypeMap).find(key => state.fileTypeMap[key] === item);
 
 const getCategory = (index: number): FileCategory | null => {
@@ -155,7 +174,6 @@ const getCategory = (index: number): FileCategory | null => {
 };
 
 const changeParams = async (type, val): Promise<void> => {
-  refTable.value.scrollToTop();
   if (type === 'typeFile') {
     if (state.filterOptions.category === FileCategory.nonType) {
       state.defaultCategory = state.category[0];
@@ -211,7 +229,7 @@ const callPagination = (event: Event): void => {
     itemsCount: state.filesByParamsCount,
     itemsLength: state.filesByParams.length,
     state: state,
-    scrollElement: '.file-window__table'
+    scrollElement: '.scroll-wrapper__slot'
   });
   state.loader = false;
 };
@@ -250,13 +268,41 @@ onMounted(async (): Promise<void> => {
 .file-window__table-wrapper {
   display: grid;
   justify-items: center;
+  min-width: calc(100vw - 939px);
   align-items: center;
-  min-width: calc((100vw - 240px) / 2);
-  background-color: white;
   border-radius: 15px;
 
   &.in-modal {
     min-width: min-content;
+  }
+}
+
+:deep(.uni-table__table) {
+  height: calc(100vh - 350px);
+  padding: 15px;
+  padding-right: 6px;
+  --th-vertical-padding: 26px;
+  --th-horizontal-padding: 8px;
+  & th.uni-table__th {
+    line-height: 100%;
+  }
+  & td.uni-table__td {
+    overflow-wrap: anywhere;
+  }
+  & th.uni-table__th.uni-table__number {
+    width: 68px;
+  }
+  & th.uni-table__th.uni-table__type {
+    width: 104px;
+  }
+  & th.uni-table__th.uni-table__name {
+    width: 475px;
+  }
+  & th.uni-table__th.uni-table__updatedAt {
+    width: 104px;
+  }
+  & th.uni-table__th.uni-table__description {
+    width: 198px;
   }
 }
 
@@ -282,8 +328,14 @@ onMounted(async (): Promise<void> => {
   font-size: 14px;
 }
 
-.add_button {
+button.button__add {
   margin-top: 10px;
   margin-left: auto;
+}
+
+@media screen and (width <= 1300px) {
+  :deep(.uni-table__table) {
+    width: calc(100vw - 289px);
+  }
 }
 </style>

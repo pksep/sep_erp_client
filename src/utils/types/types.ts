@@ -44,3 +44,8 @@ export type TableHeaderConfig = Record<
   'header' | 'subHeader',
   TableHeaderItem[]
 >;
+
+export type ClassValue =
+  | string
+  | Record<string, boolean>
+  | (string | Record<string, boolean>)[];
