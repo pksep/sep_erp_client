@@ -283,7 +283,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
+import { reactive, ref, watchEffect, watch } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import {
   IzdType,
@@ -307,7 +307,6 @@ const state = reactive({
   inputs: '',
   showProviders: false,
   keyProvidersModal: random(1, 999),
-  openModal: false,
   selectedCbEd: null,
   getAccessoryFields: null,
   show_node_modal: false,
@@ -362,7 +361,6 @@ const openDrafts = async () => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
   emits('unmount');
 };
 
@@ -391,7 +389,7 @@ const updateCbedForModal = async (): Promise<void> => {
   if (techProcesses) state.selectedCbEd.techProcesses = techProcesses;
 
   state.loader = false;
-  if (isEmpty(state.selectedCbEd)) return (state.openModal = false);
+  if (isEmpty(state.selectedCbEd)) return closeModal();
 
   if (state.selectedCbEd.materialList)
     state.materialList = state.selectedCbEd.materialList;
@@ -405,9 +403,10 @@ const updateCbedForModal = async (): Promise<void> => {
 watch(
   () => props.open,
   async () => {
-    if (!props.id) return (state.openModal = false);
-    state.openModal = props.open;
-    await updateCbedForModal();
+    if (props.open) {
+      if (!props.id) closeModal();
+      await updateCbedForModal();
+    }
   }
 );
 
@@ -415,15 +414,6 @@ watchEffect(() => {
   if (!state.selectedCbEd) return;
   const { cbed, products } = state.selectedCbEd;
   state.getAccessoryFields = { cbeds: cbed, products };
-});
-
-onMounted(async () => {
-  if (!props.id) return (state.openModal = false);
-
-  if (!props.open) {
-    state.openModal = true;
-  }
-  await updateCbedForModal();
 });
 
 const changeSlide = (id: number): void => {

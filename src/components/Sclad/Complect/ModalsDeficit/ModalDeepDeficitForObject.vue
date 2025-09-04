@@ -58,6 +58,44 @@
         </div>
       </div>
     </template>
+
+    <template #bottom>
+      <div class="modal-deep-deficit-for-object__buttons">
+        <YButton
+          class="modal-deep-deficit-for-object__button"
+          type="outline"
+          @click="handleRefresh"
+        >
+          Обновить
+        </YButton>
+
+        <YButton class="modal-deep-deficit-for-object__button" type="outline">
+          <template #left-icon>
+            <YIcon
+              class="modal-deep-deficit-for-object__icon"
+              name="printer"
+              width="16"
+              height="16"
+            />
+          </template>
+
+          <template #default> Печать комплектации </template>
+        </YButton>
+
+        <YButton class="modal-deep-deficit-for-object__button" type="outline">
+          <template #left-icon>
+            <YIcon
+              class="modal-deep-deficit-for-object__icon"
+              name="printer"
+              width="16"
+              height="16"
+            />
+          </template>
+
+          <template #default> Печать страницы </template>
+        </YButton>
+      </div>
+    </template>
   </ModalRight>
 </template>
 
@@ -109,6 +147,11 @@ const state = reactive<{
   loader: false,
   izd: null
 });
+
+const handleRefresh = (): void => {
+  reset();
+  init();
+};
 
 /**
  * Получает, форматирует и устанавливает изделие
