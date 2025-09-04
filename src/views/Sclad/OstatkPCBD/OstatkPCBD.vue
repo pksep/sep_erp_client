@@ -7,7 +7,7 @@
     <template #default>
       <section data-testid="OstatkPCBD-Section" class="ostatki-pcbd__section">
         <OstatkiPCBDTable
-          type="product"
+          :type="ActionEntityTypes.product"
           :items="state.allProduct"
           :items-count="state.allProductsCount"
           :is-show-in-kit="false"
@@ -31,13 +31,13 @@
           data-testid="OstatkPCBD-Product"
         />
         <OstatkiPCBDTable
-          type="cbed"
+          :type="ActionEntityTypes.cbed"
           :items="state.allCbed"
           :is-show-in-kit="true"
           :items-count="state.totalCbedCount"
           :entity="state.activeEntity['cbed']"
           :title="$tt('tables.cbed.title')"
-          :list-cbed-ids-props="state.listCbedIds"
+          :relative-data="state.relative"
           :key-search-text="$tt('tables.cbed.placeholder')"
           @pagination-fetch="
             async data => {
@@ -54,13 +54,13 @@
           data-testid="OstatkPCBD-Cbed"
         />
         <OstatkiPCBDTable
-          type="detal"
+          :type="ActionEntityTypes.detal"
           :items="state.allDetal"
           :items-count="state.allDetalCount"
           :is-show-in-kit="true"
           :title="$tt('tables.detal.title')"
           :entity="state.activeEntity['detal']"
-          :list-detal-ids-props="state.listDetalIds"
+          :relative-data="state.relative"
           :key-search-text="$tt('tables.cbed.placeholder')"
           @click-item="setDetal"
           @pagination-fetch="
@@ -112,7 +112,11 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  EntityTypes,
+  ParentTypeEnum
+} from '@sep-erp-server/zod-shared';
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
@@ -138,7 +142,10 @@ const state = reactive({
     product: false,
     confirmModal: false
   },
-
+  relative: {
+    parentType: null,
+    parentId: null
+  },
   loader: false,
   allDetal: computed(() => detalStore.allDetal),
   allCbed: computed(() => cbedStore.allCbed),
@@ -190,6 +197,10 @@ const setCbed = ({ item, isActive }) => {
     isActive,
     isPassive: false
   };
+  state.relative = {
+    parentId: item.id,
+    parentType: ParentTypeEnum.cbed
+  };
   useSet({ entity: 'product', isActive });
   if (
     state.activeEntity['detal']?.isActive ||
@@ -199,9 +210,9 @@ const setCbed = ({ item, isActive }) => {
     state.activeEntity['detal'].isPassive = false;
   }
 
-  if (Array.isArray(item.listDetal)) {
-    state.listDetalIds = item.listDetal.map(listDetalItem => listDetalItem.id);
-  }
+  // if (Array.isArray(item.listDetal)) {
+  //   state.listDetalIds = item.listDetal.map(listDetalItem => listDetalItem.id);
+  // }
 };
 
 const setProduct = ({ item, isActive }) => {
@@ -210,6 +221,12 @@ const setProduct = ({ item, isActive }) => {
     isActive,
     isPassive: false
   };
+
+  state.relative = {
+    parentId: item.id,
+    parentType: ParentTypeEnum.product
+  };
+
   if (
     state.activeEntity['cbed']?.isActive ||
     state.activeEntity['cbed']?.isPassive

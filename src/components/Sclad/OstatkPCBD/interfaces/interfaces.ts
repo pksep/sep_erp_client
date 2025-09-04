@@ -1,13 +1,18 @@
 import type { IDataTestidProp } from '@/utils/types/types';
+import { ActionEntityTypes, ParentTypeEnum } from '@sep-erp-server/zod-shared';
 
 export interface IOstatkiPCBDTableProps extends IDataTestidProp {
-  type?: string;
+  type?: ActionEntityTypes;
   items?: any[];
   itemsCount?: number;
   isShowInKit?: boolean;
   title?: string;
   keySearchText?: string;
   listDetalIdsProps?: number[];
+  relativeData: {
+    parentType: ParentTypeEnum | null;
+    parentId: number | null;
+  };
   listCbedIdsProps?: number[];
   entity?: {
     id: number;
