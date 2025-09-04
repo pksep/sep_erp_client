@@ -178,11 +178,10 @@
             >
               {{ mark.kol }}
             </YTableTd>
-
             <YTableTd data-testid="ResultWork-TbodyRow-PreTime" class="center">
               {{
                 getTimeFromMinute(
-                  getTime(mark.operation_execution_time).preTime
+                  getTime(mark.operation_execution_time).count * mark.kol
                 )
               }}
             </YTableTd>
@@ -396,7 +395,7 @@ const openDescription = (description: string): void => {
 };
 
 const getTime = operation => {
-  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
+  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0, count: 0 };
   const ot = new OperationTime(operation);
   return ot;
 };
