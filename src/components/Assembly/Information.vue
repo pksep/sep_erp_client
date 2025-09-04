@@ -325,7 +325,6 @@ import { computed, onMounted, reactive } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
 import {
   ActionEntityTypes,
-  dateToFormat,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
