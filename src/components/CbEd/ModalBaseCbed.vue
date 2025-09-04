@@ -31,16 +31,16 @@
     />
   </BaseModal>
   <ModalCbed
-    :open="state.isShowCbedModal"
-    :id="state.parametrs_cbed"
+    :open="stateSelect.showModal.cbed"
+    @unmount="closeModal(EntityTypes.cbed)"
+    :id="stateSelect.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
-    @unmount="unmountCloseModal"
   />
   <ModalProduct
-    :open="state.isShowProductModal"
-    :id="state.parametrs_product"
+    :open="stateSelect.showModal.product"
+    @unmount="closeModal(EntityTypes.product)"
+    :id="stateSelect.parametrs.product"
     :data-testid="`${props.dataTestid}-ModalProduct`"
-    @unmount="unmountCloseModal"
   />
 </template>
 <script setup lang="ts">
@@ -51,7 +51,6 @@
  * Кликнул на селект "Добавить" - "Сборочную единицу (тип СБ)"
  */
 // import { ModuleInclude } from '@sep-erp-server/zod-shared';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -84,13 +83,6 @@ const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
 
 const state = reactive({
   isDisabledAdd: true,
-  tr: null,
-  tr_cb: null,
-  tr_product: null,
-  oneProductListCbed: [],
-  parametrs_cbed: null,
-  parametrs_product: null,
-  cbedModalKey: 0,
   units: ['шт', 'л', 'кг', 'м', 'м.куб'],
   selectedItem: {
     id: null,
@@ -104,13 +96,6 @@ const state = reactive({
   isShowProductModal: false,
   isShowCbedModal: false
 });
-
-const unmountCloseModal = (): void => {
-  state.isShowCbedModal = false;
-  state.isShowProductModal = false;
-  state.parametrs_cbed = null;
-  state.parametrs_product = null;
-};
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   const parentCbedIds = props.parentCbeds.map(item => item.id);
@@ -128,45 +113,6 @@ const responseAdd = (): void => {
     stateSelect.isDisabled = true;
     state.isDisabledAdd = true;
   }
-};
-
-const infoModalCbed = ({ cb }) => {
-  if (!cb) return false;
-  state.parametrs_cbed = cb.id;
-  state.isShowCbedModal = true;
-};
-
-const setProduct = async ({ product, e }) => {
-  state.selected.cbed = null;
-  if (state.selected.product !== null) {
-    state.tr_product.classList.remove('passive');
-  }
-  if (state.selected.product?.id === product.id) {
-    e.classList.remove('active');
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
-    state.selected.product = null;
-    state.isDisabled = true;
-    return;
-  }
-
-  const res = await productStore.getAllProductById({
-    id: product.id
-  });
-  if (!res) return false;
-  state.selected.product = res;
-
-  productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
-  state.oneProductListDetal = res.listDetal;
-
-  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
-};
-
-const infoModalProduct = product => {
-  if (!product) return false;
-  state.parametrs_product = product.id;
-  state.isShowProductModal = true;
 };
 
 onMounted(() => {

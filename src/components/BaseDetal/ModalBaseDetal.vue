@@ -32,14 +32,14 @@
     />
   </BaseModal>
   <ModalProduct
-    :open="state.isShowProductModal"
-    :id="state.parametrs.product"
-    @unmount="unmountCloseModal"
+    :open="stateSelect.showModal.product"
+    :id="stateSelect.parametrs.product"
+    @unmount="closeModal(EntityTypes.product)"
   />
   <ModalCbed
-    :open="state.isShowCbedModal"
-    :id="state.parametrs.cbed"
-    @unmount="unmountCloseModal"
+    :open="stateSelect.showModal.cbed"
+    :id="stateSelect.parametrs.cbed"
+    @unmount="closeModal(EntityTypes.cbed)"
   />
   <ModalDetal
     :open="stateSelect.showModal.detal"
@@ -54,12 +54,6 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
-import { random } from 'lodash';
-import { eSelectSpan, ModuleInclude } from '@sep-erp-server/zod-shared';
-import BaseModal from '@/layouts/BaseModal';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { computed, onMounted, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
@@ -95,25 +89,6 @@ const {
 
 const state = reactive({
   isDisabledAdd: false,
-  selected: {
-    product: null,
-    cbed: null,
-    detal: null
-  },
-  tr: {
-    product: null,
-    cbed: null,
-    detal: null
-  },
-  parametrs: {
-    product: null,
-    detal: null,
-    cbed: null,
-    detalKey: random(1, 999)
-  },
-  isShowProductModal: false,
-  isShowCbedModal: false,
-  isDisabled: true,
   detalList: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -122,33 +97,8 @@ const state = reactive({
   idsToIgnore: []
 });
 
-const unmountCloseModal = (): void => {
-  state.isShowCbedModal = false;
-  state.isShowProductModal = false;
-  state.parametrs.detal = null;
-  state.parametrs.product = null;
-  state.parametrs.cbed = null;
-};
-
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
-};
-
-const infoDetal = detal => {
-  state.parametrs.detal = detal.id;
-  state.parametrs.detalKey = random(1, 999);
-};
-
-const infoModalCbed = ({ cb }) => {
-  if (!cb) return false;
-  state.parametrs.cbed = cb.id;
-  state.isShowCbedModal = true;
-};
-
-const infoModalProduct = product => {
-  if (!product) return false;
-  state.parametrs.product = product.id;
-  state.isShowProductModal = true;
 };
 
 const response = (list: IListType[]): void => {
