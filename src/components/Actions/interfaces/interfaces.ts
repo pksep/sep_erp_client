@@ -12,7 +12,6 @@ export interface ITableActionProps extends IDataTestidProp {
 
 export interface ITooltipProps extends IDataTestidProp {
   entityId: number;
-  dataTestid?: string;
 }
 
 export interface IModalChainProps extends IDataTestidProp {
@@ -35,4 +34,10 @@ export interface IAction
     Omit<IDataBaseEntity, 'updatedAt'> {
   action?: string[];
   user?: Pick<IUser, 'id' | 'login'>;
+}
+
+export interface ICategoriesFiltersProps extends IDataTestidProp {
+  i18nName?: string;
+  defaultValue?: TChooseActionEntityTypes;
+  includeCategory?: ActionEntityTypes[];
 }

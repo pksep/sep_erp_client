@@ -725,7 +725,7 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .metalloworking-table__th_image,
@@ -734,7 +734,7 @@ th.metalloworking-table__th {
 }
 
 .metalloworking-table__th_name {
-  width: 406px;
+  width: 205px;
 }
 
 .metalloworking-table__th_ordered-by-production,

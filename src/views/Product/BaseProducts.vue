@@ -23,24 +23,27 @@
         data-testid="BaseProducts-Tables-Container"
       >
         <TableProduct
-          data-testid="BaseProducts-Table-Product"
-          @unmount_set_product="setProduct"
-          @unmount_db_set_product="infoModalProduct"
+          data-testid="BaseDetals-Table-Product"
+          @unmount-set="setProduct"
+          @unmount-db-set="handleModalProduct"
+          :status="stateSelect.status.product"
           :filter-params="state.filterParams"
         />
         <TableCbed
-          data-testid="BaseProducts-Table-Cbed"
-          @unmount_set_cbed="setCbed"
-          @unmount_db_set_cbed="infoModalCbed"
+          data-testid="BaseDetals-Table-Cbed"
+          @unmount-set="setCbed"
+          @unmount-db-set="handleModalCbed"
+          :status="stateSelect.status.cbed"
           :filter-params="state.filterParams"
-          :listCbed="state.oneProductListCbed"
+          :list-cbed="stateSelect.oneProductListCbed"
         />
         <TableDetal
-          data-testid="BaseProducts-Table-Detal"
-          @unmount_set_detal="setDetals"
-          @unmount_db_set_detal="infoDetal"
+          data-testid="BaseDetals-Table-Detal"
+          @unmount-set="setDetals"
+          @unmount-db-set="handleModalDetal"
+          :status="stateSelect.status.detal"
           :filter-params="state.filterParams"
-          :listDetal="state.oneProductListDetal"
+          :list-detal="stateSelect.oneProductListDetal"
         />
       </section>
       <div class="productsdb__editing" v-if="state.hasAcess">
@@ -57,7 +60,7 @@
         </YButton>
         <YButton
           size="small"
-          :disabled="state.isDisabled"
+          :disabled="stateSelect.isDisabled"
           @click="createCopy"
           data-testid="BaseProducts-Button-CreateCopy"
         >
@@ -69,7 +72,7 @@
         <YButton
           data-testid="BaseProducts-Button-Edit"
           size="small"
-          :disabled="state.isDisabled"
+          :disabled="stateSelect.isDisabled"
           @click="edit"
         >
           <template v-slot:left-icon>
@@ -79,7 +82,7 @@
         </YButton>
         <YButton
           size="small"
-          :disabled="state.isDisabled"
+          :disabled="stateSelect.isDisabled"
           @click="openBanDialog"
           data-testid="BaseProducts-Button-Archive"
         >
@@ -137,10 +140,10 @@
     </template>
   </YDialog>
   <ModalDetal
-    :data-testid="`BaseProducts-Modal-Detal${state.detalModalKey}`"
-    v-if="state.parametrs_detal"
-    :id="state.parametrs_detal"
-    @unmount="state.parametrs_detal = null"
+    :open="stateSelect.showModal.detal"
+    :id="stateSelect.parametrs.detal"
+    data-testid="BaseDetals-Modal-Detal"
+    @unmount="closeModal(EntityTypes.detal)"
   />
   <ModalCbed
     :id="state.parametrs_cbed"
@@ -156,32 +159,43 @@
   />
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
-import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { computed, reactive, watch } from 'vue';
-import Filter from '@/UI/Filter.vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import TableCbed from '@/components/CbEd/TableCbed.vue';
-import TableDetal from '@/components/BaseDetal/TableDetal.vue';
-import TableProduct from '@/components/BaseProduct/TableProduct.vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useDetalsSelection } from '@/extensions/use-detals-selection';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
-import { ModuleInclude, ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
+import Filter from '@/UI/Filter.vue';
+import TableCbed from '@/components/CbEd/TableCbedNew.vue';
+import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
+import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const router = useRouter();
+
+const {
+  state: stateSelect,
+  setDetals,
+  setCbed,
+  setProduct,
+  handleModalProduct,
+  handleModalCbed,
+  handleModalDetal,
+  closeModal
+} = useDetalsSelection();
 
 const createDialogElements = [
   {
@@ -227,8 +241,6 @@ const state = reactive({
   productOperation: [],
   cbedOperation: [],
   detalOperation: [],
-  oneProductListCbed: [],
-  oneProductListDetal: [],
   isDisabled: true,
 
   filterParams: {
@@ -236,11 +248,6 @@ const state = reactive({
     isSortedByDate: false,
     isSortedByOwn: false,
     isDiscontinued: false
-  },
-  selected: {
-    detal: null,
-    product: null,
-    cbed: null
   },
   selectedItem: {
     id: null,
@@ -278,16 +285,12 @@ const infoModalProduct = product => {
 watch(
   () => state.filterParams,
   () => {
-    state.selected = {
-      detal: null,
-      cbed: null,
-      product: null
-    };
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
+    stateSelect.selected = null;
+    stateSelect.oneProductListCbed = [];
+    stateSelect.oneProductListDetal = [];
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
-    state.isDisabled = true;
+    stateSelect.isDisabled = true;
   }
 );
 
@@ -295,161 +298,46 @@ const unmountCloseConfirm = (): void => {
   state.banDialogOpen = false;
 };
 
-const setDetals = async ({ detal, e }) => {
-  if (state.selected.detal?.id === detal.id) return;
-  const res = await detalStore.getOneDetal({
-    id: detal.id,
-    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
-  });
-  state.selected.detal = res;
-  state.isDisabled = false;
-  detalStore.addOneSelectDetal(res);
-
-  state.tr = eSelectSpan(state.tr, e, 'active');
-  if (state.tr_cb?.classList.contains('active')) {
-    state.tr_cb.classList.replace('active', 'passive');
-    state.selected.cbed.passive = true;
-  }
-};
-
-const infoDetal = () => {
-  if (!state.selected.detal) return false;
-
-  state.detalModalKey = random(1, 999);
-  state.parametrs_detal = state.selected.detal.id;
-};
-
-const setCbed = async ({ cbed, e }) => {
-  if (state.selected.cbed !== null) {
-    state.tr_cb?.classList.remove('passive');
-  }
-  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
-    detalStore.clearFilterDetalByProduct();
-    e.classList.remove('active');
-    state.oneProductListDetal = [];
-    state.isDisabled = true;
-    return (state.selected.cbed = null);
-  }
-  const res = await cbedStore.getOneCbEdById({
-    id: cbed.id
-  });
-  if (!res) return false;
-
-  state.loader = true;
-
-  const result = await cbedStore.getOneCbEdBelongs(res.id);
-  if (!result) return false;
-  res.detals = result.detals;
-  res.products = result.products;
-  state.oneProductListDetal = result.listDetal;
-  state.selected.cbed = res;
-  cbedStore.setOneCbed(res);
-  state.loader = false;
-
-  state.isDisabled = false;
-
-  if (state.tr_product && state.tr_product.classList.contains('active')) {
-    state.tr_product.classList.replace('active', 'passive');
-    state.selected.product.passive = true;
-  }
-
-  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
-};
-
-const setProduct = async ({ product, e }) => {
-  state.selected.cbed = null;
-  if (state.selected.product !== null) {
-    state.tr_product.classList.remove('passive');
-  }
-  if (state.selected.product?.id === product.id) {
-    cbedStore.clearFilterCbedByProduct();
-    detalStore.clearFilterDetalByProduct();
-    e.classList.remove('active');
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
-    state.selected.product = null;
-    state.isDisabled = true;
-    return;
-  }
-
-  state.loader = true;
-  const res = await productStore.getAllProductById({
-    modelsInclude: [],
-    id: product.id
-  });
-  state.loader = false;
-  if (!res) return false;
-  state.selected.product = res;
-
-  productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
-  state.oneProductListDetal = res.listDetal;
-
-  state.isDisabled = false;
-  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
-};
-
 const createCopy = () => {
-  Object.entries(state.selected).map(([type, category]) => {
-    if (category != null && !category?.passive) {
-      router.push({
-        name: editRouteName[type],
-        params: { copy: 'true', id: category.id }
-      });
-    }
-  });
+  const type = stateSelect.selected.type;
+  if (stateSelect.status[type] !== 'passive') {
+    router.push({
+      name: editRouteName[type],
+      params: { copy: 'true', id: stateSelect.selected.id }
+    });
+  }
 };
 
 const edit = () => {
-  Object.entries(state.selected).map(([type, category]) => {
-    if (category != null && !category?.passive) {
-      router.push({
-        name: editRouteName[type],
-        params: { copy: 'false', id: category.id }
-      });
-    }
-  });
+  const type = stateSelect.selected.type;
+  if (stateSelect.status[type] !== 'passive') {
+    router.push({
+      name: editRouteName[type],
+      params: { copy: 'false', id: stateSelect.selected.id }
+    });
+  }
 };
 
 const openBanDialog = () => {
   state.banDialogOpen = !state.banDialogOpen;
-  Object.entries(state.selected).map(async ([type, category]) => {
-    if (category != null && !category?.passive) {
-      switch (type) {
-        case ActionEntityTypes.product:
-          state.selectedItem = {
-            id: category.id,
-            name: category.name,
-            type: type
-          };
-          break;
-        case ActionEntityTypes.cbed:
-          state.selectedItem = {
-            id: category.id,
-            name: category.name,
-            type: type
-          };
-          break;
-        default:
-          state.selectedItem = {
-            id: category.id,
-            name: category.name,
-            type: type
-          };
-          break;
-      }
-    }
-  });
+  const type = stateSelect.selected.type;
+  if (stateSelect.status[type] === 'active') {
+    state.selectedItem = {
+      id: stateSelect.selected.id,
+      name: stateSelect.selected.name,
+      type
+    };
+  }
 };
 
 const banned = async () => {
   const type = state.selectedItem.type;
   switch (type) {
-    case ActionEntityTypes.product:
+    case EntityTypes.product:
       await productStore.fetchDeleteProduct(state.selectedItem.id);
       await productStore.fetchAllProductOperation();
       break;
-    case ActionEntityTypes.cbed:
+    case EntityTypes.cbed:
       await cbedStore.deleteCbedById(state.selectedItem.id);
       await cbedStore.getCbEdOperations();
       break;
@@ -458,7 +346,7 @@ const banned = async () => {
       await detalStore.fetchAllDetalOperation();
       break;
   }
-  state.isDisabled = true;
+  stateSelect.isDisabled = true;
   state.banDialogOpen = false;
 };
 </script>
@@ -521,5 +409,11 @@ const banned = async () => {
   width: 2.85rem;
   height: 2.85rem;
   margin-right: 5px;
+}
+
+@media screen and (width<=1000px) {
+  .detailsdb__tables {
+    grid-template-columns: repeat(1, 0.8fr);
+  }
 }
 </style>

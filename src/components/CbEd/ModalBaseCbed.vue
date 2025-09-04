@@ -2,28 +2,30 @@
   <BaseModal
     title="База сборочных единиц"
     :open-modal="state.openModal"
-    :is-disabled="state.isDisabled"
+    :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listCbed"
     :data-testid="props.dataTestid"
-    v-model="state.selected.cbed"
+    v-model="stateSelect.selected"
     :relative-cbed-id="props.relativeCbedId"
     @response="response"
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
-    @unmount="closeModal"
+    @unmount="closeMainModal"
   >
     <TableProduct
       :data-testid="`${props.dataTestid}-TableProduct`"
-      @unmount_set_product="setProduct"
-      @unmount_db_set_product="infoModalProduct"
+      @unmount-set="setProduct"
+      @unmount-db-set="handleModalProduct"
+      :status="stateSelect.status.product"
       light
     />
     <TableCbed
       :data-testid="`${props.dataTestid}-TableCbed`"
-      @unmount_set_cbed="setCbed"
-      @unmount_db_set_cbed="infoModalCbed"
-      :list-cbed="state.oneProductListCbed"
+      @unmount-set="setCbed"
+      @unmount-db-set="handleModalCbed"
+      :status="stateSelect.status.cbed"
+      :list-cbed="stateSelect.oneProductListCbed"
       :ids-to-ignore="state.idsToIgnore"
       light
     />
@@ -54,14 +56,20 @@ import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { onMounted, reactive } from 'vue';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct.vue';
-import TableCbed from '@/components/CbEd/TableCbed';
+import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
+import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import { useDetalsSelection } from '@/extensions/use-detals-selection';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
+const {
+  state: stateSelect,
+  setCbed,
+  setProduct,
+  handleModalCbed,
+  handleModalProduct,
+  closeModal
+} = useDetalsSelection();
 
 const emits = defineEmits(['unmount', 'responsCbed']);
 
@@ -75,7 +83,6 @@ const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
 });
 
 const state = reactive({
-  isDisabled: true,
   isDisabledAdd: true,
   tr: null,
   tr_cb: null,
@@ -85,11 +92,6 @@ const state = reactive({
   parametrs_product: null,
   cbedModalKey: 0,
   units: ['шт', 'л', 'кг', 'м', 'м.куб'],
-  selected: {
-    detal: null,
-    product: null,
-    cbed: null
-  },
   selectedItem: {
     id: null,
     name: null,
@@ -115,39 +117,6 @@ const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   state.idsToIgnore = [...newIdsToIgnore, ...parentCbedIds].filter(id => id);
 };
 
-const setCbed = async ({ cbed, e }) => {
-  if (state.selected.cbed !== null) {
-    state.tr_cb?.classList.remove('passive');
-  }
-  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
-    e.classList.remove('active');
-    state.oneProductListDetal = [];
-    state.isDisabled = true;
-    return (state.selected.cbed = null);
-  }
-  const res = await cbedStore.getOneCbEdById({
-    id: cbed.id
-  });
-  if (!res) return false;
-
-  const result = await cbedStore.getOneCbEdBelongs(res.id);
-  if (!result) return false;
-
-  res.detals = result.detals;
-  res.products = result.products;
-  state.oneProductListDetal = result.listDetal;
-  state.selected.cbed = res;
-  cbedStore.setOneCbed(res);
-
-  if (state.tr_product && state.tr_product.classList.contains('active')) {
-    state.tr_product.classList.replace('active', 'passive');
-    state.selected.product.passive = true;
-  }
-
-  state.isDisabled = false;
-  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
-};
-
 const response = (list): void => {
   emits('responsCbed', list);
 };
@@ -156,7 +125,7 @@ const responseAdd = (): void => {
   if (props.getOne) {
     state.isDisabledAdd = true;
   } else {
-    state.isDisabled = true;
+    stateSelect.isDisabled = true;
     state.isDisabledAdd = true;
   }
 };
@@ -211,7 +180,7 @@ onMounted(() => {
   ].filter(id => id);
 });
 
-const closeModal = (): void => {
+const closeMainModal = (): void => {
   state.openModal = false;
 
   emits('unmount');

@@ -381,7 +381,7 @@ th.order-complit-table__th {
 }
 
 .order-complit-table__cell_number {
-  width: 65px;
+  width: 45px;
 }
 .order-complit-table__cell_shipment-date,
 .order-complit-table__cell_number-shipment {

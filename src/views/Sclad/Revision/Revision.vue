@@ -113,9 +113,9 @@
       :data-testid="`Revision-ModalProduct`"
     />
     <ModalMaterialInformation
-      v-if="state.openModal.material"
+      :open="state.openModal.material"
       :id="state.parametrs.material"
-      @close="state.openModal.material = false"
+      @unmount-close="state.openModal.material = false"
     />
     <Loader v-if="state.loader" data-testid="Revision-Loader" />
   </BasePage>

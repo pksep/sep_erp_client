@@ -8,7 +8,7 @@
         data-testid="ResultWork-TableSection-ScrollTable"
       >
         <template #colspan>
-          <template v-for="i in 6" :key="i">
+          <template v-for="i in 7" :key="i">
             <col />
           </template>
           <col class="result-work__table-tr2__col-image" />
@@ -16,6 +16,7 @@
           <col class="result-work__table-tr2__col-designation" />
           <col class="result-work__table-tr2__col-name" />
           <col class="result-work__table-tr2__col-count" />
+          <col class="result-work__table-tr2__col-time-mark" />
           <col class="result-work__table-tr2__col-categories" />
           <col class="result-work__table-tr2__col-time" />
           <col class="result-work__table-tr2__col-other" />
@@ -72,7 +73,7 @@
           </YHeadTableRow>
 
           <YHeadTableRow>
-            <YTableTh class="search" colspan="18">
+            <YTableTh class="search" colspan="19">
               <YSearch
                 class="table-yui-kit__td-search__input"
                 placeholder="Поиск по детали, сборке и изделию"
@@ -185,35 +186,28 @@
                 )
               }}
             </YTableTd>
-
             <YTableTd
               data-testid="ResultWork-TbodyRow-HelperTime"
               class="center"
             >
-              {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).helperTime
-                )
-              }}
+              {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
+            </YTableTd>
+            <YTableTd
+              data-testid="ResultWork-TbodyRow-HelperTime"
+              class="center"
+            >
+              {{ getTimeFromMinute(getTime(mark.operation).helperTime) }}
             </YTableTd>
 
             <YTableTd data-testid="ResultWork-TbodyRow-MainTime" class="center">
-              {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).mainTime
-                )
-              }}
+              {{ getTimeFromMinute(getTime(mark.operation).mainTime) }}
             </YTableTd>
 
             <YTableTd
               data-testid="ResultWork-TbodyRow-preparationTime"
               class="center"
             >
-              {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).preTime
-                )
-              }}
+              {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
             </YTableTd>
 
             <YTableTd
@@ -221,9 +215,7 @@
               class="center"
             >
               {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).helperTime * mark.kol
-                )
+                getTimeFromMinute(getTime(mark.operation).helperTime * mark.kol)
               }}
             </YTableTd>
 
@@ -232,9 +224,7 @@
               class="center"
             >
               {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).mainTime * mark.kol
-                )
+                getTimeFromMinute(getTime(mark.operation).mainTime * mark.kol)
               }}
             </YTableTd>
 
@@ -253,7 +243,7 @@
             <YTableTd
               class="result-work__td result-work__td_result"
               data-testid="ResultWork-TbodyRowTotal-Result"
-              colspan="17"
+              colspan="18"
             >
               Итого:
             </YTableTd>
@@ -349,10 +339,7 @@ const props = defineProps<IResultWorkTableProps>();
 
 const totalTimeMinutes = computed(() =>
   state.getMarks.reduce((acc, mark) => {
-    const operationTime = new OperationTime(
-      mark.operation_execution_time,
-      mark.kol
-    );
+    const operationTime = new OperationTime(mark.operation, mark.kol);
 
     acc += operationTime.count;
     return acc;
@@ -415,10 +402,7 @@ const getTime = operation => {
 };
 
 const calculateTotalTimeMinutes = (mark: ModelMarks): number => {
-  const operationTime = new OperationTime(
-    mark.operation_execution_time,
-    mark.kol
-  );
+  const operationTime = new OperationTime(mark.operation, mark.kol);
 
   return operationTime.count;
 };
@@ -619,7 +603,7 @@ col.result-work__table-tr2__col-count {
     width: 28px;
   }
   & th.result-work__table-number {
-    width: 68px;
+    width: 45px;
   }
 
   & th.result-work__table-tabelNumber {

@@ -882,7 +882,7 @@ td.deficit-cbed__checkbox {
   }
 
   & th.deficit-cbed__th-number {
-    width: 68px;
+    width: 45px;
   }
 
   & th.deficit-cbed__th-designation {

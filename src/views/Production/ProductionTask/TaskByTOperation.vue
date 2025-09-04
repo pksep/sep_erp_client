@@ -1,17 +1,40 @@
 <template>
-  <BasePage class="task-by-user">
+  <BasePage class="task-by-operation">
     <template #title> Производственные задания по операциям </template>
 
     <template #default>
-      <div v-if="!state.loader" class="task-by-user__list">
-        <ExecutiveBody
-          v-for="(task, idx) in state.positions"
-          :key="idx"
-          v-bind="task"
-        />
-      </div>
+      <div class="task-by-operation__content">
+        <YButton
+          class="task-by-operation__button"
+          size="small"
+          @click="handlePrint"
+        >
+          <template #left-icon>
+            <YIcon
+              class="task-by-operation__icon"
+              name="printer"
+              width="16"
+              height="16"
+            />
+          </template>
 
-      <Loader v-else data-testid="TaskByUser-Loader" />
+          <template #default> Печать </template>
+        </YButton>
+
+        <div
+          v-if="!state.loader"
+          class="task-by-operation__list"
+          id="task-by-operation-list"
+        >
+          <ExecutiveBody
+            v-for="(task, idx) in state.positions"
+            :key="idx"
+            v-bind="task"
+          />
+        </div>
+
+        <Loader v-else data-testid="TaskByUser-Loader" />
+      </div>
     </template>
   </BasePage>
 </template>
@@ -39,6 +62,7 @@ import {
   IExecutiveTableItem,
   IShortOperationItem
 } from '@/components/ProductionTask/interface';
+import printJS from 'print-js';
 
 const route = useRoute();
 const router = useRouter();
@@ -192,6 +216,32 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
   };
 };
 
+const handlePrint = (): void => {
+  printJS({
+    printable: 'task-by-operation-list',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Производственная задание',
+    ignoreElements: ['executive-table__th_mark', 'executive-table__td_mark'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+
+        .link {
+          color: black !important;
+          text-decoration:none !important;
+        }
+      }
+    `
+  });
+};
+
 onMounted(async () => {
   if (!route.query.productionOperationType || !route.query.tOperationId) {
     showMessage('', 'Не верно переданы параметры', 'w');
@@ -207,22 +257,17 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.operation-table {
-  width: 40%;
+.task-by-operation__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
-.btn-control {
-  margin-top: 34px;
+.task-by-operation__button {
+  align-self: flex-start;
 }
 
-.add-time-btn {
-  margin: 0px;
-  padding: 0px;
-  width: 200px;
-  height: 25px;
-}
-
-.task-by-user__list {
+.task-by-operation__list {
   display: flex;
   flex-direction: column;
   gap: 15px;

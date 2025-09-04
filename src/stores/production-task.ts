@@ -40,6 +40,8 @@ export const useProductionTaskStore = defineStore('production_task', {
     _planSelected: [],
     _productionTask: [],
     _countProductionTask: 0,
+    _countOnlineBoardReandessToComplectation: 0,
+    _countOnlineBoardProductionReandessToComplectation: 0,
     _allTaskForAllUser: []
   }),
   getters: {
@@ -54,12 +56,18 @@ export const useProductionTaskStore = defineStore('production_task', {
     getProductionTask: state => state._productionTask,
     getProductionTaskCount: state => state._countProductionTask,
     getPlanSelected: state => state._planSelected,
-    getAllTaskForAllUser: state => state._allTaskForAllUser
+    getAllTaskForAllUser: state => state._allTaskForAllUser,
+    getOnlineBoardReandessToComplectation: state =>
+      state._countOnlineBoardReandessToComplectation,
+    getOnlineBoardProductionReandessToComplectation: state =>
+      state._countOnlineBoardProductionReandessToComplectation
   },
   actions: {
-    async fetchOnlineBoardItems(
-      data: OnlineBoardWorkingDtoZodType
-    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
+    async fetchOnlineBoardItems(data: OnlineBoardWorkingDtoZodType): Promise<
+      IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
+        complect: number[];
+      }
+    > {
       const result = await Reqi(`api/online-board/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -70,6 +78,10 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
+      if (data.page === 0)
+        this._countOnlineBoardReandessToComplectation =
+          result.complect?.length || 0;
+
       if (data.page) {
         this.pushOnlineBoardItems(result.rows);
       } else {
@@ -78,9 +90,32 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    async fetchOnlineBoardItemsReadnessToComplectation(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<number[]> {
+      const result = await Reqi(`api/online-board/list/complect`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!result) return null;
+
+      this._countOnlineBoardReandessToComplectation = result.length;
+
+      return result;
+    },
+
     async fetchOnlineBoardProductionItems(
       data: OnlineBoardWorkingDtoZodType
-    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
+    ): Promise<
+      IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
+        complect: number[];
+      }
+    > {
       const result = await Reqi(`api/online-board/production/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -90,6 +125,11 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
       if (!result) return null;
+
+      if (data.page === 0)
+        this._countOnlineBoardProductionReandessToComplectation =
+          result.complect?.length;
+
       if (data.page) {
         this.pushOnlineBoardProductionItems(result.rows, result.count);
       } else {
@@ -98,6 +138,26 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
+
+    async fetchOnlineBoardProductionReadnessToComplectation(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<number[]> {
+      const result = await Reqi(`api/online-board/production/list/complect`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!result) return null;
+
+      this._countOnlineBoardProductionReandessToComplectation = result.length;
+
+      return result;
+    },
+
     async fetchPlanForProductionTask(
       data: PlanForProductionTaskDtoZodType
     ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> {
@@ -378,6 +438,14 @@ export const useProductionTaskStore = defineStore('production_task', {
     cleanProductionTask() {
       this._productionTask = [];
       this._countProductionTask = 0;
+    },
+    clearOnlineBoardProductionItems() {
+      this._onlineBoardProductionItems = [];
+      this._onlineBoardProductionCount = 0;
+    },
+    clearOnlineBoardItems() {
+      this._onlineBoardItems = [];
+      this._onlineBoardCount = 0;
     },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);

@@ -80,16 +80,34 @@ const swtichItems: ISwtichItem<StockOrderType>[] = [
 
 const { types, handleSwitch } = useSwitch(swtichItems);
 
-const props = defineProps<{
-  orderType?: StockOrderType;
-}>();
+const props = withDefaults(
+  defineProps<{
+    orderType?: StockOrderType;
+  }>(),
+  {
+    orderType: StockOrderType.metall
+  }
+);
 
-const state = reactive({
+const state = reactive<{
+  page: number;
+  searchString: string;
+  filters: IFilterObject | null;
+  keyOperationTable: string;
+  getOnlineBoardItems: any;
+  itemReadyToComplectationIds: number[];
+  workingType: StockOrderType;
+  switchDefaulValue: string;
+  historySearch: any;
+  loader: boolean;
+  openOrderFilter: boolean;
+}>({
   page: 0,
   searchString: '',
   filters: null,
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
+  itemReadyToComplectationIds: [],
   workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
   loader: false,
@@ -130,13 +148,29 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     range: state.filters.range,
     searchStr: state.searchString,
     byParents: state.filters.byParents,
+    productionIds: undefined,
     byOrder: state.filters.byOrder,
     childrenByProductionTaskIds:
       state.filters.childrenByProductionTaskIds || [],
     userByProductioinTask: state.filters.userByProductioinTask
   };
 
-  await productionTaskStore.fetchOnlineBoardItems(parametrs);
+  if (state.workingType === StockOrderType.ass) {
+    if (state.filters.isReadnessToComplectation) {
+      if (!state.itemReadyToComplectationIds.length) {
+        productionTaskStore.clearOnlineBoardItems();
+        return;
+      } else {
+        parametrs.productionIds = state.itemReadyToComplectationIds;
+      }
+    }
+  }
+
+  const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
+
+  if (res) {
+    state.itemReadyToComplectationIds = res.complect;
+  }
 
   state.loader = false;
 };
@@ -204,6 +238,15 @@ const printPage = () => {
   display: flex;
   justify-content: space-between;
   margin-bottom: 15px;
+  max-height: 100px;
+
+  @media screen and (width <= 1500px) {
+    max-height: 150px;
+  }
+
+  @media screen and (width <= 1080px) {
+    max-height: 200px;
+  }
 }
 
 .header-block > div:first-child {
@@ -215,7 +258,7 @@ const printPage = () => {
   background-color: var(--white);
   padding: 15px;
   border-radius: 5px;
-  height: calc(100vh - 340px);
+  /*height: calc(100vh - 340px);*/
 
   &.content-block-small {
     margin-left: 390px;

@@ -630,7 +630,7 @@
                       {{ cbed.designation }}
                     </YTableTd>
                     <YTableTd
-                      class="link left"
+                      class="link left modal-add-waybill__name"
                       @click.stop="openCbed(cbed)"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                     >
@@ -1062,7 +1062,9 @@
                     <!-- Дефицит = Кол-во - потребность -->
                     <YTableTd
                       class="center link"
-                      @click="openNeedsShipmentsToSclad(det, 'detal')"
+                      @click="
+                        openNeedsShipmentsToSclad(det, ActionEntityTypes.detal)
+                      "
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ScladNeedCell`"
                     >
                       {{ det.deficit_by_sclad }}
@@ -2161,7 +2163,18 @@ const printInit = () => {
     documentTitle: 'Комплектация сборки',
     font_size: '10pt',
     maxWidth: '100%',
-    ignoreElements: ['btnelement']
+    ignoreElements: ['btnelement'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
   } as any);
 
   style.remove();

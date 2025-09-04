@@ -12,6 +12,7 @@
         <YTableTh
           rowspan="2"
           class="executive-table__th executive-table__th_mark"
+          id="executive-table__th_mark"
         >
           Создать отметку
         </YTableTh>
@@ -144,6 +145,7 @@
 
           <YTableTd
             class="executive-table__td"
+            id="executive-table__td_mark"
             :rowspan="item.marks?.length ? item.marks.length + 1 : 2"
           >
             <div class="executive-table__wrapper">
@@ -429,16 +431,15 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowMetalloworkingOperationModal"
-          :key="state.keyModal"
+          :open="state.isShowMetalloworkingOperationModal"
           :metaloworking-id="state.selectedId"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath
           :open="state.isShowAssembleOperationModal"
           :assemble-id="state.selectedId"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalMark

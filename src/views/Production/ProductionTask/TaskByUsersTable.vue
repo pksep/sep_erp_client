@@ -97,6 +97,9 @@ const handleOpenTask = (
   taskId: number | string = 'null',
   userId: number | string = 'null'
 ): void => {
+  taskId = String(taskId);
+  userId = String(userId);
+
   const route = router.resolve({
     name: 'task-by-user',
     params: {

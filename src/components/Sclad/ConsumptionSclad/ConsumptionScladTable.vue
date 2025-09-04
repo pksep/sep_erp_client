@@ -648,7 +648,7 @@ onMounted(() => {
 .consumption-sclad-table__th {
 }
 .consumption-sclad-table__col_number {
-  width: 65px;
+  width: 45px;
 }
 
 .consumption-sclad-table__col_date,

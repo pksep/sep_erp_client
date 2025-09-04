@@ -655,7 +655,7 @@ onBeforeMount(async () => {
     width: 28px;
   }
   & th.table-operation__th-number {
-    width: 68px;
+    width: 45px;
   }
   & th.table-operation__th-createMark {
     width: 80px;

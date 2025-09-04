@@ -102,9 +102,9 @@ ul.menu__list {
   z-index: 20;
 }
 
-.menu__list-item {
-  &.active::before,
-  &:hover::before {
+.menu__list-item_active .menu__list-item,
+.menu__list-item:hover {
+  &::before {
     content: '';
     position: absolute;
     left: -8px;
