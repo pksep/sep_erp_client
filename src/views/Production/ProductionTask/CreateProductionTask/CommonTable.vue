@@ -389,7 +389,7 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -437,15 +437,6 @@ const state = reactive({
   assemblyId: null,
   isShowAssembleOpearationModal: null,
 
-  watchUsersPosition: computed(() =>
-    usersStore.getUsers.map(user => {
-      return {
-        ...user,
-        positions: []
-      };
-    })
-  ),
-
   selectEntityId: null,
   randomKeyDetalModal: null,
   randomKeyCbedModal: null,
@@ -458,10 +449,32 @@ const state = reactive({
   selectedDocuments: [],
   isShowDocument: false,
   selectDescription: '',
-  isShowDescription: false
+  isShowDescription: false,
+  watchUsersPosition: computed(() =>
+    usersStore.getUsers.map(user => {
+      return {
+        ...user,
+        positions: []
+      };
+    })
+  ),
+  entiesToStartProduction: 0
 });
 
 const rootElement = ref(null);
+
+watch(
+  () => state.items,
+  (newVal, oldVal) => {
+    if (JSON.stringify(newVal) !== JSON.stringify(oldVal)) {
+      state.entiesToStartProduction = state.items.reduce((quantity, item) => {
+        return item.myQuantity >= 1 && item.maxAvailable
+          ? quantity + 1
+          : quantity;
+      }, 0);
+    }
+  }
+);
 
 const isCheckedAll = () => {
   return state.items.every(
@@ -506,7 +519,7 @@ const toggleEntity = (index: number): void => {
 const selectAllItem = (): void => {
   const newVal = !isCheckedAll();
 
-  if (state.items.length > 100)
+  if (state.entiesToStartProduction >= 100 && newVal)
     return showMessage(
       '',
       'Позиций слишком много, нельзя выбрать более 100 позиций сразу',
