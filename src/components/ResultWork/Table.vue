@@ -4,7 +4,6 @@
       <YTable
         class="result-work-table"
         @unmount-scroll="callPagination"
-        id="result-work__table"
         data-testid="ResultWork-TableSection-ScrollTable"
       >
         <template #colspan>
@@ -261,7 +260,6 @@
     <YButton
       class="result-work__print-button"
       size="small"
-      disabled
       data-testid="ResultWork-Button-Print"
       @click="printPage"
     >
@@ -463,11 +461,23 @@ const callPagination = (event: Event) => {
 
 const printPage = (): void => {
   print({
-    printable: 'result-work__table',
+    printable: 'result-work',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Результаты работы',
-    font_size: '10pt'
+    font_size: '10pt',
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
   });
 };
 
