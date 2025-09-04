@@ -11,7 +11,10 @@
     <template #title> Полный дефицит на комплектацию </template>
 
     <template #default>
-      <div class="modal-deep-deficit-for-object__content">
+      <div
+        class="modal-deep-deficit-for-object__content"
+        id="modal-deep-deficit-for-object-content"
+      >
         <div class="modal-deep-deficit-for-object__row">
           <DeficitObjectTable
             class="modal-deep-deficit-for-object__table"
@@ -53,6 +56,7 @@
               is-select
               class="modal-deep-deficit-for-object__table"
               :items="stateComplectation.complectations"
+              @unmount-select="unmountSelectComplectation"
             />
           </Accordion>
         </div>
@@ -69,7 +73,11 @@
           Обновить
         </YButton>
 
-        <YButton class="modal-deep-deficit-for-object__button" type="outline">
+        <YButton
+          class="modal-deep-deficit-for-object__button"
+          type="outline"
+          :disabled="isDisabledComplectationPrintButton"
+        >
           <template #left-icon>
             <YIcon
               class="modal-deep-deficit-for-object__icon"
@@ -82,7 +90,11 @@
           <template #default> Печать комплектации </template>
         </YButton>
 
-        <YButton class="modal-deep-deficit-for-object__button" type="outline">
+        <YButton
+          class="modal-deep-deficit-for-object__button"
+          type="outline"
+          @click="handlePrintModal"
+        >
           <template #left-icon>
             <YIcon
               class="modal-deep-deficit-for-object__icon"
@@ -107,6 +119,7 @@ import DeficitObjectTable from '@/components/Sclad/Complect/ModalsDeficit/Defici
 import useDeficitComplectation from '@/components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation';
 import {
   IDeepDeficitForObjectProps,
+  IDeficitComplectationArrItems,
   IDeficitObjectItem
 } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import Accordion from '@/UI/Accordion/Accordion.vue';
@@ -119,7 +132,8 @@ import {
   ModelAssemble,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
-import { reactive, watch } from 'vue';
+import printJS from 'print-js';
+import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalDeepDeficitForObject'
@@ -138,19 +152,62 @@ const props = withDefaults(defineProps<IDeepDeficitForObjectProps>(), {
 
 defineEmits<IYModalEmit>();
 
+const isDisabledComplectationPrintButton = computed<boolean>(
+  () =>
+    state.selectedItems.map(categories => categories?.items).flat().length === 0
+);
+
 const state = reactive<{
   assembly: ModelAssemble | null;
   loader: boolean;
   izd: IDeficitObjectItem | null;
+  selectedItems: IDeficitComplectationArrItems<number>[] | null;
 }>({
   assembly: null,
   loader: false,
-  izd: null
+  izd: null,
+  selectedItems: []
 });
 
+const unmountSelectComplectation = (
+  items: IDeficitComplectationArrItems<number>[]
+) => {
+  state.selectedItems = reactive(items);
+};
+
+/**
+ * Обрабатывае клик по кнопке обновить
+ *
+ * Обновляет данные
+ */
 const handleRefresh = (): void => {
   reset();
   init();
+};
+
+/**
+ * Обрабатывает клик по кнопке печати страницы
+ *
+ * Печатает содержимое модального окна
+ */
+const handlePrintModal = (): void => {
+  printJS({
+    printable: 'modal-deep-deficit-for-object-content',
+    type: 'html',
+    documentTitle: 'Полный дефицит на комплектацию',
+    targetStyles: ['*'],
+    style: `
+      @media print {
+        * {
+        overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
+  });
 };
 
 /**
@@ -219,6 +276,7 @@ const init = async (): Promise<void> => {
 const reset = (): void => {
   resetComplectations();
   resetOrders();
+  state.selectedItems = null;
 };
 
 watch(
@@ -280,5 +338,17 @@ watch(
 
 .modal-deep-deficit-for-object__attention {
   color: var(--red6);
+}
+
+.modal-deep-deficit-for-object__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+.modal-deep-deficit-for-object__button {
+}
+
+.modal-deep-deficit-for-object__icon {
 }
 </style>

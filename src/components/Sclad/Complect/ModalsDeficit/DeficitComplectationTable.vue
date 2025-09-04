@@ -7,7 +7,7 @@
       >
         <YTableTh
           v-if="isSelect"
-          class="deficit-complectation-table__th deficit-complectation-table__th_checkbox"
+          class="deficit-complectation-table__th deficit-complectation-table__th_checkbox no-print"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Checkbox`"
         >
@@ -227,7 +227,7 @@
             <!-- checkbox -->
             <YTableTd
               v-if="isSelect"
-              class="deficit-complectation-table__td"
+              class="deficit-complectation-table__td no-print"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdCheckbox`"
               @click="handleSelect(item, !item.isSelected)"
             >
