@@ -246,6 +246,7 @@ const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
   switch (type) {
     case ActionEntityTypes.cbed:
       state.parametrs.cbedId = id;
+      state.isShowCbedModal = true;
       break;
 
     case ActionEntityTypes.detal:

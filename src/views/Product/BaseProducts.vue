@@ -146,16 +146,16 @@
     @unmount="closeModal(EntityTypes.detal)"
   />
   <ModalCbed
-    :id="state.parametrs_cbed"
-    :open="state.isShowCbedModal"
-    :data-testid="`BaseProducts-Modal-Cbed`"
-    @unmount="unmountCloseModal"
+    :open="stateSelect.showModal.cbed"
+    :id="stateSelect.parametrs.cbed"
+    data-testid="BaseDetals-Modal-Cbed"
+    @unmount="closeModal(EntityTypes.cbed)"
   />
   <ModalProduct
-    :open="state.isShowProductModal"
-    :id="state.parametrs_product"
-    :data-testid="`BaseProducts-Modal-Product`"
-    @unmount="unmountCloseModal"
+    :open="stateSelect.showModal.product"
+    :id="stateSelect.parametrs.product"
+    data-testid="BaseDetals-Modal-Product"
+    @unmount="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">
@@ -223,18 +223,6 @@ const editRouteName = {
 
 const state = reactive({
   loader: false,
-  tr_cb: null,
-  keyPromptMini: null,
-  selectEntityType: IzdType.product,
-  tr_product: null,
-  tr: null,
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
-  parametrs_cbed: null,
-  parametrs_detal: null,
-  parametrs_product: null,
-  isShowProductModal: false,
-  isShowCbedModal: false,
   dialogOpen: false,
   banDialogOpen: false,
 
@@ -260,27 +248,8 @@ const state = reactive({
   )
 });
 
-const unmountCloseModal = (): void => {
-  state.isShowCbedModal = false;
-  state.isShowProductModal = false;
-  state.parametrs_product = null;
-  state.parametrs_cbed = null;
-};
-
 const unmountFilterParams = async (filter: IStateFilterDetal) =>
   (state.filterParams = filter);
-
-const infoModalCbed = ({ cb }) => {
-  if (!cb) return false;
-  state.parametrs_cbed = cb.id;
-  state.cbedModalKey = random(1, 999);
-};
-
-const infoModalProduct = product => {
-  if (!product) return false;
-  state.parametrs_product = product.id;
-  state.isShowProductModal = true;
-};
 
 watch(
   () => state.filterParams,
