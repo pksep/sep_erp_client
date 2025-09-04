@@ -216,13 +216,13 @@
 import { ITableAssemblyOrdersProps } from '@/components/Assembly/interfaces/interfaces';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
-import { onMounted, reactive } from 'vue';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'TableAssemblyOrdes'
 });
 
-const props = withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
+withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
   dataTestid: 'TableAssemblyOrders'
 });
 
@@ -263,10 +263,6 @@ const handleClickWorker = (id: number): void => {
   state.isShowWorkerModal = true;
   state.selectedId = id;
 };
-
-onMounted(() => {
-  console.log('TableAssemblyOrders mounted', props);
-});
 </script>
 
 <style scoped>

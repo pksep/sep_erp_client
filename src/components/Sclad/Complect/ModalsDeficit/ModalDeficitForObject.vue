@@ -222,8 +222,6 @@ const init = async (): Promise<void> => {
 
   await setComplectations(assembly);
 
-  console.log(assembly);
-
   state.loader = false;
 };
 

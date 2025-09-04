@@ -219,9 +219,9 @@
           </YTableRow>
 
           <YTableRow
-            v-for="item in items.items"
+            v-for="(item, idy) in items.items"
             class="deficit-complectation-table__row"
-            :key="`${idx}-${item.id}`"
+            :key="`${idx}-${idy}-${item.id}`"
             :data-testid="`${dataTestid}-TableRow${idx}${item.id}`"
           >
             <!-- checkbox -->
