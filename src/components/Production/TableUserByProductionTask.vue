@@ -325,7 +325,7 @@ const init = (): void => {
         value: 'Онлайн табло по ПЗ',
         function: () => {
           const { href } = router.resolve({
-            name: 'production-online-board',
+            name: 'sclad-board-production',
             query: {
               userIdByProductionTask: item.id,
               orderType: props.orderType
