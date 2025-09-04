@@ -52,12 +52,12 @@ const useAssemblyOrders = () => {
     };
   };
 
-  /**
-   * Возвращает отформатированный заказ склада
-   * @param data
-   * @returns
-   */
-  const getStorageOrder = (): void => {};
+  // /**
+  //  * Возвращает отформатированный заказ склада
+  //  * @param data
+  //  * @returns
+  //  */
+  // const getStorageOrder = (): void => {};
 
   const setOrders = async (
     assemble: ModelAssemble,
