@@ -157,11 +157,12 @@
                   >
                     <YCheckbox
                       :model-value="item.isSelected"
-                      :disabled="!item.myQuantity"
+                      :disabled="!item.myQuantity || !item.maxAvailable"
                       @update:model-value="toggleEntity(inx)"
                       data-testid="CommonTable-Row-Select-Checkbox"
                       size="small"
-                  /></YTooltip>
+                    />
+                  </YTooltip>
                   <YIcon
                     v-else
                     @click="toggleEntity(inx)"
@@ -316,7 +317,7 @@
                   v-model="item.myQuantity"
                   size="small"
                   class="minor"
-                  :min="1"
+                  :min="item.maxAvailable ? 1 : 0"
                   :max="item.maxAvailable"
                 />
               </YTableTd>
@@ -463,7 +464,9 @@ const state = reactive({
 const rootElement = ref(null);
 
 const isCheckedAll = () => {
-  return state.items.every(item => item.isSelected || item.myQuantity < 1);
+  return state.items.every(
+    item => item.isSelected || item.myQuantity < 1 || !item.maxAvailable
+  );
 };
 
 const unmountCloseModal = (): void => {
@@ -491,8 +494,9 @@ const openOperationPath = (item): void => {
   }
 };
 
-const toggleEntity = (index: any): void => {
-  if (state.items[index].myQuantity < 1) return;
+const toggleEntity = (index: number): void => {
+  if (state.items[index].myQuantity < 1 || !state.items[index].maxAvailable)
+    return;
 
   state.items[index].isSelected = !state.items[index].isSelected;
 
@@ -501,6 +505,7 @@ const toggleEntity = (index: any): void => {
 
 const selectAllItem = (): void => {
   const newVal = !isCheckedAll();
+
   if (state.items.length > 100)
     return showMessage(
       '',
@@ -509,7 +514,7 @@ const selectAllItem = (): void => {
     );
 
   for (const item of state.items) {
-    if (item.myQuantity >= 1) {
+    if (item.myQuantity >= 1 && item.maxAvailable) {
       item.isSelected = newVal;
     }
   }
