@@ -1317,10 +1317,10 @@
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
-      v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
+      :open="state.isShowCbedModal"
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalCbed${state.parametrs_cbed}`"
+      @unmount="unmountCloseModal"
     />
     <ModalNeedShipmentsToSclad
       :open="state.isShowBelongin"
@@ -1386,7 +1386,7 @@ import {
   EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
@@ -1426,7 +1426,7 @@ const state = reactive({
   parametrs_detal: null,
   detalModalKey: null,
   parametrs_cbed: null,
-  cbedModalKey: null,
+  isShowCbedModal: false,
 
   material_arr: {
     one: [],
@@ -1496,6 +1496,7 @@ const unmountCloseModal = (): void => {
   state.isShowShipmentModal = false;
   state.isShowAssembleModal = false;
   state.isShowBelongin = false;
+  state.isShowCbedModal = false;
   state.isShowMetalloworkingOperationModal = false;
   state.metalProps = null;
 };
@@ -1536,7 +1537,7 @@ const setObject = (entity: any, type: ActionEntityTypes): void => {
   }
   if (type === ActionEntityTypes.cbed) {
     state.parametrs_cbed = entity?.id;
-    state.cbedModalKey = random(1, 999);
+    state.isShowCbedModal = true;
   }
 };
 

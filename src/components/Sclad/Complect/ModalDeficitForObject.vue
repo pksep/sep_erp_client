@@ -974,10 +974,10 @@
       :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
-      v-if="state.parametrsCbed"
       :id="state.parametrsCbed"
-      :key="state.cbedModalKey"
+      :open="state.isShowCbedModal"
       :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalCbed${state.parametrsCbed}`"
+      @unmount="unmountCloseModal"
     />
     <ModalDeficitForObject
       :assembly-id-props="state.selectAssemblyId"
@@ -1100,7 +1100,7 @@ const state = reactive({
   parametrsDetal: null,
   detalModalKey: null,
   parametrsCbed: null,
-  cbedModalKey: null,
+  isShowCbedModal: false,
 
   selectAssemblyId: null,
   keyDefKomplectObject: null,
@@ -1142,6 +1142,7 @@ const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
   state.isShowBelongin = false;
   state.isShowMetalloworkinOperationModal = false;
+  state.isShowCbedModal = false;
   state.metalProps = null;
 };
 
@@ -1315,7 +1316,7 @@ const setObject = (entity, type) => {
   }
   if (type === IzdType.cbed) {
     state.parametrsCbed = entity?.id;
-    state.cbedModalKey = random(1, 999);
+    state.isShowCbedModal = true;
   }
 };
 

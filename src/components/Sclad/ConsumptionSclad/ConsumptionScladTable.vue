@@ -303,7 +303,7 @@
         />
 
         <ModalCbed
-          v-if="state.isShowCbed"
+          :open="state.isShowCbed"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalCbed`"
           @unmount="unmountCloseModal"
@@ -331,7 +331,7 @@
         />
 
         <ModalProduct
-          v-if="state.isShowProduct"
+          :open="state.isShowProduct"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalProduct`"
           @unmount="unmountCloseModal"

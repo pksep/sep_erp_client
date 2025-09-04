@@ -181,9 +181,8 @@
       />
 
       <ModalProduct
-        v-if="state.isShowProductModal"
+        :open="state.isShowProductModal"
         :id="state.selectedProductId"
-        :key="state.keyProduct"
         @unmount="unmountCloseProductModal"
       />
     </template>

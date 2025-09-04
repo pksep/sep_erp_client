@@ -232,16 +232,16 @@
       :data-testid="`ModalBaseProductAll-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
+      :open="state.isShowCbedModal"
       :id="state.parametrs_cbed"
-      @unmount="state.parametrs_cbed = null"
-      v-if="state.parametrs_cbed"
       :data-testid="`ModalBaseProductAll-ModalCbed${state.parametrs_cbed}`"
+      @unmount="unmountCloseModal"
     />
     <ModalProduct
+      :open="state.isShowProductModal"
       :id="state.parametrs_product"
-      @unmount="state.parametrs_product = null"
-      v-if="state.parametrs_product"
       :data-testid="`ModalBaseProductAll-ModalProduct${state.parametrs_product}`"
+      @unmount="unmountCloseModal"
     />
   </YModal>
 </template>
@@ -296,6 +296,8 @@ const state = reactive({
   parametrs_cbed: null,
   parametrs_detal: null,
   parametrs_product: null,
+  isShowProductModal: false,
+  isShowCbedModal: false,
   productModalKey: random(1, 999),
   isDisabledCbed: true,
   isDisabledProduct: true,
@@ -307,6 +309,14 @@ const state = reactive({
     detals: []
   }
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.parametrs_cbed = null;
+  state.parametrs_detal = null;
+  state.parametrs_product = null;
+};
 
 const isShowElementsTable = () => {
   const condition =
@@ -371,7 +381,7 @@ const setCbed = async ({ cbed, e }) => {
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
   state.parametrs_cbed = cb.id;
-  state.cbedModalKey = random(1, 999);
+  state.isShowCbedModal = true;
 };
 
 const setProduct = async ({ product, e }) => {
@@ -408,7 +418,7 @@ const setProduct = async ({ product, e }) => {
 const infoModalProduct = product => {
   if (!product) return false;
   state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 /**

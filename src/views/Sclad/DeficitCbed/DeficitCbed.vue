@@ -286,10 +286,10 @@
         @close="state.showDescriptionModal = false"
       />
       <ModalCbed
-        v-if="state.showCbedModal"
+        :open="state.showCbedModal"
         :id="state.parametrsCbed"
-        @unmount="state.showCbedModal = false"
         :data-testid="`DeficitCbed-CbedModal${state.parametrsCbed}`"
+        @unmount="state.showCbedModal = false"
       />
       <ModalShipmentsToIzed
         v-if="state.shipmentKey"

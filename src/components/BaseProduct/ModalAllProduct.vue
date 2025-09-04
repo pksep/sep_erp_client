@@ -39,7 +39,7 @@
       </div>
 
       <ModalProduct
-        v-if="state.showProduct"
+        :open="state.showProduct"
         :id="state.productId"
         @unmount="state.showProduct = false"
         :data-testid="`ModalAllProducts-ModalProduct${state.productId}`"

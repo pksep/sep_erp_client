@@ -130,22 +130,21 @@
     :data-testid="`${props.dataTestid}-ModalProvider`"
   />
   <ModalCbed
+    :open="state.isShowCbedModal"
     :id="state.parametrs.cbed"
-    @unmount="state.parametrs.cbed = null"
-    v-if="state.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
+    @unmount="unmountCloseModal"
   />
   <ModalProduct
+    :open="state.isShowProductModal"
     :id="state.parametrs.product"
-    @unmount="state.parametrs.product = null"
-    v-if="state.parametrs.product"
     :data-testid="`${props.dataTestid}-ModalProduct`"
+    @unmount="unmountCloseModal"
   />
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import { random } from 'lodash';
 import {
   dateToFormat,
   eSelectSpan,
@@ -155,8 +154,8 @@ import { useAccessories } from '@/extensions/items/use-info-accessories';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalEquipment from '@/components/Equipment/ModalInformation';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import type { IAccessoryProps } from './interface/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useSpecificationStore } from '@/stores/specification';
@@ -170,13 +169,7 @@ const props = withDefaults(defineProps<IAccessoryProps>(), {
 
 const state = reactive({
   tr: null,
-  modalKey: {
-    eq: random(1, 999),
-    product: random(1, 999),
-    detal: random(1, 999),
-    cbed: random(1, 999),
-    provider: random(1, 999)
-  },
+
   parametrs: {
     detal: null,
     product: null,
@@ -184,6 +177,8 @@ const state = reactive({
     eq: null,
     provider: null
   },
+  isShowCbedModal: false,
+  isShowProductModal: false,
   infoAccessories: useAccessories({
     entries: props.items,
     functions: {
@@ -197,6 +192,16 @@ const state = reactive({
   })
 });
 
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.parametrs.detal = null;
+  state.parametrs.product = null;
+  state.parametrs.cbed = null;
+  state.parametrs.eq = null;
+  state.parametrs.provider = null;
+};
+
 const setTr = e => {
   state.tr = eSelectSpan(state.tr, e, 'active');
 };
@@ -204,31 +209,28 @@ const setTr = e => {
 const setDetals = (detal, e) => {
   setTr(e);
   state.parametrs.detal = detal.id;
-  state.modalKey.detal = random(1, 999);
 };
 
 const setEq = (eq, e) => {
   setTr(e);
   state.parametrs.eq = eq.id;
-  state.modalKey.eq = random(1, 999);
 };
 
 const setProvider = (e: Event, company: ModelCompany) => {
   setTr(e);
   state.parametrs.provider = company;
-  state.modalKey.provider = random(1, 999);
 };
 
 const setProducts = (product, e) => {
   setTr(e);
   state.parametrs.product = product.id;
-  state.modalKey.product = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 const setCbeds = (cbed, e) => {
   setTr(e);
   state.parametrs.cbed = cbed.id;
-  state.modalKey.cbed = random(1, 999);
+  state.isShowCbedModal = true;
 };
 
 watch(

@@ -1905,10 +1905,10 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
-      v-if="state.parametrsCbed"
       :id="state.parametrsCbed"
-      :key="state.cbedModalKey"
+      :open="state.isShowCbedModal"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.parametrsCbed}`"
+      @unmount="unmountCloseModal"
     />
     <ModalShipments
       :open="state.isShowShipmentModal"
@@ -2077,7 +2077,7 @@ const state = reactive({
   miniLoader: false,
 
   parametrsCbed: null,
-  cbedModalKey: random(1, 999),
+  isShowCbedModal: false,
   parametrsDetal: null,
   detalModalKey: random(1, 999),
 
@@ -2113,6 +2113,10 @@ const state = reactive({
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+};
 
 watch(
   () => state.myCount,
@@ -2343,7 +2347,7 @@ const openCbed = (cbed, typeOpen = 'information') => {
 
   if (typeOpen == 'information') {
     state.parametrsCbed = cbed.id;
-    state.cbedModalKey = random(1, 999);
+    state.isShowCbedModal = true;
   } else if (cbed?.assemble) {
     state.selected_assembly = cbed.assemble;
     state.selected_assembly.cbed = cbed;

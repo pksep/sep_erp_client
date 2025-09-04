@@ -55,14 +55,13 @@
   </table>
   <Loader v-if="state.loader" data-testid="TableCbed-Loader" />
   <ModalCbed
-    v-if="state.openCbed"
+    :open="state.isShowCbedModal"
     :id="state.openCbed"
-    @unmount="state.openCbed = false"
+    @unmount="state.isShowCbedModal = false"
     :data-testid="`TableCbed-Modal${state.openCbed}`"
   />
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { computed, onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
@@ -77,7 +76,7 @@ const state = reactive({
   tr: null,
   loader: false,
   openCbed: null,
-  cbedModalKey: null,
+  isShowCbedModal: false,
   searchString: '',
   allCbed: computed(() => cbedStore.allCbed)
 });
@@ -90,7 +89,7 @@ const setObject = (cbed, e) => {
 
   if (!cbed.id) return false;
   state.openCbed = cbed.id;
-  state.cbedModalKey = random(1, 999);
+  state.isShowCbedModal = true;
 };
 
 const keySearch = async (str: string): Promise<void> => {

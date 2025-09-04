@@ -487,10 +487,10 @@
         @close="state.showWaybill = false"
       />
       <ModalProduct
-        v-if="!!state.selectedProductId"
+        :open="state.isShowProductModal"
         :id="state.selectedProductId"
-        @unmount="state.selectedProductId = null"
         :data-testid="`${props.dataTestid}-ModalProduct`"
+        @unmount="unmountCloseModal"
       />
       <ModalCompany
         :open="state.showModalBuyer"
@@ -550,6 +550,7 @@ const state = reactive({
 
   arrShipmentsState: [],
 
+  isShowProductModal: false,
   showDescriptionModal: false,
   description: '',
 
@@ -594,6 +595,11 @@ const state = reactive({
   showModalBuyer: false,
   selectedShipments: []
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowProductModal = false;
+  state.selectedProductId = null;
+};
 
 const isDisabledStatus = (status: string) =>
   state.disabledStatuses.includes(status);

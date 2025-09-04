@@ -143,16 +143,16 @@
     @unmount="state.parametrs_detal = null"
   />
   <ModalCbed
-    :data-testid="`BaseProducts-Modal-Cbed${state.cbedModalKey}`"
     :id="state.parametrs_cbed"
-    v-if="state.parametrs_cbed"
-    @unmount="state.parametrs_cbed = null"
+    :open="state.isShowCbedModal"
+    :data-testid="`BaseProducts-Modal-Cbed`"
+    @unmount="unmountCloseModal"
   />
   <ModalProduct
-    :data-testid="`BaseProducts-Modal-Product${state.productModalKey}`"
-    v-if="state.parametrs_product"
+    :open="state.isShowProductModal"
     :id="state.parametrs_product"
-    @unmount="state.parametrs_product = null"
+    :data-testid="`BaseProducts-Modal-Product`"
+    @unmount="unmountCloseModal"
   />
 </template>
 <script setup lang="ts">
@@ -219,7 +219,8 @@ const state = reactive({
   parametrs_cbed: null,
   parametrs_detal: null,
   parametrs_product: null,
-  productModalKey: random(1, 999),
+  isShowProductModal: false,
+  isShowCbedModal: false,
   dialogOpen: false,
   banDialogOpen: false,
 
@@ -252,6 +253,13 @@ const state = reactive({
   )
 });
 
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.parametrs_product = null;
+  state.parametrs_cbed = null;
+};
+
 const unmountFilterParams = async (filter: IStateFilterDetal) =>
   (state.filterParams = filter);
 
@@ -264,7 +272,7 @@ const infoModalCbed = ({ cb }) => {
 const infoModalProduct = product => {
   if (!product) return false;
   state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 watch(

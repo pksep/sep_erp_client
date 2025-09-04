@@ -480,10 +480,10 @@
 
   <Loader v-if="state.loader" data-testid="ModalShComlit-Loader" />
   <ModalProduct
-    v-if="!!state.selectedProductId"
+    :open="state.isShowProductModal"
     :id="state.selectedProductId"
-    @unmount="state.selectedProductId = null"
     :data-testid="`${props.dataTestid}-ModalProduct`"
+    @unmount="unmountCloseModal"
   />
   <ModalOpenFile
     :parametrs="{ id: state.selectedDocumentId }"
@@ -574,6 +574,7 @@ const state = reactive({
   selectedDocumentId: null,
   selectedCopmanyId: null,
   selectedCompany: null,
+  isShowProductModal: false,
   openModalCompany: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
@@ -584,6 +585,11 @@ const state = reactive({
     state.childrens.some(element => Boolean(element.countToShipp))
   )
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowProductModal = false;
+  state.selectedProductId = null;
+};
 
 const closeModal = (changed = false): void => {
   emits('close', changed);

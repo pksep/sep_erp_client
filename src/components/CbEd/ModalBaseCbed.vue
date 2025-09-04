@@ -29,16 +29,16 @@
     />
   </BaseModal>
   <ModalCbed
+    :open="state.isShowCbedModal"
     :id="state.parametrs_cbed"
-    :key="state.cbedModalKey"
     :data-testid="`${props.dataTestid}-ModalCbed`"
-    v-if="state.parametrs_cbed"
+    @unmount="unmountCloseModal"
   />
   <ModalProduct
+    :open="state.isShowProductModal"
     :id="state.parametrs_product"
-    :key="state.productModalKey"
     :data-testid="`${props.dataTestid}-ModalProduct`"
-    v-if="state.parametrs_product"
+    @unmount="unmountCloseModal"
   />
 </template>
 <script setup lang="ts">
@@ -84,7 +84,6 @@ const state = reactive({
   oneProductListCbed: [],
   parametrs_cbed: null,
   parametrs_product: null,
-  productModalKey: random(1, 999),
   cbedModalKey: 0,
   units: ['шт', 'л', 'кг', 'м', 'м.куб'],
   selected: {
@@ -100,8 +99,17 @@ const state = reactive({
   idsToIgnore: [],
   selecteProductId: null,
   cbedList: [],
-  openModal: false
+  openModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.parametrs_cbed = null;
+  state.parametrs_product = null;
+};
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   const parentCbedIds = props.parentCbeds.map(item => item.id);
@@ -157,7 +165,7 @@ const responseAdd = (): void => {
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
   state.parametrs_cbed = cb.id;
-  state.cbedModalKey = random(1, 999);
+  state.isShowCbedModal = true;
 };
 
 const setProduct = async ({ product, e }) => {
@@ -190,7 +198,7 @@ const setProduct = async ({ product, e }) => {
 const infoModalProduct = product => {
   if (!product) return false;
   state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 onMounted(() => {

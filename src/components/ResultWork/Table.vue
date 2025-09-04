@@ -288,13 +288,13 @@
     />
 
     <ModalProduct
-      v-if="state.showModal[ActionEntityTypes.product]"
+      :open="state.showModal[ActionEntityTypes.product]"
       :id="state.selectEntityId"
       :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
       @unmount="unmountEntityModal"
     />
     <ModalCbed
-      v-if="state.showModal[ActionEntityTypes.cbed]"
+      :open="state.showModal[ActionEntityTypes.cbed]"
       :id="state.selectEntityId"
       :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
       @unmount="unmountEntityModal"

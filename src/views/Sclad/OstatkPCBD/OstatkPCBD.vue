@@ -86,8 +86,8 @@
       <ModalCbed
         :open="state.show.cbed"
         :id="Number(state.parameters.cbed)"
-        @unmount="state.show.cbed = false"
         :data-testid="`OstatkPCBD-ModalCbed${state.parameters.cbed}`"
+        @unmount="state.show.cbed = false"
       />
       <ModalProduct
         :open="state.show.product"

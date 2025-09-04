@@ -64,16 +64,15 @@
   <Loader v-if="state.loader" data-testid="TableIzd-Loader" />
 
   <ModalProduct
-    v-if="state.parametrs_product"
+    :open="state.isShowProductModal"
     :id="state.parametrs_product"
-    @unmount="state.parametrs_product = null"
     :data-testid="`TableIzd-ModalProduct${state.parametrs_product}`"
+    @unmount="unmountCloseModal"
   />
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -85,10 +84,15 @@ const state = reactive({
   tr: null,
   parametrs_product: null,
   loader: false,
-  productModalKey: null,
+  isShowProductModal: false,
   searchString: '',
   allProduct: computed(() => productStore.allProduct)
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowProductModal = false;
+  state.parametrs_product = null;
+};
 
 const searchParams = new URLSearchParams(window.location.search);
 
@@ -99,7 +103,7 @@ const setObject = (product, e) => {
   if (!product.id) return false;
 
   state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 const keySearch = async (str: string): Promise<void> => {

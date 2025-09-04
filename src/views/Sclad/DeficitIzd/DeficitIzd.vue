@@ -83,8 +83,7 @@
       />
       <ModalProduct
         :id="state.parametrsProduct"
-        :key="state.productModalKey"
-        v-if="state.parametrsProduct"
+        :open="state.isShowProductModal"
         :data-testid="`DeficitIzd-ModalProduct${state.parametrsProduct}`"
       />
       <ModalStartProduction
@@ -211,7 +210,7 @@ const state = reactive({
     }
   ],
   parametrsProduct: null,
-  productModalKey: random(1, 999),
+  isShowProductModal: false,
   allProduct: computed<ModelProductDeficit[]>(() => productStore.allProduct),
 
   hasAcess: computed(() =>
@@ -258,7 +257,7 @@ const unmountOpenOrder = (id: number): void => {
 // Откытие модального окна изделия
 const unmountOpenProduct = (id: number): void => {
   state.parametrsProduct = id;
-  state.productModalKey = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 // Закрытие модально окна "Запустить в производство"

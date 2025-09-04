@@ -124,16 +124,16 @@
     </table>
 
     <ModalCbed
-      v-if="state.openCbed"
+      :open="state.openCbed"
       :id="state.selectCbed?.id"
-      @unmount="state.openCbed = false"
       :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
+      @unmount="state.openCbed = false"
     />
     <ModalProduct
-      v-if="state.openProduct"
+      :open="state.openProduct"
       :id="state.selectProduct?.id"
-      @unmount="state.openProduct = false"
       :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
+      @unmount="state.openProduct = false"
     />
     <ModalDetal
       v-if="state.openDetal"

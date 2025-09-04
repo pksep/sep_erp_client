@@ -29,14 +29,14 @@
     />
   </BaseModal>
   <ModalProduct
+    :open="state.isShowProductModal"
     :id="state.parametrs.product"
-    :key="state.parametrs.productKey"
-    v-if="state.parametrs.product"
+    @unmount="unmountCloseModal"
   />
   <ModalCbed
+    :open="state.isShowCbedModal"
     :id="state.parametrs.cbed"
-    :key="state.parametrs.cbedKey"
-    v-if="state.parametrs.cbed"
+    @unmount="unmountCloseModal"
   />
   <ModalDetal
     :id="state.parametrs.detal"
@@ -54,9 +54,9 @@
 import { random } from 'lodash';
 import { eSelectSpan, ModuleInclude } from '@sep-erp-server/zod-shared';
 import BaseModal from '@/layouts/BaseModal';
-import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
@@ -97,10 +97,10 @@ const state = reactive({
     product: null,
     detal: null,
     cbed: null,
-    detalKey: random(1, 999),
-    cbedKey: random(1, 999),
-    productKey: random(1, 999)
+    detalKey: random(1, 999)
   },
+  isShowProductModal: false,
+  isShowCbedModal: false,
   isDisabled: true,
   detalList: [],
   hasAcess: computed(() =>
@@ -109,6 +109,14 @@ const state = reactive({
   openModal: false,
   idsToIgnore: []
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.parametrs.detal = null;
+  state.parametrs.product = null;
+  state.parametrs.cbed = null;
+};
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
@@ -122,13 +130,13 @@ const infoDetal = detal => {
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
   state.parametrs.cbed = cb.id;
-  state.parametrs.cbedKey = random(1, 999);
+  state.isShowCbedModal = true;
 };
 
 const infoModalProduct = product => {
   if (!product) return false;
   state.parametrs.product = product.id;
-  state.parametrs.productKey = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 const response = (list: IListType[]): void => {

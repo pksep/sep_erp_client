@@ -113,9 +113,9 @@
     />
 
     <ModalCbed
-      :key="state.modalCbedKey"
-      v-if="state.modalCbedKey"
+      :open="state.isShowCbedModal"
       :id="state.entityId"
+      @unmount="unmountCloseModal"
     />
     <ModalDetal
       :key="state.modalDetalKey"
@@ -124,9 +124,9 @@
     />
 
     <ModalProduct
-      :key="state.modalProductKey"
-      v-if="state.modalProductKey"
+      :open="state.isShowProductModal"
       :id="state.entityId"
+      @unmount="unmountCloseModal"
     />
 
     <ModalTechProcess
@@ -215,8 +215,6 @@ const state = reactive<{
   parametrs: any;
   selectedActionId: number | null;
   modalDetalKey: number | null;
-  modalCbedKey: number | null;
-  modalProductKey: number | null;
   modalDocumentKey: number | null;
   modalMarkKey: number | null;
   modalTechProcessKey: number | null;
@@ -227,6 +225,8 @@ const state = reactive<{
   modalShComplitKey: number | null;
   modelWithModals: Set<string>;
   openActionChain: boolean;
+  isShowProductModal: boolean;
+  isShowCbedModal: boolean;
   openPopover: {
     [key: number]: boolean;
   };
@@ -254,8 +254,6 @@ const state = reactive<{
   ),
   parametrs: null,
   modalDetalKey: null,
-  modalCbedKey: null,
-  modalProductKey: null,
   modalDocumentKey: null,
   modalMarkKey: null,
   modalTechProcessKey: null,
@@ -263,8 +261,24 @@ const state = reactive<{
   modalShipmentKey: null,
   modalWaybillKey: null,
   modalShComplitKey: null,
+  isShowCbedModal: false,
+  isShowProductModal: false,
   openPopover: {}
 });
+
+const unmountCloseModal = (): void => {
+  state.modalDetalKey = null;
+  state.modalDocumentKey = null;
+  state.modalMarkKey = null;
+  state.modalTechProcessKey = null;
+  state.modalOperationKey = null;
+  state.modalShipmentKey = null;
+  state.modalWaybillKey = null;
+  state.modalShComplitKey = null;
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.entityId = null;
+};
 
 const closeChainModal = () => {
   state.selectedActionId = null;
@@ -289,11 +303,11 @@ const checkModalType = item => {
       state.entityId = item.detal_id;
       break;
     case ActionEntityTypes.cbed:
-      state.modalCbedKey = random(1, 999);
+      state.isShowCbedModal = true;
       state.entityId = item.cbed_id;
       break;
     case ActionEntityTypes.product:
-      state.modalProductKey = random(1, 999);
+      state.isShowProductModal = true;
       state.entityId = item.product_id;
       break;
     case ActionEntityTypes.material:

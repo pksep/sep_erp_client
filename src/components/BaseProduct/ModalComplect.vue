@@ -931,10 +931,10 @@
     />
     <ModalCbed
       :id="state.parametrsCbed"
-      :key="state.cbedModalKey"
-      v-if="state.parametrsCbed"
+      :open="state.isShowCbedModal"
       :is="ModalCbed"
       :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
+      @unmount="unmountCloseModal"
     />
     <ModalMaterialInformation
       :open="Boolean(state.materialId)"
@@ -986,7 +986,7 @@ const state = reactive({
   openModal: false,
   loader: false,
   parametrsCbed: null,
-  cbedModalKey: random(1, 999),
+  isShowCbedModal: false,
   parametrsDetal: null,
   detalModalKey: random(1, 999),
   materialKey: random(1, 999),
@@ -1006,6 +1006,7 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.materialId = null;
+  state.isShowCbedModal = false;
 };
 
 const handlePrint = (): void => {
@@ -1042,7 +1043,7 @@ const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
   if (!id) return;
   if (type === ActionEntityTypes.cbed) {
     state.parametrsCbed = id;
-    state.cbedModalKey = random(1, 999);
+    state.isShowCbedModal = true;
   }
 
   if (type === ActionEntityTypes.detal) {

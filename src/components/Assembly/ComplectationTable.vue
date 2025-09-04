@@ -241,9 +241,9 @@
       />
 
       <ModalCbed
+        :open="state.isShowCbedModal"
         :id="state.entityId"
         @unmount="unmountModalInfo"
-        v-if="state.entityType === ActionEntityTypes.cbed && state.entityId"
         :data-testid="`${props.dataTestid}-ModalCbed`"
       />
 
@@ -311,6 +311,7 @@ const state = reactive({
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   isShowAssembleOperationPathModal: false,
+  isShowCbedModal: false,
   assembleId: null,
   metalloworkingId: null,
   komplect: [],
@@ -325,6 +326,7 @@ const state = reactive({
 const unmountModalInfo = (): void => {
   state.entityId = null;
   state.entityType = null;
+  state.isShowCbedModal = false;
 };
 
 const openModalInfo = (item: any): void => {

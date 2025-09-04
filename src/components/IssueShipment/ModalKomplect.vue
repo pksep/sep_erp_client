@@ -137,9 +137,8 @@
       :data-testid="`ModalKomplect-Modal-Detal${state.parametrs_detal}`"
     />
     <ModalCbed
-      v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
+      :open="state.isShowCbedModal"
       :data-testid="`ModalKomplect-Modal-Cbed${state.parametrs_cbed}`"
     />
   </ModalRight>
@@ -174,7 +173,7 @@ const props = withDefaults(defineProps<IModalKomplectProps>(), {});
 const state = reactive({
   komplect: [],
   parametrs_cbed: null,
-  cbedModalKey: random(1, 999),
+  isShowCbedModal: false,
   parametrs_detal: null,
   detalModalKey: random(1, 999),
   hasAcess: computed(() =>
@@ -197,7 +196,7 @@ const openModal = (id, type) => {
   if (type == 'cbed') {
     if (id) {
       state.parametrs_cbed = id;
-      state.cbedModalKey = random(1, 999);
+      state.isShowCbedModal = true;
     }
   }
   if (type == 'detal') {
