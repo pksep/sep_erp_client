@@ -279,4 +279,12 @@ table.table-yui-kit td.table-yui-kit__td {
 
   gap: 30px;
 }
+
+:deep(.base-pagination-table__table) {
+  height: calc(100vh - 335px) !important;
+}
+
+:deep(.material-table-list .base-pagination-table__table) {
+  height: calc(100vh - 385px) !important;
+}
 </style>

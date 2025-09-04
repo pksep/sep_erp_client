@@ -137,7 +137,7 @@ const dbPushFile = file => {
 };
 
 const fetchFiles = async filterOptions => {
-  await filesStore.fetchFilesByParams({
+  filesStore.fetchFilesByParams({
     searchString: state.searchData,
     page: state.currentPage,
     filterOptions
