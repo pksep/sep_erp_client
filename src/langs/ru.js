@@ -583,6 +583,36 @@ export default {
       }
     }
   },
+  archiveTable: {
+    categories: {
+      [ActionEntityTypes.product]: 'Изделие',
+      [ActionEntityTypes.cbed]: 'Сборки',
+      [ActionEntityTypes.detal]: 'Детали',
+      [ActionEntityTypes.material]: 'Материалы',
+      [ActionEntityTypes.instrument]: 'Инструмент и оснастка',
+      [ActionEntityTypes.inventary]: 'Техника и инвентарь',
+      [ActionEntityTypes.equipment]: 'Оборудование',
+      [ActionEntityTypes.document]: 'Файлы',
+      [ActionEntityTypes.user]: 'Пользователи'
+    },
+    placeholders: {
+      [ActionEntityTypes.product]:
+        'Поиск по обозначению, артиклу и наименованию',
+      [ActionEntityTypes.user]: 'Поиск по инициалам',
+      designationAndName: 'Поиск по обозначению и наименованию',
+      name: 'Поиск по наименованию'
+    },
+    name: 'Наименование',
+    designation: 'Обозначение',
+    articl: 'Артикул',
+    type: 'Тип',
+    tabel: 'Табельный номер',
+    initial: 'Инициалы',
+    roleName: 'Должность',
+    updatedAt: 'Дата',
+    number: '№',
+    description: 'Примечание'
+  },
   comingToSclad: {
     filters: {
       provider: 'Поставщик'
