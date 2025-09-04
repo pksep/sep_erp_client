@@ -63,7 +63,7 @@
 
 <script setup lang="ts">
 import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
-import TableAssemblyOrdes from '@/components/Assembly/TableAssemblyOrdes.vue';
+import TableAssemblyOrdes from '@/components/Assembly/TableAssemblyOrders.vue';
 import DeficitComplectationTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitComplectationTable.vue';
 import DeficitObjectTable from '@/components/Sclad/Complect/ModalsDeficit/DeficitObjectTable.vue';
 import useDeficitComplectation from '@/components/Sclad/Complect/ModalsDeficit/extensions/use-deficit-complectation';
