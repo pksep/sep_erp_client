@@ -275,8 +275,8 @@
               <YTableTd
                 class="table-yui-kit__td left link"
                 :width="props.inModal ? '190' : '251'"
-                @click.stop="state.selectedProductId = shipments.product?.id"
-                @dblclick.stop="state.selectedProductId = shipments.product?.id"
+                @click.stop="handleClickName(shipments.product?.id)"
+                @dblclick.stop="handleClickName(shipments.product?.id)"
                 :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
               >
                 <div
@@ -680,6 +680,12 @@ const updateClearPagination = async () => {
   state.loader = true;
   state.currentPage = 0;
   await updateData();
+};
+
+const handleClickName = (id?: number): void => {
+  if (!id) return;
+  state.selectedProductId = id;
+  state.isShowProductModal = true;
 };
 
 const openPopover = (id: number): void => {
