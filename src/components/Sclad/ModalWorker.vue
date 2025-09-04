@@ -423,6 +423,8 @@ const getStockOrder = async (): Promise<IStockOrderWithItems> => {
     light: false
   });
 
+  console.log(stokOrder);
+
   return stokOrder;
 };
 
@@ -466,6 +468,7 @@ watch(
       if (!props.stockOrderId) return unmountClose();
       state.loader = true;
       const stokOrder = await getStockOrder();
+
       state.entityType = stokOrder.type;
       state.loader = false;
       if (!stokOrder) return unmountClose();

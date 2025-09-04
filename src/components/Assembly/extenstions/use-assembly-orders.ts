@@ -48,8 +48,6 @@ const useAssemblyOrders = () => {
   const getShipmentOrder = (
     data: ModelShipments
   ): ITableAssemblyShipmentOrderItem | null => {
-    if (!state.assemble) return null;
-
     return {
       id: data.id,
       companyName: data?.company?.name || '',
@@ -60,16 +58,16 @@ const useAssemblyOrders = () => {
     };
   };
 
-  // /**
-  //  * Возвращает отформатированный заказ склада
-  //  * @param data
-  //  * @returns
-  //  */
+  /**
+   * Возвращает отформатированный заказ склада
+   * @param data
+   * @returns
+   */
   const getStorageOrder = (
     order: ModelStockOrderItem
   ): ITableAssemblyStorageOrderItem => {
     return {
-      id: order.id,
+      id: order.stock_order.id,
       numberOrder: order.stock_order.number_order,
       remainingQuantity: order.count_shipments
     };
@@ -125,8 +123,6 @@ const useAssemblyOrders = () => {
     sortedShipmentsAndWorkings(state.assemble.cbed, wokring);
 
     state.storageOrders = wokring.map(getStorageOrder);
-
-    console.log(state.storageOrders, wokring);
   };
 
   const setOrders = async (assemble: ModelAssemble): Promise<void> => {
@@ -153,6 +149,8 @@ const useAssemblyOrders = () => {
 
   return {
     state,
+    getShipmentOrder,
+    getStorageOrder,
     setOrders,
     resetOrders
   };

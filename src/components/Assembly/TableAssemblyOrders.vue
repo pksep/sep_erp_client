@@ -56,52 +56,55 @@
         </YTableTd>
       </YTableRow>
 
-      <YTableRow
-        v-for="item of shipemntOrders"
-        class="table-assembly-orders__row"
-        :key="item.id"
-        :data-testid="`${dataTestid}-ShipmentRow${item.id}`"
-      >
-        <!-- № заказа -->
-        <YTableTd
-          class="table-assembly-orders__td"
-          :data-testid="`${dataTestid}-ShipmentRow${item.id}-NumberOrder`"
+      <template v-if="shipemntOrders.length">
+        <YTableRow
+          v-for="item of shipemntOrders"
+          class="table-assembly-orders__row"
+          :key="item.id"
+          :data-testid="`${dataTestid}-ShipmentRow${item.id}`"
+          @click="handleClickShipment(item.id)"
         >
-          {{ item.numberOrder }}
-        </YTableTd>
+          <!-- № заказа -->
+          <YTableTd
+            class="table-assembly-orders__td"
+            :data-testid="`${dataTestid}-ShipmentRow${item.id}-NumberOrder`"
+          >
+            {{ item.numberOrder }}
+          </YTableTd>
 
-        <!-- Дата по срочности -->
-        <YTableTd
-          class="table-assembly-orders__td"
-          :data-testid="`${dataTestid}-ShipmentRow${item.id}-UrgencyDate`"
-        >
-          {{ item.dateUrgency }}
-        </YTableTd>
+          <!-- Дата по срочности -->
+          <YTableTd
+            class="table-assembly-orders__td"
+            :data-testid="`${dataTestid}-ShipmentRow${item.id}-UrgencyDate`"
+          >
+            {{ item.dateUrgency }}
+          </YTableTd>
 
-        <!-- Дата плановой отгрузки -->
-        <YTableTd
-          class="table-assembly-orders__td"
-          :data-testid="`${dataTestid}-ShipmentRow${item.id}-PlannedShipmentDate`"
-        >
-          {{ item.dateShipments }}
-        </YTableTd>
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="table-assembly-orders__td"
+            :data-testid="`${dataTestid}-ShipmentRow${item.id}-PlannedShipmentDate`"
+          >
+            {{ item.dateShipments }}
+          </YTableTd>
 
-        <!-- Заказчик -->
-        <YTableTd
-          class="table-assembly-orders__td"
-          :data-testid="`${dataTestid}-ShipmentRow${item.id}-Customer`"
-        >
-          {{ item.companyName }}
-        </YTableTd>
+          <!-- Заказчик -->
+          <YTableTd
+            class="table-assembly-orders__td"
+            :data-testid="`${dataTestid}-ShipmentRow${item.id}-Customer`"
+          >
+            {{ item.companyName }}
+          </YTableTd>
 
-        <!-- Кол-во -->
-        <YTableTd
-          class="table-assembly-orders__td center"
-          :data-testid="`${dataTestid}-ShipmentRow${item.id}-Quantity`"
-        >
-          {{ item.quantity }}
-        </YTableTd>
-      </YTableRow>
+          <!-- Кол-во -->
+          <YTableTd
+            class="table-assembly-orders__td center"
+            :data-testid="`${dataTestid}-ShipmentRow${item.id}-Quantity`"
+          >
+            {{ item.quantity }}
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <YTableRow
         class="table-assembly-orders__row table-assembly-orders__row_total"
@@ -129,51 +132,54 @@
         </YTableTd>
       </YTableRow>
 
-      <YTableRow
-        v-for="item of storageOrders"
-        class="table-assembly-orders__row"
-        :key="item.id"
-        :data-testid="`${dataTestid}-StorageRow${item.id}`"
-      >
-        <!-- № заказа -->
-        <YTableTd
-          colspan="1"
-          class="table-assembly-orders__td"
-          :data-testid="`${dataTestid}-StorageRow${item.id}-NumberOrder`"
+      <template v-if="shipemntOrders.length">
+        <YTableRow
+          v-for="item of storageOrders"
+          class="table-assembly-orders__row"
+          :key="item.id"
+          :data-testid="`${dataTestid}-StorageRow${item.id}`"
+          @click="handleClickWorker(item.id)"
         >
-          № {{ item.numberOrder }}
-        </YTableTd>
+          <!-- № заказа -->
+          <YTableTd
+            colspan="1"
+            class="table-assembly-orders__td"
+            :data-testid="`${dataTestid}-StorageRow${item.id}-NumberOrder`"
+          >
+            № {{ item.numberOrder }}
+          </YTableTd>
 
-        <!-- Дата по срочности -->
-        <YTableTd
-          class="table-assembly-orders__td center"
-          :data-testid="`${dataTestid}-StorageRow${item.id}-UrgencyDate`"
-          >-</YTableTd
-        >
+          <!-- Дата по срочности -->
+          <YTableTd
+            class="table-assembly-orders__td center"
+            :data-testid="`${dataTestid}-StorageRow${item.id}-UrgencyDate`"
+            >-</YTableTd
+          >
 
-        <!-- Дата плановой отгрузки -->
-        <YTableTd
-          class="table-assembly-orders__td center"
-          :data-testid="`${dataTestid}-StorageRow${item.id}-PlannedShipmentDate`"
-          >-</YTableTd
-        >
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="table-assembly-orders__td center"
+            :data-testid="`${dataTestid}-StorageRow${item.id}-PlannedShipmentDate`"
+            >-</YTableTd
+          >
 
-        <!-- Заказчик -->
-        <YTableTd
-          class="table-assembly-orders__td center"
-          :data-testid="`${dataTestid}-StorageRow${item.id}-Customer`"
-        >
-          {{ 'Склад' }}
-        </YTableTd>
+          <!-- Заказчик -->
+          <YTableTd
+            class="table-assembly-orders__td center"
+            :data-testid="`${dataTestid}-StorageRow${item.id}-Customer`"
+          >
+            {{ 'Склад' }}
+          </YTableTd>
 
-        <!-- Кол-во -->
-        <YTableTd
-          class="table-assembly-orders__td center"
-          :data-testid="`${dataTestid}-StorageRow${item.id}-Quantity`"
-        >
-          {{ item.remainingQuantity }}
-        </YTableTd>
-      </YTableRow>
+          <!-- Кол-во -->
+          <YTableTd
+            class="table-assembly-orders__td center"
+            :data-testid="`${dataTestid}-StorageRow${item.id}-Quantity`"
+          >
+            {{ item.remainingQuantity }}
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <YTableRow
         class="table-assembly-orders__row table-assembly-orders__row_total"
@@ -187,19 +193,79 @@
           Всего: {{ totalStorageCount }}
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalShipments
+          :open="state.isShowShipmentModal"
+          :id-shipments="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalWorker
+          type="show"
+          :open="state.isShowWorkerModal"
+          :stock-order-id="state.selectedId"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
 import { ITableAssemblyOrdersProps } from '@/components/Assembly/interfaces/interfaces';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import { onMounted, reactive } from 'vue';
 
 defineOptions({
   name: 'TableAssemblyOrdes'
 });
 
-withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
+const props = withDefaults(defineProps<ITableAssemblyOrdersProps>(), {
   dataTestid: 'TableAssemblyOrders'
+});
+
+const state = reactive<{
+  isShowShipmentModal: boolean;
+  isShowWorkerModal: boolean;
+  selectedId: number | null;
+}>({
+  isShowShipmentModal: false,
+  isShowWorkerModal: false,
+  selectedId: null
+});
+
+const unmountCloseModal = (): void => {
+  state.isShowShipmentModal = false;
+  state.isShowWorkerModal = false;
+  state.selectedId = null;
+};
+
+/**
+ * Обрабатывает клик по строке заказа покупателя
+ *
+ * Открывает модальное окно заказа покупателя
+ * @param id
+ */
+const handleClickShipment = (id: number): void => {
+  state.isShowShipmentModal = true;
+  state.selectedId = id;
+};
+
+/**
+ * Обрабатывает клик по строке заказа склада
+ *
+ * Открывает модальное окно заказа склада
+ * @param id
+ */
+const handleClickWorker = (id: number): void => {
+  state.isShowWorkerModal = true;
+  state.selectedId = id;
+};
+
+onMounted(() => {
+  console.log('TableAssemblyOrders mounted', props);
 });
 </script>
 
@@ -227,6 +293,14 @@ th.table-assembly-orders__th {
 
 .table-assembly-orders__th_quantity {
   width: 70px;
+}
+
+:is(
+    tr.table-assembly-orders__row_title,
+    tr.table-assembly-orders__row_total
+  ):hover {
+  background-color: var(--white);
+  cursor: auto;
 }
 
 .table-assembly-orders__td {

@@ -16,7 +16,16 @@
   >
     <div>
       <h3>Информация по {{ state.title }}</h3>
-      <YTable
+
+      <TableAssemblyOrders
+        class="information__orders-table"
+        :shipemnt-orders="state.shipments"
+        :storage-orders="state.stockOrders"
+        :total-shipment-count="state.shipmentsKolvo"
+        :total-storage-count="state.allKolvo"
+      />
+
+      <!-- <YTable
         data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
         style="width: 520px"
       >
@@ -165,7 +174,7 @@
             </YTableTh>
           </YTableRow>
         </template>
-      </YTable>
+      </YTable> -->
     </div>
 
     <div data-testid="ModalAddWaybill-WaybillDetails-InfoBlock">
@@ -335,6 +344,8 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useProductionTaskStore } from '@/stores/production-task';
+import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
+import TableAssemblyOrders from '@/components/Assembly/TableAssemblyOrders.vue';
 
 const techProcessStore = useTechProcess();
 const metalworkingStore = useMetalworkingStore();
@@ -342,6 +353,7 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const productionTaskStore = useProductionTaskStore();
+const { getShipmentOrder, getStorageOrder } = useAssemblyOrders();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
@@ -442,8 +454,8 @@ onMounted(async () => {
   }
 
   if (result) {
-    state.shipments = result.shipments || [];
-    state.stockOrders = result.stock_orders_items || [];
+    state.shipments = result.shipments.map(getShipmentOrder) || [];
+    state.stockOrders = result.stock_orders_items.map(getStorageOrder) || [];
 
     state.shipmentsKolvo = result.shipments.reduce(
       (sum, shipment) => sum + shipment.kol,
@@ -508,5 +520,10 @@ h3 {
 
 .table-td {
   word-break: break-word;
+}
+
+.information__orders-table {
+  width: 520px;
+  --table-assembly-orders-th-customer-width: 168px;
 }
 </style>
