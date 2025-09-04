@@ -58,13 +58,13 @@
         <YTableTd
           :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-UrgencyDateCell`"
         >
-          {{ dateToFormat(item.dateUrgency) }}
+          {{ item.dateUrgency }}
         </YTableTd>
 
         <YTableTd
           :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-PlannedShipmentDateCell`"
         >
-          {{ dateToFormat(item.dateShipments) }}
+          {{ item.dateShipments }}
         </YTableTd>
 
         <YTableTd
@@ -97,7 +97,7 @@
           colspan="5"
           class="th-blue"
         >
-          Всего: {{ 0 }}
+          Всего: {{ totalShipmentCount }}
         </YTableTh>
       </YTableRow>
 
@@ -152,7 +152,7 @@
           colspan="5"
           class="th-blue"
         >
-          Всего: {{ 0 }}
+          Всего: {{ totalStorageCount }}
         </YTableTh>
       </YTableRow>
     </template>
@@ -161,7 +161,6 @@
 
 <script setup lang="ts">
 import { ITableAssemblyOrdersProps } from '@/components/Assembly/interfaces/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 defineOptions({
   name: 'TableAssemblyOrdes'

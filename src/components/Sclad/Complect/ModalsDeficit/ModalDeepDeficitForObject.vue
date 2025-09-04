@@ -22,7 +22,9 @@
           <TableAssemblyOrdes
             class="modal-deep-deficit-for-object__info"
             :shipemnt-orders="stateOrders.shipmentOrders"
-            :storage-orders="[]"
+            :storage-orders="stateOrders.storageOrders"
+            :total-shipment-count="stateOrders.allKolvoLeftToDo"
+            :total-storage-count="stateOrders.allKolvoSclad"
           />
         </div>
 
@@ -85,8 +87,7 @@ defineOptions({
   name: 'ModalDeepDeficitForObject'
 });
 
-const { setOrders, state: stateOrders } = useAssemblyOrders();
-
+const { setOrders, state: stateOrders, resetOrders } = useAssemblyOrders();
 const {
   setDeepComplectations,
   state: stateComplectation,
@@ -174,6 +175,7 @@ const init = async (): Promise<void> => {
 
 const reset = (): void => {
   resetComplectations();
+  resetOrders();
 };
 
 watch(

@@ -1,23 +1,29 @@
-import { ITableAssemblyShipmentOrderItem } from '@/components/Assembly/interfaces/interfaces';
+import {
+  ITableAssemblyShipmentOrderItem,
+  ITableAssemblyStorageOrderItem
+} from '@/components/Assembly/interfaces/interfaces';
 import shipmentForIzd from '@/extensions/use-shipments-for-Izd';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
+import { useStockOrderStore } from '@/stores/stock-order';
 import {
   ActionEntityTypes,
   dateToFormat,
   IzdType,
   ModelAssemble,
-  ModelShipments
+  ModelShipments,
+  ModelStockOrderItem
 } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import { onUnmounted, reactive } from 'vue';
 
 const useAssemblyOrders = () => {
   const cbedStore = useCbedStore();
   const productStore = useProductStore();
+  const stockOrderStore = useStockOrderStore();
 
   const state = reactive<{
     shipmentOrders: ITableAssemblyShipmentOrderItem[];
-    storageOrders: ITableAssemblyShipmentOrderItem[];
+    storageOrders: ITableAssemblyStorageOrderItem[];
     assemble: ModelAssemble;
     shipmentsList: ModelShipments[];
     allKolvoSclad: number;
@@ -31,7 +37,8 @@ const useAssemblyOrders = () => {
     allKolvoSclad: 0
   });
 
-  const { ReturnCountIzdType } = shipmentForIzd(state);
+  const { ReturnCountIzdType, sortedShipmentsAndWorkings, counAllKolvoIzd } =
+    shipmentForIzd(state);
 
   /**
    * Возвращает отформатированный заказ
@@ -42,6 +49,7 @@ const useAssemblyOrders = () => {
     data: ModelShipments
   ): ITableAssemblyShipmentOrderItem | null => {
     if (!state.assemble) return null;
+
     return {
       id: data.id,
       companyName: data?.company?.name || '',
@@ -57,26 +65,33 @@ const useAssemblyOrders = () => {
   //  * @param data
   //  * @returns
   //  */
-  // const getStorageOrder = (): void => {};
+  const getStorageOrder = (
+    order: ModelStockOrderItem
+  ): ITableAssemblyStorageOrderItem => {
+    return {
+      id: order.id,
+      numberOrder: order.stock_order.number_order,
+      remainingQuantity: order.count_shipments
+    };
+  };
 
-  const setOrders = async (
-    assemble: ModelAssemble,
-    shipments: ModelShipments[] = []
-  ): Promise<void> => {
-    state.assemble = assemble;
-    if (assemble.type_izd === IzdType.cbed) {
+  const setShipmentsOrders = async (): Promise<void> => {
+    if (!state.assemble) return;
+
+    let shipments: ModelShipments[] = [];
+    if (state.assemble.type_izd === IzdType.cbed) {
       const entity = await cbedStore.fetchIncludesCbed({
         includes: ['shipments'],
-        id: assemble.cbed.id
+        id: state.assemble.cbed.id
       });
 
       if (entity) shipments = entity.shipments;
     }
 
-    if (assemble.type_izd === IzdType.product) {
+    if (state.assemble.type_izd === IzdType.product) {
       const entity = await productStore.fetchIncludesProduct({
         includes: ['shipments'],
-        id: assemble.cbed.id
+        id: state.assemble.cbed.id
       });
 
       if (entity) shipments = entity.shipments;
@@ -84,10 +99,10 @@ const useAssemblyOrders = () => {
 
     if (shipments) {
       for (const shipment of shipments) {
-        if (assemble.type_izd === ActionEntityTypes.cbed) {
+        if (state.assemble.type_izd === ActionEntityTypes.cbed) {
           shipment.kol = ReturnCountIzdType(
             shipment,
-            assemble.cbed,
+            state.assemble.cbed,
             ActionEntityTypes.cbed
           );
         }
@@ -99,9 +114,47 @@ const useAssemblyOrders = () => {
     state.shipmentOrders = state.shipmentsList.map(getShipmentOrder);
   };
 
+  const setStorageOrders = async (): Promise<void> => {
+    if (!state.assemble) return;
+
+    const wokring = await stockOrderStore.fetchStockOrderByObject({
+      entityId: state.assemble.cbed.id,
+      typeObject: state.assemble.type_izd
+    });
+
+    sortedShipmentsAndWorkings(state.assemble.cbed, wokring);
+
+    state.storageOrders = wokring.map(getStorageOrder);
+
+    console.log(state.storageOrders, wokring);
+  };
+
+  const setOrders = async (assemble: ModelAssemble): Promise<void> => {
+    state.assemble = assemble;
+
+    const promises = [setShipmentsOrders(), setStorageOrders()];
+    await Promise.all(promises);
+
+    counAllKolvoIzd(state.assemble.cbed);
+  };
+
+  const resetOrders = (): void => {
+    state.assemble = null;
+    state.shipmentsList = [];
+    state.shipmentOrders = [];
+    state.storageOrders = [];
+    state.allKolvoLeftToDo = 0;
+    state.allKolvoSclad = 0;
+  };
+
+  onUnmounted(() => {
+    resetOrders();
+  });
+
   return {
     state,
-    setOrders
+    setOrders,
+    resetOrders
   };
 };
 
