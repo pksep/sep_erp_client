@@ -472,9 +472,10 @@ const printPage = (): void => {
         * {
           overflow: visible !important;
           height: auto !important;
+          position: static !important;
         }
         body {
-          zoom: 0.8;
+          zoom: 0.7;
         }
       }
     `

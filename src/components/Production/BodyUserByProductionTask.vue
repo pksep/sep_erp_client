@@ -1,5 +1,9 @@
 <template>
-  <div class="body-user-by-production-task" :data-testid>
+  <div
+    class="body-user-by-production-task"
+    :data-testid
+    id="body-user-by-production-task"
+  >
     <div
       class="body-user-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
