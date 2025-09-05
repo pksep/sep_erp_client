@@ -192,8 +192,7 @@
                 class="center"
                 :class="{
                   center: true,
-                  color_red:
-                    lessPlusNum(komp.quantityAll - komp.needByProduction) < 0
+                  color_red: komp.availableQuantity - komp.needByProduction < 0
                 }"
                 data-testid="ComplectationTable-Td-Deficit-Task"
               >
@@ -277,7 +276,6 @@ import { IComplectationTableProps } from '@/components/Assembly/interfaces/inter
 import {
   ActionEntityTypes,
   IzdType,
-  lessPlusNum,
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
