@@ -95,6 +95,7 @@
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
+              <col style="width: 160px" />
               <col style="width: 28px" />
               <col style="width: 80px" />
               <col style="width: 145px" />
@@ -167,6 +168,12 @@
                   rowspan="3"
                 >
                   Собрано
+                </YTableTh>
+                <YTableTh
+                  data-testid="ComplectKit-TableHeader-descriptionComplect"
+                  rowspan="3"
+                >
+                  Примечание
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-Popover"
@@ -365,6 +372,13 @@
                     {{ ass?.collected }}
                   </YTableTd>
                   <!-- Assembled -->
+                  <YTableTd
+                    data-testid="ComplectKit-TableCell-descriptionComplect"
+                    :rowspan="kitsLength(ass) + 1"
+                  >
+                    {{ ass?.description_complect || '-' }}
+                  </YTableTd>
+                  <!-- Description Complect -->
                 </YTableRow>
                 <YTableRow
                   :class="{
