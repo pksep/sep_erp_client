@@ -17,6 +17,7 @@ type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
   timeComplite: number;
   precentCreated?: number;
+  quantityToComplect?: number;
 };
 
 const transmittedMinusAccepted = ({
@@ -62,6 +63,7 @@ export const useAssembleTable = ({
         ...assemblyTableHeaderDefaultItems,
         ...assemblyTablePartialItems,
         ...assemblyTableEndItems,
+        { label: 'readinessToComplectation' },
         {
           label: 'completionToBuild',
           labelTooltip: 'completionToBuildTooltip'
@@ -108,7 +110,8 @@ export const useAssembleTable = ({
         : '-',
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
-      completionPercent: Number(item?.precentCreated) || 0
+      completionPercent: Number(item?.precentCreated) || 0,
+      quantityToComplect: Number(item?.quantityToComplect) || 0
     };
     if (type === AssemblyTableTypeEnum.assembly) {
       return {

@@ -35,8 +35,8 @@
         <Chip
           v-if="props.workingType === StockOrderType.ass"
           v-model="state.filterObject.isReadnessToComplectation"
-          name="rendess"
           :value="true"
+          name="rendess"
           class="board-filters__redness"
         >
           По готовности ({{
