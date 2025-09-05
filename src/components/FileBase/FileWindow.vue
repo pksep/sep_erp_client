@@ -19,25 +19,17 @@
       />
     </div>
 
-    <div
+    <SelectUniTable
       v-if="props.inModal"
-      :class="[
-        { 'in-modal': props.inModal, 'file-window__table-wrapper': true }
-      ]"
-      :data-testid="`${props.dataTestid}-FileTable-Wrapper`"
-    >
-      <SelectFileTable
-        ref="refTable"
-        class="file-window__table"
-        :documents="filteredDocuments"
-        @push-file="getFilesToClick"
-        @db-push-file="dbPushFile"
-        @key-search="keySearch"
-        @pagination="callPagination"
-        @select="setChecked"
-        :data-testid="`${props.dataTestid}-FileTable`"
-      />
-    </div>
+      :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
+      :data="state.data"
+      @unmount-click="getFilesToClick"
+      @unmount-select="setChecked"
+      @unmount-dbl-click="dbPushFile"
+      @unmount-search="keySearch"
+      @unmount-scroll="callPagination"
+      :data-testid="`${props.dataTestid}-FileTable`"
+    />
     <UniTable
       v-else
       class="file-window__table-wrapper"
@@ -74,7 +66,6 @@ import {
   FileCategory,
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
-import SelectFileTable from '@/components/FileBase/SelectFileTable.vue';
 import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
@@ -270,15 +261,18 @@ onMounted(async (): Promise<void> => {
   justify-items: center;
   min-width: calc(100vw - 939px);
   align-items: center;
+  align-content: start;
+  height: calc(100vh - 350px);
   border-radius: 15px;
 
   &.in-modal {
     min-width: min-content;
+    background-color: #f8f9fd;
   }
 }
 
 :deep(.uni-table__table) {
-  height: calc(100vh - 350px);
+  max-height: calc(100vh - 380px);
   padding: 15px;
   padding-right: 6px;
   --th-vertical-padding: 26px;

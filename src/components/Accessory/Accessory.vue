@@ -112,55 +112,67 @@
     </template>
   </section>
   <ModalDetal
-    v-if="state.parametrs.detal"
+    :open="state.show.detal"
     :id="state.parametrs.detal"
-    @unmount="state.parametrs.detal = null"
+    @unmount="closeModal(ActionEntityTypes.detal)"
     :data-testid="`${props.dataTestid}-ModalDetal`"
   />
   <ModalEquipment
-    :open="Boolean(state.parametrs.eq)"
-    :id="state.parametrs.eq"
+    :open="state.show.equipment"
+    :id="state.parametrs.equipment"
     :data-testid="`${props.dataTestid}-ModalEquipment`"
-    @unmount="state.parametrs.eq = null"
+    @unmount-close="closeModal(ActionEntityTypes.equipment)"
   />
   <ModalCompany
-    :id="state.parametrs.provider?.id"
-    @close="state.parametrs.provider = null"
-    :open="state.parametrs.provider"
+    :open="state.show.company"
+    :id="state.parametrs.company?.id"
+    @close="closeModal(ActionEntityTypes.company)"
     :data-testid="`${props.dataTestid}-ModalProvider`"
   />
   <ModalCbed
+    :open="state.show.cbed"
+    @unmount="closeModal(ActionEntityTypes.cbed)"
     :id="state.parametrs.cbed"
-    @unmount="state.parametrs.cbed = null"
-    v-if="state.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
   />
   <ModalProduct
+    :open="state.show.product"
     :id="state.parametrs.product"
-    @unmount="state.parametrs.product = null"
-    v-if="state.parametrs.product"
+    @unmount="closeModal(ActionEntityTypes.product)"
     :data-testid="`${props.dataTestid}-ModalProduct`"
+  />
+  <ModalMaterialInformation
+    :open="state.show.material"
+    :id="state.parametrs.material"
+    @unmount-close="closeModal(ActionEntityTypes.material)"
+    :data-testid="`${props.dataTestid}-ModalMaterial`"
   />
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import { random } from 'lodash';
 import {
+  ActionEntityTypes,
   dateToFormat,
   eSelectSpan,
+  ModelCbed,
+  ModelDetal,
+  ModelEquipment,
+  ModelMaterial,
+  ModelProduct,
   type ModelCompany
 } from '@sep-erp-server/zod-shared';
+import { useSpecificationStore } from '@/stores/specification';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalEquipment from '@/components/Equipment/ModalInformation';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalEquipment from '@/components/Equipment/ModalInformation.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import type { IAccessoryProps } from './interface/interface';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import { useSpecificationStore } from '@/stores/specification';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import type { IAccessoryProps } from './interface/interface';
 
 const specificationStore = useSpecificationStore();
 
@@ -170,19 +182,22 @@ const props = withDefaults(defineProps<IAccessoryProps>(), {
 
 const state = reactive({
   tr: null,
-  modalKey: {
-    eq: random(1, 999),
-    product: random(1, 999),
-    detal: random(1, 999),
-    cbed: random(1, 999),
-    provider: random(1, 999)
-  },
   parametrs: {
     detal: null,
     product: null,
     cbed: null,
-    eq: null,
-    provider: null
+    equipment: null,
+    company: null,
+    material: null
+  },
+  show: {
+    equipment: false,
+    detal: false,
+    material: false,
+    cbed: false,
+    product: false,
+    company: false,
+    provider: false
   },
   infoAccessories: useAccessories({
     entries: props.items,
@@ -191,44 +206,51 @@ const state = reactive({
       cbeds: (e, cbed) => setCbeds(cbed, e),
       equipments: (e, equipment) => setEq(equipment, e),
       providers: (e, provider) => setProvider(e, provider),
+      materials: (e, material) => setMaterial(material, e),
       detals: (e, detal) => setDetals(detal, e),
       tr: e => setTr(e)
     }
   })
 });
 
-const setTr = e => {
+const setTr = (e: HTMLElement): void => {
   state.tr = eSelectSpan(state.tr, e, 'active');
 };
 
-const setDetals = (detal, e) => {
+const setDetals = (detal: ModelDetal, e: HTMLElement): void => {
   setTr(e);
+  state.show.detal = true;
   state.parametrs.detal = detal.id;
-  state.modalKey.detal = random(1, 999);
 };
 
-const setEq = (eq, e) => {
+const setEq = (eq: ModelEquipment, e: HTMLElement): void => {
   setTr(e);
-  state.parametrs.eq = eq.id;
-  state.modalKey.eq = random(1, 999);
+  state.show.equipment = true;
+  state.parametrs.equipment = eq.id;
 };
 
-const setProvider = (e: Event, company: ModelCompany) => {
+const setProvider = (e: HTMLElement, company: ModelCompany): void => {
   setTr(e);
-  state.parametrs.provider = company;
-  state.modalKey.provider = random(1, 999);
+  state.show.company = true;
+  state.parametrs.company = company.id;
 };
 
-const setProducts = (product, e) => {
+const setProducts = (product: ModelProduct, e: HTMLElement): void => {
   setTr(e);
+  state.show.product = true;
   state.parametrs.product = product.id;
-  state.modalKey.product = random(1, 999);
 };
 
-const setCbeds = (cbed, e) => {
+const setCbeds = (cbed: ModelCbed, e: HTMLElement): void => {
   setTr(e);
+  state.show.cbed = true;
   state.parametrs.cbed = cbed.id;
-  state.modalKey.cbed = random(1, 999);
+};
+
+const setMaterial = (mat: ModelMaterial, e: HTMLElement): void => {
+  setTr(e);
+  state.show.material = true;
+  state.parametrs.material = mat.id;
 };
 
 watch(
@@ -242,12 +264,18 @@ watch(
         equipments: (e, equipment) => setEq(equipment, e),
         providers: (e, provider) => setProvider(provider, e),
         detals: (e, detal) => setDetals(detal, e),
+        materials: (e, material) => setMaterial(material, e),
         tr: e => setTr(e)
       }
     });
   },
   { deep: true }
 );
+
+const closeModal = (entityType: ActionEntityTypes): void => {
+  state.show[entityType] = false;
+  state.parametrs[entityType] = null;
+};
 
 onMounted(async () => {
   const cbedIds = state.infoAccessories[1]?.entries?.map(item => item.id) || [];
@@ -257,6 +285,7 @@ onMounted(async () => {
     const attributes = await specificationStore.getAttributesFromIds({
       cbedIds,
       detalIds,
+      materialIds: [],
       attributes: [
         'id',
         'discontinued',

@@ -1,4 +1,4 @@
-import type { ModelCompany } from '@sep-erp-server/zod-shared';
+import type { ModelCompany, ModelMaterial } from '@sep-erp-server/zod-shared';
 
 const parentElement = (e: Event): HTMLElement =>
   (e.target as HTMLElement).parentElement;
@@ -38,7 +38,8 @@ export const useAccessories = ({ entries, functions }): any => [
     name: 'Материал',
     entries: entries.materials,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
+    clickFn: (e: Event, material: ModelMaterial): HTMLElement =>
+      functions.materials(parentElement(e), material)
   },
   {
     name: 'Оборудование',
