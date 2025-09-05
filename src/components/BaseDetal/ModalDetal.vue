@@ -443,7 +443,7 @@ const updateDetalForModal = async (): Promise<void> => {
   ).toPrecision(4);
 
   const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
-  if (techProcesses) state.techProcess = techProcesses;
+  state.techProcess = techProcesses;
 
   state.loader = false;
 };
