@@ -122,10 +122,11 @@
         </div>
         <div class="field" data-testid="ModalMark-ExecutiveField">
           <span data-testid="ModalMark-ExecutiveFieldLabel">Исполнитель:</span>
-          <YSelectFilter
+          <YBaseFilter
+            v-model="defaultOptionResponsible"
             class="editor__information-responsible"
             :options="state.userOptaions"
-            :default-option="defaultOptionResponsible"
+            default-option="Не выбран"
             title="Исполнители:"
             @change="filterUsers"
             data-testid="ModalMark-ExecutiveSelect"

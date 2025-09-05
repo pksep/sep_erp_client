@@ -24,13 +24,13 @@
         @change="clearBaseFilter"
         @click="selectUser"
       />
-      <YSelectFilter
+      <YBaseFilter
+        v-model="state.selectTypeOperation"
         title="Вид операции:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
-        :enable-clear-all="state.isClearFilter"
         class="result-work__responsible-select-list"
-        no-option-text="Все"
-        :default-option="state.selectTypeOperation"
+        default-option="Все"
+        :enable-clear-all="state.isClearFilter"
         :options="state.allTypeOperations"
         @change="selectOperation"
       />

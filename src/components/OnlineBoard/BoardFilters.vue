@@ -23,11 +23,12 @@
           :options="unwrapTitle(getUsers as ModelUser[])"
           @change="handleSelectUser"
         />
-        <YSelectFilter
+        <YBaseFilter
           style="width: 161px"
           :options="state.operations"
           title="Вид операции:"
           no-option-text="Все"
+          default-option="Все"
           @change="unmountWorkingOperation"
           enable-clear-all
         />
