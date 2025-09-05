@@ -97,82 +97,84 @@
             {{ action?.parsedActionsText?.join(', \n') }}
           </YTableTd>
         </YTableRowNew>
+
+        <Teleport to="body">
+          <ModalOpenFile
+            v-if="!!state.parametrs"
+            :parametrs="state.parametrs"
+            @unmount="state.parametrs = null"
+          />
+
+          <ModalChain
+            @unmount="closeChainModal"
+            :open="state.openActionChain"
+            :action-id="state.selectedActionId"
+          />
+
+          <ModalCbed
+            :key="state.modalCbedKey"
+            v-if="state.modalCbedKey"
+            :id="state.entityId"
+          />
+          <ModalDetal
+            :key="state.modalDetalKey"
+            v-if="state.modalDetalKey"
+            :id="state.entityId"
+          />
+
+          <ModalProduct
+            :key="state.modalProductKey"
+            v-if="state.modalProductKey"
+            :id="state.entityId"
+          />
+
+          <ModalTechProcess
+            v-if="state.modalTechProcessKey"
+            :key="state.modalTechProcessKey"
+            :tech-process-id="state.entityId"
+          />
+
+          <ModalShipments
+            @unmount-close="
+              () => {
+                state.modalShipmentKey = null;
+              }
+            "
+            :open="Boolean(state.modalShipmentKey)"
+            v-if="state.modalShipmentKey"
+            :id-shipments="state.entityId"
+          />
+
+          <ModalUpComing
+            :order="null"
+            @unmount-close="
+              () => {
+                state.modalWaybillKey = null;
+              }
+            "
+            :open="Boolean(state.modalWaybillKey)"
+            :key="state.modalWaybillKey"
+            v-if="state.modalWaybillKey"
+            :waybill_id="state.entityId"
+          />
+
+          <ModalShComlitUpdate
+            :open="Boolean(state.modalShComplitKey)"
+            v-if="state.modalShComplitKey"
+            :key="state.modalShComplitKey"
+            :complit="{ id: state.entityId }"
+          />
+
+          <ModalMark
+            v-if="state.modalMarkKey"
+            :key="state.modalMarkKey"
+            :update="true"
+            :is-hide-complet="true"
+            :markId="state.entityId"
+          />
+        </Teleport>
       </template>
     </YTableNew>
-
-    <ModalOpenFile
-      v-if="!!state.parametrs"
-      :parametrs="state.parametrs"
-      @unmount="state.parametrs = null"
-    />
-
-    <ModalChain
-      @unmount="closeChainModal"
-      :open="state.openActionChain"
-      :action-id="state.selectedActionId"
-    />
-
-    <ModalCbed
-      :key="state.modalCbedKey"
-      v-if="state.modalCbedKey"
-      :id="state.entityId"
-    />
-    <ModalDetal
-      :key="state.modalDetalKey"
-      v-if="state.modalDetalKey"
-      :id="state.entityId"
-    />
-
-    <ModalProduct
-      :key="state.modalProductKey"
-      v-if="state.modalProductKey"
-      :id="state.entityId"
-    />
-
-    <ModalTechProcess
-      v-if="state.modalTechProcessKey"
-      :key="state.modalTechProcessKey"
-      :tech-process-id="state.entityId"
-    />
-
-    <ModalShipments
-      @unmount-close="
-        () => {
-          state.modalShipmentKey = null;
-        }
-      "
-      :open="Boolean(state.modalShipmentKey)"
-      v-if="state.modalShipmentKey"
-      :id-shipments="state.entityId"
-    />
-
-    <ModalUpComing
-      :order="null"
-      @unmount-close="
-        () => {
-          state.modalWaybillKey = null;
-        }
-      "
-      :open="Boolean(state.modalWaybillKey)"
-      :key="state.modalWaybillKey"
-      v-if="state.modalWaybillKey"
-      :waybill_id="state.entityId"
-    />
-
-    <ModalShComlitUpdate
-      :open="Boolean(state.modalShComplitKey)"
-      v-if="state.modalShComplitKey"
-      :key="state.modalShComplitKey"
-      :complit="{ id: state.entityId }"
-    />
-
-    <ModalMark
-      v-if="state.modalMarkKey"
-      :key="state.modalMarkKey"
-      :update="true"
-      :is-hide-complet="true"
-      :markId="state.entityId"
-    />
   </div>
 </template>
 

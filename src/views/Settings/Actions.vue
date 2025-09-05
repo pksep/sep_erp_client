@@ -42,7 +42,7 @@
           />
 
           <TableAction
-            :actions="getActions"
+            :actions="stataActions.actions"
             class="actions__table"
             @unmount-scroll="formatedCallPagination"
           />
@@ -111,11 +111,15 @@ const state = reactive<{
   loader: false
 });
 
-const { clearActions, fetchActions, callPagination, getActions } =
-  useActionTable({
-    loader: state.loader,
-    dateRange: range.value
-  });
+const {
+  clearActions,
+  fetchActions,
+  callPagination,
+  state: stataActions
+} = useActionTable({
+  loader: state.loader,
+  dateRange: range.value
+});
 
 const categoriesRef =
   useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
