@@ -52,6 +52,7 @@
             open
           >
             <DeficitComplectationTable
+              ref="tableComplectation"
               is-full
               is-select
               class="modal-deep-deficit-for-object__table"
@@ -68,6 +69,7 @@
         <YButton
           class="modal-deep-deficit-for-object__button"
           type="outline"
+          autofocus
           @click="handleRefresh"
         >
           Обновить
@@ -77,6 +79,7 @@
           class="modal-deep-deficit-for-object__button"
           type="outline"
           :disabled="isDisabledComplectationPrintButton"
+          @click="handlePrintComplectation"
         >
           <template #left-icon>
             <YIcon
@@ -133,7 +136,7 @@ import {
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import printJS from 'print-js';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, useTemplateRef, watch } from 'vue';
 
 defineOptions({
   name: 'ModalDeepDeficitForObject'
@@ -152,10 +155,13 @@ const props = withDefaults(defineProps<IDeepDeficitForObjectProps>(), {
 
 defineEmits<IYModalEmit>();
 
-const isDisabledComplectationPrintButton = computed<boolean>(
-  () =>
-    state.selectedItems.map(categories => categories?.items).flat().length === 0
-);
+const isDisabledComplectationPrintButton = computed<boolean>(() => {
+  if (state.selectedItems.length === 0) return true;
+  return (
+    state.selectedItems?.map(categories => categories?.items).flat().length ===
+    0
+  );
+});
 
 const state = reactive<{
   assembly: ModelAssemble | null;
@@ -168,6 +174,8 @@ const state = reactive<{
   izd: null,
   selectedItems: []
 });
+
+const tableComplectationRef = useTemplateRef('tableComplectation');
 
 const unmountSelectComplectation = (
   items: IDeficitComplectationArrItems<number>[]
@@ -194,6 +202,7 @@ const handlePrintModal = (): void => {
   printJS({
     printable: 'modal-deep-deficit-for-object-content',
     type: 'html',
+    maxWidth: 2163,
     documentTitle: 'Полный дефицит на комплектацию',
     targetStyles: ['*'],
     style: `
@@ -204,6 +213,103 @@ const handlePrintModal = (): void => {
         }
         body {
           zoom: 0.7;
+        }
+      }
+    `
+  });
+};
+
+/**
+ * Обрабатывает клик по кнопке печати комплектации
+ *
+ * Печатает содержимое комплектации исключая не выбранные позиции,
+ * убирает элемент интерактивности
+ */
+const handlePrintComplectation = (): void => {
+  if (!tableComplectationRef.value) return;
+
+  // Клонируем таблицу, чтобы не мутировать основную на странице
+  const cloneTable = tableComplectationRef.value.$el.cloneNode(true);
+
+  // Получаем выбранные id в формате категория-id
+  const selectedIds = state.selectedItems.flatMap(items =>
+    items.items.map(id => `${items.label}-${id}`)
+  );
+
+  // получаем tBody
+  const tBody = cloneTable.querySelector('tbody');
+
+  if (!tBody) return;
+
+  // Получаем строки позиций
+  const rows: HTMLTableRowElement[] = tBody.querySelectorAll(
+    '.deficit-complectation-table__row_item'
+  );
+
+  // Удаляем строки, которые не выбраны
+  rows.forEach(row => {
+    if (!selectedIds.includes(row.id)) {
+      row.remove();
+    }
+  });
+
+  // Получаем длинные строки, чтобы сократить colspan из-за исчезновения интерактиных колонок (checkbox, popover)
+  const tdWithColspan: HTMLTableCellElement[] = tBody.querySelectorAll(
+    '.deficit-complectation-table__td[colspan]'
+  );
+
+  const longTd = Array.from(tdWithColspan).filter(td => td.colSpan > 10);
+
+  longTd.forEach(td => {
+    td.colSpan = td.colSpan - 2;
+  });
+
+  // Получаем строки категорий
+  const rowTitle: HTMLTableRowElement[] = tBody.querySelectorAll(
+    '.deficit-complectation-table__row_title'
+  );
+
+  // Удаляем строки категорий, если не выбрана ни одна позиция из категории
+  for (const row of rowTitle) {
+    const isEmptyCategories =
+      state.selectedItems.find(items => items.label === row.id).items.length ===
+      0;
+
+    if (isEmptyCategories) row.remove();
+  }
+
+  // Получаем все исппользуемые стили
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  // Печатаем
+  printJS({
+    printable: cloneTable.outerHTML,
+    type: 'raw-html',
+    documentTitle: 'Полный дефицит на комплектацию',
+    style: ` 
+     ${styles}
+
+     @page {
+          size: A4 landscape !important;
+          margin: 5mm
+        }
+    
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+
+        table {
+          max-width: 100% !important;
+        }
+        body {
+          transform: scale(0.6) !important;
+          transform-origin: top left !important;
+          width: 166.6% !important; /* компенсируем scale */
         }
       }
     `

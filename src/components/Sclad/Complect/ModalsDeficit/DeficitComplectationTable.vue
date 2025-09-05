@@ -27,7 +27,7 @@
         </YTableTh>
 
         <YTableTh
-          class="deficit-complectation-table__th deficit-complectation-table__th_popover"
+          class="deficit-complectation-table__th deficit-complectation-table__th_popover no-print"
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-Popover`"
         />
@@ -201,8 +201,9 @@
       <template v-if="state.items.length">
         <template v-for="(items, idx) in state.items" :key="idx">
           <YTableRow
-            class="deficit-complectation-table__row"
+            class="deficit-complectation-table__row deficit-complectation-table__row_title"
             :data-testid="`${dataTestid}-RowTitle${idx}`"
+            :id="`${items.label}`"
           >
             <YTableTd
               class="YTableTd deficit-complectation-table__td deficit-complectation-table__td_title"
@@ -220,7 +221,8 @@
 
           <YTableRow
             v-for="(item, idy) in items.items"
-            class="deficit-complectation-table__row"
+            class="deficit-complectation-table__row deficit-complectation-table__row_item"
+            :id="`${items.label}-${item.id}`"
             :key="`${idx}-${idy}-${item.id}`"
             :data-testid="`${dataTestid}-TableRow${idx}${item.id}`"
           >
@@ -252,7 +254,7 @@
                 item.type === SpetificationEntityKeys.listCbed ||
                 item.type === SpetificationEntityKeys.listDetal
               "
-              class="deficit-complectation-table__td"
+              class="deficit-complectation-table__td no-print"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
               @click.stop="togglePopover(`${idx}-${item.id}`, $event)"
             >
