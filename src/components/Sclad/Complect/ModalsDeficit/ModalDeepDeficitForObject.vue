@@ -155,14 +155,6 @@ const props = withDefaults(defineProps<IDeepDeficitForObjectProps>(), {
 
 defineEmits<IYModalEmit>();
 
-const isDisabledComplectationPrintButton = computed<boolean>(() => {
-  if (state.selectedItems.length === 0) return true;
-  return (
-    state.selectedItems?.map(categories => categories?.items).flat().length ===
-    0
-  );
-});
-
 const state = reactive<{
   assembly: ModelAssemble | null;
   loader: boolean;
@@ -173,6 +165,14 @@ const state = reactive<{
   loader: false,
   izd: null,
   selectedItems: []
+});
+
+const isDisabledComplectationPrintButton = computed<boolean>(() => {
+  if (state?.selectedItems?.length === 0) return true;
+  return (
+    state.selectedItems?.map(categories => categories?.items).flat().length ===
+    0
+  );
 });
 
 const tableComplectationRef = useTemplateRef('tableComplectation');

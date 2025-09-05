@@ -276,7 +276,7 @@
 
             <YTableTd
               v-else
-              class="deficit-complectation-table__td"
+              class="deficit-complectation-table__td no-print"
               :data-testid="`${dataTestid}-TableRow${idx}${item.id}-TdPopover`"
             />
 
