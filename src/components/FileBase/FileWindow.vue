@@ -23,6 +23,7 @@
       v-if="props.inModal"
       :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
       :data="state.data"
+      :documents="filteredDocuments"
       @unmount-click="getFilesToClick"
       @unmount-select="setChecked"
       @unmount-dbl-click="dbPushFile"
