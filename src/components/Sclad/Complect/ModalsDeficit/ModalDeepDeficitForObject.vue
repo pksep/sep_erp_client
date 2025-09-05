@@ -295,7 +295,7 @@ const handlePrintComplectation = (): void => {
 
      @page {
           size: A4 landscape !important;
-          margin: 5mm
+          margin: 10mm
         }
     
       @media print {
@@ -307,9 +307,8 @@ const handlePrintComplectation = (): void => {
           max-width: 100% !important;
         }
         body {
-          transform: scale(0.6) !important;
-          transform-origin: top left !important;
-          width: 166.6% !important; /* компенсируем scale */
+        paddign: 2px !important;
+          zoom: 0.5 !important;
         }
       }
     `
@@ -382,7 +381,7 @@ const init = async (): Promise<void> => {
 const reset = (): void => {
   resetComplectations();
   resetOrders();
-  state.selectedItems = null;
+  state.selectedItems = [];
 };
 
 watch(

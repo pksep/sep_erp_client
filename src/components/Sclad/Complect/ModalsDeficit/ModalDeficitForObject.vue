@@ -23,6 +23,7 @@
 
       <div
         class="modal-deficit-for-object__content"
+        ref="content"
         :data-testid="`${props.dataTestid}-Content`"
       >
         <DeficitObjectTable
@@ -69,9 +70,9 @@
 
         <YButton
           class="modal-deficit-for-object__button"
-          disabled
           type="outline"
           :data-testid="`${props.dataTestid}-ButtonPrintDeficit`"
+          @click="handleClickPrint"
         >
           <template #left-icon>
             <YIcon
@@ -110,7 +111,8 @@ import {
   ModelAssemble,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
-import { reactive, watch } from 'vue';
+import printJS from 'print-js';
+import { reactive, useTemplateRef, watch } from 'vue';
 
 defineOptions({
   name: 'ModalDeficitForObject'
@@ -139,6 +141,7 @@ const state = reactive<{
   izd: null,
   isShowDeepDeficitModal: false
 });
+const contentRef = useTemplateRef('content');
 
 const unmountClose = () => emit('unmount-close');
 const unmountEndAnimation = () => emit('unmount-end-animation');
@@ -150,6 +153,46 @@ const unmountCloseModal = (): void => {
 
 const handleClickOnDeepDeficit = (): void => {
   state.isShowDeepDeficitModal = true;
+};
+
+const handleClickPrint = (): void => {
+  if (!contentRef.value) return;
+
+  // Получаем все исппользуемые стили
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  // Печатаем
+  printJS({
+    printable: contentRef.value.outerHTML,
+    type: 'raw-html',
+    documentTitle: 'Полный дефицит на комплектацию',
+    style: ` 
+    ${styles}
+
+     @page {
+          size: A4 landscape !important;
+          margin: 10mm
+        }
+    
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+
+        table {
+          max-width: 100% !important;
+        }
+        body {
+        paddign: 2px !important;
+          zoom: 0.62 !important;
+        }
+      }
+    `
+  });
 };
 
 /**

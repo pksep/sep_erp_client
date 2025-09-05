@@ -307,4 +307,11 @@ th.deficit-object-table__th {
   --width: 86px;
   --height: 75px;
 }
+
+@media print {
+  .deficit-object-table__image {
+    width: 86px;
+    height: 75px;
+  }
+}
 </style>
