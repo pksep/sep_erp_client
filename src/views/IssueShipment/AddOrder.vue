@@ -222,7 +222,6 @@
                 'attachments-item': true,
                 'attachments-empty': !state.base
               }"
-              style="height: 18px"
               :data-testid="`${props.dataTestid}-Base`"
             >
               <span
@@ -243,6 +242,27 @@
                 :data-testid="`${props.dataTestid}-Base-HandleOpenModalDocument`"
                 >{{ toShortText(state.base) }}</span
               >
+            </div>
+            <div
+              :class="{
+                'attachments-item': true,
+                'attachments-empty': !state.base
+              }"
+              :data-testid="`${props.dataTestid}-Base`"
+            >
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Base-Title`"
+                >Менеджер:</span
+              >
+              <YSelectFilter
+                class="addorder__select-filter"
+                :data-testid="`${props.dataTestid}-Base-SelectFilter`"
+                :options="state.userOptions"
+                :default-option="state.selectUser"
+                @change="handleManagerSelect"
+                title="Менеджер:"
+              />
             </div>
           </div>
           <div
@@ -296,7 +316,8 @@
 
       <ButtonSaveAndCancel
         @save="saveOrder"
-        exit-path="/issueshipment"
+        exit-path="issueshipment"
+        route-name="issueshipment-edit"
         :type="ActionEntityTypes.shipment"
         :action="
           route.params.edit === 'true' ? ActionsEnum.update : ActionsEnum.create
@@ -383,9 +404,11 @@ import { useShipmentStore } from '@/stores/shipments';
 import {
   ActionEntityTypes,
   EnumCompanyType,
-  IzdType
+  IzdType,
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
+import { useUsersStore } from '@/stores/users';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
@@ -405,6 +428,7 @@ const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
 const companyStore = useCompanyStore();
 const authStore = useAuthStore();
+const userStore = useUsersStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -447,12 +471,14 @@ const state = reactive({
       value: state.numberOrder
     }
   ]),
+  userOptions: [],
   changeKol: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   parentShipment: null,
+  selectUser: '',
   shipIdForChildren: null
 });
 
@@ -603,6 +629,10 @@ const editVariable = async () => {
     state.selectedCompany = state.getOneShipments.company;
   }
 
+  if (state.getOneShipments?.manager_id) {
+    state.selectUser = state.getOneShipments.managers?.login;
+  }
+
   if (state.getOneShipments?.documents)
     state.documentsData = state.getOneShipments.documents;
   try {
@@ -628,7 +658,7 @@ const updateData = async (id = Number(route.params.id)) => {
   });
   if (!shipments) {
     state.loader = false;
-    return router.back();
+    return router.push({ name: 'not-found' });
   }
   shipmentsStore.setOneShipment(shipments);
   await editVariable();
@@ -661,8 +691,14 @@ const changeDateByUrgency = date => {
 };
 
 const copyProduct = () => {
-  const url = `/product/edit/true/${state.selectedProduct.id}`;
-  window.open(url, '_blank');
+  const { href } = router.resolve({
+    name: 'product-edit',
+    params: {
+      id: state.selectedProduct.id,
+      copy: 'true'
+    }
+  });
+  openInNewTab(href);
 };
 
 const openBuyersModal = () => {
@@ -676,6 +712,16 @@ const handleOpenModalDocument = () => {
   if (state.baseFile) {
     state.openModalBase = true;
   }
+};
+
+const handleManagerSelect = (user: string): void => {
+  state.selectUser = state.userOptions.find(item => item.value === user)?.key;
+  state.userOptions = state.userOptions.map(item => ({
+    key: item.key,
+    value: item.value,
+    used: item.key === state.selectUser,
+    id: item.id
+  }));
 };
 
 const saveOrder = async () => {
@@ -707,7 +753,8 @@ const saveOrder = async () => {
     buyer: state.selectedCompany.id,
     is_custom_product: state.isCustomProduct,
     description: state.description,
-    name_custom_product: state.nameCustomProduct
+    name_custom_product: state.nameCustomProduct,
+    manager_id: state.userOptions.find(item => item.used)?.id
   };
 
   data['documentsData'] = JSON.stringify(state.documentsData.map(d => d.id));
@@ -751,14 +798,19 @@ const saveOrder = async () => {
     if (res) {
       state.loader = true;
       showMessage('', 'Заказ успешно создан!', 's');
+
+      const route = router.resolve({
+        name: 'issueshipment-edit-order',
+        params: {
+          edit: 'true',
+          parent: 'false',
+          id: res.id
+        }
+      });
       setTimeout(() => {
-        router
-          .push({
-            path: `/addorder/true/false/${res.id}`
-          })
-          .then(() => {
-            window.location.reload();
-          });
+        router.push(route.fullPath).then(() => {
+          window.location.reload();
+        });
       }, 1500);
       state.loader = false;
     } else {
@@ -778,7 +830,12 @@ const saveOrder = async () => {
         setTimeout(() => {
           router
             .push({
-              path: `/addorder/true/false/${res.id}`
+              name: 'issueshipment-edit-order',
+              params: {
+                edit: 'true',
+                parent: 'false',
+                id: res.id
+              }
             })
             .then(() => {
               window.location.reload();
@@ -809,7 +866,7 @@ onMounted(async () => {
   const { parent: parent_id, edit, id: params_id } = route.params;
 
   if (edit === 'true' && !params_id) {
-    return router.back();
+    return router.push({ name: 'not-found' });
   }
 
   state.loader = true;
@@ -822,6 +879,10 @@ onMounted(async () => {
   state.listDetal = [];
   state.listPokDet = [];
   state.materialList = [];
+
+  await userStore.getAllUsers({ light: true, checkedCache: false });
+
+  state.selectUser = authStore.getAuth?.login;
 
   if (edit === 'true') {
     await updateData();
@@ -848,8 +909,16 @@ onMounted(async () => {
       state.date_by_urgency = parentShipment.date_by_urgency;
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
+      state.selectUser = parentShipment.managers?.login;
     }
   }
+
+  state.userOptions = userStore.getUsers.map(item => ({
+    key: item.login,
+    value: item.initial,
+    used: item.login === state.selectUser,
+    id: item.id
+  }));
   state.loader = false;
 });
 </script>

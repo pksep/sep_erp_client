@@ -179,7 +179,8 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/basetools"
+        exit-path="basetools"
+        route-name="instrument-edit"
         :type="props.is"
         :action="props.action"
         :name="state.entity.name"
@@ -228,7 +229,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useInstrumentStore } from '@/stores/instrument';
 
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
@@ -237,8 +238,7 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
-import type { ModelInstrument } from '@sep-erp-server/zod-shared';
+import type { ModelInstrument, ModelUser } from '@sep-erp-server/zod-shared';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type { OptionsObject } from 'sep-yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -340,6 +340,7 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickTInstrument = (instrument: ModelInstrument) => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
   state.entity.parentId = 0;
   if (state.entity.rootParentId === instrument.id) {
     state.entity.rootParentId = 0;
@@ -355,7 +356,7 @@ const clickPTInstrument = PTInstrument => {
     state.entity.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
   } else {
     state.entity.rootParentId =
-      PTInstrument.instruments[0].NodePtTInstrument.instrumentId;
+      PTInstrument.instruments?.[0].NodePtTInstrument.instrumentId;
   }
 };
 
@@ -399,7 +400,10 @@ const handleChangeParent = () => {
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.entity.name);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+  if (
+    state.hashObjet[hash] &&
+    Object.prototype.hasOwnProperty.call(state.hashObjet, hash)
+  ) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await instrumentStore.checkNameUniq(state.entity.name);

@@ -324,10 +324,10 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowMetalloworkingOperation"
-          :key="state.keyMetalloworkingOperation"
+          :open="state.isShowMetalloworkingOperation"
           :metaloworking-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal

@@ -66,7 +66,8 @@
         <YButton
           @click="
             router.push({
-              path: `/material/edit/false/${state.getOneMaterial.id}`
+              name: 'material-edit',
+              params: { copy: 'false', id: state.getOneMaterial.id }
             })
           "
           type="outline"
@@ -177,6 +178,7 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
+      console.log(props.id);
       if (!props.id) return closeModal();
 
       state.loader = true;

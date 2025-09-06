@@ -266,7 +266,7 @@ th.attach-contact-component__th {
 }
 
 .attach-contact-component__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .attach-contact-component__th_name {

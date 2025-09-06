@@ -15,35 +15,27 @@
       :light="props.light"
     >
       <template v-slot:header>
-        <tr
-          class="table-yui-kit__tr"
-          data-testid="TableProduct-TableHead-TableRow"
+        <YTableTh
+          data-testid="TableProduct-TableHead-Designation"
+          class="table-product__designation"
         >
-          <th
-            data-testid="TableProduct-TableHead-Designation"
-            class="table-yui-kit__th colored"
-            width="25%"
-          >
-            Обозначение
-          </th>
-          <th
-            class="table-yui-kit__th colored"
-            width="20%"
-            data-testid="TableProduct-TableHead-Article"
-          >
-            Артикул
-          </th>
-          <th
-            class="table-yui-kit__th colored"
-            width="55%"
-            data-testid="TableProduct-TableHead-Name"
-          >
-            Наименование
-          </th>
-        </tr>
+          Обозначение
+        </YTableTh>
+        <YTableTh
+          data-testid="TableProduct-TableHead-Article"
+          class="table-product__articl"
+        >
+          Артикул
+        </YTableTh>
+        <YTableTh
+          data-testid="TableProduct-TableHead-Name"
+          class="table-product__name"
+        >
+          Наименование
+        </YTableTh>
       </template>
       <template v-slot:table-body>
-        <tr
+        <YTableRow
           v-for="product in state.allProduct"
           :key="product.id"
           :class="['table-yui-kit__tr', activateElement(product.id)]"
@@ -51,21 +43,20 @@
           @dblclick="unmountDbClick(product)"
           :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
         >
-          <td
-            class="table-yui-kit__td"
+          <YTableTd
             width="25%"
             :data-testid="`TableProduct-TableBody-Designation${product.id}`"
           >
             {{ product.designation }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             class="table-yui-kit__td break-word"
             width="20%"
             :data-testid="`TableProduct-TableBody-Designation${product.id}`"
           >
             {{ product.articl }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             class="table-yui-kit__td"
             width="55%"
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
@@ -78,8 +69,8 @@
               />
               <DiscontinuedIcon v-if="product.discontinued" />
             </div>
-          </td>
-        </tr>
+          </YTableTd>
+        </YTableRow>
       </template>
     </BasePaginationTable>
   </div>
@@ -88,13 +79,13 @@
 import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { useActiveElements } from '@/extensions/use-active-elements';
-import BasePaginationTable from '@/UI/BasePaginationTable';
+import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
 import type { ModelProduct } from '@sep-erp-server/zod-shared';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/interfaces';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const productStore = useProductStore();
 
@@ -106,7 +97,11 @@ const state = reactive({
   loader: false,
   withOperationsProductsCount: [],
   allProduct: computed(() =>
-    productStore.allProduct.filter(item => !props.idsToIgnore.includes(item.id))
+    productStore.allProduct.filter(item =>
+      props.idsToIgnore !== undefined
+        ? !props.idsToIgnore.includes(item.id)
+        : item
+    )
   ),
   unmountPaginationData: null
 });
@@ -159,5 +154,13 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
+.table-product__designation {
+  width: 112px;
+}
+.table-product__name {
+  width: 297px;
+}
+.table-product__articl {
+  width: 112px;
+}
 </style>

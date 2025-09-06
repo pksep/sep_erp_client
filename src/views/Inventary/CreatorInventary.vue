@@ -43,7 +43,7 @@
               <YButton
                 size="small"
                 type="ghost"
-                :disabled="state.isDisableEditedParent"
+                :disabled="!state.entity.parentId && !state.editedParent"
                 @click="handleChangeParent"
               >
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -52,22 +52,14 @@
             <div>
               <DynamicComponentTableNew
                 :title="'Тип (инструмента или оснастки)'"
-                :items="
-                  !state.editedParent && props.action !== ActionsEnum.create
-                    ? [state.entity.rootParent]
-                    : state.allTypeInventary
-                "
+                :items="getRootParentItems"
                 @search="serhType"
                 @clickMat="clickType"
                 :selected-item-id="state.entity.rootParentId"
               />
               <DynamicComponentTableNew
                 :title="'Подтип'"
-                :items="
-                  !state.editedParent && props.action !== ActionsEnum.create
-                    ? [state.entity.parent]
-                    : state.allSubtypeInventary
-                "
+                :items="getParentItems"
                 @search="serhPType"
                 @clickMat="clickSubType"
                 :selected-item-id="state.entity.parentId"
@@ -141,7 +133,8 @@
       </div>
       <ButtonSaveAndCancel
         @save="save"
-        exit-path="/inventary"
+        exit-path="inventary"
+        route-name="inventary-edit"
         :type="props.is"
         :action="props.action"
         :name="state.entity.name"
@@ -176,7 +169,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ICreatorProps } from '@/layouts/interfaces/interfaces';
@@ -285,6 +278,7 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickType = (inventary: ModelInventary) => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
   state.entity.parentId = 0;
   if (state.entity.rootParentId === inventary.id) {
     state.entity.rootParentId = 0;
@@ -298,6 +292,30 @@ const clickSubType = (subType: ModelPTInventary) => {
   state.entity.parentId = subType.id;
   state.entity.rootParentId = subType.inventary_type_id;
 };
+
+const getParentItems = computed(() => {
+  if (state.entity.parentId) {
+    return (state.allSubtypeInventary || []).filter(
+      s => s.id === state.entity.parentId
+    );
+  }
+
+  return !state.editedParent && props.action !== ActionsEnum.create
+    ? [state.entity.parent]
+    : state.allSubtypeInventary;
+});
+
+const getRootParentItems = computed(() => {
+  if (state.entity.parentId) {
+    return state.allTypeInventary.filter(
+      s => s.id === state.entity.rootParentId
+    );
+  }
+
+  return !state.editedParent && props.action !== ActionsEnum.create
+    ? [state.entity.rootParent]
+    : state.allTypeInventary;
+});
 const handleChangeParent = () => {
   state.entity.parentId = !state.editedParent ? 0 : state.entity.parent.id;
 
@@ -305,14 +323,24 @@ const handleChangeParent = () => {
     ? 0
     : state.entity.rootParent.id;
 
-  state.editedParent = !state.editedParent;
+  console.log(state.entity);
+
+  if (props.action !== ActionsEnum.create) {
+    state.editedParent = !state.editedParent;
+  }
   if (!state.editedParent) {
-    inventaryStore.fetchInventarySubypePagination({ page: 1 });
+    inventaryStore.fetchInventarySubypePagination({
+      page: 1,
+      searchString: ''
+    });
   }
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.entity.name);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+  if (
+    state.hashObjet[hash] &&
+    Object.prototype.hasOwnProperty.call(state.hashObjet, hash)
+  ) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await inventaryStore.checkNameUniq(state.entity.name);

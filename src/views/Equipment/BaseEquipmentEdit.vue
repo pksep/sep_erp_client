@@ -4,6 +4,7 @@
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} оборудования`"
     v-model="state.entity"
+    route-name="equipment-edit"
     :is="ActionEntityTypes.equipment"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
@@ -64,7 +65,11 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
 
     setTimeout(() => {
       router.push({
-        path: `/equipment/edit/false/${res.id}`
+        name: 'equipment-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     });
   }
@@ -92,7 +97,11 @@ const checkedUpdate = async () => {
 };
 
 const getEquipment = async (id: number): Promise<void> => {
-  await equipmentStore.fetchOneEquipment(id);
+  const res = await equipmentStore.fetchOneEquipment(id);
+  if (!res) {
+    router.push({ name: 'not-found' });
+    return;
+  }
   await checkedUpdate();
 };
 

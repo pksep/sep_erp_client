@@ -2,7 +2,11 @@
   <div data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
-        <YTooltip hint="Дата по срочности" position="top-center">
+        <YTooltip
+          hint="Дата по срочности"
+          position="top-center"
+          style="z-index: 999"
+        >
           <YCalendar
             is-range
             @change="unmountDatepickerRange"
@@ -28,8 +32,18 @@
           enable-clear-all
         />
 
-        <Chip name="rendess" :value="true" class="board-filters__redness">
-          По готовности (0)
+        <Chip
+          v-if="props.workingType === StockOrderType.ass"
+          v-model="state.filterObject.isReadnessToComplectation"
+          name="rendess"
+          :value="true"
+          class="board-filters__redness"
+        >
+          По готовности ({{
+            props.type === OnlineBoardEnum.onlineBoard
+              ? countReandessToComplectation
+              : countProductionReandessToComplectation
+          }})
         </Chip>
       </div>
       <div>
@@ -56,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import {
   IStateBoardFilter,
   IBoardFilterProps
@@ -68,7 +82,8 @@ import {
   DateMethods,
   EntityTypes,
   ModelOperation,
-  ModelUser
+  ModelUser,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
@@ -77,15 +92,26 @@ import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import Chip from '@/UI/Chips/Chip.vue';
+import { useProductionTaskStore } from '@/stores/production-task';
+import { OnlineBoardEnum } from '@/utils/enums';
 
 const route = useRoute();
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
+const productionTask = useProductionTaskStore();
 const dateMethods = new DateMethods();
 
 const props = defineProps<IBoardFilterProps>();
 
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
+
+const countReandessToComplectation = computed(
+  () => productionTask.getOnlineBoardReandessToComplectation
+);
+
+const countProductionReandessToComplectation = computed(
+  () => productionTask.getOnlineBoardProductionReandessToComplectation
+);
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
@@ -107,6 +133,7 @@ const state = reactive<IStateBoardFilter>({
       customer: null,
       orderId: null
     },
+    isReadnessToComplectation: false,
     userByProductioinTask: {
       filterIt: !!route.query.userIdByProductionTask,
       userId: Number(route.query.userIdByProductionTask),
@@ -136,8 +163,17 @@ watch(
   () => props.workingType,
   async () => {
     fetchOperations();
+    state.filterObject.isReadnessToComplectation = false;
   },
   { immediate: true }
+);
+
+watch(
+  () => state.filterObject.isReadnessToComplectation,
+  async () => {
+    await nextTick();
+    emit('unmount', state.filterObject);
+  }
 );
 
 const unmountWorkingOperation = (oper: ModelOperation) => {
@@ -229,11 +265,10 @@ onMounted(async () => {
     : null;
 
   await userStore.getAllUsers({ light: true, checkedCache: false });
-
   await fetchOperations();
 
   const initialUser = userStore.getUsers.find(
-    user => user.id === state.filterObject.employeId
+    user => user.id === state.userInformation?.id
   );
 
   if (initialUser) {
@@ -251,7 +286,11 @@ onMounted(async () => {
   & > div {
     display: flex;
     gap: 10px;
-    height: 44px;
+    flex-wrap: wrap;
+
+    @media screen and (width <= 1500px) {
+      flex-wrap: wrap-reverse;
+    }
   }
 }
 

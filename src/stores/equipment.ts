@@ -1,4 +1,4 @@
-import Req from '@/utils/req';
+import Req, { Reqi } from '@/utils/req';
 import {
   CheckNameUniqueEquipmentDtoZodType,
   CreateEquipmentDtoType,
@@ -269,8 +269,7 @@ export const useEquipmentStore = defineStore('equipment', {
       return result;
     },
     async fetchOneEquipment(id: number): Promise<ModelEquipment> {
-      const res = await Req(`api/equipment/eq/${id}`);
-      const result = await res.json();
+      const result = await Reqi(`api/equipment/eq/${id}`);
       this.addOneEquipment(result);
       return result;
     },
@@ -325,6 +324,7 @@ export const useEquipmentStore = defineStore('equipment', {
       }
       this.hideEquipment(id);
       this.fetchAllEquipmentType();
+      this._equipment = null;
       showMessage('Успешно', 'Оборудование успешно перенесено в архив', 's');
     },
 

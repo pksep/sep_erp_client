@@ -465,10 +465,9 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowOperationPathModal"
           :metaloworkingId="state.selectedMetalloworkingId"
-          :key="state.keyModal"
-          @unmount="unmountCloseModal"
+          :open="state.isShowOperationPathModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalAttachFileComponent
@@ -538,15 +537,18 @@ import {
   EntityTypes,
   IzdType,
   ModelDocuments,
+  openInNewTab,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
 defineOptions({
   name: 'TableOperationNew'
 });
 
 const authStore = useAuthStore();
+const router = useRouter();
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
 const props = withDefaults(defineProps<IMetalloworkinTableOperationProps>(), {
@@ -672,9 +674,14 @@ const handleClickOperation = (metalloworkingId: number): void => {
  * Обрабатывает клик на предыдущию и следующую операцию
  */
 const handleClickNewOperation = (operation: IShortOperationItem): void => {
-  window.open(
-    `${window.location.origin}/metalloworking/operation-metall/${operation.tOperationId}/${operation.name}`
-  );
+  const route = router.resolve({
+    name: 'operation-metall',
+    params: {
+      operationId: operation.tOperationId,
+      operationName: operation.name
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const handleClickCreateMark = (
@@ -776,7 +783,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .table-operation-new__th_create-mark {
@@ -789,7 +796,7 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__th_name {
-  width: 300px;
+  width: 170px;
 }
 
 .table-operation-new__th_count,

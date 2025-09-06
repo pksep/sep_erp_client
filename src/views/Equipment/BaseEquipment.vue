@@ -4,7 +4,7 @@
     <template #default>
       <TableEquipmentList />
       <div class="action-btns" v-if="state.hasAcess">
-        <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
+        <YButton size="small" @click="$router.push({ name: 'equipment-add' })">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="plus" />
           </template>
@@ -12,9 +12,15 @@
         </YButton>
         <YButton
           size="small"
-          :disabled="!state.isSelected"
+          :disabled="!state.equipment"
           @click="
-            $router.push({ path: `/equipment/edit/true/${state.equipment.id}` })
+            $router.push({
+              name: 'equipment-edit',
+              params: {
+                copy: 'true',
+                id: state.equipment.id
+              }
+            })
           "
         >
           <template v-slot:left-icon>
@@ -24,10 +30,14 @@
         </YButton>
         <YButton
           size="small"
-          :disabled="!state.isSelected"
+          :disabled="!state.equipment"
           @click="
             $router.push({
-              path: `/equipment/edit/false/${state.equipment.id}`
+              name: 'equipment-edit',
+              params: {
+                copy: 'false',
+                id: state.equipment.id
+              }
             })
           "
         >
@@ -36,7 +46,7 @@
           </template>
           Редактировать
         </YButton>
-        <YButton size="small" :disabled="!state.isSelected" @click="openBan">
+        <YButton size="small" :disabled="!state.equipment" @click="openBan">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="archive" />
           </template>
@@ -59,10 +69,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
-import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
+import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
@@ -74,7 +84,6 @@ const state = reactive({
   showFile: false,
   showProviders: false,
   banDialogOpen: false,
-  isSelected: false,
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
@@ -92,15 +101,7 @@ const banned = async (): Promise<void> => {
   if (!state.equipment) return;
   await equipmentStore.banEquipment(state.equipment.id);
   state.banDialogOpen = false;
-  state.isSelected = false;
 };
-
-watch(
-  () => state.equipment,
-  () => {
-    if (state.equipment) state.isSelected = true;
-  }
-);
 </script>
 
 <style scoped>

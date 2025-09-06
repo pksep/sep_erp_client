@@ -209,12 +209,15 @@ import ModalShipments from '../IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalShComlitUpdate from '../Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import ModalMark from '../Sclad/ModalMark.vue';
+import { useRouter } from 'vue-router';
 
 defineOptions({
   name: 'TableAction'
 });
 defineProps<ITableActionProps>();
 const emit = defineEmits<ITableActionEmits>();
+
+const router = useRouter();
 
 const state = reactive<{
   id: string;
@@ -303,16 +306,40 @@ const checkModalType = item => {
       state.entityId = item.product_id;
       break;
     case ActionEntityTypes.material:
-      openInNewTab(`/material/add/edit/${item.material_id}`);
+      {
+        const route = router.resolve({
+          name: 'material-edit',
+          params: { id: item.material_id }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     case ActionEntityTypes.instrument:
-      openInNewTab(`/instrument/edit/false/${item.instrument_id}`);
+      {
+        const route = router.resolve({
+          name: 'instrument-edit',
+          params: { copy: 'false', id: item.instrument_id }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     case ActionEntityTypes.inventary:
-      openInNewTab(`/inventary/edit/${item.inventary_id}`);
+      {
+        const route = router.resolve({
+          name: 'inventary-edit',
+          params: { id: item.inventary_id }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     case ActionEntityTypes.equipment:
-      openInNewTab(`/equipment/edit/false/${item.equipment_id}`);
+      {
+        const route = router.resolve({
+          name: 'equipment-edit',
+          params: { id: item.equipment_id }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     case ActionEntityTypes.document:
       state.modalDocumentKey = random(1, 999);
@@ -339,7 +366,13 @@ const checkModalType = item => {
       state.entityId = item.mark_id;
       break;
     case ActionEntityTypes.rack:
-      openInNewTab(`/racks/edit/${item.rack_id}`);
+      {
+        const route = router.resolve({
+          name: 'rack-edit',
+          params: { id: item.equipment_id }
+        });
+        openInNewTab(route.fullPath);
+      }
       break;
     default:
       additionalNotAvailiable();

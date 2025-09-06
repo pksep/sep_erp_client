@@ -144,13 +144,17 @@ onMounted(async () => {
 <style scoped>
 .complect-cbed__content {
   display: grid;
-  grid-template-areas: 'order filter' 'table table';
+  grid-template-areas:
+    'order filter'
+    'table table';
   grid-template-columns: 380px auto;
   gap: 15px 10px;
 }
 
 .complect-cbed__content:has(.order-filter_open) {
-  grid-template-areas: 'order filter' 'order table';
+  grid-template-areas:
+    'order filter'
+    'order table';
 }
 
 .complect-cbed__order {
@@ -168,9 +172,9 @@ onMounted(async () => {
 
 .complect-cbed__table-wrapper {
   width: 100%;
-  display: flex;
+  display: grid;
+  align-content: start;
   overflow-y: hidden;
-  flex-direction: column;
   grid-area: table;
   height: calc(100vh - 230px);
   padding: 10px;
@@ -189,5 +193,20 @@ onMounted(async () => {
 
 .complect-cbed__table {
   max-height: calc(100vh - 250px);
+}
+
+@media screen and (width < 990px) {
+  .complect-cbed__content {
+    grid-template-areas:
+      'order order'
+      'filter filter'
+      'table table';
+  }
+  .complect-cbed__content:has(.order-filter_open) {
+    grid-template-areas:
+      'order filter'
+      'order filter'
+      'order table';
+  }
 }
 </style>

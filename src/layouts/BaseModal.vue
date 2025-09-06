@@ -364,11 +364,10 @@ const returnList = (): void => {
 
 const deleteItem = id => {
   state.list = state.list.filter(cb => cb.id != id);
+  state.isDisabledAdd = false;
   if (state.list.length > 0) {
-    state.isDisabledAdd = false;
     state.isDisabled = true;
   } else {
-    state.isDisabledAdd = true;
     state.isDisabled = true;
   }
   setIgnoreIdsList();

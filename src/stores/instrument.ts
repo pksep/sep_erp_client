@@ -242,10 +242,10 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstruments();
       return result;
     },
-    async fetchOneNameInstrument(id: number): Promise<void> {
-      const res = await Req(`api/instrument/name/${id}`);
-      const result = await res.json();
+    async fetchOneNameInstrument(id: number): Promise<ModelNameInstrument> {
+      const result = await Reqi(`api/instrument/name/${id}`);
       this.addOneNameInstrument(result);
+      return result;
     },
 
     async getOneInstrumentType(_id: number): Promise<ModelInstrument> {
@@ -286,6 +286,7 @@ export const useInstrumentStore = defineStore('instrument', {
         return null;
       }
       showMessage('Успешно', 'Инструмент успешно перенесён в архив', 's');
+      this._nameInstrument = null;
       this.hideNameInstrument(id);
     },
     async fetchAllInstruments(): Promise<void> {

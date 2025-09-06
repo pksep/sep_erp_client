@@ -7,7 +7,7 @@
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
-          :type="OnlineBoardEnum.onlineBoard"
+          :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
           @unmount-open-order-filter="unmountOpenOrderFilter"
@@ -25,7 +25,6 @@
           :default-value="state.defaultWorkingLabel"
         />
         <OperationTableProduction
-          @unmount-dbclick="dbClickRows"
           data-testid="OnlineBoard-operationTable"
           :items="getOnlineBoardItems"
           :key="state.keyOperationTable"
@@ -33,8 +32,10 @@
           :page="state.page"
           :search-string="state.searchString"
           :type-operation-id="state.filters?.typeOperationId"
+          @unmount-dbclick="dbClickRows"
           @unmount-search="handleSearch"
           @unmount-pagination="handlePaginate"
+          @unmount-change-operations="unmountChangeOperations"
         />
       </div>
 
@@ -65,8 +66,8 @@ import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onMounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
-import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
+import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
+import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
@@ -115,12 +116,23 @@ const state = reactive({
     (route.query.orderType as StockOrderType) || StockOrderType.metall,
   defaultWorkingLabel: 'Металлообработка',
   historySearch: null,
+  itemReadyToComplectationIds: [],
   loader: true,
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
   filters: null,
   openOrderFilter: false
 });
+
+const unmountChangeOperations = (
+  newOperations: ModelOperation[],
+  taskId: number
+): void => {
+  productionTaskStore.updateOnlineBoardProductionItemOpeartion(
+    newOperations,
+    taskId
+  );
+};
 
 const dbClickRows = (item: any): void => {
   const { id: _id } = item;
@@ -146,6 +158,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     employeIds: state.filters.employeIds,
     range: state.filters.range,
     searchStr: state.searchString,
+    productionIds: undefined,
     byParents: state.filters.byParents,
     byOrder: state.filters.byOrder,
     childrenByProductionTaskIds:
@@ -163,7 +176,25 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
-  await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+  if (state.workingType === StockOrderType.ass) {
+    if (state.filters.isReadnessToComplectation) {
+      console.log(state.itemReadyToComplectationIds);
+
+      if (!state.itemReadyToComplectationIds.length) {
+        productionTaskStore.clearOnlineBoardProductionItems();
+        return;
+      } else {
+        parametrs.productionIds = state.itemReadyToComplectationIds;
+      }
+    }
+  }
+
+  const res =
+    await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+
+  if (res) {
+    state.itemReadyToComplectationIds = res.complect;
+  }
 
   state.loader = false;
 };
@@ -235,6 +266,15 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   margin-bottom: 15px;
+  max-height: 100px;
+
+  @media screen and (width <= 1500px) {
+    max-height: 150px;
+  }
+
+  @media screen and (width <= 1080px) {
+    max-height: 200px;
+  }
 }
 
 .header-block > div:first-child {

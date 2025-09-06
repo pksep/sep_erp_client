@@ -91,11 +91,11 @@ import TableContacts from '@/views/Contact/TableContacts.vue';
 import ModalContact from '@/components/Contact/ModalContact.vue';
 import { useContactsStore } from '@/stores/contacts';
 import FilterType from '@/UI/FilterType.vue';
-import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import FilterByCompany from '@/components/Company/FilterByCompany.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { ModelCompany } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const state = reactive({
@@ -190,6 +190,7 @@ h3 {
 
   & .base_contact__content__table {
     border-radius: 5px;
+    width: calc(100vw - 767px);
     background-color: var(--white);
     padding: 12px;
   }
@@ -213,5 +214,17 @@ h3 {
 
 .base_contact__table {
   height: calc(100vh - 241px);
+}
+
+@media screen and (width <= 1000px) {
+  .base_contact__content {
+    display: grid;
+    & .base_contact__content__filter {
+      width: 100%;
+    }
+    & .base_contact__content__table {
+      width: calc(100vw - 265px);
+    }
+  }
 }
 </style>
