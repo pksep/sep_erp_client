@@ -137,6 +137,8 @@ const filteredDocuments = computed(() =>
 const allFilesLink = ref();
 
 const getFilesToClick = file => {
+  const { setActiveStyleClass } = useFileTable(state);
+  state.data.body = setActiveStyleClass(state.data.body, file.id);
   emits('getFilesToClick', file);
 };
 
@@ -153,7 +155,8 @@ const fetchFiles = async (filterOptions: {
     page: state.currentPage,
     filterOptions
   });
-  state.data = { ...state.data, ...useFileTable(state) };
+  const { returnData } = useFileTable(state);
+  state.data = { ...state.data, ...returnData };
 };
 
 const getType = (item: '' | FileType): FileType | '' =>
@@ -299,6 +302,12 @@ onMounted(async (): Promise<void> => {
   }
   & th.uni-table__th.uni-table__description {
     width: 198px;
+  }
+  & tr.ban.active {
+    background-color: #ffd3ca;
+  }
+  & tr.ava.active {
+    background-color: #ffebc1;
   }
 }
 

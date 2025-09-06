@@ -21,8 +21,39 @@ export const useFileTable = (data: {
 
   const bodyData = makeBodyData(data.filesByParams);
 
-  return {
+  const setActiveStyleClass = (
+    stateData: any[],
+    fileId: string | number
+  ): any[] => {
+    return stateData.map(file => {
+      if (file.id === fileId) {
+        return {
+          ...file,
+          styleClass: {
+            ...file.styleClass,
+            active: true
+          }
+        };
+      } else if (file.id !== fileId) {
+        return {
+          ...file,
+          styleClass: {
+            ...file.styleClass,
+            active: false
+          }
+        };
+      }
+      return file;
+    });
+  };
+
+  const returnData = {
     searchString: data.searchData,
     body: bodyData
+  };
+
+  return {
+    returnData,
+    setActiveStyleClass
   };
 };
