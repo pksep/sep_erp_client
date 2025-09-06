@@ -1,5 +1,9 @@
 <template>
-  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <Filter
+    v-if="props.isFilters"
+    @unmount="unmountFilterParams"
+    disable-sort-by-own
+  />
   <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
@@ -65,7 +69,8 @@ import { ParametrsType } from '@/UI/types/pagination-table';
 import { ITableEquipmentList } from '@/components/Equipment/interfaces/interfaces';
 
 const props = withDefaults(defineProps<ITableEquipmentList>(), {
-  hiddenIds: () => []
+  hiddenIds: () => [],
+  isFilters: true
 });
 
 const equipmentStore = useEquipmentStore();

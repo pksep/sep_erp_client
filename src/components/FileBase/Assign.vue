@@ -31,9 +31,10 @@
     />
     <ModalBaseCbed
       v-if="state.show['addingFileToCbed']"
-      :get_one="true"
+      :open="state.show['addingFileToCbed']"
+      :get-one="true"
       @respons-cbed="responsCbed"
-      @unmount="state.show['addingFileToCbed'] = false"
+      @unmount="() => (state.show['addingFileToCbed'] = false)"
       :data-testid="`Assign-ModalBaseCbed${state.key['addingFileToCbed']}`"
     />
     <ModalAllProduct
@@ -43,11 +44,11 @@
       @close="state.show['addingFileToProduct'] = false"
     />
     <ModalBaseEquipment
-      :key="state.key['addingFileToEquipment']"
-      v-if="state.show['addingFileToEquipment']"
-      @unmount="responsEquipment"
-      :get_one="true"
-      :data-testid="`Assign-ModalBaseEquipment${state.key['addingFileToEquipment']}`"
+      :open="state.show['addingFileToEquipment']"
+      @unmount-response="responsEquipment"
+      @unmount-close="() => (state.show['addingFileToEquipment'] = false)"
+      :get-one="true"
+      data-testid="Assign-ModalBaseEquipment"
     />
     <BaseTools
       :key="state.key['addingFileToTools']"
@@ -199,6 +200,7 @@ const responsCbed = (cbeds: ModelCbed[]): void => {
       })
       .then(() => showMessage('', messageTest, 's'));
   }
+  state.show[''] = false;
   exitModal();
 };
 
@@ -221,19 +223,18 @@ const responsProduct = (product: ModelProduct): void => {
   exitModal();
 };
 
-const responsEquipment = (eq: ModelEquipment): void => {
-  state.show['addingFileToEquipment'] = false;
+const responsEquipment = (eq: ModelEquipment[]): void => {
   if (!eq || !files.value?.id) return;
-  if (isEqualItem(files.value.equipments, eq)) {
+  if (isEqualItem(files.value.equipments, eq[0])) {
     showMessage('', 'Документ уже прикреплен к оборудованию(-ям)', 'i');
     exitModal();
     return;
   }
-  files.value.equipments.push(eq);
+  files.value.equipments.push(eq[0]);
   filesStore
     .attachFileByIdToEntity({
       idDocument: files.value?.id,
-      idEntity: eq.id,
+      idEntity: eq[0].id,
       typeEntity: ModuleIncludeForDocumentEnum.equipment
     })
     .then(() => showMessage('', messageTest, 's'));

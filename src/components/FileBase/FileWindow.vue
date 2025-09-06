@@ -68,6 +68,7 @@ import {
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
+import SelectUniTable from './SelectUniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
 

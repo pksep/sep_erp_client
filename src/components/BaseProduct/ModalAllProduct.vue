@@ -22,19 +22,19 @@
     <template #bottom>
       <div
         class="base-modal__section-button-return"
-        data-testid="ModalAllProducts-btnControl"
+        data-testid="ModalAllProduct-Buttons"
       >
         <YButton
           type="outline"
           @click="closeModal"
-          data-testid="ModalAllProducts-btn-Cancel"
+          data-testid="ModalAllProducts-Button-Cancel"
         >
           Отменить
         </YButton>
         <YButton
           @click="responseProduct"
           :disabled="state.status !== 'active'"
-          data-testid="ModalAllProducts-btn-Select"
+          data-testid="ModalAllProducts-Button-Select"
         >
           Выбрать
         </YButton>
