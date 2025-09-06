@@ -50,14 +50,13 @@
       :get-one="true"
       data-testid="Assign-ModalBaseEquipment"
     />
-    <BaseTools
-      :key="state.key['addingFileToTools']"
-      v-if="state.show['addingFileToTools']"
-      @unmount="responsTools"
-      :get_one="true"
-      :listInstrument="[]"
+    <ModalBaseTools
+      :open="state.show['addingFileToTools']"
+      get-one
       :type-instrument="1"
-      :data-testid="`Assign-BaseTools${state.key['addingFileToTools']}`"
+      @unmount-response="responsTools"
+      @unmount-close="() => (state.show['addingFileToTools'] = false)"
+      data-testid="Assign-ModalBaseTools"
     />
     <ModalBaseMaterial
       v-if="state.show['addingFileToMaterial']"
@@ -100,7 +99,7 @@ import { useFilesStore } from '@/stores/files';
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
-import BaseTools from '@/components/Instrument/ModalBaseTool.vue';
+import ModalBaseTools from '@/components/Instrument/ModalBaseTool.vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal.vue';
 import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary.vue';
@@ -241,12 +240,16 @@ const responsEquipment = (eq: ModelEquipment[]): void => {
   exitModal();
 };
 
-const responsTools = async (instruments: ModelInstrument): Promise<void> => {
-  state.show['addingFileToTools'] = false;
+const responsTools = async (instruments: ModelInstrument[]): Promise<void> => {
   if (!instruments || !files.value?.id) return;
+  if (isEqualItem(files.value.instrument, instruments[0])) {
+    showMessage('', 'Документ уже прикреплен к интсрументу', 'i');
+    exitModal();
+    return;
+  }
   const documentInsturment = await filesStore.attachFileByIdToEntity({
     idDocument: files.value?.id,
-    idEntity: instruments.id,
+    idEntity: instruments[0].id,
     typeEntity: ModuleIncludeForDocumentEnum.instrument
   });
   if (documentInsturment.length && documentInsturment[0]?.id) {

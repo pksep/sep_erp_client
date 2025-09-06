@@ -1,6 +1,6 @@
 <template>
   <BaseModal
-    :openModal="props.open"
+    :open-modal="props.open"
     title="Добавление Оборудования"
     class="modal-base-equipment"
     :list="state.equipmentList"
