@@ -1,5 +1,9 @@
 <template>
-  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <Filter
+    v-if="props.isFilter"
+    @unmount="unmountFilterParams"
+    disable-sort-by-own
+  />
   <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
@@ -36,7 +40,7 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
-      :filterParams="state.filterParams"
+      :filter-params="state.filterParams"
       :show-search="true"
       @pagination-function="paginationFunction.inventary"
       title="Наименование (Марка/Типоразмер)"
@@ -66,7 +70,8 @@ import { IInventaryTableListProps } from '@/components/Inventary/interfaces/inte
 const inventaryStore = useInventaryStore();
 
 const props = withDefaults(defineProps<IInventaryTableListProps>(), {
-  hiddenIds: () => []
+  hiddenIds: () => [],
+  isFilter: true
 });
 const emits = defineEmits(['set']);
 

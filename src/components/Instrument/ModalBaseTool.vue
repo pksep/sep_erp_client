@@ -18,11 +18,10 @@
   </BaseModal>
 </template>
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { watch, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import TableInstrumentList from './TableInstrumentList.vue';
 import type { IModalBaseToolProps } from '@/components/Instrument/interfaces/interfaces';
-import { watch } from 'vue';
 import { ModelInstrument } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount-close', 'unmount-response']);

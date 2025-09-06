@@ -19,6 +19,8 @@
         <YCheckbox
           size="small"
           :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
+          @update:model-value="checked => checkFile(file, checked)"
+          :model-value="state.checkedDocuments.some(p => p.id === file.id)"
         />
       </YTableTd>
     </template>
@@ -31,6 +33,7 @@ import type {
   ISelectUniTableProps,
   ISelectUniTableEmits
 } from './interfaces/interfaces';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const emit = defineEmits<ISelectUniTableEmits>();
 
@@ -55,6 +58,18 @@ const checkFileAll = (checked: boolean) => {
     state.checkedDocuments = [...state.documents];
   } else {
     state.checkedDocuments = [];
+  }
+
+  emit('unmount-select', state.checkedDocuments);
+};
+
+const checkFile = (file: ModelDocuments, checked: boolean) => {
+  if (checked) {
+    state.checkedDocuments = [...state.checkedDocuments, file];
+  } else {
+    state.checkedDocuments = [
+      ...state.checkedDocuments.filter(p => p.id !== file.id)
+    ];
   }
 
   emit('unmount-select', state.checkedDocuments);

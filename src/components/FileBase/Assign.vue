@@ -73,11 +73,11 @@
       :data-testid="`Assign-ModalListCompany${state.key['addingFileToCompany']}`"
     />
     <ModalBaseInventary
-      :key="state.key['addingFileToInventary']"
-      v-if="state.show['addingFileToInventary']"
-      @unmount="responsInventary"
-      :get_one="true"
-      :data-testid="`Assign-ModalBaseInventary${state.key['addingFileToInventary']}`"
+      :open="state.show['addingFileToInventary']"
+      @unmount-response="responsInventary"
+      @unmount-close="() => (state.show['addingFileToInventary'] = false)"
+      :get-one="true"
+      data-testid="Assign-ModalBaseInventary"
     />
     <ModalUsersList
       v-if="state.show['addingFileToUser']"
@@ -300,18 +300,17 @@ const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
   exitModal();
 };
 
-const responsInventary = (inventary: ModelInventary): void => {
-  state.show['addingFileToInventary'] = false;
+const responsInventary = (inventary: ModelInventary[]): void => {
   if (!inventary || !files.value?.id) return;
-  if (isEqualItem(files.value.inventary, inventary)) {
+  if (isEqualItem(files.value.inventary, inventary[0])) {
     showMessage('', 'Документ уже прикреплен к инвентарю(-ям)', 'i');
     exitModal();
     return;
   }
-  files.value.inventary.push(inventary);
+  files.value.inventary.push(inventary[0]);
   filesStore
     .attachFileByIdToEntity({
-      idEntity: inventary.id,
+      idEntity: inventary[0].id,
       idDocument: files.value?.id,
       typeEntity: ModuleIncludeForDocumentEnum.inventary
     })
