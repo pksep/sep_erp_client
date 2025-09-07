@@ -19,25 +19,13 @@
       />
     </div>
 
-    <SelectUniTable
-      v-if="props.inModal"
-      :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
-      :data="state.data"
-      :documents="filteredDocuments"
-      @unmount-click="getFilesToClick"
-      @unmount-select="setChecked"
-      @unmount-dbl-click="dbPushFile"
-      @unmount-search="keySearch"
-      @unmount-scroll="callPagination"
-      :data-testid="`${props.dataTestid}-FileTable`"
-    />
     <UniTable
-      v-else
-      class="file-window__table-wrapper"
+      :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
       :data-testid="`${props.dataTestid}-Table`"
       translation-prefix="fileTable"
       :data="state.data"
       @unmount-click="getFilesToClick"
+      @unmount-select="setChecked"
       @unmount-dbl-click="dbPushFile"
       @unmount-search="keySearch"
       @unmount-scroll="callPagination"
@@ -49,7 +37,7 @@
       @click="setSelected"
       v-if="props.inModal"
       :data-testid="`${props.dataTestid}-AddButton`"
-      :disabled="!state.checkedDocuments.length"
+      :disabled="!state.checkedDocuments.size"
     >
       <YIcon width="16" height="16" name="plus16" />
       Добавить
@@ -68,7 +56,6 @@ import {
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
-import SelectUniTable from './SelectUniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
 
@@ -113,7 +100,7 @@ const state = reactive({
   defaultCategory: '0',
   dropdownDefaultValue: '' as '' | FileType,
   selectedDocuments: [],
-  checkedDocuments: [],
+  checkedDocuments: new Set(),
   data: {
     type: ActionEntityTypes.document,
     placeholder: 'Поиск по наименованию',
@@ -127,12 +114,6 @@ const state = reactive({
     body: []
   }
 });
-
-const filteredDocuments = computed(() =>
-  state.filesByParams.filter(
-    f => !state.selectedDocuments.some(s => s.id === f.id)
-  )
-);
 
 const allFilesLink = ref();
 
@@ -157,6 +138,15 @@ const fetchFiles = async (filterOptions: {
   });
   const { returnData } = useFileTable(state);
   state.data = { ...state.data, ...returnData };
+  if (props.inModal) {
+    state.data.header = [{ label: 'checkbox' }, ...state.data.header];
+    if (state.selectedDocuments.length > 0) {
+      const documentsFilter = state.selectedDocuments.map(item => item.id);
+      state.data.body = state.data.body.filter(
+        item => !documentsFilter.includes(item.id)
+      );
+    }
+  }
 };
 
 const getType = (item: '' | FileType): FileType | '' =>
@@ -191,7 +181,7 @@ const changeParams = async (type, val): Promise<void> => {
 
   emits('changeCategoryFilter', state.filterOptions.category);
 
-  state.checkedDocuments = [];
+  state.checkedDocuments.clear();
 
   state.loader = true;
   state.currentPage = 0;
@@ -230,17 +220,28 @@ const callPagination = (event: Event): void => {
   state.loader = false;
 };
 
-const setChecked = files => {
+const setChecked = (files: Set<number>): void => {
   state.checkedDocuments = files;
 };
 
 const setSelected = () => {
-  state.selectedDocuments = [
-    ...state.selectedDocuments,
-    ...state.checkedDocuments
-  ];
+  const checkedDocuments = [];
+
+  Array.from(state.checkedDocuments).forEach(id => {
+    const item = state.data.body.find(item => item.id === id);
+    if (item) {
+      checkedDocuments.push(item);
+    }
+  });
+
+  state.data.body = state.data.body.filter(
+    doc => !state.checkedDocuments.has(doc.id)
+  );
+
+  state.selectedDocuments = [...state.selectedDocuments, ...checkedDocuments];
+
   emits('setFiles', state.selectedDocuments);
-  state.checkedDocuments = [];
+  state.checkedDocuments.clear();
 };
 
 watch(

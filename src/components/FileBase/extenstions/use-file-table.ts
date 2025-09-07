@@ -15,7 +15,8 @@ export const useFileTable = (data: {
       styleClass: {
         ban: file.ban,
         ava: file.ava
-      }
+      },
+      ...file
     }));
   };
 

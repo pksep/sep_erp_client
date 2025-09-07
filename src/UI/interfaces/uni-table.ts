@@ -22,4 +22,5 @@ export interface IUniTableEmits<T> {
   (e: 'unmount-search', str: string): void;
   (e: 'unmount-click', item: T): void;
   (e: 'unmount-dbl-click', item: T): void;
+  (e: 'unmount-select', item: Set<number>): void;
 }
