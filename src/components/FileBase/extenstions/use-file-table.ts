@@ -10,7 +10,7 @@ export const useFileTable = (data: {
       id: file.id,
       type: file.type || '',
       name: file.name || '',
-      updatedAt: getReversDate(file.updatedAt).date,
+      date: getReversDate(file.updatedAt).date || '...',
       description: file.description || '',
       styleClass: {
         ban: file.ban,

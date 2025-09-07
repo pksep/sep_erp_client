@@ -108,7 +108,7 @@ const state = reactive({
       { label: 'number' },
       { label: 'type' },
       { label: 'name' },
-      { label: 'updatedAt' },
+      { label: 'date' },
       { label: 'description' }
     ],
     body: []
@@ -139,7 +139,9 @@ const fetchFiles = async (filterOptions: {
   const { returnData } = useFileTable(state);
   state.data = { ...state.data, ...returnData };
   if (props.inModal) {
-    state.data.header = [{ label: 'checkbox' }, ...state.data.header];
+    if (state.currentPage === 0) {
+      state.data.header = [{ label: 'checkbox' }, ...state.data.header];
+    }
     if (state.selectedDocuments.length > 0) {
       const documentsFilter = state.selectedDocuments.map(item => item.id);
       state.data.body = state.data.body.filter(
@@ -274,6 +276,9 @@ onMounted(async (): Promise<void> => {
   &.in-modal {
     min-width: min-content;
     background-color: #f8f9fd;
+    & :deep(th.uni-table__th.uni-table__name) {
+      width: 395px;
+    }
   }
 }
 
@@ -292,14 +297,23 @@ onMounted(async (): Promise<void> => {
   & th.uni-table__th.uni-table__number {
     width: 68px;
   }
+  & td.uni-table__td.uni-table__number {
+    text-align: center;
+  }
   & th.uni-table__th.uni-table__type {
     width: 104px;
+  }
+  & td.uni-table__td.uni-table__type {
+    text-align: center;
   }
   & th.uni-table__th.uni-table__name {
     width: 475px;
   }
-  & th.uni-table__th.uni-table__updatedAt {
+  & th.uni-table__th.uni-table__date {
     width: 104px;
+  }
+  & td.uni-table__td.uni-table__date {
+    text-align: center;
   }
   & th.uni-table__th.uni-table__description {
     width: 198px;

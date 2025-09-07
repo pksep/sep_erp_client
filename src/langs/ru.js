@@ -329,7 +329,7 @@ export default {
     number: '№',
     type: 'Тип',
     name: 'Наименование',
-    updatedAt: 'Дата',
+    date: 'Дата',
     description: 'Примечание'
   },
   baseModal: {

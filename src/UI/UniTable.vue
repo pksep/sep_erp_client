@@ -58,10 +58,13 @@
 
           <template v-for="entity of props.data.header" :key="entity.label">
             <YTableTd
-              :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
-              v-if="entity.label === 'checkbox'"
+              :class="['uni-table__td', `uni-table__${entity.label}`]"
+              :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
             >
-              <div class="uni-table-checkbox">
+              <div
+                class="uni-table-checkbox__wrapper"
+                v-if="entity.label === 'checkbox'"
+              >
                 <YCheckbox
                   size="small"
                   @update:model-value="() => handleSelect(item['id'] as number)"
@@ -70,12 +73,9 @@
                   @click.stop
                 />
               </div>
-            </YTableTd>
-            <YTableTd
-              :class="['uni-table__td', `uni-table__${entity.label}`]"
-              :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
-            >
-              {{ item[entity.label] }}
+              <template v-else>
+                {{ item[entity.label] }}
+              </template>
             </YTableTd>
           </template>
         </YTableRow>
@@ -158,5 +158,14 @@ const handleSelect = (id: number): void => {
 .uni-table__wrapper {
   color: var(--text-black);
   background-color: var(--white);
+}
+
+.uni-table__checkbox {
+  width: 52px;
+}
+
+.uni-table-checkbox__wrapper {
+  display: grid;
+  place-items: center;
 }
 </style>
