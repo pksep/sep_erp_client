@@ -1115,7 +1115,7 @@ const updateData = async () => {
       parentData: state.parentData,
       sortReadines: state.sortReadiness,
       responsibleUserId: state.userIds,
-      productionIds: state.getComplectIds
+      productionIds: state.isReadnessToComplectation ? state.getComplectIds : []
     });
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     await assembleStore.fetchAssembleScladPagination({
