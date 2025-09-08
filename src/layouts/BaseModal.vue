@@ -281,7 +281,6 @@ const respons = (): void => {
   };
   if (add && !props.getOne) {
     state.isDisabledAdd = false;
-    console.log('isDisableValue');
     state.list = [...state.list, defaultList];
 
     emits('response-add', state.list);

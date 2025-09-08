@@ -178,7 +178,6 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
-      console.log(props.id);
       if (!props.id) return closeModal();
 
       state.loader = true;

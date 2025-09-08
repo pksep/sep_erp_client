@@ -178,8 +178,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (state.workingType === StockOrderType.ass) {
     if (state.filters.isReadnessToComplectation) {
-      console.log(state.itemReadyToComplectationIds);
-
       if (!state.itemReadyToComplectationIds.length) {
         productionTaskStore.clearOnlineBoardProductionItems();
         return;

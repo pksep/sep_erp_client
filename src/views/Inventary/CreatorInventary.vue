@@ -323,8 +323,6 @@ const handleChangeParent = () => {
     ? 0
     : state.entity.rootParent.id;
 
-  console.log(state.entity);
-
   if (props.action !== ActionsEnum.create) {
     state.editedParent = !state.editedParent;
   }
