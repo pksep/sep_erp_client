@@ -10,7 +10,10 @@
     @response="response"
     @unmount="closeModal"
   >
-    <TableInventaryList :is-filter="false" @umount-set="unmountSetAttachment" />
+    <TableInventaryList
+      :is-filter="false"
+      @unmount-set="unmountSetAttachment"
+    />
   </BaseModal>
 </template>
 

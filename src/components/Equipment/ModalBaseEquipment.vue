@@ -15,7 +15,7 @@
     <template #default>
       <TableEquipmentList
         :is-filters="false"
-        @umount-set="unmountSetAttachment"
+        @unmount-set="unmountSetAttachment"
       />
     </template>
   </BaseModal>

@@ -12,7 +12,7 @@
   >
     <TableInstrumentList
       :instance-type-index="props.typeInstrument"
-      @umount-set="unmountSetAttachment"
+      @unmount-set="unmountSetAttachment"
       no-filter
     />
   </BaseModal>
