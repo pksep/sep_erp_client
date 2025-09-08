@@ -209,10 +209,6 @@ const setCbed = ({ item, isActive }) => {
     state.activeEntity['detal'].isActive = false;
     state.activeEntity['detal'].isPassive = false;
   }
-
-  // if (Array.isArray(item.listDetal)) {
-  //   state.listDetalIds = item.listDetal.map(listDetalItem => listDetalItem.id);
-  // }
 };
 
 const setProduct = ({ item, isActive }) => {
