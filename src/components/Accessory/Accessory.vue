@@ -147,6 +147,18 @@
     @unmount-close="closeModal(ActionEntityTypes.material)"
     :data-testid="`${props.dataTestid}-ModalMaterial`"
   />
+  <ModalInstrumentInformation
+    :open="state.show.instrument"
+    :id="state.parametrs.instrument"
+    @unmount-close="closeModal(ActionEntityTypes.instrument)"
+    :data-testid="`${props.dataTestid}-ModalEquipment`"
+  />
+  <ModalInventaryInformation
+    :open="state.show.inventary"
+    :id="state.parametrs.inventary"
+    @unmount-close="closeModal(ActionEntityTypes.inventary)"
+    :data-testid="`${props.dataTestid}-ModalEquipment`"
+  />
 </template>
 
 <script setup lang="ts">
@@ -158,6 +170,8 @@ import {
   ModelCbed,
   ModelDetal,
   ModelEquipment,
+  ModelInstrument,
+  ModelInventary,
   ModelMaterial,
   ModelProduct,
   type ModelCompany
@@ -170,6 +184,8 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import type { IAccessoryProps } from './interface/interface';
@@ -187,10 +203,14 @@ const state = reactive({
     product: null,
     cbed: null,
     equipment: null,
+    instrument: null,
     company: null,
-    material: null
+    material: null,
+    inventary: null
   },
   show: {
+    inventary: false,
+    instrument: false,
     equipment: false,
     detal: false,
     material: false,
@@ -208,6 +228,8 @@ const state = reactive({
       providers: (e, provider) => setProvider(e, provider),
       materials: (e, material) => setMaterial(material, e),
       detals: (e, detal) => setDetals(detal, e),
+      instrument: (e, instrument) => setInstrument(instrument, e),
+      inventary: (e, inventary) => setInventary(inventary, e),
       tr: e => setTr(e)
     }
   })
@@ -253,6 +275,18 @@ const setMaterial = (mat: ModelMaterial, e: HTMLElement): void => {
   state.parametrs.material = mat.id;
 };
 
+const setInstrument = (instr: ModelInstrument, e: HTMLElement): void => {
+  setTr(e);
+  state.show.instrument = true;
+  state.parametrs.instrument = instr.id;
+};
+
+const setInventary = (inv: ModelInventary, e: HTMLElement): void => {
+  setTr(e);
+  state.show.inventary = true;
+  state.parametrs.inventary = inv.id;
+};
+
 watch(
   () => props.items,
   value => {
@@ -265,6 +299,8 @@ watch(
         providers: (e, provider) => setProvider(provider, e),
         detals: (e, detal) => setDetals(detal, e),
         materials: (e, material) => setMaterial(material, e),
+        instrument: (e, instrument) => setInstrument(instrument, e),
+        inventary: (e, inventary) => setInventary(inventary, e),
         tr: e => setTr(e)
       }
     });

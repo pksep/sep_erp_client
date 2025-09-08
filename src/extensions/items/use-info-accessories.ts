@@ -1,4 +1,9 @@
-import type { ModelCompany, ModelMaterial } from '@sep-erp-server/zod-shared';
+import type {
+  ModelCompany,
+  ModelInstrument,
+  ModelInventary,
+  ModelMaterial
+} from '@sep-erp-server/zod-shared';
 
 const parentElement = (e: Event): HTMLElement =>
   (e.target as HTMLElement).parentElement;
@@ -65,13 +70,15 @@ export const useAccessories = ({ entries, functions }): any => [
     name: 'Инструменты и оснастка',
     entries: entries.instrument,
     tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
+    clickFn: (e: Event, instrument: ModelInstrument): HTMLElement =>
+      functions.instrument(parentElement(e), instrument)
   },
   {
     name: 'Техника и Инвентарь',
     entries: entries.inventary,
     tableColumns: [{ title: 'Инициалы', data: 'name' }],
-    clickFn: (e: Event) => functions.tr(parentElement(e))
+    clickFn: (e: Event, inventary: ModelInventary) =>
+      functions.inventary(parentElement(e), inventary)
   },
   {
     name: 'Задачи на отгрузку',
