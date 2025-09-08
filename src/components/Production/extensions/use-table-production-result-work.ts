@@ -123,7 +123,9 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   };
 
   const handlePrint = (): void => {
-    printFromHtml('.body-production-result-work__table');
+    printFromHtml('#body-production-result-work', {
+      documentTitle: 'Результаты работ'
+    });
   };
 
   onMounted(async () => {

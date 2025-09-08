@@ -45,6 +45,12 @@ export interface ITableZagProps extends IDataTestidProp {
   characteristics: any;
 }
 
+export interface ITableZagMaterialProps extends IDataTestidProp {
+  square: number;
+  mass: number;
+  len: number;
+}
+
 export interface ITableOperationBodyProps extends IDataTestidProp {
   type_operation_id: string;
   name_operaiton?: string;

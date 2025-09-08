@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="consumption-sclad" data-testid="ConsumptionSclad">
+  <BasePage
+    class="consumption-sclad"
+    data-testid="ConsumptionSclad"
+    id="consumption-sclad"
+  >
     <template #title>Расход со склада</template>
 
     <template #default>
@@ -45,10 +49,10 @@
         </div>
 
         <YButton
-          disabled
           class="consumption-sclad__button"
           size="small"
           data-testid="ConsumptionSclad-Content-Print"
+          @click="printPage"
         >
           <template #left-icon>
             <YIcon
@@ -74,6 +78,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterType from '@/UI/Filters/FilterType.vue';
 import useConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/extensions/use-consumption-sclad-table';
 import ConsumptionScladTable from '@/components/Sclad/ConsumptionSclad/ConsumptionScladTable.vue';
+import print from 'print-js';
 
 const {
   state: stateTable,
@@ -105,6 +110,28 @@ const state = reactive<{
 }>({
   loader: false
 });
+
+const printPage = () => {
+  print({
+    printable: 'consumption-sclad',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Расход со склада',
+    font_size: '10pt',
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
+};
 
 onMounted(async () => {
   await fetchConsumptions();

@@ -14,7 +14,10 @@
       :data-testid="`${props.dataTestid}-Switch`"
     />
   </div>
-  <div class="tables" :data-testid="`${props.dataTestid}-Table-Wrapper`">
+  <div
+    class="tables material-table-list"
+    :data-testid="`${props.dataTestid}-Table-Wrapper`"
+  >
     <PaginationTable
       :type="PaginationTableTypes.type"
       :title="

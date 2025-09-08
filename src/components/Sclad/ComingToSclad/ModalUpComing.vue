@@ -316,7 +316,7 @@ const updateWaybill = async (): Promise<void | null> => {
  * Старая функция
  */
 const editVariable = (): void => {
-  state.description = state.waybill.description;
+  state.description = state.waybill?.description;
 };
 
 /**
