@@ -254,7 +254,9 @@ const responsTools = async (instruments: ModelInstrument[]): Promise<void> => {
   });
   if (documentInsturment.length && documentInsturment[0]?.id) {
     filesStore.setOneSelectedFile(documentInsturment[0]);
-    files.value.instrument = documentInsturment[0].instrument;
+    files.value.instrument = [
+      { ...documentInsturment[0].instrument, name: instruments[0].name }
+    ];
 
     showMessage('', messageTest, 's');
   }
