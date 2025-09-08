@@ -382,19 +382,6 @@ const handleCloseModal = (): void => {
   emit('unmount-close');
 };
 
-watch(
-  () => props.open,
-  async () => {
-    if (!props.idShipments) {
-      handleCloseModal();
-      return;
-    }
-    if (props.open) await loadData();
-    state.openModal = props.open;
-  },
-  { immediate: true }
-);
-
 const handleOpenModalDocument = (): void => {
   state.baseFile = state.getOneShipments.documents.find(
     sh => sh.name === state.getOneShipments.base
@@ -553,6 +540,19 @@ const printSelectedShipments = (): void => {
     `
   });
 };
+
+watch(
+  () => props.open,
+  async () => {
+    if (!props.idShipments) {
+      handleCloseModal();
+      return;
+    }
+    if (props.open) await loadData();
+    state.openModal = props.open;
+  },
+  { immediate: true }
+);
 
 onBeforeMount(async () => {
   await loadData();
