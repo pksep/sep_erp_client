@@ -1,10 +1,35 @@
-import { getReversDate } from '@sep-erp-server/zod-shared';
+import { getReversDate, ModelDocuments } from '@sep-erp-server/zod-shared';
+
+type ModelDocumentsWithDate = ModelDocuments & { updatedAt: Date };
+
+type ExportedModelDocuments = ModelDocuments & {
+  number: number;
+  date: string;
+  styleClass: {
+    ban: boolean;
+    ava: boolean;
+    active?: boolean;
+  };
+};
+
+type FileTable = {
+  returnData: {
+    searchString: string;
+    body: ExportedModelDocuments[];
+  };
+  setActiveStyleClass: (
+    stateData: ExportedModelDocuments[],
+    fileId: string | number
+  ) => ExportedModelDocuments[];
+};
 
 export const useFileTable = (data: {
   searchData: string;
-  filesByParams: any;
-}): any => {
-  const makeBodyData = (files: any[]): any => {
+  filesByParams: ModelDocumentsWithDate[];
+}): FileTable => {
+  const makeBodyData = (
+    files: ModelDocumentsWithDate[]
+  ): ExportedModelDocuments[] => {
     return files.map((file, index) => ({
       number: index + 1,
       id: file.id,
@@ -23,9 +48,9 @@ export const useFileTable = (data: {
   const bodyData = makeBodyData(data.filesByParams);
 
   const setActiveStyleClass = (
-    stateData: any[],
+    stateData: ExportedModelDocuments[],
     fileId: string | number
-  ): any[] => {
+  ): ExportedModelDocuments[] => {
     return stateData.map(file => {
       if (file.id === fileId) {
         return {
