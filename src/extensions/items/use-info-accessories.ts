@@ -69,14 +69,14 @@ export const useAccessories = ({ entries, functions }): any => [
   {
     name: 'Инструменты и оснастка',
     entries: entries.instrument,
-    tableColumns: [{ title: 'Инициалы', data: 'name' }],
+    tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event, instrument: ModelInstrument): HTMLElement =>
       functions.instrument(parentElement(e), instrument)
   },
   {
     name: 'Техника и Инвентарь',
     entries: entries.inventary,
-    tableColumns: [{ title: 'Инициалы', data: 'name' }],
+    tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event, inventary: ModelInventary) =>
       functions.inventary(parentElement(e), inventary)
   },
