@@ -2,7 +2,7 @@ import useCalendar from '@/extensions/use-calendar';
 import { useShipmentStore } from '@/stores/shipments';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { dateToFormat, ModelShComplit } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -11,10 +11,7 @@ import { printFromHtml } from '@/utils/print/print-from-html';
 const useOrderComplitTable = (options?: IExtenstionOptions) => {
   const shipmentsStore = useShipmentStore();
 
-  const { $tt } = useTransate();
-
   const { range, handleChange: handleRange } = useCalendar();
-
 
   const { getShComplits, getShComplitsCount } = storeToRefs(shipmentsStore);
 

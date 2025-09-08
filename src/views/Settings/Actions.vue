@@ -99,10 +99,14 @@ const state = reactive<{
   loader: false
 });
 
-const { clearActions, fetchActions, callPagination, state: stataActions } =
-  useActionTable({
-    loader: state.loader
-  });
+const {
+  clearActions,
+  fetchActions,
+  callPagination,
+  state: stataActions
+} = useActionTable({
+  loader: state.loader
+});
 
 const categoriesRef =
   useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');

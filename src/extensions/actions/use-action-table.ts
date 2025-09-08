@@ -2,7 +2,6 @@ import { IOptionsUseActionTable } from '@/extensions/actions/interface';
 import { useActionsStore } from '@/stores/actions';
 import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
 import { handleScroll } from '@/utils/pagination';
-import { ActionWithParsedTextType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, ref } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
