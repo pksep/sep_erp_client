@@ -11,11 +11,9 @@ import {
   type AssembleTableBodyItem,
   type TableHeaderItems
 } from '../interfaces/interfaces';
-import { useTimeOperations } from '../../../extensions/use-time-operations';
 import {
   calculateTotalProductionTime,
-  getTimeMinutes,
-  handleCalculateTime
+  getTimeMinutes
 } from '@/utils/date/default-date';
 
 type ModifiedAssemble = ModelAssemble & {
