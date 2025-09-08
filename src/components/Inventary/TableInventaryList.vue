@@ -66,6 +66,8 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import Filter from '@/UI/Filter.vue';
 import { ParametrsType } from '@/UI/types/pagination-table';
 import { IInventaryTableListProps } from '@/components/Inventary/interfaces/interfaces';
+import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
+import { ModelInventary } from '@sep-erp-server/zod-shared';
 
 const inventaryStore = useInventaryStore();
 
@@ -73,7 +75,7 @@ const props = withDefaults(defineProps<IInventaryTableListProps>(), {
   hiddenIds: () => [],
   isFilter: true
 });
-const emits = defineEmits(['set']);
+const emits = defineEmits<IBasePaginationTableNewEmits<ModelInventary>>();
 
 const state = reactive({
   showModal: false,
@@ -131,7 +133,7 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
     state.selectEntities.itemId = parametrs.id;
     if (state.getOneInventary?.id !== parametrs.id && !!parametrs.id)
       await inventaryStore.fetchOneInventary(parametrs.id);
-    emits('set', state.getOneInventary);
+    emits('unmount-set', state.getOneInventary);
   }
 };
 

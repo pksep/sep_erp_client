@@ -13,7 +13,10 @@
     @unmount="closeModal"
   >
     <template #default>
-      <TableEquipmentList :is-filters="false" @set="unmountSetAttachment" />
+      <TableEquipmentList
+        :is-filters="false"
+        @umount-set="unmountSetAttachment"
+      />
     </template>
   </BaseModal>
 </template>
