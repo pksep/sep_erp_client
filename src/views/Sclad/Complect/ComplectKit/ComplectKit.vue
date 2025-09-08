@@ -375,6 +375,9 @@
                   <YTableTd
                     data-testid="ComplectKit-TableCell-descriptionComplect"
                     :rowspan="kitsLength(ass) + 1"
+                    @dblclick="
+                      state.selectedDescription = ass?.description_complect
+                    "
                   >
                     {{ ass?.description_complect || '-' }}
                   </YTableTd>
@@ -575,6 +578,12 @@
         :stock_type="'assembly'"
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
       />
+      <ModalDescription
+        @unmount-close="state.selectedDescription = null"
+        :open="Boolean(state.selectedDescription)"
+        :parametrs="state.selectedDescription"
+        :data-testid="`DeficitIzd-ModalDescription`"
+      />
       <ModalConfirm
         v-if="!!state.banId"
         :open="!!state.banId"
@@ -690,7 +699,8 @@ const state = reactive({
   isShowShipments: false,
   listType: 'all',
   openPopover: {},
-  openOrderFilter: false
+  openOrderFilter: false,
+  selectedDescription: null
 });
 
 const shipmentListRef = ref(null);
