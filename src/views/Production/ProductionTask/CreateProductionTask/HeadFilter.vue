@@ -107,7 +107,7 @@ const selectProductionTask = (ids: number[]): void => {
   return emit('unmount', state.filterObject);
 };
 
-const unmountDatepickerRange = (range: IRangeForDatePicker) => {
+const unmountDatepickerRange = (range: IRangeForDatePicker): void => {
   state.filterObject.range = range;
   emit('unmount', state.filterObject);
 };
