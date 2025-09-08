@@ -26,8 +26,9 @@
               <div class="table-yui-kit__wrapp">
                 <YCheckbox
                   size="small"
-                  @update:modelValue="checked => checkFileAll(checked)"
                   :modelValue="isCheckedAll()"
+                  :disabled="isDisabledTotalCheckbox"
+                  @update:modelValue="checked => checkFileAll(checked)"
                 />
               </div>
             </YTableTh>
@@ -155,6 +156,10 @@ const state = reactive({
   selectedCompanies: [],
   params: null
 });
+
+const isDisabledTotalCheckbox = computed(
+  () => filteredCompanies.value.length === 0
+);
 
 watch(
   () => props.selectedCompanies,
