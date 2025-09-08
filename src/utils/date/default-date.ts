@@ -12,8 +12,9 @@ export const areDatesEqual = (date1: Date, date2: Date): boolean => {
 };
 
 export const getTimeMinutes = (minutes: number): string => {
-  const hour = Number(minutes / 60).toFixed(2);
-  return `${hour} / ${minutes}`;
+  const minutesFormated = Number(Number(minutes).toFixed(2));
+  const hour = Number(minutesFormated / 60).toFixed(2);
+  return `${hour} / ${minutesFormated}`;
 };
 
 export const getTime = (hour: number): string => {

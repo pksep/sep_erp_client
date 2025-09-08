@@ -2,6 +2,7 @@ import { IOptionsUseActionTable } from '@/extensions/actions/interface';
 import { useActionsStore } from '@/stores/actions';
 import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
 import { handleScroll } from '@/utils/pagination';
+import { ActionWithParsedTextType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, ref } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -28,6 +29,9 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       searchString: data.searchString || searchString.value,
       rangeDate: getTimeForRequest(data.rangeDate)
     });
+
+    state.actions = [...state.actions, ...res.rows];
+    state.count = res.count;
   };
 
   const paginationFetch = async (data: ActionsByParamDto) => {
@@ -41,7 +45,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch.bind(null, data),
-      itemsCount: getActionsCount.value,
+      itemsCount: state.count,
       itemsLength: getActions.value.length,
       state,
       scrollElement: '.table-action__table'
@@ -52,6 +56,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
 
   const clearActions = (): void => {
     state.page = 0;
+    state.actions = [];
     actionStore.clearAllActions();
   };
 

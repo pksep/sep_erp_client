@@ -48,7 +48,6 @@
           :buyer-id="state.selectedBuyer?.id || 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
           :range="state.rangeToTable"
-          :is-print="props.isPrint"
           :shipment-status="state.status"
           :shipment-sclad="true"
           :is-sclad="props.isSclad"
@@ -83,7 +82,6 @@ import { type IRangeForDatePicker } from 'sep-yui';
 const emit = defineEmits(['unmount-select-shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   isSclad: false,
-  isPrint: false,
   isShowKitRemnants: false,
   isShowPlus: false,
   enableSelecting: false

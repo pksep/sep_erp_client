@@ -1,5 +1,5 @@
 <template>
-  <BasePage class="order-complect">
+  <BasePage class="order-complect" id="order-complect">
     <template #title>
       {{ $t('sclad.shipped') }}
     </template>

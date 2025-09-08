@@ -4,11 +4,10 @@
       <YTable
         class="result-work-table"
         @unmount-scroll="callPagination"
-        id="result-work__table"
         data-testid="ResultWork-TableSection-ScrollTable"
       >
         <template #colspan>
-          <template v-for="i in 6" :key="i">
+          <template v-for="i in 7" :key="i">
             <col />
           </template>
           <col class="result-work__table-tr2__col-image" />
@@ -16,6 +15,7 @@
           <col class="result-work__table-tr2__col-designation" />
           <col class="result-work__table-tr2__col-name" />
           <col class="result-work__table-tr2__col-count" />
+          <col class="result-work__table-tr2__col-time-mark" />
           <col class="result-work__table-tr2__col-categories" />
           <col class="result-work__table-tr2__col-time" />
           <col class="result-work__table-tr2__col-other" />
@@ -72,7 +72,7 @@
           </YHeadTableRow>
 
           <YHeadTableRow>
-            <YTableTh class="search" colspan="18">
+            <YTableTh class="search" colspan="19">
               <YSearch
                 class="table-yui-kit__td-search__input"
                 placeholder="Поиск по детали, сборке и изделию"
@@ -177,43 +177,35 @@
             >
               {{ mark.kol }}
             </YTableTd>
-
             <YTableTd data-testid="ResultWork-TbodyRow-PreTime" class="center">
               {{
                 getTimeFromMinute(
-                  getTime(mark.operation_execution_time).preTime
+                  getTime(mark.operation_execution_time).count * mark.kol
                 )
               }}
             </YTableTd>
-
             <YTableTd
               data-testid="ResultWork-TbodyRow-HelperTime"
               class="center"
             >
-              {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).helperTime
-                )
-              }}
+              {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
+            </YTableTd>
+            <YTableTd
+              data-testid="ResultWork-TbodyRow-HelperTime"
+              class="center"
+            >
+              {{ getTimeFromMinute(getTime(mark.operation).helperTime) }}
             </YTableTd>
 
             <YTableTd data-testid="ResultWork-TbodyRow-MainTime" class="center">
-              {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).mainTime
-                )
-              }}
+              {{ getTimeFromMinute(getTime(mark.operation).mainTime) }}
             </YTableTd>
 
             <YTableTd
               data-testid="ResultWork-TbodyRow-preparationTime"
               class="center"
             >
-              {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).preTime
-                )
-              }}
+              {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
             </YTableTd>
 
             <YTableTd
@@ -221,9 +213,7 @@
               class="center"
             >
               {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).helperTime * mark.kol
-                )
+                getTimeFromMinute(getTime(mark.operation).helperTime * mark.kol)
               }}
             </YTableTd>
 
@@ -232,9 +222,7 @@
               class="center"
             >
               {{
-                getTimeFromMinute(
-                  getTime(mark.operation_execution_time).mainTime * mark.kol
-                )
+                getTimeFromMinute(getTime(mark.operation).mainTime * mark.kol)
               }}
             </YTableTd>
 
@@ -253,7 +241,7 @@
             <YTableTd
               class="result-work__td result-work__td_result"
               data-testid="ResultWork-TbodyRowTotal-Result"
-              colspan="17"
+              colspan="18"
             >
               Итого:
             </YTableTd>
@@ -271,7 +259,6 @@
     <YButton
       class="result-work__print-button"
       size="small"
-      disabled
       data-testid="ResultWork-Button-Print"
       @click="printPage"
     >
@@ -347,10 +334,7 @@ const props = defineProps<IResultWorkTableProps>();
 
 const totalTimeMinutes = computed(() =>
   state.getMarks.reduce((acc, mark) => {
-    const operationTime = new OperationTime(
-      mark.operation_execution_time,
-      mark.kol
-    );
+    const operationTime = new OperationTime(mark.operation, mark.kol);
 
     acc += operationTime.count;
     return acc;
@@ -404,16 +388,13 @@ const openDescription = (description: string): void => {
 };
 
 const getTime = operation => {
-  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
+  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0, count: 0 };
   const ot = new OperationTime(operation);
   return ot;
 };
 
 const calculateTotalTimeMinutes = (mark: ModelMarks): number => {
-  const operationTime = new OperationTime(
-    mark.operation_execution_time,
-    mark.kol
-  );
+  const operationTime = new OperationTime(mark.operation, mark.kol);
 
   return operationTime.count;
 };
@@ -467,11 +448,24 @@ const callPagination = (event: Event) => {
 
 const printPage = (): void => {
   print({
-    printable: 'result-work__table',
+    printable: 'result-work',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Результаты работы',
-    font_size: '10pt'
+    font_size: '10pt',
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
   });
 };
 

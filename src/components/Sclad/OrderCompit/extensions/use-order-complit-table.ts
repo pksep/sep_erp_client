@@ -1,14 +1,12 @@
-import { IPrintableOrderComplit } from '@/components/Sclad/OrderCompit/interface';
 import useCalendar from '@/extensions/use-calendar';
-import useTransate from '@/extensions/use-translate';
 import { useShipmentStore } from '@/stores/shipments';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { dateToFormat, ModelShComplit } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import printJS from 'print-js';
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const useOrderComplitTable = (options?: IExtenstionOptions) => {
   const shipmentsStore = useShipmentStore();
@@ -16,6 +14,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
   const { $tt } = useTransate();
 
   const { range, handleChange: handleRange } = useCalendar();
+
 
   const { getShComplits, getShComplitsCount } = storeToRefs(shipmentsStore);
 
@@ -104,106 +103,8 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     });
   };
 
-  const printOrder = (orders?: ModelShComplit[]): void => {
-    if (!orders || orders instanceof Event) orders = getShComplits.value;
-
-    const printableOrders = getPrintableArr(orders);
-
-    printJS({
-      printable: printableOrders,
-      type: 'json',
-      properties: [
-        {
-          field: 'idx',
-          displayName: '№'
-        },
-        {
-          field: 'actualShipmentDate',
-          displayName: $tt('orderComplit.table.headers.dateShipment')
-        },
-        {
-          field: 'number_complit',
-          displayName: $tt('orderComplit.table.headers.numberShipment')
-        },
-        {
-          field: 'buyerName',
-          displayName: $tt('orderComplit.table.headers.buyer')
-        },
-        {
-          field: 'number_order',
-          displayName: $tt('orderComplit.table.headers.numberOrder')
-        },
-        {
-          field: 'productArticle',
-          displayName: $tt('orderComplit.table.headers.article')
-        },
-        {
-          field: 'productName',
-          displayName: $tt('orderComplit.table.headers.name')
-        }
-      ],
-      style: `
-        table {
-          width: 100%;
-          border-collapse: collapse;
-        }
-        th, td {
-          padding: 6px;
-        }
-        td:empty {
-          border: none !important;
-        }
-        td:empty:first-child {
-          border-left: 1px solid #e0e0e0 !important
-        }
-        tr:last-child td:empty {
-          border-bottom: 1px solid #e0e0e0 !important
-        }
-      `
-    });
-  };
-
-  const getPrintableArr = (
-    orders: ModelShComplit[]
-  ): IPrintableOrderComplit[] => {
-    const result: IPrintableOrderComplit[][] = orders.map((order, idx) => {
-      const row: IPrintableOrderComplit = {
-        actualShipmentDate: getActulaShipmentDate(order.date_shipments_fakt),
-        idx: idx + 1,
-        number_complit: order.number_complit,
-        number_order: order?.shipments[0]?.number_order || '',
-        buyerName:
-          order?.shipments[0]?.buyer?.name ||
-          order?.shipments[0]?.company?.name ||
-          'На склад',
-        productArticle: order?.shipments[0]?.product?.articl || '',
-        productName: order?.shipments[0]?.product?.name || ''
-      };
-
-      const orderRows: IPrintableOrderComplit[] = [row];
-
-      if (order.shipments) {
-        const shiftShipments = order.shipments.slice(1);
-
-        shiftShipments.forEach(shipment => {
-          const row: IPrintableOrderComplit = {
-            idx: '',
-            actualShipmentDate: '',
-            number_complit: '',
-            number_order: shipment.number_order || '',
-            buyerName: shipment.buyer?.name || '',
-            productArticle: shipment.product?.articl || '',
-            productName: shipment.product?.name || ''
-          };
-
-          orderRows.push(row);
-        });
-      }
-
-      return orderRows;
-    });
-
-    return result.flat();
+  const printOrder = (): void => {
+    printFromHtml('#order-complect');
   };
 
   const getActulaShipmentDate = (date: Date): string =>

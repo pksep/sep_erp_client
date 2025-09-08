@@ -2,8 +2,8 @@
   <ModalRight
     v-bind="props"
     width="1536px"
-    @close="closeModal()"
     class="modal-sh-complit-list"
+    @unmount-close="closeModal"
   >
     <template #title>Информация об отгрузке</template>
 

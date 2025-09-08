@@ -106,6 +106,15 @@
         </YTableTh>
       </YHeadTableRow>
     </template>
+    <template #search v-if="!props.deletePosition">
+      <YSearch
+        placeholder="Поиск по обозначению и наименованию"
+        style="width: 580px"
+        show-history
+        data-testid="CommonTable-Thead-SearchInput"
+        @enter="handleSearch"
+      />
+    </template>
     <template #body>
       <Draggable
         :disabled="!props.changePrioryIdx"
@@ -148,11 +157,12 @@
                   >
                     <YCheckbox
                       :model-value="item.isSelected"
-                      :disabled="!item.myQuantity"
+                      :disabled="!item.myQuantity || !item.maxAvailable"
                       @update:model-value="toggleEntity(inx)"
                       data-testid="CommonTable-Row-Select-Checkbox"
                       size="small"
-                  /></YTooltip>
+                    />
+                  </YTooltip>
                   <YIcon
                     v-else
                     @click="toggleEntity(inx)"
@@ -307,7 +317,7 @@
                   v-model="item.myQuantity"
                   size="small"
                   class="minor"
-                  :min="1"
+                  :min="item.maxAvailable ? 1 : 0"
                   :max="item.maxAvailable"
                 />
               </YTableTd>
@@ -379,7 +389,7 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -418,7 +428,7 @@ const { closePopover, togglePopover, state: statePopovers } = usePopover();
 
 const props = defineProps<ICommonTableProps>();
 
-const emits = defineEmits(['unmount-change-position', 'scroll']);
+const emits = defineEmits(['unmount-change-position', 'scroll', 'search']);
 
 const state = reactive({
   items: computed(() => props.items),
@@ -426,15 +436,6 @@ const state = reactive({
   isShowMetalloworkinOperationModal: false,
   assemblyId: null,
   isShowAssembleOpearationModal: null,
-
-  watchUsersPosition: computed(() =>
-    usersStore.getUsers.map(user => {
-      return {
-        ...user,
-        positions: []
-      };
-    })
-  ),
 
   selectEntityId: null,
   randomKeyDetalModal: null,
@@ -448,13 +449,37 @@ const state = reactive({
   selectedDocuments: [],
   isShowDocument: false,
   selectDescription: '',
-  isShowDescription: false
+  isShowDescription: false,
+  watchUsersPosition: computed(() =>
+    usersStore.getUsers.map(user => {
+      return {
+        ...user,
+        positions: []
+      };
+    })
+  ),
+  entiesToStartProduction: 0
 });
 
 const rootElement = ref(null);
 
+watch(
+  () => state.items,
+  (newVal, oldVal) => {
+    if (JSON.stringify(newVal) !== JSON.stringify(oldVal)) {
+      state.entiesToStartProduction = state.items.reduce((quantity, item) => {
+        return item.myQuantity >= 1 && item.maxAvailable
+          ? quantity + 1
+          : quantity;
+      }, 0);
+    }
+  }
+);
+
 const isCheckedAll = () => {
-  return state.items.every(item => item.isSelected || item.myQuantity < 1);
+  return state.items.every(
+    item => item.isSelected || item.myQuantity < 1 || !item.maxAvailable
+  );
 };
 
 const unmountCloseModal = (): void => {
@@ -482,8 +507,9 @@ const openOperationPath = (item): void => {
   }
 };
 
-const toggleEntity = (index: any): void => {
-  if (state.items[index].myQuantity < 1) return;
+const toggleEntity = (index: number): void => {
+  if (state.items[index].myQuantity < 1 || !state.items[index].maxAvailable)
+    return;
 
   state.items[index].isSelected = !state.items[index].isSelected;
 
@@ -492,7 +518,8 @@ const toggleEntity = (index: any): void => {
 
 const selectAllItem = (): void => {
   const newVal = !isCheckedAll();
-  if (state.items.length > 100)
+
+  if (state.entiesToStartProduction >= 100 && newVal)
     return showMessage(
       '',
       'Позиций слишком много, нельзя выбрать более 100 позиций сразу',
@@ -500,7 +527,7 @@ const selectAllItem = (): void => {
     );
 
   for (const item of state.items) {
-    if (item.myQuantity >= 1) {
+    if (item.myQuantity >= 1 && item.maxAvailable) {
       item.isSelected = newVal;
     }
   }
@@ -612,6 +639,14 @@ const getItemPopovers = (item: any) => {
 const callPagination = event => {
   emits('scroll', event);
 };
+
+const handleSearch = (q: string): void => {
+  emits('search', q);
+};
 </script>
 
-<style scoped></style>
+<style scoped>
+:deep(.table__search-th) {
+  height: 50px !important;
+}
+</style>

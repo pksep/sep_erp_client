@@ -98,6 +98,7 @@
         </YTableTd>
 
         <!-- Затраченное время -->
+
         <YTableTd
           class="table-production-result-work__td"
           :data-testid="`${dataTestid}-Row${item.id}-ExecutionTime`"

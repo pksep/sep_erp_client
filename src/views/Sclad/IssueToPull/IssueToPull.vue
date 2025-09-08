@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="IssueToPull">
+  <BasePage data-testid="IssueToPull" id="issue-to-pull">
     <template #title> Склад: Задачи на отгрузку </template>
     <ShipmentsTableBlock
       data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
@@ -7,10 +7,13 @@
       :is-show-plus="true"
       :is-show-kit-remnants="true"
       ref="shipmentsTableBlockRef"
-      :is-print="state.isPrint"
       @unmount-select-shipment="unmountSelectShipment"
     />
-    <div class="action-btns" data-testid="IssueToPull-ActionsButtons">
+    <div
+      class="action-btns"
+      data-testid="IssueToPull-ActionsButtons"
+      id="action-buttons"
+    >
       <YButton
         :disabled="!state.selectShipments?.id"
         type="primary"
@@ -68,6 +71,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
+import print from 'print-js';
 
 const authStore = useAuthStore();
 const state = reactive({
@@ -88,8 +92,26 @@ const unmountSelectShipment = (shipment: ModelShipments): void => {
 };
 
 const printPage = () => {
-  state.isPrint = true;
-  setTimeout(() => (state.isPrint = false));
+  print({
+    printable: 'issue-to-pull',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Склад: Задачи на отгрузку',
+    font_size: '10pt',
+    maxWidth: '100%',
+    ignoreElements: ['action-buttons'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
 };
 
 const openShComplit = () => {

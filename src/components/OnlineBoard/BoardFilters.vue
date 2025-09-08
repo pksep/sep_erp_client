@@ -39,7 +39,7 @@
           :value="true"
           class="board-filters__redness"
         >
-          По готовности ({{
+          Готовность к комплектации ({{
             props.type === OnlineBoardEnum.onlineBoard
               ? countReandessToComplectation
               : countProductionReandessToComplectation
