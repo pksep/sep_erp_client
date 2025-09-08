@@ -1,47 +1,55 @@
 <template>
   <YTable ref="table" class="table-production-result-work" :data-testid>
+    <template #colspan>
+      <col style="width: 70px" />
+      <col style="width: 80px" />
+      <col style="width: 170px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col style="width: 110px" />
+    </template>
     <template #head>
       <YHeadTableRow
         class="table-production-result-work__head-row"
         :data-testid="`${dataTestid}-HeadRow}`"
       >
         <YTableTh
-          class="table-production-result-work__th table-production-result-work__th_number"
+          class="table-production-result-work__th"
           :data-testid="`${dataTestid}-HeadRow-Number`"
         >
           №
         </YTableTh>
 
         <YTableTh
-          class="table-production-result-work__th table-production-result-work__th_tabel"
+          class="table-production-result-work__th"
           :data-testid="`${dataTestid}-HeadRow-Tabel`"
         >
           Табель
         </YTableTh>
 
         <YTableTh
-          class="table-production-result-work__th table-production-result-work__th_name"
+          class="table-production-result-work__th"
           :data-testid="`${dataTestid}-HeadRow-Name`"
         >
           ФИО
         </YTableTh>
 
         <YTableTh
-          class="table-production-result-work__th table-production-result-work__th_count-position"
+          class="table-production-result-work__th"
           :data-testid="`${dataTestid}-HeadRow-CountPosition`"
         >
           Кол-во позиций
         </YTableTh>
 
         <YTableTh
-          class="table-production-result-work__th table-production-result-work__th_count-entity"
+          class="table-production-result-work__th"
           :data-testid="`${dataTestid}-HeadRow-CountEntity`"
         >
           Кол-во сущностей
         </YTableTh>
 
         <YTableTh
-          class="table-production-result-work__th table-production-result-work__th_execution-time"
+          class="table-production-result-work__th"
           :data-testid="`${dataTestid}-HeadRow-ExecutionTime`"
         >
           Затраченное время ч/мин
@@ -59,7 +67,7 @@
       >
         <!-- № -->
         <YTableTd
-          class="table-production-result-work__td center"
+          class="center"
           :data-testid="`${dataTestid}-Row${item.id}-Number`"
         >
           {{ idx + 1 }}
@@ -67,7 +75,7 @@
 
         <!-- Табель -->
         <YTableTd
-          class="table-production-result-work__td"
+          class="center"
           :data-testid="`${dataTestid}-Row${item.id}-Tabel`"
         >
           {{ item.tabel }}
@@ -75,7 +83,7 @@
 
         <!-- ФИО -->
         <YTableTd
-          class="table-production-result-work__td"
+          class="center"
           :data-testid="`${dataTestid}-Row${item.id}-Name`"
         >
           {{ item.name }}
@@ -83,7 +91,7 @@
 
         <!-- Кол-во позиций -->
         <YTableTd
-          class="table-production-result-work__td"
+          class="center"
           :data-testid="`${dataTestid}-Row${item.id}-CountPosition`"
         >
           {{ item.countPosition }}
@@ -91,7 +99,7 @@
 
         <!-- Кол-во сущностей -->
         <YTableTd
-          class="table-production-result-work__td"
+          class="center"
           :data-testid="`${dataTestid}-Row${item.id}-CountEntity`"
         >
           {{ item.countEntity }}
@@ -100,10 +108,25 @@
         <!-- Затраченное время -->
 
         <YTableTd
-          class="table-production-result-work__td"
+          class="center"
           :data-testid="`${dataTestid}-Row${item.id}-ExecutionTime`"
         >
-          {{ item.executionTime }}
+          {{ getTimeFromMinute(item.executionTime) }}
+        </YTableTd>
+      </YTableRow>
+      <YTableRow :data-testid="`${dataTestid}-Row-Result`" class="result-row">
+        <YTableTd
+          :data-testid="`${dataTestid}-Row-Result`"
+          class="result-row-title"
+          colspan="5"
+          >Итого:</YTableTd
+        >
+
+        <YTableTd
+          class="result-work__td result-work__td_all-time center"
+          data-testid="ResultWork-TbodyRowTotal-AllTime"
+        >
+          {{ getTimeFromMinute(totalTimeMinutes) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -114,8 +137,9 @@
 import { ITableProductionResultWorkProps } from '@/components/Production/interface';
 import { openInNewTab } from '@sep-erp-server/zod-shared';
 import { Table } from 'sep-yui';
-import { useTemplateRef, watch } from 'vue';
+import { computed, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { getTimeFromMinute } from '@/utils/time';
 
 defineOptions({
   name: 'TableProductionResultWork'
@@ -126,6 +150,12 @@ const router = useRouter();
 const props = withDefaults(defineProps<ITableProductionResultWorkProps>(), {
   dataTestid: 'TableProductionResultWork'
 });
+
+const totalTimeMinutes = computed(() =>
+  props.items.reduce((acc, item) => {
+    return acc + item.executionTime;
+  }, 0)
+);
 
 const table = useTemplateRef<InstanceType<typeof Table>>('table');
 
@@ -154,11 +184,6 @@ const handleDoubleClickRow = (userId: number): void => {
 </script>
 
 <style scoped>
-.table-production-result-work {
-}
-.table-production-result-work__head-row {
-}
-
 th.table-production-result-work__th {
   --th-horizontal-padding: 4px;
   height: 66px;
@@ -166,30 +191,14 @@ th.table-production-result-work__th {
   hyphens: auto;
   overflow-wrap: anywhere;
 }
-.table-production-result-work__th_number {
-  width: 70px;
-}
+.result-row {
+  position: sticky;
+  bottom: 0;
+  background-color: var(--white);
 
-.table-production-result-work__th_tabel {
-  width: 80px;
-}
-
-.table-production-result-work__th_name {
-  width: 170px;
-}
-
-.table-production-result-work__th_count-position,
-.table-production-result-work__th_count-entity {
-  width: 90px;
-}
-
-.table-production-result-work__th_execution-time {
-  width: 110px;
-}
-
-.table-production-result-work__row {
-}
-
-.table-production-result-work__td {
+  & .result-row-title {
+    color: var(--black3);
+    font-weight: 700;
+  }
 }
 </style>
