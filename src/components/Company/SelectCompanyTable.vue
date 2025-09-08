@@ -234,8 +234,6 @@ const keySearch = async (key: string): Promise<void> => {
   state.searchString = key;
   companyStore.clearCompanyPagination();
   await updateData();
-
-  state.checkedCompanies = [];
 };
 
 const updateData = async () => {
@@ -244,6 +242,8 @@ const updateData = async () => {
     searchString: state.searchString,
     ...state.params
   });
+
+  state.checkedCompanies = [];
 };
 
 const paginationFetch = async () => {
