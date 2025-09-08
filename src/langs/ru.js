@@ -875,7 +875,7 @@ export default {
         },
         actions: {
           order: 'Заказ',
-          note: 'Причение'
+          note: 'Примечание'
         },
         status: {
           [statusWorkingsDeficit.notOrder]: 'Не заказано',
