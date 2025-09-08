@@ -20,11 +20,8 @@
               <YCheckbox
                 v-if="item.label === 'checkbox'"
                 size="small"
-                @update:model-value="handleCheckAll"
-                :model-value="
-                  state.checked.size === props.data.body.length &&
-                  props.data.body.length > 0
-                "
+                v-model="allCheckedValue"
+                @change="handleCheckAll"
                 :disabled="props.data.body.length === 0"
                 :data-testid="`${props.dataTestid}-Thead-Checkbox`"
               />
@@ -67,7 +64,7 @@
               >
                 <YCheckbox
                   size="small"
-                  @update:model-value="() => handleSelect(item['id'] as number)"
+                  @change="() => handleSelect(item['id'] as number)"
                   :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
                   :model-value="state.checked.has(item['id'])"
                   @click.stop
@@ -90,6 +87,7 @@ import { toPascalCase } from '@/utils';
 
 import type { IUniTableProps, IUniTableEmits } from './interfaces/uni-table.ts';
 import { ClassValue } from '@/utils/types/types';
+import { computed } from 'vue';
 
 const props = withDefaults(defineProps<IUniTableProps<T>>(), {
   dataTestid: `UniTable`
@@ -101,6 +99,11 @@ const state = reactive<{ searchString: string; checked: Set<number> }>({
   searchString: '',
   checked: new Set()
 });
+
+const allCheckedValue = computed(
+  () =>
+    state.checked.size === props.data.body.length && props.data.body.length > 0
+);
 
 watch(
   () => props.data.searchString,
