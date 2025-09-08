@@ -96,7 +96,7 @@ const state = reactive({
   },
   userInitials: [],
   choosenUsers: [],
-  selectTypeOperation: 'Все',
+  selectTypeOperation: null,
   noOpenModal: false,
   countUsers: 0,
   loader: true,
@@ -164,10 +164,13 @@ const clearBaseFilter = (value: []): void => {
 };
 
 const selectOperation = (val: string): void => {
-  state.entity.typeOperation = state.getTypeOperations.find(
-    operation => operation.name === val
-  )?.id;
-  state.selectTypeOperation = val;
+  const operation = state.getTypeOperations.find(
+    operation => operation.id === +val
+  );
+
+  console.log('operation', operation);
+
+  state.entity.typeOperation = operation?.id;
   state.isClearFilter = true;
 };
 
@@ -183,9 +186,10 @@ const unmountUser = (user: TCroppedUser[]): void => {
 
 onMounted(async () => {
   await operationStore.getAllTypeOperations(true);
-  state.allTypeOperations = state.getTypeOperations.map(
-    operation => operation.name
-  );
+  state.allTypeOperations = state.getTypeOperations.map(operation => ({
+    key: String(operation.id),
+    value: operation.name
+  }));
 
   const responsibleUserId = Number(route.query?.userId);
   if (responsibleUserId) {
