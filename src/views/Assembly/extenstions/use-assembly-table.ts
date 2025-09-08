@@ -12,6 +12,11 @@ import {
   type TableHeaderItems
 } from '../interfaces/interfaces';
 import { useTimeOperations } from '../../../extensions/use-time-operations';
+import {
+  calculateTotalProductionTime,
+  getTimeMinutes,
+  handleCalculateTime
+} from '@/utils/date/default-date';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
@@ -92,6 +97,13 @@ export const useAssembleTable = ({
   }
 
   const assemblyTableBodyItem = (item: ModifiedAssemble) => {
+    const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
+
+    const totalTime = calculateTotalProductionTime(
+      item?.cbed?.techProcesses?.operations,
+      ordered
+    );
+
     const defaultObject = {
       id: item?.id,
       cbedId: item?.cbed?.id,
@@ -115,10 +127,7 @@ export const useAssembleTable = ({
         ...defaultObject,
         collected: item?.collected,
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
-        timeComplete: useTimeOperations({
-          operations: item?.cbed?.techProcesses?.operations,
-          ordered: item?.cbed?.production_ordered
-        })
+        timeComplete: getTimeMinutes(totalTime)
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =
