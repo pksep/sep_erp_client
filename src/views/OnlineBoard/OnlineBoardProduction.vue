@@ -177,8 +177,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (state.workingType === StockOrderType.ass) {
     if (state.filters.isReadnessToComplectation) {
-      console.log(state.itemReadyToComplectationIds);
-
       if (!state.itemReadyToComplectationIds.length) {
         productionTaskStore.clearOnlineBoardProductionItems();
         return;
@@ -235,6 +233,7 @@ const printPage = () => {
 };
 
 const handleSearch = (q: string) => {
+  state.keyOperationTable = uuidv4();
   state.searchString = q.trim();
   state.page = 0;
   unmountRefreshFilter();
