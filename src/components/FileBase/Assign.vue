@@ -26,27 +26,27 @@
     <ModalBaseDetal
       v-if="state.show['addingFileToDetal']"
       @unmount-response-detal="responsDetal"
-      @unmount="state.show['addingFileToDetal'] = false"
-      :data-testid="`Assign-ModalBaseDetal${state.key['addingFileToDetal']}`"
+      @unmount="closeModalInformation('addingFileToDetal')"
+      data-testid="Assign-ModalBaseDetal"
     />
     <ModalBaseCbed
       v-if="state.show['addingFileToCbed']"
       :open="state.show['addingFileToCbed']"
       :get-one="true"
       @respons-cbed="responsCbed"
-      @unmount="() => (state.show['addingFileToCbed'] = false)"
-      :data-testid="`Assign-ModalBaseCbed${state.key['addingFileToCbed']}`"
+      @unmount="closeModalInformation('addingFileToCbed')"
+      data-testid="Assign-ModalBaseCbed"
     />
     <ModalAllProduct
       :open="state.show['addingFileToProduct']"
-      :data-testid="`Assign-ModalAllProduct${state.key['addingFileToProduct']}`"
+      data-testid="Assign-ModalAllProduct"
       @unmount="responsProduct"
-      @close="state.show['addingFileToProduct'] = false"
+      @close="closeModalInformation('addingFileToProduct')"
     />
     <ModalBaseEquipment
       :open="state.show['addingFileToEquipment']"
       @unmount-response="responsEquipment"
-      @unmount-close="() => (state.show['addingFileToEquipment'] = false)"
+      @unmount-close="closeModalInformation('addingFileToEquipment')"
       :get-one="true"
       data-testid="Assign-ModalBaseEquipment"
     />
@@ -55,27 +55,27 @@
       get-one
       :type-instrument="1"
       @unmount-response="responsTools"
-      @unmount-close="() => (state.show['addingFileToTools'] = false)"
+      @unmount-close="closeModalInformation('addingFileToTools')"
       data-testid="Assign-ModalBaseTools"
     />
     <ModalBaseMaterial
       v-if="state.show['addingFileToMaterial']"
       @respons-material="responsMaterials"
-      @unmount="state.show['addingFileToMaterial'] = false"
+      @unmount="closeModalInformation('addingFileToMaterial')"
       :get-one-material="true"
-      :data-testid="`Assign-ModalBaseMaterial${state.key['addingFileToMaterial']}`"
+      data-testid="Assign-ModalBaseMaterial"
     />
     <ModalListCompany
       v-if="state.show['addingFileToCompany']"
       @change="responsCompany"
-      @unmount="state.show['addingFileToCompany'] = false"
+      @unmount="closeModalInformation('addingFileToCompany')"
       :default-companies="state.files['companies']"
-      :data-testid="`Assign-ModalListCompany${state.key['addingFileToCompany']}`"
+      data-testid="Assign-ModalListCompany"
     />
     <ModalBaseInventary
       :open="state.show['addingFileToInventary']"
       @unmount-response="responsInventary"
-      @unmount-close="() => (state.show['addingFileToInventary'] = false)"
+      @unmount-close="closeModalInformation('addingFileToInventary')"
       :get-one="true"
       data-testid="Assign-ModalBaseInventary"
     />
@@ -84,8 +84,8 @@
       :open-modal="state.show['addingFileToUser']"
       :users-list="state.files['users']?.map(item => item.id)"
       @unmount="responsUser"
-      @close="state.show['addingFileToUser'] = false"
-      :data-testid="`Assign-ModalUsersList${state.key['addingFileToUser']}`"
+      @close="closeModalInformation('addingFileToUser')"
+      data-testid="Assign-ModalUsersList"
     />
   </YDialog>
 </template>
@@ -341,6 +341,10 @@ const responsUser = (users: ModelUser[]): void => {
 const exitModal = () => {
   state.openDialog = false;
   emits('close', false);
+};
+
+const closeModalInformation = (key: string): void => {
+  state.show[key] = false;
 };
 
 watch(
