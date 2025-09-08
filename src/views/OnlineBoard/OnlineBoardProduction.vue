@@ -142,6 +142,7 @@ const dbClickRows = (item: any): void => {
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
+  productionTaskStore.clearOnlineBoardProductionItems();
   if (filters) {
     state.filters = filters;
     state.keyOperationTable = uuidv4();
@@ -178,8 +179,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (state.workingType === StockOrderType.ass) {
     if (state.filters.isReadnessToComplectation) {
-      console.log(state.itemReadyToComplectationIds);
-
       if (!state.itemReadyToComplectationIds.length) {
         productionTaskStore.clearOnlineBoardProductionItems();
         return;
