@@ -226,21 +226,21 @@
       </div>
     </div>
     <ModalDetal
-      v-if="state.parametrs_detal"
-      @unmount="state.parametrs_detal = null"
-      :id="state.parametrs_detal"
-      :data-testid="`ModalBaseProductAll-ModalDetal${state.parametrs_detal}`"
+      v-if="state.parametrsDetal"
+      @unmount="state.parametrsDetal = null"
+      :id="state.parametrsDetal"
+      :data-testid="`ModalBaseProductAll-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       :open="state.isShowCbedModal"
-      :id="state.parametrs_cbed"
-      :data-testid="`ModalBaseProductAll-ModalCbed${state.parametrs_cbed}`"
+      :id="state.parametrsCbed"
+      :data-testid="`ModalBaseProductAll-ModalCbed${state.parametrsCbed}`"
       @unmount="unmountCloseModal"
     />
     <ModalProduct
       :open="state.isShowProductModal"
-      :id="state.parametrs_product"
-      :data-testid="`ModalBaseProductAll-ModalProduct${state.parametrs_product}`"
+      :id="state.parametrsProduct"
+      :data-testid="`ModalBaseProductAll-ModalProduct${state.parametrsProduct}`"
       @unmount="unmountCloseModal"
     />
   </YModal>
@@ -293,9 +293,9 @@ const state = reactive({
 
   detalModalKey: random(1, 999),
   cbedModalKey: random(1, 999),
-  parametrs_cbed: null,
-  parametrs_detal: null,
-  parametrs_product: null,
+  parametrsCbed: null,
+  parametrsDetal: null,
+  parametrsProduct: null,
   isShowProductModal: false,
   isShowCbedModal: false,
   productModalKey: random(1, 999),
@@ -313,9 +313,9 @@ const state = reactive({
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
-  state.parametrs_cbed = null;
-  state.parametrs_detal = null;
-  state.parametrs_product = null;
+  state.parametrsCbed = null;
+  state.parametrsDetal = null;
+  state.parametrsProduct = null;
 };
 
 const isShowElementsTable = () => {
@@ -347,7 +347,7 @@ const infoDetal = () => {
   if (!state.selectedDetal) return false;
 
   state.detalModalKey = random(1, 999);
-  state.parametrs_detal = state.selectedDetal.id;
+  state.parametrsDetal = state.selectedDetal.id;
 };
 
 const setCbed = async ({ cbed, e }) => {
@@ -380,7 +380,7 @@ const setCbed = async ({ cbed, e }) => {
 
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
-  state.parametrs_cbed = cb.id;
+  state.parametrsCbed = cb.id;
   state.isShowCbedModal = true;
 };
 
@@ -417,7 +417,7 @@ const setProduct = async ({ product, e }) => {
 
 const infoModalProduct = product => {
   if (!product) return false;
-  state.parametrs_product = product.id;
+  state.parametrsProduct = product.id;
   state.isShowProductModal = true;
 };
 
