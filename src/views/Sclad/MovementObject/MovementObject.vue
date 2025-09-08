@@ -164,6 +164,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
+import { onMounted } from 'vue';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -220,6 +221,7 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
     state.data = null;
     state.range = null;
     clearHistory();
+    await fetchHistory();
     return;
   }
   state.data = { id: data.id, type: data.type };
@@ -228,7 +230,6 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
 };
 
 const fetchHistory = async (): Promise<void> => {
-  if (!state.data) return;
   state.loader = true;
   if (state.range?.start === null && state.range?.end === null) {
     wrapDate(state.date);
@@ -279,6 +280,11 @@ const openComing = (waybillId: number): void => {
   state.waybillId = waybillId;
   state.isShowWaybillModal = true;
 };
+
+onMounted(async () => {
+  clearHistory();
+  await fetchHistory();
+});
 
 onUnmounted(() => {
   clearHistory();
