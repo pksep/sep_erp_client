@@ -234,6 +234,8 @@ const keySearch = async (key: string): Promise<void> => {
   state.searchString = key;
   companyStore.clearCompanyPagination();
   await updateData();
+
+  state.checkedCompanies = [];
 };
 
 const updateData = async () => {
