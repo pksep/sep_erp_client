@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="OnlineBoardProduction-main">
+  <BasePage data-testid="OnlineBoardProduction-main" id="online-tablo">
     <template #title>Онлайн табло по ПЗ</template>
 
     <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
@@ -16,7 +16,6 @@
       <div
         class="content-block"
         :class="{ 'content-block-small': state.openOrderFilter }"
-        id="online-tablo"
       >
         <YSwitch
           class="switch"
@@ -222,7 +221,7 @@ const printPage = () => {
           height: auto !important;
         }
         body {
-          zoom: 0.8;
+          zoom: 0.7;
         }
         .no-print{
           display: none !important;

@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="ResultWork" class="result-work">
+  <BasePage data-testid="ResultWork" class="result-work" id="result-work">
     <template #title> Результаты работы </template>
     <div
       class="result-work__responsible-block"

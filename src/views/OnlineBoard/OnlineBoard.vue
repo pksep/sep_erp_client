@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="OnlineBoard-main" class="main">
+  <BasePage data-testid="OnlineBoard-main" class="main" id="online-tablo">
     <template #title>Онлайн табло</template>
     <div class="header-block">
       <BoardFilters
@@ -13,7 +13,6 @@
     <div
       class="content-block"
       :class="{ 'content-block-small': state.openOrderFilter }"
-      id="online-tablo"
     >
       <YSwitch
         class="switch"
@@ -219,7 +218,7 @@ const printPage = () => {
           height: auto !important;
         }
         body {
-          zoom: 0.8;
+          zoom: 0.7;
         }
         .no-print{
           display: none !important;
