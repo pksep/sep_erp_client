@@ -30,7 +30,7 @@
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
         class="result-work__responsible-select-list"
         default-option="Все"
-        :enable-clear-all="state.isClearFilter"
+        is-posible-to-clear
         :options="state.allTypeOperations"
         @change="selectOperation"
       />
@@ -167,8 +167,6 @@ const selectOperation = (val: string): void => {
   const operation = state.getTypeOperations.find(
     operation => operation.id === +val
   );
-
-  console.log('operation', operation);
 
   state.entity.typeOperation = operation?.id;
   state.isClearFilter = true;
