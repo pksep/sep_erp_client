@@ -663,7 +663,7 @@ const handleChangeActualKol = () => {
 };
 
 const filterUsers = (val: string): void => {
-  state.userId = state.userOptaions.find(item => item.value === val)?.id || 0;
+  state.userId = state.userOptaions.find(item => item.key === val)?.id || 0;
 };
 
 const closeModal = (): void => {
