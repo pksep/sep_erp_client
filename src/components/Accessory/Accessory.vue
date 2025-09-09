@@ -134,14 +134,12 @@
     @unmount="closeModal(ActionEntityTypes.cbed)"
     :id="state.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
-    @unmount="unmountCloseModal"
   />
   <ModalProduct
     :open="state.show.product"
     :id="state.parametrs.product"
     @unmount="closeModal(ActionEntityTypes.product)"
     :data-testid="`${props.dataTestid}-ModalProduct`"
-    @unmount="unmountCloseModal"
   />
   <ModalMaterialInformation
     :open="state.show.material"
