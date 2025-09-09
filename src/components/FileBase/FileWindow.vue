@@ -131,8 +131,12 @@ const dbPushFile = file => {
 const updateFilesParams = (): void => {
   const { returnData } = useFileTable(state);
   state.data = { ...state.data, ...returnData };
+  console.log(state.data.header);
   if (props.inModal) {
-    if (state.currentPage === 0) {
+    if (
+      state.currentPage === 0 &&
+      !state.data.header.find(item => item.label === 'checkbox')
+    ) {
       state.data.header = [{ label: 'checkbox' }, ...state.data.header];
     }
     if (state.selectedDocuments.length > 0) {
