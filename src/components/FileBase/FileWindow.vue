@@ -58,6 +58,7 @@ import {
 import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';
+import { debounce } from 'lodash';
 
 const filesStore = useFilesStore();
 
@@ -98,7 +99,7 @@ const state = reactive({
   filesByParams: computed(() => filesStore.filesByParams),
   category: ['Все', 'Архив', 'Без связи', 'Без типа'],
   defaultCategory: '0',
-  dropdownDefaultValue: '' as '' | FileType,
+  dropdownDefaultValue: '',
   selectedDocuments: [],
   checkedDocuments: new Set(),
   data: {
@@ -151,7 +152,9 @@ const fetchFiles = async (filterOptions: {
   }
 };
 
-const getType = (item: '' | FileType): FileType | '' =>
+const debounceFetch = debounce(fetchFiles, 300);
+
+const getType = (item: string): FileType | '' =>
   Object.keys(state.fileTypeMap).find(key => state.fileTypeMap[key] === item);
 
 const getCategory = (index: number): FileCategory | null => {
@@ -161,18 +164,21 @@ const getCategory = (index: number): FileCategory | null => {
   return Object.values(FileCategory)[index - 1];
 };
 
-const changeParams = async (type, val): Promise<void> => {
+const changeParams = async (
+  type: 'typeFile' | 'categoryFilter',
+  val: string | number
+): Promise<void> => {
   if (type === 'typeFile') {
     if (state.filterOptions.category === FileCategory.nonType) {
       state.defaultCategory = state.category[0];
       state.filterOptions.category = getCategory(0);
     }
-    state.filterOptions.typeFile = getType(val);
-    state.dropdownDefaultValue = val;
+    state.filterOptions.typeFile = getType(val as string);
+    state.dropdownDefaultValue = val as string;
   }
 
   if (type === 'categoryFilter') {
-    const category = getCategory(val);
+    const category = getCategory(val as number);
     if (category === FileCategory.nonType) {
       state.dropdownDefaultValue = state.fileTypeMap[''];
       state.filterOptions.typeFile = getType(state.dropdownDefaultValue);
@@ -189,7 +195,7 @@ const changeParams = async (type, val): Promise<void> => {
   state.currentPage = 0;
   filesStore.clearAllFiles();
 
-  await fetchFiles(state.filterOptions);
+  debounceFetch(state.filterOptions);
   state.loader = false;
 };
 
@@ -204,7 +210,7 @@ const keySearch = async (str: string): Promise<void> => {
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage++;
-  const res = await fetchFiles(state.filterOptions);
+  const res = debounceFetch(state.filterOptions);
   state.loader = false;
   return res;
 };
@@ -257,7 +263,7 @@ onMounted(async (): Promise<void> => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
   filesStore.clearAllFiles();
-  await fetchFiles(state.filterOptions);
+  debounceFetch(state.filterOptions);
   state.loader = false;
   state.selectedDocuments = props.selectedDocuments;
 });
