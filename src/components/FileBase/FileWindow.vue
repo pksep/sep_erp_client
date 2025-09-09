@@ -128,15 +128,7 @@ const dbPushFile = file => {
   emits('dbPushFile', file);
 };
 
-const fetchFiles = async (filterOptions: {
-  typeFile: FileType | null;
-  category: FileCategory | null;
-}): Promise<void> => {
-  await filesStore._fetchFilesByParams({
-    searchString: state.searchData,
-    page: state.currentPage,
-    filterOptions
-  });
+const updateFilesParams = (): void => {
   const { returnData } = useFileTable(state);
   state.data = { ...state.data, ...returnData };
   if (props.inModal) {
@@ -151,6 +143,25 @@ const fetchFiles = async (filterOptions: {
     }
   }
 };
+
+const fetchFiles = async (filterOptions: {
+  typeFile: FileType | null;
+  category: FileCategory | null;
+}): Promise<void> => {
+  await filesStore._fetchFilesByParams({
+    searchString: state.searchData,
+    page: state.currentPage,
+    filterOptions
+  });
+  updateFilesParams();
+};
+
+watch(
+  () => filesStore.filesByParams,
+  () => {
+    updateFilesParams();
+  }
+);
 
 const debounceFetch = debounce(fetchFiles, 300);
 
