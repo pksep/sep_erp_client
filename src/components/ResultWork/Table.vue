@@ -4,7 +4,6 @@
       <YTable
         class="result-work-table"
         @unmount-scroll="callPagination"
-        id="result-work__table"
         data-testid="ResultWork-TableSection-ScrollTable"
       >
         <template #colspan>
@@ -178,11 +177,10 @@
             >
               {{ mark.kol }}
             </YTableTd>
-
             <YTableTd data-testid="ResultWork-TbodyRow-PreTime" class="center">
               {{
                 getTimeFromMinute(
-                  getTime(mark.operation_execution_time).preTime
+                  getTime(mark.operation_execution_time).count * mark.kol
                 )
               }}
             </YTableTd>
@@ -261,7 +259,6 @@
     <YButton
       class="result-work__print-button"
       size="small"
-      disabled
       data-testid="ResultWork-Button-Print"
       @click="printPage"
     >
@@ -396,7 +393,7 @@ const openDescription = (description: string): void => {
 };
 
 const getTime = operation => {
-  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
+  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0, count: 0 };
   const ot = new OperationTime(operation);
   return ot;
 };
@@ -463,11 +460,24 @@ const callPagination = (event: Event) => {
 
 const printPage = (): void => {
   print({
-    printable: 'result-work__table',
+    printable: 'result-work',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Результаты работы',
-    font_size: '10pt'
+    font_size: '10pt',
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
   });
 };
 

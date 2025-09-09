@@ -183,7 +183,6 @@ onMounted(async () => {
   border-radius: 10px;
 
   background-color: var(--white);
-  scrollbar-width: none;
 }
 
 .complect-cbed__chips {

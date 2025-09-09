@@ -149,12 +149,13 @@
       <Specification
         :data-testid="`${props.dataTestid}-Specification`"
         title="Спецификация"
+        disabled
         class="short-information__specification"
         :is-short-information="true"
         :key="state.selectedCbEd.id"
         :table-specification="state.tableSpecification"
         :izd="state.selectedCbEd"
-        :type="IzdType.cbed"
+        :type="ActionEntityTypes.cbed"
       />
       <div
         class="short-information__category"
@@ -281,11 +282,12 @@ import { isEmpty, random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import Specification from '@/components/Specification/Specification';
+import Specification from '@/components/Specification/Specification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import {
+  ActionEntityTypes,
   IzdType,
   ModuleInclude,
   openInNewTab
