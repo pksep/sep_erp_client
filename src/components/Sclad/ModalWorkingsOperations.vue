@@ -41,7 +41,7 @@
  */
 
 import { reactive, onMounted, computed, ComputedRef } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
 import { Card } from 'sep-yui';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -57,6 +57,7 @@ import {
 
 const operationStore = useOperationStore();
 const router = useRouter();
+const route = useRoute();
 
 const props = withDefaults(defineProps<IModalWorkingsOperationsProps>(), {
   workingArr: () => []
@@ -78,22 +79,36 @@ const showOperation = (oper: ModelTypeOperation) => {
     return;
   }
 
-  if (props.isType === ProductionOperationType.assembly)
+  const isProductionPath = route.matched.some(record =>
+    record.children.find(el => el.name === 'production')
+  );
+
+  if (props.isType === ProductionOperationType.assembly) {
+    const name = isProductionPath
+      ? 'production-assembly-operation-assembly'
+      : 'assemblysclad-operation-assembly';
+
     router.replace({
-      name: 'assemblysclad-operation-assembly',
+      name,
       params: {
         operationId: oper.id,
         operationName: oper.name
       }
     });
-  if (props.isType === ProductionOperationType.metalworking)
+  }
+  if (props.isType === ProductionOperationType.metalworking) {
+    const name = isProductionPath
+      ? 'production-metalloworking-operation-assembly'
+      : 'metalloworkingsclad-operation-metall';
+
     router.push({
-      name: 'metalloworkingsclad-operation-metall',
+      name,
       params: {
         operationId: oper.id,
         operationName: oper.name
       }
     });
+  }
 };
 
 const handleClose = (): void => {

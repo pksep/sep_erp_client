@@ -26,66 +26,66 @@
     <ModalBaseDetal
       v-if="state.show['addingFileToDetal']"
       @unmount-response-detal="responsDetal"
-      @unmount="state.show['addingFileToDetal'] = false"
-      :data-testid="`Assign-ModalBaseDetal${state.key['addingFileToDetal']}`"
+      @unmount="closeModalInformation('addingFileToDetal')"
+      data-testid="Assign-ModalBaseDetal"
     />
     <ModalBaseCbed
       v-if="state.show['addingFileToCbed']"
-      :get_one="true"
+      :open="state.show['addingFileToCbed']"
+      :get-one="true"
       @respons-cbed="responsCbed"
-      @unmount="state.show['addingFileToCbed'] = false"
-      :data-testid="`Assign-ModalBaseCbed${state.key['addingFileToCbed']}`"
+      @unmount="closeModalInformation('addingFileToCbed')"
+      data-testid="Assign-ModalBaseCbed"
     />
     <ModalAllProduct
       :open="state.show['addingFileToProduct']"
-      :data-testid="`Assign-ModalAllProduct${state.key['addingFileToProduct']}`"
+      data-testid="Assign-ModalAllProduct"
       @unmount="responsProduct"
-      @close="state.show['addingFileToProduct'] = false"
+      @close="closeModalInformation('addingFileToProduct')"
     />
     <ModalBaseEquipment
-      :key="state.key['addingFileToEquipment']"
-      v-if="state.show['addingFileToEquipment']"
-      @unmount="responsEquipment"
-      :get_one="true"
-      :data-testid="`Assign-ModalBaseEquipment${state.key['addingFileToEquipment']}`"
+      :open="state.show['addingFileToEquipment']"
+      @unmount-response="responsEquipment"
+      @unmount-close="closeModalInformation('addingFileToEquipment')"
+      :get-one="true"
+      data-testid="Assign-ModalBaseEquipment"
     />
-    <BaseTools
-      :key="state.key['addingFileToTools']"
-      v-if="state.show['addingFileToTools']"
-      @unmount="responsTools"
-      :get_one="true"
-      :listInstrument="[]"
+    <ModalBaseTools
+      :open="state.show['addingFileToTools']"
+      get-one
       :type-instrument="1"
-      :data-testid="`Assign-BaseTools${state.key['addingFileToTools']}`"
+      @unmount-response="responsTools"
+      @unmount-close="closeModalInformation('addingFileToTools')"
+      data-testid="Assign-ModalBaseTools"
     />
     <ModalBaseMaterial
       v-if="state.show['addingFileToMaterial']"
       @respons-material="responsMaterials"
-      @unmount="state.show['addingFileToMaterial'] = false"
+      @unmount="closeModalInformation('addingFileToMaterial')"
       :get-one-material="true"
-      :data-testid="`Assign-ModalBaseMaterial${state.key['addingFileToMaterial']}`"
+      data-testid="Assign-ModalBaseMaterial"
     />
     <ModalListCompany
       v-if="state.show['addingFileToCompany']"
       @change="responsCompany"
-      @unmount="state.show['addingFileToCompany'] = false"
+      @unmount="closeModalInformation('addingFileToCompany')"
       :default-companies="state.files['companies']"
-      :data-testid="`Assign-ModalListCompany${state.key['addingFileToCompany']}`"
+      data-testid="Assign-ModalListCompany"
     />
     <ModalBaseInventary
-      :key="state.key['addingFileToInventary']"
-      v-if="state.show['addingFileToInventary']"
-      @unmount="responsInventary"
-      :get_one="true"
-      :data-testid="`Assign-ModalBaseInventary${state.key['addingFileToInventary']}`"
+      :open="state.show['addingFileToInventary']"
+      @unmount-response="responsInventary"
+      @unmount-close="closeModalInformation('addingFileToInventary')"
+      :get-one="true"
+      data-testid="Assign-ModalBaseInventary"
     />
     <ModalUsersList
       v-if="state.show['addingFileToUser']"
       :open-modal="state.show['addingFileToUser']"
       :users-list="state.files['users']?.map(item => item.id)"
       @unmount="responsUser"
-      @close="state.show['addingFileToUser'] = false"
-      :data-testid="`Assign-ModalUsersList${state.key['addingFileToUser']}`"
+      @close="closeModalInformation('addingFileToUser')"
+      data-testid="Assign-ModalUsersList"
     />
   </YDialog>
 </template>
@@ -99,7 +99,7 @@ import { useFilesStore } from '@/stores/files';
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
-import BaseTools from '@/components/Instrument/ModalBaseTool.vue';
+import ModalBaseTools from '@/components/Instrument/ModalBaseTool.vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal.vue';
 import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary.vue';
@@ -199,6 +199,7 @@ const responsCbed = (cbeds: ModelCbed[]): void => {
       })
       .then(() => showMessage('', messageTest, 's'));
   }
+  state.show[''] = false;
   exitModal();
 };
 
@@ -221,36 +222,41 @@ const responsProduct = (product: ModelProduct): void => {
   exitModal();
 };
 
-const responsEquipment = (eq: ModelEquipment): void => {
-  state.show['addingFileToEquipment'] = false;
+const responsEquipment = (eq: ModelEquipment[]): void => {
   if (!eq || !files.value?.id) return;
-  if (isEqualItem(files.value.equipments, eq)) {
+  if (isEqualItem(files.value.equipments, eq[0])) {
     showMessage('', 'Документ уже прикреплен к оборудованию(-ям)', 'i');
     exitModal();
     return;
   }
-  files.value.equipments.push(eq);
+  files.value.equipments.push(eq[0]);
   filesStore
     .attachFileByIdToEntity({
       idDocument: files.value?.id,
-      idEntity: eq.id,
+      idEntity: eq[0].id,
       typeEntity: ModuleIncludeForDocumentEnum.equipment
     })
     .then(() => showMessage('', messageTest, 's'));
   exitModal();
 };
 
-const responsTools = async (instruments: ModelInstrument): Promise<void> => {
-  state.show['addingFileToTools'] = false;
+const responsTools = async (instruments: ModelInstrument[]): Promise<void> => {
   if (!instruments || !files.value?.id) return;
+  if (isEqualItem(files.value.instrument, instruments[0])) {
+    showMessage('', 'Документ уже прикреплен к интсрументу', 'i');
+    exitModal();
+    return;
+  }
   const documentInsturment = await filesStore.attachFileByIdToEntity({
     idDocument: files.value?.id,
-    idEntity: instruments.id,
+    idEntity: instruments[0].id,
     typeEntity: ModuleIncludeForDocumentEnum.instrument
   });
   if (documentInsturment.length && documentInsturment[0]?.id) {
     filesStore.setOneSelectedFile(documentInsturment[0]);
-    files.value.instrument = documentInsturment[0].instrument;
+    files.value.instrument = [
+      { ...documentInsturment[0].instrument, name: instruments[0].name }
+    ];
 
     showMessage('', messageTest, 's');
   }
@@ -296,18 +302,17 @@ const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
   exitModal();
 };
 
-const responsInventary = (inventary: ModelInventary): void => {
-  state.show['addingFileToInventary'] = false;
+const responsInventary = (inventary: ModelInventary[]): void => {
   if (!inventary || !files.value?.id) return;
-  if (isEqualItem(files.value.inventary, inventary)) {
+  if (isEqualItem(files.value.inventary, inventary[0])) {
     showMessage('', 'Документ уже прикреплен к инвентарю(-ям)', 'i');
     exitModal();
     return;
   }
-  files.value.inventary.push(inventary);
+  files.value.inventary.push(inventary[0]);
   filesStore
     .attachFileByIdToEntity({
-      idEntity: inventary.id,
+      idEntity: inventary[0].id,
       idDocument: files.value?.id,
       typeEntity: ModuleIncludeForDocumentEnum.inventary
     })
@@ -338,6 +343,10 @@ const responsUser = (users: ModelUser[]): void => {
 const exitModal = () => {
   state.openDialog = false;
   emits('close', false);
+};
+
+const closeModalInformation = (key: string): void => {
+  state.show[key] = false;
 };
 
 watch(

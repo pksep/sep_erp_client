@@ -128,7 +128,9 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
   };
 
   const handlePrint = (): void => {
-    printFromHtml('.body-user-by-production-task__table');
+    printFromHtml('#body-user-by-production-task', {
+      documentTitle: 'Пользователи по производственным заданиям'
+    });
   };
 
   onMounted(async () => {

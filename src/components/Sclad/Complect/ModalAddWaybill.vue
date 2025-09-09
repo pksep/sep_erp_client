@@ -391,6 +391,23 @@
               style="width: 451px"
               data-testid="ModalAddWaybill-MediaSlider"
             />
+
+            <div>
+              <h3
+                style="margin-block: 15px 10px"
+                data-testid="ModalAddWaybill-descriptionComplect-label"
+              >
+                Описание/Примечание:
+              </h3>
+              <YTextarea
+                placeholder="Введите описание"
+                class="initial"
+                maxlength="250"
+                v-model="state.descriptionComplect"
+                type="minor"
+                data-testid="ModalAddWaybill-descriptionComplect"
+              />
+            </div>
           </div>
         </div>
 
@@ -1934,6 +1951,8 @@ const state = reactive({
   description: null,
   modalDescription: false,
 
+  descriptionComplect: null,
+
   myCount: 0,
   miniLoader: false,
   modalCbedId: null,
@@ -2186,6 +2205,7 @@ const createComplectKit = async () => {
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
     kolvoCollected: Number(state.myCount),
+    descriptionComplect: state.descriptionComplect,
     assembleId: state.ass.id,
     actionSendlerId: 0,
     shipmentsIds: state.activeShipmentId === -1 ? [] : [state.activeShipmentId],
@@ -2323,7 +2343,7 @@ const initFetch = async (isUpdate = false) => {
   state.detal = state.ass.detal;
   state.materialPok = state.ass.materialPok;
   state.material = state.ass.material;
-
+  state.descriptionComplect = state.ass.description_complect;
   state.avaPath = state.ass.ava_path;
 
   // Нужно получить все сборки которые только есть у объекта.
@@ -2479,5 +2499,9 @@ h3 {
 .table-td {
   hyphens: auto;
   overflow-wrap: break-word;
+}
+
+:deep(textarea.input-yui-kit__input) {
+  min-height: 105px;
 }
 </style>

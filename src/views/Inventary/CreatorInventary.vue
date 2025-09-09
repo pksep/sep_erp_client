@@ -71,11 +71,13 @@
               <h3 class="editor__headings">Параметры</h3>
               <div>
                 <span>Ответственный:</span>
-                <YSelectFilter
+                <YBaseFilter
+                  v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
-                  :options="unwrapTitle(state.getUsers)"
-                  :default-option="defaultOptionResponsible"
+                  default-option="Не выбран"
                   title="Ответственный:"
+                  is-search
+                  :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
               </div>
@@ -322,8 +324,6 @@ const handleChangeParent = () => {
   state.entity.rootParentId = !state.editedParent
     ? 0
     : state.entity.rootParent.id;
-
-  console.log(state.entity);
 
   if (props.action !== ActionsEnum.create) {
     state.editedParent = !state.editedParent;

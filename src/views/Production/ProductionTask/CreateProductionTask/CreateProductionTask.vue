@@ -221,7 +221,7 @@ import {
   IDescriptionFilters,
   ICreateProductionTask
 } from './interfaces/interface';
-import OperationTable from '@/views/Production/ProductionTask/OperationTable';
+import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import { showMessage } from '@/utils/';
 import {
   StockOrderType,
@@ -399,7 +399,7 @@ const saveProductionTask = async (isNew = true) => {
   ).map(({ id, idx, myQuantity, operationPositions }) => ({
     id,
     idx,
-    quantity: myQuantity,
+    quantity: Number(myQuantity),
     operationPositions
   }));
 

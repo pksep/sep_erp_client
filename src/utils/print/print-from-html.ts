@@ -21,6 +21,7 @@ export const printFromHtml = (
   options?: {
     changesStyles?: TPrinterChangesStyles;
     ignoreElements?: string[];
+    documentTitle?: string;
   }
 ): void => {
   // Получаем элемент для печати из строки или уже переданного элемента
@@ -36,6 +37,7 @@ export const printFromHtml = (
   // создаем контейнер для печати с id
   const container = document.createElement('div');
   container.id = 'print-container';
+  container.innerText = options?.documentTitle || '';
   container.appendChild(cloned);
   document.body.appendChild(container);
 

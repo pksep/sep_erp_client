@@ -698,8 +698,8 @@ const handleChoseComings = (): void => {
 /**
  * Обрабатывает получения сущностей ресурсов из базы
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const unmountSelectFromBase = (list: IFilterAttachmentList): void => {
-  console.log(list);
   showMessage('', 'Элементы выбранны, но функционал еще не реализован', 'i');
 };
 
