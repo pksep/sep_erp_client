@@ -114,11 +114,11 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
 
 const umountSetElements = (detal: ModelDetal): void => {
   entity.id = detal.id;
-  emits('unmountSet', detal);
+  emits('unmount-set', detal);
 };
 
 const unmountDbClick = (detal: ModelDetal): void =>
-  emits('unmountDbSet', detal);
+  emits('unmount-dbl-set', detal);
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
