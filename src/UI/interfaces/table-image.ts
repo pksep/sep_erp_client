@@ -1,6 +1,6 @@
 import { IDataTestidProp } from '@/utils/types/types';
 
 export interface ITableImageProps extends IDataTestidProp {
-  avaPath: string | null;
-  avaAlt: string;
+  avaPath: string | null | undefined;
+  avaAlt: string | null | undefined;
 }

@@ -255,13 +255,14 @@
                 :data-testid="`${props.dataTestid}-Base-Title`"
                 >Менеджер:</span
               >
-              <YSelectFilter
+              <YBaseFilter
+                v-model="state.selectUser"
+                title="Менеджер:"
                 class="addorder__select-filter"
+                default-option="Не выбран"
                 :data-testid="`${props.dataTestid}-Base-SelectFilter`"
                 :options="state.userOptions"
-                :default-option="state.selectUser"
                 @change="handleManagerSelect"
-                title="Менеджер:"
               />
             </div>
           </div>
