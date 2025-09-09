@@ -1,5 +1,9 @@
 <template>
-  <div class="body-production-result-work" :data-testid>
+  <div
+    class="body-production-result-work"
+    id="body-production-result-work"
+    :data-testid
+  >
     <YCalendar
       is-range
       class="body-production-result-work__calendar"

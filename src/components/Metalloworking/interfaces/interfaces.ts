@@ -119,7 +119,11 @@ export interface IMetalloworkinTableOperationProps
 export interface IMetalloworkinTableOperationEmit
   extends ITableEmit,
     ITableSelectEmit {}
+
 export interface IMetalloworkingTableItem {
+  designation: string;
+  name: string;
+  image: string;
   orderedByProduction: number;
   ordered: number;
   dateByUrgency: string;

@@ -62,7 +62,7 @@ export const routes: RouteRecordRaw[] = [
     props: route => ({
       userId: route.query.userId
     }),
-    meta: { title: 'Результаты работ' }
+    meta: { title: 'Результаты работы' }
   },
   {
     path: '/library',

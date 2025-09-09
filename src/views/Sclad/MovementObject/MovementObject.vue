@@ -124,7 +124,6 @@
       <YButton
         type="primary"
         class="editor-buttons__button"
-        disabled
         @click="printPage"
         size="small"
         :data-testid="`MovementObject-ButtonsRight-Print`"
@@ -149,14 +148,13 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import { reactive, computed, onUnmounted } from 'vue';
+import { reactive, computed, onUnmounted, onMounted } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
-import print from 'print-js';
 
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
@@ -164,7 +162,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
-import { onMounted } from 'vue';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -261,14 +259,7 @@ const callPagination = (event: Event): void => {
 
 const printPage = (): void => {
   state.isPrint = true;
-  print({
-    printable: 'movement-object',
-    type: 'html',
-    targetStyles: ['*'],
-    scanStyles: true,
-    documentTitle: $tt('views.movement.title'),
-    ignoreElements: ['buttons']
-  });
+  printFromHtml('#movement-object');
 };
 
 const unmountCloseWaybillModal = (): void => {
