@@ -116,6 +116,7 @@
         <YButton
           class="modal-one-product-task__button"
           type="outline"
+          autofocus
           @click="handleRefresh"
         >
           Обновить
@@ -371,7 +372,13 @@ const setItems = (): void => {
 
   state.items = state.task.workingPosition
     .sort((a, b) => a.idx - b.idx)
-    .map(item => getTableItem(item, state.task.working_type));
+    .map(item =>
+      getTableItem(
+        item,
+        state.task.working_type,
+        state.task.production_operation_pos.find(el => el.id === item.id)
+      )
+    );
 };
 
 /**

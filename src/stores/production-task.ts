@@ -419,8 +419,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       if (!task) return;
 
       task.due_data = date.toString();
-
-      console.log(this._productionTask);
     },
     addItemsForGoals(newItem: any, type: StockOrderType) {
       const items =

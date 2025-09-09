@@ -2,6 +2,7 @@ import { IProductionTaskPosition } from '@/components/Production/interface';
 import { getTimeFromMinute } from '@/utils/time';
 import {
   dateToFormat,
+  IProductionOperationPos,
   ModelAssemble,
   ModelCbed,
   ModelDetal,
@@ -21,10 +22,12 @@ const useTableProductionTaskModal = () => {
       myQuantity: number;
       idx: number;
       operationExecutionTime: number;
-      countByProductionTask: number;
-      maxAvailable: number;
     },
-    stockOrderType: StockOrderType
+    stockOrderType: StockOrderType,
+    productionOperationPos?: IProductionOperationPos & {
+      maxAvailable?: number;
+      countByProductionTask?: number;
+    }
   ): IProductionTaskPosition => {
     const entity = item.product || item.detal || item.cbed;
     let entityType: WorkingItemType;
@@ -63,8 +66,8 @@ const useTableProductionTaskModal = () => {
       timeToProductionMyQuantity: getTimeFromMinute(
         item.operationExecutionTime * item.myQuantity
       ),
-      accessPlaned: item.maxAvailable || 0,
-      planedByProductionTask: item.countByProductionTask || 0,
+      accessPlaned: productionOperationPos.maxAvailable || 0,
+      planedByProductionTask: productionOperationPos.countByProductionTask || 0,
       attention: entity.attention || false,
       discontinued: entity.discontinued || false
     };
