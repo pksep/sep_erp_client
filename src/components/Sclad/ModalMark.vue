@@ -125,11 +125,12 @@
           <YBaseFilter
             v-model="defaultOptionResponsible"
             class="editor__information-responsible"
-            :options="state.userOptaions"
             default-option="Не выбран"
             title="Исполнители:"
-            @change="filterUsers"
+            is-search
             data-testid="ModalMark-ExecutiveSelect"
+            :options="state.userOptaions"
+            @change="filterUsers"
           />
         </div>
         <div class="block" data-testid="ModalMark-FieldsBlock">

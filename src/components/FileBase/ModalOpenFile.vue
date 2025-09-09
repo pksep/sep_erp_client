@@ -224,12 +224,13 @@
             <YBaseFilter
               v-else
               v-model="defaultOptionResponsible"
-              :options="unwrapTitle(state.getUsers)"
               default-option="Не выбран"
               title="Ответственный:"
-              @change="selectUser"
-              :data-testid="`${props.dataTestid}-SelectFilter`"
               class="file-modal__info__block__parameters__responsible"
+              is-search
+              :options="unwrapTitle(state.getUsers)"
+              :data-testid="`${props.dataTestid}-SelectFilter`"
+              @change="selectUser"
             />
           </div>
           <div

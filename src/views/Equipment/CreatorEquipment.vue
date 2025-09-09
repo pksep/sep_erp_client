@@ -76,6 +76,7 @@
                   class="editor__information-responsible"
                   default-option="Не выбран"
                   title="Ответственный:"
+                  is-seach
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />

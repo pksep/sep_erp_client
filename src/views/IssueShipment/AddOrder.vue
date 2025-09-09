@@ -260,6 +260,7 @@
                 title="Менеджер:"
                 class="addorder__select-filter"
                 default-option="Не выбран"
+                is-search
                 :data-testid="`${props.dataTestid}-Base-SelectFilter`"
                 :options="state.userOptions"
                 @change="handleManagerSelect"
