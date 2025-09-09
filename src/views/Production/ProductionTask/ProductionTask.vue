@@ -240,8 +240,6 @@ const dbClickRows = (item: any): void => {
   state.selectProductionTaskId = _id;
 
   state.isShowProductionModal = true;
-
-  // state.modalProductionTaskKey = uuidv4();
 };
 
 const fetchTOpeartionList = async (
