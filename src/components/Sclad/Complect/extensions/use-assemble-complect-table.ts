@@ -302,6 +302,7 @@ const useAssembleComplectTable = (
       image: assemble?.cbed?.ava_path || '',
       designation: assemble.cbed?.designation,
       description: assemble.cbed?.description,
+      descriptionComplect: assemble.description_complect,
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,

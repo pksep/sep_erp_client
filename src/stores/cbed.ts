@@ -107,7 +107,7 @@ export const useCbedStore = defineStore('cbed', {
         body: JSON.stringify({
           page: data.page,
           searchString: data.searchString,
-          listCbedIds: JSON.stringify(data.listCbedIds)
+          relativeData: data.relativeData
         })
       });
       if (!res.ok) return null;

@@ -95,6 +95,7 @@
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
+              <col style="width: 160px" />
               <col style="width: 28px" />
               <col style="width: 80px" />
               <col style="width: 145px" />
@@ -167,6 +168,12 @@
                   rowspan="3"
                 >
                   Собрано
+                </YTableTh>
+                <YTableTh
+                  data-testid="ComplectKit-TableHeader-descriptionComplect"
+                  rowspan="3"
+                >
+                  Примечание
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-Popover"
@@ -365,6 +372,16 @@
                     {{ ass?.collected }}
                   </YTableTd>
                   <!-- Assembled -->
+                  <YTableTd
+                    data-testid="ComplectKit-TableCell-descriptionComplect"
+                    :rowspan="kitsLength(ass) + 1"
+                    @dblclick="
+                      state.selectedDescription = ass?.description_complect
+                    "
+                  >
+                    {{ ass?.description_complect || '-' }}
+                  </YTableTd>
+                  <!-- Description Complect -->
                 </YTableRow>
                 <YTableRow
                   :class="{
@@ -561,6 +578,12 @@
         :stock_type="'assembly'"
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
       />
+      <ModalDescription
+        @unmount-close="state.selectedDescription = null"
+        :open="Boolean(state.selectedDescription)"
+        :parametrs="state.selectedDescription"
+        :data-testid="`DeficitIzd-ModalDescription`"
+      />
       <ModalConfirm
         v-if="!!state.banId"
         :open="!!state.banId"
@@ -676,7 +699,8 @@ const state = reactive({
   isShowShipments: false,
   listType: 'all',
   openPopover: {},
-  openOrderFilter: false
+  openOrderFilter: false,
+  selectedDescription: null
 });
 
 const shipmentListRef = ref(null);

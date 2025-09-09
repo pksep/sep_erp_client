@@ -399,7 +399,7 @@ const saveProductionTask = async (isNew = true) => {
   ).map(({ id, idx, myQuantity, operationPositions }) => ({
     id,
     idx,
-    quantity: myQuantity,
+    quantity: Number(myQuantity),
     operationPositions
   }));
 
