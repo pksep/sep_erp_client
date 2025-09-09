@@ -14,7 +14,7 @@
           <col style="width: 45px" />
           <col style="width: 100px" />
           <col style="width: 60px" />
-          <col style="width: 100px" />
+          <col style="width: 70px" />
           <col style="width: 110px" />
           <col style="width: 100px" />
           <col style="width: 100px" />
@@ -46,7 +46,7 @@
               Кол-во на 1 СБ
             </YTableTh>
             <YTableTh data-testid="ComplectationTable-Th-TotalQuantity">
-              Свободное кол-во
+              Кол-во на складе
             </YTableTh>
             <YTableTh
               style="padding-inline: 15px"
@@ -180,7 +180,7 @@
                 class="center"
                 data-testid="ComplectationTable-Td-TotalQuantity"
               >
-                {{ komp.availableQuantity }}
+                {{ komp.quantityAll }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -192,13 +192,12 @@
                 class="center"
                 :class="{
                   center: true,
-                  color_red: komp.availableQuantity - komp.needByProduction < 0
+                  color_red:
+                    lessPlusNum(komp.quantityAll - komp.needByProduction) < 0
                 }"
                 data-testid="ComplectationTable-Td-Deficit-Task"
               >
-                {{
-                  Math.min(0, komp.availableQuantity - komp.needByProduction)
-                }}
+                {{ lessPlusNum(komp.quantityAll - komp.needByProduction) }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -276,6 +275,7 @@ import { IComplectationTableProps } from '@/components/Assembly/interfaces/inter
 import {
   ActionEntityTypes,
   IzdType,
+  lessPlusNum,
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
@@ -412,10 +412,8 @@ onMounted(async () => {
     if (props.entity.listCbed) {
       try {
         const cb = props.entity.listCbed;
-        for (const iz of cb) {
-          const cbed = await cbedStore.getOneCbEdById({
-            id: iz.id
-          });
+        for (const { id, units, designation } of cb) {
+          const cbed = await cbedStore.getOneCbEdById({ id });
           if (!cbed) continue;
 
           const { techProcesses } = await cbedStore.getOneCbedTechProcess(
@@ -424,20 +422,19 @@ onMounted(async () => {
           const percent = getPercentComplect(techProcesses, cbed);
 
           state.komplect.push({
-            id: iz.id,
+            id,
             type: 'СБ',
-            designation: iz.designation,
-            name: iz.name,
-            quantity: iz.quantity,
-            units: iz.units,
+            designation,
+            name: cbed.name,
+            quantity: cbed.quantity,
+            units,
             avaPath: cbed.ava_path,
             quantityAll: cbed.quantity,
-            needByProduction: iz.quantity * state.needByParent,
-            shipmentsKolvo: state.shipmentQuantity * iz.quantity,
+            needByProduction: cbed.quantity * state.needByParent,
+            shipmentsKolvo: state.shipmentQuantity * cbed.quantity,
             dificit: cbed.deficit,
-            productionOrdered: state.productionOrdered * iz.quantity,
+            productionOrdered: state.productionOrdered * cbed.quantity,
             operationCount: techProcesses.operations.length,
-            availableQuantity: Math.max(cbed.quantity - cbed.in_kit, 0),
             percent
           });
         }
@@ -449,9 +446,9 @@ onMounted(async () => {
     if (props.entity.listDetal) {
       try {
         const det = props.entity.listDetal;
-        for (const iz of det) {
+        for (const { id, units, designation } of det) {
           const detal = await detalStore.getOneDetal({
-            id: iz.id,
+            id,
             modelsInclude: []
           });
           if (!detal) continue;
@@ -463,20 +460,19 @@ onMounted(async () => {
           const percent = getPercentComplect(techProcesses, detal);
 
           state.komplect.push({
-            id: iz.id,
+            id,
             type: 'Д',
             avaPath: detal.ava_path,
-            designation: iz.designation,
-            name: iz.name,
-            quantity: iz.quantity,
-            units: iz.units,
+            designation,
+            name: detal.name,
+            quantity: detal.quantity,
+            units,
             quantityAll: detal.quantity,
-            shipmentsKolvo: state.shipmentQuantity * iz.quantity,
+            shipmentsKolvo: state.shipmentQuantity * detal.quantity,
             dificit: detal.deficit,
-            needByProduction: iz.quantity * state.needByParent,
-            productionOrdered: state.productionOrdered * iz.quantity,
+            needByProduction: detal.quantity * state.needByParent,
+            productionOrdered: state.productionOrdered * detal.quantity,
             operationCount: techProcesses.operations.length,
-            availableQuantity: Math.max(detal.quantity - detal.in_kit, 0),
             percent
           });
         }
@@ -490,28 +486,27 @@ onMounted(async () => {
     if (props.entity.listPokDet) {
       try {
         const pd = props.entity.listPokDet;
-        for (const iz of pd) {
+        for (const { id, units, designation } of pd) {
           const mat = await materialStore.fetchGetOneMaterial({
-            id: iz.id,
+            id,
             light: true
           });
           if (!mat) continue;
 
-          const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
+          const shipmentsKolvo = state.shipmentQuantity * mat.quantity;
           state.komplect.push({
-            id: iz.id,
+            id,
             type: 'ПД',
             avaPath: '',
-            designation: iz.designation,
-            name: iz.name,
-            quantity: iz.quantity,
-            units: iz.units,
+            designation,
+            name: mat.name,
+            quantity: mat.quantity,
+            units,
             quantityAll: mat.quantity,
-            needByProduction: iz.quantity * state.needByParent,
+            needByProduction: mat.quantity * state.needByParent,
             shipmentsKolvo: shipmentsKolvo,
             dificit: mat.deficit,
-            productionOrdered: 0,
-            availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
+            productionOrdered: 0
           });
         }
       } catch (e) {
@@ -524,27 +519,26 @@ onMounted(async () => {
     try {
       const ml = props.entity.materialList;
 
-      for (const iz of ml) {
+      for (const { id, units, designation } of ml) {
         const mat = await materialStore.fetchGetOneMaterial({
-          id: iz.id,
+          id,
           light: true
         });
         if (!mat) continue;
-        const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
+        const shipmentsKolvo = state.shipmentQuantity * mat.quantity;
         state.komplect.push({
-          id: iz.id,
+          id,
           type: 'РМ',
-          designation: iz.designation,
-          name: iz.name,
+          designation,
+          name: mat.name,
           avaPath: '',
-          quantity: iz.quantity,
-          units: iz.units,
+          quantity: mat.quantity,
+          units,
           quantityAll: mat.quantity,
           shipmentsKolvo: shipmentsKolvo,
           dificit: mat.deficit,
           productionOrdered: 0,
-          needByProduction: iz.quantity * state.needByParent,
-          availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
+          needByProduction: mat.quantity * state.needByParent
         });
       }
     } catch (e) {
