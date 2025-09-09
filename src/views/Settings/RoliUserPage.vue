@@ -6,10 +6,11 @@
       <div class="roli-user-page__content">
         <div class="roli-user-page__header">
           <YBaseFilter
+            v-model="state.selectModel"
             class="roli-user-page__filter"
             title="Роль:"
+            is-search
             :options="state.roles"
-            v-model="state.selectModel"
             @change="changeRole"
           />
           <YButton

@@ -148,6 +148,7 @@
                   class="editor__information-responsible"
                   default-option="Не выбран"
                   title="Ответственный:"
+                  is-search
                   :options="unwrapTitle(state.getUsers)"
                   :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
                   @change="filterUsers"
