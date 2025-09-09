@@ -15,6 +15,7 @@ import { useTimeOperations } from '../../../extensions/use-time-operations';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
+  quantityToComplect: number;
   timeComplite: number;
   precentCreated?: number;
 };
@@ -63,6 +64,9 @@ export const useAssembleTable = ({
         ...assemblyTablePartialItems,
         ...assemblyTableEndItems,
         {
+          label: 'quantityToComplect'
+        },
+        {
           label: 'completionToBuild',
           labelTooltip: 'completionToBuildTooltip'
         },
@@ -108,7 +112,8 @@ export const useAssembleTable = ({
         : '-',
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
-      completionPercent: Number(item?.precentCreated) || 0
+      completionPercent: Number(item?.precentCreated) || 0,
+      quantityToComplect: Number(item?.quantityToComplect) || 0
     };
     if (type === AssemblyTableTypeEnum.assembly) {
       return {

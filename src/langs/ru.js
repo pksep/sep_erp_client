@@ -321,6 +321,8 @@ export default {
     countOfSclad: 'Кол-во на складе',
     operations: 'Операции',
     completionPercent: 'Готовность в %',
+    quantityToComplect: 'Готово к комплект...',
+    quantityToComplectLong: 'Готово к комплектации',
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
     timeComplete: 'Время на сборку, ч/мин'

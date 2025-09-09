@@ -339,6 +339,13 @@
                 </YTableTd>
                 <!-- Готовность -->
                 <YTableTd
+                  id="th18"
+                  class="center"
+                  :data-testid="`${props.dataTestid}-TableBody-TdQuantityToComplect`"
+                >
+                  {{ assemble.quantityToComplect }}
+                </YTableTd>
+                <YTableTd
                   v-if="assemble.completionToBuild !== undefined"
                   class="center"
                   id="th11"

@@ -80,6 +80,20 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_readness"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Readness`"
+        >
+          <YTooltip
+            class="table-complect__tooltip"
+            hint="Готово к комплектации"
+            position="top-left"
+            :data-testid="`${props.dataTestid}-Thead-Complect-Quantity-Tooltip`"
+          >
+            Готово к комплекта...</YTooltip
+          >
+        </YTableTh>
+        <YTableTh
           class="table-complect__th table-complect__th_status"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Status`"
@@ -335,6 +349,14 @@
             {{ item.operations }}
           </YTableTd>
 
+          <!-- Готово к комплектации -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+          >
+            {{ item?.quantityToComplect }}
+          </YTableTd>
           <!-- Статус -->
           <YTableTd
             class="table-complect__td center"
