@@ -94,7 +94,7 @@
         <YTableTh data-testid="CommonTable-Header-Deficit">Дефицит</YTableTh>
         <YTableTh data-testid="CommonTable-Header-ProductionTime">
           Время изготовления <br />
-          1 шт
+          1 шт ч/м
         </YTableTh>
         <YTableTh
           style="padding-inline: 20px"
@@ -304,7 +304,7 @@
                 class="center"
                 data-testid="CommonTable-Row-ProductionTime"
               >
-                {{ item.operationExecutionTime }}
+                {{ getTimeFromMinuts(item.operationExecutionTime) }}
               </YTableTd>
               <!-- Время изготовления 1шт -->
               <YTableTd
@@ -419,6 +419,7 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import ModalDescription from '@/UI/ModalDescription.vue';
 import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
+import { getTime } from '@/utils/date/default-date';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -514,6 +515,11 @@ const toggleEntity = (index: number): void => {
   state.items[index].isSelected = !state.items[index].isSelected;
 
   emitSelectPosition();
+};
+
+const getTimeFromMinuts = (minuts: number): string => {
+  const hour = minuts / 60;
+  return getTime(hour);
 };
 
 const selectAllItem = (): void => {
