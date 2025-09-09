@@ -221,7 +221,7 @@ import {
   IDescriptionFilters,
   ICreateProductionTask
 } from './interfaces/interface';
-import OperationTable from '@/views/Production/ProductionTask/OperationTable';
+import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import { showMessage } from '@/utils/';
 import {
   StockOrderType,

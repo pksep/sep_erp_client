@@ -13,6 +13,11 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
   const { handleSwitch, types: switchTypes } = useSwitch([
     {
+      label: 'Все',
+      value: null
+    },
+
+    {
       label: 'Сборка',
       value: EnumSubdivision.Assemble
     },
@@ -33,12 +38,12 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   const state = reactive<{
     isScrolling: boolean;
     items: ITableProductionResultWorkItem[];
-    type: EnumSubdivision;
+    type: EnumSubdivision | null;
     isCanWatch: boolean;
   }>({
     isScrolling: false,
     items: [],
-    type: EnumSubdivision.Assemble,
+    type: null,
     isCanWatch: true
   });
 
@@ -55,7 +60,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
 
       const res = await productionTaskStore.fetchGetResultWorks({
         dateRange: date,
-        subdivisonType: state.type
+        ...(state.type && { subdivisonType: state.type })
       });
 
       if (!res) return;
@@ -99,7 +104,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     return {
       countEntity: item.entitiesCount,
       countPosition: item.positionCount,
-      executionTime: getTimeMinutes(item.executionTime),
+      executionTime: item.executionTime,
       id: item.user.id,
       name: item.user.login,
       tabel: item.user.tabel

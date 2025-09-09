@@ -50,14 +50,16 @@ const useMetalloworkinTable = (options?: {
 
   const state = reactive<{
     isScrolling: boolean;
-    optionsSelectColumn: IExportTableItems<keyof IMetalloworkingTableItem>[];
+    optionsSelectColumn: IExportTableItems<
+      keyof (IMetalloworkingTableItem & { number: string })
+    >[];
     items: IMetalloworkingExtensionTableItem[];
     page: number;
     shipmentsIds: number[] | null;
     childrenByProductionTaskIds: number[];
     stockIds: number[];
     searchString: string;
-    selectColumns: Set<keyof IMetalloworkingTableItem>;
+    selectColumns: Set<keyof (IMetalloworkingTableItem & { number: string })>;
     typeEntity: OrderTypeEnum | null;
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
@@ -383,8 +385,13 @@ const useMetalloworkinTable = (options?: {
   };
 
   const unmountChangePrantData = (
-    value: IParentItems | IParentItems[]
+    value: IParentItems | IParentItems[] | null
   ): void => {
+    if (!value) {
+      state.parentData = null;
+      return;
+    }
+
     if (Array.isArray(value)) {
       if (value.length === 0) {
         state.parentData = null;

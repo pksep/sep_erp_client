@@ -9,19 +9,19 @@
             :data-testid="`BoardFilters-Calendar`"
           />
         </YTooltip>
-        <YSelectFilter
+        <YBaseFilter
           style="min-width: 146px; width: fit-content"
           :options="unwrapTitle(getUsers)"
           title="Сотрудники:"
-          no-option-text="Все"
+          default-option="Все"
           @change="handleSelectUser"
           enable-clear-all
         />
-        <YSelectFilter
+        <YBaseFilter
           style="width: 161px"
           :options="state.operations"
           title="Вид операции:"
-          no-option-text="Все"
+          default-option="Все"
           @change="unmountWorkingOperation"
           enable-clear-all
         />

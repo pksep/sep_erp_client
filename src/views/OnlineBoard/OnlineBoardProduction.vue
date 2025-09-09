@@ -142,6 +142,7 @@ const dbClickRows = (item: any): void => {
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
+  productionTaskStore.clearOnlineBoardProductionItems();
   if (filters) {
     state.filters = filters;
     state.keyOperationTable = uuidv4();
@@ -234,6 +235,7 @@ const printPage = () => {
 };
 
 const handleSearch = (q: string) => {
+  state.keyOperationTable = uuidv4();
   state.searchString = q.trim();
   state.page = 0;
   unmountRefreshFilter();

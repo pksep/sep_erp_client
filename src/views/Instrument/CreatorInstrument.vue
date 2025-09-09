@@ -77,11 +77,12 @@
               <h3 class="editor__headings">Параметры</h3>
               <div>
                 <span>Ответственный:</span>
-                <YSelectFilter
+                <YBaseFilter
+                  v-model="defaultOptionResponsible"
+                  default-option="Не выбран"
                   class="editor__information-responsible"
-                  :options="unwrapTitle(state.getUsers)"
-                  :default-option="defaultOptionResponsible"
                   title="Ответственный:"
+                  :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
               </div>
