@@ -14,8 +14,8 @@
           />
         </YTooltip>
         <YBaseFilter
-          style="min-width: 146px; width: fit-content"
           v-model="state.defaultOption"
+          style="min-width: 146px; width: fit-content"
           title="Сотрудники:"
           is-search
           is-posible-to-clear
@@ -23,13 +23,14 @@
           :options="unwrapTitle(getUsers as ModelUser[])"
           @change="handleSelectUser"
         />
-        <YSelectFilter
+        <YBaseFilter
           style="width: 161px"
-          :options="state.operations"
           title="Вид операции:"
           no-option-text="Все"
+          default-option="Все"
+          is-posible-to-clear
+          :options="state.operations"
           @change="unmountWorkingOperation"
-          enable-clear-all
         />
 
         <Chip
