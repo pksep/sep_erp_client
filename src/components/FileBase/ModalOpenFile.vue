@@ -221,14 +221,16 @@
               :data-testid="`${props.dataTestid}-ParametersResponsible-Name`"
               >{{ state.responsibleName || '-' }}</span
             >
-            <YSelectFilter
+            <YBaseFilter
               v-else
-              :options="unwrapTitle(state.getUsers)"
-              :default-option="defaultOptionResponsible"
+              v-model="defaultOptionResponsible"
+              default-option="Не выбран"
               title="Ответственный:"
-              @change="selectUser"
-              :data-testid="`${props.dataTestid}-SelectFilter`"
               class="file-modal__info__block__parameters__responsible"
+              is-search
+              :options="unwrapTitle(state.getUsers)"
+              :data-testid="`${props.dataTestid}-SelectFilter`"
+              @change="selectUser"
             />
           </div>
           <div

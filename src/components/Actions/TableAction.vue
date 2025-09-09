@@ -97,82 +97,75 @@
             {{ action?.parsedActionsText?.join(', \n') }}
           </YTableTd>
         </YTableRowNew>
+
+        <Teleport to="body">
+          <ModalOpenFile
+            v-if="!!state.parametrs"
+            :parametrs="state.parametrs"
+            @unmount="state.parametrs = null"
+          />
+
+          <ModalChain
+            @unmount="closeChainModal"
+            :open="state.openActionChain"
+            :action-id="state.selectedActionId"
+          />
+
+          <ModalCbed
+            :open="state.isShowCbedModal"
+            :id="state.entityId"
+            @unmount="unmountCloseModal"
+          />
+          <ModalDetal
+            :key="state.modalDetalKey"
+            v-if="state.modalDetalKey"
+            :id="state.entityId"
+            @unmount="unmountCloseModal"
+          />
+
+          <ModalProduct
+            :open="state.isShowProductModal"
+            :id="state.entityId"
+            @unmount="unmountCloseModal"
+          />
+
+          <ModalTechProcess
+            v-if="state.modalTechProcessKey"
+            :key="state.modalTechProcessKey"
+            :tech-process-id="state.entityId"
+            @close="unmountCloseModal"
+          />
+
+          <ModalShipments
+            :open="Boolean(state.modalShipmentKey)"
+            v-if="state.modalShipmentKey"
+            :id-shipments="state.entityId"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalUpComing
+            :open="state.isShowWaybillModal"
+            :waybill-id="state.entityId"
+            @unmount-close="unmountCloseModal"
+          />
+
+          <ModalShComlitUpdate
+            :open="state.isShowShComplitModal"
+            :complit="{ id: state.entityId }"
+            @close="unmountCloseModal"
+          />
+
+          <ModalMark
+            v-if="state.modalMarkKey"
+            :key="state.modalMarkKey"
+            :update="true"
+            :is-hide-complet="true"
+            :markId="state.entityId"
+            @close="unmountCloseModal"
+          />
+        </Teleport>
       </template>
     </YTableNew>
-
-    <ModalOpenFile
-      v-if="!!state.parametrs"
-      :parametrs="state.parametrs"
-      @unmount="state.parametrs = null"
-    />
-
-    <ModalChain
-      @unmount="closeChainModal"
-      :open="state.openActionChain"
-      :action-id="state.selectedActionId"
-    />
-
-    <ModalCbed
-      :open="state.isShowCbedModal"
-      :id="state.entityId"
-      @unmount="unmountCloseModal"
-    />
-    <ModalDetal
-      :key="state.modalDetalKey"
-      v-if="state.modalDetalKey"
-      :id="state.entityId"
-    />
-
-    <ModalProduct
-      :open="state.isShowProductModal"
-      :id="state.entityId"
-      @unmount="unmountCloseModal"
-    />
-
-    <ModalTechProcess
-      v-if="state.modalTechProcessKey"
-      :key="state.modalTechProcessKey"
-      :tech-process-id="state.entityId"
-    />
-
-    <ModalShipments
-      @unmount-close="
-        () => {
-          state.modalShipmentKey = null;
-        }
-      "
-      :open="Boolean(state.modalShipmentKey)"
-      v-if="state.modalShipmentKey"
-      :id-shipments="state.entityId"
-    />
-
-    <ModalUpComing
-      :order="null"
-      @unmount-close="
-        () => {
-          state.modalWaybillKey = null;
-        }
-      "
-      :open="Boolean(state.modalWaybillKey)"
-      :key="state.modalWaybillKey"
-      v-if="state.modalWaybillKey"
-      :waybill_id="state.entityId"
-    />
-
-    <ModalShComlitUpdate
-      :open="Boolean(state.modalShComplitKey)"
-      v-if="state.modalShComplitKey"
-      :key="state.modalShComplitKey"
-      :complit="{ id: state.entityId }"
-    />
-
-    <ModalMark
-      v-if="state.modalMarkKey"
-      :key="state.modalMarkKey"
-      :update="true"
-      :is-hide-complet="true"
-      :markId="state.entityId"
-    />
   </div>
 </template>
 
@@ -220,10 +213,10 @@ const state = reactive<{
   modalTechProcessKey: number | null;
   modalOperationKey: number | null;
   modalShipmentKey: number | null;
-  modalWaybillKey: number | null;
   entityId: null | number;
-  modalShComplitKey: number | null;
   modelWithModals: Set<string>;
+  isShowShComplitModal: boolean;
+  isShowWaybillModal: boolean;
   openActionChain: boolean;
   isShowProductModal: boolean;
   isShowCbedModal: boolean;
@@ -259,10 +252,10 @@ const state = reactive<{
   modalTechProcessKey: null,
   modalOperationKey: null,
   modalShipmentKey: null,
-  modalWaybillKey: null,
-  modalShComplitKey: null,
   isShowCbedModal: false,
   isShowProductModal: false,
+  isShowShComplitModal: false,
+  isShowWaybillModal: false,
   openPopover: {}
 });
 
@@ -273,11 +266,11 @@ const unmountCloseModal = (): void => {
   state.modalTechProcessKey = null;
   state.modalOperationKey = null;
   state.modalShipmentKey = null;
-  state.modalWaybillKey = null;
-  state.modalShComplitKey = null;
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
   state.entityId = null;
+  state.isShowShComplitModal = false;
+  state.isShowWaybillModal = false;
 };
 
 const closeChainModal = () => {
@@ -314,13 +307,18 @@ const checkModalType = item => {
       {
         const route = router.resolve({
           name: 'material-edit',
-          params: { id: item.material_id }
+          params: { id: item.material_id, copy: 'false' }
         });
         openInNewTab(route.fullPath);
       }
       break;
     case ActionEntityTypes.instrument:
       {
+        if (!item.instrument_id) {
+          showMessage('', 'Нет возможности открыть', 'i');
+          return;
+        }
+
         const route = router.resolve({
           name: 'instrument-edit',
           params: { copy: 'false', id: item.instrument_id }
@@ -332,7 +330,7 @@ const checkModalType = item => {
       {
         const route = router.resolve({
           name: 'inventary-edit',
-          params: { id: item.inventary_id }
+          params: { id: item.inventary_id, copy: 'false' }
         });
         openInNewTab(route.fullPath);
       }
@@ -341,7 +339,7 @@ const checkModalType = item => {
       {
         const route = router.resolve({
           name: 'equipment-edit',
-          params: { id: item.equipment_id }
+          params: { id: item.equipment_id, copy: 'false' }
         });
         openInNewTab(route.fullPath);
       }
@@ -359,12 +357,12 @@ const checkModalType = item => {
       state.entityId = item.shipment_id;
       break;
     case ActionEntityTypes.waybill:
-      state.modalWaybillKey = random(1, 999);
+      state.isShowWaybillModal = true;
       state.entityId = item.waybill_id;
       break;
     case ActionEntityTypes.shcomplit:
-      state.modalShComplitKey = random(1, 999);
       state.entityId = item.shcomplit_id;
+      state.isShowShComplitModal = true;
       break;
     case ActionEntityTypes.mark:
       state.modalMarkKey = random(1, 999);
@@ -374,7 +372,7 @@ const checkModalType = item => {
       {
         const route = router.resolve({
           name: 'rack-edit',
-          params: { id: item.equipment_id }
+          params: { id: item.rack_id }
         });
         openInNewTab(route.fullPath);
       }

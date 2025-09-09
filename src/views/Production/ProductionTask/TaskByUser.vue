@@ -252,9 +252,8 @@ onMounted(async () => {
     taskId
   });
 
-  state.positions = state.data.positions.map(item =>
-    getProductionTaskProps(item)
-  );
+  state.positions =
+    state.data.positions?.map(item => getProductionTaskProps(item)) || [];
 
   state.loader = false;
 });

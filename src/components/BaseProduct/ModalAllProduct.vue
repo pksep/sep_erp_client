@@ -13,26 +13,28 @@
         class="modal-add-product__table"
         data-testid="ModalAllProducts-TableProduct"
         light
-        @unmount_set_product="setProduct"
-        @unmount_db_set_product="infoModalProduct"
+        :status="state.status"
+        @unmount-set="setProduct"
+        @unmount-db-set="infoModalProduct"
       />
     </template>
 
     <template #bottom>
       <div
         class="base-modal__section-button-return"
-        data-testid="ModalAllProducts-btnControl"
+        data-testid="ModalAllProduct-Buttons"
       >
         <YButton
           type="outline"
           @click="closeModal"
-          data-testid="ModalAllProducts-btn-Cancel"
+          data-testid="ModalAllProducts-Button-Cancel"
         >
           Отменить
         </YButton>
         <YButton
           @click="responseProduct"
-          data-testid="ModalAllProducts-btn-Select"
+          :disabled="state.status !== 'active'"
+          data-testid="ModalAllProducts-Button-Select"
         >
           Выбрать
         </YButton>
@@ -56,11 +58,11 @@
  */
 
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ModelProduct, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct.vue';
+import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
@@ -78,18 +80,23 @@ const state = reactive({
   showProduct: false,
   productId: null,
   loader: false,
+  status: null,
 
   selecteProduct: null,
-  tr: null,
   allProduct: computed(() => productStore.allProduct),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
 
-const setProduct = ({ product, e }) => {
+const setProduct = (product: ModelProduct): void => {
+  if (state.selecteProduct?.id === product.id) {
+    state.status = null;
+    state.selecteProduct = null;
+    return;
+  }
+
   state.selecteProduct = product;
-  if (state.tr) state.tr?.classList?.remove('active');
 
   productStore
     .getAllProductById({
@@ -100,23 +107,21 @@ const setProduct = ({ product, e }) => {
       if (!res) return false;
       state.selecteProduct = res;
     });
-
-  state.tr = e;
-  state.tr.classList.add('active');
+  state.status = 'active';
 };
 
 const closeModal = (): void => {
   emits('close');
 };
 
-const infoModalProduct = product => {
+const infoModalProduct = (product: ModelProduct): void | false => {
   if (!product) return false;
   state.showProduct = true;
   state.productId = product.id;
 };
 
-const responseProduct = () => {
-  if (!state.selecteProduct) return 0;
+const responseProduct = (): void => {
+  if (!state.selecteProduct) return;
   closeModal();
   emits('unmount', state.selecteProduct);
 };

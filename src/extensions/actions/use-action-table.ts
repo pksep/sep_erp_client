@@ -3,6 +3,7 @@ import { useActionsStore } from '@/stores/actions';
 import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { handleScroll } from '@/utils/pagination';
+import { ActionWithParsedTextType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { IRangeForDatePicker } from 'sep-yui';
 import { reactive, ref } from 'vue';
@@ -15,10 +16,14 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     isScrolling: boolean;
     page: number;
     rangeDate: IRangeForDatePicker;
+    actions: ActionWithParsedTextType[];
+    count: number;
   }>({
     isScrolling: false,
     page: 0,
-    rangeDate: null
+    count: 0,
+    rangeDate: null,
+    actions: []
   });
 
   const fetchActions = async (data: ActionsByParamDto): Promise<void> => {
@@ -33,7 +38,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       };
     }
 
-    await actionStore.fetchActionsByObject({
+    const res = await actionStore.fetchActionsByObject({
       typeObject: data.type_object,
       offset: state.page,
       idObject: data.id_object,
@@ -42,6 +47,9 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       searchString: data.searchString || searchString.value,
       rangeDate: state.rangeDate || options.dateRange
     });
+
+    state.actions = [...state.actions, ...res.rows];
+    state.count = res.count;
   };
 
   const paginationFetch = async (data: ActionsByParamDto) => {
@@ -55,7 +63,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch.bind(null, data),
-      itemsCount: getActionsCount.value,
+      itemsCount: state.count,
       itemsLength: getActions.value.length,
       state,
       scrollElement: '.table-action__table'
@@ -66,6 +74,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
 
   const clearActions = (): void => {
     state.page = 0;
+    state.actions = [];
     actionStore.clearAllActions();
   };
 

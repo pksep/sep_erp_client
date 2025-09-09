@@ -41,23 +41,27 @@
 
         <div class="row2">
           <div>
-            <YSelectFilter
+            <YBaseFilter
+              v-model="defaultOptionResponsible"
               class="editor__information-responsible"
-              :options="unwrapTitle(state.getUsers)"
-              :default-option="defaultOptionResponsible"
+              default-option="Не выбран"
               title="Исполняющий:"
-              @change="val => filterUsers(val, 'createrUser')"
+              is-search
+              :options="unwrapTitle(state.getUsers)"
               :data-testid="`${props.dataTestid}-SelectFilter-creater`"
+              @change="val => filterUsers(val, 'createrUser')"
             />
           </div>
           <div>
-            <YSelectFilter
+            <YBaseFilter
+              v-model="defaultOptionResponsible"
               class="editor__information-responsible"
-              :options="unwrapTitle(state.getUsers)"
-              :default-option="defaultOptionResponsible"
+              default-option="Не выбран"
               title="Ответственный:"
-              @change="val => filterUsers(val, 'responsibleUser')"
+              is-search
+              :options="unwrapTitle(state.getUsers)"
               :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
+              @change="val => filterUsers(val, 'responsibleUser')"
             />
           </div>
 

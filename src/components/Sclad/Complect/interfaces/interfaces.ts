@@ -50,6 +50,7 @@ export interface ITableComplectItem {
   image: string;
   discontinued: boolean;
   description?: string;
+  descriptionComplect?: string;
   attention: boolean;
   designation: string;
   name: string;

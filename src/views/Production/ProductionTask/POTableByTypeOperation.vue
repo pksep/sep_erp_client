@@ -95,13 +95,15 @@
             class="center"
             data-testid="POTableByTypeOperation-TableExecutors"
           >
-            <YSelectFilter
+            <YBaseFilter
+              default-option="Не выбран"
               style="width: max-content; margin: auto"
               class="editor__information-responsible"
-              :options="state.getUsersForMultiselect"
-              :default-option="defaultUser?.[inx]?.login"
-              @change="val => handleSelectUser(val, item)"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              is-search
+              :model-value="defaultUser?.[inx]?.login"
+              :options="state.getUsersForMultiselect"
+              @change="val => handleSelectUser(val, item)"
             />
           </YTableTd>
         </YTableRow>

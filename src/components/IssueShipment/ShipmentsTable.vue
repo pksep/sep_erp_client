@@ -502,7 +502,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage, toShortText } from '@/utils/';
 import {
@@ -603,26 +602,6 @@ const unmountCloseModal = (): void => {
 
 const isDisabledStatus = (status: string) =>
   state.disabledStatuses.includes(status);
-
-watch(
-  () => props.isPrint,
-  val => {
-    if (!val) return false;
-    state.description_show = true;
-
-    setTimeout(() => {
-      print({
-        printable: 'tableshipments',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Задачи на отгрузку',
-        ignoreElements: ['complect', 'check'],
-        font_size: '10pt'
-      });
-      state.description_show = false;
-    });
-  }
-);
 
 watch(
   [
