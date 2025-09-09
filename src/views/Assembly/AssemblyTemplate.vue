@@ -69,6 +69,7 @@
           />
           <Chip
             v-if="props.type === AssemblyTableTypeEnum.assembly"
+            :disabled="!state.getComplectIds.length"
             style="align-self: center"
             v-model="state.isReadnessToComplectation"
             :value="true"
