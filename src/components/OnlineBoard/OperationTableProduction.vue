@@ -232,7 +232,7 @@
           v-for="(productionItem, inx) of props.items"
           data-testid="OperationTableProduction-tbodyRow"
           class="td-row operation-table__row"
-          :key="productionItem.id"
+          :key="`${productionItem.id}_${inx}`"
         >
           <template v-if="productionItem.productionCount">
             <!-- Действия -->
