@@ -98,7 +98,7 @@ export const useDetalStore = defineStore('detal', {
         body: JSON.stringify({
           page: data.page,
           searchString: data.searchString,
-          listDetalIds: JSON.stringify(data.listDetalIds)
+          relativeData: data.relativeData
         })
       });
       if (!res.ok) return null;

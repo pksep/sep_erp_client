@@ -106,6 +106,7 @@ import type {
 } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { ActionEntityTypes, ParentTypeEnum } from '@sep-erp-server/zod-shared';
 
 const searchParams = new URLSearchParams(window.location.search);
 
@@ -116,8 +117,10 @@ const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
   itemsCount: 0,
   isShowInKit: false,
   keySearchText: '',
-  listDetalIdsProps: () => [],
-  listCbedIdsProps: () => []
+  relativeData: () => ({
+    parentType: null,
+    parentId: null
+  })
 });
 
 const state = reactive({
@@ -126,6 +129,10 @@ const state = reactive({
     id: null,
     isActive: false,
     isPassive: false
+  },
+  relativeData: {
+    parentType: null,
+    parentId: null
   },
   searchString: '',
   loader: false,
@@ -136,27 +143,19 @@ const state = reactive({
 });
 
 watch(
-  () => props.listCbedIdsProps,
-  async (newVal: number[]) => {
-    if (props.type === 'cbed') {
+  () => props.relativeData,
+  async newVal => {
+    const isUpdateData =
+      newVal.parentType === ParentTypeEnum.product ||
+      (newVal.parentType === ParentTypeEnum.cbed &&
+        props.type === ActionEntityTypes.detal) ||
+      !newVal.parentId;
+
+    if (isUpdateData) {
       state.loader = true;
       state.searchString = '';
       clearPaginationData();
-      state.listCbedIds = newVal;
-      await updateData();
-      state.loader = false;
-    }
-  }
-);
-
-watch(
-  () => props.listDetalIdsProps,
-  async (newVal: number[]) => {
-    state.loader = true;
-    if (props.type === 'detal') {
-      state.searchString = '';
-      clearPaginationData();
-      state.listDetalIds = newVal;
+      state.relativeData = newVal;
       await updateData();
       state.loader = false;
     }
@@ -200,11 +199,11 @@ const search = async (): Promise<void> => {
 
 const updateData = async () => {
   state.loader = true;
+
   emits('paginationFetch', {
     page: state.page,
     searchString: state.searchString,
-    listCbedIds: state.listCbedIds,
-    listDetalIds: state.listDetalIds
+    relativeData: state.relativeData
   });
   state.loader = false;
 };
