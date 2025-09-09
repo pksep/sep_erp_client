@@ -131,15 +131,15 @@
       </div>
     </div>
     <ModalDetal
-      v-if="state.parametrs_detal"
+      v-if="state.parametrsDetal"
       :key="state.detalModalKey"
-      :id="state.parametrs_detal"
-      :data-testid="`ModalKomplect-Modal-Detal${state.parametrs_detal}`"
+      :id="state.parametrsDetal"
+      :data-testid="`ModalKomplect-Modal-Detal${state.parametrsDetal}`"
     />
     <ModalCbed
-      :id="state.parametrs_cbed"
+      :id="state.parametrsCbed"
       :open="state.isShowCbedModal"
-      :data-testid="`ModalKomplect-Modal-Cbed${state.parametrs_cbed}`"
+      :data-testid="`ModalKomplect-Modal-Cbed${state.parametrsCbed}`"
     />
   </ModalRight>
 </template>
@@ -158,7 +158,7 @@ import { computed, reactive, watchEffect } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
-import { organiseListToFormat } from '@sep-erp-server/zod-shared';
+import { IzdType, organiseListToFormat } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import print from 'print-js';
@@ -172,9 +172,9 @@ const props = withDefaults(defineProps<IModalKomplectProps>(), {});
 
 const state = reactive({
   komplect: [],
-  parametrs_cbed: null,
+  parametrsCbed: null,
   isShowCbedModal: false,
-  parametrs_detal: null,
+  parametrsDetal: null,
   detalModalKey: random(1, 999),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
@@ -193,15 +193,15 @@ const printComplit = () => {
 };
 
 const openModal = (id, type) => {
-  if (type == 'cbed') {
+  if (type === IzdType.cbed) {
     if (id) {
-      state.parametrs_cbed = id;
+      state.parametrsCbed = id;
       state.isShowCbedModal = true;
     }
   }
-  if (type == 'detal') {
+  if (type === IzdType.detal) {
     if (id) {
-      state.parametrs_detal = id;
+      state.parametrsDetal = id;
       state.detalModalKey = random(1, 999);
     }
   }

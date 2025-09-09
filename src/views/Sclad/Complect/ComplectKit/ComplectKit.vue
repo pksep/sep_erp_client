@@ -522,15 +522,15 @@
         :data-testid="`ComplectKit-Modal-Description`"
       />
       <ModalCbed
-        :id="state.parametrs_cbed"
+        :id="state.parametrsCbed"
         :open="state.isShowCbedModal"
-        :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
+        :data-testid="`ComplectKit-Modal-Cbed${state.parametrsCbed}`"
         @unmount="unmountCloseModal"
       />
       <ModalProduct
-        :id="state.parametrs_product"
+        :id="state.parametrsProduct"
         :open="state.isShowProductModal"
-        :data-testid="`ComplectKit-Modal-Product${state.parametrs_product}`"
+        :data-testid="`ComplectKit-Modal-Product${state.parametrsProduct}`"
         @unmount="unmountCloseModal"
       />
       <ModalComplectKit
@@ -643,9 +643,9 @@ const state = reactive({
   description: '',
 
   showDescription: false,
-  parametrs_cbed: null,
+  parametrsCbed: null,
   isShowCbedModal: false,
-  parametrs_product: null,
+  parametrsProduct: null,
   isShowProductModal: false,
   toProductionEntity: null,
   showComplectKitModal: false,
@@ -684,8 +684,8 @@ const shipmentListRef = ref(null);
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowProductModal = false;
-  state.parametrs_cbed = null;
-  state.parametrs_product = null;
+  state.parametrsCbed = null;
+  state.parametrsProduct = null;
 };
 
 watch(
@@ -888,10 +888,10 @@ const showInformIzdel = ass => {
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');
 
   if (type_izd === IzdType.cbed) {
-    state.parametrs_cbed = cbed.id;
+    state.parametrsCbed = cbed.id;
     state.isShowCbedModal = true;
   } else if (type_izd === IzdType.product) {
-    state.parametrs_product = cbed.id;
+    state.parametrsProduct = cbed.id;
     state.isShowProductModal = true;
   }
 };

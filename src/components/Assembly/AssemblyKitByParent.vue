@@ -138,21 +138,14 @@ const closeModal = (): void => {
 const getTableAssemblyKitItem = (
   data: IGetKitsByParents
 ): ITableAssemblyKitItem[] => {
+  const assign = {
+    [IzdType.cbed]: 'СБ',
+    [IzdType.detal]: 'Д',
+    [IzdType.product]: 'ИЗД'
+  };
+
   return data.parentKitList.map(item => {
-    let type = 'СБ';
-
-    switch (item.entity.type) {
-      case IzdType.detal:
-        type = 'Д';
-        break;
-
-      case IzdType.product:
-        type = 'ИЗД';
-        break;
-
-      default:
-        break;
-    }
+    const type = assign[item.entity.type];
 
     return {
       id: item.entity.id,
@@ -185,15 +178,15 @@ const init = async (): Promise<void> => {
 watch(
   () => props.open,
   async () => {
-    if (props.open) {
-      try {
+    try {
+      if (props.open) {
         await init();
-      } catch (error) {
-        console.error(error);
+      } else {
+        stateNew.entity = null;
+        stateNew.itemsWithKits = [];
       }
-    } else {
-      stateNew.entity = null;
-      stateNew.itemsWithKits = [];
+    } catch (error) {
+      console.error(error);
     }
   },
   {

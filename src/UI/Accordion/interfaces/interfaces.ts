@@ -1,9 +1,10 @@
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 import { IDataTestidProp } from '@/utils/types/types';
 
 export interface BadAccordionProps extends IDataTestidProp {
   open?: boolean;
   title: string;
-  type?: 'default' | 'white' | 'minor';
+  type?: AccordionTypeEnum;
 }
 
 export interface IAccordionEmit {

@@ -438,7 +438,7 @@
       </YButton>
     </div>
   </ModalRight>
-  <ModalKomplect
+  <ModalComplect
     :open="state.showComplectModal"
     @close="state.showComplectModal = false"
     :shipment-id="state.selectShipment?.id"
@@ -517,7 +517,6 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
 import AttachFileComponentHorizontal from '@/components/FileBase/AttachFileComponentHorizontal.vue';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import print from 'print-js';
@@ -525,6 +524,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useRouter } from 'vue-router';
+import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();

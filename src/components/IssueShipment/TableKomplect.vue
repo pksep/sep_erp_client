@@ -363,7 +363,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
       :data-testid="`TableKomplect-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
-    <ModalKomplect
+    <ModalComplect
       :open="state.showComplectModal"
       @close="state.showComplectModal = false"
       :shipment-id="state.selectShipments?.id"
@@ -397,8 +397,8 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
 
 const shipmentsStore = useShipmentStore();
 

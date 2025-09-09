@@ -39,10 +39,11 @@ import {
   BadAccordionProps,
   IAccordionEmit
 } from '@/UI/Accordion/interfaces/interfaces';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const props = withDefaults(defineProps<BadAccordionProps>(), {
   dataTestid: 'AccordionNoNative',
-  type: 'default',
+  type: AccordionTypeEnum.default,
   open: false
 });
 
@@ -50,8 +51,8 @@ const emit = defineEmits<IAccordionEmit>();
 
 const accordionClass = computed(() => [
   {
-    accordion_white: props.type === 'white',
-    accordion_minor: props.type === 'minor'
+    accordion_white: props.type === AccordionTypeEnum.white,
+    accordion_minor: props.type === AccordionTypeEnum.minor
   }
 ]);
 const opened = ref(props.open);

@@ -309,8 +309,6 @@ const state = reactive({
   keyProvidersModal: random(1, 999),
   selectedCbEd: null,
   getAccessoryFields: null,
-  show_node_modal: false,
-  key_node_modal: random(1, 999),
 
   materialList: [],
   listPokDet: [],

@@ -425,8 +425,6 @@ const getStockOrder = async (): Promise<IStockOrderWithItems> => {
     light: false
   });
 
-  console.log(stokOrder);
-
   return stokOrder;
 };
 
