@@ -204,7 +204,7 @@
                 class="center"
                 data-testid="ComplectationTable-Td-Demand"
               >
-                {{ Number(state.productionOrdered) * Number(komp.quantity) }}
+                {{ Number(state.productionOrdered) }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -307,7 +307,7 @@ const props = withDefaults(defineProps<IComplectationTableProps>(), {
 
 const state = reactive({
   load: false,
-  needByParent: 0,
+  needByProductionTask: 0,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   isShowAssembleOperationPathModal: false,
@@ -399,10 +399,11 @@ onMounted(async () => {
   if (!props.entity) return false;
 
   if (props.entity?.id && props.entityType)
-    state.needByParent = await productionTaskStore.fetchNeedsByProductionTask({
-      id: props.entity?.id,
-      productionType: props.entityType as any
-    });
+    state.needByProductionTask =
+      await productionTaskStore.fetchNeedsByProductionTask({
+        id: props.entity?.id,
+        productionType: props.entityType as any
+      });
 
   state.productionOrdered = props.entity.production_ordered;
   state.shipmentQuantity = props.entity.shipments_kolvo;
@@ -430,10 +431,10 @@ onMounted(async () => {
             units,
             avaPath: cbed.ava_path,
             quantityAll: cbed.quantity,
-            needByProduction: cbed.quantity * state.needByParent,
-            shipmentsKolvo: state.shipmentQuantity * cbed.quantity,
+            needByProduction: state.needByProductionTask,
+            shipmentsKolvo: state.shipmentQuantity,
             dificit: cbed.deficit,
-            productionOrdered: state.productionOrdered * cbed.quantity,
+            productionOrdered: state.productionOrdered,
             operationCount: techProcesses.operations.length,
             availableQuantity: Math.max(cbed.quantity - cbed.in_kit, 0),
             percent
@@ -469,10 +470,10 @@ onMounted(async () => {
             quantity: detal.quantity,
             units,
             quantityAll: detal.quantity,
-            shipmentsKolvo: state.shipmentQuantity * detal.quantity,
+            shipmentsKolvo: state.shipmentQuantity,
             dificit: detal.deficit,
-            needByProduction: detal.quantity * state.needByParent,
-            productionOrdered: state.productionOrdered * detal.quantity,
+            needByProduction: state.needByProductionTask,
+            productionOrdered: state.productionOrdered,
             operationCount: techProcesses.operations.length,
             availableQuantity: Math.max(detal.quantity - detal.in_kit, 0),
             percent
@@ -495,7 +496,6 @@ onMounted(async () => {
           });
           if (!mat) continue;
 
-          const shipmentsKolvo = state.shipmentQuantity * mat.quantity;
           state.komplect.push({
             id,
             type: 'ПД',
@@ -505,10 +505,10 @@ onMounted(async () => {
             quantity: mat.quantity,
             units,
             quantityAll: mat.quantity,
-            needByProduction: mat.quantity * state.needByParent,
-            shipmentsKolvo: shipmentsKolvo,
+            needByProduction: state.needByProductionTask,
+            shipmentsKolvo: state.shipmentQuantity,
             dificit: mat.deficit,
-            productionOrdered: 0,
+            productionOrdered: state.productionOrdered,
             availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
           });
         }
@@ -528,7 +528,6 @@ onMounted(async () => {
           light: true
         });
         if (!mat) continue;
-        const shipmentsKolvo = state.shipmentQuantity * mat.quantity;
         state.komplect.push({
           id,
           type: 'РМ',
@@ -538,10 +537,10 @@ onMounted(async () => {
           quantity: mat.quantity,
           units,
           quantityAll: mat.quantity,
-          shipmentsKolvo: shipmentsKolvo,
+          shipmentsKolvo: state.shipmentQuantity,
           dificit: mat.deficit,
-          productionOrdered: 0,
-          needByProduction: mat.quantity * state.needByParent,
+          productionOrdered: state.productionOrdered,
+          needByProduction: state.needByProductionTask,
           availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
         });
       }
