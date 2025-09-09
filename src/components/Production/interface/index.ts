@@ -51,7 +51,7 @@ export interface ITableProductionResultWorkItem {
   name: string;
   countPosition: number;
   countEntity: number;
-  executionTime: string;
+  executionTime: number;
 }
 
 export interface ITableProductionResultWorkProps extends IDataTestidProp {

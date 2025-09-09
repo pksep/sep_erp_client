@@ -90,11 +90,12 @@
               <col style="width: 140px" />
               <col style="width: 70px" />
               <col style="width: 140px" />
-              <col style="width: 356px" />
+              <col style="width: 256px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
+              <col style="width: 160px" />
               <col style="width: 28px" />
               <col style="width: 80px" />
               <col style="width: 145px" />
@@ -167,6 +168,12 @@
                   rowspan="3"
                 >
                   Собрано
+                </YTableTh>
+                <YTableTh
+                  data-testid="ComplectKit-TableHeader-descriptionComplect"
+                  rowspan="3"
+                >
+                  Примечание
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-Popover"
@@ -365,6 +372,16 @@
                     {{ ass?.collected }}
                   </YTableTd>
                   <!-- Assembled -->
+                  <YTableTd
+                    data-testid="ComplectKit-TableCell-descriptionComplect"
+                    :rowspan="kitsLength(ass) + 1"
+                    @dblclick="
+                      state.selectedDescription = ass?.description_complect
+                    "
+                  >
+                    {{ ass?.description_complect || '-' }}
+                  </YTableTd>
+                  <!-- Description Complect -->
                 </YTableRow>
                 <YTableRow
                   :class="{
@@ -561,6 +578,12 @@
         :stock_type="'assembly'"
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
       />
+      <ModalDescription
+        @unmount-close="state.selectedDescription = null"
+        :open="Boolean(state.selectedDescription)"
+        :parametrs="state.selectedDescription"
+        :data-testid="`DeficitIzd-ModalDescription`"
+      />
       <ModalConfirm
         v-if="!!state.banId"
         :open="!!state.banId"
@@ -676,7 +699,8 @@ const state = reactive({
   isShowShipments: false,
   listType: 'all',
   openPopover: {},
-  openOrderFilter: false
+  openOrderFilter: false,
+  selectedDescription: null
 });
 
 const shipmentListRef = ref(null);
@@ -1068,7 +1092,7 @@ onMounted(async () => {
 
 .complect-kit__filters {
   display: flex;
-  height: 44px;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -1091,8 +1115,11 @@ onMounted(async () => {
 .complect-kit__order-filter {
   width: 380px;
   overflow: hidden;
-  padding-block: 12.5px;
+  padding-block: 9px;
   --order-filter-table-height: calc(100vh - 306px);
+  &.order-filter_open {
+    padding-block: 12.5px;
+  }
 }
 
 .complect-table {

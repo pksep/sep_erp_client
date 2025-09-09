@@ -15,43 +15,36 @@
       :list-detal="props.listDetal"
     >
       <template v-slot:header>
-        <tr
-          class="table-yui-kit__tr"
-          data-testid="TableDetal-TableHead-TableRow"
+        <YTableTh
+          class="table-detal__designation"
+          data-testid="TableDetal-TableHead-Designation"
         >
-          <th
-            class="table-yui-kit__th colored"
-            width="36%"
-            data-testid="TableDetal-TableHead-Designation"
-          >
-            Обозначение
-          </th>
-          <th
-            class="table-yui-kit__th colored"
-            width="66%"
-            data-testid="TableDetal-TableHead-Name"
-          >
-            Наименование
-          </th>
-        </tr>
+          Обозначение
+        </YTableTh>
+        <YTableTh
+          class="table-detal__name"
+          data-testid="TableDetal-TableHead-Name"
+        >
+          Наименование
+        </YTableTh>
       </template>
       <template v-slot:table-body>
-        <tr
+        <YTableRow
           v-for="detal in state.allDetal"
           :key="detal"
-          :class="['table-yui-kit__tr', activateElement(detal.id)]"
+          :class="[activateElement(detal.id)]"
           @click="umountSetElements(detal)"
           @dblclick="unmountDbClick(detal)"
           :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
         >
-          <td
+          <YTableTd
             class="table-yui-kit__td"
             width="36%"
             :data-testid="`TableDetal-TableBody-Designation${detal.id}`"
           >
             {{ detal.designation }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             class="table-yui-kit__td"
             width="66%"
             :data-testid="`TableDetal-TableBody-Name${detal.id}`"
@@ -60,8 +53,8 @@
 
             <AlertTriangle v-if="detal?.attention" :text="detal?.description" />
             <DiscontinuedIcon v-if="detal.discontinued" />
-          </td>
-        </tr>
+          </YTableTd>
+        </YTableRow>
       </template>
     </BasePaginationTable>
   </div>
@@ -70,7 +63,7 @@
 import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useActiveElements } from '@/extensions/use-active-elements';
-import BasePaginationTable from '@/UI/BasePaginationTable';
+import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 import type { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
@@ -91,7 +84,11 @@ const state = reactive({
   loader: false,
   withOperationsDetalCount: [],
   allDetal: computed(() =>
-    detalStore.allDetal.filter(item => !props.idsToIgnore.includes(item.id))
+    detalStore.allDetal.filter(item =>
+      props.idsToIgnore !== undefined
+        ? !props.idsToIgnore.includes(item.id)
+        : item
+    )
   ),
   unmountPaginationData: null
 });
@@ -117,11 +114,11 @@ const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
 
 const umountSetElements = (detal: ModelDetal): void => {
   entity.id = detal.id;
-  emits('unmountSet', detal);
+  emits('unmount-set', detal);
 };
 
 const unmountDbClick = (detal: ModelDetal): void =>
-  emits('unmountDbSet', detal);
+  emits('unmount-dbl-set', detal);
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
@@ -144,5 +141,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
+.table-detal__designation {
+  width: 181px;
+}
+.table-detal__name {
+  width: 340px;
+}
 </style>

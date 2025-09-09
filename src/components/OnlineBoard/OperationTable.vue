@@ -4,7 +4,7 @@
     class="operation-table"
     @unmount-scroll="handlePaginate"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 15 : 14) +
+      (props.workingType === StockOrderType.ass ? 15 : 13) +
       getMaxLengthOperation
     "
   >
@@ -13,7 +13,7 @@
       <col style="width: 60px" />
       <col style="width: 145px" />
       <col style="width: 110px" />
-      <col style="min-width: 185px" />
+      <col style="width: 185px" />
       <col
         v-if="props.workingType === StockOrderType.ass"
         style="width: 50px"
@@ -22,7 +22,10 @@
       <col style="width: 100px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
-      <col style="width: 135px" />
+      <col
+        v-if="props.workingType === StockOrderType.ass"
+        style="width: 135px"
+      />
       <col style="width: 90px" />
       <col v-for="i in getMaxLengthOperation" :key="i" style="width: 116px" />
       <col style="width: 90px" />
@@ -104,6 +107,7 @@
         >
 
         <YTableTh
+          v-if="props.workingType === StockOrderType.ass"
           data-testid="OperationTable-thRendessToComplectation"
           style="height: 30px"
           rowspan="2"
@@ -189,7 +193,7 @@
     <template v-if="items?.length" #body>
       <YTableRow
         v-for="(item, inx) of items"
-        :key="item.id"
+        :key="`${item.id}_${inx}`"
         data-testid="OperationTable-tbodyRow"
         class="td-row operation-table__row"
       >
@@ -295,11 +299,12 @@
 
         <!-- Готово к комплектации -->
         <YTableTd
+          v-if="props.workingType === StockOrderType.ass"
           :rowspan="1"
           data-testid="OperationTable-rendessToComplectation"
           class="center"
         >
-          0
+          {{ item?.quantityToComplect || 0 }}
         </YTableTd>
 
         <!-- Операции -->
@@ -498,9 +503,9 @@ const emit = defineEmits<IOperationTableEmit>();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 11;
+  let count = 10;
 
-  if (props.workingType === StockOrderType.ass) count += 1;
+  if (props.workingType === StockOrderType.ass) count += 2;
 
   let countOperation = 1;
 

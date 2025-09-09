@@ -2,46 +2,49 @@
   <BaseModal
     :openModal="state.openModal"
     title="База деталей"
-    :is-disabled="state.isDisabled"
+    :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listDetal"
     :data-testid="props.dataTestid"
-    v-model="state.selected.detal"
+    v-model="stateSelect.selected"
     @response="response"
     @response-add="responseAdd"
-    @setIgnoreIds="setIgnoreIds"
-    @unmount="closeModal"
+    @set-ignore-ids="setIgnoreIds"
+    @unmount="closeMainModal"
   >
     <TableProduct
-      @unmount_set_product="setProduct"
-      @unmount_db_set_product="infoModalProduct"
+      @unmount-set="setProduct"
+      @unmount-db-set="handleModalProduct"
+      :status="stateSelect.status.product"
     />
     <TableCbed
-      @unmount_set_cbed="setCbed"
-      @unmount_db_set_cbed="infoModalCbed"
-      :list-cbed="state.oneProductListCbed"
+      @unmount-set="setCbed"
+      @unmount-db-set="handleModalCbed"
+      :list-cbed="stateSelect.oneProductListCbed"
+      :status="stateSelect.status.cbed"
     />
     <TableDetal
-      @unmount_set_detal="setDetals"
-      @unmount_db_set_detal="infoDetal"
-      :list-detal="state.oneProductListDetal"
+      @unmount-set="setDetals"
+      @unmount-db-set="handleModalDetal"
+      :list-detal="stateSelect.oneProductListDetal"
       :ids-to-ignore="state.idsToIgnore"
+      :status="stateSelect.status.detal"
     />
   </BaseModal>
   <ModalProduct
-    :id="state.parametrs.product"
-    :key="state.parametrs.productKey"
-    v-if="state.parametrs.product"
+    :open="stateSelect.showModal.product"
+    :id="stateSelect.parametrs.product"
+    @unmount="closeModal(EntityTypes.product)"
   />
   <ModalCbed
-    :id="state.parametrs.cbed"
-    :key="state.parametrs.cbedKey"
-    v-if="state.parametrs.cbed"
+    :open="stateSelect.showModal.cbed"
+    :id="stateSelect.parametrs.cbed"
+    @unmount="closeModal(EntityTypes.cbed)"
   />
   <ModalDetal
-    :id="state.parametrs.detal"
-    :key="state.parametrs.detalKey"
-    v-if="state.parametrs.detal"
+    :open="stateSelect.showModal.detal"
+    :id="stateSelect.parametrs.detal"
+    @unmount="closeModal(EntityTypes.cbed)"
   />
 </template>
 <script setup lang="ts">
@@ -51,26 +54,20 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" 3 пункт - деталь (тип Д)
  */
-import { random } from 'lodash';
-import { eSelectSpan, ModuleInclude } from '@sep-erp-server/zod-shared';
-import BaseModal from '@/layouts/BaseModal';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive } from 'vue';
+import BaseModal from '@/layouts/BaseModal.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useDetalStore } from '@/stores/detal';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct';
-import TableCbed from '@/components/CbEd/TableCbed';
-import TableDetal from '@/components/BaseDetal/TableDetal';
+import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
+import TableCbed from '@/components/CbEd/TableCbedNew.vue';
+import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
 import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import { IListType } from '@/layouts/interfaces/interfaces';
+import { useDetalsSelection } from '@/extensions/use-detals-selection';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
@@ -79,29 +76,19 @@ const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
 });
 const emits = defineEmits(['unmount-response-detal', 'unmount']);
 
+const {
+  state: stateSelect,
+  setCbed,
+  setProduct,
+  setDetals,
+  handleModalCbed,
+  handleModalDetal,
+  handleModalProduct,
+  closeModal
+} = useDetalsSelection();
+
 const state = reactive({
-  oneProductListCbed: [],
-  oneProductListDetal: [],
   isDisabledAdd: false,
-  selected: {
-    product: null,
-    cbed: null,
-    detal: null
-  },
-  tr: {
-    product: null,
-    cbed: null,
-    detal: null
-  },
-  parametrs: {
-    product: null,
-    detal: null,
-    cbed: null,
-    detalKey: random(1, 999),
-    cbedKey: random(1, 999),
-    productKey: random(1, 999)
-  },
-  isDisabled: true,
   detalList: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
@@ -114,111 +101,14 @@ const setIgnoreIds = (newIdsToIgnore: number[]): void => {
   state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
 };
 
-const infoDetal = detal => {
-  state.parametrs.detal = detal.id;
-  state.parametrs.detalKey = random(1, 999);
-};
-
-const infoModalCbed = ({ cb }) => {
-  if (!cb) return false;
-  state.parametrs.cbed = cb.id;
-  state.parametrs.cbedKey = random(1, 999);
-};
-
-const infoModalProduct = product => {
-  if (!product) return false;
-  state.parametrs.product = product.id;
-  state.parametrs.productKey = random(1, 999);
-};
-
 const response = (list: IListType[]): void => {
   emits('unmount-response-detal', list);
 };
 
 const responseAdd = (): void => {
-  if (props.get_one) {
-    state.isDisabledAdd = true;
-  } else {
-    state.isDisabled = true;
-    state.isDisabledAdd = true;
-  }
-};
-
-const setProduct = async ({ product, e }) => {
-  state.selected.cbed = null;
-  state.isDisabled = true;
-  if (state.selected.product !== null) {
-    state.tr.product.classList.remove('passive');
-  }
-  if (state.selected.product?.id === product.id) {
-    cbedStore.clearFilterCbedByProduct();
-    detalStore.clearFilterDetalByProduct();
-    e.classList.remove('active');
-    state.oneProductListCbed = [];
-    state.oneProductListDetal = [];
-    state.selected.product = null;
-    return;
-  }
-
-  const res = await productStore.getAllProductById({
-    id: product.id
-  });
-  if (!res) return false;
-  state.selected.product = res;
-
-  productStore.setOneProduct(res);
-  state.oneProductListCbed = res.listCbed;
-  state.oneProductListDetal = res.listDetal;
-
-  state.tr.product = eSelectSpan(state.tr.product, e, 'active');
-};
-
-const setCbed = async ({ cbed, e }) => {
-  if (state.selected.cbed !== null) {
-    state.tr.cbed?.classList.remove('passive');
-  }
-  state.isDisabled = true;
-  if (state.selected.cbed && state.selected.cbed.id == cbed.id) {
-    e.classList.remove('active');
-    state.oneProductListDetal = [];
-    return (state.selected.cbed = null);
-  }
-  const res = await cbedStore.getOneCbEdById({
-    id: cbed.id
-  });
-  if (!res) return false;
-
-  const result = await cbedStore.getOneCbEdBelongs(res.id);
-  if (!result) return false;
-
-  res.detals = result.detals;
-  res.products = result.products;
-  state.oneProductListDetal = result.listDetal;
-  state.selected.cbed = res;
-  cbedStore.setOneCbed(res);
-
-  if (state.tr.product && state.tr.product.classList.contains('active')) {
-    state.tr.product.classList.replace('active', 'passive');
-    state.selected.product.passive = true;
-  }
-
-  state.tr.cbed = eSelectSpan(state.tr.cbed, e, 'active');
-};
-
-const setDetals = async ({ detal, e }) => {
-  if (state.selected.detal?.id === detal.id) return;
-  const res = await detalStore.getOneDetal({
-    id: detal.id,
-    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
-  });
-  state.selected.detal = res;
-  detalStore.addOneSelectDetal(res);
-
-  state.tr.detal = eSelectSpan(state.tr.detal, e, 'active');
-  state.isDisabled = false;
-  if (state.tr.cbed?.classList.contains('active')) {
-    state.tr.cbed.classList.replace('active', 'passive');
-    state.selected.cbed.passive = true;
+  if (!props.get_one) {
+    stateSelect.isDisabled = true;
+    state.isDisabledAdd = false;
   }
 };
 
@@ -229,7 +119,7 @@ onMounted(async () => {
   state.idsToIgnore = [...selectedIds].filter(id => id);
 });
 
-const closeModal = (): void => {
+const closeMainModal = (): void => {
   state.openModal = false;
 
   emits('unmount');
@@ -241,5 +131,9 @@ const closeModal = (): void => {
   width: 95%;
   max-width: min-content;
   --offset-height: 20px;
+  --th-vertical-padding: 13px;
+  --th-horizontal-padding: 8px;
+  --td-vertical-padding: 11.5px;
+  --td-horizontal-padding: 8px;
 }
 </style>

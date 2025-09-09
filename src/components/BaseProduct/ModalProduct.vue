@@ -151,12 +151,13 @@
       <Specification
         title="Спецификация"
         class="short-information__specification"
+        disabled
         :data-testid="`${props.dataTestid}-Specification`"
         :is-short-information="true"
         :key="state.selectedProduct.id"
         :table-specification="state.tableSpecification"
         :izd="state.selectedProduct"
-        :type="IzdType.product"
+        :type="ActionEntityTypes.product"
       />
       <div
         class="short-information__category"
@@ -278,12 +279,13 @@ import { random, isEmpty } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import Specification from '@/components/Specification/Specification';
+import Specification from '@/components/Specification/Specification.vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
 import {
+  ActionEntityTypes,
   IzdType,
   ModuleInclude,
   openInNewTab

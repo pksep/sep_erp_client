@@ -53,17 +53,18 @@
             @change="value => selectTypeFilter('selectReadines', value)"
           />
           <YBaseFilter
+            v-model="state.choosenUsers"
             title="Исполнители:"
+            is-show-mini-options
+            is-posible-to-clear
+            is-search
+            default-option="Все"
             :class="{
               assembly__select: true,
               'assembly__select-margin':
                 props.type === AssemblyTableTypeEnum.assembly
             }"
-            is-show-mini-options
-            is-posible-to-clear
-            default-option="Все"
             :options="state.userInitials"
-            v-model="state.choosenUsers"
             @change="clearBaseFilter"
             @click="selectUser"
           />
@@ -1256,7 +1257,7 @@ td.assembly__td-type {
 
 .order-filter__section {
   grid-column: table;
-  padding: 15px;
+  padding: 10px;
   background: var(--white);
   overflow-x: hidden;
   max-width: calc(100vw - 265px - var(--offset));
@@ -1309,7 +1310,7 @@ td.assembly__td-type {
     width: 28px;
   }
   th.assembly__table-number {
-    width: 70px;
+    width: 45px;
   }
   th.assembly__table-image {
     width: 140px;
@@ -1328,7 +1329,7 @@ td.assembly__td-type {
   th.assembly__table-dateByUrgency {
     width: 100px;
   }
-  th.assembly__table-operation {
+  th.assembly__table-operations {
     width: 95px;
   }
   th.assembly__table-completionPercent {
@@ -1386,14 +1387,25 @@ td.assembly__td-type {
 }
 
 .assembly__table-image {
-  & :deep(img) {
-    --width: 85px;
-    --height: 76px;
-    border-radius: 5px;
-  }
+  --width: 85px;
+  --height: 76px;
 }
 
 button.assembly__button {
   gap: 10px;
+}
+
+@media (width <= 1646px) {
+  .assembly-order {
+    & :deep(.assembly__readines.filter-yui-kit) {
+      grid-row: 1 / span 2;
+    }
+    & .assembly__filter-type {
+      grid-row-start: 1;
+    }
+    & .assembly__select-margin {
+      margin-left: calc(0px - var(--order-filter-size) - 10px);
+    }
+  }
 }
 </style>

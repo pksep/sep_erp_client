@@ -20,7 +20,7 @@ export interface IModalAddEditProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalBaseInventaryProps extends IDataTestidProp, IYModal {
-  get_one?: boolean;
+  getOne?: boolean;
 }
 
 export interface IModalInventoryActionDto {
@@ -36,4 +36,5 @@ export interface IModalInventoryEmit {
 
 export interface IInventaryTableListProps extends IDataTestidProp {
   hiddenIds?: number[];
+  isFilter?: boolean;
 }

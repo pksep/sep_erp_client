@@ -19,24 +19,24 @@
       >
         <MaterialTableList
           v-if="props.typeRecource === RecourcesEntityEnum.material"
-          @set="unmountSetAttachment"
+          @unmount-set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
         />
         <TableEquipmentList
           v-if="props.typeRecource === RecourcesEntityEnum.equipment"
-          @set="unmountSetAttachment"
+          @unmount-set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
         />
         <TableInstrumentList
           v-if="props.typeRecource === RecourcesEntityEnum.instrument"
-          @set="unmountSetAttachment"
+          @unmount-set="unmountSetAttachment"
           :instance-type-index="props.filterInstanceTypeIndex"
           no-filter
           :hidden-ids="state.list.map(item => item.id)"
         />
         <TableInventaryList
           v-if="props.typeRecource === RecourcesEntityEnum.inventary"
-          @set="unmountSetAttachment"
+          @unmount-set="unmountSetAttachment"
           :hidden-ids="state.list.map(item => item.id)"
         />
       </div>
@@ -278,5 +278,13 @@ table.table-yui-kit td.table-yui-kit__td {
   flex-direction: column;
 
   gap: 30px;
+}
+
+:deep(.base-pagination-table__table) {
+  height: calc(100vh - 335px) !important;
+}
+
+:deep(.material-table-list .base-pagination-table__table) {
+  height: calc(100vh - 385px) !important;
 }
 </style>

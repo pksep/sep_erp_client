@@ -45,6 +45,12 @@ export interface ITableZagProps extends IDataTestidProp {
   characteristics: any;
 }
 
+export interface ITableZagMaterialProps extends IDataTestidProp {
+  square: number;
+  mass: number;
+  len: number;
+}
+
 export interface ITableOperationBodyProps extends IDataTestidProp {
   type_operation_id: string;
   name_operaiton?: string;
@@ -113,7 +119,11 @@ export interface IMetalloworkinTableOperationProps
 export interface IMetalloworkinTableOperationEmit
   extends ITableEmit,
     ITableSelectEmit {}
+
 export interface IMetalloworkingTableItem {
+  designation: string;
+  name: string;
+  image: string;
   orderedByProduction: number;
   ordered: number;
   dateByUrgency: string;

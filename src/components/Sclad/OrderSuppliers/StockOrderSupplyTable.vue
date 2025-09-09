@@ -501,7 +501,7 @@ th.stock-order-supply-table__th {
 }
 
 .stock-order-supply-table__th_number {
-  width: 65px;
+  width: 45px;
 }
 
 .stock-order-supply-table__th_designation,

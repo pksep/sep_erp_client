@@ -71,11 +71,13 @@
               <h3 class="editor__headings">Параметры</h3>
               <div>
                 <span>Ответственный:</span>
-                <YSelectFilter
+                <YBaseFilter
+                  v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
-                  :options="unwrapTitle(state.getUsers)"
-                  :default-option="defaultOptionResponsible"
+                  default-option="Не выбран"
                   title="Ответственный:"
+                  is-seach
+                  :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
               </div>
@@ -272,6 +274,7 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickType = (equipment: ModelEquipment) => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
   state.entity.parentId = 0;
   if (state.entity.rootParentId === equipment.id) {
     state.entity.rootParentId = 0;
@@ -332,7 +335,10 @@ const handleChangeParent = () => {
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.entity.name);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+  if (
+    state.hashObjet[hash] &&
+    Object.prototype.hasOwnProperty.call(state.hashObjet, hash)
+  ) {
     state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await equipmentStore.checkNameUniq(state.entity.name);

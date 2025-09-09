@@ -18,3 +18,7 @@ button.none {
 td.td-popover {
   padding-left: 5px;
 }
+
+.table-row.active {
+  background-color: var(--blue21);
+}

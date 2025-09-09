@@ -3,7 +3,6 @@ import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { getTimeMinutes } from '@/utils/date/default-date';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
@@ -17,6 +16,11 @@ import { onMounted, onUnmounted, reactive, watch } from 'vue';
 const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   const productionTaskStore = useProductionTaskStore();
   const { handleSwitch, types: switchTypes } = useSwitch([
+    {
+      label: 'Все',
+      value: null
+    },
+
     {
       label: 'Сборка',
       value: EnumSubdivision.Assemble
@@ -38,12 +42,12 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   const state = reactive<{
     isScrolling: boolean;
     items: ITableProductionResultWorkItem[];
-    type: EnumSubdivision;
+    type: EnumSubdivision | null;
     isCanWatch: boolean;
   }>({
     isScrolling: false,
     items: [],
-    type: EnumSubdivision.Assemble,
+    type: null,
     isCanWatch: true
   });
 
@@ -67,7 +71,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
 
       const res = await productionTaskStore.fetchGetResultWorks({
         dateRange: date,
-        subdivisonType: state.type
+        ...(state.type && { subdivisonType: state.type })
       });
 
       if (!res) return;
@@ -111,7 +115,7 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     return {
       countEntity: item.entitiesCount,
       countPosition: item.positionCount,
-      executionTime: getTimeMinutes(item.executionTime),
+      executionTime: item.executionTime,
       id: item.user.id,
       name: item.user.login,
       tabel: item.user.tabel
@@ -123,7 +127,9 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
   };
 
   const handlePrint = (): void => {
-    printFromHtml('.body-production-result-work__table');
+    printFromHtml('#body-production-result-work', {
+      documentTitle: 'Результаты работ'
+    });
   };
 
   onMounted(async () => {

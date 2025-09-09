@@ -131,6 +131,16 @@
                 >{{ toShortText(state.getOneShipments.base) }}</span
               >
             </div>
+            <div :data-testid="`${props.dataTestid}-Manager`">
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Manager-Title`"
+                >Менеджер:</span
+              >
+              <span :data-testid="`${props.dataTestid}-Manager-Link`">{{
+                state.getOneShipments.managers?.login
+              }}</span>
+            </div>
           </div>
           <div
             class="description-section"
@@ -372,19 +382,6 @@ const handleCloseModal = (): void => {
   emit('unmount-close');
 };
 
-watch(
-  () => props.open,
-  async () => {
-    if (!props.idShipments) {
-      handleCloseModal();
-      return;
-    }
-    if (props.open) await loadData();
-    state.openModal = props.open;
-  },
-  { immediate: true }
-);
-
 const handleOpenModalDocument = (): void => {
   state.baseFile = state.getOneShipments.documents.find(
     sh => sh.name === state.getOneShipments.base
@@ -543,6 +540,19 @@ const printSelectedShipments = (): void => {
     `
   });
 };
+
+watch(
+  () => props.open,
+  async () => {
+    if (!props.idShipments) {
+      handleCloseModal();
+      return;
+    }
+    if (props.open) await loadData();
+    state.openModal = props.open;
+  },
+  { immediate: true }
+);
 
 onBeforeMount(async () => {
   await loadData();

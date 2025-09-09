@@ -1,25 +1,26 @@
 <template>
-  <YTableNew
+  <YTable
     class="table-stock-order-items"
     :data-testid="`${props.dataTestid}-TableStockOrderItems-Table`"
   >
     <template #colspan>
-      <colgroup class="table-stock-order-items__clogroup">
-        <col
-          v-if="isEdit"
-          class="table-stock-order-items__col table-stock-order-items__col_edit"
-        />
-        <col class="table-stock-order-items__col" />
-        <col class="table-stock-order-items__col" />
-        <col class="table-stock-order-items__col" />
-        <col class="table-stock-order-items__col" />
-        <col class="table-stock-order-items__col" />
-        <col class="table-stock-order-items__col" />
-      </colgroup>
+      <col v-if="isEdit" style="width: 50px" />
+      <col
+        :style="{ width: isEdit ? '73px' : '115px' }"
+        class="table-stock-order-items__col"
+      />
+      <col class="table-stock-order-items__col" style="width: 100px" />
+      <col
+        class="table-stock-order-items__col"
+        :style="{ width: isEdit ? '225px' : '215px' }"
+      />
+      <col class="table-stock-order-items__col" style="width: 100px" />
+      <col class="table-stock-order-items__col" style="width: 80px" />
+      <col class="table-stock-order-items__col" style="width: 80px" />
     </template>
 
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="table-stock-order-items__head-row"
         :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead`"
       >
@@ -49,6 +50,7 @@
 
         <YTableTh
           class="table-stock-order-items__th"
+          style="padding-inline: 20px"
           :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Designation`"
         >
           {{ $t('stockOrder.complectTable.headers.designation') }}
@@ -81,7 +83,7 @@
         >
           {{ $t('stockOrder.complectTable.headers.numberDone') }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -96,7 +98,7 @@
     </template>
 
     <template #body>
-      <YTableRowNew
+      <YTableRow
         v-for="item in items"
         :key="item.id"
         class="table-stock-order-items__row"
@@ -133,7 +135,7 @@
           class="table-stock-order-items__td"
           :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-Number-${item.id}`"
         >
-          {{ numberOrder + '_' + item.id }}
+          {{ numberOrder }}
         </YTableTd>
 
         <YTableTd
@@ -210,9 +212,9 @@
         >
           {{ item.count_create }}
         </YTableTd>
-      </YTableRowNew>
+      </YTableRow>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
@@ -457,58 +459,5 @@ onMounted(() => {
 
 .table-stock-order-items__td_center {
   text-align: center;
-}
-
-.table-stock-order-items__col:nth-child(1) {
-  width: 115px;
-}
-
-.table-stock-order-items__col:nth-child(2) {
-  width: 100px;
-}
-
-.table-stock-order-items__col:nth-child(3) {
-  width: 225px;
-}
-
-.table-stock-order-items__col:nth-child(4) {
-  width: 100px;
-}
-
-.table-stock-order-items__col:nth-child(5) {
-  width: 80px;
-}
-
-.table-stock-order-items__col:nth-child(6) {
-  width: 80px;
-}
-
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(1) {
-  width: 50px;
-}
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(2) {
-  width: 73px;
-}
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(3) {
-  width: 100px;
-}
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(4) {
-  width: 215px;
-}
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(5) {
-  width: 100px;
-}
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(6) {
-  width: 80px;
-}
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(7) {
-  width: 80px;
 }
 </style>

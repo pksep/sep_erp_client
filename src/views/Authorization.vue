@@ -284,9 +284,13 @@ onMounted(async () => {
     const userList = await usersStore.getAllUsersList();
 
     state.loginData = {
-      tabels: userList.map(item => item.tabel),
+      tabels: userList
+        .map(item => item.tabel)
+        .sort((a, b) => Number(a) - Number(b))
+        .map(String),
       logins: userList.map(item => item.login),
-      profiles: userList
+      profiles: userList,
+      password: ''
     };
 
     const sessionForRemove = state.sessions.filter(

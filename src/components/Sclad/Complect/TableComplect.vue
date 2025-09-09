@@ -127,6 +127,14 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_description_complect"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-descriptionComplect`"
+        >
+          Примечание
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Popover`"
@@ -403,6 +411,14 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Left`"
           >
             {{ item.remaining }}
+          </YTableTd>
+
+          <YTableTd
+            class="table-complect__td"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-descriptionComplect`"
+          >
+            {{ item.descriptionComplect || '-' }}
           </YTableTd>
         </YTableRow>
 
@@ -779,7 +795,7 @@ th.table-complect__th {
 }
 
 .table-complect__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .table-complect__th_image,
@@ -788,7 +804,7 @@ th.table-complect__th {
 }
 
 .table-complect__th_name {
-  width: 356px;
+  width: 250px;
 }
 
 .table-complect__th_ordered,
@@ -806,6 +822,10 @@ th.table-complect__th {
 .table-complect__th_complited,
 .table-complect__th_remaining {
   width: 88px;
+}
+
+.table-complect__th_description_complect {
+  width: 144px;
 }
 
 .table-complect__th_readness {

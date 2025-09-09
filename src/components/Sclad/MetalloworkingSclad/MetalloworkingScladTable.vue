@@ -698,7 +698,7 @@ th.metalloworking-sclad-table__th {
 }
 
 .metalloworking-sclad-table__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .metalloworking-sclad-table__th_image,
@@ -707,7 +707,7 @@ th.metalloworking-sclad-table__th {
 }
 
 .metalloworking-sclad-table__th_name {
-  width: 406px;
+  width: 205px;
 }
 
 .metalloworking-sclad-table__th_ordered-by-production,
@@ -721,6 +721,7 @@ th.metalloworking-sclad-table__th {
 .metalloworking-sclad-table__th_demand {
   width: 88px;
   hyphens: auto;
+  overflow: hidden;
 }
 
 .metalloworking-sclad-table__th_remaining-deficit,

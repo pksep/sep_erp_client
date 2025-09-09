@@ -124,7 +124,6 @@
       <YButton
         type="primary"
         class="editor-buttons__button"
-        disabled
         @click="printPage"
         size="small"
         :data-testid="`MovementObject-ButtonsRight-Print`"
@@ -149,14 +148,13 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import { reactive, computed, onUnmounted } from 'vue';
+import { reactive, computed, onUnmounted, onMounted } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
-import print from 'print-js';
 
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
@@ -164,6 +162,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -220,6 +219,7 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
     state.data = null;
     state.range = null;
     clearHistory();
+    await fetchHistory();
     return;
   }
   state.data = { id: data.id, type: data.type };
@@ -228,7 +228,6 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
 };
 
 const fetchHistory = async (): Promise<void> => {
-  if (!state.data) return;
   state.loader = true;
   if (state.range?.start === null && state.range?.end === null) {
     wrapDate(state.date);
@@ -260,14 +259,7 @@ const callPagination = (event: Event): void => {
 
 const printPage = (): void => {
   state.isPrint = true;
-  print({
-    printable: 'movement-object',
-    type: 'html',
-    targetStyles: ['*'],
-    scanStyles: true,
-    documentTitle: $tt('views.movement.title'),
-    ignoreElements: ['buttons']
-  });
+  printFromHtml('#movement-object');
 };
 
 const unmountCloseWaybillModal = (): void => {
@@ -279,6 +271,11 @@ const openComing = (waybillId: number): void => {
   state.waybillId = waybillId;
   state.isShowWaybillModal = true;
 };
+
+onMounted(async () => {
+  clearHistory();
+  await fetchHistory();
+});
 
 onUnmounted(() => {
   clearHistory();
@@ -317,6 +314,7 @@ onUnmounted(() => {
 
 .movement-object__table {
   height: calc(100vh - 305px);
+  width: calc(100vw - 337px);
 
   & .table-td {
     --td-vertical-padding: 11px;
@@ -327,7 +325,7 @@ onUnmounted(() => {
   }
 
   & th.movement-object-table__th-number {
-    width: 65px;
+    width: 45px;
   }
 
   & th.movement-object-table__th-dateTime {

@@ -2,7 +2,11 @@
   <div data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
-        <YTooltip hint="Дата по срочности" position="top-center">
+        <YTooltip
+          hint="Дата по срочности"
+          position="top-center"
+          style="z-index: 999"
+        >
           <YCalendar
             is-range
             @change="unmountDatepickerRange"
@@ -18,6 +22,7 @@
           is-posible-to-clear
           data-testid="ModalOperationTeh-Content-Block-3-Filter"
           class="modal-operation-teh__filter"
+          style="width: max-content"
           @change="unmountWorkingOperation"
         />
       </div>
@@ -176,7 +181,11 @@ onMounted(async () => {
   & > div {
     display: flex;
     gap: 10px;
-    height: 44px;
+    flex-wrap: wrap;
+
+    @media screen and (width <= 1500px) {
+      flex-wrap: wrap-reverse;
+    }
   }
 }
 

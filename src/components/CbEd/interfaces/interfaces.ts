@@ -10,7 +10,7 @@ export interface IModalBaseCbedProps extends IDataTestidProp, IYModal {
   getListCbed?: boolean;
   listCbed?: IListCbedType[];
   getOne?: boolean;
-  relativeCbedId: number;
+  relativeCbedId?: number;
   parentCbeds?: ModelCbed[];
 }
 
@@ -22,7 +22,6 @@ export interface IModalCbedProps extends IDataTestidProp {
 export interface ITableCbedProps extends IDataTestidProp {
   listCbed?: IListCbedType[];
   idsToIgnore?: number[];
-  width?: string;
   filterParams?: IFilterBaseDetal;
   light?: boolean;
   status?: 'active' | 'passive' | null;

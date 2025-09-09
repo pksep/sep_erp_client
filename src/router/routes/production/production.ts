@@ -1,9 +1,9 @@
 import boardProductionRoute from '@/router/routes/multy-use/board-production';
 import onlineBoardRoute from '@/router/routes/multy-use/online-board';
+import assembleProductionRoute from '@/router/routes/production/assemble/assemble';
+import metalloworkingProductionRoute from '@/router/routes/production/metalloworking/metalloworking';
 import productionTaskRoute from '@/router/routes/production/production-task/production-task';
 import getMultyRoute from '@/router/utils/getMultyRoute';
-import Assembly from '@/views/Assembly/Assembly.vue';
-import Metalloworking from '@/views/Metalloworking/Metalloworking.vue';
 import Production from '@/views/Production/Production.vue';
 import { RouteRecordRaw } from 'vue-router';
 
@@ -14,21 +14,9 @@ const productionChildren: RouteRecordRaw[] = [
     component: Production
   },
 
-  {
-    path: 'assembly',
-    name: 'assembly',
-    component: Assembly,
-    meta: { title: 'Сборка' }
-  },
-
-  {
-    path: 'metalloworking',
-    name: 'metalloworking',
-    component: Metalloworking,
-    meta: { title: 'Металлообработка' }
-  },
-
   productionTaskRoute,
+  metalloworkingProductionRoute,
+  assembleProductionRoute,
 
   getMultyRoute(boardProductionRoute, 'production-board-production'),
 
