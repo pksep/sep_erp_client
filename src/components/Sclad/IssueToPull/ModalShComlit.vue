@@ -46,6 +46,7 @@
               class="editor__information-responsible"
               default-option="Не выбран"
               title="Исполняющий:"
+              is-search
               :options="unwrapTitle(state.getUsers)"
               :data-testid="`${props.dataTestid}-SelectFilter-creater`"
               @change="val => filterUsers(val, 'createrUser')"
@@ -57,6 +58,7 @@
               class="editor__information-responsible"
               default-option="Не выбран"
               title="Ответственный:"
+              is-search
               :options="unwrapTitle(state.getUsers)"
               :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
               @change="val => filterUsers(val, 'responsibleUser')"

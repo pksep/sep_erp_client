@@ -29,6 +29,7 @@
           no-option-text="Все"
           default-option="Все"
           is-posible-to-clear
+          is-search
           :options="state.operations"
           @change="unmountWorkingOperation"
         />

@@ -125,11 +125,12 @@
           <YBaseFilter
             v-model="defaultOptionResponsible"
             class="editor__information-responsible"
-            :options="state.userOptaions"
             default-option="Не выбран"
             title="Исполнители:"
-            @change="filterUsers"
+            is-search
             data-testid="ModalMark-ExecutiveSelect"
+            :options="state.userOptaions"
+            @change="filterUsers"
           />
         </div>
         <div class="block" data-testid="ModalMark-FieldsBlock">
@@ -663,7 +664,7 @@ const handleChangeActualKol = () => {
 };
 
 const filterUsers = (val: string): void => {
-  state.userId = state.userOptaions.find(item => item.value === val)?.id || 0;
+  state.userId = state.userOptaions.find(item => item.key === val)?.id || 0;
 };
 
 const closeModal = (): void => {

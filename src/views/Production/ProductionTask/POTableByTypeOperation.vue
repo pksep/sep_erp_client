@@ -96,11 +96,12 @@
             data-testid="POTableByTypeOperation-TableExecutors"
           >
             <YBaseFilter
-              :model-value="defaultUser?.[inx]?.login"
               default-option="Не выбран"
               style="width: max-content; margin: auto"
               class="editor__information-responsible"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              is-search
+              :model-value="defaultUser?.[inx]?.login"
               :options="state.getUsersForMultiselect"
               @change="val => handleSelectUser(val, item)"
             />
