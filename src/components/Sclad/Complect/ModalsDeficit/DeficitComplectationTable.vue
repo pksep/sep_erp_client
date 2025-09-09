@@ -70,7 +70,7 @@
           rowspan="2"
           :data-testid="`${dataTestid}-HeadRow-CountPerUnit`"
         >
-          Кол-во на единицу
+          Кол-во на ед.
         </YTableTh>
 
         <YTableTh
