@@ -1,5 +1,6 @@
 import type { ModelDocuments } from '@sep-erp-server/zod-shared';
-import type { IDataTestidProp } from '@/utils/types/types';
+import type { ClassValue, IDataTestidProp } from '@/utils/types/types';
+import { IUniTableEmits, IUniTableProps } from '@/UI/interfaces/uni-table';
 
 export interface IAssignProps extends IDataTestidProp {
   modelValue: ModelDocuments;
@@ -50,6 +51,16 @@ export interface ITableDocumentProps extends IDataTestidProp {
 }
 
 export interface IPropsFileWindow extends IDataTestidProp {
+  inModal?: boolean;
+  selectedDocuments?: ModelDocuments[];
+}
+
+export interface ISelectUniTableEmits extends IUniTableEmits<ModelDocuments> {
+  (e: 'unmount-select', val: ModelDocuments[]): void;
+}
+
+export interface ISelectUniTableProps
+  extends IUniTableProps<ModelDocuments & { styleClass: ClassValue }> {
   inModal?: boolean;
   selectedDocuments?: ModelDocuments[];
 }

@@ -193,7 +193,7 @@
     <template v-if="items?.length" #body>
       <YTableRow
         v-for="(item, inx) of items"
-        :key="item.id"
+        :key="`${item.id}_${inx}`"
         data-testid="OperationTable-tbodyRow"
         class="td-row operation-table__row"
       >

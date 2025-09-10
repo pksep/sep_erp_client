@@ -14,7 +14,7 @@
           <col style="width: 45px" />
           <col style="width: 100px" />
           <col style="width: 60px" />
-          <col style="width: 70px" />
+          <col style="width: 100px" />
           <col style="width: 110px" />
           <col style="width: 100px" />
           <col style="width: 100px" />
@@ -46,7 +46,7 @@
               Кол-во на 1 СБ
             </YTableTh>
             <YTableTh data-testid="ComplectationTable-Th-TotalQuantity">
-              Кол-во на складе
+              Свободное кол-во
             </YTableTh>
             <YTableTh
               style="padding-inline: 15px"
@@ -180,7 +180,7 @@
                 class="center"
                 data-testid="ComplectationTable-Td-TotalQuantity"
               >
-                {{ komp.quantityAll }}
+                {{ komp.availableQuantity }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -192,12 +192,13 @@
                 class="center"
                 :class="{
                   center: true,
-                  color_red:
-                    lessPlusNum(komp.quantityAll - komp.needByProduction) < 0
+                  color_red: komp.availableQuantity - komp.needByProduction < 0
                 }"
                 data-testid="ComplectationTable-Td-Deficit-Task"
               >
-                {{ lessPlusNum(komp.quantityAll - komp.needByProduction) }}
+                {{
+                  Math.min(0, komp.availableQuantity - komp.needByProduction)
+                }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -275,7 +276,6 @@ import { IComplectationTableProps } from '@/components/Assembly/interfaces/inter
 import {
   ActionEntityTypes,
   IzdType,
-  lessPlusNum,
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
@@ -437,6 +437,7 @@ onMounted(async () => {
             dificit: cbed.deficit,
             productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
+            availableQuantity: Math.max(cbed.quantity - cbed.in_kit, 0),
             percent
           });
         }
@@ -475,6 +476,7 @@ onMounted(async () => {
             needByProduction: iz.quantity * state.needByParent,
             productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
+            availableQuantity: Math.max(detal.quantity - detal.in_kit, 0),
             percent
           });
         }
@@ -508,7 +510,8 @@ onMounted(async () => {
             needByProduction: iz.quantity * state.needByParent,
             shipmentsKolvo: shipmentsKolvo,
             dificit: mat.deficit,
-            productionOrdered: 0
+            productionOrdered: 0,
+            availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
           });
         }
       } catch (e) {
@@ -540,7 +543,8 @@ onMounted(async () => {
           shipmentsKolvo: shipmentsKolvo,
           dificit: mat.deficit,
           productionOrdered: 0,
-          needByProduction: iz.quantity * state.needByParent
+          needByProduction: iz.quantity * state.needByParent,
+          availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
         });
       }
     } catch (e) {

@@ -48,6 +48,7 @@
               default-option="Все"
               is-show-mini-options
               is-posible-to-clear
+              is-search
               data-testid="Metalloworking-Content-WithFilters-Filters-ExecutorFilter"
               :options="stateMetalloworkinTable.usersOptions"
               :is-opened="state.isShowExecuter"

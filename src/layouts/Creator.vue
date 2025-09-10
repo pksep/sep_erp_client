@@ -143,13 +143,15 @@
                 />
               </div>
               <div>
-                <YSelectFilter
+                <YBaseFilter
+                  v-model="defaultOptionResponsible"
                   class="editor__information-responsible"
-                  :options="unwrapTitle(state.getUsers)"
-                  :default-option="defaultOptionResponsible"
+                  default-option="Не выбран"
                   title="Ответственный:"
-                  @change="filterUsers"
+                  is-search
+                  :options="unwrapTitle(state.getUsers)"
                   :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
+                  @change="filterUsers"
                 />
               </div>
             </div>

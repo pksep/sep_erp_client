@@ -326,6 +326,13 @@ export default {
     timeComplete: 'Время на сборку, ч/мин',
     readinessToComplectation: 'Готово к комплектации'
   },
+  fileTable: {
+    number: '№',
+    type: 'Тип',
+    name: 'Наименование',
+    date: 'Дата',
+    description: 'Примечание'
+  },
   baseModal: {
     add: 'Добавить',
     cancel: 'Отменить',

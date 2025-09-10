@@ -53,17 +53,18 @@
             @change="value => selectTypeFilter('selectReadines', value)"
           />
           <YBaseFilter
+            v-model="state.choosenUsers"
             title="Исполнители:"
+            is-show-mini-options
+            is-posible-to-clear
+            is-search
+            default-option="Все"
             :class="{
               assembly__select: true,
               'assembly__select-margin':
                 props.type === AssemblyTableTypeEnum.assembly
             }"
-            is-show-mini-options
-            is-posible-to-clear
-            default-option="Все"
             :options="state.userInitials"
-            v-model="state.choosenUsers"
             @change="clearBaseFilter"
             @click="selectUser"
           />

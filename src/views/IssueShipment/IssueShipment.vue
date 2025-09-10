@@ -1,11 +1,10 @@
 <template>
-  <BasePage data-testid="IssueShipment">
+  <BasePage data-testid="IssueShipment" id="issue-shipment">
     <template #title> Задачи на отгрузку </template>
     <ShipmentsTableBlock
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
       :is-show-plus="false"
       :is-sclad="false"
-      :is-print="state.isPrint"
       is-show-kit-remnants
       @unmount-select-shipment="unmountSelectShipment"
     />
@@ -119,6 +118,7 @@ import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelShipments } from '@sep-erp-server/zod-shared';
+import print from 'print-js';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
@@ -127,7 +127,6 @@ const state = reactive({
   selectShipments: null,
   tr: null,
   sort_buyer_key: 0,
-  isPrint: false,
   status_sort_key: 0,
 
   promtKeys: null,
@@ -167,8 +166,25 @@ const unmount_promt = async result => {
 };
 
 const printPage = () => {
-  state.isPrint = true;
-  setTimeout(() => (state.isPrint = false));
+  print({
+    printable: 'issue-shipment',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Задачи на отгрузку',
+    font_size: '10pt',
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.8;
+        }
+      }
+    `
+  });
 };
 </script>
 
