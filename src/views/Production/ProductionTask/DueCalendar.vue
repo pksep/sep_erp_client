@@ -36,13 +36,13 @@ const dateMethods = new DateMethods();
 const props = withDefaults(defineProps<IDueCalendarProps>(), {});
 
 const state = reactive<{
-  date: string | Date | null;
-  prevDate: string | Date | null;
+  date: Date | null;
+  prevDate: Date | null;
   changedValue: string | Date | null;
   showModal: boolean;
 }>({
-  date: props.date,
-  prevDate: props.date,
+  date: new Date(props.date),
+  prevDate: new Date(props.date),
   changedValue: null,
   showModal: false
 });
