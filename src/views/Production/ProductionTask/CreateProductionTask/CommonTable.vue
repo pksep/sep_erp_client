@@ -421,7 +421,7 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import ModalDescription from '@/UI/ModalDescription.vue';
 import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
-import { getTime, getTimeMinutes } from '@/utils/date/default-date';
+import { getTimeMinutes } from '@/utils/date/default-date';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
