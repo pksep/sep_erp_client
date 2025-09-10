@@ -9,7 +9,7 @@
         <YSwitch
           @change="switchProductionOperationType"
           :items="['Все', 'Сборка', 'Металлообработка']"
-          :default_item="false"
+          :default-item="false"
           data-testid="ProductionTask-FilterByProductTask"
         />
       </div>
@@ -30,19 +30,25 @@
 
           <FilterStatus
             style="margin-top: 15px"
-            @change="newStatus => (state.status = newStatus)"
+            :selected-values="[stateTaskTable.status]"
+            @change="newStatus => (stateTaskTable.status = newStatus)"
           />
           <div style="margin-top: 15px">
             <TaskTable
               data-testid="ProductionTask-TaskTable"
-              :status="state.status"
-              :production-operation-type="state.productionType"
-              :show-status="state.status !== StatusProductionTaskEnum.archive"
+              :status="stateTaskTable.status"
+              :production-operation-type="
+                stateTaskTable.productionOperationType
+              "
+              :show-status="
+                stateTaskTable.status !== StatusProductionTaskEnum.archive
+              "
               :style="'width: 100%'"
               @unmount-click="selectRows"
               @unmount-dbclick="dbClickRows"
               @change-status="changeStatus"
               @update-data="filterByProductionTask"
+              @unmount-scroll="callPagination"
             />
           </div>
         </div>
@@ -72,7 +78,7 @@
           <TOperationList
             v-if="
               state.tOperationMetallList.length &&
-              state.productionType !== StockOrderType.ass
+              stateTaskTable.productionOperationType !== StockOrderType.ass
             "
             :operations="state.tOperationMetallList"
             :production-type="StockOrderType.metall"
@@ -90,7 +96,7 @@
           <TOperationList
             v-if="
               state.tOpeartionAssemblyList.length &&
-              state.productionType !== StockOrderType.metall
+              stateTaskTable.productionOperationType !== StockOrderType.metall
             "
             :operations="state.tOpeartionAssemblyList"
             :production-type="StockOrderType.ass"
@@ -141,7 +147,7 @@
 <script setup lang="ts">
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
-import { onMounted, reactive, computed } from 'vue';
+import { onMounted, reactive, computed, onUnmounted } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
@@ -161,15 +167,37 @@ import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import Loader from '@/UI/Loader.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
 
 const router = useRouter();
 const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
+const {
+  callPagination,
+  state: stateTaskTable,
+  fetchProductionTask,
+  clearPagination
+} = useTaskTable({
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          if (!state.isFirstLoad) {
+            state.loader = false;
+          }
+        }
+      };
+    }
+  }
+});
 
 const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   userPositions: [],
-  productionType: null,
   getUsers: computed(() => {
     return usersStore.getUsers;
   }),
@@ -184,7 +212,8 @@ const state = reactive({
 
   metaloworkings: [],
   assembles: [],
-  loader: false
+  loader: false,
+  isFirstLoad: true
 });
 
 const unmountCloseModal = (): void => {
@@ -264,17 +293,33 @@ const fetchTOpeartionList = async (
   }
 };
 
-const switchProductionOperationType = async ({ index }): Promise<void> => {
-  if (index === 0) {
-    state.productionType = null;
-    await filterByProductionTask();
-  } else if (index === 1) {
-    state.productionType = StockOrderType.ass;
-    await filterByProductionTask(StockOrderType.ass);
-  } else if (index === 2) {
-    state.productionType = StockOrderType.metall;
-    await filterByProductionTask(StockOrderType.metall);
+/**
+ * Обрабатывает клик по switch
+ * @param data
+ */
+const switchProductionOperationType = async (
+  data: ISwitchEmitItem<number>
+): Promise<void> => {
+  // очищаем данные
+  clearPagination();
+  // в завивисимости от индекса меняем тип
+  if (data.index === 0) {
+    stateTaskTable.productionOperationType = null;
+  } else if (data.index === 1) {
+    stateTaskTable.productionOperationType = StockOrderType.ass;
+  } else if (data.index === 2) {
+    stateTaskTable.productionOperationType = StockOrderType.metall;
   }
+
+  // устанавливаем блок на снятие лоадера при завершение подгрузки задач
+  state.isFirstLoad = true;
+  // подгружаем задачи
+  await fetchProductionTask();
+  //  подгружаем операции и пользователей
+  await filterByProductionTask(stateTaskTable.productionOperationType);
+  // снимаем лоадеры
+  state.isFirstLoad = false;
+  state.loader = false;
 };
 
 const filterByProductionTask = async (
@@ -285,14 +330,18 @@ const filterByProductionTask = async (
   state.selectProductionTaskId = null;
 
   if (!onlyType) {
-    await fetchTOpeartionList({
-      productionOperationType: StockOrderType.ass,
-      productionTaskIds: []
-    });
-    await fetchTOpeartionList({
-      productionOperationType: StockOrderType.metall,
-      productionTaskIds: []
-    });
+    const promises = [
+      fetchTOpeartionList({
+        productionOperationType: StockOrderType.ass,
+        productionTaskIds: []
+      }),
+      fetchTOpeartionList({
+        productionOperationType: StockOrderType.metall,
+        productionTaskIds: []
+      })
+    ];
+
+    await Promise.all(promises);
   } else if (onlyType === StockOrderType.ass) {
     await fetchTOpeartionList({
       productionOperationType: StockOrderType.ass,
@@ -365,16 +414,38 @@ const selectedProductionType = (type: StockOrderType) => {
 
 onMounted(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCache: false });
-  state.assembles = await productionTaskStore.fetchGetTaskForAllUser(
-    EnumSubdivision.Assemble
-  );
-  state.metaloworkings = await productionTaskStore.fetchGetTaskForAllUser(
-    EnumSubdivision.Metaloworking
-  );
+
+  const assembleFetchFunc = async (): Promise<void> => {
+    state.assembles = await productionTaskStore.fetchGetTaskForAllUser(
+      EnumSubdivision.Assemble
+    );
+  };
+
+  const metalloworkingFetchFunc = async (): Promise<void> => {
+    state.metaloworkings = await productionTaskStore.fetchGetTaskForAllUser(
+      EnumSubdivision.Metaloworking
+    );
+  };
+
+  // Вызываем функции одновременно, чтобы не блокировать поочередный вызов
+  const promises = [
+    usersStore.getAllUsers({ light: true, checkedCache: false }),
+    assembleFetchFunc(),
+    metalloworkingFetchFunc(),
+    fetchProductionTask()
+  ];
+  await Promise.all(promises);
+
+  // вызываем после т.к. зависит от результатов предыдущих запросов
+  await filterByProductionTask();
   state.status = StatusProductionTaskEnum.active;
 
   state.loader = false;
+  state.isFirstLoad = false;
+});
+
+onUnmounted(() => {
+  state.isFirstLoad = true;
 });
 </script>
 

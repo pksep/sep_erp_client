@@ -1,7 +1,7 @@
 <template>
   <YTable
     data-testid="TaskTable-Table"
-    @unmount-scroll="callPagination"
+    @unmount-scroll="$emit('unmount-scroll', $event)"
     class="task-table"
   >
     <template #colspan>
@@ -182,17 +182,15 @@
 
 <script setup lang="ts">
 import {
-  GetProductionTaskDtoZodType,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { handleScroll } from '@/utils/pagination';
+import { computed, onMounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
-import { isArray } from 'lodash';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
 import Loader from '@/UI/Loader.vue';
+import { ITaskTableEmit } from '@/components/ProductionTask/interface';
 
 interface ITaskTableProps {
   showStatus: boolean;
@@ -221,50 +219,7 @@ const state = reactive({
   )
 });
 
-const emits = defineEmits([
-  'unmount-click',
-  'change-status',
-  'unmount-dbclick',
-  'update-data'
-]);
-
-watch(
-  () => props.status,
-  async (lastVal, newVal) => {
-    if (lastVal !== newVal) {
-      state.currentPage = 0;
-      state.selectItem = null;
-      productionTaskStore.cleanProductionTask();
-      await fetchTaskList();
-    }
-  }
-);
-
-watch(
-  () => props.productionOperationType,
-  async (lastVal, newVal) => {
-    if (lastVal !== newVal) {
-      state.currentPage = 0;
-      state.selectItem = null;
-      productionTaskStore.cleanProductionTask();
-      await nextTick();
-      await fetchTaskList();
-    }
-  },
-  { deep: true, immediate: true }
-);
-
-watch(
-  () => props.responsibleUserIds,
-  async () => {
-    state.currentPage = 0;
-    state.selectItem = null;
-    productionTaskStore.cleanProductionTask();
-    await nextTick();
-    await fetchTaskList();
-  },
-  { deep: true }
-);
+const emits = defineEmits<ITaskTableEmit>();
 
 const changeStatus = (id: number, newStatus: StatusProductionTaskEnum) =>
   emits('change-status', { id, status: newStatus });
@@ -278,46 +233,6 @@ const dbClick = (item: any): void => {
 const click = (item: any): void => {
   state.selectItem = state.selectItem?.id === item.id ? null : item;
   emits('unmount-click', state.selectItem);
-};
-
-const paginationFetch = async () => {
-  state.currentPage += 1;
-  await fetchTaskList();
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getProductTaskCount,
-    itemsLength: state.getProductionTask.length,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
-};
-
-const fetchTaskList = async () => {
-  state.loader = true;
-  const params: GetProductionTaskDtoZodType = {
-    page: state.currentPage,
-    status: props.status,
-    responsibleUserIds: []
-  };
-
-  if (isArray(props.responsibleUserIds) && props.responsibleUserIds.length)
-    params.responsibleUserIds = props.responsibleUserIds;
-
-  if (props.productionOperationType)
-    params.productionOperationType = props.productionOperationType;
-
-  await productionTaskStore.fetchGetProductionTaskPagination(params);
-
-  if (state.getProductionTask.length < 20 && state.currentPage < 5) {
-    await paginationFetch();
-  } else {
-    emits('update-data');
-  }
-  state.loader = false;
 };
 
 onMounted(async () => {
