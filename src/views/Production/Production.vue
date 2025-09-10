@@ -135,7 +135,6 @@ const state = reactive({
 
   subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
-  loader: true,
   isProductionOpen: true,
   isResultOpen: true
 });
