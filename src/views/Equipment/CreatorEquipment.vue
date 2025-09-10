@@ -76,9 +76,22 @@
                   class="editor__information-responsible"
                   default-option="Не выбран"
                   title="Ответственный:"
-                  is-seach
+                  is-search
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
+                />
+              </div>
+              <div>
+                <span>Тип операции:</span>
+                <YBaseFilter
+                  v-model="defaultOptionOperation"
+                  class="editor__information-responsible"
+                  default-option="Все"
+                  title="Тип операции:"
+                  is-search
+                  is-posible-to-clear
+                  :options="unwrapTitleOperations(state.getTypeOperations)"
+                  @change="handleSelect"
                 />
               </div>
               <div>
@@ -166,7 +179,11 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { ModelEquipment, ModelUser } from '@sep-erp-server/zod-shared';
+import {
+  ModelEquipment,
+  ModelUser,
+  ModelOperation
+} from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
@@ -182,8 +199,10 @@ import { useEquipmentStore } from '@/stores/equipment';
 import AttachProvidersComponent from '@/components/BaseProvider/AttachProvidersComponent.vue';
 import AttachInstrumentComponent from '@/components/Instrument/AttachInstrumentComponent.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { useOperationStore } from '@/stores/operation';
 
 const usersStore = useUsersStore();
+const operationStore = useOperationStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
@@ -207,7 +226,8 @@ const state = reactive({
     providers: [],
     nameInstrument: [],
     parent: null,
-    rootParent: null
+    rootParent: null,
+    typeOperationId: 0
   },
   hashObjet: {},
   loader: false,
@@ -221,6 +241,7 @@ const state = reactive({
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
+  getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
   ),
@@ -239,6 +260,7 @@ const state = reactive({
 const emits = defineEmits(['save']);
 
 const defaultOptionResponsible = ref(null);
+const defaultOptionOperation = ref(null);
 
 const entity = defineModel();
 
@@ -270,8 +292,21 @@ const filterUsers = (val: string): void => {
     state.getUsers.find(item => item.initial === val)?.id || 0;
 };
 
+const handleSelect = (selectedName: string): void => {
+  const typeOperation = state.getTypeOperations.find(
+    t => t.name === selectedName
+  );
+  defaultOptionOperation.value = selectedName;
+  state.entity.typeOperationId = typeOperation?.id || null;
+};
+
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
+
+const unwrapTitleOperations = (
+  objectItems: ModelOperation[]
+): OptionsObject[] =>
+  objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
 
 const clickType = (equipment: ModelEquipment) => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
@@ -370,6 +405,7 @@ const save = async (): Promise<void> => {
   state.formData.append('attention', state.entity.attention);
   state.formData.append('parentId', state.entity.parentId);
   state.formData.append('rootParentId', state.entity.rootParentId);
+  state.formData.append('typeOperationId', state.entity.typeOperationId);
   state.formData.append(
     'companyIds',
     JSON.stringify(state.entity.providers.map(p => p.id))
@@ -410,6 +446,11 @@ onMounted(async () => {
 
   await equipmentStore.fetchAllEquipmentType();
   await equipmentStore.getAllEquipmentPType();
+  await operationStore.getAllTypeOperations();
+
+  defaultOptionOperation.value = state.getTypeOperations.find(
+    val => val.id === state.entity.typeOperationId
+  )?.name;
 
   state.loader = false;
 });
@@ -449,6 +490,7 @@ onMounted(async () => {
       gap: 10px;
 
       & > span {
+        width: 100%;
         font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
