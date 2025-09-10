@@ -102,7 +102,7 @@
           >СВОЕ кол-во</YTableTh
         >
         <YTableTh data-testid="CommonTable-Header-MyProductionTime">
-          Время изготовления своего кол-ва
+          Время изготовления СВОЕго кол-ва ч/м
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -304,7 +304,7 @@
                 class="center"
                 data-testid="CommonTable-Row-ProductionTime"
               >
-                {{ getTimeFromMinuts(item.operationExecutionTime) }}
+                {{ getTimeMinutes(item.operationExecutionTime) }}
               </YTableTd>
               <!-- Время изготовления 1шт -->
               <YTableTd
@@ -326,7 +326,9 @@
                 class="center"
                 data-testid="CommonTable-Row-MyProductionTime"
               >
-                {{ item.operationExecutionTime * item.myQuantity }}
+                {{
+                  getTimeMinutes(item.operationExecutionTime * item.myQuantity)
+                }}
               </YTableTd>
               <!-- Время изготовления СВОЕГО КОЛ-ВО -->
             </template>
@@ -419,7 +421,7 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import ModalDescription from '@/UI/ModalDescription.vue';
 import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
-import { getTime } from '@/utils/date/default-date';
+import { getTime, getTimeMinutes } from '@/utils/date/default-date';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -515,11 +517,6 @@ const toggleEntity = (index: number): void => {
   state.items[index].isSelected = !state.items[index].isSelected;
 
   emitSelectPosition();
-};
-
-const getTimeFromMinuts = (minuts: number): string => {
-  const hour = minuts / 60;
-  return getTime(hour);
 };
 
 const selectAllItem = (): void => {
