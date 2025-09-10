@@ -451,6 +451,7 @@ const updateOperationList = (): void => {
       );
 
       item.selectedUsers.length = 0;
+      item.selectedEquipments.length = 0;
 
       if (!findOper) {
         useArrayOperations.push({
