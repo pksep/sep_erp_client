@@ -219,6 +219,8 @@ const state = reactive({
     company: false,
     provider: false
   },
+  isShowCbedModal: false,
+  isShowProductModal: false,
   infoAccessories: useAccessories({
     entries: props.items,
     functions: {

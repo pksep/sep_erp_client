@@ -539,16 +539,16 @@
         :data-testid="`ComplectKit-Modal-Description`"
       />
       <ModalCbed
-        :id="state.parametrs_cbed"
-        v-if="state.parametrs_cbed"
-        @unmount="state.parametrs_cbed = null"
-        :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
+        :id="state.parametrsCbed"
+        :open="state.isShowCbedModal"
+        :data-testid="`ComplectKit-Modal-Cbed${state.parametrsCbed}`"
+        @unmount="unmountCloseModal"
       />
       <ModalProduct
-        :id="state.parametrs_product"
-        :key="state.productModalKey"
-        v-if="state.parametrs_product"
-        :data-testid="`ComplectKit-Modal-Product${state.parametrs_product}`"
+        :id="state.parametrsProduct"
+        :open="state.isShowProductModal"
+        :data-testid="`ComplectKit-Modal-Product${state.parametrsProduct}`"
+        @unmount="unmountCloseModal"
       />
       <ModalComplectKit
         :data-testid="`ComplectKit-Modal-ComplectKit${state.selectedAssembly?.id}`"
@@ -616,8 +616,8 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -666,10 +666,10 @@ const state = reactive({
   description: '',
 
   showDescription: false,
-  parametrs_cbed: null,
-  cbedModalKey: null,
-  parametrs_product: null,
-  productModalKey: null,
+  parametrsCbed: null,
+  isShowCbedModal: false,
+  parametrsProduct: null,
+  isShowProductModal: false,
   toProductionEntity: null,
   showComplectKitModal: false,
   selectUserIndex: 0,
@@ -704,6 +704,13 @@ const state = reactive({
 });
 
 const shipmentListRef = ref(null);
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.parametrsCbed = null;
+  state.parametrsProduct = null;
+};
 
 watch(
   () => state.sortKitCount,
@@ -905,11 +912,11 @@ const showInformIzdel = ass => {
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');
 
   if (type_izd === IzdType.cbed) {
-    state.parametrs_cbed = cbed.id;
-    state.cbedModalKey = random(1, 999);
+    state.parametrsCbed = cbed.id;
+    state.isShowCbedModal = true;
   } else if (type_izd === IzdType.product) {
-    state.parametrs_product = cbed.id;
-    state.productModalKey = random(1, 999);
+    state.parametrsProduct = cbed.id;
+    state.isShowProductModal = true;
   }
 };
 
