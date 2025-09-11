@@ -54,6 +54,7 @@ export interface ITableItemPopover {
   popover: {
     value: string;
     function: () => void;
+    style?: Record<string, string>;
   }[];
 }
 

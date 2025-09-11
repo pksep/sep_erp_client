@@ -1,6 +1,7 @@
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
+import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType, WorkingItemType } from '@sep-erp-server/zod-shared';
 
 export interface ITableUserByProductionEmployee {
   countPostion: number;
@@ -55,4 +56,49 @@ export interface ITableProductionResultWorkItem {
 
 export interface ITableProductionResultWorkProps extends IDataTestidProp {
   items: ITableProductionResultWorkItem[];
+}
+
+export interface IProductionTaskPosition extends IStateEntity {
+  id: number;
+  idx: number;
+  entityId: number;
+  entityType: WorkingItemType;
+  stockOrderType: StockOrderType;
+  name: string;
+  image: string;
+  designation: string;
+  numberOrder: string;
+  dateUrgency: string;
+  dateShipment: string;
+  ordered: number;
+  planedByProductionTask: number;
+  accessPlaned: number;
+  operations: number;
+  readness: number;
+  deficit: number;
+  timeToProduction: string;
+  myQuantity: number;
+  timeToProductionMyQuantity: string;
+}
+
+export interface IProductionTaskPositionWithAction
+  extends IProductionTaskPosition,
+    ITableItemPopover {}
+
+export interface IProductionTaskPositionTableProps {
+  items: IProductionTaskPosition[];
+}
+
+export interface IProductionTaskPositionQueueItem {
+  id: number;
+  queue: number;
+}
+
+export interface IProductionTaskPositionTableEmit {
+  (e: 'unmount-delete', id: number): void;
+  (
+    e: 'unmount-change-order',
+    quantities: IProductionTaskPositionQueueItem[]
+  ): void;
+  (e: 'unmount-change-quantity', id: number, quantity: number): void;
 }
