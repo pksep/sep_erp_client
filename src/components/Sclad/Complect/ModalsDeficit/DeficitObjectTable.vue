@@ -73,7 +73,7 @@
       >
         <!-- Изображение -->
         <YTableTd
-          class="deficit-object-table__td"
+          class="deficit-object-table__td deficit-object-table__td_image"
           :data-testid="`${dataTestid}-Row-Image`"
         >
           <div
@@ -301,6 +301,10 @@ th.deficit-object-table__th {
   height: 85px;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.deficit-object-table__td_image {
+  --td-vertical-padding: 4px;
 }
 
 .deficit-object-table__image {

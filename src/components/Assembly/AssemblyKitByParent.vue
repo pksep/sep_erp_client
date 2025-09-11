@@ -2,6 +2,7 @@
   <ModalRight
     v-bind="props"
     class="assembly-kit-by-parent"
+    width="758px"
     :loader="stateNew.loader"
     :data-testid
     @unmount-close="closeModal"
@@ -198,19 +199,6 @@ onMounted(async () => {});
 </script>
 
 <style scoped>
-table {
-  width: 100%;
-  margin-bottom: 50px;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  width: 40%;
-}
-.left-block-modal {
-  width: 60%;
-  animation: width-right 1s 1 ease;
-}
-
 .assembly-kit-by-parent__content {
   display: flex;
   flex-direction: column;
