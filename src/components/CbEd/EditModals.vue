@@ -2,9 +2,9 @@
   <div :data-testid="`${props.dataTestid}-EditModals`">
     <ModalCbed
       :id="state.parametrsCbed.id"
-      :key="state.parametrsCbed.key"
-      v-if="state.parametrsCbed.id"
+      :open="state.parametrsCbed.isShow"
       :data-testid="`${props.dataTestid}-ModalCbed`"
+      @unmount="unmountCloseModal"
     />
     <ModalDetal
       :key="state.parametrsDetal.key"
@@ -41,7 +41,7 @@ const props = withDefaults(defineProps<IDataTestidProp>(), {
 const state = reactive({
   parametrsCbed: {
     id: null,
-    key: random(1, 999)
+    isShow: false
   },
   parametrsDetal: {
     id: null,
@@ -56,6 +56,7 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.parametrsMaterial.id = null;
+  state.parametrsCbed.isShow = false;
 };
 
 const ModalDetal = defineAsyncComponent(
