@@ -1,4 +1,4 @@
-import { ITableTaskByUserItem } from '@/components/Production/interface';
+import { ITableTaskByEntityItem } from '@/components/Production/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -19,7 +19,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
 
   const state = reactive<{
     isScrolling: boolean;
-    items: ITableTaskByUserItem[];
+    items: ITableTaskByEntityItem[];
     isCanWatch: boolean;
     page: number;
     status: StatusProductionTaskEnum;
@@ -97,7 +97,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
       commonTimeExecution: number;
       description: string;
     }
-  ): ITableTaskByUserItem => {
+  ): ITableTaskByEntityItem => {
     return {
       id: item.id,
       dateCreate: dateToFormat(item.createdAt),

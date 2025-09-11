@@ -54,7 +54,7 @@
         Производственные задания по пользователю
       </div>
 
-      <TableTaskByUser
+      <TableTaskByEntity
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-Block-Table`"
         :items="stateTasks.items"
@@ -68,7 +68,7 @@
 <script setup lang="ts">
 import useTableTaskByUser from '@/components/Production/extensions/use-table-task-by-user';
 import useTableUserByProductionTask from '@/components/Production/extensions/use-table-user-by-production-task';
-import TableTaskByUser from '@/components/Production/TableTaskByUser.vue';
+import TableTaskByEntity from '@/components/Production/TableTaskByEntity.vue';
 import TableUserByProductionTask from '@/components/Production/TableUserByProductionTask.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { reactive } from 'vue';

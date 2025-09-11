@@ -121,6 +121,7 @@
               is-search
               :model-value="defaultEquipment?.[inx]?.name || ''"
               :options="state.getEquipmentsForMultiselect"
+              tooltip-position="top-right"
               @change="val => handleSelectEquipment(val, item)"
               is-posible-to-clear
             />
