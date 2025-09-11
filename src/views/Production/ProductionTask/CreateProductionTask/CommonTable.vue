@@ -94,7 +94,7 @@
         <YTableTh data-testid="CommonTable-Header-Deficit">Дефицит</YTableTh>
         <YTableTh data-testid="CommonTable-Header-ProductionTime">
           Время изготовления <br />
-          1 шт ч/м
+          1 шт ч/мин
         </YTableTh>
         <YTableTh
           style="padding-inline: 20px"
@@ -102,7 +102,7 @@
           >СВОЕ кол-во</YTableTh
         >
         <YTableTh data-testid="CommonTable-Header-MyProductionTime">
-          Время изготовления СВОЕго кол-ва ч/м
+          Время изготовления СВОЕ ч/мин
         </YTableTh>
       </YHeadTableRow>
     </template>
