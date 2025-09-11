@@ -126,7 +126,7 @@
             >
               <YPopover
                 class="table-equipment-by-production-task__popover"
-                tooltip="Онлайн табло по ПЗ и др."
+                tooltip="Редактор оборудования и др."
                 :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
                 :options="item.popover"
                 :is-show="statePopover.popoverOpen[item.id]"
@@ -321,7 +321,7 @@ const init = (): void => {
       },
 
       {
-        value: 'ПЗ по пользователю',
+        value: 'ПЗ по оборудованию',
         function: () => {
           console.log(item);
         }
