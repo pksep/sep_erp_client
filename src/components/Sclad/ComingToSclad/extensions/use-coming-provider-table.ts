@@ -114,9 +114,8 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
    * TODO расскоментить при реализации бэка
    * @param event
    */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const callPagination = (event: Event): void => {
-    console.log(event);
-
     // handleScroll({
     //   event,
     //   fetchFunction: paginationFetch,

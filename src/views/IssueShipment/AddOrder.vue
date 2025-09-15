@@ -260,6 +260,7 @@
                 title="Менеджер:"
                 class="addorder__select-filter"
                 default-option="Не выбран"
+                is-search
                 :data-testid="`${props.dataTestid}-Base-SelectFilter`"
                 :options="state.userOptions"
                 @change="handleManagerSelect"
@@ -330,7 +331,7 @@
       />
 
       <ModalProduct
-        v-if="state.openModalProduct"
+        :open="state.openModalProduct"
         :id="state.selectedProduct?.id"
         :data-testid="`${props.dataTestid}-ModalProduct`"
         @unmount="state.openModalProduct = false"

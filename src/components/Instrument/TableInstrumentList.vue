@@ -77,8 +77,12 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTableNew.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import { ParametrsType } from '@/UI/types/pagination-table';
+import {
+  IBasePaginationTableNewEmits,
+  ParametrsType
+} from '@/UI/types/pagination-table';
 import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfaces';
+import { ModelInstrument } from '@sep-erp-server/zod-shared';
 
 const instrumentStore = useInstrumentStore();
 
@@ -87,6 +91,8 @@ const props = withDefaults(defineProps<ITableInstrumentList>(), {
   noFilter: false,
   hiddenIds: () => []
 });
+
+const emits = defineEmits<IBasePaginationTableNewEmits<ModelInstrument>>();
 
 const state = reactive({
   showInstrument: false,
@@ -124,8 +130,6 @@ const state = reactive({
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
-const emits = defineEmits(['set']);
-
 const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.selectEntities.typeId === parametrs.id) {
@@ -152,7 +156,7 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
     if (state.getOneNameInstrument?.id !== parametrs.id && !!parametrs.id) {
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
-    emits('set', state.getOneNameInstrument);
+    emits('unmount-set', state.getOneNameInstrument);
   }
 };
 

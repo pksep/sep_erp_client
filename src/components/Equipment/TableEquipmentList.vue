@@ -1,5 +1,9 @@
 <template>
-  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <Filter
+    v-if="props.isFilters"
+    @unmount="unmountFilterParams"
+    disable-sort-by-own
+  />
   <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
@@ -61,11 +65,16 @@ import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import { ParametrsType } from '@/UI/types/pagination-table';
+import {
+  IBasePaginationTableNewEmits,
+  ParametrsType
+} from '@/UI/types/pagination-table';
 import { ITableEquipmentList } from '@/components/Equipment/interfaces/interfaces';
+import { ModelEquipment } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITableEquipmentList>(), {
-  hiddenIds: () => []
+  hiddenIds: () => [],
+  isFilters: true
 });
 
 const equipmentStore = useEquipmentStore();
@@ -106,7 +115,7 @@ const state = reactive({
   }
 });
 
-const emits = defineEmits(['set']);
+const emits = defineEmits<IBasePaginationTableNewEmits<ModelEquipment>>();
 
 const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
@@ -134,7 +143,7 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
     if (state.equipment?.id !== parametrs.id && !!parametrs.id) {
       await equipmentStore.fetchOneEquipment(parametrs.id);
     }
-    emits('set', state.equipment);
+    emits('unmount-set', state.equipment);
   }
 };
 

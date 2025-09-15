@@ -82,7 +82,6 @@
 </template>
 <script setup lang="ts">
 import { useMaterialStore } from '@/stores/material';
-import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import Filter from '@/UI/Filter.vue';
@@ -91,6 +90,10 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import PaginationTable from '@/UI/PaginationTableNew';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { ParametrsType } from '@/UI/types/pagination-table';
+import type {
+  IMaterialTableListProps,
+  IMaterialTableListEmits
+} from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
 
@@ -101,7 +104,7 @@ const props = withDefaults(defineProps<IMaterialTableListProps>(), {
   hiddenIds: () => []
 });
 
-const emits = defineEmits(['set', 'unmountDbClick', 'click']);
+const emits = defineEmits<IMaterialTableListEmits>();
 
 const state = reactive({
   instansLet: props.defaultInstans,
@@ -237,7 +240,7 @@ const paginationFunction = {
  */
 
 const change = async (parametrs: ParametrsType): Promise<void> => {
-  emits('set', null, PaginationTableTypes.item);
+  emits('unmount-set', null, PaginationTableTypes.item);
   if (parametrs.type === PaginationTableTypes.type) {
     if (
       state.selectEntities.typeId === parametrs.id &&
@@ -249,7 +252,11 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
     }
     state.selectEntities.subTypeId = null;
     state.selectEntities.materialId = null;
-    emits('set', state.selectEntities.typeId, PaginationTableTypes.type);
+    emits(
+      'unmount-set',
+      state.selectEntities.typeId,
+      PaginationTableTypes.type
+    );
   }
   if (parametrs.type === PaginationTableTypes.subtype) {
     if (
@@ -261,7 +268,11 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       state.selectEntities.subTypeId = parametrs.id;
     }
     state.selectEntities.materialId = null;
-    emits('set', state.selectEntities.subTypeId, PaginationTableTypes.subtype);
+    emits(
+      'unmount-set',
+      state.selectEntities.subTypeId,
+      PaginationTableTypes.subtype
+    );
   }
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.materialId = parametrs.id;
@@ -291,7 +302,7 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
       }
-      emits('set', state.material, PaginationTableTypes.item);
+      emits('unmount-set', state.material, PaginationTableTypes.item);
     }
   }
 };

@@ -21,9 +21,9 @@ export interface IModalAddEditInstrumentProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalBaseToolProps extends IDataTestidProp, IYModal {
-  listInstrument: any[];
+  listInstrument?: any[];
   typeInstrument: number;
-  get_one: boolean;
+  getOne: boolean;
 }
 
 export interface IModalInformationProps extends IDataTestidProp, IYModal {

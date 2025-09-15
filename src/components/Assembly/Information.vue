@@ -16,156 +16,14 @@
   >
     <div>
       <h3>Информация по {{ state.title }}</h3>
-      <YTable
-        data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"
-        style="width: 520px"
-      >
-        <template #colspan>
-          <col style="width: 100px" />
-          <col style="width: 100px" />
-          <col style="width: 100px" />
-          <col style="width: 170px" />
-          <col />
-        </template>
-        <template #head>
-          <YHeadTableRow
-            style="height: 66px"
-            data-testid="ModalAddWaybill-ShipmentDetailsTable-TableHeaderRow"
-          >
-            <YTableTh
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-OrderNumberColumn"
-            >
-              № заказа
-            </YTableTh>
-            <YTableTh
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-UrgencyDateColumn"
-            >
-              Дата по срочности
-            </YTableTh>
-            <YTableTh
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-PlannedShipmentDateColumn"
-            >
-              Дата плановой отгрузки
-            </YTableTh>
-            <YTableTh
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-CustomerColumn"
-            >
-              Заказчик
-            </YTableTh>
-            <YTableTh
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-QuantityColumn"
-            >
-              Кол-во
-            </YTableTh>
-          </YHeadTableRow>
-        </template>
-        <template #body>
-          <YTableRow
-            v-for="item of state.shipments || []"
-            :key="item.id"
-            data-testid="ModalAddWaybill-ShipmentDetailsTable-TableRow"
-            @click="state.showedModalShipmentId = item.id"
-          >
-            <YTableTd
-              :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-OrderNumberCell`"
-            >
-              {{ item.number_order }}
-            </YTableTd>
-            <YTableTd
-              :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-UrgencyDateCell`"
-            >
-              {{ dateToFormat(item?.date_by_urgency) }}
-            </YTableTd>
-            <YTableTd
-              :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-PlannedShipmentDateCell`"
-            >
-              {{ dateToFormat(item.date_shipments) }}
-            </YTableTd>
-            <YTableTd
-              :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-CustomerCell`"
-            >
-              {{ item?.company?.name }}
-            </YTableTd>
-            <YTableTd
-              class="center"
-              :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-QuantityCell`"
-            >
-              {{ item.kol }}
-            </YTableTd>
-          </YTableRow>
-          <YTableRow
-            data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetRow"
-          >
-            <YTableTd
-              class="center"
-              colspan="5"
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetLabel"
-            >
-              Заказы покупателей
-            </YTableTd>
-          </YTableRow>
-          <YTableRow
-            data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalRow"
-          >
-            <YTableTh
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalQuantityLabel"
-              colspan="5"
-              class="th-blue"
-            >
-              Всего: {{ state.shipmentsKolvo || 0 }}
-            </YTableTh>
-          </YTableRow>
-          <YTableRow
-            data-testid="ModalAddWaybill-ShipmentDetailsTable-StockOrdersHeadingRow"
-          >
-            <YTableTh
-              colspan="5"
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-StockOrdersLabel"
-              class="th-blue"
-            >
-              Заказы склада
-            </YTableTh>
-          </YTableRow>
-          <YTableRow
-            v-for="item of state.stockOrders"
-            :key="item.id"
-            :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow-${item.id}`"
-            @click="state.showedScladOrderId = item.stock_order_id"
-          >
-            <YTableTd
-              colspan="1"
-              :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-OrderNumberCell`"
-            >
-              №{{ item?.stock_order?.number_order }}
-            </YTableTd>
-            <YTableTd class="center">-</YTableTd>
-            <YTableTd class="center">-</YTableTd>
-            <YTableTd
-              class="center"
-              :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-TypeCell`"
-            >
-              {{ 'Склад' }}
-            </YTableTd>
-            <YTableTd
-              class="center"
-              :data-testid="`ModalAddWaybill-ShipmentDetailsTable-StockOrderRow${item.id}-RemainingQuantityCell`"
-            >
-              {{ item.count_shipments - item.count_create }}
-            </YTableTd>
-          </YTableRow>
-          <YTableRow
-            data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalLeftToDoRow"
-          >
-            <YTableTh
-              data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalLeftToDoLabel"
-              colspan="5"
-              class="th-blue"
-            >
-              Всего: {{ state.allKolvo || 0 }}
-            </YTableTh>
-          </YTableRow>
-        </template>
-      </YTable>
+
+      <TableAssemblyOrders
+        class="information__orders-table"
+        :shipemnt-orders="state.shipments"
+        :storage-orders="state.stockOrders"
+        :total-shipment-count="state.shipmentsKolvo"
+        :total-storage-count="state.allKolvo"
+      />
     </div>
 
     <div data-testid="ModalAddWaybill-WaybillDetails-InfoBlock">
@@ -316,7 +174,6 @@ import { computed, onMounted, reactive } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
 import {
   ActionEntityTypes,
-  dateToFormat,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
@@ -335,6 +192,8 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
 import { useProductionTaskStore } from '@/stores/production-task';
+import useAssemblyOrders from '@/components/Assembly/extenstions/use-assembly-orders';
+import TableAssemblyOrders from '@/components/Assembly/TableAssemblyOrders.vue';
 
 const techProcessStore = useTechProcess();
 const metalworkingStore = useMetalworkingStore();
@@ -342,6 +201,7 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const productionTaskStore = useProductionTaskStore();
+const { getShipmentOrder, getStorageOrder } = useAssemblyOrders();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Container-Root'
@@ -442,8 +302,8 @@ onMounted(async () => {
   }
 
   if (result) {
-    state.shipments = result.shipments || [];
-    state.stockOrders = result.stock_orders_items || [];
+    state.shipments = result.shipments.map(getShipmentOrder) || [];
+    state.stockOrders = result.stock_orders_items.map(getStorageOrder) || [];
 
     state.shipmentsKolvo = result.shipments.reduce(
       (sum, shipment) => sum + shipment.kol,
@@ -508,5 +368,10 @@ h3 {
 
 .table-td {
   word-break: break-word;
+}
+
+.information__orders-table {
+  width: 520px;
+  --table-assembly-orders-th-customer-width: 168px;
 }
 </style>

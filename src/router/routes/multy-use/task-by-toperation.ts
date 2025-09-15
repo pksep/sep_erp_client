@@ -6,7 +6,12 @@ const taskByToperationRoute: RouteRecordRaw = {
   component: TaskByTOperation,
   meta: {
     title: 'Производственные задания по операции'
-  }
+  },
+  props: route => ({
+    productionOperationType: route.query.productionOperationType,
+    tOperationId: route.query.tOperationId,
+    productionTaskIds: route.query.productionTaskIds
+  })
 };
 
 export default taskByToperationRoute;

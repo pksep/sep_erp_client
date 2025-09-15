@@ -242,9 +242,9 @@
       />
 
       <ModalCbed
+        :open="state.isShowCbedModal"
         :id="state.entityId"
         @unmount="unmountModalInfo"
-        v-if="state.entityType === ActionEntityTypes.cbed && state.entityId"
         :data-testid="`${props.dataTestid}-ModalCbed`"
       />
 
@@ -311,6 +311,7 @@ const state = reactive({
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   isShowAssembleOperationPathModal: false,
+  isShowCbedModal: false,
   assembleId: null,
   metalloworkingId: null,
   komplect: [],
@@ -325,6 +326,7 @@ const state = reactive({
 const unmountModalInfo = (): void => {
   state.entityId = null;
   state.entityType = null;
+  state.isShowCbedModal = false;
 };
 
 const openModalInfo = (item: any): void => {
@@ -437,7 +439,7 @@ onMounted(async () => {
             dificit: cbed.deficit,
             productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
-            availableQuantity: Math.max(iz.quantity - cbed.in_kit, 0),
+            availableQuantity: Math.max(cbed.quantity - cbed.in_kit, 0),
             percent
           });
         }
@@ -476,7 +478,7 @@ onMounted(async () => {
             needByProduction: iz.quantity * state.needByParent,
             productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
-            availableQuantity: Math.max(iz.quantity - detal.in_kit, 0),
+            availableQuantity: Math.max(detal.quantity - detal.in_kit, 0),
             percent
           });
         }
@@ -511,7 +513,7 @@ onMounted(async () => {
             shipmentsKolvo: shipmentsKolvo,
             dificit: mat.deficit,
             productionOrdered: 0,
-            availableQuantity: Math.max(iz.quantity - mat.in_kit, 0)
+            availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
           });
         }
       } catch (e) {
@@ -544,7 +546,7 @@ onMounted(async () => {
           dificit: mat.deficit,
           productionOrdered: 0,
           needByProduction: iz.quantity * state.needByParent,
-          availableQuantity: Math.max(iz.quantity - mat.in_kit, 0)
+          availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
         });
       }
     } catch (e) {

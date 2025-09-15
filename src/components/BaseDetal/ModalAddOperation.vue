@@ -21,6 +21,7 @@
                   v-model="defaultOption"
                   class="modal-operation__select"
                   default-option="Не выбран"
+                  is-search
                   :options="unwrapTitle(state.getTypeOperations)"
                   title="Вид операции:"
                   @change="handleSelect"
