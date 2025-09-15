@@ -95,6 +95,27 @@
               </YTableTh>
               <YTableTh
                 class="table-yui-kit__th colored"
+                width="85"
+                :data-testid="`${props.dataTestid}-Thead-TimeMetalloworking`"
+              >
+                Время на МО ч/мин
+              </YTableTh>
+              <YTableTh
+                class="table-yui-kit__th colored"
+                width="90"
+                :data-testid="`${props.dataTestid}-Thead-TimeAssemble`"
+              >
+                Время на сборку ч/мин
+              </YTableTh>
+              <YTableTh
+                class="table-yui-kit__th colored"
+                width="104"
+                :data-testid="`${props.dataTestid}-Thead-TimeAtAll`"
+              >
+                Общая трудоемкость ч/мин
+              </YTableTh>
+              <YTableTh
+                class="table-yui-kit__th colored"
                 width="179"
                 :data-testid="`${props.dataTestid}-Thead-Main`"
               >
@@ -319,6 +340,35 @@
                 {{ daysToGo(shipments.date_shipments) }}
               </YTableTd>
               <YTableTd
+                class="table-yui-kit__td center"
+                width="85"
+                :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+              >
+                {{
+                  calculateProducitonTime(
+                    shipments?.product?.production_time_metalloworking
+                  )
+                }}
+              </YTableTd>
+              <YTableTd
+                class="table-yui-kit__td center"
+                width="90"
+                :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+              >
+                {{
+                  calculateProducitonTime(
+                    shipments?.product?.production_time_assemble
+                  )
+                }}
+              </YTableTd>
+              <YTableTd
+                class="table-yui-kit__td center"
+                width="104"
+                :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+              >
+                {{ calculateTotalProducitonTime(shipments?.product) }}
+              </YTableTd>
+              <YTableTd
                 :class="{
                   'table-yui-kit__td left': true,
                   link: !!shipments.base
@@ -507,7 +557,10 @@ import { showMessage, toShortText } from '@/utils/';
 import {
   dateToFormat,
   IzdType,
-  ModelShipments
+  ModelShipments,
+  ProductionTimeType,
+  OperationTime,
+  ModelProduct
 } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -724,6 +777,30 @@ const dateDifferenceHandle = (date1: string, date2: string) => {
   const diffInDays = diffInMillis / (1000 * 60 * 60 * 24);
 
   return Math.ceil(diffInDays);
+};
+
+const calculateProducitonTime = (operationTime: ProductionTimeType): string => {
+  if (!operationTime) return '0.00 / 0';
+
+  const productionTime = new OperationTime(operationTime);
+
+  return `${Number((productionTime.count / 60).toFixed(2))} / ${Math.ceil(productionTime.count)}`;
+};
+
+const calculateTotalProducitonTime = (entity: ModelProduct): string => {
+  if (!entity) return '0.00 / 0';
+
+  const productionTimeAssemble = new OperationTime(
+    entity.production_time_assemble
+  );
+  const productionTimeMetalloworking = new OperationTime(
+    entity.production_time_metalloworking
+  );
+
+  const totalProductionTime =
+    productionTimeAssemble.count + productionTimeMetalloworking.count;
+
+  return `${Number((totalProductionTime / 60).toFixed(2))} / ${Math.ceil(totalProductionTime)}`;
 };
 
 const daysToGo = (isoDateString: string) => {

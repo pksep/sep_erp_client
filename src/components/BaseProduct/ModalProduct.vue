@@ -161,34 +161,145 @@
       />
       <div
         class="short-information__category"
-        :data-testid="`${props.dataTestid}-Category-Characteristics`"
+        :data-testid="`${props.dataTestid}-Category`"
       >
         <h4
           class="short-information__category-title"
-          :data-testid="`${props.dataTestid}-CategoryCharacteristics-Title`"
+          :data-testid="`${props.dataTestid}-CategoryCharactestic-Title`"
         >
           Характеристики
         </h4>
         <div
           class="short-information__characteristic-border"
-          :data-testid="`${props.dataTestid}-Characteristic-Border`"
+          :data-testid="`${props.dataTestid}-CategoryCharactestic-Border`"
         >
           <div
-            class="short-information__characteristic short-information__characteristic_har"
+            class="short-information__characteristic__scoped short-information__characteristic_har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+          >
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+            </span>
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              ЕИ
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+              >Значение
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic__scoped short-information__characteristic_har"
             v-for="har in state.selectedProduct.characteristic"
             :key="har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
-              class="short-information__characteristic-title"
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
               :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
             >
               {{ har?.name }}
             </span>
             <span
-              class="short-information__characteristic-items"
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              {{ har.ez }}
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title"
               :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >{{ har?.znach }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic__scoped short-information__characteristic_har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+          >
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              Общее время на металлообработку
+            </span>
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              ч
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+              >{{
+                calculateProducitonTime(
+                  state.selectedProduct.production_time_metalloworking
+                )
+              }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic__scoped short-information__characteristic_har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+          >
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              Общее время на сборку
+            </span>
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              ч
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+            >
+              {{
+                calculateProducitonTime(
+                  state.selectedProduct.production_time_assemble
+                )
+              }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic__scoped short-information__characteristic_har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+          >
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              Общая трудоемкость
+            </span>
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              ч
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+              >{{
+                Number(
+                  calculateProducitonTime(
+                    state.selectedProduct.production_time_metalloworking
+                  ) +
+                    calculateProducitonTime(
+                      state.selectedProduct.production_time_assemble
+                    )
+                ).toFixed(2)
+              }}
             </span>
           </div>
         </div>
@@ -288,7 +399,9 @@ import {
   ActionEntityTypes,
   IzdType,
   ModuleInclude,
-  openInNewTab
+  openInNewTab,
+  OperationTime,
+  ProductionTimeType
 } from '@sep-erp-server/zod-shared';
 
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
@@ -338,6 +451,14 @@ const openInNewTabHandle = () => {
     }
   });
   openInNewTab(route.fullPath);
+};
+
+const calculateProducitonTime = (operationTime: ProductionTimeType): number => {
+  if (!operationTime) return 0;
+
+  const productionTime = new OperationTime(operationTime);
+
+  return Number((productionTime.count / 60).toFixed(2));
 };
 
 const createTechProcess = () => {
@@ -408,4 +529,29 @@ const changeSlide = (id: number): void => {
 
 <style scoped>
 @import url('@/assets/style/short-information.css');
+
+.short-information__characteristic__scoped {
+  display: grid;
+  grid-template-columns: 0.4fr 0.3fr 0.3fr;
+  align-items: center;
+
+  & .short-information__characteristic-title {
+    padding: 11.5px 8px;
+    font-size: 14px;
+    border-right: 0.5px solid var(--grey3);
+    border-bottom: 0.5px solid var(--grey3);
+    color: #1d2433;
+    text-align: center;
+  }
+
+  & .short-information__characteristic-title__blue {
+    background: var(--blue9);
+    width: 100%;
+    height: 100%;
+    display: flex;
+    font-weight: bold;
+    align-items: center;
+    justify-content: center;
+  }
+}
 </style>
