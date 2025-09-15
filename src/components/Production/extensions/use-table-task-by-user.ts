@@ -122,12 +122,6 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
     }
   };
 
-  const getTime = (hour: number): string => {
-    const minuts = Number((hour * 60).toFixed(2));
-    hour = Number(hour.toFixed(2));
-    return `${hour} / ${minuts}`;
-  };
-
   const reset = (): void => {
     state.isCanWatch = false;
     state.responsibleUserIds = [];
