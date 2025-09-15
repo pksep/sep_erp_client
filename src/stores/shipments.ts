@@ -150,9 +150,15 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchShipmentsPagination(
-      data: ShipmentsPaginateDto
-    ): Promise<IPaginationReturnData<ModelShipments>> {
+    async fetchShipmentsPagination(data: ShipmentsPaginateDto): Promise<
+      IPaginationReturnData<ModelShipments> & {
+        resultProductionTime: {
+          metaloworkingTime: number;
+          assembleTime: number;
+          totalTime: number;
+        };
+      }
+    > {
       const formattedData = {
         ...data
       };
