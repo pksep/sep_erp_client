@@ -158,7 +158,7 @@
 
           <!-- ФИО -->
           <YTableTd
-            class="table-user-by-production-task__td"
+            class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-Name`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
