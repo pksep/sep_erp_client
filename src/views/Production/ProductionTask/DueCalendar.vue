@@ -20,7 +20,7 @@
   </YDialog>
 </template>
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { DateMethods, dateToFormat } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { useProductionTaskStore } from '@/stores/production-task';
@@ -36,16 +36,23 @@ const dateMethods = new DateMethods();
 const props = withDefaults(defineProps<IDueCalendarProps>(), {});
 
 const state = reactive<{
-  date: string | Date | null;
-  prevDate: string | Date | null;
+  date: Date | null;
+  prevDate: Date | null;
   changedValue: string | Date | null;
   showModal: boolean;
 }>({
-  date: props.date,
-  prevDate: props.date,
+  date: new Date(props.date),
+  prevDate: new Date(props.date),
   changedValue: null,
   showModal: false
 });
+
+watch(
+  () => props.date,
+  () => {
+    state.date = props.date;
+  }
+);
 
 const openModalUrgency = (newVal: string | Date): void => {
   state.changedValue = newVal;

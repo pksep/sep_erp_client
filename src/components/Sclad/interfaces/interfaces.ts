@@ -45,7 +45,7 @@ export interface IModalMarkProps extends IDataTestidProp {
 export interface IModalNeedShipmentsToScladProps
   extends IDataTestidProp,
     IYModal {
-  type: IzdType | null;
+  type: IzdType | undefined | null;
   id: number | null | undefined;
   acess?: boolean;
 }

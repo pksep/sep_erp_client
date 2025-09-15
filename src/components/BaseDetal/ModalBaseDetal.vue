@@ -9,7 +9,7 @@
     v-model="stateSelect.selected"
     @response="response"
     @response-add="responseAdd"
-    @setIgnoreIds="setIgnoreIds"
+    @set-ignore-ids="setIgnoreIds"
     @unmount="closeMainModal"
   >
     <TableProduct

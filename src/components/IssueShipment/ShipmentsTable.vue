@@ -275,8 +275,8 @@
               <YTableTd
                 class="table-yui-kit__td left link"
                 :width="props.inModal ? '190' : '251'"
-                @click.stop="state.selectedProductId = shipments.product?.id"
-                @dblclick.stop="state.selectedProductId = shipments.product?.id"
+                @click.stop="handleClickName(shipments.product?.id)"
+                @dblclick.stop="handleClickName(shipments.product?.id)"
                 :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
               >
                 <div
@@ -487,10 +487,10 @@
         @close="state.showWaybill = false"
       />
       <ModalProduct
-        v-if="!!state.selectedProductId"
+        :open="state.isShowProductModal"
         :id="state.selectedProductId"
-        @unmount="state.selectedProductId = null"
         :data-testid="`${props.dataTestid}-ModalProduct`"
+        @unmount="unmountCloseModal"
       />
       <ModalCompany
         :open="state.showModalBuyer"
@@ -549,6 +549,7 @@ const state = reactive({
 
   arrShipmentsState: [],
 
+  isShowProductModal: false,
   showDescriptionModal: false,
   description: '',
 
@@ -593,6 +594,11 @@ const state = reactive({
   showModalBuyer: false,
   selectedShipments: []
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowProductModal = false;
+  state.selectedProductId = null;
+};
 
 const isDisabledStatus = (status: string) =>
   state.disabledStatuses.includes(status);
@@ -653,6 +659,12 @@ const updateClearPagination = async () => {
   state.loader = true;
   state.currentPage = 0;
   await updateData();
+};
+
+const handleClickName = (id?: number): void => {
+  if (!id) return;
+  state.selectedProductId = id;
+  state.isShowProductModal = true;
 };
 
 const openPopover = (id: number): void => {

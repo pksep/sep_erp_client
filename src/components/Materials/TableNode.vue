@@ -173,14 +173,12 @@
     />
     <ModalCbed
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
-      v-if="state.parametrs_cbed"
+      :open="state.isShowCbedModal"
       :data-testid="`TableNode-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
-      :key="state.product_modal_key"
-      v-if="state.parametrs_product"
+      :open="state.isShowProductModal"
       :data-testid="`TableNode-ModalProduct${state.parametrs_product}`"
     />
   </div>
@@ -216,10 +214,10 @@ const state = reactive({
   tr: null,
   detalModalKey: random(1, 999),
   parametrs_detal: null,
-  cbedModalKey: random(1, 999),
+  isShowCbedModal: false,
   parametrs_cbed: null,
   parametrs_product: null,
-  product_modal_key: random(1, 999)
+  isShowProductModal: false
 });
 
 const setTr = e => {
@@ -234,13 +232,13 @@ const setDetals = (detal, e) => {
 
 const setCbed = (cbed, e) => {
   setTr(e);
-  state.cbedModalKey = random(1, 999);
+  state.isShowCbedModal = false;
   state.parametrs_cbed = cbed.id;
 };
 
 const setProduct = (product, e) => {
   setTr(e);
-  state.product_modal_key = random(1, 999);
+  state.isShowProductModal = true;
   state.parametrs_product = product.id;
 };
 

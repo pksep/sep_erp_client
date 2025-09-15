@@ -518,17 +518,15 @@
         />
 
         <ModalCbed
-          v-if="state.isShowCbed"
+          :open="state.isShowCbed"
           :id="state.selectedId"
-          :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalCbed${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          v-if="state.isShowProduct"
+          :open="state.isShowProduct"
           :id="state.selectedId"
-          :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalProduct${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
@@ -564,14 +562,10 @@
           :data-testid="`${props.dataTestid}-ModalOperationPath`"
           @unmount-close="unmountCloseModal"
         />
-
-        <ModalDeficitForObject
-          v-if="state.isShowDeficit"
-          :assemblyIdProps="state.selectedId"
-          :key="state.keyModal"
-          :prev-izd="[]"
-          :data-testid="`${props.dataTestid}-ModalDeficitForObject${state.keyModal}`"
-          @unmount="unmountCloseModal"
+        <ModalDeficitForObjectNew
+          :open="state.isShowDeficit"
+          :assemble-id="state.selectedId"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -591,7 +585,7 @@ import {
   ITableComplectNewProps
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
-import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject.vue';
+import ModalDeficitForObjectNew from '@/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';

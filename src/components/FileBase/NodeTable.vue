@@ -84,7 +84,6 @@ watch(
   background: white;
   &:has(.node-table__no-accessory) {
     align-items: center;
-    height: 100%;
     font-size: 18px;
   }
   & .node-table__btns {

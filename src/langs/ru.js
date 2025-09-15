@@ -327,6 +327,13 @@ export default {
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
     timeComplete: 'Время на сборку, ч/мин'
   },
+  fileTable: {
+    number: '№',
+    type: 'Тип',
+    name: 'Наименование',
+    date: 'Дата',
+    description: 'Примечание'
+  },
   baseModal: {
     add: 'Добавить',
     cancel: 'Отменить',
