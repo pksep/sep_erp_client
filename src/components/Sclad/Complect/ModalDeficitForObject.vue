@@ -1176,8 +1176,10 @@ const pushingComplect = async (): Promise<void> => {
         id: cbed.id
       });
 
+      const lastAssemble = assemble?.pop();
+
       cbed.assemble = assemble?.length
-        ? await assembleStore.fetchAssembleById(assemble?.pop().id)
+        ? await assembleStore.fetchAssembleById(lastAssemble?.id)
         : null;
 
       const { needs_by_parent_scald_orders } =
@@ -1218,13 +1220,14 @@ const pushingComplect = async (): Promise<void> => {
       });
 
       detal.metaloworking = null;
+      const lastMetalloworking = metaloworking[metaloworking?.length - 1];
       if (
         metaloworking?.length &&
-        metaloworking[metaloworking?.length - 1]?.id &&
-        !metaloworking[metaloworking?.length - 1]?.ban
+        lastMetalloworking?.id &&
+        !lastMetalloworking?.ban
       ) {
         detal.metaloworking = await metalWorkingStore.fetchMetaloworkingById(
-          metaloworking[0].id
+          lastMetalloworking.id
         );
       }
 
