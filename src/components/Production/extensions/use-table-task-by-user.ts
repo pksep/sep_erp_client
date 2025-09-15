@@ -1,5 +1,6 @@
 import { ITableTaskByUserItem } from '@/components/Production/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -102,7 +103,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
       id: item.id,
       dateCreate: dateToFormat(item.createdAt),
       type: getType(item.working_type),
-      timeExecution: getTime(item.commonTimeExecution),
+      timeExecution: getTimeMinutes(item.commonTimeExecution),
       totalPercent: 0,
       dateExecution: dateToFormat(item.due_data),
       description: item.description

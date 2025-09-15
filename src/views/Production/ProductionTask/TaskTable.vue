@@ -32,7 +32,7 @@
         >
         <YTableTh data-testid="TaskTable-Th-DateCreate">Дата создания</YTableTh>
         <YTableTh data-testid="TaskTable-Th-TypePZ" style="padding-inline: 10px"
-          >ПЗ на СБ/МО</YTableTh
+          >ПЗ на Сборку/МО</YTableTh
         >
         <YTableTh
           data-testid="TaskTable-Th-TimeExecution"
@@ -43,12 +43,15 @@
         <YTableTh data-testid="TaskTable-Th-PrecentExecution">
           Общий % выполнения
         </YTableTh>
+
         <YTableTh
           data-testid="TaskTable-Th-DateDone"
           :style="{ 'padding-inline': props.inModal ? 0 : '40px' }"
           >Дата выполнения</YTableTh
         >
-        <YTableTh data-testid="TaskTable-Th-Description">Примечание</YTableTh>
+
+        <YTableTh data-testid="TaskTable-Th-Description">Описание</YTableTh>
+
         <YTableTh v-if="props.showStatus" data-testid="TaskTable-Th-Status">
           Статус
         </YTableTh>
