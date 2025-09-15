@@ -53,6 +53,7 @@
       :data-testid="`${dataTestid}-Block`"
     >
       <div
+        v-if="stateTasks.items.length"
         class="body-user-by-production-task__title"
         :data-testid="`${dataTestid}-Block-Title`"
       >
@@ -67,7 +68,7 @@
       </div>
 
       <TableTaskByUser
-        v-else
+        v-else-if="stateTasks.items.length"
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-Block-Table`"
         :items="stateTasks.items"

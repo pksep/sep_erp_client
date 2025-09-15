@@ -40,9 +40,7 @@
               :production-operation-type="
                 stateTaskTable.productionOperationType
               "
-              :show-status="
-                stateTaskTable.status !== StatusProductionTaskEnum.archive
-              "
+              show-status
               :style="'width: 100%'"
               @unmount-click="selectRows"
               @unmount-dbclick="dbClickRows"

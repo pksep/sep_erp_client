@@ -156,7 +156,12 @@
           @dblclick.stop
           @click.stop
         >
-          <div v-if="props.inModal">
+          <div
+            v-if="
+              props.inModal || item.status === StatusProductionTaskEnum.archive
+            "
+            class="task-table__wrapper"
+          >
             <YBadges
               disabled
               :type="
@@ -172,7 +177,7 @@
           <div v-else class="task-table__wrapper">
             <SelectStatus
               data-testid="TaskTable-Td-StatusSelect"
-              @change="newVal => changeStatus(item.id, newVal)"
+              @change="newVal => changeStatus(item, newVal)"
               v-model="item.status"
             />
           </div>
@@ -224,8 +229,12 @@ const state = reactive({
 
 const emits = defineEmits<ITaskTableEmit>();
 
-const changeStatus = (id: number, newStatus: StatusProductionTaskEnum) =>
+const changeStatus = (item: any, newStatus: StatusProductionTaskEnum) => {
+  if (item.status === StatusProductionTaskEnum.archive) return;
+
+  const id = item.id;
   emits('change-status', { id, status: newStatus });
+};
 
 const dbClick = (item: any): void => {
   state.selectItem = item;
