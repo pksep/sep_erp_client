@@ -112,43 +112,41 @@
           />
 
           <ModalCbed
-            :key="state.modalCbedKey"
-            v-if="state.modalCbedKey"
+            :open="state.isShowCbedModal"
             :id="state.entityId"
+            @unmount="unmountCloseModal"
           />
           <ModalDetal
             :key="state.modalDetalKey"
             v-if="state.modalDetalKey"
             :id="state.entityId"
+            @unmount="unmountCloseModal"
           />
 
           <ModalProduct
-            :key="state.modalProductKey"
-            v-if="state.modalProductKey"
+            :open="state.isShowProductModal"
             :id="state.entityId"
+            @unmount="unmountCloseModal"
           />
 
           <ModalTechProcess
             v-if="state.modalTechProcessKey"
             :key="state.modalTechProcessKey"
             :tech-process-id="state.entityId"
+            @close="unmountCloseModal"
           />
 
           <ModalShipments
-            @unmount-close="
-              () => {
-                state.modalShipmentKey = null;
-              }
-            "
             :open="Boolean(state.modalShipmentKey)"
             v-if="state.modalShipmentKey"
             :id-shipments="state.entityId"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalUpComing
-            @unmount-close="unmountCloseModal"
             :open="state.isShowWaybillModal"
             :waybill-id="state.entityId"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalShComlitUpdate
@@ -163,6 +161,7 @@
             :update="true"
             :is-hide-complet="true"
             :markId="state.entityId"
+            @close="unmountCloseModal"
           />
         </Teleport>
       </template>
@@ -209,8 +208,6 @@ const state = reactive<{
   parametrs: any;
   selectedActionId: number | null;
   modalDetalKey: number | null;
-  modalCbedKey: number | null;
-  modalProductKey: number | null;
   modalDocumentKey: number | null;
   modalMarkKey: number | null;
   modalTechProcessKey: number | null;
@@ -221,6 +218,8 @@ const state = reactive<{
   isShowShComplitModal: boolean;
   isShowWaybillModal: boolean;
   openActionChain: boolean;
+  isShowProductModal: boolean;
+  isShowCbedModal: boolean;
   openPopover: {
     [key: number]: boolean;
   };
@@ -248,19 +247,28 @@ const state = reactive<{
   ),
   parametrs: null,
   modalDetalKey: null,
-  modalCbedKey: null,
-  modalProductKey: null,
   modalDocumentKey: null,
   modalMarkKey: null,
   modalTechProcessKey: null,
   modalOperationKey: null,
   modalShipmentKey: null,
+  isShowCbedModal: false,
+  isShowProductModal: false,
   isShowShComplitModal: false,
   isShowWaybillModal: false,
   openPopover: {}
 });
 
 const unmountCloseModal = (): void => {
+  state.modalDetalKey = null;
+  state.modalDocumentKey = null;
+  state.modalMarkKey = null;
+  state.modalTechProcessKey = null;
+  state.modalOperationKey = null;
+  state.modalShipmentKey = null;
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.entityId = null;
   state.isShowShComplitModal = false;
   state.isShowWaybillModal = false;
 };
@@ -288,11 +296,11 @@ const checkModalType = item => {
       state.entityId = item.detal_id;
       break;
     case ActionEntityTypes.cbed:
-      state.modalCbedKey = random(1, 999);
+      state.isShowCbedModal = true;
       state.entityId = item.cbed_id;
       break;
     case ActionEntityTypes.product:
-      state.modalProductKey = random(1, 999);
+      state.isShowProductModal = true;
       state.entityId = item.product_id;
       break;
     case ActionEntityTypes.material:

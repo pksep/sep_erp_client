@@ -718,7 +718,7 @@ const handleCreateWaybill = async (): Promise<void> => {
 
   if (props.type === WaybilTypeComingEnums.provider)
     return showMessage('', 'Пока что данный функционал не работает', 'i');
-
+  state.loader = true;
   const documentsIds = state.documents.map(document => document.id);
 
   if (props.type === WaybilTypeComingEnums.cbed) {
@@ -738,6 +738,7 @@ const handleCreateWaybill = async (): Promise<void> => {
   const productList = getProductList(state.choosedComing);
 
   if (productList.length === 0) {
+    state.loader = false;
     return showMessage('', 'Выберите позиции для прихода', 'w');
   }
 
@@ -753,6 +754,7 @@ const handleCreateWaybill = async (): Promise<void> => {
 
   if (res !== null) {
     showMessage('', 'Приход создан', 's');
+    state.loader = false;
     emit('unmount-create', res);
   }
 };

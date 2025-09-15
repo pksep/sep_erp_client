@@ -1535,6 +1535,13 @@ table.table-yui-kit td {
   text-decoration-skip-ink: none;
 }
 
+@media print {
+  .link {
+    color: var(--black3);
+    text-decoration: none;
+  }
+}
+
 mark {
   background-color: transparent;
 }

@@ -92,7 +92,9 @@ const state = reactive({
   idsToIgnore: [],
   selecteProductId: null,
   cbedList: [],
-  openModal: false
+  openModal: false,
+  isShowProductModal: false,
+  isShowCbedModal: false
 });
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
