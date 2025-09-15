@@ -322,9 +322,8 @@ const init = (): void => {
 
       {
         value: 'ПЗ по оборудованию',
-        function: () => {
-          console.log(item);
-        }
+        function: () => {},
+        style: 'color: grey; cursor: default; background-color: transparent'
       }
     ]
   }));
