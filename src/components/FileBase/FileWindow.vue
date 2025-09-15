@@ -131,7 +131,6 @@ const dbPushFile = file => {
 const updateFilesParams = (): void => {
   const { returnData } = useFileTable(state);
   state.data = { ...state.data, ...returnData };
-  console.log(state.data.header);
   if (props.inModal) {
     if (
       state.currentPage === 0 &&
