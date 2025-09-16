@@ -224,3 +224,7 @@ export interface IAccordionButton extends IDataTestidProp {
   isOpen: boolean;
   type?: 'default' | 'white';
 }
+
+export interface IModalCommentsProps extends IDataTestidProp, IYModal {
+  threadId?: number;
+}

@@ -417,6 +417,7 @@
             class="table-complect__td"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-descriptionComplect`"
+            @click="state.selectedThread = item"
           >
             {{ item.descriptionComplect || '-' }}
           </YTableTd>
@@ -558,6 +559,11 @@
           :assemble-id="state.selectedId"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalComments
+          :open="Boolean(state.selectedThread)"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -589,6 +595,7 @@ import {
   PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
+import ModalComments from '@/UI/ModalComments.vue';
 
 defineOptions({
   name: 'TableComplectNew'
@@ -628,6 +635,7 @@ const state = reactive<{
   selectedId: number | null;
   selectedDescription: string;
   keyModal: number;
+  selectedThread: any;
 }>({
   isShowCbed: false,
   isShowProduct: false,
@@ -640,7 +648,8 @@ const state = reactive<{
   selectedDescription: '',
   items: [],
   selectedId: null,
-  keyModal: 0
+  keyModal: 0,
+  selectedThread: null
 });
 
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
@@ -656,6 +665,7 @@ const unmountCloseModal = (): void => {
   state.isShowDeficit = false;
   state.isShowAddWaybill = false;
   state.selectedId = null;
+  state.selectedThread = null;
 };
 watch(
   () => props.items,
