@@ -267,7 +267,7 @@
       :key="state.keyWhenModalGenerateFileOpen"
       :data-testid="`TableComplectSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
-    <ModalKomplect
+    <ModalComplect
       :open="state.showComplectModal"
       @close="state.showComplectModal = false"
       :shipment-id="state.selectShipments?.id"
@@ -309,9 +309,9 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableComplectScladProps } from '@/components/IssueShipment/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

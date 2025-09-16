@@ -412,15 +412,13 @@
 
       <Teleport to="body">
         <ModalCbed
-          v-if="state.isShowCbedModal"
-          :key="state.keyModal"
+          :open="state.isShowCbedModal"
           :id="state.selectedId"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          v-if="state.isShowProductModal"
-          :key="state.keyModal"
+          :open="state.isShowProductModal"
           :id="state.selectedId"
           @unmount="unmountCloseModal"
         />

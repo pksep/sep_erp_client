@@ -37,4 +37,12 @@ div.table__image-div {
     border-radius: 5px;
   }
 }
+
+@media print {
+  div.table__image-div img.table__image {
+    object-fit: cover;
+    width: 86px;
+    height: 75px;
+  }
+}
 </style>

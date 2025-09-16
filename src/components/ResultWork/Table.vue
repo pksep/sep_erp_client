@@ -7,18 +7,25 @@
         data-testid="ResultWork-TableSection-ScrollTable"
       >
         <template #colspan>
-          <template v-for="i in 7" :key="i">
-            <col />
-          </template>
+          <col class="result-work__col_popover" />
+          <col class="result-work__col_number" />
+          <col class="result-work__col_tabel" />
+          <col class="result-work__col_employes" />
+          <col class="result-work__col_date" />
+          <col class="result-work__col_operation" />
           <col class="result-work__table-tr2__col-image" />
           <col class="result-work__table-tr2__col-type" />
           <col class="result-work__table-tr2__col-designation" />
           <col class="result-work__table-tr2__col-name" />
           <col class="result-work__table-tr2__col-count" />
+          <col class="result-work__col_time-mark" />
           <col class="result-work__table-tr2__col-time-mark" />
           <col class="result-work__table-tr2__col-categories" />
           <col class="result-work__table-tr2__col-time" />
           <col class="result-work__table-tr2__col-other" />
+          <col />
+          <col />
+          <col />
         </template>
         <template #head>
           <YHeadTableRow data-testid="ResultWork-Thead-Row1">
@@ -152,9 +159,7 @@
               @click.stop="openModalEntity(mark)"
               @dblclick.stop="openModalEntity(mark)"
             >
-              <div class="result-work__table-designation">
-                {{ mark.entity?.designation || mark.entity?.articl }}
-              </div>
+              {{ mark.entity?.designation || mark.entity?.articl }}
             </YTableTd>
 
             <YTableTd
@@ -275,13 +280,13 @@
     />
 
     <ModalProduct
-      v-if="state.showModal[ActionEntityTypes.product]"
+      :open="state.showModal[ActionEntityTypes.product]"
       :id="state.selectEntityId"
       :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
       @unmount="unmountEntityModal"
     />
     <ModalCbed
-      v-if="state.showModal[ActionEntityTypes.cbed]"
+      :open="state.showModal[ActionEntityTypes.cbed]"
       :id="state.selectEntityId"
       :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
       @unmount="unmountEntityModal"
@@ -577,6 +582,33 @@ col.result-work__table-tr2__col-count {
   width: 70px;
 }
 
+.result-work__col_time-mark {
+  width: 140px;
+}
+.result-work__col_popover {
+  width: 28px;
+}
+
+.result-work__col_number {
+  width: 68px;
+}
+
+.result-work__col_tabel {
+  width: 110px;
+}
+
+.result-work__col_employes {
+  width: 170px;
+}
+
+.result-work__col_date {
+  width: 100px;
+}
+
+.result-work__col_operation {
+  width: 190px;
+}
+
 .result-work-table {
   height: calc(100vh - 300px);
   --th-vertical-padding: 10px;
@@ -589,8 +621,6 @@ col.result-work__table-tr2__col-count {
   & td {
     --td-vertical-padding: 5.5px;
     --td-horizontal-padding: 8px;
-    width: 100px;
-    word-break: break-word;
   }
 
   & th.result-work__table-image {
@@ -620,10 +650,6 @@ col.result-work__table-tr2__col-count {
     width: 190px;
   }
 
-  & th.result-work__table-essence {
-    width: 547px;
-  }
-
   & th.result-work__table-oneItem,
   & th.result-work__table-party {
     width: 240px;
@@ -631,16 +657,6 @@ col.result-work__table-tr2__col-count {
 
   & th.result-work__table-allTime {
     width: 100px;
-  }
-
-  & td.td-flex {
-    margin-left: 22px;
-    display: flex;
-    gap: 10px;
-
-    & > div {
-      margin: 0;
-    }
   }
 
   th.table-th.search {

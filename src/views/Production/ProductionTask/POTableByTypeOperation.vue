@@ -96,11 +96,12 @@
             data-testid="POTableByTypeOperation-TableExecutors"
           >
             <YBaseFilter
-              :model-value="defaultUser?.[inx]?.login"
               default-option="Не выбран"
               style="width: max-content; margin: auto"
               class="editor__information-responsible"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
+              is-search
+              :model-value="defaultUser?.[inx]?.login"
               :options="state.getUsersForMultiselect"
               @change="val => handleSelectUser(val, item)"
             />
@@ -110,16 +111,16 @@
     </YTable>
 
     <ModalProduct
-      v-if="state.entityType === EntityTypes.product"
+      :open="state.isShowProductModal"
       :id="state.entityId"
       :data-testid="`CommonTable-ModalProduct${state.entityId}`"
-      @unmount="state.entityType = null"
+      @unmount="unmountCloseModal"
     />
     <ModalCbed
-      v-if="state.entityType === EntityTypes.cbed"
+      :open="state.isShowCbedModal"
       :id="state.entityId"
       :data-testid="`CommonTable-ModalCbed${state.entityId}`"
-      @unmount="state.entityType = null"
+      @unmount="unmountCloseModal"
     />
     <ModalDetal
       v-if="state.entityType === EntityTypes.detal"
@@ -155,8 +156,17 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN),
   getUsers: computed(() => usersStore.getUsers),
   entityId: null,
-  entityType: null
+  entityType: null,
+  isShowProductModal: false,
+  isShowCbedModal: false
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.entityType = null;
+  state.entityId = null;
+};
 
 const handleSelectUser = (val: string, item) => {
   const user = state.getUsersForMultiselect.find(user => user.login === val);
@@ -165,6 +175,14 @@ const handleSelectUser = (val: string, item) => {
 
 const handleOpenEntityModal = item => {
   state.entityType = item.typeIzd;
+
+  if (item.typeIzd === EntityTypes.cbed) {
+    state.isShowCbedModal = true;
+  }
+
+  if (item.typeIzd === EntityTypes.product) {
+    state.isShowProductModal = true;
+  }
   state.entityId = item.entity.id;
 };
 

@@ -76,7 +76,7 @@ const updateForEditDetal = async () => {
   if (state.getOneSelectDetal.mat_zag) {
     state.entity.matZag = await materialStore.fetchGetOneMaterial({
       id: state.getOneSelectDetal.mat_zag,
-      light: false
+      light: true
     });
   }
 

@@ -11,12 +11,23 @@
           class="uni-table__head-row"
           :data-testid="`${props.dataTestid}-TableRow`"
         >
+          <slot name="header-row" />
           <template v-for="item of props.data.header" :key="item.label">
             <YTableTh
               :class="`uni-table__th uni-table__${item.label}`"
               :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
             >
-              {{ $tt(`archiveTable.${item.label}`) }}
+              <YCheckbox
+                v-if="item.label === 'checkbox'"
+                size="small"
+                v-model="allCheckedValue"
+                @change="handleCheckAll"
+                :disabled="props.data.body.length === 0"
+                :data-testid="`${props.dataTestid}-Thead-Checkbox`"
+              />
+              <template v-else>
+                {{ $tt(`${props.translationPrefix}.${item.label}`) }}
+              </template>
             </YTableTh>
           </template>
         </YHeadTableRow>
@@ -35,17 +46,33 @@
         <YTableRow
           v-for="(item, inx) in props.data.body"
           :key="inx"
-          class="uni-table__row"
+          :class="[`uni-table__row`, item.styleClass]"
           :data-testid="`${props.dataTestid}-TableRow-${inx}`"
           @click.stop="unmountClick(item)"
           @dblclick.stop="unmountDblClick(item)"
         >
+          <slot name="body-row" />
+
           <template v-for="entity of props.data.header" :key="entity.label">
             <YTableTd
-              :class="`uni-table__td uni-table__${entity.label}`"
+              :class="['uni-table__td', `uni-table__${entity.label}`]"
               :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
             >
-              {{ item[entity.label] }}
+              <div
+                class="uni-table-checkbox__wrapper"
+                v-if="entity.label === 'checkbox'"
+              >
+                <YCheckbox
+                  size="small"
+                  @change="() => handleSelect(item['id'] as number)"
+                  :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
+                  :model-value="state.checked.has(item['id'])"
+                  @click.stop
+                />
+              </div>
+              <template v-else>
+                {{ item[entity.label] }}
+              </template>
             </YTableTd>
           </template>
         </YTableRow>
@@ -54,11 +81,13 @@
   </div>
 </template>
 
-<script setup lang="ts" generic="T">
+<script setup lang="ts" generic="T extends { styleClass?: ClassValue }">
 import { reactive, watch } from 'vue';
 import { toPascalCase } from '@/utils';
 
 import type { IUniTableProps, IUniTableEmits } from './interfaces/uni-table.ts';
+import { ClassValue } from '@/utils/types/types';
+import { computed } from 'vue';
 
 const props = withDefaults(defineProps<IUniTableProps<T>>(), {
   dataTestid: `UniTable`
@@ -66,9 +95,15 @@ const props = withDefaults(defineProps<IUniTableProps<T>>(), {
 
 const emits = defineEmits<IUniTableEmits<T>>();
 
-const state = reactive<{ searchString: string }>({
-  searchString: ''
+const state = reactive<{ searchString: string; checked: Set<number> }>({
+  searchString: '',
+  checked: new Set()
 });
+
+const allCheckedValue = computed(
+  () =>
+    state.checked.size === props.data.body.length && props.data.body.length > 0
+);
 
 watch(
   () => props.data.searchString,
@@ -78,6 +113,13 @@ watch(
 );
 
 const unmountClick = (item: T): void => {
+  const hasCheckbox = !!props.data.header.find(
+    item => item.label === 'checkbox'
+  );
+  if (hasCheckbox) {
+    handleSelect(item['id']);
+    return;
+  }
   emits('unmount-click', item);
 };
 
@@ -92,11 +134,41 @@ const unmountScroll = (event: Event): void => {
 const unmountSearch = (str: string): void => {
   emits('unmount-search', str);
 };
+
+const unmountSelect = (): void => {
+  emits('unmount-select', state.checked);
+};
+
+const handleCheckAll = (isSelected: boolean | null): void => {
+  if (isSelected === null) return;
+  if (isSelected) {
+    props.data.body.forEach(item => state.checked.add(item['id']));
+  } else state.checked.clear();
+  unmountSelect();
+};
+
+const handleSelect = (id: number): void => {
+  if (state.checked.has(id)) {
+    state.checked.delete(id);
+  } else {
+    state.checked.add(id);
+  }
+  unmountSelect();
+};
 </script>
 
 <style scoped>
 .uni-table__wrapper {
   color: var(--text-black);
   background-color: var(--white);
+}
+
+.uni-table__checkbox {
+  width: 52px;
+}
+
+.uni-table-checkbox__wrapper {
+  display: grid;
+  place-items: center;
 }
 </style>

@@ -142,7 +142,6 @@ const dbClickRows = (item: any): void => {
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
-  productionTaskStore.clearOnlineBoardProductionItems();
   if (filters) {
     state.filters = filters;
     state.keyOperationTable = uuidv4();

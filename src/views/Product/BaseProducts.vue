@@ -25,14 +25,14 @@
         <TableProduct
           data-testid="BaseDetals-Table-Product"
           @unmount-set="setProduct"
-          @unmount-db-set="handleModalProduct"
+          @unmount-dbl-set="handleModalProduct"
           :status="stateSelect.status.product"
           :filter-params="state.filterParams"
         />
         <TableCbed
           data-testid="BaseDetals-Table-Cbed"
           @unmount-set="setCbed"
-          @unmount-db-set="handleModalCbed"
+          @unmount-dbl-set="handleModalCbed"
           :status="stateSelect.status.cbed"
           :filter-params="state.filterParams"
           :list-cbed="stateSelect.oneProductListCbed"
@@ -40,7 +40,7 @@
         <TableDetal
           data-testid="BaseDetals-Table-Detal"
           @unmount-set="setDetals"
-          @unmount-db-set="handleModalDetal"
+          @unmount-dbl-set="handleModalDetal"
           :status="stateSelect.status.detal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"

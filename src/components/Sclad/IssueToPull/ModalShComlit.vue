@@ -46,6 +46,7 @@
               class="editor__information-responsible"
               default-option="Не выбран"
               title="Исполняющий:"
+              is-search
               :options="unwrapTitle(state.getUsers)"
               :data-testid="`${props.dataTestid}-SelectFilter-creater`"
               @change="val => filterUsers(val, 'createrUser')"
@@ -57,6 +58,7 @@
               class="editor__information-responsible"
               default-option="Не выбран"
               title="Ответственный:"
+              is-search
               :options="unwrapTitle(state.getUsers)"
               :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
               @change="val => filterUsers(val, 'responsibleUser')"
@@ -440,7 +442,7 @@
       </YButton>
     </div>
   </ModalRight>
-  <ModalKomplect
+  <ModalComplect
     :open="state.showComplectModal"
     @close="state.showComplectModal = false"
     :shipment-id="state.selectShipment?.id"
@@ -482,10 +484,10 @@
 
   <Loader v-if="state.loader" data-testid="ModalShComlit-Loader" />
   <ModalProduct
-    v-if="!!state.selectedProductId"
+    :open="state.isShowProductModal"
     :id="state.selectedProductId"
-    @unmount="state.selectedProductId = null"
     :data-testid="`${props.dataTestid}-ModalProduct`"
+    @unmount="unmountCloseModal"
   />
   <ModalOpenFile
     :parametrs="{ id: state.selectedDocumentId }"
@@ -519,7 +521,6 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
 import AttachFileComponentHorizontal from '@/components/FileBase/AttachFileComponentHorizontal.vue';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import print from 'print-js';
@@ -527,6 +528,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useRouter } from 'vue-router';
+import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -576,6 +578,7 @@ const state = reactive({
   selectedDocumentId: null,
   selectedCopmanyId: null,
   selectedCompany: null,
+  isShowProductModal: false,
   openModalCompany: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
@@ -586,6 +589,11 @@ const state = reactive({
     state.childrens.some(element => Boolean(element.countToShipp))
   )
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowProductModal = false;
+  state.selectedProductId = null;
+};
 
 const closeModal = (changed = false): void => {
   emits('close', changed);

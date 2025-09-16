@@ -192,6 +192,7 @@ const updateData = async (deleteOlds = false): Promise<void> => {
     isSortedByDate: state.params?.isSortedByDate,
     isSortedByOwn: state.params?.isSortedByOwn,
     searchString: state.searchString,
+    enableIsDiscontinuedView: true,
     listCbed: '[]',
     listDetal: '[]'
   };

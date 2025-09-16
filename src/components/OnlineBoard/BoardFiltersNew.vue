@@ -11,19 +11,21 @@
         </YTooltip>
         <YBaseFilter
           style="min-width: 146px; width: fit-content"
-          :options="unwrapTitle(getUsers)"
           title="Сотрудники:"
           default-option="Все"
+          is-search
+          is-posible-to-clear
+          :options="unwrapTitle(getUsers)"
           @change="handleSelectUser"
-          enable-clear-all
         />
         <YBaseFilter
           style="width: 161px"
-          :options="state.operations"
           title="Вид операции:"
           default-option="Все"
+          is-search
+          is-posible-to-clear
+          :options="state.operations"
           @change="unmountWorkingOperation"
-          enable-clear-all
         />
       </div>
       <div>

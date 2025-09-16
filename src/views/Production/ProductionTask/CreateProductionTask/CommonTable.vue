@@ -94,7 +94,7 @@
         <YTableTh data-testid="CommonTable-Header-Deficit">Дефицит</YTableTh>
         <YTableTh data-testid="CommonTable-Header-ProductionTime">
           Время изготовления <br />
-          1 шт
+          1 шт ч/мин
         </YTableTh>
         <YTableTh
           style="padding-inline: 20px"
@@ -102,7 +102,7 @@
           >СВОЕ кол-во</YTableTh
         >
         <YTableTh data-testid="CommonTable-Header-MyProductionTime">
-          Время изготовления своего кол-ва
+          Время изготовления СВОЕ ч/мин
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -304,7 +304,7 @@
                 class="center"
                 data-testid="CommonTable-Row-ProductionTime"
               >
-                {{ item.operationExecutionTime }}
+                {{ getTimeMinutes(item.operationExecutionTime) }}
               </YTableTd>
               <!-- Время изготовления 1шт -->
               <YTableTd
@@ -326,7 +326,9 @@
                 class="center"
                 data-testid="CommonTable-Row-MyProductionTime"
               >
-                {{ item.operationExecutionTime * item.myQuantity }}
+                {{
+                  getTimeMinutes(item.operationExecutionTime * item.myQuantity)
+                }}
               </YTableTd>
               <!-- Время изготовления СВОЕГО КОЛ-ВО -->
             </template>
@@ -350,15 +352,15 @@
 
   <ModalCbed
     :id="state.selectEntityId"
-    :key="state.randomKeyCbedModal"
-    v-if="state.randomKeyCbedModal"
+    :open="state.isShowCbedModal"
     :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
+    @unmount="unmountCloseModal"
   />
   <ModalProduct
     :id="state.selectEntityId"
-    :key="state.randomKeyProductModal"
-    v-if="state.randomKeyProductModal"
+    :open="state.isShowProductModal"
     :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
+    @unmount="unmountCloseModal"
   />
   <ModalDetal
     :id="state.selectEntityId"
@@ -395,9 +397,9 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { useUsersStore } from '@/stores/users';
 import { ICommonTableProps } from './interfaces/common-table';
-import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import {
   dateToFormat,
   EntityTypes,
@@ -419,6 +421,7 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import ModalDescription from '@/UI/ModalDescription.vue';
 import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
+import { getTimeMinutes } from '@/utils/date/default-date';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -439,8 +442,8 @@ const state = reactive({
 
   selectEntityId: null,
   randomKeyDetalModal: null,
-  randomKeyCbedModal: null,
-  randomKeyProductModal: null,
+  isShowCbedModal: false,
+  isShowProductModal: false,
 
   screenY: 0,
 
@@ -488,6 +491,8 @@ const unmountCloseModal = (): void => {
   state.isShowDescription = false;
   state.isShowDocument = false;
   state.isShowMetalloworkinOperationModal = false;
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
   state.metalloworkingId = null;
 };
 
@@ -556,9 +561,8 @@ const openInformationModal = (item): void => {
   state.selectEntityId = entity.id;
 
   if (item?.type_izd) {
-    if (item.type_izd === IzdType.cbed) state.randomKeyCbedModal = uuidv4();
-    if (item.type_izd === IzdType.product)
-      state.randomKeyProductModal = uuidv4();
+    if (item.type_izd === IzdType.cbed) state.isShowCbedModal = true;
+    if (item.type_izd === IzdType.product) state.isShowProductModal = true;
     return;
   }
 

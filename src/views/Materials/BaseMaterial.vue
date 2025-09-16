@@ -3,7 +3,7 @@
     <template #title>База материалов</template>
 
     <template #default>
-      <MaterialTableList light @set="unmountSetMaterial" />
+      <MaterialTableList light @unmount-set="unmountSetMaterial" />
       <div class="action-btns" v-if="state.hasAcess">
         <YButton
           size="small"
