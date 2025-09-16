@@ -195,9 +195,9 @@
     </table>
     <ModalProduct
       :id="state.parametrs_product"
-      :key="state.productModalKey"
-      v-if="state.parametrs_product"
-      :data-testid="`PrintComplect-Modal-Product${state.parametrs_product}`"
+      :open="state.isShowProductModal"
+      :data-testid="`PrintComplect-Modal-Product${state?.parametrs_product}`"
+      @unmount="unmountCloseModal"
     />
   </div>
 </template>
@@ -209,11 +209,10 @@
  * [DiscoveryConditions]:
  * Кликнул на кнопку "Печать"
  */
-import { random } from 'lodash';
 import print from 'print-js';
 import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { useModal } from '@/extensions/use-modal';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
@@ -236,8 +235,8 @@ const emit = defineEmits(['unmount_print']);
 const { destroyModalF } = useModal(emit);
 
 const state = reactive({
-  parametrs_product: false,
-  productModalKey: random(1, 999),
+  parametrs_product: null,
+  isShowProductModal: false,
   is_not_product: false,
   select_product: null,
   specificationList: [],
@@ -247,6 +246,11 @@ const state = reactive({
   allBuyer: computed(() => companyStore.allCompanies)
 });
 
+const unmountCloseModal = (): void => {
+  state.isShowProductModal = false;
+  state.parametrs_product = null;
+};
+
 const shipmentsNullOneHandle = str => {
   return shipmentsNullOne(str);
 };
@@ -254,7 +258,7 @@ const shipmentsNullOneHandle = str => {
 const openIzd = izd => {
   if (!izd || !izd.id) return false;
   state.parametrs_product = izd.id;
-  state.productModalKey = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 const printInit = () => {

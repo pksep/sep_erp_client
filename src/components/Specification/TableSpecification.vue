@@ -173,9 +173,9 @@
 
   <ModalCbed
     :data-testid="`ModalCbed`"
-    v-if="!!state.parametrs.cbedId"
+    :open="state.isShowCbedModal"
     :id="state.parametrs.cbedId"
-    @unmount="state.parametrs.cbedId = null"
+    @unmount="unmountCloseModal"
   />
   <ModalDetal
     :data-testid="`ModalDetal`"
@@ -225,14 +225,20 @@ const state = reactive<{
     detalId: number | null;
     cbedId: number | null;
   };
+  isShowCbedModal: boolean;
 }>({
   tableSpecification: [],
   parametrs: {
     materialId: null,
     detalId: null,
     cbedId: null
-  }
+  },
+  isShowCbedModal: false
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+};
 
 const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
 
@@ -240,6 +246,7 @@ const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
   switch (type) {
     case ActionEntityTypes.cbed:
       state.parametrs.cbedId = id;
+      state.isShowCbedModal = true;
       break;
 
     case ActionEntityTypes.detal:

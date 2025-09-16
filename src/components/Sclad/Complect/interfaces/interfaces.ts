@@ -16,22 +16,6 @@ export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
   typeOpen?: 'see' | 'add';
 }
 
-export interface IModalDeepDeficitForObjectProps extends IDataTestidProp {
-  assembly?: any;
-  prevIzd?: {
-    id?: number;
-    type?: string;
-  };
-}
-
-export interface IModalDeficitForObjectProps extends IDataTestidProp {
-  assemblyIdProps?: number;
-  prevIzd?: {
-    id: number;
-    type: string;
-  }[];
-}
-
 export interface IModalListWaybillForStockProps extends IDataTestidProp {
   stock_id: number;
   stock_type: string;
