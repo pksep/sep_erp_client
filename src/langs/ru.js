@@ -323,7 +323,8 @@ export default {
     completionPercent: 'Готовность в %',
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
-    timeComplete: 'Время на сборку, ч/мин'
+    timeComplete: 'Время на сборку, ч/мин',
+    readinessToComplectation: 'Готово к комплектации'
   },
   fileTable: {
     number: '№',
