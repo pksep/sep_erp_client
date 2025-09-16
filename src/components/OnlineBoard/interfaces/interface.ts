@@ -2,6 +2,7 @@ import { OnlineBoardEnum } from '@/utils/enums';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   IFiltersByUserProductionTask,
+  ITotalTimeForOnlineBoard,
   ModelAssemble,
   ModelMarks,
   ModelMetaloworking,
@@ -68,7 +69,7 @@ export interface IBoardFilterProps {
   workingType: StockOrderType;
 }
 
-export interface IOperationTableProduction {
+export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
   items?: any[];
   workingType: StockOrderType;
   searchString?: string;

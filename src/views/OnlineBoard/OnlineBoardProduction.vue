@@ -31,6 +31,9 @@
           :page="state.page"
           :search-string="state.searchString"
           :type-operation-id="state.filters?.typeOperationId"
+          :total-remaining-time="state.totalRemainingTime"
+          :total-time-per-item="state.totalTimePerItem"
+          :total-time="state.totalTime"
           @unmount-dbclick="dbClickRows"
           @unmount-search="handleSearch"
           @unmount-pagination="handlePaginate"
@@ -120,7 +123,10 @@ const state = reactive({
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
   filters: null,
-  openOrderFilter: false
+  openOrderFilter: false,
+  totalTime: 0,
+  totalTimePerItem: 0,
+  totalRemainingTime: 0
 });
 
 const unmountChangeOperations = (
@@ -191,6 +197,9 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
+    state.totalTime = res.resultTime.totalTime;
+    state.totalTimePerItem = res.resultTime.totalTimePerItem;
+    state.totalRemainingTime = res.resultTime.totalRemainingTime;
   }
 
   state.loader = false;

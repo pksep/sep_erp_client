@@ -11,6 +11,7 @@ import {
   GetResultWorksDtoZodType,
   GetTOperationsListDtoZodType,
   IPaginationReturnData,
+  ITotalTimeForOnlineBoard,
   IUnicalUsers,
   ModelAssemble,
   ModelMetaloworking,
@@ -66,11 +67,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchOnlineBoardItems(data: OnlineBoardWorkingDtoZodType): Promise<
       IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
         complect: number[];
-        resultTime: {
-          totalTimePerItem: number;
-          totalTime: number;
-          totalRemainingTime: number;
-        };
+        resultTime: ITotalTimeForOnlineBoard;
       }
     > {
       const result = await Reqi(`api/online-board/list`, {
@@ -119,7 +116,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     ): Promise<
       IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
         complect: number[];
-        resultTime: number;
+        resultTime: ITotalTimeForOnlineBoard;
       }
     > {
       const result = await Reqi(`api/online-board/production/list`, {
