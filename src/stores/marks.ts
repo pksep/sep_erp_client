@@ -41,9 +41,12 @@ export const useMarkStore = defineStore('mark', {
       if (res.ok) return await res.json();
       return false;
     },
-    async fetchResultWorkMarks(
-      data: GetResultWorkingPaginationDto
-    ): Promise<IPaginationReturnData<ModelMarks> | null> {
+    async fetchResultWorkMarks(data: GetResultWorkingPaginationDto): Promise<
+      | (IPaginationReturnData<ModelMarks> & {
+          resultTime: { preTime: number; mainTime: number; helperTime: number };
+        })
+      | null
+    > {
       const res = await Reqi(`api/marks/resultworks/`, {
         method: 'POST',
         headers: {

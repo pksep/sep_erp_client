@@ -66,6 +66,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchOnlineBoardItems(data: OnlineBoardWorkingDtoZodType): Promise<
       IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
         complect: number[];
+        resultTime: number;
       }
     > {
       const result = await Reqi(`api/online-board/list`, {
@@ -114,6 +115,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     ): Promise<
       IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
         complect: number[];
+        resultTime: number;
       }
     > {
       const result = await Reqi(`api/online-board/production/list`, {
