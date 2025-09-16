@@ -46,7 +46,12 @@
         Сбросить
       </YButton>
     </div>
-    <TableResultWorkers v-if="!state.loader" v-model="state.entity" :range />
+    <TableResultWorkers
+      v-if="!state.loader"
+      v-model="state.entity"
+      :range
+      :total-time="state.totalTime"
+    />
     <ModalUsersList
       v-show="state.openModal"
       :open-modal="state.openModal"
@@ -123,7 +128,8 @@ const state = reactive({
   openModal: false,
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   allTypeOperations: [],
-  keyModalUser: 0
+  keyModalUser: 0,
+  totalTime: 0
 });
 
 watch(

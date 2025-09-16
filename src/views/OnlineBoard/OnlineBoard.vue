@@ -28,6 +28,9 @@
         :page="state.page"
         :search-string="state.searchString"
         :type-operation-id="state.filters?.typeOperationId"
+        :total-time-per-item="state.totalTimePerItem"
+        :total-remaining-time="state.totalRemainingTime"
+        :total-time="state.totalTime"
         @unmount-search="handleSearch"
         @unmount-pagination="handlePaginate"
         @unmount-change-operations="unmountChangeOperations"
@@ -100,6 +103,9 @@ const state = reactive<{
   historySearch: any;
   loader: boolean;
   openOrderFilter: boolean;
+  totalTimePerItem: number;
+  totalTime: number;
+  totalRemainingTime: number;
 }>({
   page: 0,
   searchString: '',
@@ -113,7 +119,10 @@ const state = reactive<{
   openOrderFilter: false,
   switchDefaulValue: props.orderType
     ? swtichItems.find(item => item.value === props.orderType).label
-    : StockOrderType.metall
+    : StockOrderType.metall,
+  totalTimePerItem: 0,
+  totalTime: 0,
+  totalRemainingTime: 0
 });
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
@@ -169,6 +178,9 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
+    state.totalTimePerItem = res.resultTime.totalTimePerItem;
+    state.totalTime = res.resultTime.totalTime;
+    state.totalRemainingTime = res.resultTime.totalRemainingTime;
   }
 
   state.loader = false;

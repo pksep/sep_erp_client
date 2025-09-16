@@ -404,19 +404,19 @@
         <YTableTd
           class="operation-table__td operation-table__cell operation-table__cell_per-item center"
         >
-          {{ totalPerItem }}
+          {{ getTimeFromMinute(totalTimePerItem) }}
         </YTableTd>
 
         <YTableTd
           class="operation-table__td operation-table__cell operation-table__cell_total center"
         >
-          {{ totalTime }}
+          {{ getTimeFromMinute(totalTime) }}
         </YTableTd>
 
         <YTableTd
           class="operation-table__td operation-table__cell operation-table__cell_left center"
         >
-          {{ totalLeftTime }}
+          {{ getTimeFromMinute(totalRemainingTime) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -516,36 +516,6 @@ const dynamicCountColumn = computed<number>(() => {
   count += countOperation;
 
   return count;
-});
-
-const totalPerItem = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    total += getExecutionTime(item);
-  }
-
-  return getTimeFromMinute(total);
-});
-
-const totalTime = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    total += getExecutionTime(item, true);
-  }
-
-  return getTimeFromMinute(total);
-});
-
-const totalLeftTime = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    total += getLeftTime(item);
-  }
-
-  return getTimeFromMinute(total);
 });
 
 const getMaxLengthOperation = computed(() => {

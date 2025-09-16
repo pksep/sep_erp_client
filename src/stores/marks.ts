@@ -43,7 +43,7 @@ export const useMarkStore = defineStore('mark', {
     },
     async fetchResultWorkMarks(data: GetResultWorkingPaginationDto): Promise<
       | (IPaginationReturnData<ModelMarks> & {
-          resultTime: { preTime: number; mainTime: number; helperTime: number };
+          resultTime: number;
         })
       | null
     > {

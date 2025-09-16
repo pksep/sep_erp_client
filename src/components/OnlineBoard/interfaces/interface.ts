@@ -18,6 +18,9 @@ export interface IOperationTabelProps {
   searchString: string;
   workingType: StockOrderType;
   items: ModelMetaloworking[] | ModelAssemble[];
+  totalTimePerItem: number;
+  totalTime: number;
+  totalRemainingTime: number;
   typeOperationId?: number | null;
 }
 

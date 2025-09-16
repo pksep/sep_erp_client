@@ -250,7 +250,7 @@
               class="result-work__td result-work__td_all-time center"
               data-testid="ResultWork-TbodyRowTotal-AllTime"
             >
-              {{ getTimeFromMinute(totalTimeMinutes) }}
+              {{ getTimeFromMinute(state.totalTime) }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -334,15 +334,6 @@ const marksStore = useMarkStore();
 
 const props = defineProps<IResultWorkTableProps>();
 
-const totalTimeMinutes = computed(() =>
-  state.getMarks.reduce((acc, mark) => {
-    const operationTime = new OperationTime(mark.operation, mark.kol);
-
-    acc += operationTime.count;
-    return acc;
-  }, 0)
-);
-
 const state = reactive({
   loader: true,
   page: 0,
@@ -359,7 +350,8 @@ const state = reactive({
   getMarks: computed(() => marksStore.getMarks),
   selectEntityId: null,
   showModal: {},
-  resultWorkItems
+  resultWorkItems,
+  totalTime: 0
 });
 
 const entity = defineModel<IResultWorkModel>();
@@ -424,13 +416,17 @@ const handleSearch = async (newValue: string): Promise<void> => {
 };
 
 const updateData = async (dataObject?: any): Promise<void> => {
-  await marksStore.fetchResultWorkMarks({
+  const res = await marksStore.fetchResultWorkMarks({
     page: state.page,
     searchString: state.searchData,
     responsibleUserIds: dataObject?.userIds || [],
     selectTypeOperation: dataObject?.typeOperation,
     dateRange: { ...state.dateRange }
   });
+
+  if (res) {
+    state.totalTime = res.resultTime;
+  }
 };
 
 const paginationFetch = async () => {
