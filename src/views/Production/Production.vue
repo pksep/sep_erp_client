@@ -75,8 +75,8 @@
           <Accordion
             class="production__accordion"
             title="Пользователи по производственным заданиям"
-            type="white"
             data-testid="Production-Container-Row-Accordion-UserByProductionTask"
+            :type="AccordionTypeEnum.white"
             :open="state.isProductionOpen"
             @unmount-toggle="
               isOpen => unmountToggleAccordion(isOpen, 'isProductionOpen')
@@ -91,8 +91,8 @@
           <Accordion
             class="production__accordion"
             title="Результат работ"
-            type="white"
             data-testid="Production-Container-Row-Accordion-ResultWork"
+            :type="AccordionTypeEnum.white"
             :open="state.isResultOpen"
             @unmount-toggle="
               isOpen => unmountToggleAccordion(isOpen, 'isResultOpen')
@@ -118,6 +118,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import BodyUserByProductionTask from '@/components/Production/BodyUserByProductionTask.vue';
 import BodyProductionResultWork from '@/components/Production/BodyProductionResultWork.vue';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
 
 const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
