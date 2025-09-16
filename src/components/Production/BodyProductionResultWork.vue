@@ -27,6 +27,7 @@
         class="body-production-result-work__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
         :items="stateTable.items"
+        :range
       />
     </div>
 

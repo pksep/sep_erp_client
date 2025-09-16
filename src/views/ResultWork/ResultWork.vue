@@ -74,19 +74,35 @@ import { useUsersStore } from '@/stores/users';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { getFirstTime } from 'sep-yui';
+import { getFirstTime, getLastTime } from 'sep-yui';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
 
-const dateRange = getDefaultDate();
-const startDate = getFirstTime(new Date());
+const dateRange = route.query?.endDate
+  ? getLastTime(
+      new Date(
+        Array.isArray(route.query.endDate)
+          ? route.query.endDate[0]
+          : route.query.endDate
+      )
+    )
+  : getDefaultDate().end;
+const startDate = getFirstTime(
+  route.query?.startDate
+    ? new Date(
+        Array.isArray(route.query.startDate)
+          ? route.query.startDate[0]
+          : route.query.startDate
+      )
+    : new Date()
+);
 
 const { range, handleChange } = useCalendar({
   defaultRange: {
     start: startDate,
-    end: dateRange.end
+    end: dateRange
   }
 });
 
@@ -116,7 +132,7 @@ watch(
     if (
       state.selectTypeOperation === 'Все' &&
       areDatesEqual(startDate, range.value.start) &&
-      areDatesEqual(dateRange.end, range.value.end) &&
+      areDatesEqual(dateRange, range.value.end) &&
       state.userInitials.length === 0
     ) {
       state.isClearDisabled = true;
@@ -152,7 +168,7 @@ const clearResponsibleUser = (): void => {
   state.entity.typeOperation = null;
   range.value = {
     start: startDate,
-    end: dateRange.end
+    end: dateRange
   };
   state.isClearDisabled = true;
 };
