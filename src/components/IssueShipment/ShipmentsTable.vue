@@ -546,6 +546,44 @@
                 -
               </YTableTd>
             </YTableRow>
+
+            <YTableRow
+              v-if="state.getShipments?.length"
+              class="table-yui-kit__tr table-yui-kit__tr_total"
+              :data-testid="`${props.dataTestid}-Tbody-Total`"
+            >
+              <YTableTd
+                colspan="15"
+                class="table-yui-kit__td table-yui-kit__td_result"
+                :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
+              >
+                Итого:
+              </YTableTd>
+
+              <!-- Время на МО ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td center table-yui-kit__cell_time-on-mo"
+                :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnMO`"
+              >
+                {{ state.totalMetalloworkingTime }}
+              </YTableTd>
+
+              <!-- Время на сборку ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td center table-yui-kit__cell_time-on-assembly"
+                :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnAssembly`"
+              >
+                {{ state.totalAssemblyTime }}
+              </YTableTd>
+
+              <!-- Общая трудоемкость ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td center table-yui-kit__cell_total-time"
+                :data-testid="`${props.dataTestid}-Tbody-Total-TotalTime`"
+              >
+                {{ state.totalTime }}
+              </YTableTd>
+            </YTableRow>
           </template>
         </YTable>
       </div>
@@ -626,6 +664,7 @@ import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeFromMinute } from '@/utils/time';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -692,7 +731,10 @@ const state = reactive({
   selectedProductId: null,
   modalBuyerId: null,
   showModalBuyer: false,
-  selectedShipments: []
+  selectedShipments: [],
+  totalMetalloworkingTime: getTimeFromMinute(0),
+  totalAssemblyTime: getTimeFromMinute(0),
+  totalTime: getTimeFromMinute(0)
 });
 
 const unmountCloseModal = (): void => {
@@ -897,13 +939,20 @@ const updateData = async () => {
     state.activedShipment = null;
     emit('unmount', null);
   }
-  await shipmentsStore.fetchShipmentsPagination({
+  const res = await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
     status: props.shipmentStatus,
     dateRange: state.range,
     companyId: state.buyerIdFromProps,
     searchStr: state.searchString
   });
+
+  const { assembleTime, metaloworkingTime, totalTime } =
+    res.resultProductionTime;
+
+  state.totalTime = getTimeFromMinute(totalTime);
+  state.totalAssemblyTime = getTimeFromMinute(assembleTime);
+  state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
   state.loader = false;
 };
 
@@ -1045,6 +1094,7 @@ div.shipments-content {
 
 .shipments-table {
   max-height: calc(100vh - 320px);
+  color: var(--black3);
 
   & th {
     line-height: 18px;
@@ -1121,5 +1171,23 @@ td:is(
     .table-yui-kit__cell_total-time
   ) {
   background-color: var(--white);
+}
+
+.table-yui-kit__tr_total {
+  position: sticky;
+  bottom: 0;
+}
+
+.table-yui-kit__tr_total td {
+  background-color: var(--white);
+}
+
+.table-yui-kit__tr:nth-child(2n) td {
+  background-color: var(--blue15);
+}
+
+.table-yui-kit__td_result {
+  font-size: 16px;
+  font-weight: 700;
 }
 </style>
