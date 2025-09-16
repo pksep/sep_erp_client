@@ -1,6 +1,6 @@
 <template>
   <YModal
-    :open="state.openModal"
+    :open="props.open"
     @close="closeModal"
     class="short-information__modal"
     :data-testid="props.dataTestid"
@@ -151,12 +151,13 @@
       <Specification
         title="Спецификация"
         class="short-information__specification"
+        disabled
         :data-testid="`${props.dataTestid}-Specification`"
         :is-short-information="true"
         :key="state.selectedProduct.id"
         :table-specification="state.tableSpecification"
         :izd="state.selectedProduct"
-        :type="IzdType.product"
+        :type="ActionEntityTypes.product"
       />
       <div
         class="short-information__category"
@@ -274,16 +275,17 @@
  * Кликнул на ячейку с товаром в колонке сборок с типом Изд.
  */
 
-import { random, isEmpty } from 'lodash';
+import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import Specification from '@/components/Specification/Specification';
+import Specification from '@/components/Specification/Specification.vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
+import { reactive, ref, watchEffect, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
 import {
+  ActionEntityTypes,
   IzdType,
   ModuleInclude,
   openInNewTab
@@ -308,7 +310,6 @@ const state = reactive({
   selectedProduct: null,
   nodeModalActive: false,
   keyNodeModal: random(1, 999),
-  openModal: false,
 
   materialList: [],
   listPokDet: [],
@@ -348,7 +349,6 @@ const showTechProcess = () => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
   emits('unmount');
 };
 
@@ -391,27 +391,15 @@ const updateProductForModal = async (): Promise<void> => {
 watch(
   () => props.open,
   async () => {
-    if (!props.id) {
-      return (state.openModal = false);
-    }
+    if (props.open) {
+      if (!props.id) {
+        closeModal();
+      }
 
-    state.openModal = props.open;
-    await updateProductForModal();
+      await updateProductForModal();
+    }
   }
 );
-
-onMounted(async () => {
-  if (!props.id) {
-    return (state.openModal = false);
-  }
-
-  if (!props.open) {
-    state.openModal = true;
-  }
-  await updateProductForModal();
-
-  if (isEmpty(state.selectedProduct)) return (state.openModal = false);
-});
 
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);

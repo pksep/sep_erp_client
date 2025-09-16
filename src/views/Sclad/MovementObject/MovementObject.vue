@@ -148,7 +148,7 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import { reactive, computed, onUnmounted } from 'vue';
+import { reactive, computed, onUnmounted, onMounted } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
@@ -219,6 +219,7 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
     state.data = null;
     state.range = null;
     clearHistory();
+    await fetchHistory();
     return;
   }
   state.data = { id: data.id, type: data.type };
@@ -227,7 +228,6 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
 };
 
 const fetchHistory = async (): Promise<void> => {
-  if (!state.data) return;
   state.loader = true;
   if (state.range?.start === null && state.range?.end === null) {
     wrapDate(state.date);
@@ -271,6 +271,11 @@ const openComing = (waybillId: number): void => {
   state.waybillId = waybillId;
   state.isShowWaybillModal = true;
 };
+
+onMounted(async () => {
+  clearHistory();
+  await fetchHistory();
+});
 
 onUnmounted(() => {
   clearHistory();

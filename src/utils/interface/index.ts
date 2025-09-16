@@ -10,3 +10,14 @@ export type TResource =
   | ModelMaterial
   | ModelEquipment
   | ModelInstrument;
+
+export interface IAttentionEntity {
+  attention?: boolean;
+  description?: string;
+}
+
+export interface IDiscontinuedEntity {
+  discontinued?: boolean;
+}
+
+export interface IStateEntity extends IAttentionEntity, IDiscontinuedEntity {}

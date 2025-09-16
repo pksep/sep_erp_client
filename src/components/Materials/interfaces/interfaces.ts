@@ -1,7 +1,8 @@
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
-import { InstansMaterial } from '@sep-erp-server/zod-shared';
+import { InstansMaterial, ModelMaterial } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 export interface IMaterialTableListProps extends IDataTestidProp {
   defaultInstans?: InstansMaterial;
@@ -132,4 +133,12 @@ export interface ITableNodeProps extends IDataTestidProp {
   no_show_det?: string;
   title?: string;
   type_izd?: string;
+}
+
+export interface IMaterialTableListEmits {
+  (
+    e: 'unmount-set',
+    model: ModelMaterial | null | number,
+    type: PaginationTableTypes
+  ): void;
 }

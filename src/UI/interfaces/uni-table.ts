@@ -1,7 +1,12 @@
-import { IDataTestidProp, TableHeaderItem } from '@/utils/types/types';
+import {
+  ClassValue,
+  IDataTestidProp,
+  TableHeaderItem
+} from '@/utils/types/types';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
-export interface IUniTableProps<T> extends IDataTestidProp {
+export interface IUniTableProps<T extends { styleClass?: ClassValue }>
+  extends IDataTestidProp {
   data: {
     type: ActionEntityTypes;
     header: TableHeaderItem[];
@@ -9,6 +14,7 @@ export interface IUniTableProps<T> extends IDataTestidProp {
     placeholder: string;
     searchString?: string;
   };
+  translationPrefix?: string;
 }
 
 export interface IUniTableEmits<T> {
@@ -16,4 +22,5 @@ export interface IUniTableEmits<T> {
   (e: 'unmount-search', str: string): void;
   (e: 'unmount-click', item: T): void;
   (e: 'unmount-dbl-click', item: T): void;
+  (e: 'unmount-select', item: Set<number>): void;
 }

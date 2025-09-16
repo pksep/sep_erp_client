@@ -20,7 +20,7 @@
       :default-instans="props.instanMaterial"
       :light="props.light"
       :hidden-ids="state.idsToIgnore"
-      @set="unmountSetMaterial"
+      @unmount-set="unmountSetMaterial"
     />
   </BaseModal>
 </template>

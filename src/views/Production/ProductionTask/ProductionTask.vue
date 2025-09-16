@@ -34,15 +34,15 @@
           />
           <div style="margin-top: 15px">
             <TaskTable
-              @unmount-click="selectRows"
-              @unmount-dbclick="dbClickRows"
-              @change-status="changeStatus"
-              @update-data="filterByProductionTask"
+              data-testid="ProductionTask-TaskTable"
               :status="state.status"
               :production-operation-type="state.productionType"
               :show-status="state.status !== StatusProductionTaskEnum.archive"
               :style="'width: 100%'"
-              data-testid="ProductionTask-TaskTable"
+              @unmount-click="selectRows"
+              @unmount-dbclick="dbClickRows"
+              @change-status="changeStatus"
+              @update-data="filterByProductionTask"
             />
           </div>
         </div>
@@ -120,11 +120,18 @@
         :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
       />
 
+      <ModalOneProductionTaskNew
+        :id="state.selectProductionTaskId"
+        :open="state.isShowProductionModal"
+        @unmount-close="unmountCloseModal"
+        @unmount-change-date="unmountChangeDate"
+      />
+
       <ModalSelectProductionType
         v-if="state.modalProductionType"
+        :data-testid="`ProductionTask-ModalSelectProductionType`"
         @click="selectedProductionType"
         @close="state.modalProductionType = false"
-        :data-testid="`ProductionTask-ModalSelectProductionType`"
       />
     </div>
     <Loader v-if="state.loader" />
@@ -138,7 +145,6 @@ import { onMounted, reactive, computed } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
-import { v4 as uuidv4 } from 'uuid';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import {
   EnumSubdivision,
@@ -154,6 +160,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import Loader from '@/UI/Loader.vue';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -173,11 +180,23 @@ const state = reactive({
   tOpeartionAssemblyList: [],
   status: null,
   modalProductionType: false,
+  isShowProductionModal: false,
 
   metaloworkings: [],
   assembles: [],
   loader: false
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowProductionModal = false;
+};
+
+const unmountChangeDate = (date: Date): void => {
+  productionTaskStore.setDueDateProductionTask(
+    state.selectProductionTaskId,
+    date
+  );
+};
 
 const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   const productionOperationPos = item?.production_operation_pos;
@@ -217,10 +236,10 @@ const changeStatus = async (item: any): Promise<void> => {
 const dbClickRows = (item: any): void => {
   const { id: _id } = item;
   if (!_id) return showMessage('', 'Произошла ошибка', 'w');
-  setTimeout(() => {
-    state.selectProductionTaskId = _id;
-  }, 0);
-  state.modalProductionTaskKey = uuidv4();
+
+  state.selectProductionTaskId = _id;
+
+  state.isShowProductionModal = true;
 };
 
 const fetchTOpeartionList = async (

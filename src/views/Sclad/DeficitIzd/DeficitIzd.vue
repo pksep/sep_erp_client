@@ -17,7 +17,7 @@
             class="deficit-izd__filter-tag"
             :multiply="false"
             :options="state.statusWorkings"
-            :selected-values="[state.selectEnumStatus]"
+            :selected-values="[stateDeficitIzdTable.selectEnumStatus]"
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
             data-testid="DeficitIzd-Main-Filters-Status"
             @change="value => unmountSelectFilter('selectEnumStatus', value)"
@@ -27,7 +27,7 @@
             class="deficit-izd__filter-tag"
             :multiply="false"
             :options="state.enumDeficit"
-            :selected-values="[state.selectEnumDeficit]"
+            :selected-values="[stateDeficitIzdTable.selectEnumDeficit]"
             :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
             data-testid="DeficitIzd-Main-Filters-Deficit"
             @change="value => unmountSelectFilter('selectEnumDeficit', value)"
@@ -83,8 +83,7 @@
       />
       <ModalProduct
         :id="state.parametrsProduct"
-        :key="state.productModalKey"
-        v-if="state.parametrsProduct"
+        :open="state.isShowProductModal"
         :data-testid="`DeficitIzd-ModalProduct${state.parametrsProduct}`"
       />
       <ModalStartProduction
@@ -184,8 +183,6 @@ const state = reactive({
   typeForShipment: null,
   toProductionArr: [],
 
-  selectEnumStatus: statusWorkingsDeficit.all,
-  selectEnumDeficit: enumDeficit.all,
   statusWorkings: [
     {
       label: 'Заказано',
@@ -211,7 +208,7 @@ const state = reactive({
     }
   ],
   parametrsProduct: null,
-  productModalKey: random(1, 999),
+  isShowProductModal: false,
   allProduct: computed<ModelProductDeficit[]>(() => productStore.allProduct),
 
   hasAcess: computed(() =>
@@ -258,7 +255,7 @@ const unmountOpenOrder = (id: number): void => {
 // Откытие модального окна изделия
 const unmountOpenProduct = (id: number): void => {
   state.parametrsProduct = id;
-  state.productModalKey = random(1, 999);
+  state.isShowProductModal = true;
 };
 
 // Закрытие модально окна "Запустить в производство"
@@ -299,7 +296,6 @@ const unmountSelectFilter = (
   select: string,
   value: statusWorkingsDeficit | enumDeficit
 ): void => {
-  console.log(value);
   if (value.length > 0) {
     stateDeficitIzdTable[select] = value[0];
   } else {

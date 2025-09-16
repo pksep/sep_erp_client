@@ -255,13 +255,15 @@
                 :data-testid="`${props.dataTestid}-Base-Title`"
                 >Менеджер:</span
               >
-              <YSelectFilter
+              <YBaseFilter
+                v-model="state.selectUser"
+                title="Менеджер:"
                 class="addorder__select-filter"
+                default-option="Не выбран"
+                is-search
                 :data-testid="`${props.dataTestid}-Base-SelectFilter`"
                 :options="state.userOptions"
-                :default-option="state.selectUser"
                 @change="handleManagerSelect"
-                title="Менеджер:"
               />
             </div>
           </div>
@@ -329,7 +331,7 @@
       />
 
       <ModalProduct
-        v-if="state.openModalProduct"
+        :open="state.openModalProduct"
         :id="state.selectedProduct?.id"
         :data-testid="`${props.dataTestid}-ModalProduct`"
         @unmount="state.openModalProduct = false"
