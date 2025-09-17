@@ -488,7 +488,7 @@ const state = reactive({
   allOperationNewList: computed(() => operationStore.allOperationNewList),
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
 
@@ -737,12 +737,6 @@ th.table-yui-kit__th {
   grid-auto-flow: column;
   font-size: 14px;
   gap: 10px;
-}
-
-.drag-handle {
-  cursor: move;
-  touch-action: none;
-  user-select: none;
 }
 
 .attachment_links {

@@ -324,10 +324,10 @@
         />
 
         <ModalOperationPathMetaloworking
-          v-if="state.isShowMetalloworkingOperation"
-          :key="state.keyMetalloworkingOperation"
+          :open="state.isShowMetalloworkingOperation"
           :metaloworking-id="state.selectedId"
           :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalDetal
@@ -338,14 +338,14 @@
         />
 
         <ModalProduct
-          v-if="state.isShowProduct"
+          :open="state.isShowProduct"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalProduct`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          v-if="state.isShowCbed"
+          :open="state.isShowCbed"
           :id="state.selectedEntityId"
           :data-testid="`${dataTestid}-ModalCbed`"
           @unmount="unmountCloseModal"

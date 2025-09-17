@@ -35,7 +35,6 @@ import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
-import { routes } from '@/router/routes';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { useNavigationStore } from './stores/navigation';
 
@@ -53,7 +52,9 @@ const activeMenu = computed<string>(() =>
   breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
 );
 
-const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
+const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
+  const routesWithBreadcrumbs = route.matched.filter(m => m.meta?.title);
+
   const firstItem = {
     title: 'Главная',
     path: '/'
@@ -63,38 +64,14 @@ const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
     return defaultItem;
   }
 
-  const title = route.meta?.title || route.name;
-  answer.unshift({
-    title: title,
+  const items = routesWithBreadcrumbs.map(route => ({
+    title: route.meta.title,
     path: route.path
-  });
+  }));
 
-  const routeItem = routes.find(r => r.name === route.name);
-
-  if (routeItem && routeItem.meta?.parent) {
-    const parentRoute = routes.find(r => r.path === routeItem.meta.parent);
-
-    if (parentRoute) {
-      const location = router.resolve(parentRoute);
-      return getBreadCrumbs(location, answer);
-    }
-  }
-
-  if (
-    route.matched[0].path !== route.path &&
-    route.matched[0].name !== route.name
-  ) {
-    const parentRoute = routes.find(r => r.path === route.matched[0].path);
-    if (route.matched[0].path) {
-      const location = router.resolve(parentRoute);
-      if (location.matched[0].path !== '/:catchAll(.*)') {
-        return getBreadCrumbs(location, answer);
-      }
-    }
-  }
-
-  const result = [firstItem, ...answer];
+  const result = [firstItem, ...items];
   navigationStore.setCacheBreadcrumbs(result);
+
   return result;
 };
 

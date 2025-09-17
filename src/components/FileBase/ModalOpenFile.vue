@@ -221,14 +221,16 @@
               :data-testid="`${props.dataTestid}-ParametersResponsible-Name`"
               >{{ state.responsibleName || '-' }}</span
             >
-            <YSelectFilter
+            <YBaseFilter
               v-else
-              :options="unwrapTitle(state.getUsers)"
-              :default-option="defaultOptionResponsible"
+              v-model="defaultOptionResponsible"
+              default-option="Не выбран"
               title="Ответственный:"
-              @change="selectUser"
-              :data-testid="`${props.dataTestid}-SelectFilter`"
               class="file-modal__info__block__parameters__responsible"
+              is-search
+              :options="unwrapTitle(state.getUsers)"
+              :data-testid="`${props.dataTestid}-SelectFilter`"
+              @change="selectUser"
             />
           </div>
           <div
@@ -351,9 +353,12 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { ActionEntityTypes, FileType } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  FileType,
+  ModelUser
+} from '@sep-erp-server/zod-shared';
 import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OptionsObject } from '@/utils/types/types';

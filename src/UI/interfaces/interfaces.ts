@@ -54,7 +54,19 @@ export interface ITableItemPopover {
   popover: {
     value: string;
     function: () => void;
+    style?: Record<string, string>;
   }[];
+}
+
+export interface ITableItemState extends IAttentionState, IDiscontinuedState {}
+
+export interface IAttentionState {
+  attention?: boolean;
+  description?: string;
+}
+
+export interface IDiscontinuedState {
+  discontinued?: boolean;
 }
 
 export interface IModalConfirm extends IYModal {

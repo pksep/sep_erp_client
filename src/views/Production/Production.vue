@@ -8,7 +8,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-Metalloworking"
-            :to="{ name: 'Металлообработка' }"
+            :to="{ name: 'metalloworking' }"
           >
             <YCard
               class="poduction__card"
@@ -21,7 +21,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-Assembly"
-            :to="{ name: 'Сборка' }"
+            :to="{ name: 'assembly' }"
           >
             <YCard
               class="poduction__card"
@@ -34,20 +34,21 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-ProductionTask"
-            :to="{ name: 'Производственные задания' }"
+            :to="{ name: 'production-task' }"
           >
             <YCard
               class="poduction__card"
               data-testid="Production-Container-Nav-ProductionTask-Card"
             >
-              Производственные задания
+              Производственные <br />
+              задания
             </YCard>
           </RouterLink>
 
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoard"
-            :to="{ name: 'Онлайн табло' }"
+            :to="{ name: 'production-online-board' }"
           >
             <YCard
               class="poduction__card"
@@ -60,7 +61,7 @@
           <RouterLink
             class="poduction__link"
             data-testid="Production-Container-Nav-OnlineBoardProduction"
-            :to="{ name: 'Онлайн табло по ПЗ' }"
+            :to="{ name: 'production-board-production' }"
           >
             <YCard
               class="poduction__card"
@@ -90,7 +91,7 @@
 
           <Accordion
             class="production__accordion"
-            title="Результат работ"
+            title="Результаты работ"
             type="white"
             data-testid="Production-Container-Row-Accordion-ResultWork"
             :open="state.isResultOpen"
@@ -135,7 +136,6 @@ const state = reactive({
 
   subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
-  loader: true,
   isProductionOpen: true,
   isResultOpen: true
 });
@@ -198,6 +198,7 @@ onBeforeMount(() => {
   background-color: var(--blue15);
   color: var(--black3);
   box-shadow: none;
+  text-align: center;
 }
 
 .production__row {

@@ -311,8 +311,10 @@ import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';
 import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
+import { useRouter } from 'vue-router';
 
 const detalStore = useDetalStore();
+const router = useRouter();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalDetalProps>(), {});
@@ -369,7 +371,14 @@ const unmount_tech_process = async tp => {
 };
 
 const openInNewTabHandle = () => {
-  openInNewTab(`/detal/edit/false/${state.getOneSelectDetal?.id}`);
+  const route = router.resolve({
+    name: 'detal-edit',
+    params: {
+      copy: 'false',
+      id: state.getOneSelectDetal?.id
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const createTechProcess = () => {
@@ -434,7 +443,7 @@ const updateDetalForModal = async (): Promise<void> => {
   ).toPrecision(4);
 
   const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
-  if (techProcesses) state.techProcess = techProcesses;
+  state.techProcess = techProcesses;
 
   state.loader = false;
 };

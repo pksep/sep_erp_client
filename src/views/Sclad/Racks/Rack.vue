@@ -76,8 +76,10 @@ import { reactive, computed, ref } from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { useRouter } from 'vue-router';
 
 const rackStore = useRackStore();
+const router = useRouter();
 
 const state = reactive({
   loader: false,
@@ -113,7 +115,10 @@ const clickItem = async (rack: ModelRack): Promise<void> => {
 };
 
 const createRack = (): void => {
-  openInNewTab(`/racks/create`);
+  const route = router.resolve({
+    name: 'rack-create'
+  });
+  openInNewTab(route.fullPath);
 };
 
 const banned = async (): Promise<void> => {
@@ -130,7 +135,13 @@ const editRack = (): void => {
     showMessage(' ', 'Сначала выберите стеллаж', 'w');
     return;
   }
-  openInNewTab(`/racks/edit/${state.selectedRackId}`);
+
+  const route = router.resolve({
+    name: 'rack-edit',
+    params: { id: state.selectedRackId }
+  });
+
+  openInNewTab(route.fullPath);
 };
 </script>
 

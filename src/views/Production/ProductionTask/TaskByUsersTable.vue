@@ -20,7 +20,7 @@
           Кол-во позиций
         </YTableTh>
         <YTableTh data-testid="TaskByUsersTable-TableHeader-RequiredTime">
-          Необходимое время на ПЗ
+          Необходимое время на ПЗ ч/мин
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -41,10 +41,9 @@
               :options="[
                 {
                   value: 'Смотреть ПЗ',
-                  function: () =>
-                    openInNewTab(
-                      `/task-by-user/${props.productionTaskId}/${user.id}`
-                    )
+                  function: () => {
+                    handleOpenTask(props.productionTaskId, user.id);
+                  }
                 }
               ]"
               :data-testid="`${props.dataTestid}-TableRow${user.id}-Popover-wrapper-Popover`"
@@ -70,16 +69,19 @@
   </YTable>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import usePopover from '@/extensions/popover/use-popover';
 import { openInNewTab } from '@sep-erp-server/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
+import { useRouter } from 'vue-router';
 
 const {
   closePopover: closeShipmentPopover,
   state: stateShipmentPopover,
   togglePopover: toggleShipmentPopover
 } = usePopover();
+
+const router = useRouter();
 
 const props = defineProps({
   userPositions: {
@@ -90,6 +92,23 @@ const props = defineProps({
     type: Number
   }
 });
+
+const handleOpenTask = (
+  taskId: number | string = 'null',
+  userId: number | string = 'null'
+): void => {
+  taskId = String(taskId);
+  userId = String(userId);
+
+  const route = router.resolve({
+    name: 'task-by-user',
+    params: {
+      taskId,
+      userId
+    }
+  });
+  openInNewTab(route.fullPath);
+};
 </script>
 
 <style scoped>

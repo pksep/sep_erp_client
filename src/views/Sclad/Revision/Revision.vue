@@ -100,22 +100,22 @@
     />
 
     <ModalCbed
-      v-if="state.openModal.cbed"
+      :open="state.openModal.cbed"
       :id="state.parametrs.cbed"
       @unmount="state.openModal.cbed = false"
       :data-testid="`Revision-ModalCbed`"
     />
 
     <ModalProduct
-      v-if="state.openModal.product"
+      :open="state.openModal.product"
       :id="state.parametrs.product"
       @unmount="state.openModal.product = false"
       :data-testid="`Revision-ModalProduct`"
     />
     <ModalMaterialInformation
-      v-if="state.openModal.material"
+      :open="state.openModal.material"
       :id="state.parametrs.material"
-      @close="state.openModal.material = false"
+      @unmount-close="state.openModal.material = false"
     />
     <Loader v-if="state.loader" data-testid="Revision-Loader" />
   </BasePage>

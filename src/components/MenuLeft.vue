@@ -8,23 +8,22 @@
         )"
         :key="inx"
       >
-        <li
-          :class="[
-            'menu__list-item',
-            { active: props.activeMenu === item.path }
-          ]"
-          :data-testid="`LeftMenu-List-Item${inx}`"
-          @click="() => toRouter(item.path)"
+        <router-link
+          :to="{ name: item.name }"
+          active-class="menu__list-item_active"
         >
-          <YIcon
-            :class="['menu__list-icon']"
-            :name="item.icon"
-            data-testid="LeftMenu-List-ItemIcon"
-          />
-          <span class="text-item" data-testid="LeftMenu-List-ItemText">{{
-            $tt(item.label)
-          }}</span>
-        </li>
+          <li class="menu__list-item" :data-testid="`LeftMenu-List-Item${inx}`">
+            <YIcon
+              :class="['menu__list-icon']"
+              :name="item.icon"
+              data-testid="LeftMenu-List-ItemIcon"
+            />
+
+            <span class="text-item" data-testid="LeftMenu-List-ItemText">
+              {{ $tt(item.label) }}
+            </span>
+          </li>
+        </router-link>
         <span
           v-if="inx !== menuItems.length - 1"
           class="menu__list-border"
@@ -42,13 +41,11 @@ interface IMenuLeft {
 
 import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
-import { useRouter } from 'vue-router';
 import { useMenuItems } from '@/extensions/items/use-menu-items';
 
 const storeAuth = useAuthStore();
-const router = useRouter();
 
-const props = withDefaults(defineProps<IMenuLeft>(), {
+withDefaults(defineProps<IMenuLeft>(), {
   activeMenu: '/'
 });
 
@@ -57,10 +54,6 @@ const state = reactive({
 });
 
 const menuItems = useMenuItems;
-
-const toRouter = path => {
-  router.push(path);
-};
 </script>
 
 <style>
@@ -92,7 +85,7 @@ ul.menu__list {
   flex-shrink: 0;
 }
 
-.menu__list-item.active {
+.menu__list-item_active {
   background-color: var(--blue9);
   position: relative;
 }
@@ -109,9 +102,9 @@ ul.menu__list {
   z-index: 20;
 }
 
-.menu__list-item {
-  &.active::before,
-  &:hover::before {
+.menu__list-item_active .menu__list-item,
+.menu__list-item:hover {
+  &::before {
     content: '';
     position: absolute;
     left: -8px;
@@ -127,7 +120,7 @@ ul.menu__list {
   font-size: 14px;
 }
 
-.menu__list-item.active > :is(span.text-item, svg.icon-yui-kit),
+.menu__list-item_active :is(span.text-item, svg.icon-yui-kit),
 .menu__list-item:hover span.text-item {
   color: var(--active);
 }

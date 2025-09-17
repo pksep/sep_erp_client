@@ -303,7 +303,7 @@
         />
 
         <ModalCbed
-          v-if="state.isShowCbed"
+          :open="state.isShowCbed"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalCbed`"
           @unmount="unmountCloseModal"
@@ -331,7 +331,7 @@
         />
 
         <ModalProduct
-          v-if="state.isShowProduct"
+          :open="state.isShowProduct"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalProduct`"
           @unmount="unmountCloseModal"
@@ -648,7 +648,7 @@ onMounted(() => {
 .consumption-sclad-table__th {
 }
 .consumption-sclad-table__col_number {
-  width: 65px;
+  width: 45px;
 }
 
 .consumption-sclad-table__col_date,

@@ -1,24 +1,33 @@
 <template>
-  <BasePage>
+  <BasePage data-testid="BaseFile">
     <template #title>База файлов</template>
 
     <template #default>
-      <div class="base-file-page">
-        <div>
+      <section class="base-file-page" data-testid="BaseFile-Section">
+        <div data-testid="BaseFile-Section-Wrapper">
           <FileWindow
             @get-files-to-click="getFilesToClick"
             @db-push-file="dbPushFile"
             @change-category-filter="changeBannedFilterType"
+            data-testid="BaseFile-FileWindow"
           />
-          <div>
-            <div class="base-file-page__dnd">
-              <FileLoader @unmount="unmount" />
+          <div data-testid="BaseFile-DnD">
+            <div class="base-file-page__dnd" data-testid="BaseFile-FileLoader">
+              <FileLoader
+                @unmount="unmount"
+                data-testid="BaseFile-FileLoader-Component"
+              />
             </div>
-            <div class="base-file-page__btns" v-if="state.hasAccess">
+            <div
+              class="base-file-page__btns"
+              v-if="state.hasAccess"
+              data-testid="BaseFile-Buttons"
+            >
               <YButton
                 @click="editFile"
                 :disabled="state.isDisabled"
                 size="small"
+                data-testid="BaseFile-Buttons-Edit"
               >
                 <template v-slot:left-icon>
                   <YIcon width="16" height="16" name="editing" />
@@ -30,6 +39,7 @@
                 @click="state.showMiniModal = !state.showMiniModal"
                 :disabled="state.isDisabled"
                 size="small"
+                data-testid="BaseFile-Buttons-Assign"
               >
                 Присвоить
               </YButton>
@@ -39,6 +49,7 @@
                   :disabled="state.isDisabled"
                   v-if="state.isBanCategory === FileCategory.ban"
                   @click="changeBanned"
+                  data-testid="BaseFile-Buttons-ChangeBan"
                 >
                   <template v-slot:left-icon>
                     <YIcon name="archive" width="16" height="16" />
@@ -50,6 +61,7 @@
                   @click="changeBanned"
                   size="small"
                   :disabled="state.isDisabled"
+                  data-testid="BaseFile-Buttons-Ban"
                 >
                   <template v-slot:left-icon>
                     <YIcon name="archive" width="18" height="18" />
@@ -73,10 +85,11 @@
           :file="state.itemFiles"
           :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
         />
-      </div>
+      </section>
       <ModalOpenFile
         v-if="state.itemFiles && state.showModalOpenFile"
         :parametrs="state.itemFiles"
+        data-testid="BaseFile-ModalOpenFile"
         editable
         @unmount="unmount"
       />
@@ -84,6 +97,7 @@
         :open="state.banDialogOpen"
         @unmount-confirm="banned"
         @unmount-close="state.banDialogOpen = false"
+        data-testid="BaseFile-BanDialog"
       >
         <template #title>Архив</template>
 
@@ -100,15 +114,17 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, reactive } from 'vue';
-import Assign from '@/components/FileBase/Assign';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import NodeTable from '@/components/FileBase/NodeTable';
-import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/documents';
-import { useAuthStore } from '@/stores/auth';
-import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { useAuthStore } from '@/stores/auth'; 
+ 
 import BasePage from '@/components/BasePage/BasePage.vue';
+import Assign from '@/components/FileBase/Assign.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
+import FileWindow from '@/components/FileBase/FileWindow.vue'; 
+import ModalConfirm from '@/UI/ModalConfirm.vue'; 
+
+import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -206,9 +222,9 @@ h3.base-file__heading {
   font-size: 18px;
 }
 
-div.base-file-page {
+section.base-file-page {
   display: grid;
-  grid-template-columns: 0.7fr 0.5fr;
+  grid-template-columns: 0.7fr 1fr;
   gap: 20px;
 }
 
@@ -233,5 +249,12 @@ div.base-file-page__btns {
 :deep(.dnd-yui-kit__label) {
   margin: 0;
   --background: #ffffff;
+}
+
+@media screen and (width <= 1300px) {
+  section.base-file-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
 }
 </style>

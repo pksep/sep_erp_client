@@ -77,6 +77,8 @@
             v-if="isEdit"
             class="modal-worker__button"
             :disabled="!isSelctedItems"
+            size="small"
+            style="max-height: 40px"
             :data-testid="`${props.dataTestid}-Content-BlockTable-Archive`"
             @click="handleArchiveItems"
           >
@@ -466,6 +468,7 @@ watch(
       if (!props.stockOrderId) return unmountClose();
       state.loader = true;
       const stokOrder = await getStockOrder();
+
       state.entityType = stokOrder.type;
       state.loader = false;
       if (!stokOrder) return unmountClose();
@@ -547,5 +550,9 @@ button.modal-worker__button {
 
 :deep(.modal-worker__copy:hover path) {
   fill: var(--blue1);
+}
+
+.modal-worker :deep(.input-yui-kit__input) {
+  height: 140px !important;
 }
 </style>

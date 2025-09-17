@@ -275,8 +275,8 @@
               <YTableTd
                 class="table-yui-kit__td left link"
                 :width="props.inModal ? '190' : '251'"
-                @click.stop="state.selectedProductId = shipments.product?.id"
-                @dblclick.stop="state.selectedProductId = shipments.product?.id"
+                @click.stop="handleClickName(shipments.product?.id)"
+                @dblclick.stop="handleClickName(shipments.product?.id)"
                 :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
               >
                 <div
@@ -391,7 +391,7 @@
                 />
               </YTableTd>
               <YTableTd
-                class="table-yui-kit__td left"
+                class="table-yui-kit__td left calendar__td"
                 :width="props.inModal ? '157' : '181'"
                 :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
               >
@@ -487,10 +487,10 @@
         @close="state.showWaybill = false"
       />
       <ModalProduct
-        v-if="!!state.selectedProductId"
+        :open="state.isShowProductModal"
         :id="state.selectedProductId"
-        @unmount="state.selectedProductId = null"
         :data-testid="`${props.dataTestid}-ModalProduct`"
+        @unmount="unmountCloseModal"
       />
       <ModalCompany
         :open="state.showModalBuyer"
@@ -502,7 +502,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage, toShortText } from '@/utils/';
 import {
@@ -550,6 +549,7 @@ const state = reactive({
 
   arrShipmentsState: [],
 
+  isShowProductModal: false,
   showDescriptionModal: false,
   description: '',
 
@@ -595,28 +595,13 @@ const state = reactive({
   selectedShipments: []
 });
 
+const unmountCloseModal = (): void => {
+  state.isShowProductModal = false;
+  state.selectedProductId = null;
+};
+
 const isDisabledStatus = (status: string) =>
   state.disabledStatuses.includes(status);
-
-watch(
-  () => props.isPrint,
-  val => {
-    if (!val) return false;
-    state.description_show = true;
-
-    setTimeout(() => {
-      print({
-        printable: 'tableshipments',
-        type: 'html',
-        targetStyles: ['*'],
-        documentTitle: 'Задачи на отгрузку',
-        ignoreElements: ['complect', 'check'],
-        font_size: '10pt'
-      });
-      state.description_show = false;
-    });
-  }
-);
 
 watch(
   [
@@ -674,6 +659,12 @@ const updateClearPagination = async () => {
   state.loader = true;
   state.currentPage = 0;
   await updateData();
+};
+
+const handleClickName = (id?: number): void => {
+  if (!id) return;
+  state.selectedProductId = id;
+  state.isShowProductModal = true;
 };
 
 const openPopover = (id: number): void => {
@@ -977,5 +968,9 @@ div.shipments-content {
 
 :deep(.badge .badges-text) {
   padding: 2px 4px 4px 5px;
+}
+
+td.calendar__td {
+  hyphens: auto;
 }
 </style>

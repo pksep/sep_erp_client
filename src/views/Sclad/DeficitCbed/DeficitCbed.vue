@@ -286,10 +286,10 @@
         @close="state.showDescriptionModal = false"
       />
       <ModalCbed
-        v-if="state.showCbedModal"
+        :open="state.showCbedModal"
         :id="state.parametrsCbed"
-        @unmount="state.showCbedModal = false"
         :data-testid="`DeficitCbed-CbedModal${state.parametrsCbed}`"
+        @unmount="state.showCbedModal = false"
       />
       <ModalShipmentsToIzed
         v-if="state.shipmentKey"
@@ -882,7 +882,7 @@ td.deficit-cbed__checkbox {
   }
 
   & th.deficit-cbed__th-number {
-    width: 68px;
+    width: 45px;
   }
 
   & th.deficit-cbed__th-designation {

@@ -16,19 +16,21 @@ import numword from '@/utils/word/numword';
 import {
   dateToFormat,
   ModelMetaloworking,
-  ModelOperation,
   ModelTechProcess,
   moreMinusNum,
   OrderTypeEnum,
   ParentType,
   ParentTypeEnum,
-  precentWorksAsOperation,
-  timeComplitedForOperations
+  precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
+import {
+  calculateTotalProductionTime,
+  getTimeMinutes
+} from '@/utils/date/default-date';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {
@@ -50,14 +52,16 @@ const useMetalloworkinTable = (options?: {
 
   const state = reactive<{
     isScrolling: boolean;
-    optionsSelectColumn: IExportTableItems<keyof IMetalloworkingTableItem>[];
+    optionsSelectColumn: IExportTableItems<
+      keyof (IMetalloworkingTableItem & { number: string })
+    >[];
     items: IMetalloworkingExtensionTableItem[];
     page: number;
     shipmentsIds: number[] | null;
     childrenByProductionTaskIds: number[];
     stockIds: number[];
     searchString: string;
-    selectColumns: Set<keyof IMetalloworkingTableItem>;
+    selectColumns: Set<keyof (IMetalloworkingTableItem & { number: string })>;
     typeEntity: OrderTypeEnum | null;
     isCanWatch: boolean;
     usersOptions: IOptionWithHint[];
@@ -308,12 +312,10 @@ const useMetalloworkinTable = (options?: {
     const orderedByProduction = productionOperationTas?.quantity || 0;
     const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
 
-    const [minutsTime, hoursTime] = getTimeToPoduction(
-      item.tech_process?.operations
+    const totalTime = calculateTotalProductionTime(
+      item.tech_process?.operations,
+      ordered
     );
-
-    const labelMinutsTime = minutsTime * ordered;
-    const labelHoursTime = Number((hoursTime * ordered).toFixed(2));
 
     const wasteFormated = item.detal?.workpiece_characterization?.trash
       ? Number(item.detal?.workpiece_characterization?.trash) || 0
@@ -330,7 +332,7 @@ const useMetalloworkinTable = (options?: {
 
     return {
       material,
-      timeToProduction: `${labelHoursTime}/${labelMinutsTime}`,
+      timeToProduction: getTimeMinutes(totalTime),
       waste,
       attention: item.detal?.attention || false,
       discontinued: item?.detal?.discontinued || false,
@@ -355,18 +357,6 @@ const useMetalloworkinTable = (options?: {
     };
   };
 
-  const getTimeToPoduction = (
-    operations: ModelOperation[] | undefined
-  ): [number, number] => {
-    const timeToProduction = operations?.length
-      ? timeComplitedForOperations(operations)
-      : 0;
-
-    const hourTime = Number((timeToProduction / 60).toFixed(2));
-
-    return [timeToProduction, hourTime];
-  };
-
   const unmountSelectColumn = (
     cols: Set<keyof IMetalloworkingTableItem>
   ): void => {
@@ -383,8 +373,13 @@ const useMetalloworkinTable = (options?: {
   };
 
   const unmountChangePrantData = (
-    value: IParentItems | IParentItems[]
+    value: IParentItems | IParentItems[] | null
   ): void => {
+    if (!value) {
+      state.parentData = null;
+      return;
+    }
+
     if (Array.isArray(value)) {
       if (value.length === 0) {
         state.parentData = null;

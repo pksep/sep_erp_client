@@ -48,7 +48,6 @@
           :buyer-id="state.selectedBuyer?.id || 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
           :range="state.rangeToTable"
-          :is-print="props.isPrint"
           :shipment-status="state.status"
           :shipment-sclad="true"
           :is-sclad="props.isSclad"
@@ -78,11 +77,11 @@ import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { isEqual } from 'lodash';
+import { type IRangeForDatePicker } from 'sep-yui';
 
 const emit = defineEmits(['unmount-select-shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   isSclad: false,
-  isPrint: false,
   isShowKitRemnants: false,
   isShowPlus: false,
   enableSelecting: false
@@ -113,8 +112,9 @@ const isClearDisabled = computed(
     !state.rangeToTable.start
 );
 
-const unmountDatepickerRange = range => {
+const unmountDatepickerRange = (range: IRangeForDatePicker): void => {
   if (range) state.rangeToTable = range;
+  state.rangeToTable.end.setHours(23, 59, 59, 59);
 };
 
 const unmountSortStatus = async val => {

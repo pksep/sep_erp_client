@@ -14,7 +14,7 @@
           <col style="width: 45px" />
           <col style="width: 100px" />
           <col style="width: 60px" />
-          <col style="width: 70px" />
+          <col style="width: 100px" />
           <col style="width: 110px" />
           <col style="width: 100px" />
           <col style="width: 100px" />
@@ -46,7 +46,7 @@
               Кол-во на 1 СБ
             </YTableTh>
             <YTableTh data-testid="ComplectationTable-Th-TotalQuantity">
-              Кол-во на складе
+              Свободное кол-во
             </YTableTh>
             <YTableTh
               style="padding-inline: 15px"
@@ -180,7 +180,7 @@
                 class="center"
                 data-testid="ComplectationTable-Td-TotalQuantity"
               >
-                {{ komp.quantityAll }}
+                {{ komp.availableQuantity }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -192,12 +192,13 @@
                 class="center"
                 :class="{
                   center: true,
-                  color_red:
-                    lessPlusNum(komp.quantityAll - komp.needByProduction) < 0
+                  color_red: komp.availableQuantity - komp.needByProduction < 0
                 }"
                 data-testid="ComplectationTable-Td-Deficit-Task"
               >
-                {{ lessPlusNum(komp.quantityAll - komp.needByProduction) }}
+                {{
+                  Math.min(0, komp.availableQuantity - komp.needByProduction)
+                }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -227,24 +228,23 @@
       />
 
       <ModalOperationPath
-        :open="Boolean(state.showOperationPathModal && state.assembleId)"
+        :open="state.isShowAssembleOperationPathModal"
         :assemble-id="state.assembleId"
         :data-testid="`ComplectationTable-PrintControls-ModalOperationPath${state.assembleId}`"
         @unmount-close="unmountOperationPath"
       />
 
       <ModalOperationPathMetaloworking
-        @unmount="unmountOperationPath"
         :metaloworking-id="state.metalloworkingId"
-        v-if="state.showOperationPathModal && state.metalloworkingId"
-        :key="state.keyOperationPathModal"
+        :open="state.showOperationPathModal"
         :data-testid="`ComplectationTable-OperationPathMetal${state.keyOperationPathModal}`"
+        @unmount-close="unmountOperationPath"
       />
 
       <ModalCbed
+        :open="state.isShowCbedModal"
         :id="state.entityId"
         @unmount="unmountModalInfo"
-        v-if="state.entityType === ActionEntityTypes.cbed && state.entityId"
         :data-testid="`${props.dataTestid}-ModalCbed`"
       />
 
@@ -276,7 +276,6 @@ import { IComplectationTableProps } from '@/components/Assembly/interfaces/inter
 import {
   ActionEntityTypes,
   IzdType,
-  lessPlusNum,
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
@@ -311,6 +310,8 @@ const state = reactive({
   needByParent: 0,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
+  isShowAssembleOperationPathModal: false,
+  isShowCbedModal: false,
   assembleId: null,
   metalloworkingId: null,
   komplect: [],
@@ -325,6 +326,7 @@ const state = reactive({
 const unmountModalInfo = (): void => {
   state.entityId = null;
   state.entityType = null;
+  state.isShowCbedModal = false;
 };
 
 const openModalInfo = (item: any): void => {
@@ -360,16 +362,22 @@ const openOperationPath = async (item): Promise<void> => {
 
   if (!productionItem?.id) return showMessage('', 'Сущность не заказана!', 'w');
 
-  state.assembleId = item.type === 'СБ' ? productionItem.id : null;
-  state.metalloworkingId = item.type === 'СБ' ? null : productionItem.id;
+  if (item.type === 'СБ') {
+    state.assembleId = productionItem.id;
+    state.isShowAssembleOperationPathModal = true;
+  } else {
+    state.metalloworkingId = productionItem.id;
+    state.showOperationPathModal = true;
+  }
+
   state.keyOperationPathModal = random(1, 999);
-  state.showOperationPathModal = true;
 };
 
 const unmountOperationPath = (): void => {
   state.assembleId = null;
   state.metalloworkingId = null;
-  state.keyOperationPathModal = null;
+  state.showOperationPathModal = false;
+  state.isShowAssembleOperationPathModal = false;
 };
 
 const getPercentComplect = (
@@ -431,6 +439,7 @@ onMounted(async () => {
             dificit: cbed.deficit,
             productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
+            availableQuantity: Math.max(cbed.quantity - cbed.in_kit, 0),
             percent
           });
         }
@@ -469,6 +478,7 @@ onMounted(async () => {
             needByProduction: iz.quantity * state.needByParent,
             productionOrdered: state.productionOrdered * iz.quantity,
             operationCount: techProcesses.operations.length,
+            availableQuantity: Math.max(detal.quantity - detal.in_kit, 0),
             percent
           });
         }
@@ -502,7 +512,8 @@ onMounted(async () => {
             needByProduction: iz.quantity * state.needByParent,
             shipmentsKolvo: shipmentsKolvo,
             dificit: mat.deficit,
-            productionOrdered: 0
+            productionOrdered: 0,
+            availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
           });
         }
       } catch (e) {
@@ -534,7 +545,8 @@ onMounted(async () => {
           shipmentsKolvo: shipmentsKolvo,
           dificit: mat.deficit,
           productionOrdered: 0,
-          needByProduction: iz.quantity * state.needByParent
+          needByProduction: iz.quantity * state.needByParent,
+          availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
         });
       }
     } catch (e) {

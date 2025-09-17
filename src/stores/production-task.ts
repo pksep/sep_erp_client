@@ -5,6 +5,7 @@ import {
   ChangeDueDateDto,
   CreateProductionTaskDtoZodType,
   EnumSubdivision,
+  GetPercentCreatedByProductionTasksDtoZodType,
   GetProductionTaskByUserDtoZodType,
   GetProductionTaskDtoZodType,
   GetResultWorksDtoZodType,
@@ -13,6 +14,7 @@ import {
   IUnicalUsers,
   ModelAssemble,
   ModelMetaloworking,
+  ModelOperation,
   ModelProductionTask,
   OnlineBoardWorkingDtoZodType,
   PlanForProductionTaskDtoZodType,
@@ -22,7 +24,6 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
-  GetPercentCreatedByProductionTasksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType
 } from '@sep-erp-server/zod-shared';
 
@@ -33,10 +34,14 @@ export const useProductionTaskStore = defineStore('production_task', {
     _onlineBoardProductionItems: [],
     _onlineBoardProductionCount: 0,
     _planProductionTaskMo: [],
+    _planProductionTaskMoCount: 0,
     _planProductionTaskAss: [],
+    _planProductionTaskAssCount: 0,
     _planSelected: [],
     _productionTask: [],
     _countProductionTask: 0,
+    _countOnlineBoardReandessToComplectation: 0,
+    _countOnlineBoardProductionReandessToComplectation: 0,
     _allTaskForAllUser: []
   }),
   getters: {
@@ -46,15 +51,23 @@ export const useProductionTaskStore = defineStore('production_task', {
     getOnlineBoardProductionCount: state => state._onlineBoardProductionCount,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
+    getProductionTaskMoCount: state => state._planProductionTaskMoCount,
+    getProductionTaskAssCount: state => state._planProductionTaskAssCount,
     getProductionTask: state => state._productionTask,
     getProductionTaskCount: state => state._countProductionTask,
     getPlanSelected: state => state._planSelected,
-    getAllTaskForAllUser: state => state._allTaskForAllUser
+    getAllTaskForAllUser: state => state._allTaskForAllUser,
+    getOnlineBoardReandessToComplectation: state =>
+      state._countOnlineBoardReandessToComplectation,
+    getOnlineBoardProductionReandessToComplectation: state =>
+      state._countOnlineBoardProductionReandessToComplectation
   },
   actions: {
-    async fetchOnlineBoardItems(
-      data: OnlineBoardWorkingDtoZodType
-    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
+    async fetchOnlineBoardItems(data: OnlineBoardWorkingDtoZodType): Promise<
+      IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
+        complect: number[];
+      }
+    > {
       const result = await Reqi(`api/online-board/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -65,6 +78,10 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
+      if (data.page === 0)
+        this._countOnlineBoardReandessToComplectation =
+          result.complect?.length || 0;
+
       if (data.page) {
         this.pushOnlineBoardItems(result.rows);
       } else {
@@ -72,9 +89,33 @@ export const useProductionTaskStore = defineStore('production_task', {
       }
       return result;
     },
+
+    async fetchOnlineBoardItemsReadnessToComplectation(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<number[]> {
+      const result = await Reqi(`api/online-board/list/complect`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!result) return null;
+
+      this._countOnlineBoardReandessToComplectation = result.length;
+
+      return result;
+    },
+
     async fetchOnlineBoardProductionItems(
       data: OnlineBoardWorkingDtoZodType
-    ): Promise<IPaginationReturnData<ModelMetaloworking | ModelAssemble>> {
+    ): Promise<
+      IPaginationReturnData<ModelMetaloworking | ModelAssemble> & {
+        complect: number[];
+      }
+    > {
       const result = await Reqi(`api/online-board/production/list`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -84,6 +125,11 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
       if (!result) return null;
+
+      if (data.page === 0)
+        this._countOnlineBoardProductionReandessToComplectation =
+          result.complect?.length;
+
       if (data.page) {
         this.pushOnlineBoardProductionItems(result.rows, result.count);
       } else {
@@ -92,9 +138,29 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
+
+    async fetchOnlineBoardProductionReadnessToComplectation(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<number[]> {
+      const result = await Reqi(`api/online-board/production/list/complect`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!result) return null;
+
+      this._countOnlineBoardProductionReandessToComplectation = result.length;
+
+      return result;
+    },
+
     async fetchPlanForProductionTask(
       data: PlanForProductionTaskDtoZodType
-    ): Promise<ModelMetaloworking[] | ModelAssemble[]> {
+    ): Promise<IPaginationReturnData<ModelMetaloworking[] | ModelAssemble[]>> {
       const result = await Reqi(`api/production-task/by-plan`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -106,8 +172,15 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       if (!result) return null;
 
-      this.refreshPlanProductionTask(result, data.workingType);
-      return result;
+      if (data.page) {
+        this.pushPlanProductionTask(result, data.workingType);
+      } else {
+        this.refreshPlanProductionTask(result, data.workingType);
+      }
+
+      return data.workingType === StockOrderType.metall
+        ? this._planProductionTaskMo
+        : this._planProductionTaskAss;
     },
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType
@@ -314,9 +387,24 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
     refreshPlanProductionTask(result: any, wType: StockOrderType) {
-      wType === StockOrderType.ass
-        ? (this._planProductionTaskAss = result)
-        : (this._planProductionTaskMo = result);
+      if (wType === StockOrderType.ass) {
+        this._planProductionTaskAss = result.rows;
+        this._planProductionTaskAssCount = result.count;
+      } else {
+        this._planProductionTaskMo = result.rows;
+        this._planProductionTaskMoCount = result.count;
+      }
+    },
+    pushPlanProductionTask(result: any, wType: StockOrderType) {
+      if (wType === StockOrderType.ass) {
+        this._planProductionTaskAss = this._planProductionTaskAss.concat(
+          result.rows
+        );
+      } else {
+        this._planProductionTaskMo = this._planProductionTaskMo.concat(
+          result.rows
+        );
+      }
     },
     refreshOnlineBoardItems(
       result: ModelMetaloworking[] | ModelAssemble[],
@@ -351,6 +439,14 @@ export const useProductionTaskStore = defineStore('production_task', {
       this._productionTask = [];
       this._countProductionTask = 0;
     },
+    clearOnlineBoardProductionItems() {
+      this._onlineBoardProductionItems = [];
+      this._onlineBoardProductionCount = 0;
+    },
+    clearOnlineBoardItems() {
+      this._onlineBoardItems = [];
+      this._onlineBoardCount = 0;
+    },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);
       this._countProductionTask = result.rows.length
@@ -379,6 +475,19 @@ export const useProductionTaskStore = defineStore('production_task', {
     refreshAllTaskForAllUser(result: any) {
       this._allTaskForAllUser = result;
     },
+    /**
+     * Устанавливает новую дату выполнения для задачи по id
+     * @param id
+     * @param date
+     * @returns
+     */
+    setDueDateProductionTask(id: number, date: Date): void {
+      const task = this._productionTask.find(task => task.id === id);
+
+      if (!task) return;
+
+      task.due_data = date.toString();
+    },
     addItemsForGoals(newItem: any, type: StockOrderType) {
       const items =
         type === StockOrderType.ass
@@ -398,6 +507,111 @@ export const useProductionTaskStore = defineStore('production_task', {
         this._planProductionTaskMo = this._planProductionTaskMo.filter(
           el => el.id !== removeItem.id
         );
+      }
+    },
+
+    /**
+     * Удаляет отметку из ПЗ
+     * @param markId
+     * @param taksId
+     * @returns
+     */
+    deleteMarkInOnlineBoardItem(markId: number, taksId: number): void {
+      const task = this._onlineBoardItems.find(el => el.id === taksId);
+
+      if (!task) return;
+
+      const operation = task.operations.find(operation =>
+        operation.marks.find(mark => mark.id === markId)
+      );
+
+      if (!operation) return;
+
+      operation.marks = operation.marks.filter(mark => mark.id !== markId);
+
+      operation.markCreated = operation.marks.reduce((acc, mark) => {
+        if (!mark.ban) return (acc += mark.kol);
+      }, 0);
+    },
+
+    /**
+     * Обновляет операции в онлайн табло по новым операциям
+     * @param newOperations
+     * @param taskId
+     * @returns
+     */
+    updateOnlineBoardItemOperation(
+      newOperations: ModelOperation[],
+      taskId: number
+    ): void {
+      const task = this._onlineBoardItems.find(el => el.id === taskId);
+      if (!task) return;
+
+      task.operations = task.operations.map(operation => {
+        const newOperation = newOperations.find(el => el.id === operation.id);
+        if (!newOperation)
+          return {
+            ...operation
+          };
+
+        operation.marks = newOperation.marks;
+
+        const markCreated = newOperation.marks.reduce((acc, mark) => {
+          if (!mark.ban) return (acc += mark.kol);
+        }, 0);
+
+        return {
+          ...operation,
+          markCreated
+        };
+      });
+    },
+
+    /**
+     * Обновляет операции в онлайн табло ПЗ по новым операциям
+     * @param newOperations
+     * @param productionId
+     * @returns
+     */
+    updateOnlineBoardProductionItemOpeartion(
+      newOperations: ModelOperation[],
+      productionId: number
+    ): void {
+      // Получаем массив ПЗ с обновленными операциями
+      const items = this._onlineBoardProductionItems.filter(item =>
+        item.production.find(production => production.id === productionId)
+      );
+      if (productionId === 0) return;
+
+      // Получаем массив сущностей с обновленными операциями
+      const productions = [];
+
+      items.forEach(item => {
+        const production = item.production.find(el => el.id === productionId);
+        if (!production) return;
+
+        productions.push(production);
+      });
+
+      for (const production of productions) {
+        production.operations = production.operations.map(operation => {
+          const newOperation = newOperations.find(el => el.id === operation.id);
+          if (!newOperation)
+            return {
+              ...operation
+            };
+
+          operation.marks = newOperation.marks;
+
+          const markCreated = newOperation.marks.reduce((acc, mark) => {
+            if (!mark.ban) return (acc += mark.kol);
+          }, 0);
+
+          return {
+            ...operation,
+            markCreated
+          };
+        });
       }
     }
   }

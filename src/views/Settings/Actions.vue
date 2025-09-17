@@ -14,13 +14,14 @@
           />
 
           <YBaseFilter
+            v-model="state.choosenUser"
             title="Сотрудники:"
             default-option="Все"
-            :options="state.optionsUser"
             is-show-mini-options
             is-posible-to-clear
-            v-model="state.choosenUser"
+            is-search
             class="actions__select"
+            :options="state.optionsUser"
             @click="unmountClickUserFilter"
           />
 
@@ -42,7 +43,7 @@
           />
 
           <TableAction
-            :actions="getActions"
+            :actions="stataActions.actions"
             class="actions__table"
             @unmount-scroll="formatedCallPagination"
           />
@@ -111,11 +112,15 @@ const state = reactive<{
   loader: false
 });
 
-const { clearActions, fetchActions, callPagination, getActions } =
-  useActionTable({
-    loader: state.loader,
-    dateRange: range.value
-  });
+const {
+  clearActions,
+  fetchActions,
+  callPagination,
+  state: stataActions
+} = useActionTable({
+  loader: state.loader,
+  dateRange: range.value
+});
 
 const categoriesRef =
   useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');

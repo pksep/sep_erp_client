@@ -127,6 +127,14 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_description_complect"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-descriptionComplect`"
+        >
+          Примечание
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_popover"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Popover`"
@@ -404,6 +412,14 @@
           >
             {{ item.remaining }}
           </YTableTd>
+
+          <YTableTd
+            class="table-complect__td"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-descriptionComplect`"
+          >
+            {{ item.descriptionComplect || '-' }}
+          </YTableTd>
         </YTableRow>
 
         <!-- Наборы -->
@@ -493,17 +509,15 @@
         />
 
         <ModalCbed
-          v-if="state.isShowCbed"
+          :open="state.isShowCbed"
           :id="state.selectedId"
-          :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalCbed${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          v-if="state.isShowProduct"
+          :open="state.isShowProduct"
           :id="state.selectedId"
-          :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalProduct${state.keyModal}`"
           @unmount="unmountCloseModal"
         />
@@ -539,14 +553,10 @@
           :data-testid="`${props.dataTestid}-ModalOperationPath`"
           @unmount-close="unmountCloseModal"
         />
-
-        <ModalDeficitForObject
-          v-if="state.isShowDeficit"
-          :assemblyIdProps="state.selectedId"
-          :key="state.keyModal"
-          :prev-izd="[]"
-          :data-testid="`${props.dataTestid}-ModalDeficitForObject${state.keyModal}`"
-          @unmount="unmountCloseModal"
+        <ModalDeficitForObjectNew
+          :open="state.isShowDeficit"
+          :assemble-id="state.selectedId"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -566,7 +576,7 @@ import {
   ITableComplectNewProps
 } from '@/components/Sclad/Complect/interfaces/interfaces';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
-import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject.vue';
+import ModalDeficitForObjectNew from '@/components/Sclad/Complect/ModalsDeficit/ModalDeficitForObject.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -603,7 +613,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 18 : 17));
+const countCol = computed(() => (props.type === IzdType.cbed ? 19 : 18));
 
 const state = reactive<{
   isShowCbed: boolean;
@@ -779,7 +789,7 @@ th.table-complect__th {
 }
 
 .table-complect__th_number {
-  width: 68px;
+  width: 45px;
 }
 
 .table-complect__th_image,
@@ -788,7 +798,7 @@ th.table-complect__th {
 }
 
 .table-complect__th_name {
-  width: 356px;
+  width: 250px;
 }
 
 .table-complect__th_ordered,
@@ -806,6 +816,10 @@ th.table-complect__th {
 .table-complect__th_complited,
 .table-complect__th_remaining {
   width: 88px;
+}
+
+.table-complect__th_description_complect {
+  width: 144px;
 }
 
 .table-complect__th_readness {

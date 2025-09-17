@@ -7,14 +7,13 @@ import {
   IPaginationReturnData,
   ModelUser
 } from '@sep-erp-server/zod-shared';
-import { IFullUser, IUser, IUserData } from '@/stores/interfaces/users';
+import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
-import AttachFileToUserDto from '@/stores/dto/users/attach-file-to-user.dto';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
-    _users: [] as IUser[] | IFullUser[],
-    _usersFromPaginate: [] as IUser[] | IFullUser[],
+    _users: [] as ModelUser[],
+    _usersFromPaginate: [] as ModelUser[],
     _userBan: [],
     _usersCount: 0,
 
@@ -68,11 +67,9 @@ export const useUsersStore = defineStore('users', {
     /**
      * Получаем и возвращаем всех актуальных пользователей
      * @param {GetAllUsersDto} data
-     * @returns {Promise<IUser[] | IFullUser[] | null>}
+     * @returns {Promise<ModelUser[] | null>}
      */
-    async getAllUsers(
-      data: GetAllUsersDto
-    ): Promise<IUser[] | IFullUser[] | null> {
+    async getAllUsers(data: GetAllUsersDto): Promise<ModelUser[] | null> {
       // Если пользователи уже есть - возвращаем созраненный результат
       const { light = false, checkedCache = false, includeRole = false } = data;
 
@@ -165,23 +162,6 @@ export const useUsersStore = defineStore('users', {
 
       const respons = await res.json();
       return respons;
-    },
-    async attachFileToUser(data: AttachFileToUserDto) {
-      const res = await Req(`api/users/files/${data.userId}/${data.fileId}`);
-      if (!res.ok) return;
-
-      const result = await res.json();
-      return result;
-    },
-
-    async removeFileToUser(userId: number, documentId: number): Promise<void> {
-      const res = await Req(`api/users/files/${userId}/${documentId}`, {
-        method: 'delete'
-      });
-      if (!res.ok) return;
-
-      const result = await res.json();
-      return result;
     },
     async getUsersByTypeOperation(typeOperationId: number) {
       const result = await Reqi(

@@ -7,7 +7,6 @@
       <YButton
         v-if="props.type !== ActionEntityTypes.detal"
         class="specification__btns-full"
-        :disabled="props.disabled"
         size="small"
         type="outline"
         data-testid="Specification-Buttons-openSpecification"

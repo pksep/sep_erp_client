@@ -151,13 +151,13 @@
         />
 
         <ModalCbed
-          v-if="state.isShowCbedModal"
+          :open="state.isShowCbedModal"
           :id="state.selectedId"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          v-if="state.isShowProductModal"
+          :open="state.isShowProductModal"
           :id="state.selectedId"
           @unmount="unmountCloseModal"
         />

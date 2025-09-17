@@ -158,38 +158,38 @@ export default {
     }
   },
   sclad: {
-    deficit: 'Дефицит Продукции',
+    deficit: 'Дефицит продукции',
     assemblies: 'Дефицит сборочных единиц',
-    partsDeficit: 'Дефицит Деталей',
+    partsDeficit: 'Дефицит деталей',
     balances: 'Остатки продукции, сборок и деталей на складе',
     revision: 'Ревизия',
-    movement: 'Движение Изд, СБ, Д',
+    movement: 'Движение Изд. Сб. Д',
     materialdeficit: 'Дефицит материалов',
     balancesInStock: 'Остатки материалов на складе',
     suppliers: 'Заказаны у поставщиков',
-    transit: 'Заказано / в пути',
+    transit: 'Заказано/в пути',
     shipped: 'Отгруженные заказы',
-    metalworking: 'Заказ склада на Металлообработку',
-    stockOrder: 'Заказ склада на Сборку',
-    consumption: 'Среднестатистическое потребление / Расход ВСЕГО',
+    metalworking: 'Заказ склада на металлообработку',
+    stockOrder: 'Заказ склада на сборку',
+    consumption: 'Среднестатистическое потребление/Расход всего',
     racks: 'Стеллажи',
     warehouse: 'Приход на склад от поставщиков и производства',
     consumptionFromWarehouse: 'Расход со склада',
-    office: 'Перемещение: склад / производство / офис',
+    office: 'Перемещение: склад/производство/офис',
     wasteWarehouse: 'Склад отходов',
     shipmentTasks: 'Задачи на отгрузку',
     shortageOnPlan: 'Дефицит материалов на план (металлообработка)',
     deficitPerPlan: 'Дефицит материалов на план (сборка)',
-    profileCutting: 'Резка круга / профиля',
+    profileCutting: 'Резка круга/профиля',
     sheetCutting: 'Резка листа',
-    assemblyMetalworking: 'Комплектация Металлообработки',
+    assemblyMetalworking: 'Комплектация металлообработки',
     kittingPerPlan: 'Комплектация сборок на план',
-    kittingToPlan: 'Комплектация Изделей на план',
+    kittingToPlan: 'Комплектация изделий на план',
     sets: 'Скомплектованные наборы',
     productWarehouse: 'Склад продукции',
     materialsWarehouse: 'Склад Материалы',
     planRequirements: 'Потребности на план',
-    metalworkingEquipment: 'Комплектация Металлообработки',
+    metalworkingEquipment: 'Комплектация металлообработки',
     assemblyAndProduct: 'Комплектация Сборок и Изделий',
     onlineBoard: 'Онлайн табло',
     onlineBoardProduction: 'Онлайн табло по ПЗ'
@@ -218,7 +218,7 @@ export default {
     results: 'Результаты работы',
     tasks: 'Задачи',
     unitDatabase: 'База сборочных единиц',
-    partsDatabase: 'База деталей',
+    partsDatabase: 'База продукции',
     material: 'База материалов',
     equipment: 'База инструмента и оснастки',
     base: 'База оборудования',
@@ -321,7 +321,15 @@ export default {
     completionPercent: 'Готовность в %',
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
-    timeComplete: 'Время на сборку, ч/мин'
+    timeComplete: 'Время на сборку, ч/мин',
+    readinessToComplectation: 'Готово к комплектации'
+  },
+  fileTable: {
+    number: '№',
+    type: 'Тип',
+    name: 'Наименование',
+    date: 'Дата',
+    description: 'Примечание'
   },
   baseModal: {
     add: 'Добавить',
@@ -537,20 +545,21 @@ export default {
       date: 'Дата',
       operation: 'Операция',
       essence: 'Сущность',
+      timeInMark: 'Время в отметке н-ч/мин',
       oneItem: 'За 1 шт.',
       party: 'За партию',
-      allTime: 'Всего н.ч.',
+      allTime: 'Всего н-ч/мин',
       image: 'Изображение',
       type: 'Тип',
       name: 'Наименование',
       designation: 'Обозначение',
       quantity: 'Кол-во',
-      preTime: 'Подг. вр., Н.Ч.',
-      preTimeFull: 'Подготовительное время Н.Ч.',
-      auxTime: 'Всп.\u00A0 вр., Н.Ч.',
-      auxTimeFull: 'Вспомогательное время Н.Ч.',
-      machTime: 'Маш. вр., Н.Ч.',
-      machTimeFull: 'Машинное время Н.Ч.'
+      preTime: 'Подг. вр., н-ч/мин',
+      preTimeFull: 'Подготовительное время н-ч/мин',
+      auxTime: 'Всп.\u00A0 вр., н-ч/мин',
+      auxTimeFull: 'Вспомогательное время н-ч/мин',
+      machTime: 'Маш. вр., н-ч/мин',
+      machTimeFull: 'Машинное время н-ч/мин'
     }
   },
   orderFilter: {
@@ -579,6 +588,36 @@ export default {
         }
       }
     }
+  },
+  archiveTable: {
+    categories: {
+      [ActionEntityTypes.product]: 'Изделие',
+      [ActionEntityTypes.cbed]: 'Сборки',
+      [ActionEntityTypes.detal]: 'Детали',
+      [ActionEntityTypes.material]: 'Материалы',
+      [ActionEntityTypes.instrument]: 'Инструмент и оснастка',
+      [ActionEntityTypes.inventary]: 'Техника и инвентарь',
+      [ActionEntityTypes.equipment]: 'Оборудование',
+      [ActionEntityTypes.document]: 'Файлы',
+      [ActionEntityTypes.user]: 'Пользователи'
+    },
+    placeholders: {
+      [ActionEntityTypes.product]:
+        'Поиск по обозначению, артиклу и наименованию',
+      [ActionEntityTypes.user]: 'Поиск по инициалам',
+      designationAndName: 'Поиск по обозначению и наименованию',
+      name: 'Поиск по наименованию'
+    },
+    name: 'Наименование',
+    designation: 'Обозначение',
+    articl: 'Артикул',
+    type: 'Тип',
+    tabel: 'Табельный номер',
+    initial: 'Инициалы',
+    roleName: 'Должность',
+    updatedAt: 'Дата',
+    number: '№',
+    description: 'Примечание'
   },
   comingToSclad: {
     filters: {
@@ -842,7 +881,7 @@ export default {
         },
         actions: {
           order: 'Заказ',
-          note: 'Причение'
+          note: 'Примечание'
         },
         status: {
           [statusWorkingsDeficit.notOrder]: 'Не заказано',

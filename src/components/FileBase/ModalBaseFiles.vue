@@ -231,6 +231,13 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.modal-files h3 {
+  margin: 0;
+  margin-bottom: 15px;
+  font-weight: bold;
+  font-size: 20px;
+}
+
 .modal-files {
   overflow-y: scroll;
   width: 1028px;
@@ -241,10 +248,6 @@ onMounted(async () => {
     display: flex;
     flex-direction: column;
     gap: 30px;
-
-    & > h3 {
-      margin: 0 0 10px 0;
-    }
   }
 
   & :deep(.file-window__switch) {

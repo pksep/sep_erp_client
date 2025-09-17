@@ -1,0 +1,34 @@
+import boardProductionRoute from '@/router/routes/multy-use/board-production';
+import onlineBoardRoute from '@/router/routes/multy-use/online-board';
+import assembleProductionRoute from '@/router/routes/production/assemble/assemble';
+import metalloworkingProductionRoute from '@/router/routes/production/metalloworking/metalloworking';
+import productionTaskRoute from '@/router/routes/production/production-task/production-task';
+import getMultyRoute from '@/router/utils/getMultyRoute';
+import Production from '@/views/Production/Production.vue';
+import { RouteRecordRaw } from 'vue-router';
+
+const productionChildren: RouteRecordRaw[] = [
+  {
+    path: '',
+    name: 'production',
+    component: Production
+  },
+
+  productionTaskRoute,
+  metalloworkingProductionRoute,
+  assembleProductionRoute,
+
+  getMultyRoute(boardProductionRoute, 'production-board-production'),
+
+  getMultyRoute(onlineBoardRoute, 'production-online-board')
+];
+
+const productionRoute: RouteRecordRaw = {
+  path: '/production',
+  children: productionChildren,
+  meta: {
+    title: 'Производство'
+  }
+};
+
+export default productionRoute;

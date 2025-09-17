@@ -14,7 +14,7 @@ export interface IModalAddEditEquipmentProps extends IDataTestidProp, IYModal {
 
 export interface IModalBaseEquipmentProps extends IDataTestidProp, IYModal {
   listEquipment?: any[];
-  get_one: boolean;
+  getOne: boolean;
 }
 
 export interface IModalInformationProps extends IDataTestidProp, IYModal {
@@ -33,5 +33,6 @@ export interface IModalAddEditEquipmentEmit {
 }
 
 export interface ITableEquipmentList extends IDataTestidProp {
+  isFilters?: boolean;
   hiddenIds?: number[];
 }

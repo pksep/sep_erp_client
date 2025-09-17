@@ -131,6 +131,16 @@
                 >{{ toShortText(state.getOneShipments.base) }}</span
               >
             </div>
+            <div :data-testid="`${props.dataTestid}-Manager`">
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Manager-Title`"
+                >Менеджер:</span
+              >
+              <span :data-testid="`${props.dataTestid}-Manager-Link`">{{
+                state.getOneShipments.managers?.login
+              }}</span>
+            </div>
           </div>
           <div
             class="description-section"
@@ -222,7 +232,7 @@
       </div>
 
       <ModalProduct
-        v-if="state.openModalProduct"
+        :open="state.openModalProduct"
         :id="state.getOneShipments.product?.id"
         @unmount="state.openModalProduct = false"
         :data-testid="`${props.dataTestid}-ModalProduct`"
@@ -371,19 +381,6 @@ const state = reactive({
 const handleCloseModal = (): void => {
   emit('unmount-close');
 };
-
-watch(
-  () => props.open,
-  async () => {
-    if (!props.idShipments) {
-      handleCloseModal();
-      return;
-    }
-    if (props.open) await loadData();
-    state.openModal = props.open;
-  },
-  { immediate: true }
-);
 
 const handleOpenModalDocument = (): void => {
   state.baseFile = state.getOneShipments.documents.find(
@@ -543,6 +540,19 @@ const printSelectedShipments = (): void => {
     `
   });
 };
+
+watch(
+  () => props.open,
+  async () => {
+    if (!props.idShipments) {
+      handleCloseModal();
+      return;
+    }
+    if (props.open) await loadData();
+    state.openModal = props.open;
+  },
+  { immediate: true }
+);
 
 onBeforeMount(async () => {
   await loadData();

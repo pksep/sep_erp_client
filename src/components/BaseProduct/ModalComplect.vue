@@ -756,26 +756,13 @@
                     >
                       Наименование
                     </th>
+
                     <th
                       class="table-yui-kit__th colored"
-                      width="130px"
-                      :data-testid="`${props.dataTestid}-Thead-Kg`"
-                    >
-                      м2
-                    </th>
-                    <th
-                      class="table-yui-kit__th colored"
-                      width="130px"
-                      :data-testid="`${props.dataTestid}-Thead-Kg`"
-                    >
-                      кг
-                    </th>
-                    <th
-                      class="table-yui-kit__th colored"
-                      width="130px"
+                      width="220px"
                       :data-testid="`${props.dataTestid}-Thead-Meters`"
                     >
-                      м
+                      Параметры
                     </th>
                   </tr>
                 </thead>
@@ -802,24 +789,15 @@
                     </td>
                     <td
                       class="table-yui-kit__td"
-                      :data-testid="`${props.dataTestid}-Tbody-Square${material.id}`"
-                    >
-                      {{ material?.square || 0 }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      :data-testid="`${props.dataTestid}-Tbody-Mass${material.id}`"
-                    >
-                      {{ material?.mass || 0 }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
                       :data-testid="`${props.dataTestid}-Tbody-Length${material.id}`"
-                      @click="
-                        showInformIzdel(material.id, ActionEntityTypes.cbed)
-                      "
                     >
-                      {{ material?.len || 0 }}
+                      <TableZagMaterial
+                        :square="material.square"
+                        :len="material?.len || 0"
+                        :mass="material?.mass || 0"
+                        :key="material.id"
+                        :data-testid="`${props.dataTestid}-MaterialTableBody-WorkpieceCharacterizationTable${material.id}`"
+                      />
                     </td>
                   </tr>
                 </tbody>
@@ -931,10 +909,10 @@
     />
     <ModalCbed
       :id="state.parametrsCbed"
-      :key="state.cbedModalKey"
-      v-if="state.parametrsCbed"
+      :open="state.isShowCbedModal"
       :is="ModalCbed"
       :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
+      @unmount="unmountCloseModal"
     />
     <ModalMaterialInformation
       :open="Boolean(state.materialId)"
@@ -975,6 +953,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import print from 'print-js';
 import { $tt } from '@/utils/translate';
+import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -986,7 +965,7 @@ const state = reactive({
   openModal: false,
   loader: false,
   parametrsCbed: null,
-  cbedModalKey: random(1, 999),
+  isShowCbedModal: false,
   parametrsDetal: null,
   detalModalKey: random(1, 999),
   materialKey: random(1, 999),
@@ -1006,6 +985,7 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.materialId = null;
+  state.isShowCbedModal = false;
 };
 
 const handlePrint = (): void => {
@@ -1042,7 +1022,7 @@ const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
   if (!id) return;
   if (type === ActionEntityTypes.cbed) {
     state.parametrsCbed = id;
-    state.cbedModalKey = random(1, 999);
+    state.isShowCbedModal = true;
   }
 
   if (type === ActionEntityTypes.detal) {
@@ -1140,6 +1120,8 @@ const filterMaterials = (
           (workpiece_characterization?.width || 0)) /
           1000000
       );
+
+      copyMaterial.workpieceCharacterization = workpiece_characterization;
 
       copyMaterial.len += Number(
         ((workpiece_characterization?.length || 0) / 1000).toFixed(3)

@@ -55,7 +55,6 @@
             <YButton
               class="coming-to-sclad__button"
               size="small"
-              disabled
               data-testid="ComingToSclad-Content-Buttons-Print"
               @click="handlePrint"
             >

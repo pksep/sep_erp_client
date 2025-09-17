@@ -1,76 +1,244 @@
 <template>
-  <div v-if="!state.loader">
-    <div id="print-content">
-      <div v-if="state.tasks.length">
-        <Executive
-          v-for="task of state.tasks"
-          :key="task.id"
-          :task="task"
-          :show-user="true"
-        />
-      </div>
-    </div>
+  <BasePage class="task-by-operation">
+    <template #title> Производственные задания по операциям </template>
 
-    <div class="btn-control" data-testid="TaskByUser-ButtonControl">
-      <button
-        class="btn-small"
-        @click="router.go(-1)"
-        data-testid="TaskByUser-Button-Back"
-      >
-        Назад
-      </button>
-      <button
-        class="btn-small btn-add"
-        @click="printPage"
-        data-testid="TaskByUser-Button-Print"
-      >
-        Печать
-      </button>
-    </div>
-  </div>
-  <Loader v-else data-testid="TaskByUser-Loader" />
+    <template #default>
+      <div class="task-by-operation__content">
+        <YButton
+          class="task-by-operation__button"
+          size="small"
+          @click="handlePrint"
+        >
+          <template #left-icon>
+            <YIcon
+              class="task-by-operation__icon"
+              name="printer"
+              width="16"
+              height="16"
+            />
+          </template>
+
+          <template #default> Печать </template>
+        </YButton>
+
+        <div
+          v-if="!state.loader"
+          class="task-by-operation__list"
+          id="task-by-operation-list"
+        >
+          <ExecutiveBody
+            v-for="(task, idx) in state.positions"
+            :key="idx"
+            v-bind="task"
+          />
+        </div>
+
+        <Loader v-else data-testid="TaskByUser-Loader" />
+      </div>
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import Executive from '@/views/Production/ProductionTask/Executive';
 import { onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import print from 'print-js';
 import { showMessage } from '@/utils';
-import { useOperationStore } from '@/stores/operation';
-import { ProductionTaskByTypeOperationDtoZodType } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  IzdType,
+  ModelMarks,
+  ModelOperation,
+  moreMinusNum,
+  ProductionOperationType,
+  ProductionTaskByTypeOperationDtoZodType,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
+import {
+  IExecutiveBodyProps,
+  IExecutiveMark,
+  IExecutiveTableItem,
+  IShortOperationItem
+} from '@/components/ProductionTask/interface';
+import printJS from 'print-js';
 
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
-const operationStore = useOperationStore();
 
 const state = reactive({
   loader: true,
-  tasks: []
+  tasks: [],
+  positions: []
 });
 
-const printPage = async (): Promise<void> => {
-  let title = 'Производственное задание';
+const getTaskByUserItem = (
+  item: any,
+  productionTaskId: number,
+  stockOrderType: StockOrderType
+): IExecutiveTableItem => {
+  const [type, typeLabel] = getType(item);
 
-  if (route.query.tOperationId) {
-    const typeOperations = await operationStore.getAllTypeOperations(true);
+  const operationTypeAssign = {
+    [StockOrderType.ass]: ProductionOperationType.assembly,
+    [StockOrderType.metall]: ProductionOperationType.metalworking
+  };
 
-    const findOperation = typeOperations.find(
-      el => el.id === Number(route.query.tOperationId)
-    );
+  const total = item.myQuantity;
+  const currentOperation = item.userOperations?.current
+    ? getOperation(item.userOperations.current, total)
+    : null;
 
-    if (findOperation) title += ` (${findOperation.name})`;
+  const prevOperation = item.userOperations?.before
+    ? getOperation(item.userOperations.before, total)
+    : null;
+
+  const nextOperation = item.userOperations?.after
+    ? getOperation(item.userOperations.after, total)
+    : null;
+
+  return {
+    type,
+    typeLabel,
+    id: item.id,
+    entityId: item.cbed_id || item.detal_id || item.product_id,
+    description: item.entity?.description,
+    shipmentId: item.shipment_id,
+    designation: item.entity?.designation,
+    name: item.entity?.name,
+    attention: item.entity?.attention || false,
+    discontinued: item.entity?.discontinued || false,
+    image: item.entity?.ava_path,
+    dateShipment: returnFirstDate(item),
+    countByProductionTask: total,
+    operation: item.entity?.techProcesses?.operations?.length || 0,
+    currentOperation,
+    prevOperation,
+    nextOperation,
+    marks: item.userOperations?.current?.marks?.map(getMark) || [],
+    timeToPrepare: getTimeFromMinuts(item.operationExecutionTime * total),
+    remaining: leftToDo(item, productionTaskId),
+    productionTaskId,
+    productionOperationType: operationTypeAssign[stockOrderType]
+  };
+};
+
+const getType = (item: any): [IzdType, string] => {
+  if (item.detal_id) {
+    return [IzdType.detal, 'Д'];
   }
 
-  print({
-    printable: 'print-content',
+  if (item.product_id) {
+    return [IzdType.product, 'ИЗД'];
+  }
+
+  if (item.cbed_id) {
+    return [IzdType.cbed, 'СБ'];
+  }
+
+  return [IzdType.detal, 'Д'];
+};
+
+const returnFirstDate = (entity: any): string => {
+  const { shipment } = entity;
+
+  return shipment?.date_shipments ? dateToFormat(shipment.date_shipments) : '-';
+};
+
+const leftToDo = (item: any, productionTaskId: number): number => {
+  const marks = item?.userOperations?.current?.marks;
+  if (!marks) return item.myQuantity;
+
+  const createByMarks = marks.reduce(
+    (curr, mark) =>
+      mark.production_task_id === productionTaskId
+        ? curr + Number(mark.kol)
+        : curr,
+    0
+  );
+
+  return moreMinusNum(item.myQuantity - createByMarks);
+};
+
+const getOperation = (
+  dataOperation: ModelOperation & { createCount: number },
+  myQuantity: number
+): IShortOperationItem => {
+  return {
+    id: dataOperation.id,
+    typeOperationId: dataOperation.tOperationId,
+    name: dataOperation.full_name,
+    complited: dataOperation.createCount,
+    total: myQuantity
+  };
+};
+
+const getMark = (mark: ModelMarks): IExecutiveMark => {
+  return {
+    id: mark.id,
+    countComplited: mark.kol,
+    dateExecution: dateToFormat(mark.date_build),
+    timeExecution: getTime(mark.execution_time)
+  };
+};
+
+/**
+ * Получаем строку времени по часу
+ * @param hour
+ */
+const getTime = (hour: number): string => {
+  const minuts = hour * 60;
+
+  const hourLabel = Number(hour.toFixed(2));
+  const minutsLabel = Number(minuts.toFixed(2));
+
+  return `${hourLabel} / ${minutsLabel}`;
+};
+
+const getTimeFromMinuts = (minuts: number): string => {
+  const hour = minuts / 60;
+  return getTime(hour);
+};
+
+const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
+  const tasks = position.workingPosition.map(work =>
+    getTaskByUserItem(work, position.id, position.working_type)
+  );
+
+  return {
+    tasks,
+    numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
+    dateExecution: new Date(position.due_data),
+    descripiton: position.description,
+    executer: position?.user?.login
+  };
+};
+
+const handlePrint = (): void => {
+  printJS({
+    printable: 'task-by-operation-list',
     type: 'html',
     targetStyles: ['*'],
-    ignoreElements: ['add-marks'],
-    documentTitle: title,
-    font_size: '10pt'
+    documentTitle: 'Производственная задание',
+    ignoreElements: ['executive-table__th_mark', 'executive-table__td_mark'],
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+        }
+        body {
+          zoom: 0.5;
+        }
+
+        .link {
+          color: black !important;
+          text-decoration:none !important;
+        }
+      }
+    `
   });
 };
 
@@ -83,23 +251,25 @@ onMounted(async () => {
   const query: ProductionTaskByTypeOperationDtoZodType = route.query as any;
   state.tasks = await productionTaskStore.fetchGetTaskByTOperation(query);
 
+  state.positions = state.tasks.map(getProductionTaskProps);
   state.loader = false;
 });
 </script>
 
 <style scoped>
-.operation-table {
-  width: 40%;
+.task-by-operation__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
-.btn-control {
-  margin-top: 34px;
+.task-by-operation__button {
+  align-self: flex-start;
 }
 
-.add-time-btn {
-  margin: 0px;
-  padding: 0px;
-  width: 200px;
-  height: 25px;
+.task-by-operation__list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 </style>

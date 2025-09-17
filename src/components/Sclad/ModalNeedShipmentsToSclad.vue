@@ -153,6 +153,7 @@
                       tooltip="Заказы"
                       :is-show="statePopover.popoverOpen[item.id]"
                       :options="item.popovers"
+                      hint-teleport-to=".modal-need-shipment-to-sclad__hint-storage"
                       @close="closePopover(item.id)"
                       @click.stop="togglePopover(item.id, $event)"
                     />
@@ -205,6 +206,8 @@
           <div class="modal-need-shipments-to-sclad__info">
             Всего: {{ state.allNeedsCount }}
           </div>
+
+          <div class="modal-need-shipment-to-sclad__hint-storage"></div>
         </div>
 
         <ModalShipmentsToIzed
@@ -433,6 +436,23 @@ watch(
 .modal-need-shipments-to-sclad__head-row:first-child
   th.modal-need-shipments-to-sclad__th[rowspan='2'] {
   border-bottom: 0.5px solid var(--border-grey);
+}
+
+.modal-need-shipments-to-sclad__head-row:first-child {
+  background-color: var(--border-grey);
+  border: 0.5px solid var(--border-grey);
+}
+.modal-need-shipments-to-sclad__table {
+  --border-radius: 11px;
+}
+.modal-need-shipments-to-sclad__row:last-child
+  .modal-need-shipments-to-sclad__td:first-child {
+  border-bottom-left-radius: var(--border-radius);
+}
+
+.modal-need-shipments-to-sclad__row:last-child
+  .modal-need-shipments-to-sclad__td:last-child {
+  border-bottom-right-radius: var(--border-radius);
 }
 
 .modal-need-shipments-to-sclad__head-row:nth-child(2) {

@@ -17,10 +17,12 @@
             >
               <span>Выбор операции:</span>
               <div>
-                <YSelectFilter
+                <YBaseFilter
+                  v-model="defaultOption"
                   class="modal-operation__select"
+                  default-option="Не выбран"
+                  is-search
                   :options="unwrapTitle(state.getTypeOperations)"
-                  :default-option="defaultOption"
                   title="Вид операции:"
                   @change="handleSelect"
                 />
@@ -311,7 +313,7 @@ const state = reactive({
   description: '',
   id: null,
   hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseDetal', 'changeEverything')
+    authStore.hasRoleAccess('baseProduct', 'changeEverything')
   ),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });

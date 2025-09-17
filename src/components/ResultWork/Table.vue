@@ -4,21 +4,28 @@
       <YTable
         class="result-work-table"
         @unmount-scroll="callPagination"
-        id="result-work__table"
         data-testid="ResultWork-TableSection-ScrollTable"
       >
         <template #colspan>
-          <template v-for="i in 6" :key="i">
-            <col />
-          </template>
+          <col class="result-work__col_popover" />
+          <col class="result-work__col_number" />
+          <col class="result-work__col_tabel" />
+          <col class="result-work__col_employes" />
+          <col class="result-work__col_date" />
+          <col class="result-work__col_operation" />
           <col class="result-work__table-tr2__col-image" />
           <col class="result-work__table-tr2__col-type" />
           <col class="result-work__table-tr2__col-designation" />
           <col class="result-work__table-tr2__col-name" />
           <col class="result-work__table-tr2__col-count" />
+          <col class="result-work__col_time-mark" />
+          <col class="result-work__table-tr2__col-time-mark" />
           <col class="result-work__table-tr2__col-categories" />
           <col class="result-work__table-tr2__col-time" />
           <col class="result-work__table-tr2__col-other" />
+          <col />
+          <col />
+          <col />
         </template>
         <template #head>
           <YHeadTableRow data-testid="ResultWork-Thead-Row1">
@@ -27,6 +34,7 @@
               rowspan="2"
               class="result-work__table-description"
             />
+
             <YTableTh
               rowspan="2"
               data-testid="ResultWork-TheadRow1-Number"
@@ -34,6 +42,7 @@
             >
               №
             </YTableTh>
+
             <YTableTh
               v-for="(item, inx) in state.resultWorkItems.header"
               :key="inx"
@@ -70,7 +79,7 @@
           </YHeadTableRow>
 
           <YHeadTableRow>
-            <YTableTh class="search" colspan="18">
+            <YTableTh class="search" colspan="19">
               <YSearch
                 class="table-yui-kit__td-search__input"
                 placeholder="Поиск по детали, сборке и изделию"
@@ -83,11 +92,11 @@
           </YHeadTableRow>
         </template>
 
-        <template #body>
+        <template v-if="state.getMarks?.length" #body>
           <YTableRow
             v-for="(mark, idx) of state.getMarks"
             :key="mark.id"
-            class="result-work__table-tbody__tr"
+            class="result-work__tr"
             data-testid="ResultWork-TbodyRow"
           >
             <YTableTd
@@ -108,52 +117,51 @@
                 ]"
               />
             </YTableTd>
+
             <YTableTd class="center" data-testid="ResultWork-TbodyRow-Number">
               <span>{{ idx + 1 }}</span>
             </YTableTd>
+
             <YTableTd data-testid="ResultWork-TbodyRow-Tabel">
               {{ mark?.user?.tabel || '-' }}
             </YTableTd>
+
             <YTableTd data-testid="ResultWork-TbodyRow-Login">
               {{ mark?.user?.login || '-' }}
             </YTableTd>
+
             <YTableTd data-testid="ResultWork-TbodyRow-Date">
               {{ dateToFormat(mark.date_build) }}
             </YTableTd>
+
             <YTableTd data-testid="ResultWork-TbodyRow-actionDescription">
               {{ mark.operation?.full_name }}
             </YTableTd>
+
             <YTableTd data-testid="ResultWork-TbodyRow-Image" class="center">
-              <div class="result-work-table__image-div">
-                <img
-                  class="result-work-table__image"
-                  v-if="isImage(mark.entity?.ava.path)"
-                  :src="PATH_TO_FILE_CDN + mark.entity?.ava.path"
-                  :alt="mark.entity?.name || 'Enitity Image'"
-                />
-                <img
-                  class="result-work-table__image"
-                  v-else
-                  src="@/assets/img/no-content-middle.png"
-                  alt="No content"
-                />
-              </div>
+              <TableImage
+                class="result-work__table-image"
+                data-testid="ResultWork-TbodyRow-Image"
+                :ava-alt="mark.entity?.name || 'Enitity Image'"
+                :ava-path="mark.entity?.ava?.path"
+              />
             </YTableTd>
+
             <YTableTd data-testid="ResultWork-TbodyRow-Type">
               {{
                 mark.entityType ? $tt(`entityNames.${mark.entityType}`) : '-'
               }}
             </YTableTd>
+
             <YTableTd
               class="link"
               data-testid="ResultWork-TbodyRow-Designation"
               @click.stop="openModalEntity(mark)"
               @dblclick.stop="openModalEntity(mark)"
             >
-              <div class="result-work__table-designation">
-                {{ mark.entity?.designation || mark.entity?.articl }}
-              </div>
+              {{ mark.entity?.designation || mark.entity?.articl }}
             </YTableTd>
+
             <YTableTd
               class="link"
               data-testid="ResultWork-TbodyRow-Name"
@@ -167,6 +175,7 @@
               />
               <DiscontinuedIcon v-if="mark.entity?.discontinued" />
             </YTableTd>
+
             <YTableTd
               data-testid="ResultWork-TbodyRow-NumberOrder"
               class="center"
@@ -174,42 +183,79 @@
               {{ mark.kol }}
             </YTableTd>
             <YTableTd data-testid="ResultWork-TbodyRow-PreTime" class="center">
-              {{ getTime(mark.operation_execution_time).preTime }}
+              {{
+                getTimeFromMinute(
+                  getTime(mark.operation_execution_time).count * mark.kol
+                )
+              }}
             </YTableTd>
             <YTableTd
               data-testid="ResultWork-TbodyRow-HelperTime"
               class="center"
             >
-              {{ getTime(mark.operation_execution_time).helperTime }}
+              {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
             </YTableTd>
+            <YTableTd
+              data-testid="ResultWork-TbodyRow-HelperTime"
+              class="center"
+            >
+              {{ getTimeFromMinute(getTime(mark.operation).helperTime) }}
+            </YTableTd>
+
             <YTableTd data-testid="ResultWork-TbodyRow-MainTime" class="center">
-              {{ getTime(mark.operation_execution_time).mainTime }}
+              {{ getTimeFromMinute(getTime(mark.operation).mainTime) }}
             </YTableTd>
+
             <YTableTd
               data-testid="ResultWork-TbodyRow-preparationTime"
               class="center"
             >
-              {{ getTime(mark.operation_execution_time).preTime }}
+              {{ getTimeFromMinute(getTime(mark.operation).preTime) }}
             </YTableTd>
+
             <YTableTd
               data-testid="ResultWork-TbodyRow-helperTime"
               class="center"
             >
-              {{ getTime(mark.operation_execution_time).helperTime * mark.kol }}
+              {{
+                getTimeFromMinute(getTime(mark.operation).helperTime * mark.kol)
+              }}
             </YTableTd>
+
             <YTableTd
               data-testid="ResultWork-TbodyRow-machineTime"
               class="center"
             >
-              {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
-            </YTableTd>
-            <YTableTd data-testid="ResultWork-TbodyRow-allTime" class="center">
               {{
-                getTime(mark.operation_execution_time).preTime +
-                (Number(getTime(mark.operation_execution_time).helperTime) +
-                  Number(getTime(mark.operation_execution_time).mainTime)) *
-                  mark.kol
+                getTimeFromMinute(getTime(mark.operation).mainTime * mark.kol)
               }}
+            </YTableTd>
+
+            <YTableTd
+              data-testid="ResultWork-TbodyRow-allTime"
+              class="center result-work__td_all-time"
+            >
+              {{ getTimeFromMinute(calculateTotalTimeMinutes(mark)) }}
+            </YTableTd>
+          </YTableRow>
+
+          <YTableRow
+            class="result-work__tr result-work__tr_result"
+            data-testid="ResultWork-TbodyRowTotal"
+          >
+            <YTableTd
+              class="result-work__td result-work__td_result"
+              data-testid="ResultWork-TbodyRowTotal-Result"
+              colspan="18"
+            >
+              Итого:
+            </YTableTd>
+
+            <YTableTd
+              class="result-work__td result-work__td_all-time center"
+              data-testid="ResultWork-TbodyRowTotal-AllTime"
+            >
+              {{ getTimeFromMinute(totalTimeMinutes) }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -218,7 +264,6 @@
     <YButton
       class="result-work__print-button"
       size="small"
-      disabled
       data-testid="ResultWork-Button-Print"
       @click="printPage"
     >
@@ -235,13 +280,13 @@
     />
 
     <ModalProduct
-      v-if="state.showModal[ActionEntityTypes.product]"
+      :open="state.showModal[ActionEntityTypes.product]"
       :id="state.selectEntityId"
       :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
       @unmount="unmountEntityModal"
     />
     <ModalCbed
-      v-if="state.showModal[ActionEntityTypes.cbed]"
+      :open="state.showModal[ActionEntityTypes.cbed]"
       :id="state.selectEntityId"
       :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
       @unmount="unmountEntityModal"
@@ -269,13 +314,12 @@ import { $tt } from '@/utils/translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 
 import {
   ActionEntityTypes,
   dateToFormat,
-  isImage,
+  ModelMarks,
   OperationTime
 } from '@sep-erp-server/zod-shared';
 import { getLastTime, type IRangeForDatePicker } from 'sep-yui';
@@ -288,10 +332,21 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { getTimeFromMinute } from '@/utils/time';
+import TableImage from '@/UI/TableImage.vue';
 
 const marksStore = useMarkStore();
 
 const props = defineProps<IResultWorkTableProps>();
+
+const totalTimeMinutes = computed(() =>
+  state.getMarks.reduce((acc, mark) => {
+    const operationTime = new OperationTime(mark.operation, mark.kol);
+
+    acc += operationTime.count;
+    return acc;
+  }, 0)
+);
 
 const state = reactive({
   loader: true,
@@ -343,9 +398,15 @@ const openDescription = (description: string): void => {
 };
 
 const getTime = operation => {
-  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
+  if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0, count: 0 };
   const ot = new OperationTime(operation);
   return ot;
+};
+
+const calculateTotalTimeMinutes = (mark: ModelMarks): number => {
+  const operationTime = new OperationTime(mark.operation, mark.kol);
+
+  return operationTime.count;
 };
 
 const clearPaginationData = () => {
@@ -404,11 +465,24 @@ const callPagination = (event: Event) => {
 
 const printPage = (): void => {
   print({
-    printable: 'result-work__table',
+    printable: 'result-work',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Результаты работы',
-    font_size: '10pt'
+    font_size: '10pt',
+    maxWidth: '100%',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+      }
+    `
   });
 };
 
@@ -520,6 +594,33 @@ col.result-work__table-tr2__col-count {
   width: 70px;
 }
 
+.result-work__col_time-mark {
+  width: 140px;
+}
+.result-work__col_popover {
+  width: 28px;
+}
+
+.result-work__col_number {
+  width: 68px;
+}
+
+.result-work__col_tabel {
+  width: 110px;
+}
+
+.result-work__col_employes {
+  width: 170px;
+}
+
+.result-work__col_date {
+  width: 100px;
+}
+
+.result-work__col_operation {
+  width: 190px;
+}
+
 .result-work-table {
   height: calc(100vh - 300px);
   --th-vertical-padding: 10px;
@@ -532,8 +633,6 @@ col.result-work__table-tr2__col-count {
   & td {
     --td-vertical-padding: 5.5px;
     --td-horizontal-padding: 8px;
-    width: 100px;
-    word-break: break-word;
   }
 
   & th.result-work__table-image {
@@ -544,7 +643,7 @@ col.result-work__table-tr2__col-count {
     width: 28px;
   }
   & th.result-work__table-number {
-    width: 68px;
+    width: 45px;
   }
 
   & th.result-work__table-tabelNumber {
@@ -563,10 +662,6 @@ col.result-work__table-tr2__col-count {
     width: 190px;
   }
 
-  & th.result-work__table-essence {
-    width: 547px;
-  }
-
   & th.result-work__table-oneItem,
   & th.result-work__table-party {
     width: 240px;
@@ -574,16 +669,6 @@ col.result-work__table-tr2__col-count {
 
   & th.result-work__table-allTime {
     width: 100px;
-  }
-
-  & td.td-flex {
-    margin-left: 22px;
-    display: flex;
-    gap: 10px;
-
-    & > div {
-      margin: 0;
-    }
   }
 
   th.table-th.search {
@@ -595,5 +680,53 @@ col.result-work__table-tr2__col-count {
     max-width: 590px;
     height: 40px !important;
   }
+}
+
+.result-work__table-image {
+  --width: 85px;
+  --height: 76px;
+}
+
+.result-work__td_all-time {
+  background-color: var(--white);
+  transition: all 0.2s ease;
+}
+
+:is(
+    .result-work__tr:nth-child(2n),
+    .result-work__tr:nth-child(2n) .result-work__td_all-time
+  ) {
+  background-color: var(--blue15);
+}
+
+.result-work__tr:nth-child(2n + 1) {
+  background-color: var(--white);
+}
+
+.result-work .result-work__tr:hover,
+.result-work__tr:hover .result-work__td_all-time {
+  background-color: var(--blue21);
+}
+
+.result-work__tr_result,
+.result-work__table-allTime,
+.result-work__td_all-time {
+  position: sticky;
+  z-index: 1;
+}
+
+.result-work__table-allTime,
+.result-work__td_all-time {
+  right: 0;
+}
+
+.result-work__tr_result {
+  height: 40px;
+  bottom: 0;
+}
+
+.result-work__td_result {
+  font-weight: 700;
+  font-size: 16;
 }
 </style>

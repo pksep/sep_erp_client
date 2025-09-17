@@ -41,10 +41,10 @@
             </YButton>
 
             <YButton
-              :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
               size="small"
               data-testid="UsersPage-Content-Buttons-Button-3"
+              :disabled="!isUserChoosen || !hasAccess"
               @click="unmountsChooseEdit"
             >
               <template #left-icon>
@@ -60,10 +60,10 @@
             </YButton>
 
             <YButton
-              :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
               size="small"
               data-testid="UsersPage-Content-Buttons-Button-4"
+              :disabled="!isUserChoosen || !hasAccess"
               @click="showConfirm"
             >
               <template #left-icon>
@@ -79,6 +79,7 @@
             </YButton>
           </div>
         </div>
+
         <div class="users-page__column">
           <Transition name="profile">
             <UsersBlock
@@ -321,8 +322,6 @@ const unmountsSaveUser = async (
     }
   }
 
-  if (files.deleteFiles) await deleteFiles(files.deleteFiles);
-
   state.selectStatus = 'show';
   state.loader = false;
 };
@@ -338,14 +337,6 @@ const showConfirm = (): void => {
 const saveFiles = async (formData: FormData): Promise<ModelDocuments[]> => {
   const res = await filesStore.pushDocuments(formData);
   return res;
-};
-
-const deleteFiles = async (files: ModelDocuments[]): Promise<void> => {
-  const requests = [];
-  files.forEach(file => {
-    requests.push(usersStore.removeFileToUser(state.selectUser.id, file.id));
-  });
-  await Promise.all(requests);
 };
 
 const getUserData = async (id: number): Promise<IUserData> => {

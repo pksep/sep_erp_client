@@ -189,6 +189,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { toPascalCase } from '@/utils';
 import { baseModalboxTableItems } from './base-modal';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { isEqual } from 'lodash';
 
 const emits = defineEmits([
   'unmount',
@@ -212,6 +213,7 @@ interface IStateType {
   isDelete: boolean;
   units: UnitsEnum[];
   list: IListType[];
+  oldList: IListType[];
   baseModalboxTableItems: { header: Array<{ label: string }> };
   openModal: boolean;
 }
@@ -223,6 +225,7 @@ const state = reactive<IStateType>({
   idsToIgnore: [],
   units: Object.values(UnitsEnum),
   list: [],
+  oldList: [],
   baseModalboxTableItems,
   openModal: props.openModal
 });
@@ -252,9 +255,24 @@ watch(
 );
 
 watch(
+  () => state.list,
+  () => {
+    if (isEqual(state.list, state.oldList)) {
+      state.isDisabledAdd = true;
+    } else {
+      state.isDisabledAdd = false;
+    }
+  },
+  {
+    deep: true
+  }
+);
+
+watch(
   () => props.list,
   () => {
     state.list = JSON.parse(JSON.stringify(props.list));
+    state.oldList = JSON.parse(JSON.stringify(props.list));
   },
   { immediate: true, deep: true }
 );
@@ -356,6 +374,8 @@ const returnList = (): void => {
 
   if (errorStrings.length === 0) {
     emits('response', state.list);
+    state.oldList = JSON.parse(JSON.stringify(state.list));
+    state.isDisabledAdd = true;
     closeModal();
   } else {
     showMessage('', errorStrings.join(', \n'), 'w');
@@ -364,11 +384,10 @@ const returnList = (): void => {
 
 const deleteItem = id => {
   state.list = state.list.filter(cb => cb.id != id);
+  state.isDisabledAdd = false;
   if (state.list.length > 0) {
-    state.isDisabledAdd = false;
     state.isDisabled = true;
   } else {
-    state.isDisabledAdd = true;
     state.isDisabled = true;
   }
   setIgnoreIdsList();

@@ -29,11 +29,13 @@ export const useAssembleStore = defineStore('assemble', {
     _assembles: [],
     _filterAssembl: [],
     _filterAssReadiness: [],
-    _assembleCount: 0
+    _assembleCount: 0,
+    _complectIds: []
   }),
   getters: {
     getAssembles: state => state._assembles,
-    getAssemblesCount: state => state._assembleCount
+    getAssemblesCount: state => state._assembleCount,
+    getComplectIds: state => state._complectIds
   },
   actions: {
     async fetchAssembleByIdLight(id: number): Promise<ModelAssemble | boolean> {
@@ -496,6 +498,7 @@ export const useAssembleStore = defineStore('assemble', {
     setAssemblePagination(res) {
       this._assembles = res.rows;
       this._assembleCount = res.rows.length ? res.count : 0;
+      this._complectIds = res.complect || [];
     },
     allAssemblePagination(res) {
       this._assembles = this._assembles.concat(res.rows);

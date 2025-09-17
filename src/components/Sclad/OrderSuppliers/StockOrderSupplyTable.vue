@@ -247,14 +247,14 @@
 
       <Teleport to="body">
         <ModalProduct
-          v-if="state.isShowProduct && state.selectedId"
+          :open="state.isShowProduct"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Product`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          v-if="state.isShowCbed && state.selectedId"
+          :open="state.isShowCbed"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Cbed`"
           @unmount="unmountCloseModal"
@@ -501,7 +501,7 @@ th.stock-order-supply-table__th {
 }
 
 .stock-order-supply-table__th_number {
-  width: 65px;
+  width: 45px;
 }
 
 .stock-order-supply-table__th_designation,

@@ -53,20 +53,31 @@
             @change="value => selectTypeFilter('selectReadines', value)"
           />
           <YBaseFilter
+            v-model="state.choosenUsers"
             title="Исполнители:"
+            is-show-mini-options
+            is-posible-to-clear
+            is-search
+            default-option="Все"
             :class="{
               assembly__select: true,
               'assembly__select-margin':
                 props.type === AssemblyTableTypeEnum.assembly
             }"
-            is-show-mini-options
-            is-posible-to-clear
-            default-option="Все"
             :options="state.userInitials"
-            v-model="state.choosenUsers"
             @change="clearBaseFilter"
             @click="selectUser"
           />
+          <Chip
+            v-if="props.type === AssemblyTableTypeEnum.assembly"
+            :disabled="!state.getComplectIds.length"
+            style="align-self: center"
+            v-model="state.isReadnessToComplectation"
+            :value="true"
+            name="readness"
+          >
+            Готовность к комплектации ({{ state.getComplectIds.length }})
+          </Chip>
         </div>
 
         <section
@@ -338,6 +349,14 @@
                 </YTableTd>
                 <!-- Готовность -->
                 <YTableTd
+                  :rowspan="1"
+                  data-testid="OperationTableProduction-rendessToComplectation"
+                  class="center"
+                >
+                  {{ assemble.quantityToComplect || 0 }}
+                </YTableTd>
+                <!-- Готово к комплектации -->
+                <YTableTd
                   v-if="assemble.completionToBuild !== undefined"
                   class="center"
                   id="th11"
@@ -571,6 +590,7 @@ import {
   type IAssemblyTemplateProps
 } from './interfaces/interfaces';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -606,6 +626,7 @@ const state = reactive({
   buildOperationKey: random(1, 999),
 
   loader: false,
+  isReadnessToComplectation: false,
 
   sortTypes: [
     {
@@ -676,6 +697,7 @@ const state = reactive({
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
+  getComplectIds: computed(() => assembleStore.getComplectIds),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   ),
@@ -684,7 +706,6 @@ const state = reactive({
 });
 
 const tableHeadersFiled = computed(() => {
-  console.log(state.assemblyTableHeaderItems);
   return state.assemblyTableHeaderItems.map(item => ({
     field: item.label,
     label: item.label
@@ -1041,7 +1062,8 @@ watch(
     () => state.sortTypeValue,
     () => state.userIds,
     () => state.sortReadiness,
-    () => state.parentData
+    () => state.parentData,
+    () => state.isReadnessToComplectation
   ],
   async () => {
     state.loader = true;
@@ -1094,7 +1116,8 @@ const updateData = async () => {
       type: state.sortTypeValue,
       parentData: state.parentData,
       sortReadines: state.sortReadiness,
-      responsibleUserId: state.userIds
+      responsibleUserId: state.userIds,
+      onlyCanComplect: state.isReadnessToComplectation
     });
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     await assembleStore.fetchAssembleScladPagination({
@@ -1178,7 +1201,7 @@ onBeforeUnmount(async () => {
 
 <style scoped>
 .order-filter__with-filters {
-  --order-filter-size: 450px;
+  --order-filter-size: 400px;
   display: grid;
   grid-template-columns: var(--order-filter-size) auto;
   row-gap: 15px;
@@ -1257,7 +1280,7 @@ td.assembly__td-type {
 
 .order-filter__section {
   grid-column: table;
-  padding: 15px;
+  padding: 10px;
   background: var(--white);
   overflow-x: hidden;
   max-width: calc(100vw - 265px - var(--offset));
@@ -1310,7 +1333,7 @@ td.assembly__td-type {
     width: 28px;
   }
   th.assembly__table-number {
-    width: 70px;
+    width: 45px;
   }
   th.assembly__table-image {
     width: 140px;
@@ -1329,11 +1352,14 @@ td.assembly__td-type {
   th.assembly__table-dateByUrgency {
     width: 100px;
   }
-  th.assembly__table-operation {
+  th.assembly__table-operations {
     width: 95px;
   }
   th.assembly__table-completionPercent {
     width: 125px;
+  }
+  th.assembly__table-readinessToComplectation {
+    width: 135px;
   }
   th.assembly__table-completionToBuild {
     width: 110px;
@@ -1387,14 +1413,25 @@ td.assembly__td-type {
 }
 
 .assembly__table-image {
-  & :deep(img) {
-    --width: 85px;
-    --height: 76px;
-    border-radius: 5px;
-  }
+  --width: 85px;
+  --height: 76px;
 }
 
 button.assembly__button {
   gap: 10px;
+}
+
+@media (width <= 1646px) {
+  .assembly-order {
+    & :deep(.assembly__readines.filter-yui-kit) {
+      grid-row: 1 / span 2;
+    }
+    & .assembly__filter-type {
+      grid-row-start: 1;
+    }
+    & .assembly__select-margin {
+      margin-left: calc(0px - var(--order-filter-size) - 10px);
+    }
+  }
 }
 </style>

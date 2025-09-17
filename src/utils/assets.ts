@@ -1,6 +1,6 @@
-export const accessesFunction = (path: string, accesses: any) => {
-  switch (path) {
-    case '/':
+export const accessesFunction = (name: string, accesses: any) => {
+  switch (name) {
+    case 'main':
       return true;
     // PRODUCT
     case '/product':
@@ -71,62 +71,62 @@ export const accessesFunction = (path: string, accesses: any) => {
       return true;
     case '/racks/create':
       return true;
-    case '/sclad':
+    case 'sclad':
       return accesses.sclad.read;
-    case '/deficitizd':
+    case 'deficitizd':
       return accesses.sclad.childrens.deficitProduction.read;
-    case '/deficitcbed':
+    case 'deficitcbed':
       return accesses.sclad.childrens.deficitCbed.read;
-    case '/deficitdetal':
+    case 'deficitdetal':
       return accesses.sclad.childrens.deficitDetal.read;
-    case '/ostatokprod':
+    case 'ostatokprod':
       return accesses.sclad.childrens.residuals.read;
-    case '/revision':
+    case 'revision':
       return accesses.sclad.childrens.revision.read;
-    case '/movement-object':
+    case 'movement-object':
       return accesses.sclad.childrens.movement.read;
-    case '/ostatolmat':
+    case 'ostatolmat':
       return accesses.sclad.childrens.residualsMaterial.read;
-    case '/deficitmaterial':
+    case 'deficitmaterial':
       return accesses.sclad.childrens.movement.read;
-    case '/ordersuppliers':
+    case 'ordersuppliers':
       return accesses.sclad.childrens.orderingSuppliers.read;
-    case '/ordertoway':
+    case 'ordertoway':
       return accesses.sclad.childrens.orderedWay.read;
-    case '/ordercomplit':
+    case 'ordercomplit':
       return accesses.sclad.childrens.ordersShipped.read;
-    case '/metalloworkingsclad':
+    case 'metalloworkingsclad':
       return accesses.sclad.childrens.stockOrderMetalworking.read;
-    case '/assemblysclad':
+    case 'assemblysclad':
       return accesses.sclad.childrens.stockOrderAssembly.read;
-    case '/consumptionall':
+    case 'consumptionall':
       return accesses.sclad.childrens.averageConsumption.read;
-    case '/racks':
+    case 'racks':
       return true;
-    case '/comingsclad':
+    case 'comingsclad':
       return accesses.sclad.childrens.receiptsWarehouseForSuppliersAndProduction
         .read;
-    case '/consumptionsclad':
+    case 'consumptionsclad':
       return accesses.sclad.childrens.warehouseConsumption.read;
-    case '/movingorder':
+    case 'movingorder':
       return accesses.sclad.childrens.relocation.read;
-    case '/scladtrash':
+    case 'scladtrash':
       return accesses.sclad.childrens.wasteStorage.read;
-    case '/issuetopull':
+    case 'issuetopull':
       return accesses.sclad.childrens.shippingTasks.read;
-    case '/defmatplan':
+    case 'defmatplan':
       return accesses.sclad.childrens.materialDeficitOnPlanMO.read;
-    case '/defmatplanass':
+    case 'defmatplanass':
       return accesses.sclad.childrens.materialDeficitOnPlanAssembly.read;
-    case '/cuttingcircle':
+    case 'cuttingcircle':
       return accesses.sclad.childrens.circleProfileCutting.read;
-    case '/cuttinglist':
+    case 'cuttinglist':
       return accesses.sclad.childrens.sheetCutting.read;
-    case '/complectmetall':
+    case 'complectmetall':
       return accesses.sclad.childrens.metalworkingPackage.read;
-    case '/completcbed':
+    case 'completcbed':
       return accesses.sclad.childrens.completionCbedPlan.read;
-    case '/complectizd':
+    case 'complectizd':
       return accesses.sclad.childrens.completionProductPlan.read;
     // PRODUCTION
     case '/production':
@@ -156,43 +156,33 @@ export const accessesFunction = (path: string, accesses: any) => {
     case '/resultwork':
       return accesses.workResult.read;
     // НАСТРОЙКИ
-    case '/settings':
+    case 'settings':
       return accesses.settings.read;
-    case '/employee':
+    case 'employee':
       return accesses.settings.childrens.employees.read;
-    case '/edizm':
+    case 'edizm':
       return true;
-    case '/materials':
+    case 'materials':
       return accesses.settings.childrens.material.read;
-    case '/opertechproc':
+    case 'opertechproc':
       return accesses.settings.childrens.operations.read;
-    case '/instrosn':
+    case 'instrosn':
       return accesses.settings.childrens.toolsAndAccessories.read;
-    case '/baseoborud':
+    case 'baseoborud':
       return accesses.settings.childrens.equipment.read;
-    case '/basetech':
+    case 'basetech':
       return accesses.settings.childrens.nonProductionEquipmentAndInventory
         .read;
-    case '/diffsklad':
+    case 'diffsklad':
       return accesses.settings.childrens.deficit.read;
-    case '/uthetwtime':
+    case 'uthetwtime':
       return accesses.settings.childrens.timeTracking.read;
-    case '/rolesuser':
+    case 'rolesuser':
       return accesses.settings.childrens.roles.read;
-    case '/dolznuser':
+    case 'dolznuser':
       return accesses.settings.childrens.positionEmployees.read;
-    case '/pricehors':
+    case 'pricehors': 
       return accesses.settings.childrens.normHours.read;
-    case '/employee/edit/edit':
-      return (
-        accesses.usersListaccesses.writeYour ||
-        accesses.usersListaccesses.writeSomeone
-      );
-    case '/employee/edit/add':
-      return (
-        accesses.usersListaccesses.writeYour ||
-        accesses.usersListaccesses.writeSomeone
-      );
     default:
       return true;
   }

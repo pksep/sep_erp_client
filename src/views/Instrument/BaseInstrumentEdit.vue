@@ -18,7 +18,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import CreatorInstrument from '@/views/Instrument/CreatorInstrument';
+import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
 import Loader from '@/UI/Loader.vue';
 
 const route = useRoute();
@@ -64,7 +64,11 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
     const res = await instrumentStore.addNameInstrument(formData);
     setTimeout(() => {
       router.push({
-        path: `/instrument/edit/false/${res.id}`
+        name: 'instrument-edit',
+        params: {
+          copy: 'false',
+          id: res.id
+        }
       });
     }, 1000);
   }
@@ -84,7 +88,7 @@ const checkedUpdate = async (): Promise<void> => {
   state.entity.attention = state.getOneNameInstrument.attention;
   state.entity.responsible = state.getOneNameInstrument.responsible_id;
   state.entity.rootParentId = state.getOneNameInstrument.rootParentId;
-  state.entity.parentId = state.getOneNameInstrument.parent.id;
+  state.entity.parentId = state.getOneNameInstrument.parent?.id;
   state.entity.rootParent = state.getOneNameInstrument.instrumentType;
   state.entity.parent = state.getOneNameInstrument.parent;
   state.entity.providers = state.getOneNameInstrument.companies;
@@ -95,7 +99,11 @@ onMounted(async () => {
   if (!route.params?.id || !state.hasAccess) return router.back();
 
   state.loader = true;
-  await instrumentStore.fetchOneNameInstrument(+route.params.id);
+  const res = await instrumentStore.fetchOneNameInstrument(+route.params.id);
+  if (!res) {
+    router.push({ name: 'not-found' });
+    return;
+  }
   await checkedUpdate();
   state.loader = false;
 });

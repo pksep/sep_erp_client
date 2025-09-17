@@ -90,11 +90,12 @@
               <col style="width: 140px" />
               <col style="width: 70px" />
               <col style="width: 140px" />
-              <col style="width: 356px" />
+              <col style="width: 256px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
+              <col style="width: 160px" />
               <col style="width: 28px" />
               <col style="width: 80px" />
               <col style="width: 145px" />
@@ -167,6 +168,12 @@
                   rowspan="3"
                 >
                   Собрано
+                </YTableTh>
+                <YTableTh
+                  data-testid="ComplectKit-TableHeader-descriptionComplect"
+                  rowspan="3"
+                >
+                  Примечание
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-Popover"
@@ -365,6 +372,16 @@
                     {{ ass?.collected }}
                   </YTableTd>
                   <!-- Assembled -->
+                  <YTableTd
+                    data-testid="ComplectKit-TableCell-descriptionComplect"
+                    :rowspan="kitsLength(ass) + 1"
+                    @dblclick="
+                      state.selectedDescription = ass?.description_complect
+                    "
+                  >
+                    {{ ass?.description_complect || '-' }}
+                  </YTableTd>
+                  <!-- Description Complect -->
                 </YTableRow>
                 <YTableRow
                   :class="{
@@ -430,7 +447,7 @@
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Employee"
                     class="link"
-                    @click="openInNewTab(`/profile/${kit?.responsible_id}`)"
+                    @click="handleOpenProfile(kit?.responsible_id)"
                   >
                     {{ showUserInitial(kit?.responsible_id) }}
                   </YTableTd>
@@ -522,16 +539,16 @@
         :data-testid="`ComplectKit-Modal-Description`"
       />
       <ModalCbed
-        :id="state.parametrs_cbed"
-        v-if="state.parametrs_cbed"
-        @unmount="state.parametrs_cbed = null"
-        :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
+        :id="state.parametrsCbed"
+        :open="state.isShowCbedModal"
+        :data-testid="`ComplectKit-Modal-Cbed${state.parametrsCbed}`"
+        @unmount="unmountCloseModal"
       />
       <ModalProduct
-        :id="state.parametrs_product"
-        :key="state.productModalKey"
-        v-if="state.parametrs_product"
-        :data-testid="`ComplectKit-Modal-Product${state.parametrs_product}`"
+        :id="state.parametrsProduct"
+        :open="state.isShowProductModal"
+        :data-testid="`ComplectKit-Modal-Product${state.parametrsProduct}`"
+        @unmount="unmountCloseModal"
       />
       <ModalComplectKit
         :data-testid="`ComplectKit-Modal-ComplectKit${state.selectedAssembly?.id}`"
@@ -560,6 +577,12 @@
         :stock_id="state.selectedAssembly.id"
         :stock_type="'assembly'"
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
+      />
+      <ModalDescription
+        @unmount-close="state.selectedDescription = null"
+        :open="Boolean(state.selectedDescription)"
+        :parametrs="state.selectedDescription"
+        :data-testid="`DeficitIzd-ModalDescription`"
       />
       <ModalConfirm
         v-if="!!state.banId"
@@ -593,8 +616,8 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -602,7 +625,7 @@ import ModalListWaybillForStock from '@/components/Sclad/Complect/ModalListWaybi
 import { handleScroll } from '@/utils/pagination';
 import { useAssembleStore } from '@/stores/assemble';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -619,6 +642,7 @@ const assembleStore = useAssembleStore();
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const route = useRoute();
+const router = useRouter();
 const scrollRef = ref(null);
 
 const state = reactive({
@@ -642,10 +666,10 @@ const state = reactive({
   description: '',
 
   showDescription: false,
-  parametrs_cbed: null,
-  cbedModalKey: null,
-  parametrs_product: null,
-  productModalKey: null,
+  parametrsCbed: null,
+  isShowCbedModal: false,
+  parametrsProduct: null,
+  isShowProductModal: false,
   toProductionEntity: null,
   showComplectKitModal: false,
   selectUserIndex: 0,
@@ -675,10 +699,18 @@ const state = reactive({
   isShowShipments: false,
   listType: 'all',
   openPopover: {},
-  openOrderFilter: false
+  openOrderFilter: false,
+  selectedDescription: null
 });
 
 const shipmentListRef = ref(null);
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.parametrsCbed = null;
+  state.parametrsProduct = null;
+};
 
 watch(
   () => state.sortKitCount,
@@ -719,6 +751,16 @@ watch(
 
 const selectAssemblyKit = (kit): void => {
   state.selectedAssemblyKit = kit.actual_spetificatoin ? null : kit;
+};
+
+const handleOpenProfile = (id: number): void => {
+  const route = router.resolve({
+    name: 'profile',
+    params: {
+      id
+    }
+  });
+  openInNewTab(route.fullPath);
 };
 
 const clearAssembleFilters = async () => {
@@ -870,11 +912,11 @@ const showInformIzdel = ass => {
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');
 
   if (type_izd === IzdType.cbed) {
-    state.parametrs_cbed = cbed.id;
-    state.cbedModalKey = random(1, 999);
+    state.parametrsCbed = cbed.id;
+    state.isShowCbedModal = true;
   } else if (type_izd === IzdType.product) {
-    state.parametrs_product = cbed.id;
-    state.productModalKey = random(1, 999);
+    state.parametrsProduct = cbed.id;
+    state.isShowProductModal = true;
   }
 };
 
@@ -915,7 +957,7 @@ const banComplect = async () => {
 };
 
 const routerAssemblyId = () => {
-  return Number(route.params.assembly_id);
+  return Number(route.params.assemblyId);
 };
 
 const updateData = async () => {
@@ -1057,7 +1099,7 @@ onMounted(async () => {
 
 .complect-kit__filters {
   display: flex;
-  height: 44px;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -1080,8 +1122,11 @@ onMounted(async () => {
 .complect-kit__order-filter {
   width: 380px;
   overflow: hidden;
-  padding-block: 12.5px;
+  padding-block: 9px;
   --order-filter-table-height: calc(100vh - 306px);
+  &.order-filter_open {
+    padding-block: 12.5px;
+  }
 }
 
 .complect-table {

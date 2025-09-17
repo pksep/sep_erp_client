@@ -143,7 +143,7 @@
           class="modal-workers-for-izd__button"
           :disabled="!isCanArchive"
           :data-testid="`${props.dataTestid}-RightButtons-Archive`"
-          @click="handleArchiveItems"
+          @click="unmountOpenDialog"
         >
           <template #left-icon>
             <YIcon
@@ -160,6 +160,18 @@
       </div>
     </template>
   </TemplateRightModal>
+
+  <ModalConfirm
+    :open="state.banDialogOpen"
+    @unmount-confirm="handleArchiveItems"
+    @unmount-close="unmountCloseDialog"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы действительно хотите перенести выбранное в Архив?
+    </template>
+  </ModalConfirm>
 </template>
 <script setup lang="ts">
 /**
@@ -180,12 +192,13 @@ import WorkersForIzdTable from '@/components/Sclad/WorkersForIzd/WorkersForIzdTa
 import { showMessage } from '@/utils';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import { useStockOrderStore } from '@/stores/stock-order';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const stockOrderStore = useStockOrderStore();
 
 const {
   fetchWorkersForIzd,
-  archiveWorkersForIzd,
+  fetchDeletedItems,
   state: stateTable,
   unmountChange,
   handleSave
@@ -217,12 +230,14 @@ const isCanSave = computed(() => props.access);
 
 const state = reactive<{
   loader: boolean;
+  banDialogOpen: boolean;
   createCount: number;
   shipmentsCount: number;
   name: string;
   designation: string;
   selectedIds: number[];
 }>({
+  banDialogOpen: false,
   loader: false,
   createCount: 0,
   shipmentsCount: 0,
@@ -231,22 +246,33 @@ const state = reactive<{
   selectedIds: []
 });
 
-const unmountClose = (): void => emit('unmount-close');
+const unmountClose = (): void => {
+  if (props.izd?.id) emit('unmount-update', props.izd.id);
+  emit('unmount-close');
+};
 
 const unmountSelect = (ids: number[]): void => {
   state.selectedIds = ids;
 };
 
+const unmountCloseDialog = (): void => {
+  state.banDialogOpen = false;
+};
+
+const unmountOpenDialog = (): void => {
+  state.banDialogOpen = true;
+};
+
 const handleArchiveItems = (): void => {
-  archiveWorkersForIzd(state.selectedIds);
+  fetchDeletedItems(state.selectedIds);
 
   state.selectedIds = [];
+  unmountCloseDialog();
 };
 
 const unmountSave = async (): Promise<void> => {
   try {
     await handleSave();
-    emit('unmount-update', props.izd.id);
     unmountClose();
 
     showMessage('', 'Заказ склада обновлен', 's');

@@ -1,5 +1,9 @@
 <template>
-  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <Filter
+    v-if="props.isFilter"
+    @unmount="unmountFilterParams"
+    disable-sort-by-own
+  />
   <div class="tables">
     <PaginationTable
       :type="PaginationTableTypes.type"
@@ -36,7 +40,7 @@
       :sub-type-id="state.selectEntities.subTypeId"
       :type-id="state.selectEntities.typeId"
       :item-id="state.selectEntities.itemId"
-      :filterParams="state.filterParams"
+      :filter-params="state.filterParams"
       :show-search="true"
       @pagination-function="paginationFunction.inventary"
       title="Наименование (Марка/Типоразмер)"
@@ -62,13 +66,16 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import Filter from '@/UI/Filter.vue';
 import { ParametrsType } from '@/UI/types/pagination-table';
 import { IInventaryTableListProps } from '@/components/Inventary/interfaces/interfaces';
+import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
+import { ModelInventary } from '@sep-erp-server/zod-shared';
 
 const inventaryStore = useInventaryStore();
 
 const props = withDefaults(defineProps<IInventaryTableListProps>(), {
-  hiddenIds: () => []
+  hiddenIds: () => [],
+  isFilter: true
 });
-const emits = defineEmits(['set']);
+const emits = defineEmits<IBasePaginationTableNewEmits<ModelInventary>>();
 
 const state = reactive({
   showModal: false,
@@ -124,9 +131,9 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    if (state.getOneInventary?.id !== parametrs.id)
+    if (state.getOneInventary?.id !== parametrs.id && !!parametrs.id)
       await inventaryStore.fetchOneInventary(parametrs.id);
-    emits('set', state.getOneInventary);
+    emits('unmount-set', state.getOneInventary);
   }
 };
 

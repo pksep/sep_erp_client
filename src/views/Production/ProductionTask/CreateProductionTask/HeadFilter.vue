@@ -1,124 +1,81 @@
 <template>
-  <div data-testid="HeadFilter-Container">
-    <div class="filter" data-testid="HeadFilter-Filter-Container">
-      <div data-testid="HeadFilter-Filter-Content">
-        <h4 data-testid="HeadFilter-Filter-Title-FormList">
-          Формируем список сборок/Деталей
-        </h4>
-        <MiniNavigation
-          @unmount="unmountNavOrder"
-          :arr-data="[
-            'По плану',
-            'По заказу покупателя',
-            'По производственному заданию',
-            'Только дефициты'
-          ]"
-          :default_item="false"
-          :key="randomUUID"
-          data-testid="HeadFilter-Filter-MiniNavigation"
-        />
-        <div class="filter-search-date">
+  <div data-testid="BoardFilters-filter">
+    <div class="filter">
+      <div>
+        <YTooltip
+          hint="Дата по срочности"
+          position="top-center"
+          style="z-index: 999"
+        >
           <YCalendar
-            v-if="state.keyDataPickter"
             is-range
-            @change="unmountDatepicterRange"
-            :range="state.filterObject.range"
-            data-testid="ShipmentsTableBlock-DatePickerRange"
+            @change="unmountDatepickerRange"
+            :data-testid="`BoardFilters-Calendar`"
           />
-        </div>
-        <div v-if="state.productionOperationType === StockOrderType.ass">
-          <strong
-            style="margin-left: 20px"
-            data-testid="Assembly-Label-ReadinessForAssembly"
-            >Готовность к сборке:</strong
-          >
-          <select
-            class="btn-small select-small"
-            v-model="state.filterObject.sortReadiness"
-            data-testid="Assembly-Select-ReadinessForAssembly"
-          >
-            <option :value="SortReadinesEnum.any">Любой</option>
-            <option :value="SortReadinesEnum.yes">Да</option>
-            <option :value="SortReadinesEnum.no">Нет</option>
-          </select>
-        </div>
-
-        <div>
-          <h4 data-testid="HeadFilter-Filter-Title-SortByParents">
-            Сортировка по родителям:
-          </h4>
-          <div class="operation-object-filter">
-            <SelectObject
-              :is-show-detal="false"
-              :select-is-many="true"
-              @unmount="unmountSelectObjects"
-              data-testid="HeadFilter-Filter-SelectObject"
-            />
-            <YBaseFilter
-              v-model="state.filterObject.typeOperationIds"
-              default-option="Не выбран"
-              title="Опреации:"
-              :options="state.operationFilterOptions"
-              is-search
-              is-posible-to-clear
-              data-testid="ModalOperationTeh-Content-Block-3-Filter"
-              class="modal-operation-teh__filter"
-            />
-          </div>
-        </div>
-
-        <Search
-          :placeholder="'Поиск по артиклу и наименованию'"
-          @unmount="str => unmountSearch(str)"
-          data-testid="HeadFilter-Filter-Search"
+        </YTooltip>
+        <YBaseFilter
+          v-model="state.filterObject.typeOperationIds"
+          default-option="Все"
+          title="Вид операции:"
+          :options="state.operations"
+          is-search
+          is-posible-to-clear
+          data-testid="ModalOperationTeh-Content-Block-3-Filter"
+          class="modal-operation-teh__filter"
+          style="width: max-content"
+          @change="unmountWorkingOperation"
+        />
+      </div>
+      <div>
+        <OrderFilter
+          class="board-filters__order-filter"
+          data-testid="BoardFilters-OrderFilter"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="typeOrderFiltering"
+          @unmount-open="unmountOpenOrderFilter"
+        />
+        <ParentFilter
+          @unmount-select="unmountParentFilter"
+          class="board-filters__parent-filter"
+          multiple
+        />
+        <ProductionFilter
+          class="board-filters__production-filter"
+          data-testid="BoardFilters-ProductionFilter"
+          @unmount-select="selectProductionTask"
         />
       </div>
     </div>
-
-    <ModalShipmentsList
-      :musilti-select="true"
-      :show-product-name="true"
-      :show-buyer-name="true"
-      :key="state.shipmentsModalKey"
-      :show-tooltip="false"
-      v-if="state.shipmentsModalKey"
-      :by-customer="[OrderTypeEnum.buyer]"
-      @unmount-multiselect="data => unmountMultiselect(data)"
-      :data-testid="`HeadFilter-ModalShipmentsList${state.shipmentsModalKey}`"
-    />
-    <ModalProductionTask
-      :key="state.productionTaskModalKey"
-      v-if="state.productionTaskModalKey"
-      @select="selectProductionTask"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
-import { v4 as uuidv4 } from 'uuid';
-import SelectObject from '@/UI/SelectObject';
-import MiniNavigation from '@/UI/MiniNavigation';
-import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
-import { OrderTypeEnum } from '../enums/enum';
-import { IProdTaskState } from './interfaces/interface';
-import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask';
-import random from 'lodash';
-import { useOperationStore } from '@/stores/operation';
+import { onMounted, reactive } from 'vue';
+import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
+import { useUsersStore } from '@/stores/users';
 import {
-  ModelProductionTask,
-  SortReadinesEnum,
-  StockOrderType
+  DateMethods,
+  EntityTypes,
+  SortReadinesEnum
 } from '@sep-erp-server/zod-shared';
-import { useRoute } from 'vue-router';
+import { useOperationStore } from '@/stores/operation';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
+import ParentFilter from '@/UI/ParentFilter.vue';
+import type { IParentItems } from '@/UI/interfaces/parent-filter';
+import { IProdTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 
-const route = useRoute();
+const userStore = useUsersStore();
 const operationStore = useOperationStore();
+const dateMethods = new DateMethods();
 
-const emit = defineEmits(['unmount']);
+const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
 const state = reactive<IProdTaskState>({
   filterObject: {
+    range: { start: null, end: null },
+    typeOperationIds: [],
+    searchStr: '',
     byParents: {
       productIds: [],
       cbedIds: [],
@@ -128,115 +85,147 @@ const state = reactive<IProdTaskState>({
       customer: OrderTypeEnum.buyer,
       orderId: []
     },
-    onlyDeficit: false,
-    childrenByProductionTaskIds: null,
-    searchStr: '',
-    range: null,
-    typeOperationIds: [],
+    childrenByProductionTaskIds: [],
     sortReadiness: SortReadinesEnum.any
   },
-  shipmentsModalKey: null,
-  productionTaskModalKey: null,
-  keyDataPickter: 1,
-  productionOperationType: route.params.productionType as StockOrderType,
-  getTypeOperations: computed(() => operationStore.getTypeOperations),
-  operationFilterOptions: []
+  operations: []
 });
 
-watch(
-  [
-    () => state.filterObject.typeOperationIds,
-    () => state.filterObject.sortReadiness
-  ],
-  () => {
-    emit('unmount', state.filterObject);
-  }
-);
+const fetchOperations = async (): Promise<void> => {
+  const operationResult = await operationStore.getAllTypeOperations(true);
 
-const randomUUID = () => uuidv4();
+  state.operations = operationResult.map(operation => ({
+    key: operation.id,
+    value: operation.name
+  }));
+};
 
-const unmountMultiselect = data => {
-  if (!data || !data.length) {
-    state.filterObject.byOrder.orderId = [];
-    return;
-  }
-
-  state.filterObject.byOrder.orderId = data.map(el => el.id);
+const unmountWorkingOperation = () => {
   emit('unmount', state.filterObject);
 };
 
-const unmountSearch = str => {
-  state.filterObject.searchStr = str;
+const selectProductionTask = (ids: number[]): void => {
+  if (!ids) return;
+  state.filterObject.childrenByProductionTaskIds = ids;
   return emit('unmount', state.filterObject);
 };
 
-const selectProductionTask = (productionTask: ModelProductionTask): void => {
-  state.filterObject.childrenByProductionTaskIds = [productionTask?.id];
-  return emit('unmount', state.filterObject);
+const unmountDatepickerRange = range => {
+  const newStart = range.start
+    ? dateMethods.formatToPostgresTimeFromat(
+        dateMethods.toJsDateFormat(range.start)
+      )
+    : null;
+
+  const newEnd = range.end
+    ? dateMethods.formatToPostgresTimeFromat(
+        dateMethods.toJsDateFormat(range.end)
+      )
+    : null;
+
+  state.filterObject.range = { start: newStart, end: newEnd };
+  emit('unmount', state.filterObject);
 };
 
-const unmountNavOrder = (inx: number): void => {
-  state.filterObject.byOrder = {
-    customer: OrderTypeEnum.buyer,
-    orderId: []
+const unmountSelectOrderFilter = (ids: number[]): void => {
+  state.filterObject.byOrder.orderId = ids.length ? ids : [];
+  if (!state.filterObject.byOrder.customer) {
+    state.filterObject.byOrder.customer = OrderTypeEnum.buyer;
+  }
+  emit('unmount', state.filterObject);
+};
+
+const unmountOpenOrderFilter = (open: boolean): void => {
+  emit('unmount-open-order-filter', open);
+};
+
+const unmountParentFilter = async (data: IParentItems[]): Promise<void> => {
+  state.filterObject.byParents = {
+    productIds: [],
+    cbedIds: [],
+    detalIds: []
   };
-  state.filterObject.onlyDeficit = false;
 
-  if (inx === 2) {
-    return (state.shipmentsModalKey = randomUUID());
-  } else if (inx === 3) {
-    return (state.productionTaskModalKey = randomUUID());
-  } else if (inx === 4) {
-    state.filterObject.onlyDeficit = true;
-  }
-
-  return emit('unmount', state.filterObject);
-};
-
-const unmountSelectObjects = result => {
-  state.filterObject.byParents.productIds = result.products.map(el => el.id);
-  state.filterObject.byParents.cbedIds = result.cbeds.map(el => el.id);
-  state.filterObject.byParents.detalIds = result.detals.map(el => el.id);
+  data.forEach(item => {
+    if (item.type === EntityTypes.product) {
+      state.filterObject.byParents.productIds.push(item.id);
+    } else if (item.type === EntityTypes.cbed) {
+      state.filterObject.byParents.cbedIds.push(item.id);
+    } else if (item.type === EntityTypes.detal) {
+      state.filterObject.byParents.detalIds.push(item.id);
+    }
+  });
 
   emit('unmount', state.filterObject);
 };
 
-const unmountDatepicterRange = async range => {
-  state.keyDataPickter = random(1, 999);
-  state.filterObject.range = range;
-
+const typeOrderFiltering = (filter: OrderTypeEnum): void => {
+  state.filterObject.byOrder.customer = filter;
+  state.filterObject.byOrder.orderId = [];
   emit('unmount', state.filterObject);
 };
 
 onMounted(async () => {
-  await operationStore.getAllTypeOperations(true);
+  await userStore.getAllUsers({ light: true, checkedCache: false });
 
-  state.operationFilterOptions = state.getTypeOperations.map(tOperation => ({
-    hint: tOperation.name,
-    key: String(tOperation.id),
-    value: tOperation.name
-  }));
+  await fetchOperations();
+
+  emit('unmount', state.filterObject);
 });
-
-emit('unmount', state.filterObject);
 </script>
 
 <style scoped>
 .filter {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
+  display: grid;
+  gap: 10px;
+  & > div {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    @media screen and (width <= 1500px) {
+      flex-wrap: wrap-reverse;
+    }
+  }
 }
-.filter-search-date {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  margin-top: 10px;
+
+.board-filters__order-filter {
+  min-width: 380px;
+  width: 380px;
+  z-index: 9;
+  --order-filter-table-height: calc(100vh - 326px);
 }
-.operation-object-filter {
-  display: flex;
+
+.board-filters__production-filter {
+  min-width: 410px;
+  width: 410px;
+  z-index: 9;
+  --order-filter-table-height: calc(100vh - 326px);
 }
-.operation-object-filter > div:last-child {
-  margin-left: 10px;
+
+:deep(.parent-filter) {
+  --width: 400px;
+  --background: var(--blue15);
+  border-radius: 5px;
+}
+
+:deep(.production-filter) {
+  --white: var(--blue15);
+  border-color: transparent;
+  border-radius: 5px;
+}
+
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
+}
+
+.order-filter {
+  padding-block: 9px;
+}
+
+:deep(.filter__header) {
+  height: 44px;
+  max-width: 310px !important;
 }
 </style>

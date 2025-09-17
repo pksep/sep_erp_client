@@ -2,7 +2,8 @@ import {
   ActionEntityTypes,
   AssembleStatus,
   EntityTypes,
-  ModelAssemble
+  ModelAssemble,
+  ModelOperation
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
@@ -20,6 +21,7 @@ export interface IModalOperationPathProps extends IDataTestidProp, IYModal {
 
 export interface IModalOperationPathEmit extends IYModalEmit {
   (e: 'unmount-save', assemble: ModelAssemble): void;
+  (e: 'unmount-change-options', operations: ModelOperation[]): void;
 }
 
 export interface ITableOperationProps extends IDataTestidProp {
@@ -35,9 +37,9 @@ export interface ITableOperationBodyProps extends IDataTestidProp {
   setResponsibleUsers?: boolean;
 }
 
-export interface IAssemblyKitByParent extends IDataTestidProp {
-  entityId: number;
-  entityType: ActionEntityTypes;
+export interface IAssemblyKitByParent extends IDataTestidProp, IYModal {
+  entityId: number | null | undefined;
+  entityType: ActionEntityTypes | null | undefined;
 }
 export interface ITableOperationEmits {
   (e: 'unmount-search', str: string): void;
@@ -82,4 +84,45 @@ export interface IAssemblyTableOperationBodyItem {
     inx?: number;
     maxCreateByComplect: number;
   };
+}
+
+export interface ITableAssemblyKit {
+  id: number;
+  numberKit: string;
+  complited: number;
+  received: number;
+}
+
+export interface ITableAssemblyKitItem {
+  id: number;
+  designation: string;
+  name: string;
+  type: string;
+  kits: ITableAssemblyKit[];
+}
+
+export interface ITableAssemblyKitProps extends IDataTestidProp {
+  items: ITableAssemblyKitItem[];
+}
+
+export interface ITableAssemblyShipmentOrderItem {
+  id: number;
+  numberOrder: string;
+  dateUrgency: string;
+  dateShipments: string;
+  companyName: string;
+  quantity: number;
+}
+
+export interface ITableAssemblyStorageOrderItem {
+  id: number;
+  numberOrder: string;
+  remainingQuantity: number;
+}
+
+export interface ITableAssemblyOrdersProps extends IDataTestidProp {
+  shipemntOrders: ITableAssemblyShipmentOrderItem[];
+  storageOrders: ITableAssemblyStorageOrderItem[];
+  totalShipmentCount: number;
+  totalStorageCount: number;
 }
