@@ -339,6 +339,7 @@
                 </YTableTd>
                 <!-- Готовность -->
                 <YTableTd
+                  v-if="props.type === AssemblyTableTypeEnum.assembly"
                   id="th18"
                   class="center"
                   :data-testid="`${props.dataTestid}-TableBody-TdQuantityToComplect`"
