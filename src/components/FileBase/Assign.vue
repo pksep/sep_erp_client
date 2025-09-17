@@ -95,7 +95,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 
 import { useAuthStore } from '@/stores/auth';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents'; 
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
