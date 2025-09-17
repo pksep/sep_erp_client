@@ -200,7 +200,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import { showMessage } from '@/utils';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';

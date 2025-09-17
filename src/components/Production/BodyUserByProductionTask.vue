@@ -59,7 +59,7 @@
       >
         Производственные задания по пользователю
       </div>
-      
+
       <div
         v-if="state.userLoader"
         class="body-user-by-production-task__wrapper"
