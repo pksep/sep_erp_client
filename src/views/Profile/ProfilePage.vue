@@ -24,7 +24,7 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { IUserData } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';

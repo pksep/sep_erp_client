@@ -350,7 +350,7 @@
 
 import print from 'print-js';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import {

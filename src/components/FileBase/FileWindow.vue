@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import {
   FileType,
   FileCategory,
