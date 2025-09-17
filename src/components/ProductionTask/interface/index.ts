@@ -1,4 +1,10 @@
-import { IzdType, ProductionOperationType } from '@sep-erp-server/zod-shared';
+import { ITableEmit } from '@/UI/interfaces/interfaces';
+import {
+  IzdType,
+  ModelProductionTask,
+  ProductionOperationType,
+  StatusProductionTaskEnum
+} from '@sep-erp-server/zod-shared';
 
 export interface IShortOperationItem {
   id: number;
@@ -50,4 +56,17 @@ export interface IExecutiveBodyProps {
   executer?: string;
   dateExecution: Date;
   descripiton?: string;
+}
+
+export interface ITaskTableEmit extends ITableEmit {
+  (e: 'unmount-click', item: ModelProductionTask): void;
+  (
+    e: 'change-status',
+    data: {
+      id: number;
+      status: StatusProductionTaskEnum;
+    }
+  );
+  (e: 'unmount-dbclick', item: ModelProductionTask): void;
+  (e: 'update-data'): void;
 }

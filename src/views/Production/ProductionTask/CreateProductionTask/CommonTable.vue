@@ -94,7 +94,7 @@
         <YTableTh data-testid="CommonTable-Header-Deficit">Дефицит</YTableTh>
         <YTableTh data-testid="CommonTable-Header-ProductionTime">
           Время изготовления <br />
-          1 шт
+          1 шт ч/мин
         </YTableTh>
         <YTableTh
           style="padding-inline: 20px"
@@ -102,7 +102,7 @@
           >СВОЕ кол-во</YTableTh
         >
         <YTableTh data-testid="CommonTable-Header-MyProductionTime">
-          Время изготовления своего кол-ва
+          Время изготовления СВОЕ ч/мин
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -304,7 +304,7 @@
                 class="center"
                 data-testid="CommonTable-Row-ProductionTime"
               >
-                {{ item.operationExecutionTime }}
+                {{ getTimeMinutes(item.operationExecutionTime) }}
               </YTableTd>
               <!-- Время изготовления 1шт -->
               <YTableTd
@@ -326,7 +326,9 @@
                 class="center"
                 data-testid="CommonTable-Row-MyProductionTime"
               >
-                {{ item.operationExecutionTime * item.myQuantity }}
+                {{
+                  getTimeMinutes(item.operationExecutionTime * item.myQuantity)
+                }}
               </YTableTd>
               <!-- Время изготовления СВОЕГО КОЛ-ВО -->
             </template>
@@ -419,6 +421,7 @@ import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileCompo
 import ModalDescription from '@/UI/ModalDescription.vue';
 import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
+import { getTimeMinutes } from '@/utils/date/default-date';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();

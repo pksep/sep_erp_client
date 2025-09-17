@@ -97,7 +97,7 @@
             }
           "
           :class="{
-            delete_operation: obj.brak,
+            'operation-path-info__row_ban': obj.brak,
             'selected-tr':
               (obj.rowSpan
                 ? state.selectedOperationId
@@ -556,5 +556,9 @@ defineExpose({
 
 .selected-tr {
   background-color: var(--blue21);
+}
+
+.operation-path-info__row_ban {
+  background-color: var(--red7);
 }
 </style>
