@@ -146,8 +146,7 @@ export const useFilesStore = defineStore('files', {
 
     /**
      * Открепляет файл от сущности по id сущности и id файла(-ов)
-     * @param data
-     * @returns Файл(-ы)
+     * @param data 
      */
     async unpinFile(
       data: UnpinDocumentDtoType

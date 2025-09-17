@@ -1,7 +1,6 @@
 // Views
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
-import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
 import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
 import BaseContacts from '@/views/Contact/BaseContacts.vue';
@@ -57,19 +56,14 @@ export const routes: RouteRecordRaw[] = [
 
   {
     path: '/resultwork',
-    name: 'resultwork',
-    component: ResultWork,
-    props: route => ({
-      userId: route.query.userId
-    }),
-    meta: { title: 'Результаты работы' }
-  },
-  {
-    path: '/library',
-    name: 'Библиотека ',
-    component: Library
-  },
-
+    name: 'resultwork',  
+    component: ResultWork,  
+    props: route => ({  
+      userId: route.query.userId 
+    }), 
+    meta: { title: 'Результаты работы' }  
+  },   
+ 
   {
     path: '/filebase',
     name: 'filebase',

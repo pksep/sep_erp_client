@@ -53,7 +53,7 @@ import { useFilesStore } from '@/stores/documents';
 import {
   FileType,
   FileCategory,
-  ActionEntityTypes
+  ActionEntityTypes 
 } from '@sep-erp-server/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
@@ -168,8 +168,11 @@ watch(
 
 const debounceFetch = debounce(fetchFiles, 300);
 
-const getType = (item: string): FileType | '' =>
-  Object.keys(state.fileTypeMap).find(key => state.fileTypeMap[key] === item);
+const getType = (item: string): FileType | '' => { 
+  if (typeof item !== 'string') return '';
+
+  return Object.keys(state.fileTypeMap).find(key => state.fileTypeMap[key] === item) as FileType;
+}
 
 const getCategory = (index: number): FileCategory | null => {
   if (index === 0) {
