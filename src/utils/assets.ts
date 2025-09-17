@@ -152,15 +152,9 @@ export const accessesFunction = (name: string, accesses: any) => {
     // METALLOWORKING
     case '/metalloworking':
       return accesses.metalloworking.read;
-    // LIBRARY
-    case '/library':
-      return accesses.library.read;
     // RESULT WORK
     case '/resultwork':
       return accesses.workResult.read;
-    // ISSUES
-    case '/issues':
-      return accesses.issue.read;
     // НАСТРОЙКИ
     case 'settings':
       return accesses.settings.read;
@@ -187,9 +181,7 @@ export const accessesFunction = (name: string, accesses: any) => {
       return accesses.settings.childrens.roles.read;
     case 'dolznuser':
       return accesses.settings.childrens.positionEmployees.read;
-    case 'libbarysetting':
-      return accesses.settings.childrens.libraryChapter.read;
-    case 'pricehors':
+    case 'pricehors': 
       return accesses.settings.childrens.normHours.read;
     default:
       return true;

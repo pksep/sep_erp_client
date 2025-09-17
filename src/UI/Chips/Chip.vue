@@ -21,7 +21,8 @@ const props = withDefaults(defineProps<IChipProps<T>>(), {
 const chipClass = computed(() => [
   {
     chip_default: props.variant === 'default',
-    chip_danger: props.variant === 'danger'
+    chip_danger: props.variant === 'danger',
+    chip_disabled: props.disabled
   }
 ]);
 
@@ -80,5 +81,11 @@ const model = defineModel();
   border: 1px solid var(--red5);
   background-color: var(--red3);
   color: var(--red5);
+}
+
+.chip_disabled {
+  pointer-events: none;
+  background-color: var(--grey1);
+  color: var(--grey4);
 }
 </style>

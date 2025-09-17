@@ -15,7 +15,12 @@
         @change="unmountSwitch"
       />
 
+      <div v-if="state.loader" class="body-user-by-production-task__wrapper">
+        <YLoader />
+      </div>
+
       <TableUserByProductionTask
+        v-else
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
         :items="stateTable.items"
@@ -48,20 +53,27 @@
       :data-testid="`${dataTestid}-Block`"
     >
       <div
+        v-if="stateTasks.items.length"
         class="body-user-by-production-task__title"
         :data-testid="`${dataTestid}-Block-Title`"
       >
         Производственные задания по пользователю
       </div>
+      
+      <div
+        v-if="state.userLoader"
+        class="body-user-by-production-task__wrapper"
+      >
+        <YLoader />
+      </div>
 
       <TableTaskByEntity
+        v-else-if="stateTasks.items.length"
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-Block-Table`"
         :items="stateTasks.items"
       />
     </div>
-
-    <Loader v-if="state.loader" :data-testid="`${dataTestid}-Loader`" />
   </div>
 </template>
 
@@ -110,10 +122,10 @@ const {
     fetch: calle => {
       return async () => {
         try {
-          state.loader = true;
+          state.userLoader = true;
           return await calle();
         } finally {
-          state.loader = false;
+          state.userLoader = false;
         }
       };
     }
@@ -122,8 +134,10 @@ const {
 
 const state = reactive<{
   loader: boolean;
+  userLoader: boolean;
 }>({
-  loader: false
+  loader: false,
+  userLoader: false
 });
 
 const unmountSelectUser = async (id: number): Promise<void> => {
@@ -157,9 +171,6 @@ const unmountSelectUser = async (id: number): Promise<void> => {
 .body-user-by-production-task__table {
   width: 100%;
   max-height: var(--max-height-table, 400px);
-}
-
-.body-user-by-production-task__icon {
 }
 
 .body-user-by-production-task__button {
