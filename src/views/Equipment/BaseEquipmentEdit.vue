@@ -95,7 +95,7 @@ const checkedUpdate = async () => {
   state.entity.parent = state.getOneNameEquipment.equipmentPType;
   state.entity.providers = state.getOneNameEquipment.companies;
   state.entity.nameInstrument = state.getOneNameEquipment.nameInstrument;
-  state.entity.typeOperationId = state.getOneNameEquipment.typeOperationId;
+  state.entity.typeOperationId = state.getOneNameEquipment.type_operation_id;
 };
 
 const getEquipment = async (id: number): Promise<void> => {

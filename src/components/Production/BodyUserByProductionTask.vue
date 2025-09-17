@@ -54,6 +54,13 @@
         Производственные задания по пользователю
       </div>
 
+      <div
+        v-if="state.userLoader"
+        class="body-user-by-production-task__wrapper"
+      >
+        <YLoader />
+      </div>
+
       <TableTaskByEntity
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-Block-Table`"
