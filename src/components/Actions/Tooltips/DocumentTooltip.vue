@@ -27,7 +27,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 

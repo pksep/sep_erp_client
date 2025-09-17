@@ -12,7 +12,7 @@ export const useNormTime = ({
 }): string => {
   const labelHoursTime =
     minutsTime > 0
-      ? Math.max(Number(((minutsTime * ordered) / 60).toFixed(2)), 0.01)
+      ? Number(Number(((minutsTime * ordered) / 60).toFixed(2)))
       : 0;
   const labelMinutsTime = minutsTime * ordered;
 
