@@ -115,14 +115,14 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, reactive } from 'vue';
 import { useFilesStore } from '@/stores/documents';
-import { useAuthStore } from '@/stores/auth'; 
- 
+import { useAuthStore } from '@/stores/auth';
+
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Assign from '@/components/FileBase/Assign.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
-import FileWindow from '@/components/FileBase/FileWindow.vue'; 
-import ModalConfirm from '@/UI/ModalConfirm.vue'; 
+import FileWindow from '@/components/FileBase/FileWindow.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
 
