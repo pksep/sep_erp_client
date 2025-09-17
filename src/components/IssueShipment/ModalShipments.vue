@@ -232,7 +232,7 @@
       </div>
 
       <ModalProduct
-        v-if="state.openModalProduct"
+        :open="state.openModalProduct"
         :id="state.getOneShipments.product?.id"
         @unmount="state.openModalProduct = false"
         :data-testid="`${props.dataTestid}-ModalProduct`"

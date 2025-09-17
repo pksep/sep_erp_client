@@ -13,28 +13,28 @@
     @unmount="closeModal"
   >
     <TableProduct
-      @unmount-set="setProduct"
-      @unmount-db-set="infoModalProduct"
+      enable-discontinued-view
       :status="state.status.product"
       :ids-to-ignore="state.idsToIgnore"
-      enable-discontinued-view
+      @unmount-set="setProduct"
+      @unmount-dbl-set="infoModalProduct"
     />
     <TableCbed
-      @unmount-set="setCbed"
-      @unmount-db-set="infoModalCbed"
+      enable-discontinued-view
       :status="state.status.cbed"
       :list-cbed="state.oneProductListCbed"
       :ids-to-ignore="state.idsToIgnore"
-      enable-discontinued-view
+      @unmount-set="setCbed"
+      @unmount-dbl-set="infoModalCbed"
     />
     <TableDetal
       v-if="props.isShowDetal"
-      @unmount-set="setDetals"
-      @unmount-db-set="infoDetal"
+      enable-discontinued-view
       :status="state.status.detal"
       :list-detal="state.oneProductListDetal"
       :ids-to-ignore="state.idsToIgnore"
-      enable-discontinued-view
+      @unmount-set="setDetals"
+      @unmount-dbl-set="infoDetal"
     />
     <template v-slot:add-table>
       <ParentFilterTable

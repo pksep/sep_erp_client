@@ -454,6 +454,7 @@ const clearMaterial = (): void => {
     state.selectedMaterial,
     state.getOneSelectalDetal?.workpiece_characterization
   );
+  emits('change-mat-zag', null);
   state.showMaterialListModal = true;
 };
 

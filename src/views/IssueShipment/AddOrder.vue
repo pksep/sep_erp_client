@@ -331,7 +331,7 @@
       />
 
       <ModalProduct
-        v-if="state.openModalProduct"
+        :open="state.openModalProduct"
         :id="state.selectedProduct?.id"
         :data-testid="`${props.dataTestid}-ModalProduct`"
         @unmount="state.openModalProduct = false"
