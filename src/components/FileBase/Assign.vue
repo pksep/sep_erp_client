@@ -130,7 +130,7 @@ const props = withDefaults(defineProps<IAssignProps>(), {});
 
 const emits = defineEmits(['close']);
 
-const files = defineModel<ModelDocuments & { companies: ModelCompany[] }>();
+const files = defineModel<ModelDocuments & { companies: ModelCompany[] }[]>();
 
 const state = reactive({
   openDialog: false,
