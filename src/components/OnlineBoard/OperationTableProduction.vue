@@ -750,6 +750,7 @@ const closeOperationModal = () => {
   state.assembleId = null;
   state.keyOperationPathModal = null;
   state.showOperationPathModal = false;
+  state.isShowAssembleOperationModal = false;
 };
 
 const dbClick = (item: any): void => {

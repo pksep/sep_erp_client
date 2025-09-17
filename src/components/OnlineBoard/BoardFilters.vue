@@ -24,12 +24,12 @@
           @change="handleSelectUser"
         />
         <YBaseFilter
-          style="width: 161px"
           title="Вид операции:"
           no-option-text="Все"
           default-option="Все"
           is-posible-to-clear
           is-search
+          class="board-filters__operation-filter"
           :options="state.operations"
           @change="unmountWorkingOperation"
         />
@@ -330,5 +330,9 @@ onMounted(async () => {
 
 .board-filters__redness {
   align-self: center;
+}
+
+.board-filters__operation-filter {
+  --width: auto;
 }
 </style>
