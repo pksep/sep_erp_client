@@ -290,6 +290,8 @@ const serhPType = eq => {
 const filterUsers = (val: string): void => {
   state.entity.responsible =
     state.getUsers.find(item => item.initial === val)?.id || 0;
+
+  defaultOptionResponsible.value = val;
 };
 
 const handleSelect = (selectedName: string): void => {
