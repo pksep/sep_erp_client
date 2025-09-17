@@ -117,8 +117,9 @@ const umountSetElements = (detal: ModelDetal): void => {
   emits('unmount-set', detal);
 };
 
-const unmountDbClick = (detal: ModelDetal): void =>
+const unmountDbClick = (detal: ModelDetal): void => {
   emits('unmount-dbl-set', detal);
+};
 
 const updateDataFetch = async (deleteOlds = false): Promise<void> => {
   const parametrs = {
