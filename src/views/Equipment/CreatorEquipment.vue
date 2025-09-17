@@ -77,6 +77,7 @@
                   default-option="Не выбран"
                   title="Ответственный:"
                   is-search
+                  is-posible-to-clear
                   :options="unwrapTitle(state.getUsers)"
                   @change="filterUsers"
                 />
@@ -289,7 +290,7 @@ const serhPType = eq => {
 
 const filterUsers = (val: string): void => {
   state.entity.responsible =
-    state.getUsers.find(item => item.initial === val)?.id || 0;
+    state.getUsers.find(item => item.login === val)?.id || 0;
 
   defaultOptionResponsible.value = val;
 };
@@ -416,9 +417,7 @@ const save = async (): Promise<void> => {
     'instrumentIdList',
     JSON.stringify(state.entity.nameInstrument.map(p => p.id))
   );
-  if (state.entity.responsible) {
-    state.formData.append('responsible', state.entity.responsible);
-  }
+  state.formData.append('responsible', state.entity.responsible);
 
   const files = state.entity.documents.map(file => file.id);
   state.formData.append('fileBase', JSON.stringify(files));
