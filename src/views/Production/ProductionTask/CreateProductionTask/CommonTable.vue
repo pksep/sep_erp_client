@@ -188,7 +188,11 @@
                   />
                 </div>
               </YTableTd>
-              <YTableTd class="center" data-testid="CommonTable-Row-Popover">
+              <YTableTd
+                class="center"
+                style="padding: 0"
+                data-testid="CommonTable-Row-Number"
+              >
                 {{ inx + 1 }}
               </YTableTd>
               <YTableTd class="center" data-testid="CommonTable-Row-Image">

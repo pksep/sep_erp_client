@@ -269,8 +269,6 @@ onMounted(async () => {
     const responsibleEquipments = [];
     const otherEquipments = [];
 
-    console.log(state.getEquipments);
-
     for (const equipment of state.getEquipments) {
       if (equipmentIds.includes(equipment.id)) {
         responsibleEquipments.push({
