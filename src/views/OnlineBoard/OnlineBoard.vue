@@ -66,6 +66,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
+import { getLastTime } from 'sep-yui';
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -148,12 +149,19 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
+  console.log(state.filters.range);
+
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: state.filters.range,
+    range: {
+      start: state.filters.range?.start,
+      end: state.filters.range?.end
+        ? getLastTime(state.filters.range?.end)
+        : null
+    },
     searchStr: state.searchString,
     byParents: state.filters.byParents,
     productionIds: undefined,

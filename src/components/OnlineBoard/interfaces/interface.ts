@@ -12,6 +12,7 @@ import {
   ModuleInclude,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
+import { IRangeForDatePicker } from 'sep-yui';
 import { ComputedRef } from 'vue';
 
 export interface IOperationTabelProps {
@@ -53,7 +54,7 @@ export interface IFilterObject {
     orderId: number | number[] | null;
   };
   onlyDeficit?: boolean;
-  range: IRange;
+  range: IRangeForDatePicker;
   userByProductioinTask: IFiltersByUserProductionTask;
   isReadnessToComplectation: boolean;
 }

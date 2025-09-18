@@ -79,19 +79,17 @@ import { useUsersStore } from '@/stores/users';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { getFirstTime, getLastTime } from 'sep-yui';
+import { getFirstTime } from 'sep-yui';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
 
 const dateRange = route.query?.endDate
-  ? getLastTime(
-      new Date(
-        Array.isArray(route.query.endDate)
-          ? route.query.endDate[0]
-          : route.query.endDate
-      )
+  ? new Date(
+      Array.isArray(route.query.endDate)
+        ? route.query.endDate[0]
+        : route.query.endDate
     )
   : getDefaultDate().end;
 const startDate = getFirstTime(
