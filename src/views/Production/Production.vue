@@ -40,7 +40,8 @@
               class="poduction__card"
               data-testid="Production-Container-Nav-ProductionTask-Card"
             >
-              Производственные задания
+              Производственные <br />
+              задания
             </YCard>
           </RouterLink>
 
@@ -90,7 +91,7 @@
 
           <Accordion
             class="production__accordion"
-            title="Результат работ"
+            title="Результаты работ"
             data-testid="Production-Container-Row-Accordion-ResultWork"
             :type="AccordionTypeEnum.white"
             :open="state.isResultOpen"
@@ -136,7 +137,6 @@ const state = reactive({
 
   subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
-  loader: true,
   isProductionOpen: true,
   isResultOpen: true
 });
@@ -199,6 +199,7 @@ onBeforeMount(() => {
   background-color: var(--blue15);
   color: var(--black3);
   box-shadow: none;
+  text-align: center;
 }
 
 .production__row {

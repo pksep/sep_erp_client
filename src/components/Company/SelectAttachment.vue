@@ -22,7 +22,7 @@
         <span>Поставляемые позиции</span>
       </div>
 
-      <div v-if="state.openedAccordion">
+      <div v-if="state.openedAccordion" class="selsect-attachment__wrapper">
         <div class="divider" />
 
         <YSwitch
@@ -34,35 +34,43 @@
           "
         />
 
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="70">№</th>
-              <th class="table-yui-kit__th colored">Наименование</th>
-            </tr>
-          </thead>
-          <tbody class="table-yui-kit__tbody">
-            <tr class="table-yui-kit__tr">
-              <td class="table-yui-kit__td" colspan="2">
-                <YSearch
-                  placeholder="Поиск"
-                  show-history
-                  v-model="state.searchData"
-                />
-              </td>
-            </tr>
-            <tr
-              class="table-yui-kit__tr"
-              v-for="(attachment, i) in tableData.filter(a =>
-                a.name.toLowerCase().includes(state.searchData.toLowerCase())
-              )"
-              :key="i"
+        <YTable class="select-attachment__table">
+          <template #head>
+            <YHeadTableRow class="select-attachment__head-row">
+              <YTableTh class="select-attachment__th" width="70px">
+                №
+              </YTableTh>
+
+              <YTableTh class="select-attachment__th"> Наименование </YTableTh>
+            </YHeadTableRow>
+          </template>
+
+          <template #search>
+            <YSearch
+              placeholder="Поиск"
+              show-history
+              v-model="state.searchData"
+            />
+          </template>
+
+          <template #body>
+            <YTableRow
+              v-for="(attachment, idx) in providedPostions"
+              class="select-attachment__row"
+              :key="idx"
             >
-              <td class="table-yui-kit__td">{{ i + 1 }}</td>
-              <td class="table-yui-kit__td left">{{ attachment.name }}</td>
-            </tr>
-          </tbody>
-        </table>
+              <!-- № -->
+              <YTableTd class="select-attachment__td center">
+                {{ idx + 1 }}
+              </YTableTd>
+
+              <!-- Наименование -->
+              <YTableTd class="select-attachment__td">
+                {{ attachment.name }}
+              </YTableTd>
+            </YTableRow>
+          </template>
+        </YTable>
 
         <YButton
           @click="state.showDialog = true"
@@ -188,6 +196,12 @@ const tableData = computed(() => {
   }
 });
 
+const providedPostions = computed(() =>
+  tableData.value.filter(a =>
+    a.name.toLowerCase().includes(state.searchData.toLowerCase())
+  )
+);
+
 const entity = defineModel<IAttachmentList>();
 
 onMounted(async () => {
@@ -278,7 +292,6 @@ p {
     }
 
     & .attach-contact-component__btn {
-      margin-top: 10px;
       margin-left: auto;
     }
   }
@@ -348,5 +361,19 @@ p {
   .switch-yui-kit-list {
     width: max-content;
   }
+}
+
+.selsect-attachment__wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.select-attachment__table {
+  color: #1d2433;
+}
+
+th.select-attachment__th {
+  height: 66px;
 }
 </style>
