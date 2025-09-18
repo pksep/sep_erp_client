@@ -149,8 +149,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
-  console.log(state.filters.range);
-
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
@@ -159,7 +157,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     range: {
       start: state.filters.range?.start,
       end: state.filters.range?.end
-        ? getLastTime(state.filters.range?.end)
+        ? getLastTime(new Date(state.filters.range?.end))
         : null
     },
     searchStr: state.searchString,

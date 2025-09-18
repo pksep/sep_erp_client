@@ -79,6 +79,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useRoute } from 'vue-router';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { getLastTime } from 'sep-yui';
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
@@ -161,7 +162,12 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: state.filters.range,
+    range: {
+      start: state.filters.range?.start,
+      end: state.filters.range?.end
+        ? getLastTime(new Date(state.filters.range?.end))
+        : null
+    },
     searchStr: state.searchString,
     productionIds: undefined,
     byParents: state.filters.byParents,
