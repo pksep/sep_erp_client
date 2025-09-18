@@ -606,7 +606,8 @@ import {
   ModelMetaloworking,
   ModelAssemble,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  worksHors
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -769,19 +770,20 @@ const getExecutionTime = (
 
 const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   const operations = item.operations as ModelOperation[];
-  return operations.reduce((aggr, operation) => {
+  const time = operations.reduce((aggr, operation) => {
     const count = Math.max(operation.actualCount - operation.markCreated, 0);
 
     if (count) {
-      return (
-        aggr +
-        operation.preTime +
-        (operation.helperTime + operation.mainTime) * count
-      );
-    } else {
-      return aggr;
+      const timePerOpertaion =
+        count === 0 ? 0 : Math.ceil(worksHors(operation, count));
+
+      aggr += timePerOpertaion;
     }
+
+    return aggr;
   }, 0);
+
+  return time;
 };
 
 const handleSearch = (val: string) => {
