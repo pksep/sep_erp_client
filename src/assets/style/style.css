@@ -208,7 +208,7 @@ input[type='range'] {
 
 .link {
   cursor: pointer;
-  color: var(--blue20);
+  color: var(--blue20) !important;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;

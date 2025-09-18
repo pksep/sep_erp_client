@@ -21,6 +21,7 @@
     "@sep-erp-server/zod-shared": "0.0.445",
     "@tiptap/extension-image": "^3.4.3",
     "@tiptap/extension-link": "^3.4.3",
+    "@tiptap/extension-placeholder": "^3.4.4",
     "@tiptap/pm": "^3.4.3",
     "@tiptap/starter-kit": "^3.4.3",
     "@tiptap/vue-3": "^3.4.3",
@@ -29,7 +30,6 @@
     "@vueform/multiselect": "^2.6.11",
     "core-js": "^3.45.1",
     "cross-env": "^7.0.3",
-    "emoji-picker-element": "^1.27.0",
     "js-sha256": "^0.11.1",
     "lodash": "^4.17.21",
     "pinia": "^2.3.1",
@@ -48,6 +48,7 @@
     "vue-native-websocket-vue3": "^3.1.8",
     "vue-router": "^4.5.1",
     "vue-unicons": "^3.3.1",
+    "vue3-emoji-picker": "^1.1.8",
     "vuedraggable": "^4.1.0",
     "xlsx": "^0.18.5"
   },

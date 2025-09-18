@@ -1,14 +1,24 @@
 <template>
   <div data-testid="Comments" class="comments">
     <CommentsContent />
-    <CommentsEditor />
-    <CommentsInput class="comment-input" />
+    <ContentEditor
+      v-model="commentText"
+      class="comment-input"
+      @unmount_send="checkText"
+    />
   </div>
 </template>
+
 <script setup lang="ts">
+import { ref } from 'vue';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
-import CommentsInput from '@/components/Comments/CommentsInput.vue';
-import CommentsEditor from '@/components/Comments/CommentsEditor.vue';
+import ContentEditor from '@/UI/ContentEditor.vue';
+
+const commentText = ref('<p>Initial content</p>');
+
+const checkText = () => {
+  console.log(commentText.value);
+};
 </script>
 
 <style scoped>
@@ -20,5 +30,6 @@ import CommentsEditor from '@/components/Comments/CommentsEditor.vue';
 .comment-input {
   position: absolute;
   bottom: 0;
+  width: 100%;
 }
 </style>
