@@ -273,6 +273,12 @@ export const useEquipmentStore = defineStore('equipment', {
       this.addOneEquipment(result);
       return result;
     },
+    async getEquipmentsByTypeOperation(typeOperationId: number) {
+      const result = await Reqi(
+        `api/equipment/by-type-operation/${typeOperationId}`
+      );
+      return result;
+    },
     async fetchAllEquipment(light = false): Promise<ModelEquipment[]> {
       const res = await Req(`api/equipment/eq/all/${light}`);
       if (!res.ok) return null;
