@@ -68,6 +68,16 @@
             @change="clearBaseFilter"
             @click="selectUser"
           />
+          <Chip
+            v-if="props.type === AssemblyTableTypeEnum.assembly"
+            :disabled="!state.getComplectIds.length"
+            style="align-self: center"
+            v-model="state.isReadnessToComplectation"
+            :value="true"
+            name="readness"
+          >
+            Готовность к комплектации ({{ state.getComplectIds.length }})
+          </Chip>
         </div>
 
         <section
@@ -342,10 +352,12 @@
                   v-if="props.type === AssemblyTableTypeEnum.assembly"
                   id="th18"
                   class="center"
+                  :rowspan="1"
                   :data-testid="`${props.dataTestid}-TableBody-TdQuantityToComplect`"
                 >
                   {{ assemble.quantityToComplect }}
                 </YTableTd>
+                <!-- Готово к комплектации -->
                 <YTableTd
                   v-if="assemble.completionToBuild !== undefined"
                   class="center"
@@ -580,6 +592,7 @@ import {
   type IAssemblyTemplateProps
 } from './interfaces/interfaces';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
+import Chip from '@/UI/Chips/Chip.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -615,6 +628,7 @@ const state = reactive({
   buildOperationKey: random(1, 999),
 
   loader: false,
+  isReadnessToComplectation: false,
 
   sortTypes: [
     {
@@ -685,6 +699,7 @@ const state = reactive({
 
   getAssembles: computed(() => assembleStore.getAssembles),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
+  getComplectIds: computed(() => assembleStore.getComplectIds),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('assembly', 'changeEverything')
   ),
@@ -1049,7 +1064,8 @@ watch(
     () => state.sortTypeValue,
     () => state.userIds,
     () => state.sortReadiness,
-    () => state.parentData
+    () => state.parentData,
+    () => state.isReadnessToComplectation
   ],
   async () => {
     state.loader = true;
@@ -1102,7 +1118,8 @@ const updateData = async () => {
       type: state.sortTypeValue,
       parentData: state.parentData,
       sortReadines: state.sortReadiness,
-      responsibleUserId: state.userIds
+      responsibleUserId: state.userIds,
+      onlyCanComplect: state.isReadnessToComplectation
     });
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
     await assembleStore.fetchAssembleScladPagination({
@@ -1186,7 +1203,7 @@ onBeforeUnmount(async () => {
 
 <style scoped>
 .order-filter__with-filters {
-  --order-filter-size: 450px;
+  --order-filter-size: 400px;
   display: grid;
   grid-template-columns: var(--order-filter-size) auto;
   row-gap: 15px;
@@ -1342,6 +1359,9 @@ td.assembly__td-type {
   }
   th.assembly__table-completionPercent {
     width: 125px;
+  }
+  th.assembly__table-readinessToComplectation {
+    width: 135px;
   }
   th.assembly__table-completionToBuild {
     width: 110px;

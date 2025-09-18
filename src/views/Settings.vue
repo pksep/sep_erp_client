@@ -146,16 +146,6 @@
         </router-link>
 
         <router-link
-          :to="{ name: 'libbarysetting' }"
-          v-if="state.hasRoleAcess('settings', 'read', 'libraryChapter', true)"
-          data-testid="SettingsPage-Link-Libbarysetting"
-        >
-          <Card class="type-operation">
-            <template #default>{{ $tt('settings.library') }}</template>
-          </Card>
-        </router-link>
-
-        <router-link
           :to="{ name: 'pricehors' }"
           v-if="state.hasRoleAcess('settings', 'read', 'normHours', true)"
           data-testid="SettingsPage-Link-Pricehors"
