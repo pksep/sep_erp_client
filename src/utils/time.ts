@@ -1,6 +1,6 @@
 export const getTimeFromMinute = (minute: number) => {
   if (!minute) {
-    return '0 / 0';
+    return '0.00 / 0';
   }
   return (
     Math.max(Number((minute / 60).toFixed(2)), 0.01) +

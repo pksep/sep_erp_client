@@ -23,6 +23,7 @@ export interface AssembleTableBodyItem {
   orderDemand?: number;
   deficit?: number | string;
   countOfSclad: number;
+  quantityToComplect?: number;
 }
 
 export type TableHeaderItems = Array<{

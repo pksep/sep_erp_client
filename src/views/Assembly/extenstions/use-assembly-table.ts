@@ -11,12 +11,16 @@ import {
   type AssembleTableBodyItem,
   type TableHeaderItems
 } from '../interfaces/interfaces';
-import { useTimeOperations } from '../../../extensions/use-time-operations';
+import {
+  calculateTotalProductionTime,
+  getTimeMinutes
+} from '@/utils/date/default-date';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
   timeComplite: number;
   precentCreated?: number;
+  quantityToComplect?: number;
 };
 
 const transmittedMinusAccepted = ({
@@ -62,6 +66,7 @@ export const useAssembleTable = ({
         ...assemblyTableHeaderDefaultItems,
         ...assemblyTablePartialItems,
         ...assemblyTableEndItems,
+        { label: 'readinessToComplectation' },
         {
           label: 'completionToBuild',
           labelTooltip: 'completionToBuildTooltip'
@@ -92,6 +97,13 @@ export const useAssembleTable = ({
   }
 
   const assemblyTableBodyItem = (item: ModifiedAssemble) => {
+    const ordered = moreMinusNum(item?.kolvo_shipments - item?.kolvo_create);
+
+    const totalTime = calculateTotalProductionTime(
+      item?.cbed?.techProcesses?.operations,
+      ordered
+    );
+
     const defaultObject = {
       id: item?.id,
       cbedId: item?.cbed?.id,
@@ -108,17 +120,15 @@ export const useAssembleTable = ({
         : '-',
       datePlanOrdered: compareShipmentWorkingDate(item),
       operations: item?.cbed?.techProcesses?.operations?.length || 0,
-      completionPercent: Number(item?.precentCreated) || 0
+      completionPercent: Number(item?.precentCreated) || 0,
+      quantityToComplect: Number(item?.quantityToComplect) || 0
     };
     if (type === AssemblyTableTypeEnum.assembly) {
       return {
         ...defaultObject,
         collected: item?.collected,
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
-        timeComplete: useTimeOperations({
-          operations: item?.cbed?.techProcesses?.operations,
-          ordered: item?.cbed?.production_ordered
-        })
+        timeComplete: getTimeMinutes(totalTime)
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =

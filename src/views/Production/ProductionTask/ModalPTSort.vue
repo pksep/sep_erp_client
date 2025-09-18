@@ -1,10 +1,8 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="1600px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
-    style="overflow-y: hidden"
   >
     <CreateProductionTask
       :production-operation-type="props.productionOperationType"
@@ -32,4 +30,12 @@ const unmountAddPosition = () => {
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+dialog.modal-yui-kit {
+  overflow-y: hidden;
+}
+
+:deep(.modal-yui-kit__modal-content) {
+  width: 90vw !important;
+}
+</style>

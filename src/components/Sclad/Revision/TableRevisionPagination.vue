@@ -13,17 +13,16 @@
       class="revision__table-pagination"
     >
       <template #colspan>
-        <colgroup>
-          <col
-            class="revision__table-pagination__col-number"
-            v-if="props.typeObject === EntityTypes.product"
-          />
-          <col class="revision__table-pagination__col-designation" />
-          <col class="revision__table-pagination__col-name" />
-          <col class="revision__table-pagination__col-current" />
-          <col class="revision__table-pagination__col-actual" />
-        </colgroup>
+        <col
+          class="revision__table-pagination__col-number"
+          v-if="props.typeObject === EntityTypes.product"
+        />
+        <col class="revision__table-pagination__col-designation" />
+        <col class="revision__table-pagination__col-name" />
+        <col class="revision__table-pagination__col-current" />
+        <col class="revision__table-pagination__col-actual" />
       </template>
+
       <template #head>
         <YTableRow data-testid="TableRevisionPagination-TableRow-Header">
           <YTableTh
@@ -34,6 +33,7 @@
           >
             {{ props.title }}
           </YTableTh>
+
           <YTableTh
             colspan="2"
             scope="col"
@@ -43,6 +43,7 @@
             {{ $tt('revision.table.quantity') }}
           </YTableTh>
         </YTableRow>
+
         <YTableRow data-testid="TableRevisionPagination-TableRow-Columns">
           <template
             v-for="item of state.revisionTableItems.header"
@@ -63,6 +64,7 @@
           </template>
         </YTableRow>
       </template>
+
       <template #search>
         <YSearch
           :placeholder="props.searchStringPlaceholder"
@@ -72,6 +74,7 @@
           data-testid="TableRevisionPagination-SearchInput"
         />
       </template>
+
       <template #body>
         <YTableRow
           v-for="item in props.items"
@@ -88,18 +91,21 @@
           >
             {{ item?.material?.name }}
           </YTableTd>
+
           <YTableTd
             v-if="props.typeObject === EntityTypes.product"
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
             {{ item.articl || item.designation }}
           </YTableTd>
+
           <YTableTd
             v-if="props.typeObject !== EntityTypes.material"
             data-testid="TableRevisionPagination-TableData-Designation"
           >
             {{ item?.designation }}
           </YTableTd>
+
           <YTableTd
             class="table__revision-table-td__name"
             data-testid="TableRevisionPagination-TableData-Name"
@@ -108,12 +114,14 @@
             <AlertTriangle v-if="item?.attention" :text="item?.description" />
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
+
           <YTableTd
             class="center"
             data-testid="TableRevisionPagination-TableData-Current"
           >
             {{ item.updateQuantity || item.quantity }}
           </YTableTd>
+
           <YTableTd
             class="center"
             data-testid="TableRevisionPagination-TableData-Actual"
@@ -449,11 +457,7 @@ table {
     width: 130px;
   }
 
-  & col.revision__table-pagination__col-designation {
-    width: 115px;
-  }
-
-  & col.revision__table-pagination__col-current {
+  & & col.revision__table-pagination__col-current {
     width: 80px;
   }
 

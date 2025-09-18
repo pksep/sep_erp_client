@@ -122,8 +122,12 @@
     <template #title>Архив</template>
 
     <template #default>
-      Вы уверены, что хотите перенести в архив “{{ props.name }}”? Все,
-      связанные с этой сущностью, наборы будут деактивированы.
+      Вы уверены, что хотите перенести в архив “{{ props.name }}”?
+      {{
+        props.type !== ActionEntityTypes.shipment
+          ? 'Все, связанные с этой сущностью, наборы будут деактивированы.'
+          : ''
+      }}
     </template>
   </ModalConfirm>
 </template>
