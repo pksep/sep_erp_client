@@ -12,7 +12,7 @@
         class="body-user-by-production-task__switch"
         :data-testid="`${dataTestid}-TableWrapper-Switch`"
         :items="switchTypes"
-        @change="unmountSwitch"
+        @change="handleSwitch"
       />
 
       <div v-if="state.loader" class="body-user-by-production-task__wrapper">
@@ -82,7 +82,9 @@ import useTableTaskByUser from '@/components/Production/extensions/use-table-tas
 import useTableUserByProductionTask from '@/components/Production/extensions/use-table-user-by-production-task';
 import TableTaskByUser from '@/components/Production/TableTaskByUser.vue';
 import TableUserByProductionTask from '@/components/Production/TableUserByProductionTask.vue';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { IDataTestidProp } from '@/utils/types/types';
+import { EnumSubdivision } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({
@@ -144,6 +146,11 @@ const unmountSelectUser = async (id: number): Promise<void> => {
   clearPagination();
   stateTasks.responsibleUserIds = [id];
   await fetchTasksByUser();
+};
+
+const handleSwitch = (item: ISwitchEmitItem<EnumSubdivision>): void => {
+  unmountSwitch(item);
+  stateTasks.items = [];
 };
 </script>
 

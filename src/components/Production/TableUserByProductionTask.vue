@@ -204,9 +204,10 @@
         <template v-if="item.currentEmployee.length !== 0">
           <YTableRow
             v-for="(operation, idx) in item.currentEmployee"
+            class="table-user-by-production-task__row table-user-by-production-task__row_operation"
             :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}`"
             :key="idx"
-            class="table-user-by-production-task__row table-user-by-production-task__row_operation"
+            @click="unmountSelectUser(item.id)"
           >
             <!-- Кол-во позиций на данный момент -->
             <YTableTd
