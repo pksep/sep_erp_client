@@ -212,7 +212,10 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
   };
 
   const getTableComplectItem = (
-    assemble: ModelAssemble & { precentCreated: string }
+    assemble: ModelAssemble & {
+      precentCreated: string;
+      quantityToComplect: number;
+    }
   ): ITableComplectItem => {
     let readness = 0;
 
@@ -247,6 +250,7 @@ const useAssembleComplectTable = (options?: IExtenstionOptions) => {
       status: Number(assemble.precentCreated),
       entityId: assemble.cbed_id,
       readness,
+      quantityToComplect: assemble?.quantityToComplect || 0,
       complited: assemble?.collected,
       remaining: moreMinusNum(
         assemble.kolvo_shipments - assemble.kolvo_create - assemble.collected
