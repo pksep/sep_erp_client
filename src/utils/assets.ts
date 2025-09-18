@@ -181,7 +181,7 @@ export const accessesFunction = (name: string, accesses: any) => {
       return accesses.settings.childrens.roles.read;
     case 'dolznuser':
       return accesses.settings.childrens.positionEmployees.read;
-    case 'pricehors': 
+    case 'pricehors':
       return accesses.settings.childrens.normHours.read;
     default:
       return true;
