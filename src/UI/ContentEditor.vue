@@ -1,6 +1,5 @@
 <template>
   <div class="editor-component">
-    <!-- Tiptap Editor -->
     <EditorContent class="editor-content" :editor="editor" />
 
     <div class="toolbar">
@@ -126,7 +125,7 @@ function attachFile() {
 }
 
 function handleSave() {
-  emits('unmount_send');
+  emits('unmount_send', editor.value.getHTML());
 }
 
 onBeforeUnmount(() => {
@@ -136,6 +135,7 @@ onBeforeUnmount(() => {
 
 <style>
 .editor-component {
+  background-color: var(--white);
   border: 0.5px solid #e7e7e7;
   border-radius: 10px;
   min-height: 105px;
