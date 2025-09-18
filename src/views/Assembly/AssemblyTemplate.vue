@@ -349,11 +349,13 @@
                 </YTableTd>
                 <!-- Готовность -->
                 <YTableTd
-                  :rowspan="1"
-                  data-testid="OperationTableProduction-rendessToComplectation"
+                  v-if="props.type === AssemblyTableTypeEnum.assembly"
+                  id="th18"
                   class="center"
+                  :rowspan="1"
+                  :data-testid="`${props.dataTestid}-TableBody-TdQuantityToComplect`"
                 >
-                  {{ assemble.quantityToComplect || 0 }}
+                  {{ assemble.quantityToComplect }}
                 </YTableTd>
                 <!-- Готово к комплектации -->
                 <YTableTd
