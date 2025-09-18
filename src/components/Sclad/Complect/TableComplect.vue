@@ -80,6 +80,13 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_readness"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-Readness`"
+        >
+          Готово к комплектации
+        </YTableTh>
+        <YTableTh
           class="table-complect__th table-complect__th_status"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Status`"
@@ -101,13 +108,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Readness`"
         >
-          <YTooltip
-            class="table-complect__tooltip"
-            hint="Уровень готовности к комплектации"
-            position="top-left"
-            :data-testid="`${props.dataTestid}-Thead-Readness-Tooltip`"
-            >Уровень готовности к...</YTooltip
-          >
+          Уровень готовности к комплектации
         </YTableTh>
 
         <YTableTh
@@ -335,6 +336,14 @@
             {{ item.operations }}
           </YTableTd>
 
+          <!-- Готово к комплектации -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+          >
+            {{ item?.quantityToComplect }}
+          </YTableTd>
           <!-- Статус -->
           <YTableTd
             class="table-complect__td center"
@@ -613,7 +622,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 19 : 18));
+const countCol = computed(() => (props.type === IzdType.cbed ? 20 : 19));
 
 const state = reactive<{
   isShowCbed: boolean;

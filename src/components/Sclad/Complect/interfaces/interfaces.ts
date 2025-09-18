@@ -46,6 +46,7 @@ export interface ITableCompletKit {
 
 export interface ITableComplectItem {
   id: number;
+  quantityToComplect: number;
   entityId: number;
   image: string;
   discontinued: boolean;
