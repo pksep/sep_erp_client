@@ -30,13 +30,11 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { useIssueStore } from '@/stores/issue';
 import { useOperationStore } from '@/stores/operation';
 import { Card } from 'sep-yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
-const issueStore = useIssueStore();
 const operationStore = useOperationStore();
 const router = useRouter();
 const state = reactive({
@@ -72,7 +70,6 @@ const filterTypeWorkers = async ({ index }) => {
 
 onMounted(async () => {
   state.loader = true;
-  if (state?.getAuth?.id) await issueStore.fetchIssueList(state.getAuth.id);
 
   await operationStore.getAllTypeOperationsStatic({
     forWorking: 'metall'

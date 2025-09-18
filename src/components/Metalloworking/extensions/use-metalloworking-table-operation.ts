@@ -9,6 +9,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
+import { handleCalculateTime } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromMinute } from '@/utils/time';
@@ -23,8 +24,7 @@ import {
   OrderTypeEnum,
   ParentType,
   ParentTypeEnum,
-  workingForMarks,
-  worksHors
+  workingForMarks
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import printJS from 'print-js';
@@ -356,11 +356,9 @@ const useMetalloworkingTableOperation = (
   const getStandartTime = (item: ModelMetaloworkingByOperation): string => {
     if (!item.current) return `0 / 0`;
 
-    const current = item.current;
-
     const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
 
-    const totalTime = worksHors(current) * count;
+    const totalTime = handleCalculateTime(item.current, count);
 
     return getTimeFromMinute(totalTime);
   };

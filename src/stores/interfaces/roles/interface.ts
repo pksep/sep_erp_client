@@ -3,8 +3,6 @@ import { ModelRole } from '@sep-erp-server/zod-shared';
 export type TDefaultAccessKey =
   | 'baseProduct'
   | 'workResult'
-  | 'library'
-  | 'issue'
   | 'baseCbed'
   | 'baseDetal'
   | 'baseMaterial'
