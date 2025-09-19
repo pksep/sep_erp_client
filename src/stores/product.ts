@@ -161,7 +161,7 @@ export const useProductStore = defineStore('product', {
     async getAllProductById(
       data: GetOneProductDtoZodType
     ): Promise<ModelProduct> {
-      const res = await Req(`api/product/one`, {
+      const res = await Reqi(`api/product/one`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -172,9 +172,9 @@ export const useProductStore = defineStore('product', {
           modelsInclude: JSON.stringify(data?.modelsInclude || [])
         })
       });
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     /**
      *  Получаем тех процесс и отсортированные операции
