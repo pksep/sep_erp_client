@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import {
   FileType,
   FileCategory,
@@ -131,7 +131,6 @@ const dbPushFile = file => {
 const updateFilesParams = (): void => {
   const { returnData } = useFileTable(state);
   state.data = { ...state.data, ...returnData };
-  console.log(state.data.header);
   if (props.inModal) {
     if (
       state.currentPage === 0 &&
@@ -169,8 +168,13 @@ watch(
 
 const debounceFetch = debounce(fetchFiles, 300);
 
-const getType = (item: string): FileType | '' =>
-  Object.keys(state.fileTypeMap).find(key => state.fileTypeMap[key] === item);
+const getType = (item: string): FileType | '' => {
+  if (typeof item !== 'string') return '';
+
+  return Object.keys(state.fileTypeMap).find(
+    key => state.fileTypeMap[key] === item
+  ) as FileType;
+};
 
 const getCategory = (index: number): FileCategory | null => {
   if (index === 0) {

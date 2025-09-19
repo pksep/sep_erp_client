@@ -81,7 +81,7 @@
   </div>
 </template>
 
-<script setup lang="ts" generic="T extends { styleClass: ClassValue }">
+<script setup lang="ts" generic="T extends { styleClass?: ClassValue }">
 import { reactive, watch } from 'vue';
 import { toPascalCase } from '@/utils';
 

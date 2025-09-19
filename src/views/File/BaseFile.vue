@@ -114,7 +114,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, reactive } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 
 import BasePage from '@/components/BasePage/BasePage.vue';

@@ -1,7 +1,6 @@
 // Views
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
-import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
 import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
 import BaseContacts from '@/views/Contact/BaseContacts.vue';
@@ -65,11 +64,6 @@ export const routes: RouteRecordRaw[] = [
       endDate: route.query.endDate
     }),
     meta: { title: 'Результаты работы' }
-  },
-  {
-    path: '/library',
-    name: 'Библиотека ',
-    component: Library
   },
 
   {

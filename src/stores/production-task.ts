@@ -43,7 +43,8 @@ export const useProductionTaskStore = defineStore('production_task', {
     _countProductionTask: 0,
     _countOnlineBoardReandessToComplectation: 0,
     _countOnlineBoardProductionReandessToComplectation: 0,
-    _allTaskForAllUser: []
+    _allTaskForAllUser: [],
+    _allTaskForAllEquipment: []
   }),
   getters: {
     getOnlineBoardItems: state => state._onlineBoardItems,
@@ -58,6 +59,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     getProductionTaskCount: state => state._countProductionTask,
     getPlanSelected: state => state._planSelected,
     getAllTaskForAllUser: state => state._allTaskForAllUser,
+    getAllTaskForAllEquipment: state => state._allTaskForAllEquipment,
     getOnlineBoardReandessToComplectation: state =>
       state._countOnlineBoardReandessToComplectation,
     getOnlineBoardProductionReandessToComplectation: state =>
@@ -321,6 +323,14 @@ export const useProductionTaskStore = defineStore('production_task', {
 
       return result;
     },
+
+    async fetchGetTaskForAllEquipment(): Promise<any[]> {
+      const result = await Reqi(`api/production-task/for-all-equipments`);
+      if (result) this.refreshAllTaskForAllEquipment(result);
+
+      return result;
+    },
+
     async fetchUpdateMarks(
       data: UpdateProductionTaskMarksDtoZodType
     ): Promise<ModelProductionTask> {
@@ -477,6 +487,9 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     refreshAllTaskForAllUser(result: any) {
       this._allTaskForAllUser = result;
+    },
+    refreshAllTaskForAllEquipment(result: any) {
+      this._allTaskForAllEquipment = result;
     },
     /**
      * Устанавливает новую дату выполнения для задачи по id

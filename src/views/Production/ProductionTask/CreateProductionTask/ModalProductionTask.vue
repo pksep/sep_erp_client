@@ -1,5 +1,10 @@
 <template>
-  <ModalRight v-bind="props" width="1255px" @unmount-close="closeModal">
+  <ModalRight
+    v-bind="props"
+    width="1255px"
+    :loader="state.loader"
+    @unmount-close="closeModal"
+  >
     <template #title>Действующие производственные задания</template>
     <div
       data-testid="ModalProductionTask-ContentWrapper"
@@ -15,10 +20,11 @@
 
       <TaskTable
         in-modal
-        @unmount-click="selectRows"
         :show-status="true"
-        :production-operation-type="state.productionOperationType"
+        :production-operation-type="stateTaskTable.productionOperationType"
         data-testid="ModalProductionTask-TaskTable"
+        @unmount-click="selectRows"
+        @unmount-scroll="callPagination"
       />
     </div>
     <div
@@ -49,14 +55,36 @@
  * [DiscoveryConditions]:
  * Кликнуть на фильтр Формируем список сборок/Деталей
  */
-import { computed, nextTick, reactive } from 'vue';
+import { computed, nextTick, reactive, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import TaskTable from '@/views/Production/ProductionTask/TaskTable';
+import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import { IModalProductionTaskProps } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ModalRight from '@/UI/ModalRight.vue';
+import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
 
 const productionTaskStore = useProductionTaskStore();
+const {
+  callPagination,
+  clearPagination,
+  fetchProductionTask,
+  paginationFetch,
+  state: stateTaskTable
+} = useTaskTable({
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
+      };
+    }
+  }
+});
 
 const props = defineProps<IModalProductionTaskProps>();
 const emits = defineEmits(['select', 'unmount-close']);
@@ -64,7 +92,7 @@ const emits = defineEmits(['select', 'unmount-close']);
 const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   selectProductionTask: null,
-  productionOperationType: null
+  loader: false
 });
 
 const selectRows = (item): void => {
@@ -81,13 +109,36 @@ const selectProductionTask = (): void => {
   closeModal();
 };
 
-const unmountNavOrder = async ({ index }): Promise<void> => {
+const unmountNavOrder = async (
+  data: ISwitchEmitItem<number>
+): Promise<void> => {
   productionTaskStore.cleanProductionTask();
   await nextTick();
-  if (index === 1) state.productionOperationType = StockOrderType.ass;
-  else if (index === 2) state.productionOperationType = StockOrderType.metall;
-  else state.productionOperationType = null;
+  if (data.index === 1)
+    stateTaskTable.productionOperationType = StockOrderType.ass;
+  else if (data.index === 2)
+    stateTaskTable.productionOperationType = StockOrderType.metall;
+  else stateTaskTable.productionOperationType = null;
+
+  await init();
 };
+
+const init = async (): Promise<void> => {
+  clearPagination();
+  await fetchProductionTask();
+  if (state.getProductionTask.length <= 20 && stateTaskTable.page < 5) {
+    await paginationFetch();
+  }
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      init();
+    }
+  }
+);
 </script>
 
 <style scoped>

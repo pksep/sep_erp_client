@@ -15,7 +15,7 @@ const instrumentChildren: RouteRecordRaw[] = [
     name: 'instrument-edit',
     component: BaseInstrumentEdit,
     props: true,
-    meta: { title: 'Редактирование инструмента или оснастки' }
+    meta: { title: 'Редактирование инструмента и оснастки' }
   },
 
   {
@@ -23,7 +23,7 @@ const instrumentChildren: RouteRecordRaw[] = [
     name: 'instrument-add',
     component: BaseInstrumentAdd,
     props: true,
-    meta: { parent: '/basetools', title: 'Создание инструмента или оснастки' }
+    meta: { title: 'Создание инструмента и оснастки' }
   }
 ];
 

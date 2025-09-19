@@ -23,7 +23,12 @@
         @change="unmountSwitch"
       />
 
+      <div v-if="state.loader" class="body-production-result-work__wrapper">
+        <YLoader />
+      </div>
+
       <TableProductionResultWork
+        v-else
         class="body-production-result-work__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
         :items="stateTable.items"
@@ -49,8 +54,6 @@
 
       <template #default> Печать </template>
     </YButton>
-
-    <Loader v-if="state.loader" :data-testid="`${dataTestid}-Loader`" />
   </div>
 </template>
 

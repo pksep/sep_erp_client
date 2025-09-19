@@ -11,12 +11,18 @@ export interface ITableUserByProductionEmployee {
   operationName?: string;
 }
 
-export interface ITableUserByProductionTaskItem {
+interface ITableEntityByProductionTaskItem {
   id: number;
-  tabelNumber: string;
   name: string;
   employee: ITableUserByProductionEmployee;
   currentEmployee: ITableUserByProductionEmployee[];
+}
+
+// TableUserByProduction
+
+export interface ITableUserByProductionTaskItem
+  extends ITableEntityByProductionTaskItem {
+  tabelNumber: string;
 }
 
 export interface ITableUserByProductionTaskItemWithAction
@@ -32,7 +38,7 @@ export interface ITableUserByProductionTaskEmit {
   (e: 'unmount-select-user', id: number): void;
 }
 
-export interface ITableTaskByUserItem {
+export interface ITableTaskByEntityItem {
   id: number;
   dateCreate: string;
   type: string;
@@ -42,8 +48,35 @@ export interface ITableTaskByUserItem {
   description: string;
 }
 
-export interface ITableTaskByUserProps extends IDataTestidProp {
-  items: ITableTaskByUserItem[];
+export interface ITableTaskByEntityProps extends IDataTestidProp {
+  items: ITableTaskByEntityItem[];
+}
+
+// TableEquipmentByProduction
+
+export interface ITableEquipmentByProductionTaskItem
+  extends ITableEntityByProductionTaskItem {}
+
+export interface ITableEquipmentByProductionTaskItemWithAction
+  extends ITableEquipmentByProductionTaskItem,
+    ITableItemPopover {}
+
+export interface ITableEquipmentByProductionTaskEmit {
+  (e: 'unmount-select-equipment', id: number): void;
+}
+
+export interface ITableTaskByEquipmentItem {
+  id: number;
+  dateCreate: string;
+  type: string;
+  timeExecution: string;
+  totalPercent: number;
+  dateExecution: string;
+  description: string;
+}
+
+export interface ITableEquipmentByProductionTaskProps extends IDataTestidProp {
+  items: ITableEntityByProductionTaskItem[];
 }
 
 export interface ITableProductionResultWorkItem {
