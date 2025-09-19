@@ -132,19 +132,11 @@
           class="coming-provier-table__td coming-provier-table__td_center"
           :data-testid="`${dataTestid}-Row${item.id}-TdImage`"
         >
-          <img
-            v-if="item?.ava_path"
+          <TableImage
             class="coming-provier-table__image"
-            :alt="item.name"
-            :src="PATH_TO_FILE_CDN + item?.ava_path"
+            :ava-path="item?.ava_path"
+            :ava-alt="item.name"
             :data-testid="`${dataTestid}-Row${item.id}-TdImage-Image`"
-          />
-          <img
-            v-else
-            src="@/assets/img/not_fount_img.jpg"
-            class="coming-provier-table__image"
-            :alt="item.name"
-            :data-testid="`${dataTestid}-Row${item.id}-TdImage-DefaultImage`"
           />
         </YTableTd>
 
@@ -187,6 +179,7 @@ import {
   IComingProviderTableEmit,
   IComingProviderTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';

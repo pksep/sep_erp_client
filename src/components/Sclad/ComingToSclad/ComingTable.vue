@@ -169,19 +169,11 @@
           class="coming-table__td coming-table__td_center"
           :data-testid="`${dataTestid}-Row${coming.id}-TdImage`"
         >
-          <img
-            v-if="coming?.ava_path"
-            :src="PATH_TO_FILE_CDN + coming?.ava_path"
-            :alt="coming.name"
+          <TableImage
             class="coming-table__image"
+            :ava-path="coming?.ava_path"
+            :ava-alt="coming.name"
             :data-testid="`${dataTestid}-Row${coming.id}-TdImage-Image`"
-          />
-          <img
-            v-else
-            src="@/assets/img/not_fount_img.jpg"
-            class="coming-table__image"
-            :alt="coming.name"
-            :data-testid="`${dataTestid}-Row${coming.id}-TdImage-DefaultImage`"
           />
         </YTableTd>
 
@@ -371,6 +363,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {

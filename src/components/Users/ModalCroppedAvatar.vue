@@ -162,7 +162,9 @@ const croppedImage = () => {
   const file = cropper.value.cropImage();
   if (file) {
     const fileName = file.name;
-    const fileWithUuid = getChangedNameFile(file, fileName + uuidv4());
+    console.log(fileName);
+
+    const fileWithUuid = getChangedNameFile(file, fileName);
 
     emit('unmount-save', fileWithUuid);
     closeModal();

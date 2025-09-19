@@ -247,7 +247,11 @@
               class="table-complect__wrapper"
               :data-testid="`${props.dataTestid}-TableRow${item.id}-Image-wrapper`"
             >
-              <BaseImage class="table-complect__image" :src="item.image" />
+              <BaseImage
+                class="table-complect__image"
+                :src="item.image"
+                :alt="item.name"
+              />
             </div>
           </YTableTd>
 

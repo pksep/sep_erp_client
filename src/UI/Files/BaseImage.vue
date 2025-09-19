@@ -19,7 +19,8 @@
 <script setup lang="ts">
 import useFile from '@/extensions/file/use-file';
 import { IBaseImageProps } from '@/UI/Files/interface';
-import { onMounted, onUnmounted, reactive, watch } from 'vue';
+import { isImage } from '@sep-erp-server/zod-shared';
+import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const { getFilePath } = useFile();
 
@@ -36,11 +37,20 @@ const state = reactive<{ src: string; preSrc: string }>({
   preSrc: ''
 });
 
+const isBlobUrl = computed(
+  () => props.src && props.src.split(':')[0] === 'blob'
+);
+
 const init = (): void => {
-  // Получаем полный путь до файла на сервере
-  state.preSrc = getFilePath(props.src);
-  // Грузим файл
-  loadFile();
+  // если передается blob ссылка, то ставим его
+  if (isBlobUrl.value) {
+    state.src = props.src;
+  } else {
+    // Получаем полный путь до файла на сервере
+    state.preSrc = getFilePath(props.src);
+    // Грузим файл
+    loadFile();
+  }
 };
 
 /**
@@ -50,6 +60,8 @@ const init = (): void => {
  */
 const loadFile = async (): Promise<void> => {
   if (!state.preSrc) return;
+
+  if (!isImage(props.src)) return;
 
   // Получаем файл
   const response = await fetch(state.preSrc);
