@@ -247,20 +247,7 @@
               class="table-complect__wrapper"
               :data-testid="`${props.dataTestid}-TableRow${item.id}-Image-wrapper`"
             >
-              <img
-                v-if="item.image"
-                :src="PATH_TO_FILE_CDN + item.image"
-                :alt="item.name"
-                class="table-complect__image"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Image`"
-              />
-              <img
-                v-else
-                src="@/assets/img/not_fount_img.jpg"
-                :alt="item.name"
-                class="table-complect__image"
-                :data-testid="`${props.dataTestid}-TableRow${item.id}-Image`"
-              />
+              <BaseImage class="table-complect__image" :src="item.image" />
             </div>
           </YTableTd>
 
@@ -590,6 +577,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
