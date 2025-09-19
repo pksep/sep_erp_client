@@ -37,13 +37,16 @@ const state = reactive<{ src: string; preSrc: string }>({
   preSrc: ''
 });
 
-const isBlobUrl = computed(
-  () => props.src && props.src.split(':')[0] === 'blob'
+// файл передан через blob ссылку или взят из input:file
+const isLocalFile = computed(
+  () =>
+    props.src &&
+    (props.src.split(':')[0] === 'blob' || props.src.split(':')[0] === 'data')
 );
 
 const init = (): void => {
-  // если передается blob ссылка, то ставим его
-  if (isBlobUrl.value) {
+  // если файл передан локально
+  if (isLocalFile.value) {
     state.src = props.src;
   } else {
     // Получаем полный путь до файла на сервере

@@ -314,22 +314,11 @@
               data-testid="OperationTableProduction-tdImage"
               class="center"
             >
-              <div class="center_block">
-                <img
-                  v-if="productionItem.entity?.ava_path"
-                  width="100"
-                  height="100"
-                  :src="state.pathCDN + productionItem.entity?.ava_path"
-                  alt=""
-                />
-                <img
-                  v-else
-                  width="100"
-                  height="100"
-                  src="@/assets/img/not_fount_img.jpg"
-                  alt=""
-                />
-              </div>
+              <TableImage
+                class="operation-table__image"
+                :ava-path="productionItem.entity?.ava_path"
+                :ava-alt="productionItem.entity?.name"
+              />
             </YTableTd>
 
             <!-- Обозначение -->
@@ -626,6 +615,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
+import TableImage from '@/UI/TableImage.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -967,5 +957,10 @@ td.operation-table__cell_left,
 .operation-table__td_result {
   font-size: 16px;
   font-weight: 700;
+}
+
+.operation-table__image {
+  --width: 100px;
+  --height: 100px;
 }
 </style>

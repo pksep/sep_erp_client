@@ -227,8 +227,6 @@
         <!-- Изображение -->
         <YTableTd data-testid="OperationTable-tdImage" class="center">
           <TableImage
-            width="100"
-            height="100"
             class="operation-table__image"
             :ava-path="item.entity?.ava_path"
             :ava-alt="item?.entity?.name"
@@ -824,5 +822,10 @@ td.operation-table__cell_left,
 .operation-table__td_result {
   font-size: 16px;
   font-weight: 700;
+}
+
+.operation-table__image {
+  --width: 100px;
+  --height: 100px;
 }
 </style>
