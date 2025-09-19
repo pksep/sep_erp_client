@@ -579,7 +579,6 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import BaseImage from '@/UI/Files/BaseImage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   ActionEntityTypes,
   IzdType,
