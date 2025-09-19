@@ -365,7 +365,6 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   compareShipmentWorkingDate,
   ModelCbed,
@@ -711,8 +710,8 @@ th.coming-table__th {
 }
 
 .coming-table__image {
-  width: 85px;
-  height: 76px;
+  --width: 85px;
+  --height: 76px;
   border-radius: 5px;
 }
 

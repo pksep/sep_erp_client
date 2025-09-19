@@ -523,7 +523,6 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   EntityTypes,
   IzdType,
@@ -872,8 +871,8 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__image {
-  width: 85px;
-  height: 76px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .table-operation-new__operation {

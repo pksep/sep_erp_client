@@ -222,7 +222,6 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive, nextTick } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSocketStore } from '@/stores/socket';

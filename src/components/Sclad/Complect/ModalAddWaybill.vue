@@ -1844,7 +1844,6 @@
 import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';

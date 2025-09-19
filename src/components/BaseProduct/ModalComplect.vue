@@ -901,7 +901,6 @@
 
 import { showMessage } from '@/utils';
 import { random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { reactive, onMounted } from 'vue';
@@ -909,7 +908,6 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
 import {
-  isImage,
   ActionEntityTypes,
   IzdType,
   copyObject
@@ -1380,8 +1378,8 @@ onMounted(async () => {
 }
 
 .img_preload {
-  max-width: 100px;
-  max-height: 100px;
+  width: 100px;
+  height: 100px;
   border-radius: 2px;
 }
 

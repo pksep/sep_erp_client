@@ -92,7 +92,6 @@ import BaseCropper from '@/components/BaseCropper/BaseCropper.vue';
 import { IModalCropperdAvatar } from '@/components/Users/interfaces/interfaces';
 import useRange from '@/extensions/use-range';
 import getChangedNameFile from '@/utils/file/get-changed-name-file';
-import { v4 as uuidv4 } from 'uuid';
 import {
   onMounted,
   onUnmounted,

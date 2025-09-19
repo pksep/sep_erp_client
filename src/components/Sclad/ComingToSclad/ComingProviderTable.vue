@@ -181,7 +181,6 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import TableImage from '@/UI/TableImage.vue';
 import { showMessage } from '@/utils';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -353,8 +352,8 @@ th.coming-provier-table__th {
 }
 
 .coming-provier-table__image {
-  width: 85px;
-  height: 76px;
+  --width: 85px;
+  --height: 76px;
   border-radius: 5px;
 }
 </style>

@@ -278,7 +278,6 @@ import {
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -540,8 +539,8 @@ th.stock-order-supply-table__th {
   width: 100%;
 }
 .stock-order-supply-table__image {
-  width: 85px;
-  height: 76px;
+  --width: 85px;
+  --height: 76px;
   border-radius: 5px;
 }
 </style>
