@@ -264,7 +264,8 @@ watch(
     }
   },
   {
-    deep: true
+    deep: true,
+    once: true
   }
 );
 

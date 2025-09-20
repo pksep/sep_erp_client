@@ -14,9 +14,6 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.2.7
         version: 5.2.8
-      '@openim/wasm-client-sdk':
-        specifier: 3.8.3-patch.3
-        version: 3.8.3-patch.3
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -557,10 +554,6 @@ packages:
     resolution: {integrity: sha512-mJd2Z5TjYWq/ttPLLGqArdtnC74J6bOzg4rMDnN+p1xTacZ2yPRCk2y0oSWQtygLR9YVQXgOcONrwtnk3JupxQ==}
     engines: {node: ^12.13.0 || ^14.15.0 || >=16.0.0}
     deprecated: This functionality has been moved to @npmcli/fs
-
-  '@openim/wasm-client-sdk@3.8.3-patch.3':
-    resolution: {integrity: sha512-/+DiTrt+2wu/KElCiU8WBUMX34w1i1sEcAnTcv2hjmhQsMBenqj9FnAHLH1+ezXOOSb7XNAoJTPTeiWr9ON2Lw==}
-    engines: {node: '>=12.0'}
 
   '@pkgr/core@0.2.7':
     resolution: {integrity: sha512-YLT9Zo3oNPJoBjBc4q8G2mjU4tqIbf5CEOORbUUr48dCD9q3umJ3IPlVqOqDakPfd2HuwccBaqlGhN4Gmr5OWg==}
@@ -4029,8 +4022,6 @@ snapshots:
     dependencies:
       mkdirp: 1.0.4
       rimraf: 3.0.2
-
-  '@openim/wasm-client-sdk@3.8.3-patch.3': {}
 
   '@pkgr/core@0.2.7': {}
 
