@@ -1,13 +1,13 @@
 <template>
-  <ModalRight v-bind="props" @close="closeModal" class="modal-description">
+  <ModalRight v-bind="props" @close="closeModal" class="modal-comment">
     <template #title>Комментарии</template>
-    <div data-testid="Comments" class="comments">
-      <CommentsContent />
-      <ContentEditor
-        v-model="commentText"
-        class="comment-input"
-        @unmount_send="checkText"
-      />
+    <div data-testid="Comments">
+      <div class="modal-comment__content">
+        <CommentsContent />
+      </div>
+      <div class="modal-comment__input">
+        <ContentEditor v-model="commentText" @unmount_send="checkText" />
+      </div>
     </div>
   </ModalRight>
 </template>
@@ -50,14 +50,17 @@ watch(
 </script>
 
 <style scoped>
-.comments {
-  position: relative;
-  height: calc(100vh - 100px);
+.modal-comment__content {
+  height: calc(100vh - 210px);
+  overflow: scroll;
+
+  &::-webkit-scrollbar {
+    width: 0;
+  }
 }
 
-.comment-input {
-  position: absolute;
-  bottom: 0;
+.modal-comment__input {
+  background-color: var(--white);
   width: 100%;
 }
 </style>

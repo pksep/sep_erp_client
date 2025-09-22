@@ -3,29 +3,36 @@
     <EditorContent class="editor-content" :editor="editor" />
 
     <div class="toolbar">
-      <YButton type="ghost" class="toolbar-button" size="small" @click="addLink"
-        >Link</YButton
-      >
-
       <YButton
         type="ghost"
-        class="toolbar-button"
+        class="toolbar-button attach-file-button"
         size="small"
-        @click="showEmojiPicker = !showEmojiPicker"
-      >
-        Emoji
-        <div @click.stop class="emoji-picker" v-if="showEmojiPicker">
-          <EmojiPicker :native="true" @select="addEmoji" />
-        </div>
-      </YButton>
+        @click="addLink"
+        disabled
+        ><YIcon name="paper-clip" width="16" height="16"
+      /></YButton>
 
       <YButton
         type="ghost"
         class="toolbar-button"
         size="small"
         @click="attachFile"
+        disabled
       >
-        Attach File
+        <YIcon name="at-sign" />
+      </YButton>
+
+      <YButton
+        type="ghost"
+        class="toolbar-button"
+        size="small"
+        @click="showEmojiPicker = !showEmojiPicker"
+        disabled
+      >
+        <YIcon name="smile" width="16" height="16" />
+        <div @click.stop class="emoji-picker" v-if="showEmojiPicker">
+          <EmojiPicker :native="true" @select="addEmoji" />
+        </div>
       </YButton>
 
       <YButton
@@ -34,7 +41,7 @@
         size="small"
         @click="handleSave"
       >
-        save
+        <YIcon name="plane-right" width="16" height="16" />
       </YButton>
     </div>
   </div>
@@ -170,10 +177,26 @@ onBeforeUnmount(() => {
     }
   }
 
+  .primary-yui-kit,
   .ghost-yui-kit {
-    background-color: var(--blue15) !important;
-    &:hover {
-      background-color: var(--blue10) !important;
+    padding: 7px 8px !important;
+    width: 32px;
+    color: var(--grey5);
+    &:not(.right) path {
+      stroke-width: 1.5px;
+    }
+    &:disabled {
+      background-color: var(--grey1) !important;
+      color: var(--grey7) !important;
+    }
+  }
+
+  .ghost-yui-kit {
+    &:not(:disabled) {
+      background-color: var(--blue15) !important;
+      &:hover {
+        background-color: var(--blue10) !important;
+      }
     }
   }
 }

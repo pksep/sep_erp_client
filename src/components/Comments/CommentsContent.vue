@@ -18,7 +18,10 @@
 
         <p
           class="comment-item-reply"
-          @click="state.replyCommentId = comment.id"
+          @click="
+            state.replyCommentId =
+              state.replyCommentId === comment.id ? null : comment.id
+          "
         >
           Ответить
         </p>
@@ -31,6 +34,44 @@
         <ContentEditor
           @unmount_send="newVal => handleReply(comment.id, newVal)"
         />
+      </div>
+
+      <div
+        v-for="(replyedComment, index) in comment.replies"
+        :key="index"
+        style="margin: 16px"
+        class="comment-item"
+      >
+        <div class="comment-item-content">
+          <div class="comment-item-header">
+            <img src="/img/avatar.svg" alt="user-image" />
+            <p class="comment-item-name">Zakk Wylde</p>
+            <p class="comment-item-time">15.01.25; 12:35</p>
+          </div>
+
+          <div class="comment-item-html" v-html="replyedComment.content"></div>
+
+          <p
+            class="comment-item-reply"
+            @click="
+              state.replyCommentId =
+                state.replyCommentId === replyedComment.id
+                  ? null
+                  : replyedComment.id
+            "
+          >
+            Ответить
+          </p>
+        </div>
+
+        <div
+          class="comment-reply-editor"
+          v-if="state.replyCommentId === replyedComment.id"
+        >
+          <ContentEditor
+            @unmount_send="newVal => handleReply(replyedComment.id, newVal)"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -102,6 +143,10 @@ const handleReply = (id: number, newVal: string) => {
         font-size: 14px;
         line-height: 100%;
         color: var(--grey6);
+
+        &:hover {
+          text-decoration: underline;
+        }
       }
     }
   }
