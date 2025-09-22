@@ -290,19 +290,11 @@
                     :rowspan="kitsLength(ass) + 1"
                     class="center"
                   >
-                    <img
-                      v-if="ass?.cbed?.ava_path"
-                      width="86"
-                      height="86"
-                      :src="state.pathCDN + ass?.cbed?.ava_path"
-                      alt=""
-                    />
-                    <img
-                      v-else
-                      width="86"
-                      height="86"
-                      src="@/assets/img/not_fount_img.jpg"
-                      alt=""
+                    <TableImage
+                      class="complect-kit__image"
+                      data-testid="ResultWork-TbodyRow-Image"
+                      :ava-alt="'Enitity Image'"
+                      :ava-path="ass?.cbed?.ava_path"
                     />
                   </YTableTd>
                   <YTableTd
@@ -636,6 +628,7 @@ import Chip from '@/UI/Chips/Chip.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { useShipmentStore } from '@/stores/shipments';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import TableImage from '@/UI/TableImage.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -1179,5 +1172,10 @@ onMounted(async () => {
 
 :deep(.filter-yui-kit__select-wrapper) {
   width: 237px !important;
+}
+
+.complect-kit__image {
+  --width: 86px;
+  --height: 86px;
 }
 </style>
