@@ -40,7 +40,8 @@
               class="poduction__card"
               data-testid="Production-Container-Nav-ProductionTask-Card"
             >
-              Производственные задания
+              Производственные <br />
+              задания
             </YCard>
           </RouterLink>
 
@@ -72,25 +73,44 @@
         </div>
 
         <div class="production__row" data-testid="Production-Container-Row">
-          <Accordion
-            class="production__accordion"
-            title="Пользователи по производственным заданиям"
-            type="white"
-            data-testid="Production-Container-Row-Accordion-UserByProductionTask"
-            :open="state.isProductionOpen"
-            @unmount-toggle="
-              isOpen => unmountToggleAccordion(isOpen, 'isProductionOpen')
-            "
-          >
-            <BodyUserByProductionTask
-              class="production__user-by-production production__body"
-              data-testid="Production-Container-Row-Accordion-UserByProductionTask-Body"
-            />
-          </Accordion>
+          <div class="production__accordion">
+            <Accordion
+              class="production__accordion"
+              title="Пользователи по производственным заданиям"
+              type="white"
+              data-testid="Production-Container-Row-Accordion-UserByProductionTask"
+              :open="state.isProductionOpen"
+              @unmount-toggle="
+                isOpen => unmountToggleAccordion(isOpen, 'isProductionOpen')
+              "
+            >
+              <BodyUserByProductionTask
+                class="production__user-by-production production__body"
+                data-testid="Production-Container-Row-Accordion-UserByProductionTask-Body"
+              />
+            </Accordion>
+
+            <Accordion
+              style="margin-top: 15px"
+              class="production__accordion"
+              title="Оборудование по производственным заданиям"
+              type="white"
+              data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask"
+              :open="state.isEquipmentsOpen"
+              @unmount-toggle="
+                isOpen => unmountToggleAccordion(isOpen, 'isEquipmentsOpen')
+              "
+            >
+              <BodyEquipmentByProductionTask
+                class="production__user-by-production production__body"
+                data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask-Body"
+              />
+            </Accordion>
+          </div>
 
           <Accordion
             class="production__accordion"
-            title="Результат работ"
+            title="Результаты работ"
             type="white"
             data-testid="Production-Container-Row-Accordion-ResultWork"
             :open="state.isResultOpen"
@@ -117,6 +137,7 @@ import { EnumSubdivision } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import BodyUserByProductionTask from '@/components/Production/BodyUserByProductionTask.vue';
+import BodyEquipmentByProductionTask from '@/components/Production/BodyEquipmentByProductionTask.vue';
 import BodyProductionResultWork from '@/components/Production/BodyProductionResultWork.vue';
 
 const authStore = useAuthStore();
@@ -135,14 +156,14 @@ const state = reactive({
 
   subdivisonType: EnumSubdivision.Assemble,
   selectUserIds: [],
-  loader: true,
   isProductionOpen: true,
-  isResultOpen: true
+  isResultOpen: true,
+  isEquipmentsOpen: true
 });
 
 const unmountToggleAccordion = (
   isOpen: boolean,
-  key: 'isProductionOpen' | 'isResultOpen'
+  key: 'isProductionOpen' | 'isResultOpen' | 'isEquipmentsOpen'
 ): void => {
   localStorage.setItem(key, String(isOpen));
   state[key] = isOpen;
@@ -151,15 +172,13 @@ const unmountToggleAccordion = (
 const getLocalStorage = (): void => {
   const isProductionOpen = localStorage.getItem('isProductionOpen');
   const isResultOpen = localStorage.getItem('isResultOpen');
+  const isEquipmentsOpen = localStorage.getItem('isEquipmentsOpen');
 
   state.isProductionOpen =
-    isProductionOpen !== null
-      ? isProductionOpen === 'false'
-        ? false
-        : true
-      : true;
-  state.isResultOpen =
-    isResultOpen !== null ? (isResultOpen === 'false' ? false : true) : true;
+    isProductionOpen !== null ? isProductionOpen !== 'false' : true;
+  state.isResultOpen = isResultOpen !== null ? isResultOpen !== 'false' : true;
+  state.isEquipmentsOpen =
+    isEquipmentsOpen !== null ? isEquipmentsOpen !== 'false' : true;
 };
 
 onBeforeMount(() => {
@@ -198,6 +217,7 @@ onBeforeMount(() => {
   background-color: var(--blue15);
   color: var(--black3);
   box-shadow: none;
+  text-align: center;
 }
 
 .production__row {

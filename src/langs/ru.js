@@ -208,7 +208,6 @@ export default {
     workingTime: 'Учет рабочего времени',
     roles: 'Роли пользователей',
     positions: 'Должности сотрудников',
-    library: 'Разделы библиотеки',
     hourlyRate: 'Стоимость норма-часа',
     settings: 'Сохранение баз данных, настроек, истории действий',
     action: 'История действий'
@@ -217,7 +216,6 @@ export default {
     generalPage: 'Главная',
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
-    library: 'Библиотека',
     tasks: 'Задачи',
     unitDatabase: 'База сборочных единиц',
     partsDatabase: 'База продукции',
@@ -321,9 +319,12 @@ export default {
     countOfSclad: 'Кол-во на складе',
     operations: 'Операции',
     completionPercent: 'Готовность в %',
+    quantityToComplect: 'Готово к комплект...',
+    quantityToComplectLong: 'Готово к комплектации',
     completionToBuild: 'Готовность к сборке...',
     completionToBuildTooltip: `Готовность к сборке (Кол-во на складе/кол-во на сборке)`,
-    timeComplete: 'Время на сборку, ч/мин'
+    timeComplete: 'Время на сборку, ч/мин',
+    readinessToComplectation: 'Готово к комплектации'
   },
   fileTable: {
     number: '№',

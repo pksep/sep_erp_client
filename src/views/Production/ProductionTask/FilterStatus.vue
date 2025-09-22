@@ -4,7 +4,6 @@
     title="Статус: "
     :multiply="false"
     @change="handleChange"
-    :selected-values="[StatusProductionTaskEnum.active]"
     disallow-null
   />
 </template>
@@ -34,10 +33,10 @@ const state = reactive({
 });
 
 const emits = defineEmits<{
-  (e: 'change', value: string): void;
+  (e: 'change', value: StatusProductionTaskEnum): void;
 }>();
 
-const handleChange = (newValue: string[]) => {
+const handleChange = (newValue: StatusProductionTaskEnum[]) => {
   emits('change', newValue[0]);
 };
 </script>

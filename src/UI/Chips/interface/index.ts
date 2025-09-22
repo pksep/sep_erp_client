@@ -3,4 +3,5 @@ export interface IChipProps<T> {
   type?: 'radio' | 'checkbox';
   variant?: 'default' | 'danger';
   value: T;
+  disabled?: boolean;
 }

@@ -1,5 +1,6 @@
-import { ITableTaskByUserItem } from '@/components/Production/interface';
+import { ITableTaskByEntityItem } from '@/components/Production/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -19,7 +20,7 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
 
   const state = reactive<{
     isScrolling: boolean;
-    items: ITableTaskByUserItem[];
+    items: ITableTaskByEntityItem[];
     isCanWatch: boolean;
     page: number;
     status: StatusProductionTaskEnum;
@@ -97,12 +98,12 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
       commonTimeExecution: number;
       description: string;
     }
-  ): ITableTaskByUserItem => {
+  ): ITableTaskByEntityItem => {
     return {
       id: item.id,
       dateCreate: dateToFormat(item.createdAt),
       type: getType(item.working_type),
-      timeExecution: getTime(item.commonTimeExecution),
+      timeExecution: getTimeMinutes(item.commonTimeExecution),
       totalPercent: 0,
       dateExecution: dateToFormat(item.due_data),
       description: item.description
@@ -119,12 +120,6 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
         return 'МО';
         break;
     }
-  };
-
-  const getTime = (hour: number): string => {
-    const minuts = Number((hour * 60).toFixed(2));
-    hour = Number(hour.toFixed(2));
-    return `${hour} / ${minuts}`;
   };
 
   const reset = (): void => {

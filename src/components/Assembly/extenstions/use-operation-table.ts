@@ -5,7 +5,8 @@ import {
   compareShipmentWorkingDate,
   dateToFormat,
   leftToDoByMarks,
-  ModelUser
+  ModelUser,
+  moreMinusNum
 } from '@sep-erp-server/zod-shared';
 
 const returnStatus = (
@@ -145,52 +146,57 @@ export const useOperationTable = () => {
   const assemblyTableOperationBodyItem = (
     item,
     users: Pick<ModelUser, 'login' | 'id'>[]
-  ) => ({
-    id: item?.id,
-    entityId: item?.entity?.id,
-    type: item?.type_izd,
-    ban: item.entity?.ban,
-    image: item?.entity?.ava_path,
-    name: item?.entity?.name,
-    discontinued: item?.entity?.discontinued,
-    attention: item?.entity?.attention,
-    articl: item?.entity?.designation,
-    count: item?.entity?.production_ordered,
-    dateByUrgency: dateToFormat(item?.shipment?.date_by_urgency),
-    datePlanOrdered: compareShipmentWorkingDate(item),
-    operations: item?.tech_process?.operations?.length || 0,
-    ...returnStatus(item),
-    maked: item?.current?.createCount,
-    remainder: leftToDoByMarks(item?.current, item),
-    preTime: useNormTime({
-      minutsTime: item?.current?.preTime,
-      ordered: item?.entity?.production_ordered
-    }),
-    auxTime: useNormTime({
-      minutsTime: item?.current?.helperTime,
-      ordered: item?.entity?.production_ordered
-    }),
-    mainTime: useNormTime({
-      minutsTime: item?.current?.mainTime,
-      ordered: item?.entity?.production_ordered
-    }),
-    marks: item?.current?.marks?.map(mark => ({
-      id: mark.id,
-      kol: mark.kol,
-      quantityShipped: mark.quantity_shipped,
-      dateExecution: dateToFormat(mark.date_build),
-      countOfComplete: mark?.kol - mark.quantity_shipped,
-      brak: mark?.brak,
-      executor: getUserById(mark?.user_id ?? mark?.user?.id, users),
-      description: mark?.description
-    })),
-    description: item?.entity?.description,
-    current: {
-      id: item?.current?.id,
-      inx: item?.current.idx,
-      maxCreateByComplect: item?.maxCreateByComplect
-    }
-  });
+  ) => {
+    const quantityCreated = moreMinusNum(
+      item.kolvo_shipments - item.kolvo_create
+    );
+    return {
+      id: item?.id,
+      entityId: item?.entity?.id,
+      type: item?.type_izd,
+      ban: item.entity?.ban,
+      image: item?.entity?.ava_path,
+      name: item?.entity?.name,
+      discontinued: item?.entity?.discontinued,
+      attention: item?.entity?.attention,
+      articl: item?.entity?.designation,
+      count: item?.entity?.production_ordered,
+      dateByUrgency: dateToFormat(item?.shipment?.date_by_urgency),
+      datePlanOrdered: compareShipmentWorkingDate(item),
+      operations: item?.tech_process?.operations?.length || 0,
+      ...returnStatus(item),
+      maked: item?.current?.createCount,
+      remainder: leftToDoByMarks(item?.current, item),
+      preTime: useNormTime({
+        minutsTime: item?.current?.preTime,
+        ordered: quantityCreated
+      }),
+      auxTime: useNormTime({
+        minutsTime: item?.current?.helperTime,
+        ordered: quantityCreated
+      }),
+      mainTime: useNormTime({
+        minutsTime: item?.current?.mainTime,
+        ordered: quantityCreated
+      }),
+      marks: item?.current?.marks?.map(mark => ({
+        id: mark.id,
+        kol: mark.kol,
+        quantityShipped: mark.quantity_shipped,
+        dateExecution: dateToFormat(mark.date_build),
+        countOfComplete: mark?.kol - mark.quantity_shipped,
+        brak: mark?.brak,
+        executor: getUserById(mark?.user_id ?? mark?.user?.id, users),
+        description: mark?.description
+      })),
+      description: item?.entity?.description,
+      current: {
+        id: item?.current?.id,
+        inx: item?.current.idx,
+        maxCreateByComplect: item?.maxCreateByComplect
+      }
+    };
+  };
 
   return { operationTableHead, assemblyTableOperationBodyItem };
 };

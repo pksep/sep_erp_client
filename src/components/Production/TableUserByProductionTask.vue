@@ -158,7 +158,7 @@
 
           <!-- ФИО -->
           <YTableTd
-            class="table-user-by-production-task__td"
+            class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-Name`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
@@ -169,7 +169,7 @@
 
           <!-- Кол-во позиций -->
           <YTableTd
-            class="table-user-by-production-task__td"
+            class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-CountPosition`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
@@ -180,7 +180,7 @@
 
           <!-- Кол-во сущностей -->
           <YTableTd
-            class="table-user-by-production-task__td"
+            class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-CountEntity`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
@@ -191,7 +191,7 @@
 
           <!-- Время ч/мин -->
           <YTableTd
-            class="table-user-by-production-task__td"
+            class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-Time`"
             :rowspan="
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
@@ -210,7 +210,7 @@
           >
             <!-- Кол-во позиций на данный момент -->
             <YTableTd
-              class="table-user-by-production-task__td"
+              class="table-user-by-production-task__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-CountPosition`"
             >
               {{ operation.countPostion }}
@@ -218,7 +218,7 @@
 
             <!-- Кол-во сущностей на данный момент -->
             <YTableTd
-              class="table-user-by-production-task__td"
+              class="table-user-by-production-task__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-CountEntity`"
             >
               {{ operation.countEntity }}
@@ -226,7 +226,7 @@
 
             <!-- Время ч/мин на данный момент -->
             <YTableTd
-              class="table-user-by-production-task__td"
+              class="table-user-by-production-task__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-Time`"
             >
               {{ operation.time }}
