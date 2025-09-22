@@ -4,6 +4,7 @@
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
+        tooltip-text-date="Дата планируемой отгрузки"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
         @unmount="unmountRefreshFilter"

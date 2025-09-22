@@ -7,6 +7,7 @@
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
+          tooltip-text-date="Дата выполнения"
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="unmountRefreshFilter"

@@ -68,6 +68,7 @@ export interface IBoardFilterProps {
   modelsInclude?: ModuleInclude[];
   type: OnlineBoardEnum;
   workingType: StockOrderType;
+  tooltipTextDate: string | undefined | null;
 }
 
 export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
