@@ -23,10 +23,11 @@
               v-if="state.select_user"
               data-testid="Chat-Header-ImageBlock"
             >
-              <img
+              <BaseImage
                 v-if="state.select_user"
-                :src="pathCDN + state.select_user?.image"
-                alt=""
+                class=""
+                :src="state.select_user?.image"
+                :alt="state.select_user?.initial"
                 data-testid="Chat-Header-InterlocutorImage"
               />
             </div>
@@ -109,10 +110,13 @@
               class="content-block"
               data-testid="Chat-Menu-MenuItemContentBlock"
             >
-              <img
-                :src="pathCDN + user?.image"
+              <BaseImage
+                class=""
+                :src="user?.image"
+                :alt="user?.initial"
                 data-testid="Chat-Menu-MenuItemImage"
               />
+
               <div data-testid="Chat-Menu-MenuItemDetails">
                 <p class="title" data-testid="Chat-Menu-MenuItemTitle">
                   {{ user.login }}
@@ -218,12 +222,12 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive, nextTick } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSocketStore } from '@/stores/socket';
 import { useUsersStore } from '@/stores/users';
 import { wsPathsEmit } from '@sep-erp-server/zod-shared';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 
 const usersStore = useUsersStore();
 const socketStore = useSocketStore();
@@ -269,9 +273,6 @@ const state = reactive({
   getSocket: computed(() => socketStore.getSocket),
   getAuth: computed(() => authStore.getAuth)
 });
-const pathCDN = () => {
-  return PATH_TO_FILE_CDN;
-};
 
 const keySearch = str => {
   usersStore.searchUser(str);
