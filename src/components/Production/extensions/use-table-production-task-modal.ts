@@ -8,6 +8,8 @@ import {
   ModelDetal,
   ModelMetaloworking,
   ModelProduct,
+  ModelProductionTaskAssembly,
+  ModelProductionTaskMetalloworking,
   moreMinusNum,
   StockOrderType,
   WorkingItemType
@@ -22,6 +24,8 @@ const useTableProductionTaskModal = () => {
       myQuantity: number;
       idx: number;
       operationExecutionTime: number;
+      ProductionTaskAssembly?: ModelProductionTaskAssembly;
+      ProductionTaskMetalloworking?: ModelProductionTaskMetalloworking;
     },
     stockOrderType: StockOrderType,
     productionOperationPos?: IProductionOperationPos & {
@@ -40,12 +44,20 @@ const useTableProductionTaskModal = () => {
       (item.kolvo_create / item.kolvo_shipments) * 100
     );
 
+    let stockOrderId: number = null;
+    if (stockOrderType === StockOrderType.ass) {
+      stockOrderId = item.ProductionTaskAssembly.assembly_id;
+    } else if (stockOrderType === StockOrderType.metall) {
+      stockOrderId = item.ProductionTaskMetalloworking.metalloworking_id;
+    }
+
     return {
       id: item.id,
       idx: item.idx,
       entityId: entity.id,
       entityType,
       stockOrderType: stockOrderType,
+      stockOrderId,
       image: entity?.ava_path || '',
       name: entity.name,
       designation: entity.designation,
