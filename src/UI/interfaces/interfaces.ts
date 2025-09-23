@@ -1,7 +1,7 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { IDataTestidProp } from '@/utils/types/types';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 type listItem = {
   id: number;
@@ -226,5 +226,6 @@ export interface IAccordionButton extends IDataTestidProp {
 }
 
 export interface IModalCommentsProps extends IDataTestidProp, IYModal {
-  threadId?: number;
+  entityId: number;
+  entityType: ActionEntityTypes;
 }

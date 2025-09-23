@@ -3,10 +3,14 @@
     <template #title>Комментарии</template>
     <div data-testid="Comments">
       <div class="modal-comment__content">
-        <CommentsContent />
+        <CommentsContent @reply="handleSend" />
       </div>
       <div class="modal-comment__input">
-        <ContentEditor v-model="commentText" @unmount_send="checkText" />
+        <ContentEditor
+          class="modal-comment__input__editor"
+          v-model="commentText"
+          @unmount_send="handleSend"
+        />
       </div>
     </div>
   </ModalRight>
@@ -20,10 +24,11 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { ref, watch } from 'vue';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
 import ContentEditor from '@/UI/ContentEditor.vue';
-import { useThreadsStore } from '@/stores/threads';
+import { useCommentEntityStore } from '@/stores/comment-entity';
 
 const commentText = ref('');
-const { fetchGetExpenditures, reset } = useThreadsStore();
+const { fetchCommentEntities, createCommentEntity, reset } =
+  useCommentEntityStore();
 
 const emits = defineEmits<IModalDescriptionEmit>();
 
@@ -33,15 +38,27 @@ const closeModal = () => {
   emits('unmount-close');
 };
 
-const checkText = () => {
-  console.log(commentText.value);
+const handleSend = async (args): Promise<void> => {
+  await createCommentEntity({
+    content: args.content,
+    entity_id: props.entityId,
+    entity_type: props.entityType,
+    parent_comment_id: args.parentCommentId,
+    answer_comment_id: args.answerCommentId
+  }).then(() => {
+    commentText.value = '';
+  });
 };
 
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      await fetchGetExpenditures(1);
+      await fetchCommentEntities({
+        entityId: props.entityId,
+        entityType: props.entityType,
+        page: 0
+      });
     } else {
       reset();
     }
@@ -52,15 +69,18 @@ watch(
 <style scoped>
 .modal-comment__content {
   height: calc(100vh - 210px);
-  overflow: scroll;
-
-  &::-webkit-scrollbar {
-    width: 0;
-  }
 }
 
 .modal-comment__input {
+  position: relative;
   background-color: var(--white);
   width: 100%;
+  height: 110px;
+}
+
+.modal-comment__input__editor {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
 }
 </style>

@@ -7,13 +7,13 @@
 
 <script setup lang="ts">
 import MiniLoader from '@/UI/MiniLoader.vue';
-import { useThreadsStore } from '@/stores/threads';
+import { useCommentEntityStore } from '@/stores/comment-entity';
 import { computed, reactive } from 'vue';
 
-const threadsStore = useThreadsStore();
+const commentEntityStore = useCommentEntityStore();
 
 const state = reactive({
-  isLoading: computed(() => threadsStore.getLoading)
+  isLoading: computed(() => commentEntityStore.getLoading)
 });
 </script>
 

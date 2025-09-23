@@ -1,7 +1,12 @@
 <template>
   <EmptyCommentsContent v-if="state.comments.length === 0" />
 
-  <div v-else data-testid="CommentsContent" class="comment-content">
+  <div
+    v-else
+    data-testid="CommentsContent"
+    class="comment-content"
+    ref="scroll"
+  >
     <div
       v-for="(comment, index) in state.comments"
       :key="index"
@@ -32,7 +37,7 @@
         v-if="state.replyCommentId === comment.id"
       >
         <ContentEditor
-          @unmount_send="newVal => handleReply(comment.id, newVal)"
+          @unmount_send="newVal => handleReply(newVal, comment.id)"
         />
       </div>
 
@@ -69,7 +74,9 @@
           v-if="state.replyCommentId === replyedComment.id"
         >
           <ContentEditor
-            @unmount_send="newVal => handleReply(replyedComment.id, newVal)"
+            @unmount_send="
+              newVal => handleReply(newVal, comment.id, replyedComment.id)
+            "
           />
         </div>
       </div>
@@ -77,31 +84,54 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useThreadsStore } from '@/stores/threads';
-import { computed, reactive } from 'vue';
+import { useCommentEntityStore } from '@/stores/comment-entity';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import EmptyCommentsContent from '@/components/Comments/EmptyCommentsContent.vue';
 import ContentEditor from '@/UI/ContentEditor.vue';
 
-const threadsStore = useThreadsStore();
+const commentEntityStore = useCommentEntityStore();
+
+const emit = defineEmits(['reply']);
+const scroll = ref(null);
 
 const state = reactive({
-  comments: computed(() => threadsStore.getThread),
+  comments: computed(() => commentEntityStore.getCommentEntities),
   replyCommentId: null
 });
 
-const handleReply = (id: number, newVal: string) => {
-  console.log(id, newVal);
+const handleReply = (
+  content: string,
+  parentCommentId: number,
+  answerCommentId?: number
+) => {
+  emit('reply', {
+    content,
+    parentCommentId,
+    answerCommentId
+  });
 };
+
+onMounted(() => {
+  nextTick(() => {
+    if (scroll.value) {
+      scroll.value.scrollTop = scroll.value.scrollHeight;
+    }
+  });
+});
 </script>
 
 <style scoped>
 .comment-content {
-  display: grid;
+  display: flex;
+  flex-direction: column-reverse;
   gap: 10px;
+  overflow-y: auto;
+  height: calc(100vh - 220px);
+  padding-right: -5px;
+  width: calc(100% + 5px);
 
   & .comment-item {
     border-radius: 10px;
-    min-height: 105px;
     background-color: var(--blue15);
 
     & .comment-item-content {

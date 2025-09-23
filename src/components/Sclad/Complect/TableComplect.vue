@@ -417,7 +417,7 @@
             class="table-complect__td"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-descriptionComplect`"
-            @click="state.selectedThread = item"
+            @click="state.selectedCommentEntity = item"
           >
             {{ item.descriptionComplect || '-' }}
           </YTableTd>
@@ -561,7 +561,9 @@
         />
 
         <ModalComments
-          :open="Boolean(state.selectedThread)"
+          :entity-id="state.selectedCommentEntity?.id || 0"
+          :entity-type="ActionEntityTypes.ass"
+          :open="Boolean(state.selectedCommentEntity)"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>
@@ -635,7 +637,7 @@ const state = reactive<{
   selectedId: number | null;
   selectedDescription: string;
   keyModal: number;
-  selectedThread: any;
+  selectedCommentEntity: any;
 }>({
   isShowCbed: false,
   isShowProduct: false,
@@ -649,7 +651,7 @@ const state = reactive<{
   items: [],
   selectedId: null,
   keyModal: 0,
-  selectedThread: null
+  selectedCommentEntity: null
 });
 
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
@@ -665,7 +667,7 @@ const unmountCloseModal = (): void => {
   state.isShowDeficit = false;
   state.isShowAddWaybill = false;
   state.selectedId = null;
-  state.selectedThread = null;
+  state.selectedCommentEntity = null;
 };
 watch(
   () => props.items,

@@ -132,7 +132,7 @@ function attachFile() {
 }
 
 function handleSave() {
-  emits('unmount_send', editor.value.getHTML());
+  emits('unmount_send', { content: editor.value.getHTML() });
 }
 
 onBeforeUnmount(() => {
