@@ -1,25 +1,12 @@
 <template>
   <div class="table__image-div" :data-testid="props.dataTestid">
-    <img
-      v-if="isImage(props.avaPath)"
-      class="table__image"
-      :src="PATH_TO_FILE_CDN + props.avaPath"
-      :alt="props.avaAlt || 'Enitity Image'"
-      :data-testid="`${props.dataTestid}-Image`"
-    />
-    <img
-      v-else
-      src="@/assets/img/no-content-middle.png"
-      alt="No content"
-      :data-testid="`${props.dataTestid}-NoContent`"
-    />
+    <BaseImage class="table__image" :src="avaPath" :alt="avaAlt" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { isImage } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import type { ITableImageProps } from '@/UI/interfaces/table-image';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 
 const props = withDefaults(defineProps<ITableImageProps>(), {
   dataTestid: 'TableImage'

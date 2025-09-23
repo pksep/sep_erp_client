@@ -92,7 +92,6 @@ import BaseCropper from '@/components/BaseCropper/BaseCropper.vue';
 import { IModalCropperdAvatar } from '@/components/Users/interfaces/interfaces';
 import useRange from '@/extensions/use-range';
 import getChangedNameFile from '@/utils/file/get-changed-name-file';
-import { v4 as uuidv4 } from 'uuid';
 import {
   onMounted,
   onUnmounted,
@@ -162,7 +161,9 @@ const croppedImage = () => {
   const file = cropper.value.cropImage();
   if (file) {
     const fileName = file.name;
-    const fileWithUuid = getChangedNameFile(file, fileName + uuidv4());
+    console.log(fileName);
+
+    const fileWithUuid = getChangedNameFile(file, fileName);
 
     emit('unmount-save', fileWithUuid);
     closeModal();

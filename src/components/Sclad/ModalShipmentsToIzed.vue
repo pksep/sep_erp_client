@@ -467,10 +467,11 @@
         :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
         @unmount-close="unmountCloseModal"
       />
-      <ModalOneProductionTask
-        :production-task-id="state.selectProductionTaskId"
-        v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
-        :key="state.modalProductionTaskKey"
+
+      <ModalOneProductionTaskNew
+        :id="state.selectProductionTaskId"
+        :open="state.isShowProductionModal"
+        @unmount-close="unmountCloseModal"
         :data-testid="`ModalShipmentsToIzed-ModalOneProductionTask${state.selectProductionTaskId}`"
       />
     </template>
@@ -496,11 +497,11 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
 import { EntityTypes, IzdType, dateToFormat } from '@sep-erp-server/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
-import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useAuthStore } from '@/stores/auth';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -530,14 +531,14 @@ const state = reactive({
   selectScladOrderId: null,
   isShowModalScladOrder: false,
   isShowModalShipemnts: false,
+  isShowProductionModal: false,
   keyScladOrder: random(1, 999),
   loader: true,
 
   izdels: null,
   isShowBelongin: false,
   productionTasks: [],
-  selectProductionTaskId: null,
-  modalProductionTaskKey: null
+  selectProductionTaskId: null
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
   useShipmentsForIzd(state);
@@ -582,6 +583,7 @@ const unmountCloseScladShipments = (): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowBelongin = false;
+  state.isShowProductionModal = false;
 };
 
 const computedShipments = async (): Promise<void> => {
@@ -640,7 +642,7 @@ const computedShipments = async (): Promise<void> => {
 
 const openProductionTask = (taskId: number): void => {
   state.selectProductionTaskId = taskId;
-  state.modalProductionTaskKey = random(1, 999);
+  state.isShowProductionModal = true;
 };
 
 watch(

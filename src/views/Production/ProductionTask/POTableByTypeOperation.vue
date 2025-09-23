@@ -57,21 +57,11 @@
             class="center"
             data-testid="POTableByTypeOperation-TableImage"
           >
-            <img
-              v-if="item.entity.ava_path"
-              width="100"
-              height="100"
-              :src="state.pathCDN + item.entity.ava_path"
-              alt=""
+            <TableImage
+              class="table-by-type-operation__image"
+              :ava-alt="'Enitity Image'"
+              :ava-path="item.entity.ava_path"
               data-testid="POTableByTypeOperation-TableImageAvailable"
-            />
-            <img
-              v-else
-              width="100"
-              height="100"
-              src="@/assets/img/not_fount_img.jpg"
-              alt=""
-              data-testid="POTableByTypeOperation-TableImageNotFound"
             />
           </YTableTd>
           <YTableTd data-testid="POTableByTypeOperation-TableDesignation">
@@ -162,6 +152,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { useEquipmentStore } from '@/stores/equipment';
+import TableImage from '@/UI/TableImage.vue';
 
 interface IPOTableByTypeOperationProps {
   items: any[];
@@ -320,5 +311,10 @@ onMounted(async () => {
 }
 :deep(.filter__header-title) {
   display: none;
+}
+
+.table-by-type-operation__image {
+  --width: 100px;
+  --height: 100px;
 }
 </style>

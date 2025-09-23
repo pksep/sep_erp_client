@@ -347,7 +347,7 @@
 
 <script setup lang="ts">
 import FileUpload from '@/components/FileUpload/FileUpload';
-import AvatarBlock from '@/components/Users/AvatarBlock';
+import AvatarBlock from '@/components/Users/AvatarBlock.vue';
 import {
   IUsersBlockEmit,
   IUsersBlockProps,
@@ -411,7 +411,9 @@ const defaultDate: IRangeForDatePicker = {
 const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
   defaultRange: defaultDate
 });
+
 const { date: birthday, handleChange: handleChangeBirthday } = useCalendar();
+
 const { date: dateWorkUp, handleChange: handleChangedateWorkUp } =
   useCalendar();
 
@@ -721,7 +723,7 @@ watch([() => props.type, () => props.user], async () => {
   if (props.user) {
     if (props.type !== 'create') {
       user.value = {
-        birthday: props.user.birthday,
+        birthday: props.user.birthday ?? null,
         dateUnWork: props.user.dateUnWork,
         dateWork: props.user.dateWork,
         haracteristic: props.user.haracteristic,
