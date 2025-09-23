@@ -12,11 +12,8 @@ importers:
         specifier: ^7.28.4
         version: 7.28.4(@babel/core@7.27.4)(eslint@8.57.1)
       '@fontsource-variable/inter':
-        specifier: ^5.2.8
+        specifier: ^5.2.7
         version: 5.2.8
-      '@openim/wasm-client-sdk':
-        specifier: 3.8.3-patch.3
-        version: 3.8.3-patch.3
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -544,10 +541,6 @@ packages:
     resolution: {integrity: sha512-mJd2Z5TjYWq/ttPLLGqArdtnC74J6bOzg4rMDnN+p1xTacZ2yPRCk2y0oSWQtygLR9YVQXgOcONrwtnk3JupxQ==}
     engines: {node: ^12.13.0 || ^14.15.0 || >=16.0.0}
     deprecated: This functionality has been moved to @npmcli/fs
-
-  '@openim/wasm-client-sdk@3.8.3-patch.3':
-    resolution: {integrity: sha512-/+DiTrt+2wu/KElCiU8WBUMX34w1i1sEcAnTcv2hjmhQsMBenqj9FnAHLH1+ezXOOSb7XNAoJTPTeiWr9ON2Lw==}
-    engines: {node: '>=12.0'}
 
   '@pkgr/core@0.2.9':
     resolution: {integrity: sha512-QNqXyfVS2wm9hweSYD2O7F0G06uurj9kZ96TRQE5Y9hU7+tgdZwIkbAKc5Ocy1HxEY2kuDQa6cQ1WRs/O5LFKA==}
@@ -2839,7 +2832,6 @@ packages:
     engines: {node: '>=0.6.0', teleport: '>=0.2.0'}
     deprecated: |-
       You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
-
       (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
 
   qr-creator@1.0.0:
@@ -3994,8 +3986,6 @@ snapshots:
     dependencies:
       mkdirp: 1.0.4
       rimraf: 3.0.2
-
-  '@openim/wasm-client-sdk@3.8.3-patch.3': {}
 
   '@pkgr/core@0.2.9': {}
 

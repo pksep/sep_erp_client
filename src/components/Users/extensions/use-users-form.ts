@@ -9,9 +9,9 @@ const useUsersForm = () => {
   const userStore = useUsersStore();
   const getResetForm = (): IUserForm => {
     return {
-      birthday: '',
-      dateUnWork: '',
-      dateWork: '',
+      birthday: null,
+      dateUnWork: null,
+      dateWork: null,
       haracteristic: '',
       initial: '',
       last_online: '',
