@@ -173,25 +173,12 @@
           class="stock-order-supply-table__td"
           :data-testid="`${props.dataTestid}-Row${idx}-TdImage`"
         >
-          <div
-            class="stock-order-supply-table__wrapper"
-            :data-testid="`${props.dataTestid}-Row${idx}-TdImage-Wrapper`"
-          >
-            <img
-              v-if="item.image"
-              :src="PATH_TO_FILE_CDN + item.image"
-              :alt="item.name"
-              class="stock-order-supply-table__image"
-              :data-testid="`${props.dataTestid}-Row${idx}-TdImage-Wrapper-Image`"
-            />
-            <img
-              v-else
-              class="stock-order-supply-table__image"
-              :data-testid="`${props.dataTestid}-Row${idx}-TdImage-Wrapper-Image`"
-              src="@/assets/img/not_fount_img.jpg"
-              :alt="item.name"
-            />
-          </div>
+          <TableImage
+            class="stock-order-supply-table__image"
+            :ava-path="item.image"
+            :ava-alt="item.name"
+            :data-testid="`${props.dataTestid}-Row${idx}-TdImage-Wrapper-Image`"
+          />
         </YTableTd>
 
         <!-- Обозначение -->
@@ -290,7 +277,7 @@ import {
   IStockOrderSupplyEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import TableImage from '@/UI/TableImage.vue';
 import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -552,8 +539,8 @@ th.stock-order-supply-table__th {
   width: 100%;
 }
 .stock-order-supply-table__image {
-  width: 85px;
-  height: 76px;
+  --width: 85px;
+  --height: 76px;
   border-radius: 5px;
 }
 </style>
