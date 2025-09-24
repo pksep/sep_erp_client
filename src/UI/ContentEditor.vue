@@ -56,15 +56,43 @@ import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import EmojiPicker from 'vue3-emoji-picker';
 import 'vue3-emoji-picker/css';
+import { Node, mergeAttributes } from '@tiptap/core';
 
 // v-model binding
 const modelValue = defineModel({ type: String, default: '' });
-
 const showEmojiPicker = ref(false);
-
 const emits = defineEmits(['unmount_send']);
 
-// Editor
+/* ------------------ Custom Span Node ------------------ */
+const SpanNode = Node.create({
+  name: 'spanNode',
+  inline: true,
+  group: 'inline',
+  atom: true, // treated as a single undeletable unit
+  selectable: false,
+  addAttributes() {
+    return {
+      class: { default: 'link' },
+      content: { default: '' }
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'span[data-span]' }];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    return [
+      'span',
+      mergeAttributes(HTMLAttributes, {
+        'data-span': '',
+        contenteditable: 'false',
+        class: node.attrs.class
+      }),
+      node.attrs.content
+    ];
+  }
+});
+
+/* ------------------ Editor ------------------ */
 const editor = useEditor({
   extensions: [
     StarterKit,
@@ -78,7 +106,8 @@ const editor = useEditor({
     Placeholder.configure({
       placeholder: 'Начните печатать...',
       emptyEditorClass: 'is-editor-empty'
-    })
+    }),
+    SpanNode
   ],
   content: modelValue.value,
   onUpdate: ({ editor }) => {
@@ -93,7 +122,7 @@ watch(modelValue, newVal => {
   }
 });
 
-// ---- Toolbar actions ----
+/* ------------------ Toolbar actions ------------------ */
 function addLink() {
   if (!editor.value) return;
   const url = prompt('Enter URL:');
@@ -135,8 +164,29 @@ function handleSave() {
   emits('unmount_send', { content: editor.value.getHTML() });
 }
 
+/* ------------------ Insert undeletable span ------------------ */
+function addSpanLink(content) {
+  if (!editor.value) return;
+  editor.value
+    .chain()
+    .focus()
+    .insertContent({
+      type: 'spanNode',
+      attrs: {
+        content: content + ',',
+        class: 'link'
+      }
+    })
+    .run();
+}
+
+/* ------------------ Cleanup ------------------ */
 onBeforeUnmount(() => {
   editor.value?.destroy();
+});
+
+defineExpose({
+  addSpanLink
 });
 </script>
 

@@ -19,7 +19,12 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         `api/comments/by-entity/${data.entityType}/${data.entityId}`,
         { query: { page: data.page } }
       );
-      this.setCommentEntities(result);
+
+      if (data.page) {
+        this.pushCommentsEntities(result);
+      } else {
+        this.setCommentEntities(result);
+      }
     },
 
     async createCommentEntity(data): Promise<void> {
@@ -32,7 +37,11 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         body: JSON.stringify(data)
       });
 
-      this.unshiftCommentEntities(result);
+      if (data.thread_id) {
+        this.pushCommentEntitiesReply(result, data.thread_id);
+      } else {
+        this.unshiftCommentEntities(result);
+      }
     },
 
     setCommentEntities(data): void {
@@ -41,9 +50,30 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       this._loading = false;
     },
 
+    pushCommentsEntities(data): void {
+      this._commentEntities = [...this._commentEntities, ...data.rows];
+      this._commentEntitiesCount = data.count;
+      this._loading = false;
+    },
+
     unshiftCommentEntities(data): void {
       this._commentEntities.unshift(data);
-      this._loading = false;
+    },
+
+    pushCommentEntitiesReply(data, id): void {
+      const replies = this._commentEntities.find(
+        item => item.thread_id === id
+      ).replies;
+      if (!replies) {
+        this._commentEntities.find(item => item.thread_id === id).replies = [];
+      } else if (replies.length === 3) {
+        this._commentEntities
+          .find(item => item.thread_id === id)
+          .replies.shift();
+      }
+      this._commentEntities
+        .find(item => item.thread_id === id)
+        .replies.push(data);
     },
     reset() {
       this._commentEntities = [];

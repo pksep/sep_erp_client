@@ -3,7 +3,7 @@
     <template #title>Комментарии</template>
     <div data-testid="Comments">
       <div class="modal-comment__content">
-        <CommentsContent @reply="handleSend" />
+        <CommentsContent @reply="handleSend" @paginate="handleFetchPaginate" />
       </div>
       <div class="modal-comment__input">
         <ContentEditor
@@ -21,46 +21,60 @@ import {
   IModalDescriptionEmit
 } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
 import ContentEditor from '@/UI/ContentEditor.vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 
 const commentText = ref('');
-const { fetchCommentEntities, createCommentEntity, reset } =
-  useCommentEntityStore();
-
+const commentEntityStore = useCommentEntityStore();
 const emits = defineEmits<IModalDescriptionEmit>();
 
 const props = withDefaults(defineProps<IModalCommentsProps>(), {});
+
+const state = reactive({
+  page: 0,
+  getCommentEntitiesCount: computed(
+    () => commentEntityStore.getCommentEntitiesCount
+  )
+});
 
 const closeModal = () => {
   emits('unmount-close');
 };
 
 const handleSend = async (args): Promise<void> => {
-  await createCommentEntity({
-    content: args.content,
-    entity_id: props.entityId,
-    entity_type: props.entityType,
-    parent_comment_id: args.parentCommentId,
-    answer_comment_id: args.answerCommentId
-  }).then(() => {
-    commentText.value = '';
+  await commentEntityStore
+    .createCommentEntity({
+      content: args.content,
+      entity_id: props.entityId,
+      entity_type: props.entityType,
+      thread_id: args.threadId,
+      answer_comment_id: args.answerCommentId
+    })
+    .then(() => {
+      commentText.value = '';
+    });
+};
+
+const handleFetchPaginate = async () => {
+  if (state.page > 1 && !state.getCommentEntitiesCount) return;
+  await commentEntityStore.fetchCommentEntities({
+    entityId: props.entityId,
+    entityType: props.entityType,
+    page: state.page
   });
+  state.page++;
 };
 
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      await fetchCommentEntities({
-        entityId: props.entityId,
-        entityType: props.entityType,
-        page: 0
-      });
+      handleFetchPaginate();
     } else {
-      reset();
+      state.page = 0;
+      commentEntityStore.reset();
     }
   }
 );
