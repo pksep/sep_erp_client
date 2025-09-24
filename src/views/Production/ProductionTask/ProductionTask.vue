@@ -116,13 +116,6 @@
           />
         </Accordion>
       </div>
-      <ModalOneProductionTask
-        :production-task-id="state.selectProductionTaskId"
-        v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
-        :key="state.modalProductionTaskKey"
-        @unmount="state.modalProductionTaskKey = null"
-        :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
-      />
 
       <ModalOneProductionTaskNew
         :id="state.selectProductionTaskId"
@@ -149,7 +142,6 @@ import { onMounted, reactive, computed, onUnmounted } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
-import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import {
   EnumSubdivision,
   GetTOperationsListDtoZodType,

@@ -28,7 +28,7 @@
         </YButton>
         <YButton
           size="small"
-          @click="handleDownload(state.urlImg)"
+          @click="handleDownload(state.fileName)"
           :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
         >
           <template v-slot:left-icon>
@@ -39,7 +39,7 @@
         <YButton
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
-          @click="printDocument(state.urlImg, state.typeDocument)"
+          @click="printDocument(state.urlImg)"
           :disabled="!printableFormats.includes(state.typeFile.name)"
         >
           <template v-slot:left-icon>
@@ -350,7 +350,7 @@
 
 import print from 'print-js';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import {
@@ -360,7 +360,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
@@ -368,9 +367,11 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { watch } from 'vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
+import useFile from '@/extensions/file/use-file';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
+const { getFilePath, downloadFile } = useFile();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
@@ -420,7 +421,8 @@ const state = reactive({
       key: 'Название файла:',
       value: state.name
     }
-  ])
+  ]),
+  fileName: ''
 });
 
 const checkUniqueName = debounce(async (): Promise<void> => {
@@ -447,35 +449,18 @@ const showDocs = file => {
     },
     true
   );
-  state.urlImg = PATH_TO_FILE_CDN + file.path;
+
+  state.fileName = file.path;
+  state.urlImg = getFilePath(file.path);
 };
 
 const handleOpen = (url: string): void => {
   window.open(url, '_blank');
 };
 
-const handleDownload = async (url: string): Promise<void> => {
-  if (!url) {
-    console.error('Invalid URL provided');
-    return;
-  }
-
+const handleDownload = async (fileName: string): Promise<void> => {
   try {
-    const response = await fetch(url);
-    if (!response.ok)
-      throw new Error(`Failed to fetch file: ${response.statusText}`);
-
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-
-    const anchor = document.createElement('a');
-    anchor.href = blobUrl;
-    anchor.download = url.split('/').pop() || 'downloaded-file';
-    document.body.appendChild(anchor);
-    anchor.click();
-
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(blobUrl); // Освобождаем память
+    await downloadFile(fileName);
   } catch (error) {
     console.error('Error downloading file:', error);
     showMessage('', 'Не удалось скачать файл.', 'e');
@@ -534,7 +519,7 @@ const update = async (): Promise<void> => {
   state.openModal = false;
 };
 
-const printDocument = image => {
+const printDocument = (image: string) => {
   try {
     state.loader = true;
     print({
@@ -575,7 +560,7 @@ const setState = async () => {
   state.responsibleName = props.parametrs.responible_user?.login;
 
   state.accessory = file;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.responsibleUserId
   )?.login;

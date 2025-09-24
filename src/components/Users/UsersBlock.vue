@@ -347,7 +347,7 @@
 
 <script setup lang="ts">
 import FileUpload from '@/components/FileUpload/FileUpload';
-import AvatarBlock from '@/components/Users/AvatarBlock';
+import AvatarBlock from '@/components/Users/AvatarBlock.vue';
 import {
   IUsersBlockEmit,
   IUsersBlockProps,

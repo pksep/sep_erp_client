@@ -26,7 +26,12 @@
           <div class="basefile__modal-image">
             <div v-if="file.typefile !== 'img'">.{{ file.typename }}</div>
             <template v-else>
-              <img :src="file.url" :alt="file.typename" />
+              <BaseImage
+                class=""
+                :src="file.url"
+                :alt="file.typename"
+                :data-testid="`${props.dataTestid}-FilePreview`"
+              />
             </template>
           </div>
 
@@ -131,7 +136,7 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useFilesStore } from '@/stores/files';
+import { useFilesStore } from '@/stores/documents';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
@@ -141,6 +146,7 @@ import base64ToFile from '@/utils/file/base64-to-file';
 import { toRaw } from 'vue';
 import getChangedNameFile from '@/utils/file/get-changed-name-file';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

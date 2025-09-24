@@ -137,7 +137,6 @@ export default {
     workingTime: 'Work time tracking',
     roles: 'User roles',
     positions: 'Employee positions',
-    library: 'Library sections',
     hourlyRate: 'Man-hour cost',
     settings: 'Database, settings, and action history',
     action: 'Action history'
@@ -146,7 +145,6 @@ export default {
     generalPage: 'Home',
     products: 'NPO Products',
     results: 'Work results',
-    library: 'Library',
     tasks: 'Tasks',
     unitDatabase: 'Assembly unit base',
     partsDatabase: 'Parts base',
