@@ -20,11 +20,13 @@
 
       <TaskTable
         in-modal
+        is-search
         :show-status="true"
         :production-operation-type="stateTaskTable.productionOperationType"
         data-testid="ModalProductionTask-TaskTable"
         @unmount-click="selectRows"
         @unmount-scroll="callPagination"
+        @unmount-search="unmountSearchValue"
       />
     </div>
     <div
@@ -70,14 +72,20 @@ const {
   clearPagination,
   fetchProductionTask,
   paginationFetch,
-  state: stateTaskTable
+  state: stateTaskTable,
+  unmountSearchValue
 } = useTaskTable({
   decorators: {
     fetch: calle => {
       return async () => {
         try {
           state.loader = true;
-          return await calle();
+          const res = await calle();
+          if (state.getProductionTask.length <= 20 && stateTaskTable.page < 5) {
+            return await paginationFetch();
+          }
+
+          return res;
         } finally {
           state.loader = false;
         }
@@ -126,9 +134,6 @@ const unmountNavOrder = async (
 const init = async (): Promise<void> => {
   clearPagination();
   await fetchProductionTask();
-  if (state.getProductionTask.length <= 20 && stateTaskTable.page < 5) {
-    await paginationFetch();
-  }
 };
 
 watch(

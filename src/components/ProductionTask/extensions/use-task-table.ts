@@ -29,12 +29,12 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     status: StatusProductionTaskEnum.active,
     responsibleUserIds: null,
     productionOperationType: null,
-    searchValue: '22',
+    searchValue: '',
     isCanWatch: true
   });
 
   watch(
-    [() => state.status],
+    [() => state.status, () => state.searchValue],
     async () => {
       if (!state.isCanWatch) return;
       clearPagination();
@@ -105,8 +105,12 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   const paginationFetch = async (): Promise<void> => {
     if (getProductionTask.value.length) {
       state.page += 1;
-      await fetchProductionTask();
+      return await fetchProductionTask();
     }
+  };
+
+  const unmountSearchValue = (value: string): void => {
+    state.searchValue = value;
   };
 
   /**
@@ -125,6 +129,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   };
 
   onUnmounted(() => {
+    productionTaskStore.cleanProductionTask();
     state.isCanWatch = false;
     state.status = StatusProductionTaskEnum.active;
     state.page = 0;
@@ -137,7 +142,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     callPagination,
     fetchProductionTask,
     paginationFetch,
-    state
+    state,
+    unmountSearchValue
   };
 };
 

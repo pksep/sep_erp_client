@@ -58,7 +58,7 @@
       </YHeadTableRow>
     </template>
 
-    <template #search>
+    <template v-if="isSearch" #search>
       <YSearch
         class="task-table__search"
         show-history
@@ -203,7 +203,7 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onUnmounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
@@ -217,6 +217,7 @@ interface ITaskTableProps {
   responsibleUserIds?: number | number[];
   productionOperationType?: StockOrderType;
   inModal?: boolean;
+  isSearch?: boolean;
 }
 
 const productionTaskStore = useProductionTaskStore();
@@ -224,7 +225,8 @@ const productionTaskStore = useProductionTaskStore();
 const props = withDefaults(defineProps<ITaskTableProps>(), {
   showStatus: true,
   status: StatusProductionTaskEnum.active,
-  inModal: false
+  inModal: false,
+  isSearch: false
 });
 
 const state = reactive({
@@ -253,16 +255,21 @@ const dbClick = (item: any): void => {
   emits('unmount-dbclick', item);
 };
 
-const click = (item: any): void => {
-  state.selectItem = state.selectItem?.id === item.id ? null : item;
+const click = (item: any | null): void => {
+  if (item === null) {
+    state.selectItem = null;
+  } else {
+    state.selectItem = state.selectItem?.id === item.id ? null : item;
+  }
   emits('unmount-click', state.selectItem);
 };
 
 const handleSearch = (value: string): void => {
+  click(null);
   emits('unmount-search', value);
 };
 
-onMounted(async () => {
+onUnmounted(() => {
   productionTaskStore.cleanProductionTask();
 });
 </script>
