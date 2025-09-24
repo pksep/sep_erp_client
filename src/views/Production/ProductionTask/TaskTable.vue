@@ -62,6 +62,7 @@
       <YSearch
         class="task-table__search"
         show-history
+        placeholder="Поиск по обозначению, наименованию и номеру ПЗ"
         @enter="handleSearch"
         @choosed="handleSearch"
       />

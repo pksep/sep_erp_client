@@ -109,8 +109,14 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     }
   };
 
+  // Заменяет значение поиска
   const unmountSearchValue = (value: string): void => {
     state.searchValue = value;
+  };
+
+  // Обрабатывает изменение статуса
+  const unmountChangeStatus = (status: StatusProductionTaskEnum): void => {
+    state.status = status;
   };
 
   /**
@@ -143,7 +149,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     fetchProductionTask,
     paginationFetch,
     state,
-    unmountSearchValue
+    unmountSearchValue,
+    unmountChangeStatus
   };
 };
 

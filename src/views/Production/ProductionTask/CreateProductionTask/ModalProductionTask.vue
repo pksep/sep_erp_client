@@ -6,6 +6,13 @@
     @unmount-close="closeModal"
   >
     <template #title>Действующие производственные задания</template>
+
+    <FilterStatus
+      style="margin-top: 15px"
+      :selected-values="[stateTaskTable.status]"
+      @change="unmountChangeStatus"
+    />
+
     <div
       data-testid="ModalProductionTask-ContentWrapper"
       class="modal-production-task-content"
@@ -65,6 +72,7 @@ import { IModalProductionTaskProps } from '@/views/Production/ProductionTask/Cre
 import ModalRight from '@/UI/ModalRight.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const {
@@ -73,7 +81,8 @@ const {
   fetchProductionTask,
   paginationFetch,
   state: stateTaskTable,
-  unmountSearchValue
+  unmountSearchValue,
+  unmountChangeStatus
 } = useTaskTable({
   decorators: {
     fetch: calle => {
