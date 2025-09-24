@@ -30,9 +30,8 @@ export const useScladStore = defineStore('sclad', {
   actions: {
     async fetchComplitAssembly(data) {
       const res = await Req(`api/sclad/complitass/${data.id}/${data.type_izd}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
+
+      return res;
     },
     async fetchRemains(entityType: EntityTypes) {
       const result = await Reqi(`api/sclad/remains/${entityType}`);
@@ -82,11 +81,10 @@ export const useScladStore = defineStore('sclad', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.setRevision(result);
-      return result;
+      this.setRevision(res);
+      return res;
     },
     async fetchHistoryRevision(
       data: GetRevisionHistoryDtoZodType
@@ -100,15 +98,14 @@ export const useScladStore = defineStore('sclad', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
+      if (!res) return false;
 
-      const result = await res.json();
       if (data.page === 0) {
-        this.setRevisionHistory(result);
+        this.setRevisionHistory(res);
       } else {
-        this.addRevisionHistory(result);
+        this.addRevisionHistory(res);
       }
-      return result;
+      return res;
     },
     /**
      * Потребность по родителям

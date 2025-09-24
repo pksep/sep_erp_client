@@ -55,16 +55,15 @@ export const useDetalStore = defineStore('detal', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res) return null;
 
-      const result = await res.json();
       if (deleteOlds || data.page === 0) {
-        this.setDetalPagination(result);
+        this.setDetalPagination(res);
       } else {
-        this.addDetalPagination(result);
+        this.addDetalPagination(res);
       }
 
-      return result;
+      return res;
     },
     getAllDetalPagination(data, deleteOlds = false) {
       if (!debouncedFetch) {
@@ -81,10 +80,9 @@ export const useDetalStore = defineStore('detal', {
         },
         body: JSON.stringify({ designation: designation.trim() })
       });
-      if (!res.ok) return true;
+      if (!res) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async getDetalRemains(
       data: GetRemainsDetalDtoType
@@ -101,14 +99,14 @@ export const useDetalStore = defineStore('detal', {
           relativeData: data.relativeData
         })
       });
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       if (data.page === 0) {
-        this.setDetalPagination(result);
+        this.setDetalPagination(res);
       } else {
-        this.addDetalPagination(result);
+        this.addDetalPagination(res);
       }
-      return result;
+      return res;
     },
     /**
      *
@@ -127,10 +125,9 @@ export const useDetalStore = defineStore('detal', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = res.json();
-      return result;
+      return res;
     },
 
     /**
@@ -141,42 +138,30 @@ export const useDetalStore = defineStore('detal', {
      */
     async fetchGetShipmentsAndOrders(id: number): Promise<ModelDetal> {
       const res = await Req(`api/detal/shipments/${id}`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = res.json();
-      return result;
+      return res;
     },
     async createNewDetal(data: UpCreateDetalDtoType): Promise<ModelDetal> {
       const res = await Req(`api/detal`, {
         method: 'post',
         body: data
       });
-      const result = await res.json();
+      if (!res) return null;
 
-      if (!res.ok) {
-        showMessage('', result.message, 'e');
-        return;
-      }
-
-      return result;
+      return res;
     },
     async deleteDetelyId(id: number): Promise<ModelDetal> {
       const res = await Req(`api/detal/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) {
-        showMessage(
-          'Ошибка',
-          'К сожалению, на сервер деталь не дошла, мы работаем над исправлением',
-          'e'
-        );
-        return null;
-      }
+      if (!res) return null;
+
       showMessage('Успешно', 'Деталь успешно перенесена в архив', 's');
-      const result = await res.json();
+
       this.deleteDetalById(id);
 
-      return result;
+      return res;
     },
     async fetchUpdateDetal(data: UpCreateDetalDtoType): Promise<ModelDetal> {
       const res = await Req(`api/detal/update`, {
@@ -184,14 +169,10 @@ export const useDetalStore = defineStore('detal', {
         body: data
       });
 
-      const result = await res.json();
+      if (!res) return null;
 
-      if (!res.ok) {
-        showMessage('', result.message, 'e');
-        return;
-      }
-      this.fetchUpdateDetalMutation(result);
-      return result;
+      this.fetchUpdateDetalMutation(res);
+      return res;
     },
     async getAllDetalsArchive(
       data: IGetArchiveEntities
@@ -204,12 +185,11 @@ export const useDetalStore = defineStore('detal', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.setDetalMutation(result);
+      this.setDetalMutation(res);
 
-      return result;
+      return res;
     },
     async getOneDetal(data: GetOneDetalDtoType): Promise<ModelDetal> {
       const result = await Reqi(`api/detal/one`, {
@@ -233,22 +213,21 @@ export const useDetalStore = defineStore('detal', {
      */
     async getOneDetalTechProcess(id: number): Promise<ModelDetal> {
       const res = await Req(`api/detal/tech_by_id_detal/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async fetchAllDetalOperation(): Promise<ModelDetal[]> {
       const res = await Req(`api/detal/operation/include`);
 
-      if (!res.ok) {
+      if (!res) {
         this.setDetalsWithOperationCount(0);
         return [];
       }
-      const result = await res.json();
 
-      this.setDetalsWithOperationCount(result?.length || 0);
+      this.setDetalsWithOperationCount(res?.length || 0);
 
-      return result;
+      return res;
     },
     /**
      * Получаем все дефицитные позиции для Сборок
@@ -258,7 +237,7 @@ export const useDetalStore = defineStore('detal', {
       data: GetDetalDeficitDtoType
     ): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> {
       try {
-        const result = await Req(`api/detal/deficits`, {
+        const res = await Req(`api/detal/deficits`, {
           method: 'POST',
           headers: {
             Accept: 'application/json',
@@ -267,9 +246,7 @@ export const useDetalStore = defineStore('detal', {
           body: JSON.stringify(data)
         });
 
-        if (!result.ok) return null;
-
-        const res = await result.json();
+        if (!res) return null;
 
         this.addDeficit(res);
 

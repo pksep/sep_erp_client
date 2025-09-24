@@ -18,7 +18,6 @@ import {
   QueueStatusEnum
 } from '@sep-erp-server/zod-shared';
 import { getDateForRequest } from '@/utils/date/get-date-for-request';
-import { showMessage } from '@/utils';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -62,14 +61,7 @@ export const useShipmentStore = defineStore('shipments', {
         body: data
       });
 
-      const result = await res.json();
-
-      if (!res.ok) {
-        showMessage('', result.message, 'e');
-        return false;
-      }
-
-      return true;
+      return Boolean(res);
     },
     async fetchShComplitPagination(
       data: ShipmentCheckPaginationDto
@@ -83,9 +75,9 @@ export const useShipmentStore = defineStore('shipments', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.allShipmentsComplitPagination(result);
+      if (!res) return null;
+
+      this.allShipmentsComplitPagination(res);
       return true;
     },
     async fetchCreateShUpdate(data: ShComplitUpdateDto): Promise<boolean> {
@@ -94,28 +86,27 @@ export const useShipmentStore = defineStore('shipments', {
         body: data
       });
 
-      if (!res.ok) return false;
-      return true;
+      return Boolean(res);
     },
 
     async fetchShComplitById(id: number): Promise<ModelShComplit> {
       const res = await Req(`api/shipments/shcomplite/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+
+      return res;
     },
     async fetchShComplit(): Promise<ModelShComplit[]> {
       const res = await Req(`api/shipments/shcheck`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      this.allShComplit(result);
-      return result;
+      if (!res) return null;
+
+      this.allShComplit(res);
+      return res;
     },
     async fetchCombackComplit(id: number): Promise<boolean> {
       const res = await Req(`api/shipments/combackcomplit/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res) return false;
+
       this.deleteComplit(id);
       return true;
     },
@@ -124,16 +115,15 @@ export const useShipmentStore = defineStore('shipments', {
         method: 'put',
         body: data
       });
-      if (!res.ok) return false;
-      return true;
+
+      return Boolean(res);
     },
     async fetchGetOneShipment(id: number): Promise<ModelShipments | null> {
       const res = await Req(`api/shipments/oneships/${id}`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.setOneShipment(result);
-      return result;
+      this.setOneShipment(res);
+      return res;
     },
 
     /**
@@ -175,18 +165,17 @@ export const useShipmentStore = defineStore('shipments', {
         },
         body: JSON.stringify(formattedData)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.allShipmentsPagination(result);
-      return result;
+      this.allShipmentsPagination(res);
+      return res;
     },
 
     async fetchDeleteShipments(id: number): Promise<boolean> {
       const res = await Req(`api/shipments/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res) return false;
 
       this.deleteShipmentMutation(id);
     },
@@ -210,27 +199,21 @@ export const useShipmentStore = defineStore('shipments', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
 
-      const result = res.json();
-      return result;
+      return res;
     },
     async fetchAllShipmentsById(entity: {
       id: number;
       light: boolean;
     }): Promise<ModelShipments | false> {
       const res = await Req(`api/shipments/light/${entity.id}/${entity.light}`);
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async fetchAllIzdToShipments(id: number): Promise<ModelShipments> {
       const res = await Req(`api/shipments/one/izd/${id}/`);
-      if (!res.ok) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
 
     /**
@@ -285,17 +268,13 @@ export const useShipmentStore = defineStore('shipments', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async fetchDocumentsShipments(id: number) {
       const res = await Req(`api/shipments/documents/${id}`);
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     clearShipments() {
       this._shipments = [];
