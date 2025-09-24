@@ -57,6 +57,16 @@
         </YTableTh>
       </YHeadTableRow>
     </template>
+
+    <template #search>
+      <YSearch
+        class="task-table__search"
+        show-history
+        @enter="handleSearch"
+        @choosed="handleSearch"
+      />
+    </template>
+
     <template #body>
       <YTableRow
         v-for="(item, inx) of state.getProductionTask"
@@ -224,7 +234,8 @@ const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   getProductTaskCount: computed(
     () => productionTaskStore.getProductionTaskCount
-  )
+  ),
+  searchValue: ''
 });
 
 const emits = defineEmits<ITaskTableEmit>();
@@ -245,6 +256,10 @@ const dbClick = (item: any): void => {
 const click = (item: any): void => {
   state.selectItem = state.selectItem?.id === item.id ? null : item;
   emits('unmount-click', state.selectItem);
+};
+
+const handleSearch = (value: string): void => {
+  emits('unmount-search', value);
 };
 
 onMounted(async () => {

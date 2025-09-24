@@ -21,6 +21,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     status: StatusProductionTaskEnum;
     responsibleUserIds: number[] | number | null;
     productionOperationType: StockOrderType | undefined | null;
+    searchValue?: string;
     isCanWatch: boolean;
   }>({
     isScrolling: false,
@@ -28,6 +29,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     status: StatusProductionTaskEnum.active,
     responsibleUserIds: null,
     productionOperationType: null,
+    searchValue: '22',
     isCanWatch: true
   });
 
@@ -52,7 +54,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
       const params: GetProductionTaskDtoZodType = {
         page: state.page,
         status: state.status,
-        responsibleUserIds: []
+        responsibleUserIds: [],
+        searchValue: state.searchValue
       };
 
       if (
