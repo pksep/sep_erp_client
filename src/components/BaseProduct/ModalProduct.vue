@@ -118,7 +118,7 @@
           v-if="state.selectedProduct?.techProcesses"
           :data-testid="`${props.dataTestid}-TechProcessButton`"
         >
-          Технологический процесс
+          Технологический процесс ({{ countOperation }})
         </YButton>
         <YButton
           v-else
@@ -263,7 +263,7 @@
     :entity-id="state.selectedProduct.id"
     :entity-type="IzdType.product"
     :documents="state.selectedProduct.documents"
-    @unmount="unmount_tech_process"
+    @unmount="unmountTechProcess"
     :tech-process-id="state.selectedProduct?.techProcesses?.id"
   />
 </template>
@@ -278,11 +278,11 @@
 import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import Specification from '@/components/Specification/Specification.vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { reactive, ref, watchEffect, watch } from 'vue';
+import { reactive, ref, watchEffect, watch, computed } from 'vue';
 import { useProductStore } from '@/stores/product';
 import {
   ActionEntityTypes,
@@ -321,9 +321,13 @@ const state = reactive({
   techProcessID: null
 });
 
+const countOperation = computed(() => {
+  return state.selectedProduct?.techProcesses?.operations?.length || 0;
+});
+
 const mediaSliderRef = ref(null);
 
-const unmount_tech_process = tp => {
+const unmountTechProcess = tp => {
   if (!tp?.id) return false;
 
   state.selectedProduct.techProcesses = tp;
