@@ -18,6 +18,7 @@ import {
   ModelAssemble,
   ModelAssembleKit,
   precentWorksAsOperation,
+  QueueResponseType,
   returnKolvoCreateWorking,
   sortProductionItems,
   UpdateAssembleKitDtoZodType
@@ -238,10 +239,11 @@ export const useAssembleStore = defineStore('assemble', {
         method: 'post',
         body: JSON.stringify({ ...data })
       });
-      const result = await res.json();
+      const result: QueueResponseType<ModelAssembleKit> = await res.json();
 
-      if (!res.ok && !result?.id) return showMessage('', result.message, 'e');
-      return result;
+      if (!res.ok && !result?.data?.id)
+        return showMessage('', result.message, 'e');
+      return result?.data;
     },
     /**
      * @param {*} data : {
@@ -374,9 +376,9 @@ export const useAssembleStore = defineStore('assemble', {
         body: data
       });
       if (!res.ok) return false;
-      const result: ModelAssembleKit = await res.json();
+      const result: QueueResponseType<ModelAssembleKit> = await res.json();
 
-      this.kitUpdateResponsible(result);
+      this.kitUpdateResponsible(result.data);
       return true;
     },
     async fetchAsseblyByIzdId({ id, typeIzd }): Promise<ModelAssemble> {

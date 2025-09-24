@@ -13,7 +13,8 @@ import {
   ModelDetalDeficit,
   ModelDetal,
   UpCreateDetalDtoType,
-  sortProductionItems
+  sortProductionItems,
+  QueueResponseType
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
@@ -151,14 +152,14 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      const result = await res.json();
+      const result: QueueResponseType<ModelDetal> = await res.json();
 
       if (!res.ok) {
         showMessage('', result.message, 'e');
         return;
       }
 
-      return result;
+      return result.data;
     },
     async deleteDetelyId(id: number): Promise<ModelDetal> {
       const res = await Req(`api/detal/${id}`, {
@@ -184,14 +185,14 @@ export const useDetalStore = defineStore('detal', {
         body: data
       });
 
-      const result = await res.json();
+      const result: QueueResponseType<ModelDetal> = await res.json();
 
       if (!res.ok) {
         showMessage('', result.message, 'e');
         return;
       }
-      this.fetchUpdateDetalMutation(result);
-      return result;
+      this.fetchUpdateDetalMutation(result.data);
+      return result.data;
     },
     async getAllDetalsArchive(
       data: IGetArchiveEntities

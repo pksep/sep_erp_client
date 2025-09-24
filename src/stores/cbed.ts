@@ -12,6 +12,7 @@ import {
   IPaginationReturnData,
   IzdType,
   ModelCbed,
+  QueueResponseType,
   RecursiveGraphParentType,
   sortProductionItems,
   UpCreateCbedDtoZodType
@@ -59,11 +60,11 @@ export const useCbedStore = defineStore('cbed', {
         body: data
       });
 
-      const result = await res.json();
+      const result: QueueResponseType<ModelCbed> = await res.json();
 
       if (!res.ok) return showMessage('', result.message, 'e');
 
-      return result;
+      return result.data;
     },
     async _getAllCbedPagination(
       data: CbedPaginationDtoZodType,
@@ -201,12 +202,12 @@ export const useCbedStore = defineStore('cbed', {
         body: data
       });
 
-      const result = await res.json();
+      const result: QueueResponseType<ModelCbed> = await res.json();
 
       if (!res.ok) return showMessage('', result.message, 'e');
 
-      this.updateCbedMutation(result);
-      return result;
+      this.updateCbedMutation(result.data);
+      return result.data;
     },
     async deleteCbedById(id: number): Promise<void> {
       const res = await Req(`api/cbed/${id}`, {

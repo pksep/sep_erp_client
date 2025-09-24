@@ -17,7 +17,8 @@ import {
   ModelProductDeficit,
   ModelProduct,
   IPaginationReturnData,
-  sortProductionItems
+  sortProductionItems,
+  QueueResponseType
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 
@@ -67,14 +68,14 @@ export const useProductStore = defineStore('product', {
         body: data
       });
 
-      const result = await res.json();
+      const result: QueueResponseType<ModelProduct> = await res.json();
 
       if (!res.ok) {
         showMessage('', result.message, 'e');
         return null;
       }
 
-      return result;
+      return result.data;
     },
     /**
      *
@@ -196,15 +197,15 @@ export const useProductStore = defineStore('product', {
         body: data
       });
 
-      const result = await res.json();
+      const result: QueueResponseType<ModelProduct> = await res.json();
 
       if (!res.ok) {
         showMessage('', result.message, 'e');
         return null;
       }
-      this.updateProductMutation(result);
+      this.updateProductMutation(result.data);
 
-      return result;
+      return result.data;
     },
     async fetchDeleteProduct(id: number): Promise<ModelProduct> {
       const res = await Req(`api/product/${id}`, {
