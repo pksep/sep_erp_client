@@ -8,7 +8,6 @@
     <template #title>Действующие производственные задания</template>
 
     <FilterStatus
-      style="margin-top: 15px"
       :selected-values="[stateTaskTable.status]"
       @change="unmountChangeStatus"
     />
@@ -157,7 +156,7 @@ watch(
 
 <style scoped>
 .modal-production-task-content {
-  height: calc(100vh - 225px);
+  height: calc(100vh - 284px);
   padding: 15px;
   border-radius: 5px;
   background-color: var(--blue15);
@@ -172,6 +171,6 @@ watch(
 }
 
 :deep(.task-table) {
-  height: calc(100vh - 305px);
+  height: calc(100vh - 374px);
 }
 </style>
