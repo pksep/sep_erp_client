@@ -115,7 +115,7 @@
           type="outline"
           v-if="state.selectedCbEd?.techProcesses"
         >
-          Технологический процесс
+          Технологический процесс ({{ countOperation }})
         </YButton>
         <YButton
           v-else
@@ -266,7 +266,7 @@
     :entity-id="state.selectedCbEd?.id"
     :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
-    @unmount="unmount_tech_process"
+    @unmount="unmountTechProcess"
     :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
   />
 </template>
@@ -284,7 +284,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { reactive, ref, watchEffect, watch } from 'vue';
+import { reactive, ref, watchEffect, watch, computed } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import {
   ActionEntityTypes,
@@ -322,6 +322,10 @@ const state = reactive({
   tableSpecification: []
 });
 
+const countOperation = computed(
+  () => state.selectedCbEd?.techProcesses?.operations?.length || 0
+);
+
 const mediaSliderRef = ref(null);
 
 const openInNewTabHandle = () => {
@@ -334,7 +338,7 @@ const openInNewTabHandle = () => {
   });
   openInNewTab(route.fullPath);
 };
-const unmount_tech_process = tp => {
+const unmountTechProcess = tp => {
   if (!tp?.id) return false;
 
   state.selectedCbEd.techProcesses = tp;
