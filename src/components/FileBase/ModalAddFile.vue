@@ -103,7 +103,7 @@
                 v-model="state.arrItemsFile[index].VersionDocument"
                 :disabled="
                   state.arrItemsFile[index].newVersion &&
-                  state.arrItemsFile[index].noUnique
+                  state.arrItemsFile[index].isUnique
                 "
                 min="1"
                 :data-testid="`${props.dataTestid}-InputNumber-Version`"
@@ -119,21 +119,21 @@
                 :data-testid="`${props.dataTestid}-Label-FileName`"
                 >Файл:
               </label>
+
               <YInput
                 id="file"
                 type="text"
                 placeholder="Введите наименование"
                 :class="
-                  state.arrItemsFile[index].noUnique &&
+                  state.arrItemsFile[index].isUnique &&
                   !state.arrItemsFile[index].newVersion
-                    ? 'warning pressed'
-                    : 'initial'
+                    ? 'initial'
+                    : 'warning pressed'
                 "
                 :input-message="
-                  state.arrItemsFile[index].noUnique &&
-                  !state.arrItemsFile[index].newVersion
-                    ? 'Такое наименование уже существует'
-                    : 'Введите наименование'
+                  state.arrItemsFile[index].isUnique
+                    ? 'Введите наименование'
+                    : 'Такое наименование уже существует'
                 "
                 v-model="state.arrItemsFile[index].NameDocument"
                 @update:model-value="checkUniqueName(index)"
@@ -162,7 +162,7 @@
             </span>
             <span
               class="basefile__modal-inputs__span"
-              v-if="state.arrItemsFile[index].noUnique"
+              v-if="state.arrItemsFile[index].isUnique"
               :data-testid="`${props.dataTestid}-InputGroup-NewVersion`"
             >
               <label
@@ -266,21 +266,31 @@ const checkUniqueName = debounce(async (index: number): Promise<void> => {
 
   const id = await filesStore.checkNameUniq(currentFile);
 
-  const isDuplicate =
-    state.arrItemsFile.filter(
-      file => file.NameDocument + '.' + file.extension === currentFile
-    ).length > 1;
+  const fileMap = new Map<string, number[]>();
 
-  state.arrItemsFile = state.arrItemsFile.map((file, i) => {
-    if (index === i) {
-      file.noUnique = id !== 0 || isDuplicate;
+  state.arrItemsFile.forEach((file, index) => {
+    const fileName = file.NameDocument + '.' + file.extension;
+    if (!fileMap.has(fileName)) {
+      fileMap.set(fileName, []);
     }
-    return file;
+    fileMap.get(fileName)!.push(index);
+  });
+
+  state.arrItemsFile = state.arrItemsFile.map((file, idx) => {
+    const fileName = file.NameDocument + '.' + file.extension;
+    const indices = fileMap.get(fileName) || [];
+
+    const hasDuplicates = indices.length > 1;
+
+    return {
+      ...file,
+      isUnique: index === idx ? Boolean(!id) && !hasDuplicates : !hasDuplicates
+    };
   });
 }, 300);
 
 const addFiles = async (getFormData = 'pushfile') => {
-  if (state.arrItemsFile.some(f => f.noUnique && !f.newVersion)) {
+  if (state.arrItemsFile.some(f => f.isUnique && !f.newVersion)) {
     showMessage('', 'Файл с таким именем уже существует', 'w');
     return;
   }
@@ -366,7 +376,7 @@ const mountAddFile = async (): Promise<void> => {
     for (const doc of arr) {
       const index = arr.indexOf(doc);
       const oldProductId = await filesStore.checkNameUniq(doc.name);
-      arr[index].noUnique = oldProductId !== 0;
+      arr[index].isUnique = oldProductId !== 0;
       photoPreloadUrl(doc, res => {
         arr[index].VersionDocument = 1;
         arr[index].DescriptionDocument = '';

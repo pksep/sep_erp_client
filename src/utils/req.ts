@@ -77,7 +77,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     return parsedData;
   }
 
-  return result;
+  return (await result?.json()) || null;
 }
 
 /**
