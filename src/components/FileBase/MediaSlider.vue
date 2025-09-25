@@ -48,7 +48,7 @@ const setFiles = async () => {
           const path =
             props.static || file.path.includes(PATH_TO_FILE_CDN)
               ? file.path
-              : (await getLoadFile(file.path)).url;
+              : (await getLoadFile(file.path))?.url;
 
           state.files.push({
             id: file.id,
