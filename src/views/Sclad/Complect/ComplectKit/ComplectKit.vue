@@ -377,7 +377,7 @@
                     :rowspan="kitsLength(ass) + 1"
                     @dblclick="state.selectedCommentEntity = ass.id"
                   >
-                    <div v-html="ass.comment.content" />
+                    <div v-html="ass.comment.content || '-'" />
                   </YTableTd>
                   <!-- Description Complect -->
                 </YTableRow>
@@ -577,7 +577,7 @@
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
       />
       <ModalComments
-        :entity-id="state.selectedCommentEntity?.id || 0"
+        :entity-id="state.selectedCommentEntity"
         :entity-type="ActionEntityTypes.ass"
         :open="Boolean(state.selectedCommentEntity)"
         @unmount-close="unmountCloseModal"
