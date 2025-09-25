@@ -56,7 +56,7 @@ export const useFilesStore = defineStore('files', {
         },
         body: JSON.stringify({ name: name.trim() })
       });
-      if (!res) return null;
+      if (!res && !Number.isInteger(res)) return null;
 
       return res;
     },
