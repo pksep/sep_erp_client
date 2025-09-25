@@ -87,9 +87,11 @@ const getOnlineBoardItems = computed(() => {
       id: item.id,
       number: inx + 1
     });
-    item.production.forEach(prod => {
-      tableData.push(prod);
-    });
+    item.production
+      .sort((a, b) => a.idx - b.idx)
+      .forEach(prod => {
+        tableData.push(prod);
+      });
   });
 
   return tableData;

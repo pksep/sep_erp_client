@@ -59,11 +59,9 @@ export const useCbedStore = defineStore('cbed', {
         body: data
       });
 
-      const result = await res.json();
+      if (!res) return null;
 
-      if (!res.ok) return showMessage('', result.message, 'e');
-
-      return result;
+      return res;
     },
     async _getAllCbedPagination(
       data: CbedPaginationDtoZodType,
@@ -77,16 +75,15 @@ export const useCbedStore = defineStore('cbed', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res) return null;
 
-      const result = await res.json();
       if (deleteOlds || data.page === 0) {
-        this.setCbedPagination(result);
+        this.setCbedPagination(res);
       } else {
-        this.addAllCbedPagination(result);
+        this.addAllCbedPagination(res);
       }
 
-      return result;
+      return res;
     },
     getAllCbedPagination(data, deleteOlds = false) {
       if (!debouncedFetch) {
@@ -110,14 +107,15 @@ export const useCbedStore = defineStore('cbed', {
           relativeData: data.relativeData
         })
       });
-      if (!res.ok) return null;
-      const result = await res.json();
+
+      if (!res) return null;
+
       if (data.page === 0) {
-        this.setCbedPagination(result);
+        this.setCbedPagination(res);
       } else {
-        this.addAllCbedPagination(result);
+        this.addAllCbedPagination(res);
       }
-      return result;
+      return res;
     },
     async checkDesignationUniq(designation: string): Promise<boolean | number> {
       const res = await Req(`api/cbed/designation/check`, {
@@ -128,10 +126,9 @@ export const useCbedStore = defineStore('cbed', {
         },
         body: JSON.stringify({ designation: designation.trim() })
       });
-      if (!res.ok) return true;
+      if (!res) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
 
     async getAllCbedArchive(data: GetArchiveDtoZodType): Promise<ModelCbed[]> {
@@ -143,11 +140,10 @@ export const useCbedStore = defineStore('cbed', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.addAllCbed(result);
-      return result;
+      this.addAllCbed(res);
+      return res;
     },
 
     /**
@@ -169,10 +165,9 @@ export const useCbedStore = defineStore('cbed', {
           includes: data?.includes || []
         })
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
 
     /**
@@ -182,17 +177,16 @@ export const useCbedStore = defineStore('cbed', {
      */
     async fetchGetShipmentsAndOrders(id: number): Promise<ModelCbed | null> {
       const res = await Req(`api/cbed/shipments/${id}`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = res.json();
-      return result;
+      return res;
     },
 
     async getOneCbEdBelongs(id: number): Promise<ModelCbed> {
       const res = await Req(`api/cbed/belongs/${id}/`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
 
     async updateCbed(data: UpCreateCbedDtoZodType): Promise<ModelCbed | void> {
@@ -201,25 +195,18 @@ export const useCbedStore = defineStore('cbed', {
         body: data
       });
 
-      const result = await res.json();
+      if (!res) return null;
 
-      if (!res.ok) return showMessage('', result.message, 'e');
-
-      this.updateCbedMutation(result);
-      return result;
+      this.updateCbedMutation(res);
+      return res;
     },
     async deleteCbedById(id: number): Promise<void> {
       const res = await Req(`api/cbed/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) {
-        showMessage(
-          'Ошибка',
-          'К сожалению, на сервер сборочная единица не дошла, мы работаем над исправлением',
-          'e'
-        );
-        return null;
-      }
+
+      if (!res) return null;
+
       this.deleteCbedByIdMutation(id);
       showMessage('', 'Сборочная единица успешно перенесён в архив', 's');
     },
@@ -230,9 +217,9 @@ export const useCbedStore = defineStore('cbed', {
      */
     async getOneCbedTechProcess(id: number): Promise<ModelCbed> {
       const res = await Req(`api/cbed/tech-process/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async getOneCbEdById(data: GetOneCbedDtoZodType): Promise<ModelCbed> {
       const result = await Reqi(`api/cbed/one`, {
@@ -251,15 +238,14 @@ export const useCbedStore = defineStore('cbed', {
     },
     async getCbEdOperations(): Promise<ModelCbed[]> {
       const res = await Req(`api/cbed/operation`);
-      if (!res.ok) {
+      if (!res) {
         this.setCbedWithOperationCount(0);
         return [];
       }
-      const result = await res.json();
 
-      this.setCbedWithOperationCount(result?.length || 0);
+      this.setCbedWithOperationCount(res?.length || 0);
 
-      return result;
+      return res;
     },
 
     /**
@@ -298,7 +284,7 @@ export const useCbedStore = defineStore('cbed', {
      */
     async fetchDeficit(data: GetDeficitDtoZodType): Promise<ModelCbed[]> {
       try {
-        const result = await Req(`api/cbed/deficits`, {
+        const res = await Req(`api/cbed/deficits`, {
           method: 'POST',
           headers: {
             Accept: 'application/json',
@@ -307,15 +293,13 @@ export const useCbedStore = defineStore('cbed', {
           body: JSON.stringify(data)
         });
 
-        if (!result.ok) return null;
-
-        const res = await result.json();
+        if (!res) return null;
 
         this.addAllCbed(res);
 
         return res;
       } catch (error) {
-        // Intentionally ignoring the error
+        console.error(error);
       }
     },
     async fetchPaginateDeficit(data: GetDeficitDtoZodType) {

@@ -1,8 +1,7 @@
 <template>
   <div :data-testid="props.dataTestid">
     <BaseImage
-      width="100"
-      heigth="100"
+      style="width: 100px; height: 100px"
       :src="props.documentPath"
       alt=""
       data-testid="AvaTable-Images-documents"

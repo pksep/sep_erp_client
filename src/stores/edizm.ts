@@ -40,18 +40,21 @@ export const useEdizmStore = defineStore('edizm', {
           typeEdizmId: edizm.typeEdizmId
         })
       });
-      const result = await res.json();
+      if (!res) return null;
 
-      this.addEdizm(result);
+      this.addEdizm(res);
     },
 
     async removeEdizm(id: number) {
       const res = await Req(`api/settings/edizm/${id}`, {
         method: 'delete'
       });
-      const result = await res.json();
+
+      if (!res) return null;
+
       this.getAllEdizm();
-      return result;
+
+      return res;
     },
     async fetchUpdateEdizm(ez: UpdateEdizmDtoZodType): Promise<void> {
       const res = await Req(`api/settings/edizm/update`, {
@@ -66,8 +69,9 @@ export const useEdizmStore = defineStore('edizm', {
           short_name: ez.short_name
         })
       });
-      const result = await res.json();
-      this.updateEdizmOne(result);
+      if (!res) return null;
+
+      this.updateEdizmOne(res);
     },
     updateTypeEdizm(edizm) {
       this._typeEdizm = edizm;

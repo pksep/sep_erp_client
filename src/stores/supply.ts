@@ -6,7 +6,8 @@ export const useSupplyStore = defineStore('supply', {
     async getNewNumberOrder(): Promise<string | null> {
       const res = await Req(`api/supply/new-number-order/`);
 
-      if (!res.ok) return null;
+      if (!res) return null;
+
       return await res.text();
     }
   }

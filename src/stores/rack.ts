@@ -32,10 +32,7 @@ export const useRackStore = defineStore('rack', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-
-      const result: ModelRack = await res.json();
-      return result;
+      return res;
     },
 
     async updateRack(data: UpdateRackDto): Promise<ModelRack> {
@@ -48,10 +45,7 @@ export const useRackStore = defineStore('rack', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-
-      const result: ModelRack = await res.json();
-      return result;
+      return res;
     },
 
     /**
@@ -67,10 +61,7 @@ export const useRackStore = defineStore('rack', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-
-      const result: ModelRack = await res.json();
-      return result;
+      return res;
     },
 
     /**
@@ -86,10 +77,7 @@ export const useRackStore = defineStore('rack', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-
-      const result: ModelRack = await res.json();
-      return result;
+      return res;
     },
 
     /**
@@ -105,10 +93,7 @@ export const useRackStore = defineStore('rack', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-
-      const result: ModelRack = await res.json();
-      return result;
+      return res;
     },
 
     async getAllRacks(
@@ -123,21 +108,19 @@ export const useRackStore = defineStore('rack', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.setAllRack(result);
-      return result;
+      this.setAllRack(res);
+      return res;
     },
 
     async getOneRack(id: number): Promise<ModelRack | null> {
       const res = await Req(`api/rack/${id}`);
 
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.setOneRack(result);
-      return result;
+      this.setOneRack(res);
+      return res;
     },
 
     async banRack(rackId: number): Promise<ModelRack> {
@@ -145,19 +128,12 @@ export const useRackStore = defineStore('rack', {
         method: 'delete'
       });
 
-      if (!res.ok) {
-        showMessage(
-          'Ошибка',
-          'К сожалению, на сервер стеллаж не дошел, мы работаем над исправлением',
-          'e'
-        );
-        return null;
-      }
+      if (!res) return null;
 
       showMessage('Успешно', 'Стеллаж успешно перенесён в архив', 's');
-      const result: ModelRack = await res.json();
+
       this.deleteOneRack(rackId);
-      return result;
+      return res;
     },
 
     setAllRack(result) {
