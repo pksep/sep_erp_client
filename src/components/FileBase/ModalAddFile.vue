@@ -136,7 +136,7 @@
                     : 'Такое наименование уже существует'
                 "
                 v-model="state.arrItemsFile[index].NameDocument"
-                @update:model-value="checkUniqueName(index)"
+                @update:model-value="checkUniqueName()"
                 required
                 :data-testid="`${props.dataTestid}-Input-FileName`"
               />
@@ -258,39 +258,40 @@ const state = reactive({
   )
 });
 
-const checkUniqueName = debounce(async (index: number): Promise<void> => {
-  const currentFile =
-    state.arrItemsFile[index].NameDocument +
-    '.' +
-    state.arrItemsFile[index].extension;
-
-  const id = await filesStore.checkNameUniq(currentFile);
-
+const checkUniqueName = debounce(async (): Promise<void> => {
   const fileMap = new Map<string, number[]>();
 
-  state.arrItemsFile.forEach((file, index) => {
+  state.arrItemsFile.forEach((file, idx) => {
     const fileName = file.NameDocument + '.' + file.extension;
     if (!fileMap.has(fileName)) {
       fileMap.set(fileName, []);
     }
-    fileMap.get(fileName)!.push(index);
+    fileMap.get(fileName)!.push(idx);
   });
 
-  state.arrItemsFile = state.arrItemsFile.map((file, idx) => {
+  const uniqueNames = Array.from(fileMap.keys());
+  const resultsMap = new Map<string, number | boolean>();
+
+  for (const fileName of uniqueNames) {
+    const id = await filesStore.checkNameUniq(fileName);
+    resultsMap.set(fileName, id);
+  }
+
+  state.arrItemsFile = state.arrItemsFile.map(file => {
     const fileName = file.NameDocument + '.' + file.extension;
     const indices = fileMap.get(fileName) || [];
-
     const hasDuplicates = indices.length > 1;
+    const id = resultsMap.get(fileName);
 
     return {
       ...file,
-      isUnique: index === idx ? Boolean(!id) && !hasDuplicates : !hasDuplicates
+      isUnique: Boolean(!id) && !hasDuplicates
     };
   });
 }, 300);
 
 const addFiles = async (getFormData = 'pushfile') => {
-  if (state.arrItemsFile.some(f => f.isUnique && !f.newVersion)) {
+  if (state.arrItemsFile.some(f => !f.isUnique && !f.newVersion)) {
     showMessage('', 'Файл с таким именем уже существует', 'w');
     return;
   }
@@ -343,6 +344,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     type: 'w',
     message: 'Файлы переданы на сервер для обработки'
   });
+
   filesStore.addFileByParam(res);
 
   closeModal();
