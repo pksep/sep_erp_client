@@ -39,7 +39,7 @@
 
         <template v-if="comment.replies_count > 3">
           <p
-            v-if="i === 2 && comment.replies?.length < comment.replies_count"
+            v-if="i === 2 && comment.replies.length < comment.replies_count"
             class="link"
             @click="() => toggleShowButton(comment.thread_id)"
           >
@@ -47,6 +47,14 @@
           </p>
         </template>
       </div>
+
+      <p
+        v-if="isShowedAllReplies"
+        class="link"
+        @click="() => toggleShowButton(comment.thread_id)"
+      >
+        Скрыть
+      </p>
     </div>
   </div>
 </template>
@@ -82,10 +90,13 @@ const toggleReply = () => {
 
 const toggleShowButton = async (threadId: string): Promise<void> => {
   if (isShowedAllReplies.value) {
+    commentEntityStore.setLength(threadId, 3);
     isShowedAllReplies.value = false;
     return;
   }
+
   await commentEntityStore.fetchOneThread(threadId);
+  isShowedAllReplies.value = !isShowedAllReplies.value;
 };
 
 const sendReply = (content: string, repliedId?: string) => {
