@@ -93,6 +93,7 @@
               >
                 Осталось дней
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 width="179"
@@ -100,6 +101,7 @@
               >
                 Основание
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 width="179"
@@ -107,6 +109,7 @@
               >
                 Покупатель
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 width="122"
@@ -114,6 +117,7 @@
               >
                 Уровень комплектации
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 width="101"
@@ -121,6 +125,7 @@
               >
                 Статус
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 :width="props.inModal ? '157' : '181'"
@@ -128,6 +133,7 @@
               >
                 Дата по срочности
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 style="padding-inline: 10px"
@@ -136,6 +142,7 @@
               >
                 Дата плановой отгрузки
               </YTableTh>
+
               <YTableTh
                 class="table-yui-kit__th colored"
                 width="119"
@@ -143,6 +150,7 @@
               >
                 Дата фактической отгрузки
               </YTableTh>
+
               <YTableTh
                 v-if="props.inModal"
                 width="120"
@@ -151,6 +159,7 @@
               >
                 Н/Ч требуется
               </YTableTh>
+
               <YTableTh
                 v-if="props.inModal"
                 width="120"
@@ -159,6 +168,7 @@
               >
                 Н/Ч выполнено
               </YTableTh>
+
               <YTableTh
                 v-if="props.inModal"
                 width="120"
@@ -166,6 +176,30 @@
                 :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
               >
                 Н/Ч осталось
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th table-yui-kit__cell_time-on-mo colored"
+                width="85"
+                :data-testid="`${props.dataTestid}-Thead-TimeMetalloworking`"
+              >
+                Время на МО ч/мин
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th table-yui-kit__cell_time-on-assembly colored"
+                width="90"
+                :data-testid="`${props.dataTestid}-Thead-TimeAssemble`"
+              >
+                Время на сборку ч/мин
+              </YTableTh>
+
+              <YTableTh
+                class="table-yui-kit__th table-yui-kit__cell_total-time colored"
+                width="120"
+                :data-testid="`${props.dataTestid}-Thead-TimeAtAll`"
+              >
+                Общая трудоемкость ч/мин
               </YTableTh>
             </YHeadTableRow>
           </template>
@@ -193,6 +227,7 @@
               ]"
               :data-testid="`${props.dataTestid}-Tbody-TableRow${shipments.id}`"
             >
+              <!-- checkbox -->
               <YTableTd
                 class="table-yui-kit__td center"
                 width="50"
@@ -214,6 +249,8 @@
                   :disabled="isDisabledStatus(shipments.status)"
                 />
               </YTableTd>
+
+              <!-- Действия -->
               <YTableTd
                 class="p-5"
                 width="26"
@@ -246,6 +283,7 @@
                 />
               </YTableTd>
 
+              <!-- Номер -->
               <YTableTd
                 class="table-yui-kit__td center"
                 width="64"
@@ -254,6 +292,7 @@
                 {{ index + 1 }}
               </YTableTd>
 
+              <!-- Номер заказа -->
               <YTableTd
                 class="table-yui-kit__td left"
                 width="116"
@@ -262,6 +301,7 @@
                 {{ shipments.number_order }}
               </YTableTd>
 
+              <!-- Артикл -->
               <YTableTd
                 class="table-yui-kit__td left"
                 width="119"
@@ -272,6 +312,7 @@
                 }}
               </YTableTd>
 
+              <!-- Наименование -->
               <YTableTd
                 class="table-yui-kit__td left link"
                 :width="props.inModal ? '190' : '251'"
@@ -291,6 +332,8 @@
                   <DiscontinuedIcon v-if="shipments.product?.discontinued" />
                 </div>
               </YTableTd>
+
+              <!-- Количество шт -->
               <YTableTd
                 class="table-yui-kit__td center"
                 width="69"
@@ -298,6 +341,8 @@
               >
                 {{ shipments.kol }}
               </YTableTd>
+
+              <!-- кол-во дней -->
               <YTableTd
                 class="table-yui-kit__td center"
                 width="69"
@@ -310,6 +355,8 @@
                   )
                 }}
               </YTableTd>
+
+              <!-- Осталось дней -->
               <YTableTd
                 class="table-yui-kit__td center"
                 :class="{ color_red: daysToGo(shipments.date_shipments) < 0 }"
@@ -318,6 +365,8 @@
               >
                 {{ daysToGo(shipments.date_shipments) }}
               </YTableTd>
+
+              <!-- Основное -->
               <YTableTd
                 :class="{
                   'table-yui-kit__td left': true,
@@ -336,6 +385,8 @@
               >
                 {{ shipments.base ? shortText(shipments.base) : '-' }}
               </YTableTd>
+
+              <!-- Покупатель -->
               <YTableTd
                 :class="{
                   'table-yui-kit__td left': true,
@@ -352,6 +403,8 @@
                     : 'нет'
                 }}
               </YTableTd>
+
+              <!-- Уровень комплектации -->
               <YTableTd
                 class="table-yui-kit__td"
                 width="122"
@@ -368,6 +421,8 @@
                   {{ (shipments?.lvl_complectation || 0) + '%' }}
                 </div>
               </YTableTd>
+
+              <!-- Статус -->
               <YTableTd
                 class="table-yui-kit__td left"
                 width="100"
@@ -390,6 +445,8 @@
                   disabled
                 />
               </YTableTd>
+
+              <!-- Дата по срочности -->
               <YTableTd
                 class="table-yui-kit__td left calendar__td"
                 :width="props.inModal ? '157' : '181'"
@@ -405,6 +462,8 @@
                   :data-testid="`${props.dataTestid}-UrgencyCalendar`"
                 />
               </YTableTd>
+
+              <!-- Дата плановой отгрузки -->
               <YTableTd
                 class="table-yui-kit__td left"
                 width="119"
@@ -412,6 +471,8 @@
               >
                 {{ dateToFormat(shipments.date_shipments) }}
               </YTableTd>
+
+              <!-- Дата фактической отгрузки -->
               <YTableTd
                 class="table-yui-kit__td left"
                 width="119"
@@ -424,6 +485,42 @@
                     : '-'
                 }}
               </YTableTd>
+
+              <!-- Время на МО ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td table-yui-kit__cell_time-on-mo center"
+                width="85"
+                :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+              >
+                {{
+                  calculateProducitonTime(
+                    shipments?.product?.production_time_metalloworking
+                  )
+                }}
+              </YTableTd>
+
+              <!-- Время на сборку ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td table-yui-kit__cell_time-on-assembly center"
+                width="90"
+                :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+              >
+                {{
+                  calculateProducitonTime(
+                    shipments?.product?.production_time_assemble
+                  )
+                }}
+              </YTableTd>
+
+              <!-- Общая трудоемкость ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td table-yui-kit__cell_total-time center"
+                width="104"
+                :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+              >
+                {{ calculateTotalProducitonTime(shipments?.product) }}
+              </YTableTd>
+
               <YTableTd
                 v-if="props.inModal"
                 width="120"
@@ -447,6 +544,44 @@
                 :data-testid="`${props.dataTestid}-Tbody-StartPutIt${shipments.id}`"
               >
                 -
+              </YTableTd>
+            </YTableRow>
+
+            <YTableRow
+              v-if="state.getShipments?.length"
+              class="table-yui-kit__tr table-yui-kit__tr_total"
+              :data-testid="`${props.dataTestid}-Tbody-Total`"
+            >
+              <YTableTd
+                colspan="15"
+                class="table-yui-kit__td table-yui-kit__td_result"
+                :data-testid="`${props.dataTestid}-Tbody-Total-Result`"
+              >
+                Итого:
+              </YTableTd>
+
+              <!-- Время на МО ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td center table-yui-kit__cell_time-on-mo"
+                :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnMO`"
+              >
+                {{ state.totalMetalloworkingTime }}
+              </YTableTd>
+
+              <!-- Время на сборку ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td center table-yui-kit__cell_time-on-assembly"
+                :data-testid="`${props.dataTestid}-Tbody-Total-TimeOnAssembly`"
+              >
+                {{ state.totalAssemblyTime }}
+              </YTableTd>
+
+              <!-- Общая трудоемкость ч/мин -->
+              <YTableTd
+                class="table-yui-kit__td center table-yui-kit__cell_total-time"
+                :data-testid="`${props.dataTestid}-Tbody-Total-TotalTime`"
+              >
+                {{ state.totalTime }}
               </YTableTd>
             </YTableRow>
           </template>
@@ -507,7 +642,10 @@ import { showMessage, toShortText } from '@/utils/';
 import {
   dateToFormat,
   IzdType,
-  ModelShipments
+  ModelShipments,
+  ProductionTimeType,
+  OperationTime,
+  ModelProduct
 } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -526,6 +664,7 @@ import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeFromMinute } from '@/utils/time';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -592,7 +731,10 @@ const state = reactive({
   selectedProductId: null,
   modalBuyerId: null,
   showModalBuyer: false,
-  selectedShipments: []
+  selectedShipments: [],
+  totalMetalloworkingTime: getTimeFromMinute(0),
+  totalAssemblyTime: getTimeFromMinute(0),
+  totalTime: getTimeFromMinute(0)
 });
 
 const unmountCloseModal = (): void => {
@@ -726,6 +868,30 @@ const dateDifferenceHandle = (date1: string, date2: string) => {
   return Math.ceil(diffInDays);
 };
 
+const calculateProducitonTime = (operationTime: ProductionTimeType): string => {
+  if (!operationTime) return '0.00 / 0';
+
+  const productionTime = new OperationTime(operationTime);
+
+  return `${Number((productionTime.count / 60).toFixed(2))} / ${Math.ceil(productionTime.count)}`;
+};
+
+const calculateTotalProducitonTime = (entity: ModelProduct): string => {
+  if (!entity) return '0.00 / 0';
+
+  const productionTimeAssemble = new OperationTime(
+    entity.production_time_assemble
+  );
+  const productionTimeMetalloworking = new OperationTime(
+    entity.production_time_metalloworking
+  );
+
+  const totalProductionTime =
+    productionTimeAssemble.count + productionTimeMetalloworking.count;
+
+  return `${Number((totalProductionTime / 60).toFixed(2))} / ${Math.ceil(totalProductionTime)}`;
+};
+
 const daysToGo = (isoDateString: string) => {
   const different = dateDifferenceHandle(
     new Date().toISOString(),
@@ -773,13 +939,20 @@ const updateData = async () => {
     state.activedShipment = null;
     emit('unmount', null);
   }
-  await shipmentsStore.fetchShipmentsPagination({
+  const res = await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
     status: props.shipmentStatus,
     dateRange: state.range,
     companyId: state.buyerIdFromProps,
     searchStr: state.searchString
   });
+
+  const { assembleTime, metaloworkingTime, totalTime } =
+    res.resultProductionTime;
+
+  state.totalTime = getTimeFromMinute(totalTime);
+  state.totalAssemblyTime = getTimeFromMinute(assembleTime);
+  state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
   state.loader = false;
 };
 
@@ -921,10 +1094,13 @@ div.shipments-content {
 
 .shipments-table {
   max-height: calc(100vh - 320px);
+  color: var(--black3);
 
   & th {
     line-height: 18px;
     height: 66px;
+
+    --th-horizontal-padding: 4px;
   }
 
   & td {
@@ -972,5 +1148,46 @@ div.shipments-content {
 
 td.calendar__td {
   hyphens: auto;
+}
+
+.table-yui-kit__cell_time-on-assembly,
+.table-yui-kit__cell_time-on-mo,
+.table-yui-kit__cell_total-time {
+  position: sticky;
+  right: 0;
+}
+
+.table-yui-kit__cell_time-on-assembly {
+  right: 120px;
+}
+
+.table-yui-kit__cell_time-on-mo {
+  right: 210px;
+}
+
+td:is(
+    .table-yui-kit__cell_time-on-assembly,
+    .table-yui-kit__cell_time-on-mo,
+    .table-yui-kit__cell_total-time
+  ) {
+  background-color: var(--white);
+}
+
+.table-yui-kit__tr_total {
+  position: sticky;
+  bottom: 0;
+}
+
+.table-yui-kit__tr_total td {
+  background-color: var(--white);
+}
+
+.table-yui-kit__tr:nth-child(2n) td {
+  background-color: var(--blue15);
+}
+
+.table-yui-kit__td_result {
+  font-size: 16px;
+  font-weight: 700;
 }
 </style>

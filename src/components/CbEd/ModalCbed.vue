@@ -172,21 +172,132 @@
           :data-testid="`${props.dataTestid}-CategoryCharactestic-Border`"
         >
           <div
-            class="short-information__characteristic short-information__characteristic_har"
+            class="short-information__characteristic__scoped short-information__characteristic_har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+          >
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+            </span>
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              ЕИ
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+              >Значение
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic__scoped short-information__characteristic_har"
             v-for="har in state.selectedCbEd.characteristic"
             :key="har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              {{ har?.name }}
+            </span>
+            <span
               class="short-information__characteristic-title"
               :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
             >
-              {{ har?.name }}({{ har.ez }})
+              {{ har.ez }}
             </span>
             <span
-              class="short-information__characteristic-items"
+              class="short-information__characteristic-items short-information__characteristic-title"
               :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >{{ har?.znach }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic__scoped short-information__characteristic_har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+          >
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              Общее время на металлообработку
+            </span>
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              ч
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+              >{{
+                calculateProducitonTime(
+                  state.selectedCbEd.production_time_metalloworking
+                )
+              }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic__scoped short-information__characteristic_har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+          >
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              Общее время на сборку
+            </span>
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              ч
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+            >
+              {{
+                calculateProducitonTime(
+                  state.selectedCbEd.production_time_assemble
+                )
+              }}
+            </span>
+          </div>
+          <div
+            class="short-information__characteristic__scoped short-information__characteristic_har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+          >
+            <span
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              Общая трудоемкость
+            </span>
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
+              ч
+            </span>
+            <span
+              class="short-information__characteristic-items short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
+              >{{
+                Number(
+                  calculateProducitonTime(
+                    state.selectedCbEd.production_time_metalloworking
+                  ) +
+                    calculateProducitonTime(
+                      state.selectedCbEd.production_time_assemble
+                    )
+                ).toFixed(2)
+              }}
             </span>
           </div>
         </div>
@@ -290,7 +401,9 @@ import {
   ActionEntityTypes,
   IzdType,
   ModuleInclude,
-  openInNewTab
+  openInNewTab,
+  ProductionTimeType,
+  OperationTime
 } from '@sep-erp-server/zod-shared';
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory';
@@ -328,6 +441,33 @@ const countOperation = computed(
 
 const mediaSliderRef = ref(null);
 
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      if (!props.id) closeModal();
+      await updateCbedForModal();
+    }
+  }
+);
+
+watchEffect(() => {
+  if (!state.selectedCbEd) return;
+  const { cbed, products } = state.selectedCbEd;
+  state.getAccessoryFields = { cbeds: cbed, products };
+});
+
+watchEffect(() => {
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.listCbed,
+      detal: state.listDetal,
+      pokDet: state.listPokDet,
+      material: state.materialList
+    }
+  });
+});
+
 const openInNewTabHandle = () => {
   const route = router.resolve({
     name: 'cbed-edit',
@@ -355,6 +495,12 @@ const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
 
+const calculateProducitonTime = (operationTime: ProductionTimeType): number => {
+  if (!operationTime) return 0;
+  const productionTime = new OperationTime(operationTime);
+  return Number((productionTime.count / 60).toFixed(2));
+};
+
 const openDrafts = async () => {
   state.loader = true;
   const result = await cbedStore.openDraftsCbed(state.selectedCbEd.id);
@@ -367,17 +513,6 @@ const openDrafts = async () => {
 const closeModal = (): void => {
   emits('unmount');
 };
-
-watchEffect(() => {
-  state.tableSpecification = useSpecificationItems({
-    entity: {
-      cbed: state.listCbed,
-      detal: state.listDetal,
-      pokDet: state.listPokDet,
-      material: state.materialList
-    }
-  });
-});
 
 const updateCbedForModal = async (): Promise<void> => {
   state.loader = true;
@@ -404,22 +539,6 @@ const updateCbedForModal = async (): Promise<void> => {
   if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
 };
 
-watch(
-  () => props.open,
-  async () => {
-    if (props.open) {
-      if (!props.id) closeModal();
-      await updateCbedForModal();
-    }
-  }
-);
-
-watchEffect(() => {
-  if (!state.selectedCbEd) return;
-  const { cbed, products } = state.selectedCbEd;
-  state.getAccessoryFields = { cbeds: cbed, products };
-});
-
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
 };
@@ -430,5 +549,30 @@ const changeSlide = (id: number): void => {
 
 .short-information__characteristic_har:last-child {
   border-bottom: 0;
+}
+
+.short-information__characteristic__scoped {
+  display: grid;
+  grid-template-columns: 0.4fr 0.3fr 0.3fr;
+  align-items: center;
+
+  & .short-information__characteristic-title {
+    padding: 11.5px 8px;
+    font-size: 14px;
+    border-right: 0.5px solid var(--grey3);
+    border-bottom: 0.5px solid var(--grey3);
+    color: #1d2433;
+    text-align: center;
+  }
+
+  & .short-information__characteristic-title__blue {
+    background: var(--blue9);
+    width: 100%;
+    height: 100%;
+    display: flex;
+    font-weight: bold;
+    align-items: center;
+    justify-content: center;
+  }
 }
 </style>
