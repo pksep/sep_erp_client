@@ -78,7 +78,7 @@ const useTableProductionTaskModal = () => {
       timeToProductionMyQuantity: getTimeFromMinute(
         item.operationExecutionTime * item.myQuantity
       ),
-      accessPlaned: productionOperationPos.maxAvailable || 0,
+      accessPlaned: productionOperationPos?.maxAvailable || 0,
       planedByProductionTask: productionOperationPos.countByProductionTask || 0,
       attention: entity.attention || false,
       discontinued: entity.discontinued || false
