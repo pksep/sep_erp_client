@@ -107,12 +107,8 @@ const response = (list): void => {
 };
 
 const responseAdd = (): void => {
-  if (props.getOne) {
-    state.isDisabledAdd = true;
-  } else {
-    stateSelect.isDisabled = true;
-    state.isDisabledAdd = true;
-  }
+  state.isDisabledAdd = true;
+  stateSelect.isDisabled = true;
 };
 
 onMounted(() => {

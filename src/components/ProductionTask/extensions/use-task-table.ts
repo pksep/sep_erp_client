@@ -21,6 +21,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     status: StatusProductionTaskEnum;
     responsibleUserIds: number[] | number | null;
     productionOperationType: StockOrderType | undefined | null;
+    searchValue?: string;
     isCanWatch: boolean;
   }>({
     isScrolling: false,
@@ -28,11 +29,12 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     status: StatusProductionTaskEnum.active,
     responsibleUserIds: null,
     productionOperationType: null,
+    searchValue: '',
     isCanWatch: true
   });
 
   watch(
-    [() => state.status],
+    [() => state.status, () => state.searchValue],
     async () => {
       if (!state.isCanWatch) return;
       clearPagination();
@@ -52,7 +54,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
       const params: GetProductionTaskDtoZodType = {
         page: state.page,
         status: state.status,
-        responsibleUserIds: []
+        responsibleUserIds: [],
+        searchValue: state.searchValue
       };
 
       if (
@@ -102,8 +105,18 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   const paginationFetch = async (): Promise<void> => {
     if (getProductionTask.value.length) {
       state.page += 1;
-      await fetchProductionTask();
+      return await fetchProductionTask();
     }
+  };
+
+  // Заменяет значение поиска
+  const unmountSearchValue = (value: string): void => {
+    state.searchValue = value;
+  };
+
+  // Обрабатывает изменение статуса
+  const unmountChangeStatus = (status: StatusProductionTaskEnum): void => {
+    state.status = status;
   };
 
   /**
@@ -122,6 +135,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   };
 
   onUnmounted(() => {
+    productionTaskStore.cleanProductionTask();
     state.isCanWatch = false;
     state.status = StatusProductionTaskEnum.active;
     state.page = 0;
@@ -134,7 +148,9 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     callPagination,
     fetchProductionTask,
     paginationFetch,
-    state
+    state,
+    unmountSearchValue,
+    unmountChangeStatus
   };
 };
 
