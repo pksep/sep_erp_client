@@ -27,6 +27,13 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       }
     },
 
+    async fetchOneThread(id: string): Promise<void> {
+      this._loading = true;
+      const result = await Reqi(`api/comments/by-thread/${id}`);
+
+      this.setThreadEntity(result);
+    },
+
     async createCommentEntity(data): Promise<void> {
       const result = await Reqi(`api/comments/create`, {
         headers: {
@@ -50,6 +57,13 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       this._loading = false;
     },
 
+    setThreadEntity(data): void {
+      const index = this._commentEntities.find(
+        comment => comment.thread_id === data.thread_id
+      );
+      this._commentEntities[index] = data;
+    },
+
     pushCommentsEntities(data): void {
       this._commentEntities = [...this._commentEntities, ...data.rows];
       this._commentEntitiesCount = data.count;
@@ -66,10 +80,6 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       ).replies;
       if (!replies) {
         this._commentEntities.find(item => item.thread_id === id).replies = [];
-      } else if (replies.length === 3) {
-        this._commentEntities
-          .find(item => item.thread_id === id)
-          .replies.shift();
       }
       this._commentEntities
         .find(item => item.thread_id === id)

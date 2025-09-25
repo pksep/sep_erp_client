@@ -2,7 +2,12 @@
   <div class="comment-item">
     <div class="comment-item-content">
       <div class="comment-item-header">
-        <img src="/img/avatar.svg" alt="user-image" />
+        <YAvatar
+          class="comment-item__avatar"
+          is-icon
+          :url="PATH_TO_FILE_CDN + comment.user.image"
+          alt="user-image"
+        />
         <p class="comment-item-name">{{ comment.user.login }}</p>
         <p class="comment-item-time">{{ getLocalDate(comment.created_at) }}</p>
       </div>
@@ -21,11 +26,8 @@
     </div>
 
     <div v-if="comment.replies?.length" class="replies">
-      <p v-if="comment.replies?.length === 3" class="link">
-        Показать следующие комментарии
-      </p>
       <div
-        v-for="reply in comment.replies"
+        v-for="(reply, i) in comment.replies"
         :key="reply.id"
         class="comment-item reply-item"
       >
@@ -34,6 +36,16 @@
           nested-item
           @reply="newVal => sendReply(newVal, reply.id)"
         />
+
+        <template v-if="comment.replies_count > 3">
+          <p
+            v-if="i === 2 && comment.replies?.length < comment.replies_count"
+            class="link"
+            @click="() => toggleShowButton(comment.thread_id)"
+          >
+            Показать следующие комментарии
+          </p>
+        </template>
       </div>
     </div>
   </div>
@@ -43,6 +55,10 @@
 import { ref } from 'vue';
 import ContentEditor from '@/UI/ContentEditor.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { useCommentEntityStore } from '@/stores/comment-entity';
+
+const commentEntityStore = useCommentEntityStore();
 
 const props = defineProps<{
   comment: any;
@@ -53,6 +69,7 @@ const commentText = ref('');
 const editor = ref(null);
 
 const isReplying = ref(false);
+const isShowedAllReplies = ref(false);
 
 const toggleReply = () => {
   commentText.value = '';
@@ -61,6 +78,14 @@ const toggleReply = () => {
   setTimeout(() => {
     editor.value?.addSpanLink(props.comment.user.login);
   }, 0);
+};
+
+const toggleShowButton = async (threadId: string): Promise<void> => {
+  if (isShowedAllReplies.value) {
+    isShowedAllReplies.value = false;
+    return;
+  }
+  await commentEntityStore.fetchOneThread(threadId);
 };
 
 const sendReply = (content: string, repliedId?: string) => {
@@ -131,9 +156,9 @@ const sendReply = (content: string, repliedId?: string) => {
 
 .replies {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
 
-  & > .link {
+  & .link {
     margin: 0;
     padding: 5px 0 16px 32px;
   }
@@ -145,5 +170,9 @@ const sendReply = (content: string, repliedId?: string) => {
     background-color: transparent;
     border: none;
   }
+}
+
+.comment-item__avatar {
+  --size-avatar: 35px;
 }
 </style>
