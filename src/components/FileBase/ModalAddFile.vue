@@ -397,6 +397,8 @@ const mountAddFile = async (): Promise<void> => {
         state.arrItemsFile.push(...[arr[index]]);
       });
     }
+
+    await checkUniqueName();
   }
 };
 
