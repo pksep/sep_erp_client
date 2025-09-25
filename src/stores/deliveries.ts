@@ -1,4 +1,3 @@
-import { showMessage } from '@/utils';
 import Req from '@/utils/req';
 import {
   AllDeliveryPaginationDtoZodType,
@@ -30,14 +29,9 @@ export const useDeliveriesStore = defineStore('deliveries', {
         body: JSON.stringify(data)
       });
 
-      const result = await res.json();
-      if (!res.ok) {
-        if (res.status === 400) {
-          showMessage('', result.message, 'w');
-        }
-        return null;
-      }
-      return result;
+      if (!res) return null;
+
+      return res;
     },
 
     async fetchGetDeliveriesPagination(
@@ -52,33 +46,31 @@ export const useDeliveriesStore = defineStore('deliveries', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.setAllDeliveriesPagination(result);
-      return result;
+      this.setAllDeliveriesPagination(res);
+      return res;
     },
     async getOneDelivery(id: number) {
       const res = await Req(`api/deliveries/${id}`);
-      if (!res.ok) return false;
-      const result = res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async updateDeliveries(data) {
       const res = await Req(`api/deliveries/update`, {
         method: 'POST',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res) return false;
       return true;
     },
     async fetchGetDeliveriesComing() {
       const res = await Req(`api/waybill/deliveriedcoming`);
-      if (!res.ok) return false;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.setAllDeliveries(result);
-      return result;
+      this.setAllDeliveries(res);
+      return res;
     },
     setAllDeliveries(result) {
       this._deliveries = result;
