@@ -173,7 +173,7 @@
                   data-testid="ComplectKit-TableHeader-Comment"
                   rowspan="3"
                 >
-                  Примечание
+                  Комментарии
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-Popover"

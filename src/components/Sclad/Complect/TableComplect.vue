@@ -131,7 +131,7 @@
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-Comment`"
         >
-          Примечание
+          Комментарии
         </YTableTh>
 
         <YTableTh
