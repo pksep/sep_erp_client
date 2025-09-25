@@ -15,16 +15,12 @@ export const useTechProcess = defineStore('techProcess', {
         body: data
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      return res;
     },
     async fetchTechProcess(id: number): Promise<ModelTechProcess> {
       const res = await Req(`api/tech-process/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
 
-      return result;
+      return res;
     }
   }
 });

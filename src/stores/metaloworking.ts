@@ -38,10 +38,9 @@ export const useMetalworkingStore = defineStore('metalworking', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
-      const result = await res.json();
+      if (!res) return null;
 
-      return result;
+      return res;
     },
 
     async fetchMetalloworkingByDetalIdLight(
@@ -67,9 +66,9 @@ export const useMetalworkingStore = defineStore('metalworking', {
      */
     async fetchMetaloworkingByIdLight(id: number): Promise<ModelMetaloworking> {
       const res = await Req(`api/metaloworking/light/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async fetchMetaloworkingPagination(
       data: GetMetaloworkingPaginationDtoZodType
@@ -94,19 +93,19 @@ export const useMetalworkingStore = defineStore('metalworking', {
       const res = await Req(`api/metaloworking/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       this.deleteMetalloworking(id);
-      return result;
+      return res;
     },
     async fetchCombackMetallowork(id: number): Promise<number> {
       const res = await Req(`api/metaloworking/comback/${id}`, {
         method: 'put'
       });
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       this.deleteMetalloworking(id);
-      return result;
+      return res;
     },
     async fetchAllMetalloworkingOperationPagination(
       data: GetMetaloworkingByOperationPaginationDtoZodType
@@ -143,10 +142,9 @@ export const useMetalworkingStore = defineStore('metalworking', {
         method: 'post',
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.addMetallworkingPagination(result);
+      this.addMetallworkingPagination(res);
 
       this._metaloworkings = sortProductionItems<ModelMetaloworking>({
         itemToSort: this._metaloworkings,
@@ -161,7 +159,8 @@ export const useMetalworkingStore = defineStore('metalworking', {
      */
     async fetchExportExcelMetalloworking() {
       const res = await Req(`api/metaloworking/upload_to_excel`);
-      if (!res.ok) return false;
+      if (!res) return null;
+
       const blob = await res.blob();
 
       return blob;
