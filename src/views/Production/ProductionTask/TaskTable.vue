@@ -57,6 +57,17 @@
         </YTableTh>
       </YHeadTableRow>
     </template>
+
+    <template v-if="isSearch" #search>
+      <YSearch
+        class="task-table__search"
+        show-history
+        placeholder="Поиск по обозначению, наименованию и номеру ПЗ"
+        @enter="handleSearch"
+        @choosed="handleSearch"
+      />
+    </template>
+
     <template #body>
       <YTableRow
         v-for="(item, inx) of state.getProductionTask"
@@ -193,7 +204,7 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onUnmounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
@@ -207,6 +218,7 @@ interface ITaskTableProps {
   responsibleUserIds?: number | number[];
   productionOperationType?: StockOrderType;
   inModal?: boolean;
+  isSearch?: boolean;
 }
 
 const productionTaskStore = useProductionTaskStore();
@@ -214,7 +226,8 @@ const productionTaskStore = useProductionTaskStore();
 const props = withDefaults(defineProps<ITaskTableProps>(), {
   showStatus: true,
   status: StatusProductionTaskEnum.active,
-  inModal: false
+  inModal: false,
+  isSearch: false
 });
 
 const state = reactive({
@@ -224,7 +237,8 @@ const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   getProductTaskCount: computed(
     () => productionTaskStore.getProductionTaskCount
-  )
+  ),
+  searchValue: ''
 });
 
 const emits = defineEmits<ITaskTableEmit>();
@@ -242,12 +256,21 @@ const dbClick = (item: any): void => {
   emits('unmount-dbclick', item);
 };
 
-const click = (item: any): void => {
-  state.selectItem = state.selectItem?.id === item.id ? null : item;
+const click = (item: any | null): void => {
+  if (item === null) {
+    state.selectItem = null;
+  } else {
+    state.selectItem = state.selectItem?.id === item.id ? null : item;
+  }
   emits('unmount-click', state.selectItem);
 };
 
-onMounted(async () => {
+const handleSearch = (value: string): void => {
+  click(null);
+  emits('unmount-search', value);
+};
+
+onUnmounted(() => {
   productionTaskStore.cleanProductionTask();
 });
 </script>

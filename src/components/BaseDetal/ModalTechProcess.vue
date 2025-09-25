@@ -524,18 +524,10 @@ const openHistory = (): void => {
   state.historyShow = true;
 };
 
-onUnmounted(() => {
-  closeModal();
-});
-
 const closeModal = () => {
   state.openModal = false;
 
-  emits('unmount', {
-    id: props.techProcessId,
-    opers: state.allOperationNewList,
-    operations: state.allOperationNewList
-  });
+  emits('close');
 };
 
 const saveTechProcess = async () => {
@@ -564,6 +556,8 @@ const saveTechProcess = async () => {
   const res = await techProcessStore.createTechProcess(state.formData);
   state.formData = null;
   if (res) {
+    console.log('save tech');
+
     emits('unmount', {
       id: res.id,
       opers: state.allOperationNewList,
@@ -629,7 +623,12 @@ onMounted(async () => {
   }
   state.openModal = true;
 });
+
+onUnmounted(() => {
+  closeModal();
+});
 </script>
+
 <style scoped>
 table.table-yui-kit {
   width: 100%;
