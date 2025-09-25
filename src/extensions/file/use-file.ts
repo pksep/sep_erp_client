@@ -19,7 +19,7 @@ const useFile = () => {
     let pathToCdn = PATH_TO_FILE_CDN;
 
     if (window.location.hostname === 'localhost')
-      pathToCdn = PATH_TO_SERVER + '/api/documents/cdn/';
+      pathToCdn = PATH_TO_SERVER + 'api/documents/cdn/';
 
     // если передали полный путь, то просто возвращаем с токеном
     if (filePath.startsWith(pathToCdn)) {
@@ -29,6 +29,11 @@ const useFile = () => {
     return pathToCdn + filePath + '?jwt=' + token;
   };
 
+  /**
+   * Вызывает скачивание файла
+   * @param filePath
+   * @returns
+   */
   const downloadFile = async (filePath: string): Promise<void> => {
     if (filePath === '') {
       return;
@@ -45,7 +50,7 @@ const useFile = () => {
     if (!response.ok)
       throw new Error(`Failed to fetch file: ${response.statusText}`);
 
-    const body = await response.json();
+    const body = getDecompressJson(await response.text());
 
     const name = body.filename;
 
@@ -66,6 +71,7 @@ const useFile = () => {
     URL.revokeObjectURL(url); // Освобождаем память
   };
 
+  // Возвращает путь до файла в minio
   const getLoadFile = async (
     url: string
   ): Promise<{
@@ -82,14 +88,14 @@ const useFile = () => {
       return null;
     }
 
-    const text = await response.text();
-    console.log('text', text);
+    const json = getDecompressJson(await response.text());
 
+    return json;
+  };
+
+  const getDecompressJson = (text: string): any => {
     const decompress = decompressJson(text);
-    console.log('decompress', decompress);
-
     const json = JSON.parse(decompress);
-    console.log('json', json);
 
     return json;
   };

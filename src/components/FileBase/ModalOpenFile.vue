@@ -452,10 +452,17 @@ const showDocs = file => {
   );
 
   state.fileName = file.path;
+  console.log(file.path);
+
   state.requestUrl = getFilePath(file.path);
+  console.log(state.requestUrl);
 };
 
 const handleOpen = (url: string): void => {
+  if (!url) {
+    showMessage('', 'Нет ссылки на документ', 'w');
+    return;
+  }
   window.open(url, '_blank');
 };
 
@@ -538,6 +545,8 @@ const loadFile = async (): Promise<void> => {
   if (!state.requestUrl) return;
 
   const response = await getLoadFile(state.requestUrl);
+
+  console.log(response);
 
   if (response === null) {
     state.urlImg = '';
