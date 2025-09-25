@@ -226,19 +226,10 @@
 
         <!-- Изображение -->
         <YTableTd data-testid="OperationTable-tdImage" class="center">
-          <img
-            v-if="item.entity?.ava_path"
-            width="100"
-            height="100"
-            :src="state.pathCDN + item.entity?.ava_path"
-            alt=""
-          />
-          <img
-            v-else
-            width="100"
-            height="100"
-            src="@/assets/img/not_fount_img.jpg"
-            alt=""
+          <TableImage
+            class="operation-table__image"
+            :ava-path="item.entity?.ava_path"
+            :ava-alt="item?.entity?.name"
           />
         </YTableTd>
 
@@ -495,6 +486,7 @@ import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
+import TableImage from '@/UI/TableImage.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -800,5 +792,10 @@ td.operation-table__cell_left,
 .operation-table__td_result {
   font-size: 16px;
   font-weight: 700;
+}
+
+.operation-table__image {
+  --width: 100px;
+  --height: 100px;
 }
 </style>

@@ -52,7 +52,8 @@
               .{{ file.typename }}
             </div>
             <template v-else>
-              <img
+              <BaseImage
+                class=""
                 :src="file.url"
                 :alt="file.typename"
                 :data-testid="`${props.dataTestid}-FilePreview`"
@@ -226,6 +227,7 @@ import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

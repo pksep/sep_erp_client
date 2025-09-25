@@ -56,11 +56,11 @@
       </div>
     </div>
   </BasePage>
-  <ModalOneProductionTask
-    :production-task-id="state.selectProductionTaskId"
-    v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
-    :key="state.modalProductionTaskKey"
-    :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
+
+  <ModalOneProductionTaskNew
+    :id="state.selectProductionTaskId"
+    :open="state.isShowProductionModal"
+    @unmount-close="unmountCloseModal"
   />
 </template>
 
@@ -72,7 +72,6 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
-import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
@@ -81,6 +80,7 @@ import { useRoute } from 'vue-router';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { getLastTime } from 'sep-yui';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
@@ -123,7 +123,7 @@ const state = reactive({
   itemReadyToComplectationIds: [],
   loader: true,
   selectProductionTaskId: null,
-  modalProductionTaskKey: null,
+  isShowProductionModal: false,
   filters: null,
   openOrderFilter: false,
   totalTime: 0,
@@ -141,11 +141,15 @@ const unmountChangeOperations = (
   );
 };
 
+const unmountCloseModal = (): void => {
+  state.isShowProductionModal = false;
+};
+
 const dbClickRows = (item: any): void => {
   const { id: _id } = item;
   if (!_id) return showMessage('', 'Произошла ошибка', 'w');
   state.selectProductionTaskId = _id;
-  state.modalProductionTaskKey = uuidv4();
+  state.isShowProductionModal = true;
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {

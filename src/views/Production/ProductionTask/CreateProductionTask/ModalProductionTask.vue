@@ -6,6 +6,12 @@
     @unmount-close="closeModal"
   >
     <template #title>Действующие производственные задания</template>
+
+    <FilterStatus
+      :selected-values="[stateTaskTable.status]"
+      @change="unmountChangeStatus"
+    />
+
     <div
       data-testid="ModalProductionTask-ContentWrapper"
       class="modal-production-task-content"
@@ -20,11 +26,13 @@
 
       <TaskTable
         in-modal
+        is-search
         :show-status="true"
         :production-operation-type="stateTaskTable.productionOperationType"
         data-testid="ModalProductionTask-TaskTable"
         @unmount-click="selectRows"
         @unmount-scroll="callPagination"
+        @unmount-search="unmountSearchValue"
       />
     </div>
     <div
@@ -63,6 +71,7 @@ import { IModalProductionTaskProps } from '@/views/Production/ProductionTask/Cre
 import ModalRight from '@/UI/ModalRight.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 
 const productionTaskStore = useProductionTaskStore();
 const {
@@ -70,14 +79,21 @@ const {
   clearPagination,
   fetchProductionTask,
   paginationFetch,
-  state: stateTaskTable
+  state: stateTaskTable,
+  unmountSearchValue,
+  unmountChangeStatus
 } = useTaskTable({
   decorators: {
     fetch: calle => {
       return async () => {
         try {
           state.loader = true;
-          return await calle();
+          const res = await calle();
+          if (state.getProductionTask.length <= 20 && stateTaskTable.page < 5) {
+            return await paginationFetch();
+          }
+
+          return res;
         } finally {
           state.loader = false;
         }
@@ -126,9 +142,6 @@ const unmountNavOrder = async (
 const init = async (): Promise<void> => {
   clearPagination();
   await fetchProductionTask();
-  if (state.getProductionTask.length <= 20 && stateTaskTable.page < 5) {
-    await paginationFetch();
-  }
 };
 
 watch(
@@ -143,7 +156,7 @@ watch(
 
 <style scoped>
 .modal-production-task-content {
-  height: calc(100vh - 225px);
+  height: calc(100vh - 284px);
   padding: 15px;
   border-radius: 5px;
   background-color: var(--blue15);
@@ -158,6 +171,6 @@ watch(
 }
 
 :deep(.task-table) {
-  height: calc(100vh - 305px);
+  height: calc(100vh - 374px);
 }
 </style>

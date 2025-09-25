@@ -347,7 +347,7 @@
 
 <script setup lang="ts">
 import FileUpload from '@/components/FileUpload/FileUpload';
-import AvatarBlock from '@/components/Users/AvatarBlock';
+import AvatarBlock from '@/components/Users/AvatarBlock.vue';
 import {
   IUsersBlockEmit,
   IUsersBlockProps,
@@ -411,7 +411,9 @@ const defaultDate: IRangeForDatePicker = {
 const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
   defaultRange: defaultDate
 });
+
 const { date: birthday, handleChange: handleChangeBirthday } = useCalendar();
+
 const { date: dateWorkUp, handleChange: handleChangedateWorkUp } =
   useCalendar();
 
@@ -469,9 +471,14 @@ const currentSubdivision = computed<OptionsObject | null>(() => {
 
 const optionsSubdivision = computed<OptionsObject[]>(() => {
   const result = Object.values(EnumSubdivision).map(subdivision => ({
-    key: subdivision,
+    key: subdivision.toString(),
     value: $tt(`userBlock.subdivision.${subdivision}`)
   }));
+
+  result.unshift({
+    key: 'null',
+    value: 'Не выбрано'
+  });
 
   return result;
 });
@@ -721,7 +728,7 @@ watch([() => props.type, () => props.user], async () => {
   if (props.user) {
     if (props.type !== 'create') {
       user.value = {
-        birthday: props.user.birthday,
+        birthday: props.user.birthday ?? null,
         dateUnWork: props.user.dateUnWork,
         dateWork: props.user.dateWork,
         haracteristic: props.user.haracteristic,
