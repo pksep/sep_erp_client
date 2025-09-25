@@ -14,10 +14,9 @@ export const useSettingsStore = defineStore('settings', {
   actions: {
     async fetchDB(): Promise<IAttrFile[]> {
       const res = await Req(`api/settings/db/`);
-      if (res.ok == true) {
-        const result = await res.json();
-        this.setDB(result);
-        return result;
+      if (res) {
+        this.setDB(res);
+        return res;
       }
     },
 
@@ -28,7 +27,8 @@ export const useSettingsStore = defineStore('settings', {
       const res = await Req(`api/settings/db/${name_dump}`, {
         method: 'delete'
       });
-      if (res.ok) this.filterDB(name_dump);
+      if (res) this.filterDB(name_dump);
+
       return res;
     },
 
@@ -36,26 +36,24 @@ export const useSettingsStore = defineStore('settings', {
       const res = await Req(`api/settings/db/load/${name_dump}/${isUpdateDb}`, {
         method: 'PUT'
       });
-      if (!res.ok) return false;
+      if (!res) return false;
     },
     async fetchInactionHors(): Promise<ModelInaction | null> {
       const res = await Req(`api/settings/inaction/`);
-      if (!res.ok) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async fetchChangeInaction(hors: number): Promise<boolean> {
       const res = await Req(`api/settings/inaction/${hors}`, {
         method: 'put'
       });
-      if (!res.ok) return false;
-      return true;
+
+      return Boolean(res);
     },
 
     async fetchDownloadDb(nameDb: string): Promise<boolean> {
       const res = await Req(`api/settings/db/download/${nameDb}`);
-      if (!res.ok) return false;
+      if (!res) return false;
 
       const blob = await res.blob();
       loadFile(blob, nameDb);

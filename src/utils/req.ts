@@ -57,6 +57,26 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   setTimeout(() => window.watchRequest(newRequest), 1000);
 
+  const encoding = result.headers.get('Content-Encoding');
+
+  if (encoding === 'lz-string') {
+    const compressedData = await result.text();
+    const decompressedData = decompressJson(compressedData);
+    const parsedData = JSON.parse(decompressedData);
+
+    if (!result.ok) {
+      showMessage(
+        '',
+        parsedData?.message || 'Произошла ошибка при запросе',
+        'e'
+      );
+
+      return;
+    }
+
+    return parsedData;
+  }
+
   return result;
 }
 
@@ -68,33 +88,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
  */
 export async function Reqi(path: string, options: IReqOptions = {}) {
   const res = await Req(path, options);
-  if (!res.ok) return null;
-
-  const contentLength = res.headers.get('Content-Length');
-  const guard = contentLength === '0' || !contentLength || res.status === 204;
-  const encoding = res.headers.get('Content-Encoding');
-  if (guard) return null;
-
-  if (!res.bodyUsed) {
-    try {
-      if (encoding === 'lz-string') {
-        const compressedData = await res.text();
-        const decompressedData = decompressJson(compressedData);
-        const parsedData = JSON.parse(decompressedData);
-        return parsedData;
-      }
-
-      const result = await res.json();
-      return result;
-    } catch (err) {
-      console.error(
-        '[Reqi]: Ошибка при преобразовании ответа в JSON',
-        err,
-        res
-      );
-      return null;
-    }
-  }
+  return res ? res : null;
 }
 
 window.watchRequest = request => {

@@ -1,4 +1,3 @@
-import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateWaybillDtoZodType,
@@ -33,16 +32,11 @@ export const useWaybillsStore = defineStore('waybills', {
           body: JSON.stringify(data)
         });
 
-        const result = await res.json();
-
-        if (!res.ok) {
-          if (res.status === 400) {
-            showMessage('', result.message, 'e');
-          }
+        if (!res) {
           return null;
         }
 
-        const waybill = await this.fetchWaybillById(result.data.id);
+        const waybill = await this.fetchWaybillById(res.data.id);
         this._waybills.unshift(waybill);
         return waybill;
       } catch (error) {
@@ -59,11 +53,10 @@ export const useWaybillsStore = defineStore('waybills', {
         method: 'POST',
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.setAllWaybill(result);
-      return result;
+      this.setAllWaybill(res);
+      return res;
     },
     async fetchWaybillById(waybill_id: number): Promise<ModelWaybill | null> {
       const result = await Reqi(`api/waybill/${waybill_id}`);
@@ -83,13 +76,11 @@ export const useWaybillsStore = defineStore('waybills', {
           body: JSON.stringify(dto)
         });
 
-        if (!res.ok) return null;
+        if (!res) return null;
 
-        const result = await res.json();
+        this.updateWaybill(res);
 
-        this.updateWaybill(result);
-
-        return result;
+        return res;
       }
     },
 
