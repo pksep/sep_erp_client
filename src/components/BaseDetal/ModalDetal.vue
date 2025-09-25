@@ -129,7 +129,7 @@
           @click="createTechProcess"
           :data-testid="`${props.dataTestid}-Buttons-createTechProcessButton`"
         >
-          Технологический процесс
+          Технологический процесс ({{ countOperation }})
         </YButton>
         <YButton
           type="outline"
@@ -282,7 +282,7 @@
     :entity-id="state.getOneSelectDetal.id"
     :entity-type="IzdType.detal"
     :documents="state.getOneSelectDetal.documents"
-    @unmount="unmount_tech_process"
+    @unmount="unmountTechProcess"
     :tech-process-id="state.techProcess?.id"
     :data-testid="`${props.dataTestid}-ModalTechProcess${state.techProcessKey}`"
   />
@@ -349,9 +349,13 @@ const state = reactive({
   selectedDetal: null
 });
 
+const countOperation = computed(
+  () => state.techProcess?.operations?.length || 0
+);
+
 const mediaSliderRef = ref(null);
 
-const unmount_tech_process = async tp => {
+const unmountTechProcess = async tp => {
   if (!tp?.id) return false;
 
   await setDetal(props.id);
