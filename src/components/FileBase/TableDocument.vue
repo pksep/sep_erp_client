@@ -142,7 +142,6 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { ModelDocuments, photoPreloadUrl } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
