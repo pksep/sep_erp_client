@@ -462,6 +462,8 @@ const useDeficitComplectation = () => {
 
       // Получаем Собрано наборов родителя
       if ('KOLVO_COLLECTED_PARENT' in entity) {
+        if (!parent.countCompleted) parent.countCompleted = 0;
+
         parent.countCompleted = +entity.KOLVO_COLLECTED_PARENT || 0;
       }
     }

@@ -471,9 +471,14 @@ const currentSubdivision = computed<OptionsObject | null>(() => {
 
 const optionsSubdivision = computed<OptionsObject[]>(() => {
   const result = Object.values(EnumSubdivision).map(subdivision => ({
-    key: subdivision,
+    key: subdivision.toString(),
     value: $tt(`userBlock.subdivision.${subdivision}`)
   }));
+
+  result.unshift({
+    key: 'null',
+    value: 'Не выбрано'
+  });
 
   return result;
 });

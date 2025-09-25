@@ -457,6 +457,7 @@ onMounted(async () => {
 
   if (props.operation?.id) {
     const op = await operationStore.fetchOneOperationById(props.operation.id);
+
     state.id = op.id;
     state.name = op.name;
     state.preTime = op.preTime;
