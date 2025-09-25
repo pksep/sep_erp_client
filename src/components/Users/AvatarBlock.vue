@@ -48,7 +48,7 @@ defineOptions({
   name: 'AvatarBlock'
 });
 
-const { getFilePath } = useFile();
+const { getLoadFile } = useFile();
 
 const props = defineProps<IAvatarBlockProps>();
 const emit = defineEmits<IAvatarBlockEmit>();
@@ -65,12 +65,16 @@ const state = reactive<{
   isAvalibleImg: false
 });
 
-const getAvailableImg = (): void => {
+const getAvailableImg = async (): Promise<void> => {
   const img = new Image();
   if (state.formatedUrl.split(':')[0] === 'blob') {
     img.src = state.formatedUrl;
   } else {
-    img.src = getFilePath(state.formatedUrl);
+    const response = await getLoadFile(state.formatedUrl);
+
+    if (response) {
+      img.src = response.url;
+    }
   }
 
   img.onload = () => (state.isAvalibleImg = true);
