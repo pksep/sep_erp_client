@@ -79,9 +79,10 @@ const useTableProductionTaskModal = () => {
         item.operationExecutionTime * item.myQuantity
       ),
       accessPlaned: productionOperationPos?.maxAvailable || 0,
-      planedByProductionTask: productionOperationPos.countByProductionTask || 0,
-      attention: entity.attention || false,
-      discontinued: entity.discontinued || false
+      planedByProductionTask:
+        productionOperationPos?.countByProductionTask || 0,
+      attention: entity?.attention || false,
+      discontinued: entity?.discontinued || false
     };
   };
 
