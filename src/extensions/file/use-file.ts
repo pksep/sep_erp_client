@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/stores/auth';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import PATH_TO_SERVER, { PATH_TO_FILE_CDN } from '@/utils/path';
+import { decompressJson } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 
 const useFile = () => {
@@ -15,12 +16,17 @@ const useFile = () => {
   const getFilePath = (filePath: string): string => {
     const token = getAuth.value?.token || '';
 
+    let pathToCdn = PATH_TO_FILE_CDN;
+
+    if (window.location.hostname === 'localhost')
+      pathToCdn = PATH_TO_SERVER + '/api/documents/cdn/';
+
     // если передали полный путь, то просто возвращаем с токеном
-    if (filePath.startsWith(PATH_TO_FILE_CDN)) {
+    if (filePath.startsWith(pathToCdn)) {
       return filePath + '?jwt=' + token;
     }
 
-    return PATH_TO_FILE_CDN + filePath + '?jwt=' + token;
+    return pathToCdn + filePath + '?jwt=' + token;
   };
 
   const downloadFile = async (filePath: string): Promise<void> => {
@@ -76,7 +82,14 @@ const useFile = () => {
       return null;
     }
 
-    const json = await response.json();
+    const text = await response.text();
+    console.log('text', text);
+
+    const decompress = decompressJson(text);
+    console.log('decompress', decompress);
+
+    const json = JSON.parse(decompress);
+    console.log('json', json);
 
     return json;
   };
