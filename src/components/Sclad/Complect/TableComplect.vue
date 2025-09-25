@@ -127,9 +127,9 @@
         </YTableTh>
 
         <YTableTh
-          class="table-complect__th table-complect__th_description_complect"
+          class="table-complect__th table-complect__th_comment"
           rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-descriptionComplect`"
+          :data-testid="`${props.dataTestid}-Thead-Comment`"
         >
           Примечание
         </YTableTh>
@@ -416,10 +416,10 @@
           <YTableTd
             class="table-complect__td"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-descriptionComplect`"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Comment`"
             @click="state.selectedCommentEntity = item"
           >
-            {{ item.descriptionComplect || '-' }}
+            <div v-html="item.comment?.content || '-'" />
           </YTableTd>
         </YTableRow>
 
@@ -830,7 +830,7 @@ th.table-complect__th {
   width: 88px;
 }
 
-.table-complect__th_description_complect {
+.table-complect__th_comment {
   width: 144px;
 }
 

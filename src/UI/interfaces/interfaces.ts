@@ -2,6 +2,7 @@ import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { IDataTestidProp } from '@/utils/types/types';
 import { ActionEntityTypes, EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 type listItem = {
   id: number;
@@ -225,7 +226,13 @@ export interface IAccordionButton extends IDataTestidProp {
   type?: 'default' | 'white';
 }
 
-export interface IModalCommentsProps extends IDataTestidProp, IYModal {
+export interface IGetCommentsProps extends IDataTestidProp {
   entityId: number;
   entityType: ActionEntityTypes;
 }
+
+export interface ICommentItemView extends IComment, IGetCommentsProps {}
+
+export interface IModalCommentsProps
+  extends Partial<ICommentItemView>,
+    IYModal {}

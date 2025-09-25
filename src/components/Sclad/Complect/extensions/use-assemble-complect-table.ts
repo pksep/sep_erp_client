@@ -1,4 +1,5 @@
 import {
+  IComment,
   ITableComplectItem,
   ITableCompletKit
 } from '@/components/Sclad/Complect/interfaces/interfaces';
@@ -273,7 +274,7 @@ const useAssembleComplectTable = (
   };
 
   const getTableComplectItem = (
-    assemble: ModelAssemble & { precentCreated: string }
+    assemble: ModelAssemble & IComment & { precentCreated: string }
   ): ITableComplectItem => {
     let readness = 0;
 
@@ -302,7 +303,6 @@ const useAssembleComplectTable = (
       image: assemble?.cbed?.ava_path || '',
       designation: assemble.cbed?.designation,
       description: assemble.cbed?.description,
-      descriptionComplect: assemble.description_complect,
       name: assemble.cbed?.name.trim(),
       discontinued: assemble?.cbed?.discontinued || false,
       ordred: assemble.cbed?.production_ordered,
@@ -319,7 +319,8 @@ const useAssembleComplectTable = (
       deficits: assemble?.cbed?.deficit || undefined,
       id: assemble.id,
       attention: assemble?.cbed?.attention || false,
-      kits
+      kits,
+      comment: assemble.comment
     };
   };
 

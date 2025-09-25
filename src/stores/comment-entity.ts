@@ -66,7 +66,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     setLength(threadId: string, length: number): void {
       this._commentEntities.find(
         comment => comment.thread_id === threadId
-      ).replies.length = 3;
+      ).replies.length = length;
     },
 
     pushCommentsEntities(data): void {

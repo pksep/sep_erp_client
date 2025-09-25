@@ -170,7 +170,7 @@
                   Собрано
                 </YTableTh>
                 <YTableTh
-                  data-testid="ComplectKit-TableHeader-descriptionComplect"
+                  data-testid="ComplectKit-TableHeader-Comment"
                   rowspan="3"
                 >
                   Примечание
@@ -373,13 +373,11 @@
                   </YTableTd>
                   <!-- Assembled -->
                   <YTableTd
-                    data-testid="ComplectKit-TableCell-descriptionComplect"
+                    data-testid="ComplectKit-TableCell-Comment"
                     :rowspan="kitsLength(ass) + 1"
-                    @dblclick="
-                      state.selectedDescription = ass?.description_complect
-                    "
+                    @dblclick="state.selectedCommentEntity = ass.id"
                   >
-                    {{ ass?.description_complect || '-' }}
+                    <div v-html="ass.comment.content" />
                   </YTableTd>
                   <!-- Description Complect -->
                 </YTableRow>
@@ -578,11 +576,11 @@
         :stock_type="'assembly'"
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
       />
-      <ModalDescription
-        @unmount-close="state.selectedDescription = null"
-        :open="Boolean(state.selectedDescription)"
-        :parametrs="state.selectedDescription"
-        :data-testid="`DeficitIzd-ModalDescription`"
+      <ModalComments
+        :entity-id="state.selectedCommentEntity?.id || 0"
+        :entity-type="ActionEntityTypes.ass"
+        :open="Boolean(state.selectedCommentEntity)"
+        @unmount-close="unmountCloseModal"
       />
       <ModalConfirm
         v-if="!!state.banId"
@@ -605,12 +603,13 @@ import { AssemblyTypeIzdEnum } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
 import {
-  moreMinusNum,
+  ActionEntityTypes,
   dateToFormat,
   IzdType,
   ModelAssemble,
-  openInNewTab,
-  ModelUser
+  ModelUser,
+  moreMinusNum,
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
@@ -636,6 +635,7 @@ import Chip from '@/UI/Chips/Chip.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { useShipmentStore } from '@/stores/shipments';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import ModalComments from '@/UI/ModalComments.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -700,7 +700,7 @@ const state = reactive({
   listType: 'all',
   openPopover: {},
   openOrderFilter: false,
-  selectedDescription: null
+  selectedCommentEntity: null
 });
 
 const shipmentListRef = ref(null);
@@ -710,6 +710,7 @@ const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
   state.parametrsCbed = null;
   state.parametrsProduct = null;
+  state.selectedCommentEntity = null;
 };
 
 watch(

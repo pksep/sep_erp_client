@@ -391,6 +391,22 @@
               style="width: 451px"
               data-testid="ModalAddWaybill-MediaSlider"
             />
+
+            <div>
+              <h3
+                style="margin-block: 15px 10px"
+                data-testid="ModalAddWaybill-Comment-label"
+              >
+                Комментарии:
+              </h3>
+
+              <CommentItemView
+                v-if="state.ass"
+                :comment="state.ass.comment"
+                :entity-id="state.ass.id"
+                :entity-type="ActionEntityTypes.ass"
+              />
+            </div>
           </div>
         </div>
 
@@ -1862,17 +1878,17 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
-  moreMinusNum,
-  compareShipmentWorkingDate,
-  lessPlusNum,
   ActionEntityTypes,
-  openInNewTab,
-  EntityTypes,
-  dateToFormat,
+  compareShipmentWorkingDate,
   compressJson,
-  Neo4jEntityTypes,
+  dateToFormat,
+  EntityTypes,
+  lessPlusNum,
+  ModelCbed,
   ModelDetal,
-  ModelCbed
+  moreMinusNum,
+  Neo4jEntityTypes,
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -1887,6 +1903,7 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { useRouter } from 'vue-router';
+import CommentItemView from '@/components/Comments/CommentItemView.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -2293,6 +2310,7 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+  console.log(state.ass);
   if (!state.ass) {
     state.loader = false;
     closeModal();
