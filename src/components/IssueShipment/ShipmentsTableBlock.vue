@@ -114,7 +114,6 @@ const isClearDisabled = computed(
 
 const unmountDatepickerRange = (range: IRangeForDatePicker): void => {
   if (range) state.rangeToTable = range;
-  state.rangeToTable.end.setHours(23, 59, 59, 59);
 };
 
 const unmountSortStatus = async val => {
