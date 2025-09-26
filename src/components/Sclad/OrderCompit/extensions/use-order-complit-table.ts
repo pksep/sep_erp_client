@@ -1,21 +1,17 @@
 import useCalendar from '@/extensions/use-calendar';
 import { useShipmentStore } from '@/stores/shipments';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { DateRangeType, dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 import { printFromHtml } from '@/utils/print/print-from-html';
 
 const useOrderComplitTable = (options?: IExtenstionOptions) => {
   const shipmentsStore = useShipmentStore();
-  const { range, handleChange: handleRange } = useCalendar({
-    defaultRange: {
-      start: new Date(2020, 0, 1),
-      end: new Date()
-    }
-  });
+
+  const { range, handleChange: handleRange } = useCalendar();
 
   const { getShComplits, getShComplitsCount } = storeToRefs(shipmentsStore);
 
@@ -53,14 +49,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
 
   const fetchShComplitPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
-      const date: DateRangeType = {
-        start: range.value.start
-          ? getUTCDate(range.value.start)
-          : getUTCDate(new Date(2000, 0, 1)),
-        end: range.value.end
-          ? getUTCDate(range.value.end)
-          : getUTCDate(new Date(2100, 0, 1))
-      };
+      const date = getTimeForRequest(range.value);
 
       const res = await shipmentsStore.fetchShComplitPagination({
         page: state.page,
