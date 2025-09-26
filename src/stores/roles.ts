@@ -1,5 +1,4 @@
 import { IRole } from '@/stores/interfaces/roles/interface';
-import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateRoleDtoZodType,
@@ -19,17 +18,16 @@ export const useRolesStore = defineStore('roles', {
   actions: {
     async fetchRoles(): Promise<ModelRole[]> {
       const res = await Req(`api/roles/`);
-      if (!res.ok) return;
 
-      const result = await res.json();
-      this.updateRoles(result);
-      return result;
+      if (!res) return null;
+
+      this.updateRoles(res);
+      return res;
     },
     async getRoleByPk(id: number): Promise<ModelRole[]> {
       const res = await Req(`api/roles/one/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+
+      return res;
     },
 
     async checkNameExisting(data): Promise<number> {
@@ -41,9 +39,8 @@ export const useRolesStore = defineStore('roles', {
         },
         body: JSON.stringify(data)
       });
-      const result = await res.json();
 
-      return result;
+      return res;
     },
 
     async removeRole(id: number): Promise<boolean> {
@@ -51,10 +48,7 @@ export const useRolesStore = defineStore('roles', {
         method: 'delete'
       });
 
-      const result = await res.json();
-
-      if (!res.ok) {
-        showMessage('', result.message, 'e');
+      if (!res) {
         return false;
       }
       this.filterById(id);
@@ -74,11 +68,10 @@ export const useRolesStore = defineStore('roles', {
         })
       });
 
-      const result = await res.json();
-      if (res.status != 201) return null;
-      this.addRole(result);
+      if (!res) return null;
+      this.addRole(res);
 
-      return result;
+      return res;
     },
     async editRoleById(param: UpdateRoleDtoZodType): Promise<IRole | null> {
       const res = await Req(`api/roles/update`, {
@@ -94,16 +87,13 @@ export const useRolesStore = defineStore('roles', {
         })
       });
 
-      const result = await res.json();
-
-      if (!res.ok) {
-        showMessage('', result.message, 'e');
+      if (!res) {
         return null;
       }
 
-      this.changeRole(result);
+      this.changeRole(res);
 
-      return result;
+      return res;
     },
     async fetchUpdateAccessesRole(data: UpdateAssetsDtoZodType) {
       const res = await Reqi(`api/roles/accesses`, {
@@ -116,6 +106,7 @@ export const useRolesStore = defineStore('roles', {
       });
 
       if (!res) return false;
+
       this.fetchRoles();
       return true;
     },

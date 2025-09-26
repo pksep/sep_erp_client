@@ -260,7 +260,7 @@
               :class="state.noUnique ? 'warning pressed' : 'initial'"
               :input-message="
                 state.noUnique
-                  ? 'Такое наименование уже существует'
+                  ? 'Такое наименование уже существует '
                   : 'Введите наименование'
               "
               @update:model-value="checkUniqueName"
@@ -371,7 +371,7 @@ import useFile from '@/extensions/file/use-file';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
-const { getFilePath, downloadFile } = useFile();
+const { getFilePath, downloadFile, getLoadFile } = useFile();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
@@ -395,6 +395,7 @@ const state = reactive({
     [FileType.SD]: 'Сопутствующие документы (тип СД)'
   },
   urlImg: '',
+  requestUrl: '',
   typeFile: null,
   fileIncrement: 0,
   isEdit: false,
@@ -429,6 +430,7 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   const id = await filesStore.checkNameUniq(
     state.name + '.' + state.typeFile.name
   );
+
   state.noUnique = id !== 0 && id !== state.id;
 }, 300);
 
@@ -451,10 +453,17 @@ const showDocs = file => {
   );
 
   state.fileName = file.path;
-  state.urlImg = getFilePath(file.path);
+  console.log(file.path);
+
+  state.requestUrl = getFilePath(file.path);
+  console.log(state.requestUrl);
 };
 
 const handleOpen = (url: string): void => {
+  if (!url) {
+    showMessage('', 'Нет ссылки на документ', 'w');
+    return;
+  }
   window.open(url, '_blank');
 };
 
@@ -533,6 +542,20 @@ const printDocument = (image: string) => {
   }
 };
 
+const loadFile = async (): Promise<void> => {
+  if (!state.requestUrl) return;
+
+  const response = await getLoadFile(state.requestUrl);
+
+  console.log(response);
+
+  if (response === null) {
+    state.urlImg = '';
+  } else {
+    state.urlImg = response.url;
+  }
+};
+
 const setState = async () => {
   if (!props.parametrs) {
     return;
@@ -570,6 +593,8 @@ const setState = async () => {
   } else {
     showDocs(file[0]);
   }
+
+  await loadFile();
 
   state.openModal = props.open;
 };

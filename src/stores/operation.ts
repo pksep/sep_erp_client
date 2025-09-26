@@ -1,4 +1,3 @@
-import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateTypeOperationDto,
@@ -29,14 +28,12 @@ export const useOperationStore = defineStore('operation', {
         method: 'post',
         body: JSON.stringify({ ...data })
       });
-      const result = await res.json();
 
-      if (!res.ok) {
+      if (!res) {
         this.getAllTypeOperations();
-        return showMessage('', result.message, 'e');
       }
 
-      this.addNewTypeOperation(result);
+      this.addNewTypeOperation(res);
     },
     async checkNameExisting(data): Promise<number> {
       const res = await Req(`api/operation/name/unique`, {
@@ -47,9 +44,9 @@ export const useOperationStore = defineStore('operation', {
         },
         body: JSON.stringify(data)
       });
-      const result = await res.json();
+      if (!res) return null;
 
-      return result;
+      return res;
     },
     async updateTypeOperation(data: UpdateTypeOperationDto): Promise<void> {
       const res = await Req(`api/operation/typeoperation/update`, {
@@ -61,20 +58,17 @@ export const useOperationStore = defineStore('operation', {
         body: JSON.stringify({ ...data })
       });
 
-      const result = await res.json();
-
-      if (!res.ok) {
+      if (!res) {
         this.getAllTypeOperations();
-        return showMessage('', result.message, 'e');
+        return;
       }
     },
     async getAllTypeOperations(light = false): Promise<ModelTypeOperation[]> {
       const res = await Req(`api/operation/typeoperation/${light}`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.addListTypeOperations(result);
-      return result;
+      this.addListTypeOperations(res);
+      return res;
     },
     /**
      * @param {*} data {
@@ -89,26 +83,26 @@ export const useOperationStore = defineStore('operation', {
       forWorking = 'metall'
     }): Promise<ITypeOperationInWork[]> {
       const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.addListTypeOperations(result);
-      return result;
+      this.addListTypeOperations(res);
+      return res;
     },
     async deleteTypeOperation(id: number): Promise<ModelTypeOperation> {
       const res = await Req(`api/operation/typeoperation/${id}`, {
         method: 'delete'
       });
-      const result = await res.json();
+      if (!res) return null;
+
       this.deleteTypeOperationMutation(id);
-      return result;
+      return res;
     },
     async fetchOneOperationById(id: number): Promise<ModelOperation> {
       const res = await Req(`api/operation/operation/get/${id}`);
 
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
 
     async banOperation(id: number): Promise<void> {
@@ -116,7 +110,8 @@ export const useOperationStore = defineStore('operation', {
         method: 'delete'
       });
 
-      if (!res.ok) return null;
+      if (!res) return null;
+
       this.banOperationMuttation(id);
     },
     async createOperation(data: UpCreateOperationDto): Promise<void> {
@@ -126,6 +121,7 @@ export const useOperationStore = defineStore('operation', {
       });
 
       if (!result) return null;
+
       this.addNewOperationToList(result);
     },
     async updateOperation(data: UpCreateOperationDto): Promise<void> {

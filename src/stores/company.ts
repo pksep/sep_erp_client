@@ -1,4 +1,4 @@
-import Req from '@/utils/req';
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import {
@@ -33,23 +33,21 @@ export const useCompanyStore = defineStore('company', {
           searchString: data?.searchString ? data?.searchString.trim() : ''
         })
       });
-      if (!res.ok) return false;
-
-      const result = await res.json();
+      if (!res) return null;
 
       if (!data.page) {
         this.clearCompanyPagination();
       }
 
-      this.addCompanyPagination(result);
+      this.addCompanyPagination(res);
 
       return true;
     },
     async fetchOneCompany(id: number): Promise<boolean> {
-      const res = await Req(`api/companies/${id}`);
-      if (!res.ok) return false;
+      const res = await Reqi(`api/companies/${id}`);
+      if (!res) return false;
 
-      this._oneCompany = await res.json();
+      this._oneCompany = res;
       return true;
     },
     async fetchIncludesCompany(
@@ -67,12 +65,11 @@ export const useCompanyStore = defineStore('company', {
           includes
         })
       });
-      if (!res.ok) return false;
+      if (!res) return false;
 
-      const result = await res.json();
       this._oneCompany = {
         ...this._oneCompany,
-        ...result
+        ...res
       };
 
       return true;
@@ -86,14 +83,14 @@ export const useCompanyStore = defineStore('company', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage('', 'Произошла ошибка при создании компания', 'e');
         return false;
       }
 
       showMessage('Успешно', 'Компания успешно создан', 's');
-      const result = await res.json();
-      this._companies.push(result);
+
+      this._companies.push(res);
 
       return true;
     },
@@ -106,17 +103,14 @@ export const useCompanyStore = defineStore('company', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage('', 'Произошла ошибка при обновлении компания', 'e');
         return false;
       }
 
       showMessage('Успешно', 'Компания успешно обновлён', 's');
 
-      const result = await res.json();
-      this._companies = this._companies.map(c =>
-        c.id === result.id ? result : c
-      );
+      this._companies = this._companies.map(c => (c.id === res?.id ? res : c));
       this._oneCompany = null;
 
       return true;
@@ -125,7 +119,7 @@ export const useCompanyStore = defineStore('company', {
       const res = await Req(`api/companies/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage('', 'Произошла ошибка при удалении компания', 'e');
         return false;
       }
@@ -140,7 +134,7 @@ export const useCompanyStore = defineStore('company', {
       const res = await Req(`api/companies/bulk/${ids.toString()}`, {
         method: 'delete'
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage('', 'Произошла ошибка при удалении компания', 'e');
         return false;
       }

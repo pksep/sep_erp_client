@@ -37,21 +37,19 @@ export const useUsersStore = defineStore('users', {
 
         body: data
       });
-      const result = await res.json();
 
-      if (result.statusCode == 400)
-        return { type: 'error', message: result.message };
-      else if (result.id)
+      if (!res) return { type: 'error', message: res.message };
+      else if (res.id)
         return {
           type: 'success',
           message: 'Пользователь успешно создан',
-          result
+          result: res
         };
 
       return {
         type: 'error',
         message: 'Произошла ошика при добавлении пользователя',
-        result
+        result: res
       };
     },
     async updateUser(data: FormData): Promise<IUserData> {
@@ -60,9 +58,7 @@ export const useUsersStore = defineStore('users', {
         body: data
       });
 
-      if (!res.ok) return;
-
-      return res.json();
+      return res;
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей
@@ -87,10 +83,8 @@ export const useUsersStore = defineStore('users', {
      */
     async getAllUsersList(): Promise<IUser[] | null> {
       const res = await Req(`api/users/list`);
-      if (!res.ok) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей с пагинацией
@@ -114,11 +108,10 @@ export const useUsersStore = defineStore('users', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.updateUsersPagination(result);
-      return result;
+      this.updateUsersPagination(res);
+      return res;
     },
     async getAllUsersArchive(data: IGetArchiveEntities) {
       const res = await Req(`api/users/archive/`, {
@@ -129,11 +122,9 @@ export const useUsersStore = defineStore('users', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      this.updateUsersBan(result);
-      return result;
+      this.updateUsersBan(res);
+      return res;
     },
     async banUserById(id: number) {
       const res = await Req(`api/users/ban`, {
@@ -148,20 +139,19 @@ export const useUsersStore = defineStore('users', {
         })
       });
 
-      if (!res.ok)
+      if (!res)
         return {
           type: 'e',
           message: 'Произошла ошика при изменении пользователя'
         };
+
       return { type: 's', message: 'Пользователь успешно изменен' };
     },
 
     async getUserById(id: number): Promise<IUserData> {
       const res = await Req(`api/users/${id}`);
-      if (!res.ok) return;
 
-      const respons = await res.json();
-      return respons;
+      return res;
     },
     async getUsersByTypeOperation(typeOperationId: number) {
       const result = await Reqi(
@@ -187,7 +177,7 @@ export const useUsersStore = defineStore('users', {
           body: JSON.stringify(data)
         });
 
-        return res.json();
+        return res;
       } catch {
         return;
       }

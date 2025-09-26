@@ -445,6 +445,7 @@
         />
       </ShiftTransition>
     </div>
+
     <ModalConfirm
       :open="state.banDialog"
       @unmount-confirm="handleBan"
@@ -694,7 +695,7 @@ const state = reactive({
   choosePrint: false,
   chooseExcel: false,
   openPopover: {},
-  checkAss: new Set(),
+  checkAss: new Set<number>(),
   parentData: null,
 
   getAssembles: computed(() => assembleStore.getAssembles),
@@ -782,10 +783,13 @@ const closePopover = (id: number): void => {
 };
 
 const handleBan = async (): Promise<void> => {
-  if (!state.selectAssembly)
+  if (!state.checkAss.size)
     return showMessage('', 'Выберите объект для удаления', 'w');
+
   state.loader = true;
-  await assembleStore.fetchAssemblyDelete(state.selectAssembly.id);
+  for (const assembleId of Array.from(state.checkAss)) {
+    await assembleStore.fetchAssemblyDelete(assembleId);
+  }
 
   state.checkAss.clear();
   clearPaginationData();
