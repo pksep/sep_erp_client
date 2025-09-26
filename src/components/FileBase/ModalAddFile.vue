@@ -294,7 +294,7 @@ const addFiles = async (getFormData = 'pushfile') => {
 
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
-    formData.append('document', currentFileItem);
+    formData.append('document', currentFileItem.file || currentFileItem);
 
     if (currentFileItem.TypeDocument) {
       currentFileItem.TypeDocument = Object.keys(state.fileTypeMap).find(
@@ -368,21 +368,22 @@ const mountAddFile = async (): Promise<void> => {
       const oldProductId = await filesStore.checkNameUniq(doc.name);
       arr[index].noUnique = oldProductId !== 0;
       photoPreloadUrl(doc, res => {
-        arr[index].VersionDocument = 1;
-        arr[index].DescriptionDocument = '';
-        arr[index].typefile = res.type;
         const name = doc.name;
         const lastDotIndex = name.lastIndexOf('.');
-        arr[index].NameDocument = name.substring(0, lastDotIndex);
-        arr[index].extension = name.substring(lastDotIndex + 1);
-        arr[index].oldProductId = oldProductId;
+        const fileItem = {
+          file: doc, // сохраняем оригинальный File
+          VersionDocument: 1,
+          DescriptionDocument: '',
+          typefile: res.type,
+          NameDocument: name.substring(0, lastDotIndex),
+          extension: name.substring(lastDotIndex + 1),
+          oldProductId,
+          isUnique: oldProductId !== 0,
+          url: res.type === 'img' ? res.url : undefined,
+          typename: res.type !== 'img' ? res.typename : undefined
+        };
 
-        if (res.type == 'img') {
-          arr[index].url = res.url;
-        } else {
-          arr[index].typename = res.typename;
-        }
-        state.arrItemsFile.push(...[arr[index]]);
+        state.arrItemsFile.push(fileItem);
       });
     }
   }
