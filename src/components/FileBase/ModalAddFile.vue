@@ -102,8 +102,8 @@
                 class="initial basefile__modal-inputs__number"
                 v-model="state.arrItemsFile[index].VersionDocument"
                 :disabled="
-                  state.arrItemsFile[index].newVersion &&
-                  state.arrItemsFile[index].isUnique
+                  state.arrItemsFile[index].newVersion ||
+                  !state.arrItemsFile[index].isUnique
                 "
                 min="1"
                 :data-testid="`${props.dataTestid}-InputNumber-Version`"
@@ -125,15 +125,16 @@
                 type="text"
                 placeholder="Введите наименование"
                 :class="
-                  state.arrItemsFile[index].isUnique &&
+                  !state.arrItemsFile[index].isUnique &&
                   !state.arrItemsFile[index].newVersion
-                    ? 'initial'
-                    : 'warning pressed'
+                    ? 'warning'
+                    : 'initial pressed'
                 "
                 :input-message="
-                  state.arrItemsFile[index].isUnique
-                    ? 'Введите наименование'
-                    : 'Такое наименование уже существует'
+                  !state.arrItemsFile[index].newVersion &&
+                  !state.arrItemsFile[index].isUnique
+                    ? 'Такое наименование уже существует'
+                    : ''
                 "
                 v-model="state.arrItemsFile[index].NameDocument"
                 @update:model-value="checkUniqueName()"
@@ -141,6 +142,7 @@
                 :data-testid="`${props.dataTestid}-Input-FileName`"
               />
             </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-Type`"
@@ -162,7 +164,6 @@
             </span>
             <span
               class="basefile__modal-inputs__span"
-              v-if="state.arrItemsFile[index].isUnique"
               :data-testid="`${props.dataTestid}-InputGroup-NewVersion`"
             >
               <label
@@ -174,6 +175,7 @@
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].newVersion"
+                :disabled="state.arrItemsFile[index].isUnique"
                 @change="
                   val => {
                     state.arrItemsFile[index].newVersion = val;

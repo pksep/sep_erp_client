@@ -17,7 +17,6 @@ import {
   IPaginationReturnData,
   QueueStatusEnum
 } from '@sep-erp-server/zod-shared';
-import { getDateForRequest } from '@/utils/date/get-date-for-request';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -140,36 +139,16 @@ export const useShipmentStore = defineStore('shipments', {
      * }
      * @returns
      */
-    async fetchShipmentsPagination(data: ShipmentsPaginateDto): Promise<
-      IPaginationReturnData<ModelShipments> & {
-        resultProductionTime: {
-          metaloworkingTime: number;
-          assembleTime: number;
-          totalTime: number;
-        };
-      }
-    > {
-      const formattedData = {
-        ...data
-      };
-
-      const startDate = getDateForRequest(
-        data.dateRange?.start || '1970-01-01'
-      );
-      const endDate = getDateForRequest(data.dateRange?.end || '2100-12-31');
-
-      formattedData.dateRange = {
-        start: startDate,
-        end: endDate
-      };
-
+    async fetchShipmentsPagination(
+      data: ShipmentsPaginateDto
+    ): Promise<IPaginationReturnData<ModelShipments>> {
       const res = await Req(`api/shipments/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(formattedData)
+        body: JSON.stringify(data)
       });
       if (!res) return null;
 
