@@ -166,7 +166,7 @@
       <div class="main_container_sclad__content__group">
         <h3>Остатки</h3>
         <router-link
-          style="padding-inline: 50px"
+          style="padding-inline: 50px; display: none"
           v-if="hasRoleAcess('sclad', 'read', 'residualsMaterial', true)"
           :to="{ name: 'ostatolmat' }"
           data-testid="Sclad-residualsMaterial"
