@@ -24,8 +24,8 @@ importers:
         specifier: ^1.12.0
         version: 1.12.0
       '@sep-erp-server/zod-shared':
-        specifier: 0.0.445
-        version: 0.0.445
+        specifier: 0.0.466
+        version: 0.0.466
       '@tiptap/core':
         specifier: ^3.5.1
         version: 3.5.1(@tiptap/pm@3.4.4)
@@ -707,8 +707,8 @@ packages:
   '@rushstack/eslint-patch@1.12.0':
     resolution: {integrity: sha512-5EwMtOqvJMMa3HbmxLlF74e+3/HhwBTMcvt3nqVJgGCozO6hzIPOBlwm8mGVNR9SN2IJpxSnlxczyDjcn7qIyw==}
 
-  '@sep-erp-server/zod-shared@0.0.445':
-    resolution: {integrity: sha512-ksZfEX5pXNPq96MHjLW80lPC7ZPwiFfAybKgti+NYUwuH6Kx+to9ExzYF825bmfkfo1dqHLSWxAMp5Xj3gk2KA==}
+  '@sep-erp-server/zod-shared@0.0.466':
+    resolution: {integrity: sha512-5twu9ZIY1AkGXBQUiVqlNYFMxQdMVat5pg1xooJ51uaRsFbt3kQUm4iimnUs47Mf7sxO0E2mGwOLNnXSrjy77Q==}
 
   '@shoelace-style/animations@1.2.0':
     resolution: {integrity: sha512-avvo1xxkLbv2dgtabdewBbqcJfV0e0zCwFqkPMnHFGbJbBHorRFfMAHh1NG9ymmXn0jW95ibUVH03E1NYXD6Gw==}
@@ -3875,8 +3875,8 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-  zod@3.25.61:
-    resolution: {integrity: sha512-fzfJgUw78LTNnHujj9re1Ov/JJQkRZZGDMcYqSx7Hp4rPOkKywaFHq0S6GoHeXs0wGNE/sIOutkXgnwzrVOGCQ==}
+  zod@3.25.76:
+    resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
 snapshots:
 
@@ -4395,12 +4395,12 @@ snapshots:
 
   '@rushstack/eslint-patch@1.12.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.445':
+  '@sep-erp-server/zod-shared@0.0.466':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21
       lz-string: 1.5.0
-      zod: 3.25.61
+      zod: 3.25.76
 
   '@shoelace-style/animations@1.2.0': {}
 
@@ -8158,4 +8158,4 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  zod@3.25.61: {}
+  zod@3.25.76: {}

@@ -36,7 +36,8 @@ const state = reactive({
   page: 0,
   getCommentEntitiesCount: computed(
     () => commentEntityStore.getCommentEntitiesCount
-  )
+  ),
+  comments: computed(() => commentEntityStore.getCommentEntities)
 });
 
 const closeModal = () => {
@@ -54,6 +55,9 @@ const handleSend = async (args): Promise<void> => {
     })
     .then(() => {
       commentText.value = '';
+      if (!args.threadId) {
+        emits('unmount-add', state.comments[0]);
+      }
     });
 };
 

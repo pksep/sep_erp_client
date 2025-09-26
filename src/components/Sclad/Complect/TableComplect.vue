@@ -419,7 +419,7 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Comment`"
             @click="state.selectedCommentEntity = item"
           >
-            <div v-html="item.comment?.content || '-'" />
+            <div v-html="item.comment?.content || 'Оставьте комментарий'" />
           </YTableTd>
         </YTableRow>
 
@@ -776,8 +776,6 @@ onMounted(() => {
 .table-complect {
   min-height: 210px;
 }
-.table-complect__head-row {
-}
 
 .table-complect__head-row:nth-child(2) > *:first-child {
   border-left: 0.5px solid var(--border-grey);
@@ -866,21 +864,12 @@ th.table-complect__th {
   justify-content: center;
 }
 
-.table-complect__checkbox {
-}
-
 .table-complect .table-complect__tooltip {
   width: initial;
 }
 
 .table-complect__search {
   max-width: 580px;
-}
-
-.table-complect__row {
-}
-
-.table-complect__row_cbed {
 }
 
 .table-complect__row_kit:nth-child(2) > * {
@@ -905,9 +894,6 @@ th.table-complect__th {
   display: flex;
 }
 
-.table-complect__popover {
-}
-
 .table-complect__percent-wrapper {
   display: flex;
   align-items: center;
@@ -916,8 +902,6 @@ th.table-complect__th {
   gap: 5px;
 }
 
-.table-complect__progress {
-}
 
 .table-complect__image {
   width: 85px;

@@ -1,7 +1,7 @@
 <template>
   <div class="comment-item-content">
-    <template v-if="props.comment">
-      <div class="comment-item-header">
+    <div class="comment-item-header">
+      <template v-if="props.comment">
         <YAvatar
           class="comment-item__avatar"
           is-icon
@@ -12,19 +12,24 @@
         <p class="comment-item-time">
           {{ getLocalDate(props.comment.created_at) }}
         </p>
-        <YButton
-          style="padding: 0; min-height: 24px; margin-left: auto"
-          size="small"
-          type="secondary"
-          :data-testid="`${props.dataTestid}-comment-modal-button`"
-          @click="state.openModal = true"
-        >
-          <YIcon name="external-link" color="var(--grey4)" />
-        </YButton>
-      </div>
+      </template>
+      <p v-else>Комментарий отсутствует</p>
+      <YButton
+        style="padding: 0; min-height: 24px; margin-left: auto"
+        size="small"
+        type="secondary"
+        :data-testid="`${props.dataTestid}-comment-modal-button`"
+        @click="state.openModal = true"
+      >
+        <YIcon name="external-link" color="var(--grey4)" />
+      </YButton>
+    </div>
 
-      <div class="comment-item-html" v-html="props.comment.content" />
-    </template>
+    <div
+      v-if="state.comment"
+      class="comment-item-html"
+      v-html="state.comment.content"
+    />
   </div>
 
   <ModalComments
@@ -32,6 +37,7 @@
     :entity-type="props.entityType"
     :open="state.openModal"
     @unmount-close="closeModal"
+    @unmount-add="handleChangeLast"
   />
 </template>
 <script setup lang="ts">
@@ -40,15 +46,21 @@ import { reactive } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+import { ModelCommentsGet } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ICommentItemView>(), {});
 
 const state = reactive({
-  openModal: false
+  openModal: false,
+  comment: props.comment
 });
 
 const closeModal = () => {
   state.openModal = false;
+};
+
+const handleChangeLast = (comment: ModelCommentsGet) => {
+  state.comment = comment;
 };
 </script>
 
@@ -63,7 +75,6 @@ const closeModal = () => {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 35px;
 
   & p {
     margin: 0;

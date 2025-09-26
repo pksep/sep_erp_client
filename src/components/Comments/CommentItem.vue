@@ -65,11 +65,12 @@ import ContentEditor from '@/UI/ContentEditor.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useCommentEntityStore } from '@/stores/comment-entity';
+import { ModelCommentsGet } from '@sep-erp-server/zod-shared';
 
 const commentEntityStore = useCommentEntityStore();
 
 const props = defineProps<{
-  comment: any;
+  comment: ModelCommentsGet;
   nestedItem?: boolean;
 }>();
 const emit = defineEmits(['reply']);
