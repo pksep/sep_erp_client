@@ -56,11 +56,7 @@ const useFile = () => {
 
     const url = body.url;
 
-    const responseImage = await fetch(url, {
-      headers: {
-        Authorization: 'Basic' + btoa('minioadmin' + ':' + 'minioadmin')
-      }
-    });
+    const responseImage = await fetch(url);
 
     if (!responseImage.ok) {
       throw new Error(`Failed to fetch image: ${responseImage.statusText}`);
@@ -85,11 +81,7 @@ const useFile = () => {
     const requestUrl = getFilePath(url);
 
     // Получаем файл
-    const response = await fetch(requestUrl, {
-      headers: {
-        Authorization: 'Basic' + btoa('minioadmin' + 'minioadmin')
-      }
-    });
+    const response = await fetch(requestUrl);
 
     // если нет, то ставим пустой путь
     if (!response.ok) {
