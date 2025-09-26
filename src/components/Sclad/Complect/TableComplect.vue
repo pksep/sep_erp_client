@@ -902,7 +902,6 @@ th.table-complect__th {
   gap: 5px;
 }
 
-
 .table-complect__image {
   width: 85px;
   height: 76px;

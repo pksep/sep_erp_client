@@ -377,7 +377,9 @@
                     :rowspan="kitsLength(ass) + 1"
                     @dblclick="state.selectedCommentEntity = ass.id"
                   >
-                    <div v-html="ass.comment.content || 'Оставьте комментарий'" />
+                    <div
+                      v-html="ass.comment.content || 'Оставьте комментарий'"
+                    />
                   </YTableTd>
                   <!-- Description Complect -->
                 </YTableRow>

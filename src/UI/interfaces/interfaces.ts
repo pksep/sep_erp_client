@@ -139,7 +139,7 @@ export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalDescriptionEmit extends IYModalEmit {
-    (e: 'unmount-add', comment: any): void;
+  (e: 'unmount-add', comment: any): void;
 }
 
 export interface IModalPromptMiniProps extends IDataTestidProp {

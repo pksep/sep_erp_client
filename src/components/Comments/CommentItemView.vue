@@ -46,7 +46,7 @@ import { reactive } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { ModelCommentsGet } from '@sep-erp-server/zod-shared';
+import { ModelComment } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ICommentItemView>(), {});
 
@@ -59,7 +59,7 @@ const closeModal = () => {
   state.openModal = false;
 };
 
-const handleChangeLast = (comment: ModelCommentsGet) => {
+const handleChangeLast = (comment: ModelComment) => {
   state.comment = comment;
 };
 </script>

@@ -1,5 +1,10 @@
 import { Reqi } from '@/utils/req';
-import { AddCommentEntityDtoType, IPaginationReturnData, ModelThread, ThreadEntityPaginationDtoType } from '@sep-erp-server/zod-shared';
+import {
+  AddCommentEntityDtoType,
+  IPaginationReturnData,
+  ModelComment,
+  ThreadEntityPaginationDtoType
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useCommentEntityStore = defineStore('comment-entity', {
@@ -14,7 +19,9 @@ export const useCommentEntityStore = defineStore('comment-entity', {
     getLoading: state => state._loading
   },
   actions: {
-    async fetchCommentEntities(data: ThreadEntityPaginationDtoType): Promise<void> {
+    async fetchCommentEntities(
+      data: ThreadEntityPaginationDtoType
+    ): Promise<void> {
       this._loading = true;
       const result = await Reqi(
         `api/comments/by-entity/${data.entityType}/${data.entityId}`,
@@ -52,13 +59,13 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       }
     },
 
-    setCommentEntities(data: IPaginationReturnData<ModelThread>): void {
+    setCommentEntities(data: IPaginationReturnData<ModelComment>): void {
       this._commentEntities = data.rows;
       this._commentEntitiesCount = data.count;
       this._loading = false;
     },
 
-    setThreadEntity(data: ModelThread): void {
+    setThreadEntity(data: ModelComment): void {
       this._commentEntities = this._commentEntities.map(item =>
         item.thread_id === data.thread_id ? data : item
       );
@@ -70,17 +77,17 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       ).replies.length = length;
     },
 
-    pushCommentsEntities(data: IPaginationReturnData<ModelThread>): void {
+    pushCommentsEntities(data: IPaginationReturnData<ModelComment>): void {
       this._commentEntities = [...this._commentEntities, ...data.rows];
       this._commentEntitiesCount = data.count;
       this._loading = false;
     },
 
-    unshiftCommentEntities(data: ModelThread): void {
+    unshiftCommentEntities(data: ModelComment): void {
       this._commentEntities.unshift(data);
     },
 
-    pushCommentEntitiesReply(data: ModelThread, id: string): void {
+    pushCommentEntitiesReply(data: ModelComment, id: string): void {
       const replies = this._commentEntities.find(
         item => item.thread_id === id
       ).replies;
