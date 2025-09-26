@@ -1,4 +1,4 @@
-import Req from '@/utils/req';
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import {
@@ -44,10 +44,10 @@ export const useCompanyStore = defineStore('company', {
       return true;
     },
     async fetchOneCompany(id: number): Promise<boolean> {
-      const res = await Req(`api/companies/${id}`);
+      const res = await Reqi(`api/companies/${id}`);
       if (!res) return false;
 
-      this._oneCompany = await res.json();
+      this._oneCompany = res;
       return true;
     },
     async fetchIncludesCompany(
