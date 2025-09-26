@@ -13,8 +13,7 @@ import {
   ModelDetalDeficit,
   ModelDetal,
   UpCreateDetalDtoType,
-  sortProductionItems,
-  QueueResponseType
+  sortProductionItems
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';

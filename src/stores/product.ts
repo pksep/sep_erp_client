@@ -17,8 +17,7 @@ import {
   ModelProductDeficit,
   ModelProduct,
   IPaginationReturnData,
-  sortProductionItems,
-  QueueResponseType
+  sortProductionItems
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 

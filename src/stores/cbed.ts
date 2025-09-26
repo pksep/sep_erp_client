@@ -12,7 +12,6 @@ import {
   IPaginationReturnData,
   IzdType,
   ModelCbed,
-  QueueResponseType,
   RecursiveGraphParentType,
   sortProductionItems,
   UpCreateCbedDtoZodType
