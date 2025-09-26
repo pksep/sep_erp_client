@@ -203,13 +203,20 @@
       >
         Отменить
       </YButton>
-      <YButton
-        class="upload-btn"
-        @click="addFiles"
-        :data-testid="`${props.dataTestid}-Button-Upload`"
+      <YTooltip
+        position="top-center"
+        :is-can-show="isOverCountLimitFiles"
+        :hint="overCountLimitFilesLabel"
       >
-        Загрузить все файлы
-      </YButton>
+        <YButton
+          class="upload-btn"
+          :disabled="isOverCountLimitFiles"
+          :data-testid="`${props.dataTestid}-Button-Upload`"
+          @click="addFiles"
+        >
+          Загрузить все файлы
+        </YButton>
+      </YTooltip>
     </div>
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </YModal>
@@ -259,6 +266,14 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
+
+// Кол-во файлов
+const countUploadedFiles = computed(() => state.arrItemsFile.length);
+
+// Флаг на проверку верхней границы кол-ва (40) загружамый файлов
+const isOverCountLimitFiles = computed(() => countUploadedFiles.value > 40);
+
+const overCountLimitFilesLabel = 'Кол-во загружаемых фалов превышает 40';
 
 const checkUniqueName = debounce(async (): Promise<void> => {
   const fileMap = new Map<string, number[]>();
@@ -327,6 +342,12 @@ const addFiles = async (getFormData = 'pushfile') => {
     if (currentFileItem.newVersion) {
       filesStore.banOneSelectedFileById(currentFileItem.oldProductId);
     }
+  }
+
+  // Проверка на верхнюю границу кол-ва загрузки файла
+  if (dataArr.length > 40) {
+    showMessage('', `Кол-во загружаемых фалов превышает 40`, 'w');
+    return;
   }
 
   formData.append('docs', JSON.stringify(dataArr));
