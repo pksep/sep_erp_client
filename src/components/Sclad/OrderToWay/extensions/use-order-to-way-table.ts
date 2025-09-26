@@ -9,12 +9,10 @@ import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   ActionEntityTypes,
-  DateRangeType,
   dateToFormat,
   IResponseRowsPagination,
   ModelStockOrder
@@ -22,6 +20,7 @@ import {
 import { storeToRefs } from 'pinia';
 import printJS from 'print-js';
 import { reactive, watch } from 'vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const useOrderToWayTable = (options?: IExtenstionOptions) => {
   const useStockOrder = useStockOrderStore();
@@ -30,10 +29,7 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
   const { $tt } = useTransate();
 
   const { range, handleChange: handleRange } = useCalendar({
-    defaultRange: {
-      end: new Date(),
-      start: new Date(2020, 0, 1)
-    }
+    defaultRange: null
   });
 
   const state = reactive<{
@@ -72,14 +68,7 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
     async (): Promise<IResponseRowsPagination<ModelStockOrder> | null> => {
       const func =
         async (): Promise<IResponseRowsPagination<ModelStockOrder> | null> => {
-          const date: DateRangeType = {
-            start: range.value.start
-              ? getUTCDate(range.value.start)
-              : getUTCDate(new Date(2000, 0, 1)),
-            end: range.value.end
-              ? getUTCDate(range.value.end)
-              : getUTCDate(new Date(2100, 0, 1))
-          };
+          const date = getTimeForRequest(range.value);
           const res = await useStockOrder.fetchAllStockOrdersToWayPagination({
             searchString: state.searchString,
             page: state.page,

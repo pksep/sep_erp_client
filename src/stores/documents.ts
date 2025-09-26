@@ -34,12 +34,9 @@ export const useFilesStore = defineStore('files', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) {
-        return false;
-      }
+      if (!res) return null;
 
-      const result = await res.json();
-      this.updateFilesByParam(result);
+      this.updateFilesByParam(res);
       return true;
     },
 
@@ -59,9 +56,9 @@ export const useFilesStore = defineStore('files', {
         },
         body: JSON.stringify({ name: name.trim() })
       });
-      if (!res.ok) return false;
+      if (!res && !Number.isInteger(res)) return null;
 
-      return await res.json();
+      return res;
     },
 
     async pushDocuments(
@@ -71,9 +68,9 @@ export const useFilesStore = defineStore('files', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return;
-      const respons = await res.json();
-      return respons;
+      if (!res) return null;
+
+      return res;
     },
 
     async bannedFiles(data: { id: number; unpin?: boolean }) {
@@ -82,14 +79,10 @@ export const useFilesStore = defineStore('files', {
         method: 'delete'
       });
 
-      const content = await res.json();
-
-      if (!res.ok) {
-        return { type: 'e', message: 'Произошла ошибка при изменении' };
-      }
+      if (!res) return null;
 
       this.removeFileById(data.id);
-      if (content.ban) {
+      if (res.ban) {
         return { type: 's', message: 'Файл отправлен в архив' };
       }
       return { type: 's', message: 'Файл возвращен из архива' };
@@ -98,10 +91,10 @@ export const useFilesStore = defineStore('files', {
     async fetchFileById(id: number, light = false): Promise<ModelDocuments> {
       const res = await Req(`api/documents/${id}/${light}`);
 
-      const result = await res.json();
-      if (!res.ok) return null;
-      this.setOneSelectedFile(result);
-      return result;
+      if (!res) return null;
+
+      this.setOneSelectedFile(res);
+      return res;
     },
 
     async updateDataFile(data: UpdateDocumentDtoType): Promise<ModelDocuments> {
@@ -114,16 +107,13 @@ export const useFilesStore = defineStore('files', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-      const updatedFile = await res.json();
+      if (!res) return null;
 
-      const index = this._filesByParams.findIndex(
-        file => file.id === updatedFile.id
-      );
+      const index = this._filesByParams.findIndex(file => file.id === res.id);
       if (index !== -1) {
-        this._filesByParams[index] = updatedFile;
+        this._filesByParams[index] = res;
       }
-      return updatedFile;
+      return res;
     },
 
     /**
@@ -133,7 +123,7 @@ export const useFilesStore = defineStore('files', {
     async attachFileByIdToEntity(
       data: AttachDocumentToEntityDtoType
     ): Promise<ModelDocuments[] | null> {
-      const response = await Req(`api/documents/attach-to-entity/`, {
+      const res = await Req(`api/documents/attach-to-entity/`, {
         headers: {
           'Content-Type': 'application/json'
         },
@@ -141,7 +131,9 @@ export const useFilesStore = defineStore('files', {
         body: JSON.stringify(data)
       });
 
-      return await response.json();
+      if (!res) return null;
+
+      return res;
     },
 
     /**
@@ -151,7 +143,7 @@ export const useFilesStore = defineStore('files', {
     async unpinFile(
       data: UnpinDocumentDtoType
     ): Promise<ModelDocuments[] | null> {
-      const response = await Req(`api/documents/unpin-documents`, {
+      const res = await Req(`api/documents/unpin-documents`, {
         method: 'put',
         headers: {
           Accept: 'application/json',
@@ -160,7 +152,9 @@ export const useFilesStore = defineStore('files', {
         body: JSON.stringify(data)
       });
 
-      return await response.json();
+      if (!res) return null;
+
+      return res;
     },
 
     clearAllFiles() {

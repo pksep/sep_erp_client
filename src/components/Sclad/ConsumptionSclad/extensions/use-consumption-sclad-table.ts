@@ -1,7 +1,6 @@
 import useCalendar from '@/extensions/use-calendar';
 import { useExpenditureStore } from '@/stores/expenditure';
 import { IFilterTypeOption } from '@/UI/Filters/interface';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -10,7 +9,6 @@ import {
   IUnmountSaveExpenditureWaybill
 } from '@/views/Sclad/ConsumptionSclad/interfaces/interface';
 import {
-  DateRangeType,
   dateToFormat,
   ExpenditureTypeEnum,
   ModelCompany,
@@ -22,6 +20,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { nextTick, reactive, watch } from 'vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const useConsumptionScladTable = (options?: IExtenstionOptions) => {
   const useExpentiture = useExpenditureStore();
@@ -88,14 +87,7 @@ const useConsumptionScladTable = (options?: IExtenstionOptions) => {
     ModelExpenditureConsumption[] | null
   > => {
     const func = async (): Promise<ModelExpenditureConsumption[] | null> => {
-      const date: DateRangeType = {
-        start: range.value.start
-          ? getUTCDate(range.value.start)
-          : getUTCDate(new Date(2000, 0, 1)),
-        end: range.value.end
-          ? getUTCDate(range.value.end)
-          : getUTCDate(new Date(2100, 0, 1))
-      };
+      const date = getTimeForRequest(range.value);
 
       const customer: ExpenditureTypeEnum | null = state.type[0] || null;
 

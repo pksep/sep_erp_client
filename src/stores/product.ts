@@ -55,10 +55,9 @@ export const useProductStore = defineStore('product', {
         },
         body: JSON.stringify({ designation: designation.trim() })
       });
-      if (!res.ok) return true;
+      if (!res) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async createNewProduct(
       data: UpCreateProductDtoZodType
@@ -68,14 +67,9 @@ export const useProductStore = defineStore('product', {
         body: data
       });
 
-      const result: QueueResponseType<ModelProduct> = await res.json();
+      if (!res?.data) return null;
 
-      if (!res.ok) {
-        showMessage('', result.message, 'e');
-        return null;
-      }
-
-      return result.data;
+      return res?.data;
     },
     /**
      *
@@ -94,21 +88,19 @@ export const useProductStore = defineStore('product', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = res.json();
-      return result;
+      return res;
     },
     async getAllProduct(data?): Promise<ModelProduct[]> {
       const light = data?.light || false;
       const attributes = data?.attributes || '[]';
 
       const res = await Req(`api/product/all/${light}/${attributes}`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.addAllProduct(result);
-      return result;
+      this.addAllProduct(res);
+      return res;
     },
 
     async getAllProductArchive(
@@ -122,18 +114,17 @@ export const useProductStore = defineStore('product', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.addAllProduct(result);
-      return result;
+      this.addAllProduct(res);
+      return res;
     },
 
     async getAllProductByIdLight(id: number): Promise<ModelProduct> {
       const res = await Req(`api/product/light/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async getProductRemains(
       data: GetRemainsProductDtoZodType
@@ -149,15 +140,15 @@ export const useProductStore = defineStore('product', {
           searchString: data.searchString
         })
       });
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       if (data.page === 0) {
-        this.setProductsPagination(result);
+        this.setProductsPagination(res);
       } else {
-        this.addProductsPagination(result);
+        this.addProductsPagination(res);
       }
 
-      return result;
+      return res;
     },
     async getAllProductById(
       data: GetOneProductDtoZodType
@@ -184,9 +175,8 @@ export const useProductStore = defineStore('product', {
      */
     async getOneProductTechProcess(id: number) {
       const res = await Req(`api/product/tech_by_id_product/${id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
+
+      return res;
     },
 
     async updateProduct(
@@ -197,45 +187,36 @@ export const useProductStore = defineStore('product', {
         body: data
       });
 
-      const result: QueueResponseType<ModelProduct> = await res.json();
+      if (!res) return null;
 
-      if (!res.ok) {
-        showMessage('', result.message, 'e');
-        return null;
-      }
-      this.updateProductMutation(result.data);
+      const result = res?.data;
 
-      return result.data;
+      this.updateProductMutation(result);
+
+      return result;
     },
     async fetchDeleteProduct(id: number): Promise<ModelProduct> {
       const res = await Req(`api/product/${id}`, {
         method: 'DELETE'
       });
-      if (!res.ok) {
-        showMessage(
-          'Ошибка',
-          'К сожалению, на сервер изделие не дошло, мы работаем над исправлением',
-          'e'
-        );
-        return null;
-      }
+      if (!res) return null;
+
       showMessage('Успешно', 'Изделие успешно перенесено в архив', 's');
-      const result = await res.json();
+
       this.deleteProductById(id);
-      return result;
+      return res;
     },
 
     async fetchAllProductOperation(): Promise<ModelProduct[]> {
       const res = await Req(`api/product/operation`);
-      if (!res.ok) {
+      if (!res) {
         this.setProductWithOperationCount(0);
         return [];
       }
-      const result = await res.json();
 
-      this.setProductWithOperationCount(result?.length || 0);
+      this.setProductWithOperationCount(res?.length || 0);
 
-      return result;
+      return res;
     },
     /**
      *
@@ -272,7 +253,7 @@ export const useProductStore = defineStore('product', {
       data: ProductPaginationDtoZodType,
       deleteOlds = false
     ): Promise<IPaginationReturnData<ModelProduct>> {
-      const res = await Reqi(`api/product/pagination`, {
+      const res = await Req(`api/product/pagination`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -304,19 +285,21 @@ export const useProductStore = defineStore('product', {
       data: GetDeficitDtoZodType
     ): Promise<IPaginationReturnData<ModelProduct>> {
       try {
-        const result = await Req(`api/product/deficits`, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data)
-        });
+        const result: IResponseRowsPagination<ModelProductDeficit> = await Req(
+          `api/product/deficits`,
+          {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          }
+        );
 
-        if (!result.ok) return null;
-        const res =
-          (await result.json()) as IResponseRowsPagination<ModelProductDeficit>;
-        this.addDeficit(res);
+        if (!result) return null;
+
+        this.addDeficit(result);
 
         this._product = sortProductionItems<ModelProduct>({
           itemToSort: this._product,
@@ -324,7 +307,7 @@ export const useProductStore = defineStore('product', {
           entityPath: []
         });
 
-        return res;
+        return result;
       } catch (error) {
         console.error(error);
       }
