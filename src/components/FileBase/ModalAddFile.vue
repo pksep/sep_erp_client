@@ -162,7 +162,6 @@
             </span>
             <span
               class="basefile__modal-inputs__span"
-              v-if="state.arrItemsFile[index].isUnique"
               :data-testid="`${props.dataTestid}-InputGroup-NewVersion`"
             >
               <label
@@ -174,6 +173,7 @@
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].newVersion"
+                :disabled="state.arrItemsFile[index].isUnique"
                 @change="
                   val => {
                     state.arrItemsFile[index].newVersion = val;
