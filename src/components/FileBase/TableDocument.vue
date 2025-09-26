@@ -142,13 +142,15 @@
 <script setup lang="ts">
 import print from 'print-js';
 import { ModelDocuments, photoPreloadUrl } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
 import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums';
+import useFile from '@/extensions/file/use-file';
+
+const { getLoadFile } = useFile();
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
@@ -204,15 +206,17 @@ const printDocuments = async (): Promise<void> => {
   const preloadPromises = props.documents.map(async file => {
     if (!state.checked?.[file.id]) return;
 
+    const responseImage = await getLoadFile(file.path);
+
+    if (!responseImage) return;
+
     return new Promise<void>(resolve => {
       photoPreloadUrl(
-        { name: file.path },
+        { name: responseImage.filename },
         async res => {
           if (!res) return resolve();
 
-          const fullPath = file.path.includes(PATH_TO_FILE_CDN)
-            ? file.path
-            : `${PATH_TO_FILE_CDN}${file.path}`;
+          const fullPath = responseImage.url;
 
           // Проверяем доступность файла перед добавлением
           if (!(await checkFileExists(fullPath))) {
