@@ -375,10 +375,10 @@
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Comment"
                     :rowspan="kitsLength(ass) + 1"
-                    @dblclick="state.selectedCommentEntity = ass.id"
+                    @dblclick="state.selectedEntityId = ass.id"
                   >
                     <div
-                      v-html="ass.comment.content || 'Оставьте комментарий'"
+                      v-html="ass.comment?.content || 'Оставьте комментарий'"
                     />
                   </YTableTd>
                   <!-- Description Complect -->
@@ -579,10 +579,11 @@
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
       />
       <ModalComments
-        :entity-id="state.selectedCommentEntity"
+        :entity-id="state.selectedEntityId"
         :entity-type="ActionEntityTypes.ass"
-        :open="Boolean(state.selectedCommentEntity)"
+        :open="Boolean(state.selectedEntityId)"
         @unmount-close="unmountCloseModal"
+        @unmount-add="handleUpdateComment"
       />
       <ModalConfirm
         v-if="!!state.banId"
@@ -609,6 +610,7 @@ import {
   dateToFormat,
   IzdType,
   ModelAssemble,
+  ModelComment,
   ModelUser,
   moreMinusNum,
   openInNewTab
@@ -702,7 +704,7 @@ const state = reactive({
   listType: 'all',
   openPopover: {},
   openOrderFilter: false,
-  selectedCommentEntity: null
+  selectedEntityId: null
 });
 
 const shipmentListRef = ref(null);
@@ -712,7 +714,11 @@ const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
   state.parametrsCbed = null;
   state.parametrsProduct = null;
-  state.selectedCommentEntity = null;
+  state.selectedEntityId = null;
+};
+
+const handleUpdateComment = (comment: ModelComment): void => {
+  assembleStore.updateAssembleComment(comment, state.selectedEntityId);
 };
 
 watch(

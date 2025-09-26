@@ -1,16 +1,16 @@
 <template>
   <div class="comment-item-content">
     <div class="comment-item-header">
-      <template v-if="props.comment">
+      <template v-if="state.comment">
         <YAvatar
           class="comment-item__avatar"
           is-icon
-          :url="PATH_TO_FILE_CDN + props.comment.user.image"
+          :url="PATH_TO_FILE_CDN + state.comment.user.image"
           alt="user-image"
         />
-        <p class="comment-item-name">{{ props.comment.user.login }}</p>
+        <p class="comment-item-name">{{ state.comment.user.login }}</p>
         <p class="comment-item-time">
-          {{ getLocalDate(props.comment.created_at) }}
+          {{ getLocalDate(state.comment.created_at) }}
         </p>
       </template>
       <p v-else>Комментарий отсутствует</p>
@@ -49,6 +49,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import { ModelComment } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ICommentItemView>(), {});
+const emit = defineEmits(['update-comment']);
 
 const state = reactive({
   openModal: false,
@@ -61,6 +62,7 @@ const closeModal = () => {
 
 const handleChangeLast = (comment: ModelComment) => {
   state.comment = comment;
+  emit('update-comment', comment);
 };
 </script>
 

@@ -17,6 +17,7 @@ import {
   IzdType,
   ModelAssemble,
   ModelAssembleKit,
+  ModelComment,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
   sortProductionItems,
@@ -559,6 +560,13 @@ export const useAssembleStore = defineStore('assemble', {
         if (item.id === newMarks.assemble_id) {
           item.current.createCount += newMarks.kol;
           item.current.marks.push(newMarks);
+        }
+      }
+    },
+    updateAssembleComment(newComment: ModelComment, id: number) {
+      for (const item of this._assembles) {
+        if (item.id === id) {
+          item.comment = newComment;
         }
       }
     }

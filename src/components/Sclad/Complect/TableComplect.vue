@@ -507,6 +507,7 @@
           :assemblyId="state.selectedId"
           :data-testid="`TableComplect-ModalAddWaybill`"
           @close="unmountCloseModal"
+          @update-comment="handleUpdateComment"
         />
 
         <ModalCbed
@@ -565,6 +566,7 @@
           :entity-type="ActionEntityTypes.ass"
           :open="Boolean(state.selectedCommentEntity)"
           @unmount-close="unmountCloseModal"
+          @unmount-add="handleUpdateComment"
         />
       </Teleport>
     </template>
@@ -594,6 +596,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   ActionEntityTypes,
   IzdType,
+  ModelComment,
   PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -669,6 +672,14 @@ const unmountCloseModal = (): void => {
   state.selectedId = null;
   state.selectedCommentEntity = null;
 };
+
+const handleUpdateComment = (comment: ModelComment): void => {
+  const id = state.selectedCommentEntity?.id || state.selectedId;
+  const index = state.items.findIndex(item => item.id === id);
+
+  if (index > -1) state.items[index].comment = comment;
+};
+
 watch(
   () => props.items,
   () => {

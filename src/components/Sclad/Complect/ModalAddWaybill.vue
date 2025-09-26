@@ -405,6 +405,7 @@
                 :comment="state.ass.comment"
                 :entity-id="state.ass.id"
                 :entity-type="ActionEntityTypes.ass"
+                @update-comment="handleUpdateComment"
               />
             </div>
           </div>
@@ -1885,6 +1886,7 @@ import {
   EntityTypes,
   lessPlusNum,
   ModelCbed,
+  ModelComment,
   ModelDetal,
   moreMinusNum,
   Neo4jEntityTypes,
@@ -1917,7 +1919,7 @@ const router = useRouter();
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
 });
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'update-comment']);
 
 const state = reactive({
   ass: null,
@@ -2052,6 +2054,10 @@ const handleOpenComplect = (
     }
   });
   openInNewTab(route.fullPath);
+};
+
+const handleUpdateComment = (comment: ModelComment) => {
+  emit('update-comment', comment);
 };
 
 const getPrecentComplect = (ass: any): number => {
@@ -2310,7 +2316,6 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
-  console.log(state.ass);
   if (!state.ass) {
     state.loader = false;
     closeModal();
