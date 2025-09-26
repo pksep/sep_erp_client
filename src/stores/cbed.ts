@@ -59,9 +59,9 @@ export const useCbedStore = defineStore('cbed', {
         body: data
       });
 
-      if (!res) return null;
+      if (!res?.data) return null;
 
-      return res;
+      return res?.data;
     },
     async _getAllCbedPagination(
       data: CbedPaginationDtoZodType,
@@ -195,10 +195,12 @@ export const useCbedStore = defineStore('cbed', {
         body: data
       });
 
-      if (!res) return null;
+      if (!res?.data) return null;
 
-      this.updateCbedMutation(res);
-      return res;
+      const result = res?.data;
+
+      this.updateCbedMutation(result);
+      return result;
     },
     async deleteCbedById(id: number): Promise<void> {
       const res = await Req(`api/cbed/${id}`, {

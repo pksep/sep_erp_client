@@ -20,6 +20,7 @@ import {
   PlanForProductionTaskDtoZodType,
   ProductionTaskByEntityDtoZodType,
   ProductionTaskByTypeOperationDtoZodType,
+  QueueResponseType,
   ResultWorksData,
   StockOrderType,
   UpdateProductionTaskDtoZodType,
@@ -187,17 +188,20 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchCreateProductionTask(
       data: CreateProductionTaskDtoZodType
     ): Promise<ModelProductionTask> {
-      const result = await Reqi(`api/production-task/`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
+      const result: QueueResponseType<ModelProductionTask> = await Reqi(
+        `api/production-task/`,
+        {
+          method: 'POST',
+          body: JSON.stringify(data),
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          }
         }
-      });
+      );
       if (!result) return null;
 
-      return result;
+      return result.data;
     },
     async fetchGetProductionTaskPagination(
       data: GetProductionTaskDtoZodType

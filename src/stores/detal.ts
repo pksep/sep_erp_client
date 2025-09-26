@@ -147,9 +147,9 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res) return null;
+      if (!res?.data) return null;
 
-      return res;
+      return res?.data;
     },
     async deleteDetelyId(id: number): Promise<ModelDetal> {
       const res = await Req(`api/detal/${id}`, {
@@ -169,10 +169,12 @@ export const useDetalStore = defineStore('detal', {
         body: data
       });
 
-      if (!res) return null;
+      if (!res?.data) return null;
 
-      this.fetchUpdateDetalMutation(res);
-      return res;
+      const result = res?.data;
+
+      this.fetchUpdateDetalMutation(result);
+      return result;
     },
     async getAllDetalsArchive(
       data: IGetArchiveEntities
