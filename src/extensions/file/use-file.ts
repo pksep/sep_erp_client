@@ -81,7 +81,11 @@ const useFile = () => {
     const requestUrl = getFilePath(url);
 
     // Получаем файл
-    const response = await fetch(requestUrl);
+    const response = await fetch(requestUrl, {
+      headers: {
+        Authorization: 'Basic' + btoa('minioadmin' + 'minioadmin')
+      }
+    });
 
     // если нет, то ставим пустой путь
     if (!response.ok) {
@@ -102,4 +106,5 @@ const useFile = () => {
 
   return { getFilePath, downloadFile, getLoadFile };
 };
+
 export default useFile;
