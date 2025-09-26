@@ -56,7 +56,11 @@ const useFile = () => {
 
     const url = body.url;
 
-    const responseImage = await fetch(url);
+    const responseImage = await fetch(url, {
+      headers: {
+        Authorization: 'Basic' + btoa('minioadmin' + ':' + 'minioadmin')
+      }
+    });
 
     if (!responseImage.ok) {
       throw new Error(`Failed to fetch image: ${responseImage.statusText}`);
