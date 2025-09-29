@@ -81,7 +81,6 @@ import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
-import { getLastTime } from 'sep-yui';
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];

@@ -68,7 +68,6 @@ import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
-import { getLastTime } from 'sep-yui';
 
 const productionTaskStore = useProductionTaskStore();
 
