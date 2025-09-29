@@ -281,7 +281,7 @@
               :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdDesignation"
             >
-              {{ dateToFormat(productionItem.dueData) }}
+              {{ dateToFormat(convertUTCToLocal(productionItem.dueData)) }}
             </YTableTd>
           </template>
           <template v-else-if="!!productionItem.id">
