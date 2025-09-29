@@ -314,15 +314,12 @@ import { $tt } from '@/utils/translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { getUTCDate } from '@/utils/date/get-utc-date';
-
 import {
   ActionEntityTypes,
   dateToFormat,
   ModelMarks,
   OperationTime
 } from '@sep-erp-server/zod-shared';
-import { getLastTime, type IRangeForDatePicker } from 'sep-yui';
 import type {
   IResultWorkModel,
   IResultWorkTableProps
@@ -334,6 +331,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const marksStore = useMarkStore();
 
@@ -380,12 +378,9 @@ watch(
   { deep: true }
 );
 
-watch([() => props.range.start, () => props.range.end], async newValue => {
+watch([() => props.range.start, () => props.range.end], async () => {
   state.loader = true;
-  state.dateRange = wrapDate({
-    start: newValue[0],
-    end: newValue[1]
-  });
+  state.dateRange = getTimeForRequest(props.range);
   clearPaginationData();
   await updateData(entity.value);
 
@@ -414,13 +409,6 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-const wrapDate = (dateRange: IRangeForDatePicker): IRangeForDatePicker => {
-  return {
-    start: getUTCDate(dateRange?.start || new Date(0)),
-    end: getLastTime(dateRange?.end || new Date(8.64e15))
-  };
-};
-
 const handleSearch = async (newValue: string): Promise<void> => {
   state.searchData = newValue;
   entity.value.searchValue = state.searchData;
@@ -434,7 +422,7 @@ const updateData = async (dataObject?: any): Promise<void> => {
     searchString: state.searchData,
     responsibleUserIds: dataObject?.userIds || [],
     selectTypeOperation: dataObject?.typeOperation,
-    dateRange: { ...state.dateRange }
+    dateRange: getTimeForRequest(state.dateRange)
   });
 };
 
@@ -504,7 +492,7 @@ onMounted(async () => {
   marksStore.clearMarksData();
   clearPaginationData();
 
-  state.dateRange = wrapDate(props.range);
+  state.dateRange = props.range;
 
   if (entity.value?.searchValue) state.searchData = entity.value.searchValue;
 

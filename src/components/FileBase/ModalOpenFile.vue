@@ -28,7 +28,7 @@
         </YButton>
         <YButton
           size="small"
-          @click="handleDownload(state.urlImg)"
+          @click="handleDownload(state.fileName)"
           :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
         >
           <template v-slot:left-icon>
@@ -260,7 +260,7 @@
               :class="state.noUnique ? 'warning pressed' : 'initial'"
               :input-message="
                 state.noUnique
-                  ? 'Такое наименование уже существует'
+                  ? 'Такое наименование уже существует '
                   : 'Введите наименование'
               "
               @update:model-value="checkUniqueName"
@@ -360,7 +360,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
@@ -368,9 +367,11 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { watch } from 'vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
+import useFile from '@/extensions/file/use-file';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
+const { getFilePath, downloadFile, getLoadFile } = useFile();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
@@ -394,6 +395,7 @@ const state = reactive({
     [FileType.SD]: 'Сопутствующие документы (тип СД)'
   },
   urlImg: '',
+  requestUrl: '',
   typeFile: null,
   fileIncrement: 0,
   isEdit: false,
@@ -420,13 +422,15 @@ const state = reactive({
       key: 'Название файла:',
       value: state.name
     }
-  ])
+  ]),
+  fileName: ''
 });
 
 const checkUniqueName = debounce(async (): Promise<void> => {
   const id = await filesStore.checkNameUniq(
     state.name + '.' + state.typeFile.name
   );
+
   state.noUnique = id !== 0 && id !== state.id;
 }, 300);
 
@@ -447,42 +451,23 @@ const showDocs = file => {
     },
     true
   );
-  state.urlImg = PATH_TO_FILE_CDN + file.path;
+
+  state.fileName = file.path;
+
+  state.requestUrl = getFilePath(file.path);
 };
 
 const handleOpen = (url: string): void => {
+  if (!url) {
+    showMessage('', 'Нет ссылки на документ', 'w');
+    return;
+  }
   window.open(url, '_blank');
 };
 
-const handleDownload = async (url: string): Promise<void> => {
-  if (!url) {
-    console.error('Invalid URL provided');
-    return;
-  }
-
+const handleDownload = async (fileName: string): Promise<void> => {
   try {
-    const response = await fetch(url);
-    if (!response.ok)
-      throw new Error(`Failed to fetch file: ${response.statusText}`);
-
-    // Извлекаем оригинальное имя из Content-Disposition
-    const disposition = response.headers.get('content-disposition') || '';
-    const filenameMatch = /filename\*?="?([^;"\n]+)"?/.exec(disposition);
-    const filename = filenameMatch
-      ? decodeURIComponent(filenameMatch[1])
-      : url.split('/').pop();
-
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-
-    const anchor = document.createElement('a');
-    anchor.href = blobUrl;
-    anchor.download = filename || 'downloaded-file';
-    document.body.appendChild(anchor);
-    anchor.click();
-
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(blobUrl); // Освобождаем память
+    await downloadFile(fileName);
   } catch (error) {
     console.error('Error downloading file:', error);
     showMessage('', 'Не удалось скачать файл.', 'e');
@@ -555,6 +540,18 @@ const printDocument = (image: string) => {
   }
 };
 
+const loadFile = async (): Promise<void> => {
+  if (!state.requestUrl) return;
+
+  const response = await getLoadFile(state.requestUrl);
+
+  if (response === null) {
+    state.urlImg = '';
+  } else {
+    state.urlImg = response.url;
+  }
+};
+
 const setState = async () => {
   if (!props.parametrs) {
     return;
@@ -592,6 +589,8 @@ const setState = async () => {
   } else {
     showDocs(file[0]);
   }
+
+  await loadFile();
 
   state.openModal = props.open;
 };

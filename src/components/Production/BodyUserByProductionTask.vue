@@ -67,7 +67,14 @@
         <YLoader />
       </div>
 
-      <TableTaskByUser
+      <div
+        v-if="state.userLoader"
+        class="body-user-by-production-task__wrapper"
+      >
+        <YLoader />
+      </div>
+
+      <TableTaskByEntity
         v-else-if="stateTasks.items.length"
         class="body-user-by-production-task__table"
         :data-testid="`${dataTestid}-Block-Table`"
@@ -80,7 +87,7 @@
 <script setup lang="ts">
 import useTableTaskByUser from '@/components/Production/extensions/use-table-task-by-user';
 import useTableUserByProductionTask from '@/components/Production/extensions/use-table-user-by-production-task';
-import TableTaskByUser from '@/components/Production/TableTaskByUser.vue';
+import TableTaskByEntity from '@/components/Production/TableTaskByEntity.vue';
 import TableUserByProductionTask from '@/components/Production/TableUserByProductionTask.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { IDataTestidProp } from '@/utils/types/types';

@@ -23,6 +23,7 @@ interface IOperationPosition {
   id: number;
   tOperationId: number;
   employeeIds: number[];
+  equipmentIds: number[];
 }
 
 export interface IProductionTaskPositions {

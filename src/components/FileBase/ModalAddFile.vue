@@ -52,7 +52,8 @@
               .{{ file.typename }}
             </div>
             <template v-else>
-              <img
+              <BaseImage
+                class=""
                 :src="file.url"
                 :alt="file.typename"
                 :data-testid="`${props.dataTestid}-FilePreview`"
@@ -101,8 +102,8 @@
                 class="initial basefile__modal-inputs__number"
                 v-model="state.arrItemsFile[index].VersionDocument"
                 :disabled="
-                  state.arrItemsFile[index].newVersion &&
-                  state.arrItemsFile[index].noUnique
+                  state.arrItemsFile[index].newVersion ||
+                  !state.arrItemsFile[index].isUnique
                 "
                 min="1"
                 :data-testid="`${props.dataTestid}-InputNumber-Version`"
@@ -118,28 +119,30 @@
                 :data-testid="`${props.dataTestid}-Label-FileName`"
                 >Файл:
               </label>
+
               <YInput
                 id="file"
                 type="text"
                 placeholder="Введите наименование"
                 :class="
-                  state.arrItemsFile[index].noUnique &&
+                  !state.arrItemsFile[index].isUnique &&
                   !state.arrItemsFile[index].newVersion
-                    ? 'warning pressed'
-                    : 'initial'
+                    ? 'warning'
+                    : 'initial pressed'
                 "
                 :input-message="
-                  state.arrItemsFile[index].noUnique &&
-                  !state.arrItemsFile[index].newVersion
+                  !state.arrItemsFile[index].newVersion &&
+                  !state.arrItemsFile[index].isUnique
                     ? 'Такое наименование уже существует'
-                    : 'Введите наименование'
+                    : ''
                 "
                 v-model="state.arrItemsFile[index].NameDocument"
-                @update:model-value="checkUniqueName(index)"
+                @update:model-value="checkUniqueName()"
                 required
                 :data-testid="`${props.dataTestid}-Input-FileName`"
               />
             </span>
+
             <span
               class="basefile__modal-inputs__span"
               :data-testid="`${props.dataTestid}-InputGroup-Type`"
@@ -161,7 +164,6 @@
             </span>
             <span
               class="basefile__modal-inputs__span"
-              v-if="state.arrItemsFile[index].noUnique"
               :data-testid="`${props.dataTestid}-InputGroup-NewVersion`"
             >
               <label
@@ -173,6 +175,7 @@
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].newVersion"
+                :disabled="state.arrItemsFile[index].isUnique"
                 @change="
                   val => {
                     state.arrItemsFile[index].newVersion = val;
@@ -226,6 +229,7 @@ import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -256,29 +260,40 @@ const state = reactive({
   )
 });
 
-const checkUniqueName = debounce(async (index: number): Promise<void> => {
-  const currentFile =
-    state.arrItemsFile[index].NameDocument +
-    '.' +
-    state.arrItemsFile[index].extension;
+const checkUniqueName = debounce(async (): Promise<void> => {
+  const fileMap = new Map<string, number[]>();
 
-  const id = await filesStore.checkNameUniq(currentFile);
-
-  const isDuplicate =
-    state.arrItemsFile.filter(
-      file => file.NameDocument + '.' + file.extension === currentFile
-    ).length > 1;
-
-  state.arrItemsFile = state.arrItemsFile.map((file, i) => {
-    if (index === i) {
-      file.noUnique = id !== 0 || isDuplicate;
+  state.arrItemsFile.forEach((file, idx) => {
+    const fileName = file.NameDocument + '.' + file.extension;
+    if (!fileMap.has(fileName)) {
+      fileMap.set(fileName, []);
     }
-    return file;
+    fileMap.get(fileName)!.push(idx);
+  });
+
+  const uniqueNames = Array.from(fileMap.keys());
+  const resultsMap = new Map<string, number | boolean>();
+
+  for (const fileName of uniqueNames) {
+    const id = await filesStore.checkNameUniq(fileName);
+    resultsMap.set(fileName, id);
+  }
+
+  state.arrItemsFile = state.arrItemsFile.map(file => {
+    const fileName = file.NameDocument + '.' + file.extension;
+    const indices = fileMap.get(fileName) || [];
+    const hasDuplicates = indices.length > 1;
+    const id = resultsMap.get(fileName);
+
+    return {
+      ...file,
+      isUnique: Boolean(!id) && !hasDuplicates
+    };
   });
 }, 300);
 
 const addFiles = async (getFormData = 'pushfile') => {
-  if (state.arrItemsFile.some(f => f.noUnique && !f.newVersion)) {
+  if (state.arrItemsFile.some(f => !f.isUnique && !f.newVersion)) {
     showMessage('', 'Файл с таким именем уже существует', 'w');
     return;
   }
@@ -292,7 +307,7 @@ const addFiles = async (getFormData = 'pushfile') => {
 
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
-    formData.append('document', currentFileItem);
+    formData.append('document', currentFileItem.file || currentFileItem);
 
     if (currentFileItem.TypeDocument) {
       currentFileItem.TypeDocument = Object.keys(state.fileTypeMap).find(
@@ -331,6 +346,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     type: 'w',
     message: 'Файлы переданы на сервер для обработки'
   });
+
   filesStore.addFileByParam(res);
 
   closeModal();
@@ -364,25 +380,28 @@ const mountAddFile = async (): Promise<void> => {
     for (const doc of arr) {
       const index = arr.indexOf(doc);
       const oldProductId = await filesStore.checkNameUniq(doc.name);
-      arr[index].noUnique = oldProductId !== 0;
+      arr[index].isUnique = oldProductId !== 0;
       photoPreloadUrl(doc, res => {
-        arr[index].VersionDocument = 1;
-        arr[index].DescriptionDocument = '';
-        arr[index].typefile = res.type;
         const name = doc.name;
         const lastDotIndex = name.lastIndexOf('.');
-        arr[index].NameDocument = name.substring(0, lastDotIndex);
-        arr[index].extension = name.substring(lastDotIndex + 1);
-        arr[index].oldProductId = oldProductId;
+        const fileItem = {
+          file: doc, // сохраняем оригинальный File
+          VersionDocument: 1,
+          DescriptionDocument: '',
+          typefile: res.type,
+          NameDocument: name.substring(0, lastDotIndex),
+          extension: name.substring(lastDotIndex + 1),
+          oldProductId,
+          isUnique: oldProductId !== 0,
+          url: res.type === 'img' ? res.url : undefined,
+          typename: res.type !== 'img' ? res.typename : undefined
+        };
 
-        if (res.type == 'img') {
-          arr[index].url = res.url;
-        } else {
-          arr[index].typename = res.typename;
-        }
-        state.arrItemsFile.push(...[arr[index]]);
+        state.arrItemsFile.push(fileItem);
       });
     }
+
+    await checkUniqueName();
   }
 };
 

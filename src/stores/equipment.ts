@@ -56,12 +56,12 @@ export const useEquipmentStore = defineStore('equipment', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       if (data?.page === 0) {
-        this.setAllEquipmentTypePagination(result);
+        this.setAllEquipmentTypePagination(res);
       } else {
-        this.pushAllEquipmentTypePagination(result);
+        this.pushAllEquipmentTypePagination(res);
       }
     },
     async checkNameExisting(
@@ -75,9 +75,9 @@ export const useEquipmentStore = defineStore('equipment', {
         },
         body: JSON.stringify(data)
       });
-      const result = await res.json();
+      if (!res) return null;
 
-      return result;
+      return res;
     },
     async fetchEquipmentSubtypePagination(
       data: EquipmentPaginationDtoType
@@ -91,12 +91,12 @@ export const useEquipmentStore = defineStore('equipment', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       if (data.page === 0) {
-        this.setAllEquipmentSubtypePagination(result);
+        this.setAllEquipmentSubtypePagination(res);
       } else {
-        this.pushAllEquipmentSubtypePagination(result);
+        this.pushAllEquipmentSubtypePagination(res);
       }
     },
 
@@ -109,9 +109,9 @@ export const useEquipmentStore = defineStore('equipment', {
         },
         body: JSON.stringify({ name: name.trim() })
       });
-      if (!res.ok) return 0;
+      if (!res) return 0;
 
-      return await res.json();
+      return res;
     },
 
     async fetchEquipmentPagination(
@@ -126,20 +126,20 @@ export const useEquipmentStore = defineStore('equipment', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       if (data.page === 0) {
-        this.setAllEquipmentPagination(result);
+        this.setAllEquipmentPagination(res);
         this.addOneEquipment(null);
       } else {
-        this.pushAllEquipmentPagination(result);
+        this.pushAllEquipmentPagination(res);
       }
     },
     async fetchAllEquipmentType(): Promise<void> {
       const res = await Req(`api/equipment`);
-      const result = await res.json();
+      if (!res) return null;
 
-      this.addAllEquipmentType(result);
+      this.addAllEquipmentType(res);
     },
     async addEquipmentType(name: {
       name: string;
@@ -155,19 +155,20 @@ export const useEquipmentStore = defineStore('equipment', {
         })
       });
 
-      const result = await res.json();
-      if (!res.ok) return showMessage('', result.message, 'e');
-      this.addOneEquipmentType(result);
+      if (!res) return null;
+
+      this.addOneEquipmentType(res);
       showMessage('', 'Тип создан успешно', 's');
-      return result;
+      return res;
     },
     async banEquipmentType(id: number): Promise<boolean> {
       const res = await Req(`api/equipment/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res) return null;
+
       this.removeEquipmentTyp(id);
-      return res.ok;
+      return Boolean(res);
     },
     async updateEquipmentType(data: UpdateEquipmentTypeDtoType): Promise<void> {
       const res = await Req(`api/equipment/update`, {
@@ -180,9 +181,8 @@ export const useEquipmentStore = defineStore('equipment', {
           ...data
         })
       });
-      const result = await res.json();
+      if (!res) return null;
 
-      if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllEquipmentType();
       showMessage('', 'Тип обновлен успешно', 's');
     },
@@ -199,20 +199,20 @@ export const useEquipmentStore = defineStore('equipment', {
         })
       });
 
-      const result = await res.json();
-      if (!res.ok) return showMessage('', result.message, 'e');
+      if (!res) return null;
+
       this.fetchAllEquipmentType();
-      this.mutationCreateEquipmentPT(result);
+      this.mutationCreateEquipmentPT(res);
       showMessage('', 'Подтип создан успешно', 's');
     },
     async banEquipmentPType(id: number): Promise<boolean> {
       const res = await Req(`api/equipment/pt/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res) return false;
 
       this.removeEquipmentPType(id);
-      return res.ok;
+      return Boolean(res);
     },
     async updateEquipmentPType(
       data: UpdateEquipmentTypeDtoType
@@ -228,8 +228,8 @@ export const useEquipmentStore = defineStore('equipment', {
         })
       });
 
-      const result = await res.json();
-      if (!res.ok) return showMessage('', result.message, 'e');
+      if (!res) return null;
+
       showMessage('', 'Подтип обновлен успешно', 's');
 
       const Ptype = this._equipmentSubtype.find(
@@ -240,22 +240,22 @@ export const useEquipmentStore = defineStore('equipment', {
     },
     async getOneEquipmentPType(id: number): Promise<ModelEquipmentPType> {
       const res = await Req(`api/equipment/pt/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
 
-      this.allEquipments(result);
-      return result;
+      this.allEquipments(res);
+      return res;
     },
     async getOneEquipmentType(id: number): Promise<ModelEquipmentType> {
       const res = await Req(`api/equipment/type/${id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async getAllEquipmentPType(): Promise<void> {
       const res = await Req(`api/equipment/pt/`);
-      const result = await res.json();
-      this.pushAllEquipmentsPT(result);
+      if (!res) return null;
+
+      this.pushAllEquipmentsPT(res);
     },
     async createEquipment(
       data: CreateEquipmentDtoType
@@ -264,22 +264,27 @@ export const useEquipmentStore = defineStore('equipment', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async fetchOneEquipment(id: number): Promise<ModelEquipment> {
       const result = await Reqi(`api/equipment/eq/${id}`);
       this.addOneEquipment(result);
       return result;
     },
+    async getEquipmentsByTypeOperation(typeOperationId: number) {
+      const result = await Reqi(
+        `api/equipment/by-type-operation/${typeOperationId}`
+      );
+      return result;
+    },
     async fetchAllEquipment(light = false): Promise<ModelEquipment[]> {
       const res = await Req(`api/equipment/eq/all/${light}`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.pushAllEquipment(result);
-      return result;
+      this.pushAllEquipment(res);
+      return res;
     },
     async fetchAllEquipmentArchive(
       data: IGetArchiveEntities
@@ -292,11 +297,10 @@ export const useEquipmentStore = defineStore('equipment', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.pushAllEquipment(result);
-      return result;
+      this.pushAllEquipment(res);
+      return res;
     },
     async updateEquipment(
       data: UpdateEquipmentDtoType
@@ -306,15 +310,15 @@ export const useEquipmentStore = defineStore('equipment', {
         body: data
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async banEquipment(id: number): Promise<void> {
       const res = await Req(`api/equipment/ban/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage(
           'Ошибка',
           'К сожалению, на сервер оборудоавние не дошло, мы работаем над исправлением',

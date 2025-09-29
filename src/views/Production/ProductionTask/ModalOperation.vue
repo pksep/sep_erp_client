@@ -56,6 +56,8 @@ const unmountCancel = () => {
   emits('unmount-close');
   props.operation?.productionOperatioins.forEach((item, index) => {
     item.selectedUsers = prevProductionOperatioins.value[index].selectedUsers;
+    item.selectedEquipments =
+      prevProductionOperatioins.value[index].selectedEquipments;
   });
 };
 

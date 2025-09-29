@@ -18,9 +18,9 @@ export type TCroppedUser = Pick<IUser, 'id' | 'tabel' | 'login' | 'initial'>;
 
 export interface IFullUser extends IUser {
   remote_work: boolean;
-  dateWork: string;
-  dateUnWork: string;
-  birthday: string;
+  dateWork: string | null;
+  dateUnWork: string | null;
+  birthday: string | null;
   haracteristic: string;
   primetch: string;
   requisites: RequisiteUserZodType[];

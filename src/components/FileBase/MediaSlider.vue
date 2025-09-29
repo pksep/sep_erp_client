@@ -11,6 +11,9 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive, ref, watch } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import useFile from '@/extensions/file/use-file';
+
+const { getLoadFile } = useFile();
 
 const props = withDefaults(defineProps<IMediaSliderProps>(), {
   dataTestid: 'MediaSlider'
@@ -40,12 +43,12 @@ const setFiles = async () => {
     if (file?.path?.indexOf('_archive_', 1) !== -1) continue;
     photoPreloadUrl(
       file,
-      res => {
+      async res => {
         if (res.type == 'movi' || res.type == 'img') {
           const path =
             props.static || file.path.includes(PATH_TO_FILE_CDN)
               ? file.path
-              : PATH_TO_FILE_CDN + file.path;
+              : (await getLoadFile(file.path))?.url;
 
           state.files.push({
             id: file.id,

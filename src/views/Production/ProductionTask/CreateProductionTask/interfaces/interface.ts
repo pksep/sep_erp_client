@@ -2,6 +2,7 @@ import { SortReadinesEnum, StockOrderType } from '@sep-erp-server/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
 import { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
+import type { IRangeForDatePicker } from 'sep-yui';
 
 export interface IFilterObjectProdTask {
   byParents: {
@@ -17,7 +18,7 @@ export interface IFilterObjectProdTask {
   childrenByProductionTaskIds: number[] | null;
   onlyDeficit?: boolean;
   searchStr: string;
-  range: { start: string; end: string } | null;
+  range: IRangeForDatePicker | null;
   typeOperationIds: number[];
 }
 

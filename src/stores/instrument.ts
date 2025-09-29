@@ -49,8 +49,9 @@ export const useInstrumentStore = defineStore('instrument', {
   actions: {
     async fetchAllInstrumentsType(): Promise<void> {
       const res = await Req(`api/instrument`);
-      const result = await res.json();
-      this.addAllTInstrument(result);
+      if (!res) return null;
+
+      this.addAllTInstrument(res);
     },
 
     async checkNameUniq(name: string): Promise<number> {
@@ -62,10 +63,9 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify({ name: name.trim() })
       });
-      if (!res.ok) return 0;
+      if (!res) return 0;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
 
     async checkNameExisting(
@@ -79,9 +79,9 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-      const result = await res.json();
+      if (!res) return null;
 
-      return result;
+      return res;
     },
     async addNewTInstrument(data: CreateInstrumentDtoType): Promise<void> {
       const res = await Req(`api/instrument`, {
@@ -95,12 +95,10 @@ export const useInstrumentStore = defineStore('instrument', {
         })
       });
 
-      const result = await res.json();
-
-      if (!res.ok) return showMessage('', result.message, 'e');
+      if (!res) return null;
 
       this.fetchAllInstrumentsType();
-      this.addOneTInstrument(result);
+      this.addOneTInstrument(res);
       showMessage('', 'Тип успешно создан', 's');
     },
     async updateTInstrument(data: UpdateTInstrumentDtoType): Promise<void> {
@@ -115,9 +113,8 @@ export const useInstrumentStore = defineStore('instrument', {
         })
       });
 
-      const result = await res.json();
+      if (!res) return null;
 
-      if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllInstrumentsType();
       showMessage('', 'Тип успешно обновлен', 's');
     },
@@ -192,9 +189,9 @@ export const useInstrumentStore = defineStore('instrument', {
         })
       });
 
-      const result = await res.json();
-      if (!res.ok) return showMessage('', result.message, 'e');
-      this.addOnePTInstrument(result);
+      if (!res) return null;
+
+      this.addOnePTInstrument(res);
       showMessage('', 'Подтип успешно создан', 's');
     },
 
@@ -210,23 +207,24 @@ export const useInstrumentStore = defineStore('instrument', {
         })
       });
 
-      const result = await res.json();
-      if (!res.ok) return showMessage('', result.message, 'e');
-      this.updatePTInstrument(result);
+      if (!res) return null;
+
+      this.updatePTInstrument(res);
       this.fetchAllInstrumentsType();
       showMessage('', 'Подтип успешно обновлен', 's');
     },
     async getAllPTInstances(id: number): Promise<void> {
       const res = await Req(`api/instrument/pt/${id}`);
-      const result = await res.json();
-      this.getAllName(result);
+      if (!res) return null;
+
+      this.getAllName(res);
     },
 
     async fetchAllInstrumentsSubtype(): Promise<void> {
       const res = await Req(`api/instrument/pt/`);
-      const result = await res.json();
+      if (!res) return null;
 
-      this.pushPTInstrumentList(result);
+      this.pushPTInstrumentList(res);
     },
     async addNameInstrument(
       data: CreateNameInstrumentDtoType
@@ -236,11 +234,11 @@ export const useInstrumentStore = defineStore('instrument', {
         body: data
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       this.fetchAllInstrumentsType();
       this.fetchAllInstruments();
-      return result;
+      return res;
     },
     async fetchOneNameInstrument(id: number): Promise<ModelNameInstrument> {
       const result = await Reqi(`api/instrument/name/${id}`);
@@ -250,16 +248,15 @@ export const useInstrumentStore = defineStore('instrument', {
 
     async getOneInstrumentType(_id: number): Promise<ModelInstrument> {
       const res = await Req(`api/instrument/type/${_id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async getOneInstrumentSubType(_id: number): Promise<ModelPInstrument> {
       const res = await Req(`api/instrument/pt/${_id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
 
-      return result;
+      return res;
     },
     async updateNameInstrument(
       data: UpdateNameInstrumentDtoType
@@ -269,22 +266,15 @@ export const useInstrumentStore = defineStore('instrument', {
         body: data
       });
 
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+      return res;
     },
     async banNameInstrument(id: number): Promise<void> {
       const res = await Req(`api/instrument/ban/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) {
-        showMessage(
-          'Ошибка',
-          'К сожалению, на сервер инструмент не дошел, мы работаем над исправлением',
-          'e'
-        );
-        return null;
-      }
+      if (!res) return null;
+
       showMessage('Успешно', 'Инструмент успешно перенесён в архив', 's');
       this._nameInstrument = null;
       this.hideNameInstrument(id);
@@ -292,9 +282,9 @@ export const useInstrumentStore = defineStore('instrument', {
     async fetchAllInstruments(): Promise<void> {
       const res = await Req(`api/instrument/nameinstrument`);
 
-      if (!res.ok) return null;
-      const result = await res.json();
-      this.pushAllNameInstrument(result);
+      if (!res) return null;
+
+      this.pushAllNameInstrument(res);
     },
     async getAllNameInstrumentArchive(
       data: IGetArchiveEntities
@@ -308,31 +298,31 @@ export const useInstrumentStore = defineStore('instrument', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
-      this.pushAllNameInstrument(result);
+      if (!res) return null;
+
+      this.pushAllNameInstrument(res);
     },
 
     async banTInstrumen(id: number): Promise<ModelInstrument> {
       const res = await Req(`api/instrument/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return;
+      if (!res) return null;
 
       this.removeTInstrument(id);
 
-      return res.json();
+      return res;
     },
 
     async banPTInstrumen(id: number): Promise<ModelPInstrument> {
       const res = await Req(`api/instrument/pt/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return;
+      if (!res) return null;
 
       this.removePTInstrument(id);
 
-      return res.json();
+      return res;
     },
     pushAllNameInstrument(data) {
       this._instrument = data;

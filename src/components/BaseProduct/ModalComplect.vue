@@ -23,17 +23,10 @@
         </h3>
 
         <div class="head_block" :data-testid="`${props.dataTestid}-HeadBlock`">
-          <img
+          <BaseImage
             class="img_main"
-            v-if="state.deepSpetification?.ava_path"
-            :src="PATH_TO_FILE_CDN + state.deepSpetification?.ava_path"
-            :data-testid="`${props.dataTestid}-HeadBlock-Image`"
-          />
-          <img
-            class="img_main"
-            v-else
-            src="@/assets/img/no-content.png"
-            :data-testid="`${props.dataTestid}-Image-NoContent`"
+            :src="state.deepSpetification?.ava_path"
+            :alt="state.deepSpetification?.name"
           />
           <div
             class="description_main_block"
@@ -249,17 +242,10 @@
                         <div
                           :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-Wrapper`"
                         >
-                          <img
+                          <BaseImage
                             class="img_preload"
-                            v-if="isImage(parent?.parent_ava)"
-                            :src="PATH_TO_FILE_CDN + parent.parent_ava"
-                            :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-Image`"
-                          />
-                          <img
-                            class="img_preload"
-                            v-else
-                            src="@/assets/img/no-content-middle.png"
-                            :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-ImageNotFound`"
+                            :src="parent.parent_ava"
+                            :alt="parent.parent_ava"
                           />
                         </div>
                       </td>
@@ -287,17 +273,11 @@
                           <div
                             :data-testid="`${props.dataTestid}-CbedsTbody-Image-Wrapper`"
                           >
-                            <img
+                            <BaseImage
                               class="img_preload"
-                              v-if="isImage(cbed?.ava_path)"
-                              :src="PATH_TO_FILE_CDN + cbed.ava_path"
+                              :src="cbed.ava_path"
+                              :alt="cbed.ava_path"
                               :data-testid="`${props.dataTestid}-CbedsTbody-Image`"
-                            />
-                            <img
-                              class="img_preload"
-                              :data-testid="`${props.dataTestid}-CbedsTbody-ImageNotFound`"
-                              v-else
-                              src="@/assets/img/not_fount_img.jpg"
                             />
                           </div>
                         </td>
@@ -507,17 +487,11 @@
                         <div
                           :data-testid="`${props.dataTestid}-DetalsTableBody-ImageWrapper${detal.id}`"
                         >
-                          <img
+                          <BaseImage
                             class="img_preload"
-                            v-if="isImage(parent?.parent_ava)"
-                            :src="PATH_TO_FILE_CDN + parent.parent_ava"
+                            :src="parent.parent_ava"
+                            :alt="parent.parent_ava"
                             :data-testid="`${props.dataTestid}-DetalsTableBody-ImageDetal${detal.id}`"
-                          />
-                          <img
-                            class="img_preload"
-                            v-else
-                            src="@/assets/img/no-content-middle.png"
-                            :data-testid="`${props.dataTestid}-DetalsTableBody-ImageNotFound${detal.id}`"
                           />
                         </div>
                       </td>
@@ -543,17 +517,11 @@
                           <div
                             :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreload-Wrapper${detal.id}`"
                           >
-                            <img
+                            <BaseImage
                               class="img_preload"
-                              v-if="isImage(detal?.ava_path)"
-                              :src="PATH_TO_FILE_CDN + detal.ava_path"
+                              :src="detal.ava_path"
+                              :alt="detal.ava_path"
                               :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreload${detal.id}`"
-                            />
-                            <img
-                              class="img_preload"
-                              v-else
-                              src="@/assets/img/not_fount_img.jpg"
-                              :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreloadNotFound${detal.id}`"
                             />
                           </div>
                         </td>
@@ -933,7 +901,6 @@
 
 import { showMessage } from '@/utils';
 import { random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { reactive, onMounted } from 'vue';
@@ -941,7 +908,6 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
 import {
-  isImage,
   ActionEntityTypes,
   IzdType,
   copyObject
@@ -954,6 +920,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import print from 'print-js';
 import { $tt } from '@/utils/translate';
 import TableZagMaterial from '../Metalloworking/TableZagMaterial.vue';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1411,8 +1378,8 @@ onMounted(async () => {
 }
 
 .img_preload {
-  max-width: 100px;
-  max-height: 100px;
+  width: 100px;
+  height: 100px;
   border-radius: 2px;
 }
 
