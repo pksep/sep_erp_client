@@ -7,6 +7,7 @@ import {
   EnumSubdivision,
   GetPercentCreatedByProductionTasksDtoZodType,
   GetProductionTaskByUserDtoZodType,
+  GetProductionTaskByEquipmentDtoZodType,
   GetProductionTaskDtoZodType,
   GetResultWorksDtoZodType,
   GetTOperationsListDtoZodType,
@@ -273,6 +274,24 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     async fetchGetTaskByUser(data: GetProductionTaskByUserDtoZodType) {
       const result = await Reqi(`api/production-task/by-user`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!result) return false;
+      const { workingPosition } = result;
+
+      this.setSelectedPlan(workingPosition);
+      return result;
+    },
+
+    async fetchGetTaskByEquipment(
+      data: GetProductionTaskByEquipmentDtoZodType
+    ) {
+      const result = await Reqi(`api/production-task/by-equipment`, {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {

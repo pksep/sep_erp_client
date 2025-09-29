@@ -39,6 +39,7 @@
     <div
       class="body-equipment-by-production-task__block"
       :data-testid="`${dataTestid}-Block`"
+      v-if="stateTasks.items.length && !state.loader"
     >
       <div
         class="body-equipment-by-production-task__title"
