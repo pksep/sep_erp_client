@@ -2,6 +2,7 @@ import { OnlineBoardEnum } from '@/utils/enums';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   IFiltersByUserProductionTask,
+  ITotalTimeForOnlineBoard,
   ModelAssemble,
   ModelMarks,
   ModelMetaloworking,
@@ -11,14 +12,17 @@ import {
   ModuleInclude,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
+import { IRangeForDatePicker } from 'sep-yui';
 import { ComputedRef } from 'vue';
-import type { IRangeForDatePicker } from 'sep-yui';
 
 export interface IOperationTabelProps {
   page: number;
   searchString: string;
   workingType: StockOrderType;
   items: ModelMetaloworking[] | ModelAssemble[];
+  totalTimePerItem: number;
+  totalTime: number;
+  totalRemainingTime: number;
   typeOperationId?: number | null;
 }
 
@@ -59,9 +63,10 @@ export interface IBoardFilterProps {
   modelsInclude?: ModuleInclude[];
   type: OnlineBoardEnum;
   workingType: StockOrderType;
+  tooltipTextDate: string | undefined | null;
 }
 
-export interface IOperationTableProduction {
+export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
   items?: any[];
   workingType: StockOrderType;
   searchString?: string;

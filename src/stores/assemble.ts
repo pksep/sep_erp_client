@@ -232,9 +232,9 @@ export const useAssembleStore = defineStore('assemble', {
         body: JSON.stringify({ ...data })
       });
 
-      if (!res) return null;
+      if (!res?.data) return null;
 
-      return res;
+      return res?.data;
     },
     /**
      * @param {*} data : {
@@ -366,9 +366,9 @@ export const useAssembleStore = defineStore('assemble', {
         body: data
       });
 
-      if (!res) return null;
+      if (!res?.data) return null;
 
-      this.kitUpdateResponsible(res);
+      this.kitUpdateResponsible(res.data);
       return true;
     },
     async fetchAsseblyByIzdId({ id, typeIzd }): Promise<ModelAssemble> {
