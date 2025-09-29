@@ -90,15 +90,7 @@ const useFile = () => {
     const getJson = await response.json();
     return getJson;
   };
-
-  const getDecompressJson = (text: string): any => {
-    if (typeof text !== 'string') return text;
-    const decompress = decompressJson(text);
-    const json = JSON.parse(decompress);
-
-    return json;
-  };
-
+  
   return { getFilePath, downloadFile, getLoadFile };
 };
 
