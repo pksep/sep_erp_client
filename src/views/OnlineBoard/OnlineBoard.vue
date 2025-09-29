@@ -68,6 +68,7 @@ import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import { getLastTime } from 'sep-yui';
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -150,12 +151,14 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
+  const range = getTimeForRequest(state.filters.range);
+
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: getTimeForRequest(state.filters.range),
+    range: range,
     searchStr: state.searchString,
     byParents: state.filters.byParents,
     productionIds: undefined,

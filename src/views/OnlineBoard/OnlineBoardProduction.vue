@@ -81,6 +81,7 @@ import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import { getLastTime } from 'sep-yui';
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
@@ -164,12 +165,14 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   state.loader = true;
   state.historySearch = null;
 
+  const range = getTimeForRequest(state.filters.range);
+
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: getTimeForRequest(state.filters.range),
+    range: range,
     searchStr: state.searchString,
     productionIds: undefined,
     byParents: state.filters.byParents,

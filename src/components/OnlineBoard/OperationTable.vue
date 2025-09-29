@@ -487,6 +487,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -619,13 +620,16 @@ const calculateOperationStyle = (
 
 const returnFirstDate = productionEntity => {
   return productionEntity?.shipment
-    ? dateToFormat(productionEntity?.shipment.date_shipments)
+    ? dateToFormat(convertUTCToLocal(productionEntity?.shipment.date_shipments))
     : '-';
 };
 
 const returnUrgencyDate = productionEntity => {
-  return productionEntity?.shipment
-    ? dateToFormat(productionEntity?.shipment.date_by_urgency)
+  return productionEntity?.shipment &&
+    productionEntity?.shipment.date_by_urgency
+    ? dateToFormat(
+        convertUTCToLocal(productionEntity?.shipment.date_by_urgency)
+      )
     : '-';
 };
 
