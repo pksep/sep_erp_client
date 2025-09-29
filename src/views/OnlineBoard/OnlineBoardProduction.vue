@@ -7,6 +7,7 @@
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
+          tooltip-text-date="Дата выполнения"
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
@@ -31,6 +32,9 @@
           :page="state.page"
           :search-string="state.searchString"
           :type-operation-id="state.filters?.typeOperationId"
+          :total-remaining-time="state.totalRemainingTime"
+          :total-time-per-item="state.totalTimePerItem"
+          :total-time="state.totalTime"
           @unmount-dbclick="dbClickRows"
           @unmount-search="handleSearch"
           @unmount-pagination="handlePaginate"
@@ -123,7 +127,10 @@ const state = reactive({
   selectProductionTaskId: null,
   isShowProductionModal: false,
   filters: null,
-  openOrderFilter: false
+  openOrderFilter: false,
+  totalTime: 0,
+  totalTimePerItem: 0,
+  totalRemainingTime: 0
 });
 
 const unmountChangeOperations = (
@@ -157,12 +164,14 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   state.loader = true;
   state.historySearch = null;
 
+  const range = getTimeForRequest(state.filters.range);
+
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: getTimeForRequest(state.filters.range),
+    range: range,
     searchStr: state.searchString,
     productionIds: undefined,
     byParents: state.filters.byParents,
@@ -198,6 +207,9 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
+    state.totalTime = res.resultTime.totalTime;
+    state.totalTimePerItem = res.resultTime.totalTimePerItem;
+    state.totalRemainingTime = res.resultTime.totalRemainingTime;
   }
 
   state.loader = false;

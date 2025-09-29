@@ -2,6 +2,7 @@ import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType, WorkingItemType } from '@sep-erp-server/zod-shared';
+import { IRangeForDatePicker } from 'sep-yui';
 
 export interface ITableUserByProductionEmployee {
   countPostion: number;
@@ -89,6 +90,7 @@ export interface ITableProductionResultWorkItem {
 
 export interface ITableProductionResultWorkProps extends IDataTestidProp {
   items: ITableProductionResultWorkItem[];
+  range?: IRangeForDatePicker;
 }
 
 export interface IProductionTaskPosition extends IStateEntity {

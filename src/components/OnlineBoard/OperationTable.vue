@@ -395,19 +395,19 @@
         <YTableTd
           class="operation-table__td operation-table__cell operation-table__cell_per-item center"
         >
-          {{ totalPerItem }}
+          {{ getTimeFromMinute(totalTimePerItem) }}
         </YTableTd>
 
         <YTableTd
           class="operation-table__td operation-table__cell operation-table__cell_total center"
         >
-          {{ totalTime }}
+          {{ getTimeFromMinute(totalTime) }}
         </YTableTd>
 
         <YTableTd
           class="operation-table__td operation-table__cell operation-table__cell_left center"
         >
-          {{ totalLeftTime }}
+          {{ getTimeFromMinute(totalRemainingTime) }}
         </YTableTd>
       </YTableRow>
     </template>
@@ -487,6 +487,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -508,36 +509,6 @@ const dynamicCountColumn = computed<number>(() => {
   count += countOperation;
 
   return count;
-});
-
-const totalPerItem = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    total += getExecutionTime(item);
-  }
-
-  return getTimeFromMinute(total);
-});
-
-const totalTime = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    total += getExecutionTime(item, true);
-  }
-
-  return getTimeFromMinute(total);
-});
-
-const totalLeftTime = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    total += getLeftTime(item);
-  }
-
-  return getTimeFromMinute(total);
 });
 
 const getMaxLengthOperation = computed(() => {
@@ -649,13 +620,16 @@ const calculateOperationStyle = (
 
 const returnFirstDate = productionEntity => {
   return productionEntity?.shipment
-    ? dateToFormat(productionEntity?.shipment.date_shipments)
+    ? dateToFormat(convertUTCToLocal(productionEntity?.shipment.date_shipments))
     : '-';
 };
 
 const returnUrgencyDate = productionEntity => {
-  return productionEntity?.shipment
-    ? dateToFormat(productionEntity?.shipment.date_by_urgency)
+  return productionEntity?.shipment &&
+    productionEntity?.shipment.date_by_urgency
+    ? dateToFormat(
+        convertUTCToLocal(productionEntity?.shipment.date_by_urgency)
+      )
     : '-';
 };
 
