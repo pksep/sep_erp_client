@@ -1,6 +1,5 @@
 import { useAuthStore } from '@/stores/auth';
 import PATH_TO_SERVER, { PATH_TO_FILE_CDN } from '@/utils/path';
-import { decompressJson } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 
 const useFile = () => {
