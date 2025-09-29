@@ -617,6 +617,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -714,13 +715,21 @@ const dbClick = (item: any): void => {
 
 const returnFirstDate = productionEntity => {
   return productionEntity?.entity?.actual_shipment?.id
-    ? dateToFormat(productionEntity.entity.actual_shipment.date_shipments)
+    ? dateToFormat(
+        convertUTCToLocal(
+          productionEntity.entity.actual_shipment.date_shipments
+        )
+      )
     : '-';
 };
 
 const returnUrgencyDate = productionEntity => {
   return productionEntity?.entity?.actual_shipment?.id
-    ? dateToFormat(productionEntity.entity.actual_shipment.date_by_urgency)
+    ? dateToFormat(
+        convertUTCToLocal(
+          productionEntity.entity.actual_shipment.date_by_urgency
+        )
+      )
     : '-';
 };
 
