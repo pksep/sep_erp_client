@@ -5,17 +5,16 @@ import {
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useWaybillsStore } from '@/stores/waybills';
-import { getUTCDate } from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
-  DateRangeType,
   dateToFormat,
   ModelWaybill,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
+import { getTimeForRequest } from '@/utils/date/default-date';
 
 const useComingToSclad = (options?: IExtenstionOptions) => {
   const waybillsStore = useWaybillsStore();
@@ -81,14 +80,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
 
   const fetchWaybill = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
-      const date: DateRangeType = {
-        start: range.value.start
-          ? getUTCDate(range.value.start)
-          : getUTCDate(new Date(2000, 0, 1)),
-        end: range.value.end
-          ? getUTCDate(range.value.end)
-          : getUTCDate(new Date(2100, 0, 1))
-      };
+      const date = getTimeForRequest(range.value);
       const res = await waybillsStore.fetchWaybill({
         searchString: state.searchString,
         page: state.page,
@@ -129,7 +121,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     state.searchString = '';
     range.value = {
       start: new Date(),
-      end: new Date(2020, 0, 1)
+      end: new Date()
     };
     clearPagination();
   };

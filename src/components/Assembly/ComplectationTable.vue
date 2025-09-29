@@ -93,7 +93,6 @@
               >
                 <BaseImage
                   class="table-complect__image"
-                  width="85"
                   :src="komp.image"
                   :alt="komp.name"
                 />
@@ -556,6 +555,10 @@ h3 {
 
 .table-th {
   line-height: 18px !important;
+}
+
+.table-complect__image {
+  width: 85px;
 }
 
 .table-td {

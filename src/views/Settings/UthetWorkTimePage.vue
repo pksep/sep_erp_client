@@ -19,8 +19,8 @@
 import { reactive } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
-import { IRangeForDatePicker } from 'sep-yui';
 import UthetWorkTimeTable from '@/components/UthetWorkTime/UthetWorkTimeTable.vue';
+import type { IRangeForDatePicker } from 'sep-yui';
 
 const defaultRange: IRangeForDatePicker = {
   start: new Date(2021, 0, 1),

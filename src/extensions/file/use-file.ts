@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/stores/auth';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import PATH_TO_SERVER, { PATH_TO_FILE_CDN } from '@/utils/path';
+import { decompressJson } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 
 const useFile = () => {
@@ -15,9 +16,24 @@ const useFile = () => {
   const getFilePath = (filePath: string): string => {
     const token = getAuth.value?.token || '';
 
-    return PATH_TO_FILE_CDN + filePath + '?jwt=' + token;
+    let pathToCdn = PATH_TO_FILE_CDN;
+
+    if (window.location.hostname === 'localhost')
+      pathToCdn = PATH_TO_SERVER + 'api/documents/cdn/';
+
+    // если передали полный путь, то просто возвращаем с токеном
+    if (filePath.startsWith(pathToCdn)) {
+      return filePath + '?jwt=' + token;
+    }
+
+    return pathToCdn + filePath + '?jwt=' + token;
   };
 
+  /**
+   * Вызывает скачивание файла
+   * @param filePath
+   * @returns
+   */
   const downloadFile = async (filePath: string): Promise<void> => {
     if (filePath === '') {
       return;
@@ -34,43 +50,57 @@ const useFile = () => {
     if (!response.ok)
       throw new Error(`Failed to fetch file: ${response.statusText}`);
 
-    const name = getFilenameFromDisposition(
-      response.headers.get('content-disposition')
-    );
+    const body = getDecompressJson(await response.text());
 
-    const blob = await response.blob();
-    const url = window.URL.createObjectURL(blob);
+    const name = body.filename;
+
+    const url = body.url;
+
+    const responseImage = await fetch(url);
+
+    if (!responseImage.ok) {
+      throw new Error(`Failed to fetch image: ${responseImage.statusText}`);
+    }
+
+    const blob = await responseImage.blob();
     const a = document.createElement('a');
-    a.href = url;
+    a.href = URL.createObjectURL(blob);
     a.download = name || 'downloaded-file';
     a.click();
 
-    document.body.removeChild(a);
     URL.revokeObjectURL(url); // Освобождаем память
   };
 
-  const getFilenameFromDisposition = (disposition: string) => {
-    if (!disposition) return null;
+  // Возвращает путь до файла в minio
+  const getLoadFile = async (
+    url: string
+  ): Promise<{
+    url: string;
+    filename: string;
+  } | null> => {
+    const requestUrl = getFilePath(url);
 
-    // 1. Сначала пробуем filename*
-    let match = /filename\*\s*=\s*UTF-8''([^;\n]+)/i.exec(disposition);
-    if (match) {
-      return decodeURIComponent(match[1]); // Декодируем %D0%A1...
+    // Получаем файл
+    const response = await fetch(requestUrl);
+
+    // если нет, то ставим пустой путь
+    if (!response.ok) {
+      return null;
     }
 
-    // 2. Если нет filename* → пробуем обычный filename
-    match = /filename="?([^;"\n]+)"?/i.exec(disposition);
-    if (match) {
-      // Тут может быть кракозябра, если сервер отдал UTF-8 без кодировки
-      const latin1Str = match[1];
-      return new TextDecoder('utf-8').decode(
-        new Uint8Array([...latin1Str].map(c => c.charCodeAt(0)))
-      );
-    }
+    const json = getDecompressJson(await response.text());
 
-    return null;
+    return json;
   };
 
-  return { getFilePath, downloadFile };
+  const getDecompressJson = (text: string): any => {
+    const decompress = decompressJson(text);
+    const json = JSON.parse(decompress);
+
+    return json;
+  };
+
+  return { getFilePath, downloadFile, getLoadFile };
 };
+
 export default useFile;
