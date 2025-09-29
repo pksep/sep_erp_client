@@ -32,25 +32,22 @@ export const useContactsStore = defineStore('contacts', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res) return false;
 
-      const result = await res.json();
       if (data.page === 0) {
-        this._contacts = result.rows;
+        this._contacts = res.rows;
       } else {
-        this._contacts.push(...result.rows);
+        this._contacts.push(...res.rows);
       }
-      this._contactsCount = result.count;
+      this._contactsCount = res.count;
       return true;
     },
     async fetchOneContact(id: number): Promise<IOneContactDto | null> {
       const res = await Req(`api/contacts/${id}`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-
-      this._oneContact = result;
-      return result;
+      this._oneContact = res;
+      return res;
     },
     async fetchIncludesContact(
       id: number,
@@ -67,15 +64,14 @@ export const useContactsStore = defineStore('contacts', {
           includes
         })
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
       this._oneContact = {
         ...this._oneContact,
-        ...result
+        ...res
       };
 
-      return result;
+      return res;
     },
     async addContact(
       contact: CreateContactDtoZodType
@@ -88,15 +84,14 @@ export const useContactsStore = defineStore('contacts', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage('', 'Произошла ошибка при создании контакт', 'e');
         return false;
       }
 
       showMessage('Успешно', 'Контакт успешно создан', 's');
-      const result = await res.json();
 
-      const resCompanies = await this.fetchIncludesContact(result.id, [
+      const resCompanies = await this.fetchIncludesContact(res.id, [
         'companies'
       ]);
 
@@ -104,16 +99,16 @@ export const useContactsStore = defineStore('contacts', {
         const companies = resCompanies.companies;
 
         if (companies.length !== 0) {
-          result.companies = companies;
-          result.type = companies[0].type;
+          res.companies = companies;
+          res.type = companies[0].type;
         } else {
-          result.companies = [];
-          result.type = EnumCompanyType.buyer;
+          res.companies = [];
+          res.type = EnumCompanyType.buyer;
         }
       }
-      this._contacts.push(result);
+      this._contacts.push(res);
 
-      return result;
+      return res;
     },
     async updateContact(
       contact: UpdateContactDtoZodType
@@ -126,26 +121,25 @@ export const useContactsStore = defineStore('contacts', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage('', 'Произошла ошибка при обновлении контакт', 'e');
         return false;
       }
 
       showMessage('Успешно', 'Контакт успешно обновлён', 's');
 
-      const result = await res.json();
       this._contacts = this._contacts.map(c =>
-        c.id === result.id ? { ...c, ...result } : c
+        c.id === res.id ? { ...c, ...res } : c
       );
       this._oneContact = null;
 
-      return result;
+      return res;
     },
     async deleteContactById(id: number): Promise<boolean> {
       const res = await Req(`api/contacts/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage('', 'Произошла ошибка при удалении контакт', 'e');
         return false;
       }
@@ -160,7 +154,7 @@ export const useContactsStore = defineStore('contacts', {
       const res = await Req(`api/contacts/bulk/${ids.toString()}`, {
         method: 'delete'
       });
-      if (!res.ok) {
+      if (!res) {
         showMessage('', 'Произошла ошибка при удалении контакт', 'e');
         return false;
       }

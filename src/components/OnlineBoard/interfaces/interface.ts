@@ -14,6 +14,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IRangeForDatePicker } from 'sep-yui';
 import { ComputedRef } from 'vue';
+import type { IRangeForDatePicker } from 'sep-yui';
 
 export interface IOperationTabelProps {
   page: number;
@@ -57,11 +58,6 @@ export interface IFilterObject {
   range: IRangeForDatePicker;
   userByProductioinTask: IFiltersByUserProductionTask;
   isReadnessToComplectation: boolean;
-}
-
-export interface IRange {
-  start: null | string;
-  end: null | string;
 }
 
 export interface IBoardFilterProps {

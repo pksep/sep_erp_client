@@ -38,8 +38,7 @@ export const useMarkStore = defineStore('mark', {
         },
         body: JSON.stringify(data)
       });
-      if (res.ok) return await res.json();
-      return false;
+      return res ? res : false;
     },
     async fetchResultWorkMarks(data: GetResultWorkingPaginationDto): Promise<
       | (IPaginationReturnData<ModelMarks> & {
@@ -75,10 +74,12 @@ export const useMarkStore = defineStore('mark', {
         },
         body: JSON.stringify(data)
       });
-      const result = await res.json();
-      if (res.ok && result.status === QueueStatusEnum.completed) {
+
+      if (!res) return null;
+
+      if (res.status === QueueStatusEnum.completed) {
         showMessage('', 'Отметка успешно создана', 's');
-        return result?.data;
+        return res?.data;
       } else {
         showMessage('', 'Произошла ошибка при создании отметки', 'e');
         return null;
@@ -86,9 +87,9 @@ export const useMarkStore = defineStore('mark', {
     },
     async fetchOneMark(id: number, isIncludeBan = false) {
       const res = await Req(`api/marks/mark/${isIncludeBan}/${id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async fetchUpdateMarks(data: UpdateMarkDto): Promise<ModelMarks> {
       const res = await Req(`api/marks/mark`, {
@@ -100,11 +101,11 @@ export const useMarkStore = defineStore('mark', {
         body: JSON.stringify(data)
       });
 
-      const result = await res.json();
+      if (!res) return null;
 
-      if (res.ok && result.status === QueueStatusEnum.completed) {
+      if (res.status === QueueStatusEnum.completed) {
         showMessage('', 'Отметка успешно обновлена', 's');
-        return result?.data;
+        return res?.data;
       } else {
         showMessage('', 'Произошла ошибка при обновлении отметки', 'e');
         return null;

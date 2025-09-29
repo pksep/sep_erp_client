@@ -64,7 +64,7 @@ export const useAuthStore = defineStore('auth', {
           message: 'Пользователь не авторизирован'
         };
 
-      const auth = await res.json();
+      const auth = res;
 
       if (auth && !auth.id) {
         return {
@@ -87,9 +87,8 @@ export const useAuthStore = defineStore('auth', {
     },
     async loadRoleAccesses(): Promise<void> {
       if (this._auth && this._auth.role && this._auth.role.id) {
-        const res = await Req(`api/roles/one/${this._auth.role.id}`);
+        const result = await Req(`api/roles/one/${this._auth.role.id}`);
 
-        const result = await res.json();
         this.setRoleAccesses(result);
       }
     },

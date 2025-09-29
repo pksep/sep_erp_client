@@ -79,7 +79,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useRoute } from 'vue-router';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
-import { getLastTime } from 'sep-yui';
+import { getTimeForRequest } from '@/utils/date/default-date';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
 const getOnlineBoardItems = computed(() => {
@@ -91,9 +91,11 @@ const getOnlineBoardItems = computed(() => {
       id: item.id,
       number: inx + 1
     });
-    item.production.forEach(prod => {
-      tableData.push(prod);
-    });
+    item.production
+      .sort((a, b) => a.idx - b.idx)
+      .forEach(prod => {
+        tableData.push(prod);
+      });
   });
 
   return tableData;
@@ -167,12 +169,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: {
-      start: state.filters.range?.start,
-      end: state.filters.range?.end
-        ? getLastTime(new Date(state.filters.range?.end))
-        : null
-    },
+    range: getTimeForRequest(state.filters.range),
     searchStr: state.searchString,
     productionIds: undefined,
     byParents: state.filters.byParents,
