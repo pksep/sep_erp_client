@@ -19,7 +19,8 @@ export const useFormatPosition = (
               id: curOperation.id,
               full_name: operation.full_name,
               tOperationId: operation.tOperationId,
-              employeeIds: el.selectedUsers
+              employeeIds: el.selectedUsers,
+              equipmentIds: el.selectedEquipments
             }));
           })
           .flat();

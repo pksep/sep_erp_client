@@ -18,11 +18,10 @@ export const useDeficitStore = defineStore('deficit', {
   actions: {
     async fetchDeficit() {
       const res = await Req(`api/deficits/table_deficit`);
-      if (!res.ok) return false;
+      if (!res) return false;
 
-      const result = await res.json();
-      this.setDeficit(result);
-      return result;
+      this.setDeficit(res);
+      return res;
     },
     async fetchUpdateDeficit(data: ModelDeficit): Promise<ModelDeficit | null> {
       const res = await Req(`api/deficits/table_deficit`, {
@@ -34,10 +33,9 @@ export const useDeficitStore = defineStore('deficit', {
         body: JSON.stringify({ ...data })
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
 
-      return result;
+      return res;
     },
 
     /**
@@ -77,27 +75,24 @@ export const useDeficitStore = defineStore('deficit', {
       const res = await Req(
         `api/deficits/materials/shipments/${data.id}/${data.type}`
       );
-      if (!res.ok) return false;
+      if (!res) return false;
       const materialStore = useMaterialStore();
 
-      const result = await res.json();
       materialStore.unsetSortMaterial();
-      materialStore.setDeficitToPlan(result);
-      return result;
+      materialStore.setDeficitToPlan(res);
+      return res;
     },
     async getShipmentsForOneMaterial(id) {
       const res = await Req(`api/deficits/materialonecshipments/${id}`);
-      if (!res.ok) return false;
+      if (!res) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async fetchMatRemParent(id) {
       const res = await Req(`api/deficits/materialparents/${id}`);
-      if (!res.ok) return false;
+      if (!res) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     setDeficit(result) {
       this._deficit = result;

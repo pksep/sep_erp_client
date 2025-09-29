@@ -54,12 +54,12 @@ export const useInventaryStore = defineStore('inventary', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
-      const result = await res.json();
+      if (!res) return null;
+
       if (data.page === 0) {
-        this.setAllInventaryTypePagination(result);
+        this.setAllInventaryTypePagination(res);
       } else {
-        this.pushAllInventaryTypePagination(result);
+        this.pushAllInventaryTypePagination(res);
       }
     },
     async checkNameExisting(
@@ -73,9 +73,9 @@ export const useInventaryStore = defineStore('inventary', {
         },
         body: JSON.stringify(data)
       });
-      const result = await res.json();
+      if (!res) return null;
 
-      return result;
+      return res;
     },
     async checkNameUniq(name: string): Promise<number> {
       const res = await Req(`api/inventary/name/check`, {
@@ -86,10 +86,9 @@ export const useInventaryStore = defineStore('inventary', {
         },
         body: JSON.stringify({ name: name.trim() })
       });
-      if (!res.ok) return 0;
+      if (!res) return 0;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async fetchInventarySubypePagination(
       data: InventaryPaginationDtoType
@@ -103,12 +102,12 @@ export const useInventaryStore = defineStore('inventary', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       if (data.page === 0) {
-        this.setAllInventarySubtypePagination(result);
+        this.setAllInventarySubtypePagination(res);
       } else {
-        this.pushAllInventarySubtypePagination(result);
+        this.pushAllInventarySubtypePagination(res);
       }
     },
     async fetchInventaryPagination(
@@ -123,22 +122,21 @@ export const useInventaryStore = defineStore('inventary', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
+
       if (data.page === 0) {
-        this.setAllInventaryPagination(result);
+        this.setAllInventaryPagination(res);
         this.addOneInventaryMytation(null);
       } else {
-        this.pushAllInventaryPagination(result);
+        this.pushAllInventaryPagination(res);
       }
     },
     async fetchAllInventary(): Promise<ModelPInventary[]> {
       const res = await Req(`api/inventary`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.pushAllTInventary(result);
-      return result;
+      this.pushAllTInventary(res);
+      return res;
     },
     async addNewTInventary(
       data: UpdateInventaryDtoType
@@ -154,21 +152,21 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      const result = await res.json();
-      if (!res.ok) return showMessage('', result.message, 'e');
+      if (!res) return null;
+
       showMessage('', 'Тип создан успешно', 's');
-      this.addNewTInventaryMutation(result);
-      return result;
+      this.addNewTInventaryMutation(res);
+      return res;
     },
     async removeTInventary(id: number): Promise<boolean> {
       const res = await Req(`api/inventary/${id}`, {
         method: 'delete'
       });
 
-      if (!res.ok) return false;
+      if (!res) return false;
 
       this.removeTInventaryMutation(id);
-      return res.ok;
+      return Boolean(res);
     },
     async updateNewTInventary(data: {
       name: string;
@@ -184,19 +182,18 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      const result = await res.json();
-      if (!res.ok) return showMessage('', result.message, 'e');
+      if (!res) return null;
+
       showMessage('', 'Тип обновлен успешно', 's');
-      this.updateTInventary(result);
-      return result;
+      this.updateTInventary(res);
+      return res;
     },
     async fetchAllPInventary(): Promise<ModelPTInventary[]> {
       const res = await Req(`api/inventary/pt/`);
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      this.pushAllPTInventary(result);
-      return result;
+      this.pushAllPTInventary(res);
+      return res;
     },
     async addNewPTInventary(
       data: CreatePTInventaryDtoType
@@ -212,24 +209,22 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      const result = await res.json();
+      if (!res) return null;
 
-      if (!res.ok) return showMessage('', result.message, 'e');
-
-      this.addNewPTInventaryMutation(result);
+      this.addNewPTInventaryMutation(res);
       showMessage('', 'Подтип создан успешно', 's');
-      return result;
+      return res;
     },
     async removePTInventary(id: number): Promise<boolean> {
       const res = await Req(`api/inventary/pt/${id}`, {
         method: 'delete'
       });
 
-      if (!res.ok) return false;
+      if (!res) return false;
 
       this.removePTInventaryMutation(id);
 
-      return res.ok;
+      return true;
     },
     async fetchUpdatePTInventary(
       data: UpdateInventaryDtoType
@@ -245,11 +240,11 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      const result = await res.json();
-      if (!res.ok) return showMessage('', result.message, 'e');
-      this.updatePTInventary(result);
+      if (!res) return null;
+
+      this.updatePTInventary(res);
       showMessage('', 'Подтип обновлен успешно', 's');
-      return result;
+      return res;
     },
     async fetchOneInventary(id: number): Promise<ModelInventary> {
       const result = await Reqi(`api/inventary/name/${id}`);
@@ -258,24 +253,23 @@ export const useInventaryStore = defineStore('inventary', {
     },
     async getOneInventaryType(_id: number): Promise<ModelPInventary> {
       const res = await Req(`api/inventary/type/${_id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
+      if (!res) return null;
+
+      return res;
     },
     async getOneInventarySubType(_id: number): Promise<ModelPTInventary> {
       const res = await Req(`api/inventary/pt/${_id}`);
-      if (!res.ok) return null;
-      const result = await res.json();
+      if (!res) return null;
 
-      return result;
+      return res;
     },
 
     async fetchAllNameInventary(): Promise<ModelInventary[]> {
       const res = await Req(`api/inventary/name/`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      this.addAllInventary(result);
-      return result;
+      if (!res) return null;
+
+      this.addAllInventary(res);
+      return res;
     },
     async fetchAllNameInventaryArchive(
       data: IGetArchiveEntities
@@ -288,10 +282,10 @@ export const useInventaryStore = defineStore('inventary', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
-      const result = await res.json();
-      this.addAllInventary(result);
-      return result;
+      if (!res) return null;
+
+      this.addAllInventary(res);
+      return res;
     },
     async createNewInventary(
       data: CreateInventaryDtoType
@@ -300,10 +294,9 @@ export const useInventaryStore = defineStore('inventary', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async fetchUpdateInventary(
       data: CreateInventaryDtoType
@@ -312,23 +305,16 @@ export const useInventaryStore = defineStore('inventary', {
         method: 'put',
         body: data
       });
-      if (!res.ok) return null;
+      if (!res) return null;
 
-      const result = await res.json();
-      return result;
+      return res;
     },
     async banInventary(id: number): Promise<void> {
       const res = await Req(`api/inventary/name/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) {
-        showMessage(
-          'Ошибка',
-          'К сожалению, на сервер инвентарь не дошел, мы работаем над исправлением',
-          'e'
-        );
-        return;
-      }
+      if (!res) return null;
+
       this._nameInventary = null;
       showMessage('Успешно', 'Инвентарь успешно перенесён в архив', 's');
       this.banInventaryMutation(id);

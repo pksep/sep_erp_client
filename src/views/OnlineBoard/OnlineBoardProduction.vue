@@ -52,11 +52,11 @@
       </div>
     </div>
   </BasePage>
-  <ModalOneProductionTask
-    :production-task-id="state.selectProductionTaskId"
-    v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
-    :key="state.modalProductionTaskKey"
-    :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
+
+  <ModalOneProductionTaskNew
+    :id="state.selectProductionTaskId"
+    :open="state.isShowProductionModal"
+    @unmount-close="unmountCloseModal"
   />
 </template>
 
@@ -68,7 +68,6 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
-import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters.vue';
@@ -76,6 +75,8 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { useRoute } from 'vue-router';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { getTimeForRequest } from '@/utils/date/default-date';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
 const getOnlineBoardItems = computed(() => {
   const tableData = [];
@@ -86,9 +87,11 @@ const getOnlineBoardItems = computed(() => {
       id: item.id,
       number: inx + 1
     });
-    item.production.forEach(prod => {
-      tableData.push(prod);
-    });
+    item.production
+      .sort((a, b) => a.idx - b.idx)
+      .forEach(prod => {
+        tableData.push(prod);
+      });
   });
 
   return tableData;
@@ -118,7 +121,7 @@ const state = reactive({
   itemReadyToComplectationIds: [],
   loader: true,
   selectProductionTaskId: null,
-  modalProductionTaskKey: null,
+  isShowProductionModal: false,
   filters: null,
   openOrderFilter: false
 });
@@ -133,11 +136,15 @@ const unmountChangeOperations = (
   );
 };
 
+const unmountCloseModal = (): void => {
+  state.isShowProductionModal = false;
+};
+
 const dbClickRows = (item: any): void => {
   const { id: _id } = item;
   if (!_id) return showMessage('', 'Произошла ошибка', 'w');
   state.selectProductionTaskId = _id;
-  state.modalProductionTaskKey = uuidv4();
+  state.isShowProductionModal = true;
 };
 
 const unmountRefreshFilter = async (filters?: IFilterObject) => {
@@ -155,7 +162,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: state.filters.range,
+    range: getTimeForRequest(state.filters.range),
     searchStr: state.searchString,
     productionIds: undefined,
     byParents: state.filters.byParents,

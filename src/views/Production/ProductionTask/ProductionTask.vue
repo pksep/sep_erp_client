@@ -31,7 +31,7 @@
           <FilterStatus
             style="margin-top: 15px"
             :selected-values="[stateTaskTable.status]"
-            @change="newStatus => (stateTaskTable.status = newStatus)"
+            @change="unmountChangeStatus"
           />
           <div style="margin-top: 15px">
             <TaskTable
@@ -41,12 +41,14 @@
                 stateTaskTable.productionOperationType
               "
               show-status
+              is-search
               :style="'width: 100%'"
-              @unmount-click="selectRows"
-              @unmount-dbclick="dbClickRows"
               @change-status="changeStatus"
               @update-data="filterByProductionTask"
+              @unmount-click="selectRows"
+              @unmount-dbclick="dbClickRows"
               @unmount-scroll="callPagination"
+              @unmount-search="unmountSearchValue"
             />
           </div>
         </div>
@@ -116,13 +118,6 @@
           />
         </Accordion>
       </div>
-      <ModalOneProductionTask
-        :production-task-id="state.selectProductionTaskId"
-        v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
-        :key="state.modalProductionTaskKey"
-        @unmount="state.modalProductionTaskKey = null"
-        :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
-      />
 
       <ModalOneProductionTaskNew
         :id="state.selectProductionTaskId"
@@ -149,7 +144,6 @@ import { onMounted, reactive, computed, onUnmounted } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
-import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import {
   EnumSubdivision,
   GetTOperationsListDtoZodType,
@@ -175,7 +169,9 @@ const {
   callPagination,
   state: stateTaskTable,
   fetchProductionTask,
-  clearPagination
+  clearPagination,
+  unmountChangeStatus,
+  unmountSearchValue
 } = useTaskTable({
   decorators: {
     fetch: calle => {

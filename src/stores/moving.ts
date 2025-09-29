@@ -19,8 +19,7 @@ export const useMovingStore = defineStore('moving', {
         body: JSON.stringify({ ...data })
       });
 
-      if (!res.ok) return false;
-      return true;
+      return Boolean(res);
     }
   }
 });

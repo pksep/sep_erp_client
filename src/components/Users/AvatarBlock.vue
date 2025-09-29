@@ -1,13 +1,9 @@
 <template>
   <div class="avatar-block" data-testid="AvatarBlock">
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
-      <img
-        v-if="url && state.isAvalibleImg"
-        class="avatar-block__picture"
-        :src="state.formatedUrl"
-        :alt
-        data-testid="AvatarBlock-Picture"
-      />
+      <template v-if="url && state.isAvalibleImg">
+        <BaseImage :src="state.formatedUrl" />
+      </template>
 
       <YIcon
         v-else
@@ -44,12 +40,15 @@ import {
   IAvatarBlockEmit,
   IAvatarBlockProps
 } from '@/components/Users/interfaces/interfaces';
-import PATH_TO_SERVER from '@/utils/path';
+import useFile from '@/extensions/file/use-file';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 import { computed, ComputedRef, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'AvatarBlock'
 });
+
+const { getLoadFile } = useFile();
 
 const props = defineProps<IAvatarBlockProps>();
 const emit = defineEmits<IAvatarBlockEmit>();
@@ -60,17 +59,23 @@ const state = reactive<{
 }>({
   formatedUrl: computed(() => {
     if (props.url.split(':')[0] === 'blob') return props.url;
-    const fullPath = props.url.includes(PATH_TO_SERVER)
-      ? props.url
-      : `${PATH_TO_SERVER}${props.url}`;
+    const fullPath = props.url;
     return fullPath;
   }),
   isAvalibleImg: false
 });
 
-const getAvailableImg = (): void => {
+const getAvailableImg = async (): Promise<void> => {
   const img = new Image();
-  img.src = state.formatedUrl;
+  if (state.formatedUrl.split(':')[0] === 'blob') {
+    img.src = state.formatedUrl;
+  } else {
+    const response = await getLoadFile(state.formatedUrl);
+
+    if (response) {
+      img.src = response.url;
+    }
+  }
 
   img.onload = () => (state.isAvalibleImg = true);
   img.onerror = () => (state.isAvalibleImg = false);

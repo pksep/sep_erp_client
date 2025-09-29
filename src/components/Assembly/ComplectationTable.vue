@@ -91,19 +91,10 @@
                 data-testid="ComplectationTable-Td-ImageAvaPath"
                 class="center_block"
               >
-                <img
-                  width="85"
-                  v-if="komp.avaPath"
-                  :src="PATH_TO_FILE_CDN + komp.avaPath"
-                  alt="Изображение"
-                  data-testid="ComplectationTable-ImageAvaPath"
-                />
-                <img
-                  v-else
-                  width="85"
-                  src="@/assets/img/no-content-middle.png"
-                  alt="Изображение"
-                  data-testid="ComplectationTable-ImageAvaPath"
+                <BaseImage
+                  class="table-complect__image"
+                  :src="komp.image"
+                  :alt="komp.name"
                 />
               </YTableTd>
               <YTableTd data-testid="ComplectationTable-Td-Designation">
@@ -293,6 +284,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
+import BaseImage from '@/UI/Files/BaseImage.vue';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -563,6 +555,10 @@ h3 {
 
 .table-th {
   line-height: 18px !important;
+}
+
+.table-complect__image {
+  width: 85px;
 }
 
 .table-td {

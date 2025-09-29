@@ -625,19 +625,11 @@
                       class="center img_preload"
                       :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ImageCell`"
                     >
-                      <img
+                      <TableImage
                         class="img_preload"
-                        v-if="cbed.ava_path"
-                        :src="PATH_TO_FILE_CDN + cbed.ava_path"
-                        alt="Изображение"
+                        :ava-path="cbed?.ava_path"
+                        :ava-alt="cbed?.name"
                         :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-Image`"
-                      />
-                      <img
-                        class="img_preload"
-                        v-else
-                        src="@/assets/img/not_fount_img.jpg"
-                        alt="Изображение отсутствует"
-                        :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DefaultImage`"
                       />
                     </YTableTd>
                     <YTableTd
@@ -1001,19 +993,11 @@
                       class="center img_preload"
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ImageCell`"
                     >
-                      <img
+                      <TableImage
                         class="img_preload"
-                        v-if="det.ava_path"
-                        :src="PATH_TO_FILE_CDN + det.ava_path"
-                        alt="Изображение"
+                        :ava-path="det.ava_path"
+                        :ava-alt="det?.name"
                         :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-Image`"
-                      />
-                      <img
-                        class="img_preload"
-                        v-else
-                        src="@/assets/img/not_fount_img.jpg"
-                        alt="Изображение отсутствует"
-                        :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DefaultImage`"
                       />
                     </YTableTd>
                     <YTableTd
@@ -1860,7 +1844,6 @@
 import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
@@ -1906,6 +1889,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { useRouter } from 'vue-router';
 import CommentItemView from '@/components/Comments/CommentItemView.vue';
+import TableImage from '@/UI/TableImage.vue';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
@@ -2386,8 +2370,8 @@ const closeModal = () => {
   gap: 15px;
 }
 .img_preload {
-  width: 120px;
-  height: 120px;
+  --width: 120px;
+  --height: 120px;
 }
 th {
   font-weight: 700;

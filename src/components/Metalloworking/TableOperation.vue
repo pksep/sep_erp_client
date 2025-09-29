@@ -281,21 +281,11 @@
 
         <!-- Изображение -->
         <YTableTd class="table-operation-new__td">
-          <div class="table-operation-new__wrapper">
-            <img
-              v-if="item.image"
-              :src="PATH_TO_FILE_CDN + item.image"
-              :alt="item.name"
-              class="table-operation-new__image"
-            />
-
-            <img
-              v-else
-              src="@/assets/img/not_fount_img.jpg"
-              :alt="item.name"
-              class="table-operation-new__image"
-            />
-          </div>
+          <TableImage
+            class="table-operation-new__image"
+            :ava-path="item.image"
+            :ava-alt="item.name"
+          />
         </YTableTd>
 
         <!-- Обозначение -->
@@ -532,7 +522,7 @@ import { useAuthStore } from '@/stores/auth';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import TableImage from '@/UI/TableImage.vue';
 import {
   EntityTypes,
   IzdType,
@@ -881,8 +871,8 @@ th.table-operation-new__th {
 }
 
 .table-operation-new__image {
-  width: 85px;
-  height: 76px;
+  --width: 85px;
+  --height: 76px;
 }
 
 .table-operation-new__operation {
