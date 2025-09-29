@@ -6,43 +6,47 @@
         ref="mediaSliderRef"
         :data-testid="`${props.dataTestid}-MediaSlider`"
       />
-      <div
-        class="editor__table-document"
-        :data-testid="`${props.dataTestid}-Document`"
-      >
-        <TableDocument
-          :documents="state.entity.documents.filter(d => !d.ban)"
-          :change-slide="changeSlide"
-          show-all
-          :data-testid="`${props.dataTestid}-DocumentTable`"
-          :enable-change="state.isEdit"
-          @unmount="unmountFileModal"
-        />
-      </div>
     </template>
 
-    <div
-      class="attach-file-component__dnd"
-      v-if="state.isEdit"
-      :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
-    >
-      <DragAndDrop
-        title="Прикрепить документ"
-        @unmount="fileUnmount"
-        :data-testid="`${props.dataTestid}-DragAndDrop`"
-      />
-    </div>
-    <YButton
-      @click="addFileModal"
-      class="attach-file-component__btn"
-      size="small"
-      :data-testid="`${props.dataTestid}-AddFileButton`"
-      v-if="state.isEdit"
-    >
-      <YIcon width="16" height="16" name="plus16" />
-      Добавить из базы
-    </YButton>
+    <div class="attach-file-component__functional">
+      <template v-if="state.entity.documents?.length">
+        <div
+          class="editor__table-document"
+          :data-testid="`${props.dataTestid}-Document`"
+        >
+          <TableDocument
+            :documents="state.entity.documents.filter(d => !d.ban)"
+            :change-slide="changeSlide"
+            show-all
+            :data-testid="`${props.dataTestid}-DocumentTable`"
+            :enable-change="state.isEdit"
+            @unmount="unmountFileModal"
+          />
+        </div>
+      </template>
 
+      <div
+        class="attach-file-component__dnd"
+        v-if="state.isEdit"
+        :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
+      >
+        <DragAndDrop
+          title="Прикрепить документ"
+          @unmount="fileUnmount"
+          :data-testid="`${props.dataTestid}-DragAndDrop`"
+        />
+      </div>
+      <YButton
+        @click="addFileModal"
+        class="attach-file-component__btn"
+        size="small"
+        :data-testid="`${props.dataTestid}-AddFileButton`"
+        v-if="state.isEdit"
+      >
+        <YIcon width="16" height="16" name="plus16" />
+        Добавить из базы
+      </YButton>
+    </div>
     <ModalBaseFiles
       v-if="state.fileModal"
       :fileArrModal="state.entity.documents"

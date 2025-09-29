@@ -165,10 +165,10 @@
         :open="state.isShowDescriptionModal"
         :parametrs="state.description"
         :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
-        @unmount-close="unmountCloseDescriptionModal"
+        @unmount-close="unmountCloseModal"
       />
       <ModalShComlitUpdate
-        :open="!!state.selectedComplit?.id"
+        :open="false"
         :complit="state.selectedComplit"
         :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
         @close="state.selectedComplit = null"
@@ -180,10 +180,15 @@
         :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
       />
 
+      <ModalShComlitUpdateNew
+        :open="state.isShowComplitModal"
+        :complit="state.selectedComplit"
+        @close="unmountCloseModal"
+      />
       <ModalProduct
         :open="state.isShowProductModal"
         :id="state.selectedProductId"
-        @unmount="unmountCloseProductModal"
+        @unmount="unmountCloseModal"
       />
     </template>
   </YTableNew>
@@ -208,6 +213,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
 
 defineOptions({
   name: 'OrderComplitTable'
@@ -266,11 +272,9 @@ const unmountSearch = (value: string): void => {
   emit('unmount-search', value.trim());
 };
 
-const unmountCloseDescriptionModal = (): void => {
+const unmountCloseModal = (): void => {
+  state.isShowComplitModal = false;
   state.isShowDescriptionModal = false;
-};
-
-const unmountCloseProductModal = (): void => {
   state.isShowProductModal = false;
 };
 

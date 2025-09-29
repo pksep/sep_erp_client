@@ -11,3 +11,21 @@ export interface IModalShComlitUpdateProps extends IDataTestidProp, IYModal {
   complit: any;
   dataTestid?: string;
 }
+
+export interface IShippedItemGoods {
+  id: number;
+  numberOrder: string;
+  designation: string;
+  nameOrder: string;
+  nameProduct: string;
+  shippedByCurrentShipments: number;
+  totalShipped: number;
+  remaining: number;
+  dateFactShipment: string;
+  nameCollector: string;
+  nameController: string;
+}
+
+export interface IShippedGoodsTableProps {
+  items: IShippedItemGoods[];
+}
