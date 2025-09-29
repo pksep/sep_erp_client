@@ -1,6 +1,5 @@
 import { useAuthStore } from '@/stores/auth';
 import PATH_TO_SERVER, { PATH_TO_FILE_CDN } from '@/utils/path';
-import { decompressJson } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 
 const useFile = () => {
@@ -50,11 +49,10 @@ const useFile = () => {
     if (!response.ok)
       throw new Error(`Failed to fetch file: ${response.statusText}`);
 
-    const body = getDecompressJson(await response.text());
+    const getJson = await response.json();
 
-    const name = body.filename;
-
-    const url = body.url;
+    const name = getJson.filename;
+    const url = getJson.url;
 
     const responseImage = await fetch(url);
 
@@ -88,18 +86,10 @@ const useFile = () => {
       return null;
     }
 
-    const json = getDecompressJson(await response.text());
-
-    return json;
+    const getJson = await response.json();
+    return getJson;
   };
-
-  const getDecompressJson = (text: string): any => {
-    const decompress = decompressJson(text);
-    const json = JSON.parse(decompress);
-
-    return json;
-  };
-
+  
   return { getFilePath, downloadFile, getLoadFile };
 };
 
