@@ -14,7 +14,6 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IRangeForDatePicker } from 'sep-yui';
 import { ComputedRef } from 'vue';
-import type { IRangeForDatePicker } from 'sep-yui';
 
 export interface IOperationTabelProps {
   page: number;
