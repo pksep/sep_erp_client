@@ -279,30 +279,35 @@
         <ModalDetal
           :open="state.isShowDetalModal"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalDetal`"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
           :open="state.isShowProductModal"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalProduct`"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
           :open="state.isShowCbedModal"
           :id="state.selectedEntityId"
+          :data-testid="`${dataTestid}-ModalCbed`"
           @unmount="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
           :open="state.isShowMetalloworkinOperationModal"
           :metaloworking-id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalOperationPathMetaloworking`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPath
           :open="state.isShowAssembleOperationModal"
           :assemble-id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalOperationPath`"
           @unmount-close="unmountCloseModal"
         />
 
@@ -310,7 +315,15 @@
           :open="state.isShowOrdersModal"
           :id="state.selectedId"
           :type="state.selectedEntityType"
+          :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
           @unmount-close="unmountCloseModal"
+        />
+
+        <ModalAddWaybill
+          :open="state.isShowWaybillModal"
+          :assembly-id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalAddWaybill`"
+          @close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -330,6 +343,7 @@ import {
   IProductionTaskPositionTableProps,
   IProductionTaskPositionWithAction
 } from '@/components/Production/interface';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
@@ -348,7 +362,9 @@ defineOptions({
 });
 const { closePopover, state: statePopover, togglePopover } = usePopover();
 
-const props = defineProps<IProductionTaskPositionTableProps>();
+const props = withDefaults(defineProps<IProductionTaskPositionTableProps>(), {
+  dataTestid: 'ProductionTaskPositionTable'
+});
 const emit = defineEmits<IProductionTaskPositionTableEmit>();
 
 const state = reactive<{
@@ -359,6 +375,7 @@ const state = reactive<{
   isShowAssembleOperationModal: boolean;
   isShowMetalloworkinOperationModal: boolean;
   isShowOrdersModal: boolean;
+  isShowWaybillModal: boolean;
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes | null;
   selectedId: number | null;
@@ -370,6 +387,7 @@ const state = reactive<{
   isShowAssembleOperationModal: false,
   isShowMetalloworkinOperationModal: false,
   isShowOrdersModal: false,
+  isShowWaybillModal: false,
   selectedEntityId: null,
   selectedEntityType: null,
   selectedId: null
@@ -382,6 +400,7 @@ const unmountCloseModal = (): void => {
   state.isShowAssembleOperationModal = false;
   state.isShowMetalloworkinOperationModal = false;
   state.isShowOrdersModal = false;
+  state.isShowWaybillModal = false;
   state.selectedEntityId = null;
   state.selectedEntityType = null;
   state.selectedId = null;
@@ -468,6 +487,16 @@ const init = (): void => {
 };
 
 /**
+ * Обрабатывает клик по кнопке "Комплектация".
+ * Открывает модальное окно "Накладная на комлпектацию"
+ * @param id
+ */
+const handleOpenWaybill = (id: number): void => {
+  state.selectedId = id;
+  state.isShowWaybillModal = true;
+};
+
+/**
  * Получаем объект с действием
  * @param item
  */
@@ -483,6 +512,19 @@ const getItemWithAction = (
           handleClickOnOrders(item);
         }
       },
+
+      ...(item.stockOrderType === StockOrderType.ass
+        ? [
+            {
+              value: 'Комплектация',
+              function: () => {
+                if (item.stockOrderType === StockOrderType.ass)
+                  handleOpenWaybill(item.stockOrderId);
+              }
+            }
+          ]
+        : []),
+
       {
         value: 'Удалить позицию',
         function: () => {
