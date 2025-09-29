@@ -2,12 +2,7 @@
   <div class="comment-item-content">
     <div class="comment-item-header">
       <template v-if="state.comment">
-        <YAvatar
-          class="comment-item__avatar"
-          is-icon
-          :url="PATH_TO_FILE_CDN + state.comment.user.image"
-          alt="user-image"
-        />
+        <Avatar :src="state.comment.user.image" />
         <p class="comment-item-name">{{ state.comment.user.login }}</p>
         <p class="comment-item-time">
           {{ getLocalDate(state.comment.created_at) }}
@@ -44,9 +39,9 @@
 import { ICommentItemView } from '@/UI/interfaces/interfaces';
 import { reactive } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { ModelComment } from '@sep-erp-server/zod-shared';
+import Avatar from '@/UI/Avatar/Avatar.vue';
 
 const props = withDefaults(defineProps<ICommentItemView>(), {});
 const emit = defineEmits(['update-comment']);
@@ -101,10 +96,5 @@ const handleChangeLast = (comment: ModelComment) => {
   & * {
     margin: 0;
   }
-}
-
-.comment-item__avatar {
-  --size-avatar: 35px;
-  height: 35px;
 }
 </style>

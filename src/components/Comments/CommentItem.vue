@@ -2,12 +2,7 @@
   <div class="comment-item">
     <div class="comment-item-content">
       <div class="comment-item-header">
-        <YAvatar
-          class="comment-item__avatar"
-          is-icon
-          :url="PATH_TO_FILE_CDN + comment.user.image"
-          alt="user-image"
-        />
+        <Avatar :src="comment.user.image" />
         <p class="comment-item-name">{{ comment.user.login }}</p>
         <p class="comment-item-time">{{ getLocalDate(comment.created_at) }}</p>
       </div>
@@ -63,9 +58,9 @@
 import { ref } from 'vue';
 import ContentEditor from '@/UI/ContentEditor.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@sep-erp-server/zod-shared';
+import Avatar from '@/UI/Avatar/Avatar.vue';
 
 const commentEntityStore = useCommentEntityStore();
 
@@ -182,9 +177,5 @@ const sendReply = (content: string, repliedId?: string) => {
     background-color: transparent;
     border: none;
   }
-}
-
-.comment-item__avatar {
-  --size-avatar: 35px;
 }
 </style>
