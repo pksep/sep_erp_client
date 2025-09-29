@@ -3,6 +3,7 @@ import getMultyRoute from '@/router/utils/getMultyRoute';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask.vue';
 import TaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
+import TaskByEquipment from '@/views/Production/ProductionTask/TaskByEquipment.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const productionTaskChildren: RouteRecordRaw[] = [
@@ -25,6 +26,14 @@ const productionTaskChildren: RouteRecordRaw[] = [
     component: TaskByUser,
     props: true,
     meta: { title: 'Производственное задание для пользователя' }
+  },
+
+  {
+    path: 'task-by-equipment/:taskId/:equipmentId',
+    name: 'task-by-equipment',
+    component: TaskByEquipment,
+    props: true,
+    meta: { title: 'Производственное задание для оборудованию' }
   },
 
   getMultyRoute(taskByToperationRoute, 'production-task-by-toperation')

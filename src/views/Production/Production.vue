@@ -234,7 +234,7 @@ onBeforeMount(() => {
 }
 
 .production__body {
-  min-height: calc(100vh - 392px);
+  min-height: calc(100vh - 476px);
 }
 
 .production__accordion::-webkit-scrollbar {
