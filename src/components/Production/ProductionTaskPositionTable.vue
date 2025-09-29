@@ -260,6 +260,7 @@
                   size="small"
                   is-integer
                   :min="1"
+                  :max="entity.ordered"
                   @update:model-value="
                     value => handleChangeQuantity(entity.id, value)
                   "

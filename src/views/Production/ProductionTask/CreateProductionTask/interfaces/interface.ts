@@ -43,6 +43,7 @@ export interface IDescriptionFilters {
 export interface ICreateProductionTask extends IDataTestidProp {
   productionOperationType?: StockOrderType;
   productionTaskId?: number;
+  excludeIds?: number[];
 }
 
 export interface IModalProductionTaskProps extends IYModal {
