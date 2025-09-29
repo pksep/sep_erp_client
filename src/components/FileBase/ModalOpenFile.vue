@@ -34,7 +34,7 @@
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="upload-cloud" />
           </template>
-          Скачать
+          Скачать {{ state.fileName }}
         </YButton>
         <YButton
           size="small"
