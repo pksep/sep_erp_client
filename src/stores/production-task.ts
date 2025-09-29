@@ -285,8 +285,9 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    
-    async fetchGetTaskByEquipment(data: GetProductionTaskByEquipmentDtoZodType) {
+    async fetchGetTaskByEquipment(
+      data: GetProductionTaskByEquipmentDtoZodType
+    ) {
       const result = await Reqi(`api/production-task/by-equipment`, {
         method: 'POST',
         body: JSON.stringify(data),
