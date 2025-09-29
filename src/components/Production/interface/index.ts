@@ -97,6 +97,7 @@ export interface IProductionTaskPosition extends IStateEntity {
   entityId: number;
   entityType: WorkingItemType;
   stockOrderType: StockOrderType;
+  stockOrderId: number;
   name: string;
   image: string;
   designation: string;
@@ -118,7 +119,7 @@ export interface IProductionTaskPositionWithAction
   extends IProductionTaskPosition,
     ITableItemPopover {}
 
-export interface IProductionTaskPositionTableProps {
+export interface IProductionTaskPositionTableProps extends IDataTestidProp {
   items: IProductionTaskPosition[];
 }
 
