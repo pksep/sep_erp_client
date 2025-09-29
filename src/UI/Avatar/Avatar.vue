@@ -12,5 +12,7 @@
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { IAvatarProps } from './interface';
 
-const props = withDefaults(defineProps<IAvatarProps>(), {});
+const props = withDefaults(defineProps<IAvatarProps>(), {
+  width: 35
+});
 </script>
