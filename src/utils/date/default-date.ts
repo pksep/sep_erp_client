@@ -37,6 +37,11 @@ export const getTimeForRequest = (
       1
   );
 
+  console.log(
+    new Date(newRange.end.getTime()),
+    newRange.end.getTimezoneOffset()
+  );
+
   return newRange;
 };
 

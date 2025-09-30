@@ -105,7 +105,7 @@
           class="executive-table__th executive-table__th_mark-of-completion"
           colspan="3"
         >
-          Отметки о выполнение
+          Отметки о выполнении
         </YTableTh>
       </YHeadTableRow>
 

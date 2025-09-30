@@ -4,6 +4,7 @@
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
+        tooltip-text-date="Дата планируемой отгрузки"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
         @unmount="unmountRefreshFilter"
@@ -28,6 +29,9 @@
         :page="state.page"
         :search-string="state.searchString"
         :type-operation-id="state.filters?.typeOperationId"
+        :total-time-per-item="state.totalTimePerItem"
+        :total-remaining-time="state.totalRemainingTime"
+        :total-time="state.totalTime"
         @unmount-search="handleSearch"
         @unmount-pagination="handlePaginate"
         @unmount-change-operations="unmountChangeOperations"
@@ -101,6 +105,9 @@ const state = reactive<{
   historySearch: any;
   loader: boolean;
   openOrderFilter: boolean;
+  totalTimePerItem: number;
+  totalTime: number;
+  totalRemainingTime: number;
 }>({
   page: 0,
   searchString: '',
@@ -114,7 +121,10 @@ const state = reactive<{
   openOrderFilter: false,
   switchDefaulValue: props.orderType
     ? swtichItems.find(item => item.value === props.orderType).label
-    : StockOrderType.metall
+    : StockOrderType.metall,
+  totalTimePerItem: 0,
+  totalTime: 0,
+  totalRemainingTime: 0
 });
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
@@ -140,12 +150,14 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
+  const range = getTimeForRequest(state.filters.range);
+
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
-    range: getTimeForRequest(state.filters.range),
+    range: range,
     searchStr: state.searchString,
     byParents: state.filters.byParents,
     productionIds: undefined,
@@ -170,6 +182,9 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
+    state.totalTimePerItem = res.resultTime.totalTimePerItem;
+    state.totalTime = res.resultTime.totalTime;
+    state.totalRemainingTime = res.resultTime.totalRemainingTime;
   }
 
   state.loader = false;

@@ -66,9 +66,9 @@ export const useProductStore = defineStore('product', {
         body: data
       });
 
-      if (!res) return null;
+      if (!res?.data) return null;
 
-      return res;
+      return res?.data;
     },
     /**
      *
@@ -188,9 +188,11 @@ export const useProductStore = defineStore('product', {
 
       if (!res) return null;
 
-      this.updateProductMutation(res);
+      const result = res?.data;
 
-      return res;
+      this.updateProductMutation(result);
+
+      return result;
     },
     async fetchDeleteProduct(id: number): Promise<ModelProduct> {
       const res = await Req(`api/product/${id}`, {
