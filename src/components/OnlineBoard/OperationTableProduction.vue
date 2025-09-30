@@ -281,7 +281,7 @@
               :rowspan="productionItem.productionCount + 1"
               data-testid="OperationTableProduction-tdDesignation"
             >
-              {{ dateToFormat(productionItem.dueData) }}
+              {{ dateToFormat(convertUTCToLocal(productionItem.dueData)) }}
             </YTableTd>
           </template>
           <template v-else-if="!!productionItem.id">
@@ -520,21 +520,21 @@
           <YTableTd
             class="operation-table__td operation-table__cell operation-table__cell_per-item center"
           >
-            {{ totalPerItem }}
+            {{ getTimeFromMinute(totalTimePerItem || 0) }}
           </YTableTd>
 
           <!-- ИТОГО Все по ПЗ -->
           <YTableTd
             class="operation-table__td operation-table__cell operation-table__cell_total center"
           >
-            {{ totalTime }}
+            {{ getTimeFromMinute(totalTime || 0) }}
           </YTableTd>
 
           <!-- ИТОГО Осталось на ПЗ -->
           <YTableTd
             class="operation-table__td operation-table__cell operation-table__cell_left center"
           >
-            {{ totalLeftTime }}
+            {{ getTimeFromMinute(totalRemainingTime || 0) }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -595,7 +595,8 @@ import {
   ModelMetaloworking,
   ModelAssemble,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  worksHors
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -616,6 +617,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -639,41 +641,6 @@ const dynamicCountColumn = computed<number>(() => {
   count += countOperation;
 
   return count;
-});
-
-const totalPerItem = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    if (!item.operations) continue;
-    total += getExecutionTime(item);
-  }
-
-  return getTimeFromMinute(total);
-});
-
-const totalTime = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    if (!item.operations) continue;
-
-    total += getExecutionTime(item, true);
-  }
-
-  return getTimeFromMinute(total);
-});
-
-const totalLeftTime = computed<string>(() => {
-  let total = 0;
-
-  for (const item of props.items) {
-    if (!item.operations) continue;
-
-    total += getLeftTime(item);
-  }
-
-  return getTimeFromMinute(total);
 });
 
 const getMaxLengthOperation = computed(() => {
@@ -749,13 +716,21 @@ const dbClick = (item: any): void => {
 
 const returnFirstDate = productionEntity => {
   return productionEntity?.entity?.actual_shipment?.id
-    ? dateToFormat(productionEntity.entity.actual_shipment.date_shipments)
+    ? dateToFormat(
+        convertUTCToLocal(
+          productionEntity.entity.actual_shipment.date_shipments
+        )
+      )
     : '-';
 };
 
 const returnUrgencyDate = productionEntity => {
   return productionEntity?.entity?.actual_shipment?.id
-    ? dateToFormat(productionEntity.entity.actual_shipment.date_by_urgency)
+    ? dateToFormat(
+        convertUTCToLocal(
+          productionEntity.entity.actual_shipment.date_by_urgency
+        )
+      )
     : '-';
 };
 
@@ -795,19 +770,20 @@ const getExecutionTime = (
 
 const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   const operations = item.operations as ModelOperation[];
-  return operations.reduce((aggr, operation) => {
+  const time = operations.reduce((aggr, operation) => {
     const count = Math.max(operation.actualCount - operation.markCreated, 0);
 
     if (count) {
-      return (
-        aggr +
-        operation.preTime +
-        (operation.helperTime + operation.mainTime) * count
-      );
-    } else {
-      return aggr;
+      const timePerOpertaion =
+        count === 0 ? 0 : Math.ceil(worksHors(operation, count));
+
+      aggr += timePerOpertaion;
     }
+
+    return aggr;
   }, 0);
+
+  return time;
 };
 
 const handleSearch = (val: string) => {
