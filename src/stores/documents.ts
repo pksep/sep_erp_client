@@ -68,7 +68,8 @@ export const useFilesStore = defineStore('files', {
         method: 'post',
         body: data
       });
-      if (!res) return null;
+
+      if (!res || res?.statusCode === 400) return null;
 
       return res;
     },
