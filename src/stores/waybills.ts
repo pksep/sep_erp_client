@@ -86,7 +86,7 @@ export const useWaybillsStore = defineStore('waybills', {
 
     async getWaybillByStockOrder({ stockOrderId, stockType }) {
       const res = await Reqi(
-        `api/waybill/getByStockOrder/${stockOrderId}/${stockType}`
+        `api/waybill/get-by-stock-order/${stockOrderId}/${stockType}`
       );
       return res;
     },

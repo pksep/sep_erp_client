@@ -17,14 +17,14 @@ export const useDeficitStore = defineStore('deficit', {
   },
   actions: {
     async fetchDeficit() {
-      const res = await Req(`api/deficits/table_deficit`);
+      const res = await Req(`api/deficits/table-deficit`);
       if (!res) return false;
 
       this.setDeficit(res);
       return res;
     },
     async fetchUpdateDeficit(data: ModelDeficit): Promise<ModelDeficit | null> {
-      const res = await Req(`api/deficits/table_deficit`, {
+      const res = await Req(`api/deficits/table-deficit`, {
         method: 'post',
         headers: {
           Accept: 'application/json',

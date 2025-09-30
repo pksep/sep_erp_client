@@ -214,7 +214,7 @@ export const useDetalStore = defineStore('detal', {
      * @returns { id: Number, techProcesses: { ..., operations: []} }
      */
     async getOneDetalTechProcess(id: number): Promise<ModelDetal> {
-      const res = await Req(`api/detal/tech_by_id_detal/${id}`);
+      const res = await Req(`api/detal/tech-by-id-detal/${id}`);
       if (!res) return null;
 
       return res;

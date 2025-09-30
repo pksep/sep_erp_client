@@ -57,7 +57,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchCreateShComplit(data: ShCheckDto): Promise<boolean> {
       const res = await Req(`api/shipments/shcheck`, {
         method: 'post',
-        body: data
+        body: JSON.stringify(data)
       });
 
       return Boolean(res);
@@ -112,7 +112,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchUpdateShipments(data: UpCreateShipmentsDto): Promise<boolean> {
       const res = await Req(`api/shipments`, {
         method: 'put',
-        body: data
+        body: JSON.stringify(data)
       });
 
       return Boolean(res);
