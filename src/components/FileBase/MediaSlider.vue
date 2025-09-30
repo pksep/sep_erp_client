@@ -1,5 +1,6 @@
 <template>
   <YSlider
+    :key="state.files.length"
     v-if="state.show"
     :items="state.files"
     ref="sliderRef"
@@ -45,17 +46,19 @@ const setFiles = async () => {
       file,
       async res => {
         if (res.type == 'movi' || res.type == 'img') {
-          const path =
-            props.static || file.path.includes(PATH_TO_FILE_CDN)
-              ? file.path
-              : (await getLoadFile(file.path))?.url;
-
-          state.files.push({
-            id: file.id,
-            path,
-            type: res.type,
-            name: file.name
-          });
+          console.log("PATH_TO_FILE_CDN", PATH_TO_FILE_CDN, file)
+          if (file.path) {
+            const loadFile = await getLoadFile(file.path);
+            console.log("loadFile", loadFile)
+            if (loadFile) {
+              state.files.push({
+                id: file.id,
+                path: loadFile.url,
+                type: res.type,
+                name: file.name
+              });
+            }
+          }
 
           if (file.ava) ava = file;
         }
@@ -72,6 +75,8 @@ const setFiles = async () => {
     });
     state.files.unshift(findItem);
   }
+
+  console.log("state.files", state.files)
   state.show = true;
 };
 
