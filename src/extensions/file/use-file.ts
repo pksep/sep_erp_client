@@ -89,7 +89,7 @@ const useFile = () => {
     const getJson = await response.json();
     return getJson;
   };
-  
+
   return { getFilePath, downloadFile, getLoadFile };
 };
 
