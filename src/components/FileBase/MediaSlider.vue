@@ -8,7 +8,6 @@
   />
 </template>
 <script setup lang="ts">
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { onMounted, reactive, ref, watch } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
@@ -37,7 +36,6 @@ const setFiles = async () => {
 
   // Принимает параметры name, path, (ban*)
   state.files = [];
-  let ava;
   for (const file of props.data) {
     if (file.ban) continue;
     if (file?.name?.indexOf('_archive_', 1) !== -1) continue;
@@ -46,37 +44,25 @@ const setFiles = async () => {
       file,
       async res => {
         if (res.type == 'movi' || res.type == 'img') {
-          console.log("PATH_TO_FILE_CDN", PATH_TO_FILE_CDN, file)
           if (file.path) {
             const loadFile = await getLoadFile(file.path);
-            console.log("loadFile", loadFile)
             if (loadFile) {
-              state.files.push({
+              const newItem = {
                 id: file.id,
                 path: loadFile.url,
                 type: res.type,
                 name: file.name
-              });
+              }
+
+              file.ava ? state.files.unshift(newItem) : state.files.push(newItem);
             }
           }
-
-          if (file.ava) ava = file;
         }
       },
       true
     );
   }
 
-  if (ava) {
-    let findItem;
-    state.files = state.files.filter(el => {
-      if (el.name == ava.name) findItem = el;
-      return el.name !== ava.name;
-    });
-    state.files.unshift(findItem);
-  }
-
-  console.log("state.files", state.files)
   state.show = true;
 };
 
