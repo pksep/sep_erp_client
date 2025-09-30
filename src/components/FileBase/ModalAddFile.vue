@@ -271,7 +271,7 @@ const state = reactive({
 const countUploadedFiles = computed(() => state.arrItemsFile.length);
 
 // Флаг на проверку верхней границы кол-ва (40) загружамый файлов
-const isOverCountLimitFiles = computed(() => countUploadedFiles.value > 400);
+const isOverCountLimitFiles = computed(() => countUploadedFiles.value > 40);
 
 const overCountLimitFilesLabel = 'Кол-во загружаемых фалов превышает 40';
 
@@ -352,10 +352,10 @@ const addFiles = async (getFormData = 'pushfile') => {
   }
 
   // Проверка на верхнюю границу кол-ва загрузки файла
-  // if (dataArr.length > 40) {
-  //   showMessage('', `Кол-во загружаемых фалов превышает 40`, 'w');
-  //   return;
-  // }
+  if (dataArr.length > 40) {
+    showMessage('', `Кол-во загружаемых фалов превышает 40`, 'w');
+    return;
+  }
 
   formData.append('docs', JSON.stringify(dataArr));
 
