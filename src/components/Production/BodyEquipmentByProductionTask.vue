@@ -8,7 +8,12 @@
       class="body-equipment-by-production-task__table-wrapper"
       :data-testid="`${dataTestid}-TableWrapper`"
     >
+      <div v-if="state.loader" class="body-user-by-production-task__wrapper">
+        <YLoader />
+      </div>
+
       <TableEquipmentByProductionTask
+        v-else
         class="body-equipment-by-production-task__table"
         :data-testid="`${dataTestid}-TableWrapper-Table`"
         :items="stateTable.items"
@@ -37,6 +42,7 @@
     </YButton>
 
     <div
+      v-if="!state.loader"
       class="body-equipment-by-production-task__block"
       :data-testid="`${dataTestid}-Block`"
     >
@@ -53,8 +59,6 @@
         :items="stateTasks.items"
       />
     </div>
-
-    <Loader v-if="state.loader" :data-testid="`${dataTestid}-Loader`" />
   </div>
 </template>
 

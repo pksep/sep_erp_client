@@ -73,7 +73,7 @@
         </div>
 
         <div class="production__row" data-testid="Production-Container-Row">
-          <div class="production__accordion">
+          <div class="production__accordions">
             <Accordion
               class="production__accordion"
               title="Пользователи по производственным заданиям"
@@ -91,11 +91,10 @@
             </Accordion>
 
             <Accordion
-              style="margin-top: 15px"
               class="production__accordion"
               title="Оборудование по производственным заданиям"
-              :type="AccordionTypeEnum.white"
               data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask"
+              :type="AccordionTypeEnum.white"
               :open="state.isEquipmentsOpen"
               @unmount-toggle="
                 isOpen => unmountToggleAccordion(isOpen, 'isEquipmentsOpen')
@@ -108,21 +107,23 @@
             </Accordion>
           </div>
 
-          <Accordion
-            class="production__accordion"
-            title="Результаты работ"
-            data-testid="Production-Container-Row-Accordion-ResultWork"
-            :type="AccordionTypeEnum.white"
-            :open="state.isResultOpen"
-            @unmount-toggle="
-              isOpen => unmountToggleAccordion(isOpen, 'isResultOpen')
-            "
-          >
-            <BodyProductionResultWork
-              class="production__result-work production__body"
-              data-testid="Production-Container-Row-Accordion-ResultWork-Body"
-            />
-          </Accordion>
+          <div class="production__accordions">
+            <Accordion
+              class="production__accordion"
+              title="Результаты работ"
+              data-testid="Production-Container-Row-Accordion-ResultWork"
+              :type="AccordionTypeEnum.white"
+              :open="state.isResultOpen"
+              @unmount-toggle="
+                isOpen => unmountToggleAccordion(isOpen, 'isResultOpen')
+              "
+            >
+              <BodyProductionResultWork
+                class="production__result-work production__body"
+                data-testid="Production-Container-Row-Accordion-ResultWork-Body"
+              />
+            </Accordion>
+          </div>
         </div>
       </div>
     </template>
@@ -194,7 +195,8 @@ onBeforeMount(() => {
 
 .production {
 }
-.production__container {
+.production__container,
+.production__accordions {
   display: flex;
   flex-direction: column;
   gap: 15px;
@@ -242,11 +244,11 @@ onBeforeMount(() => {
   display: none;
 }
 
-.production__accordion:first-child {
+.production__accordions:first-child {
   flex: 1 1 clamp(300px, 60%, 100%);
 }
 
-.production__accordion:last-child {
+.production__accordions:last-child {
   flex: 1 1 clamp(200px, 40%, 100%);
 }
 
