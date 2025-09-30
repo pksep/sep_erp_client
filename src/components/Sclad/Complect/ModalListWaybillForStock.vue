@@ -61,7 +61,7 @@
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:
- * /complect_kit/0/null/null Скомплектованные наборы
+ * /complect-kit/0/null/null Скомплектованные наборы
  * [DiscoveryConditions]:
  * Кликнул на иконку плюсик в графе  "Инфо об отгрузке"
  */

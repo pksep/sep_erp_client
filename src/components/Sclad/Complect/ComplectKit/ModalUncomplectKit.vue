@@ -177,7 +177,7 @@
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:
- * /complect_kit/0 Скомплектованные наборы
+ * /complect-kit/0 Скомплектованные наборы
  * [DiscoveryConditions]:
  * Кликнул на "отметку выбора" - "кнопка Разкомплектовать"
  */

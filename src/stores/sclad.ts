@@ -116,7 +116,7 @@ export const useScladStore = defineStore('sclad', {
      * @returns
      */
     async fetchNeedsByParents({ type, id }) {
-      const res = await Reqi(`api/sclad/needs_by_parents/${type}/${id}`);
+      const res = await Reqi(`api/sclad/needs-by-parents/${type}/${id}`);
       return res;
     },
     /**
@@ -130,7 +130,7 @@ export const useScladStore = defineStore('sclad', {
      * @returns
      */
     async fetchNeedsByParent(data: DtoNeedsByParentZodType) {
-      const res = await Reqi(`api/sclad/needs_by_parent/`, {
+      const res = await Reqi(`api/sclad/needs-by-parent/`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',

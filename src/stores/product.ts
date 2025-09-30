@@ -173,7 +173,7 @@ export const useProductStore = defineStore('product', {
      * @returns { id: Number, techProcesses: { ..., operations: []} }
      */
     async getOneProductTechProcess(id: number) {
-      const res = await Req(`api/product/tech_by_id_product/${id}`);
+      const res = await Req(`api/product/tech-by-id-product/${id}`);
 
       return res;
     },

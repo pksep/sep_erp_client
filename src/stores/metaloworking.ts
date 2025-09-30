@@ -158,7 +158,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
      * @returns
      */
     async fetchExportExcelMetalloworking() {
-      const res = await Req(`api/metaloworking/upload_to_excel`);
+      const res = await Req(`api/metaloworking/upload-to-excel`);
       if (!res) return null;
 
       const blob = await res.blob();

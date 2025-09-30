@@ -309,7 +309,7 @@ export const useAssembleStore = defineStore('assemble', {
         responsible_user: 0
       }
     ) {
-      const res = await Req(`api/assemble/count_kit/`, {
+      const res = await Req(`api/assemble/count-kit/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -351,7 +351,7 @@ export const useAssembleStore = defineStore('assemble', {
       userId: number;
     }): Promise<void> {
       const res = await Req(
-        `api/assemble/complectkit/update_responsible/${data.id}/${data.userId}`
+        `api/assemble/complectkit/update-responsible/${data.id}/${data.userId}`
       );
       if (!res) return null;
 
@@ -405,7 +405,7 @@ export const useAssembleStore = defineStore('assemble', {
      * @returns
      */
     async fetchExportExcelAssembly(): Promise<Blob> {
-      const res = await Req(`api/assemble/upload_to_excel`);
+      const res = await Req(`api/assemble/upload-to-excel`);
       if (!res) return null;
       const blob = await res.blob();
 
@@ -424,7 +424,7 @@ export const useAssembleStore = defineStore('assemble', {
       submitted: number;
     } | null> {
       const result = await Reqi(
-        `api/assemble/count_value_by_obj/${izdId}/${izdType}`
+        `api/assemble/count-value-by-obj/${izdId}/${izdType}`
       );
 
       return result;
