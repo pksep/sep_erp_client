@@ -73,21 +73,23 @@
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
-          Кол-во позиций
+          Кол-во позиций <br />
+          ЗС/ПЗ
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
-          Кол-во сущностей
+          Кол-во сущностей <br />
+          ЗС/ПЗ
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
-          Время, ч/мин
+          Время, ч/мин ПЗ
         </YTableTh>
 
         <YTableTh
@@ -175,6 +177,7 @@
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
           >
+            {{ item.employee.countStoragePosition }} /
             {{ item.employee.countPostion }}
           </YTableTd>
 
@@ -186,6 +189,7 @@
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
           >
+            {{ item.employee.countStorageEntity }} /
             {{ item.employee.countEntity }}
           </YTableTd>
 

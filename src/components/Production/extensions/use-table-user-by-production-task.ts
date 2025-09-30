@@ -101,13 +101,19 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     return {
       employee: {
         countEntity: item.employment.quantityEntities,
+        countStorageEntity: item.employment.storageQuantityEntities,
         countPostion: item.employment.quantityPositions,
-        time: getTimeMinutes(item.employment.executionTime)
+        countStoragePosition: item.employment.storageQuantityPositions,
+        time: getTimeMinutes(item.employment.executionTime),
+        storageTime: getTimeMinutes(item.employment.storageExecutionTime)
       },
       currentEmployee: item.currentEmployment.map(current => ({
         countEntity: current.quantityEntities,
+        countStorageEntity: current.storageQuantityEntities,
         countPostion: current.quantityPositions,
+        countStoragePosition: current.storageQuantityPositions,
         time: getTimeMinutes(current.executionTime),
+        storageTime: getTimeMinutes(current.storageExecutionTime),
         operationName: current.full_name,
         operationId: current.tOperationId
       })),

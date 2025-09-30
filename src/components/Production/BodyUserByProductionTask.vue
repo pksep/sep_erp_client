@@ -113,7 +113,10 @@ const {
       return async () => {
         try {
           state.loader = true;
-          return await calle();
+          const res = await calle();
+          console.log(res);
+
+          return res;
         } finally {
           state.loader = false;
         }
