@@ -237,6 +237,7 @@ onBeforeMount(() => {
 }
 
 .production__body {
+  width: 100%;
   min-height: calc(100vh - 476px);
 }
 
@@ -245,11 +246,11 @@ onBeforeMount(() => {
 }
 
 .production__accordions:first-child {
-  flex: 1 1 clamp(300px, 60%, 100%);
+  width: 60%;
 }
 
 .production__accordions:last-child {
-  flex: 1 1 clamp(200px, 40%, 100%);
+  width: 40%;
 }
 
 @media (max-width: 1300px) {
