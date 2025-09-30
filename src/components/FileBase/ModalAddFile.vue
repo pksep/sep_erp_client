@@ -271,7 +271,7 @@ const state = reactive({
 const countUploadedFiles = computed(() => state.arrItemsFile.length);
 
 // Флаг на проверку верхней границы кол-ва (40) загружамый файлов
-const isOverCountLimitFiles = computed(() => countUploadedFiles.value > 40);
+const isOverCountLimitFiles = computed(() => countUploadedFiles.value > 400);
 
 const overCountLimitFilesLabel = 'Кол-во загружаемых фалов превышает 40';
 
@@ -289,10 +289,17 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   const uniqueNames = Array.from(fileMap.keys());
   const resultsMap = new Map<string, number | boolean>();
 
+  const pormises = [];
   for (const fileName of uniqueNames) {
-    const id = await filesStore.checkNameUniq(fileName);
-    resultsMap.set(fileName, id);
+    const checkFuncPromise = async (): Promise<void> => {
+      const id = await filesStore.checkNameUniq(fileName);
+      resultsMap.set(fileName, id);
+    };
+
+    pormises.push(checkFuncPromise());
   }
+
+  await Promise.all(pormises);
 
   state.arrItemsFile = state.arrItemsFile.map(file => {
     const fileName = file.NameDocument + '.' + file.extension;
@@ -345,10 +352,10 @@ const addFiles = async (getFormData = 'pushfile') => {
   }
 
   // Проверка на верхнюю границу кол-ва загрузки файла
-  if (dataArr.length > 40) {
-    showMessage('', `Кол-во загружаемых фалов превышает 40`, 'w');
-    return;
-  }
+  // if (dataArr.length > 40) {
+  //   showMessage('', `Кол-во загружаемых фалов превышает 40`, 'w');
+  //   return;
+  // }
 
   formData.append('docs', JSON.stringify(dataArr));
 
@@ -362,6 +369,13 @@ const addFiles = async (getFormData = 'pushfile') => {
   }
 
   const res = await filesStore.pushDocuments(formData);
+
+  if (!res) {
+    showMessage('', 'Произошла ошибка при загрузке файлов', 'e');
+    state.loader = false;
+    return;
+  }
+
   emit('unmount', {
     files: res,
     type: 'w',
@@ -398,6 +412,7 @@ const mountAddFile = async (): Promise<void> => {
 
   if (state.openModal) {
     const arr = props.parametrs;
+
     for (const doc of arr) {
       const index = arr.indexOf(doc);
       const oldProductId = await filesStore.checkNameUniq(doc.name);
