@@ -1,6 +1,7 @@
 import { showMessage } from '@/utils/';
 import PATH_TO_SERVER from '@/utils/path';
 import { decompressJson } from '@sep-erp-server/zod-shared';
+import { parse } from 'content-type';
 
 export interface IReqOptions extends RequestInit {
   query?: any;
@@ -77,7 +78,25 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     return parsedData;
   }
 
-  return result.json ? await result?.json() : result;
+  // Получаем тип возвращаемого контента
+  const type = parse(result.headers.get('Content-Type') || 'text/html');
+
+  // Если тип json, то возвращаем json
+  if (type.type === 'application/json') {
+    return result.json ? await result?.json() : result;
+
+    // возвращаем blob формат
+  } else if (type.type === 'application/octet-stream') {
+    return result.blob ? await result?.blob() : result;
+
+    // Возраваем formData
+  } else if (type.type === 'multipart/form-data') {
+    return result.formData ? await result?.formData() : result;
+
+    // в остальных случаях поулчаем text
+  } else {
+    return result.text ? await result?.text() : result;
+  }
 }
 
 /**
