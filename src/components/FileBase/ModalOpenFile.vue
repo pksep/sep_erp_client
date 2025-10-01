@@ -462,7 +462,23 @@ const handleOpen = (url: string): void => {
     showMessage('', 'Нет ссылки на документ', 'w');
     return;
   }
-  window.open(url, '_blank');
+
+  const newWin = window.open('', '_blank');
+  const style = newWin.document.createElement('style');
+  style.textContent = `
+      *{ margin: 0; padding: 0; box-sizing: border-box; }
+      img {
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+      }
+    `;
+  newWin.document.head.appendChild(style);
+
+  const img = newWin.document.createElement('img');
+  img.src = url;
+  img.alt = state.name;
+  newWin.document.body.appendChild(img);
 };
 
 const handleDownload = async (fileName: string): Promise<void> => {
