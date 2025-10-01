@@ -328,6 +328,12 @@
             :data-testid="`${dataTestid}-Row${item.id}-NonOperation-CountEntity`"
           />
 
+          <!-- Время ч/мин ЗС на данный момент -->
+          <YTableTd
+            class="table-user-by-production-task__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-NonOperation-StorageTime`"
+          />
+
           <YTableTd
             class="table-user-by-production-task__td"
             :data-testid="`${dataTestid}-Row${item.id}-NonOperation-Time`"

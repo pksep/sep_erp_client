@@ -252,8 +252,6 @@ onMounted(async () => {
     taskId
   });
 
-  console.log(state.data);
-
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
 

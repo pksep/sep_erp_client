@@ -114,7 +114,6 @@ const {
         try {
           state.loader = true;
           const res = await calle();
-          console.log(res);
 
           return res;
         } finally {
