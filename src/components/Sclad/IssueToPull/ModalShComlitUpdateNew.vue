@@ -371,7 +371,6 @@
   */
 
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
 import { reactive, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
@@ -380,10 +379,8 @@ import {
   IShippedItemGoods
 } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import {
-  DateMethods,
   dateToFormat,
   EnumCompanyType,
-  ModelCompany,
   ModelShipments,
   ModelUser
 } from '@sep-erp-server/zod-shared';
@@ -451,35 +448,35 @@ const state = reactive({
   showCompanyModal: false
 });
 
-const unmount_user_modal = data => {
-  if (!data) return false;
-  const shipmentInedx = state.child.findIndex(
-    shippedShipment => shippedShipment.id === state.selectShippedId
-  );
+// const unmount_user_modal = data => {
+//   if (!data) return false;
+//   const shipmentInedx = state.child.findIndex(
+//     shippedShipment => shippedShipment.id === state.selectShippedId
+//   );
 
-  if (shipmentInedx !== -1) {
-    state.child[shipmentInedx][
-      state.typeOpen === 'executor' ? 'builder' : 'controller'
-    ] = data;
-  }
+//   if (shipmentInedx !== -1) {
+//     state.child[shipmentInedx][
+//       state.typeOpen === 'executor' ? 'builder' : 'controller'
+//     ] = data;
+//   }
 
-  state.selectShippedId = null;
-  state.typeOpen = '';
-  state.keyModalUser = null;
-};
+//   state.selectShippedId = null;
+//   state.typeOpen = '';
+//   state.keyModalUser = null;
+// };
 
-const changeDatePicter = val => {
-  state.date_shipments_fakt = val;
-};
+// const changeDatePicter = val => {
+//   state.date_shipments_fakt = val;
+// };
 
-const openModalShipment = (shipmentId: number): void => {
-  state.isShowShipmentModal = true;
-  state.selectShipmentId = shipmentId;
-};
+// const openModalShipment = (shipmentId: number): void => {
+//   state.isShowShipmentModal = true;
+//   state.selectShipmentId = shipmentId;
+// };
 
-const unmountCloseShipmentsModal = (): void => {
-  state.isShowShipmentModal = false;
-};
+// const unmountCloseShipmentsModal = (): void => {
+//   state.isShowShipmentModal = false;
+// };
 
 const update = async () => {
   state.loader = true;
@@ -500,62 +497,62 @@ const update = async () => {
   state.loader = false;
 };
 
-const combackComplit = async () => {
-  if (!props.complitId) return showMessage('', 'Нет отгрузки', 'w');
-  const result = await shipmentsStore.fetchCombackComplit(props.complitId);
-  if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
-  else showMessage('', 'Не удалось поменять статус', 'e');
+// const combackComplit = async () => {
+//   if (!props.complitId) return showMessage('', 'Нет отгрузки', 'w');
+//   const result = await shipmentsStore.fetchCombackComplit(props.complitId);
+//   if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
+//   else showMessage('', 'Не удалось поменять статус', 'e');
 
-  return closeModal(!!result);
-};
+//   return closeModal(!!result);
+// };
 
-const selectUser = (
-  type: 'executor' | 'controller',
-  shipmentId: number
-): void => {
-  state.typeOpen = type;
-  state.selectShippedId = shipmentId;
+// const selectUser = (
+//   type: 'executor' | 'controller',
+//   shipmentId: number
+// ): void => {
+//   state.typeOpen = type;
+//   state.selectShippedId = shipmentId;
 
-  state.showModalUser = true;
-  state.keyModalUser = random(1, 999);
-};
+//   state.showModalUser = true;
+//   state.keyModalUser = random(1, 999);
+// };
 
-const fetchUpdate = async () => {
-  const dm = new DateMethods();
-  const formData = new FormData();
-  formData.append('id', props.complitId);
-  formData.append('description', state.description);
-  const childrens = state.child.map(childShipment => {
-    return {
-      id: childShipment.id,
-      shipped: childShipment.shippedByShComplit,
-      builderId: childShipment.builder?.id || null,
-      controllerId: childShipment.controller?.id || null
-    };
-  });
-  formData.append('shippedShipments', JSON.stringify(childrens));
-  formData.append('company_id', state.selectedCompany?.id || '');
-  formData.append('numberComplit', state.numberComplit);
-  formData.append(
-    'date_shipments_fakt',
-    dm.formatToPostgresTimeFromat(dm.toJsDateFormat(state.date_shipments_fakt))
-  );
-  formData.append('docs', JSON.stringify(state.documentsData.map(d => d.id)));
-  const updateResult = await shipmentsStore.fetchCreateShUpdate(formData);
-  if (updateResult)
-    showMessage('', 'Обновление произошло успешно ' + state.numberComplit, 's');
-  else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
+// const fetchUpdate = async () => {
+//   const dm = new DateMethods();
+//   const formData = new FormData();
+//   formData.append('id', props.complitId);
+//   formData.append('description', state.description);
+//   const childrens = state.child.map(childShipment => {
+//     return {
+//       id: childShipment.id,
+//       shipped: childShipment.shippedByShComplit,
+//       builderId: childShipment.builder?.id || null,
+//       controllerId: childShipment.controller?.id || null
+//     };
+//   });
+//   formData.append('shippedShipments', JSON.stringify(childrens));
+//   formData.append('company_id', state.selectedCompany?.id || '');
+//   formData.append('numberComplit', state.numberComplit);
+//   formData.append(
+//     'date_shipments_fakt',
+//     dm.formatToPostgresTimeFromat(dm.toJsDateFormat(state.date_shipments_fakt))
+//   );
+//   formData.append('docs', JSON.stringify(state.documentsData.map(d => d.id)));
+//   const updateResult = await shipmentsStore.fetchCreateShUpdate(formData);
+//   if (updateResult)
+//     showMessage('', 'Обновление произошло успешно ' + state.numberComplit, 's');
+//   else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
 
-  return closeModal();
-};
+//   return closeModal();
+// };
 
 const closeModal = (changed = false): void => {
   emits('close', changed);
 };
 
-const selectCompany = (company: ModelCompany) => {
-  state.selectedCompany = company;
-};
+// const selectCompany = (company: ModelCompany) => {
+//   state.selectedCompany = company;
+// };
 
 const getGoodsItem = (
   shipment: ModelShipments & {
