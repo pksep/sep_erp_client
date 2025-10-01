@@ -52,9 +52,11 @@ const setFiles = async () => {
                 path: loadFile.url,
                 type: res.type,
                 name: file.name
-              }
+              };
 
-              file.ava ? state.files.unshift(newItem) : state.files.push(newItem);
+              file.ava
+                ? state.files.unshift(newItem)
+                : state.files.push(newItem);
             }
           }
         }
