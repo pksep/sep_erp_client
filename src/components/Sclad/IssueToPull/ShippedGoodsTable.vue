@@ -87,27 +87,36 @@
           </YTableTd>
 
           <!-- Наименование изделия -->
-          <YTableTd class="shipped-goods-table__td">
-            {{ item.nameProduct }}
+          <YTableTd
+            class="shipped-goods-table__td link"
+            @click="handleClickName(item.productId)"
+          >
+            <TableNameCell
+              :attention="item.attention"
+              :description="item.description"
+              :discontinued="item.discontinued"
+            >
+              {{ item.nameProduct }}
+            </TableNameCell>
           </YTableTd>
 
           <!-- Отгружено по этой отгрузке -->
-          <YTableTd class="shipped-goods-table__td">
+          <YTableTd class="shipped-goods-table__td center">
             {{ item.shippedByCurrentShipments }}
           </YTableTd>
 
           <!-- Отгружено всего -->
-          <YTableTd class="shipped-goods-table__td">
+          <YTableTd class="shipped-goods-table__td center">
             {{ item.totalShipped }}
           </YTableTd>
 
           <!-- Оставшееся кол-во -->
-          <YTableTd class="shipped-goods-table__td">
+          <YTableTd class="shipped-goods-table__td center">
             {{ item.remaining }}
           </YTableTd>
 
           <!-- Дата фактической отгрузки -->
-          <YTableTd class="shipped-goods-table__td">
+          <YTableTd class="shipped-goods-table__td center">
             {{ item.dateFactShipment }}
           </YTableTd>
 
@@ -123,23 +132,52 @@
         </YTableRow>
       </template>
 
-      <YTableRow class="shipped-goods-table__row">
+      <YTableRow v-else class="shipped-goods-table__row">
         <YTableTd class="shipped-goods-table__td center" colspan="10">
           Нет данных
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalProduct
+          :open="state.isShowProductModal"
+          :id="state.selectedProductId"
+          @unmount="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { IShippedGoodsTableProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'ShippedGoodsTable'
 });
 
 defineProps<IShippedGoodsTableProps>();
+
+const state = reactive<{
+  isShowProductModal: boolean;
+  selectedProductId: number | null;
+}>({
+  isShowProductModal: false,
+  selectedProductId: null
+});
+
+const unmountCloseModal = (): void => {
+  state.isShowProductModal = false;
+  state.selectedProductId = null;
+};
+
+const handleClickName = (id: number): void => {
+  state.selectedProductId = id;
+  state.isShowProductModal = true;
+};
 </script>
 
 <style scoped>

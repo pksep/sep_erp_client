@@ -1,5 +1,5 @@
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { ITableItemState, IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalShComlitProps extends IDataTestidProp, IYModal {
   shipmentsId?: number | null;
@@ -8,12 +8,13 @@ export interface IModalShComlitProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalShComlitUpdateProps extends IDataTestidProp, IYModal {
-  complit: any;
+  complitId: number | undefined | null;
   dataTestid?: string;
 }
 
-export interface IShippedItemGoods {
+export interface IShippedItemGoods extends ITableItemState {
   id: number;
+  productId: number;
   numberOrder: string;
   designation: string;
   nameOrder: string;

@@ -26,7 +26,10 @@
               Дата фактической отгрузки:
             </div>
 
-            <YCalendar class="modal-sh-complit-list__calendar" />
+            <YCalendar
+              v-model="stateNew.dateShipmentFact"
+              class="modal-sh-complit-list__calendar"
+            />
           </div>
 
           <div class="modal-sh-complit-list__label">
@@ -44,7 +47,10 @@
           <div class="modal-sh-complit-list__block-title">
             Информация об отгруженном товаре
           </div>
-          <ShippedGoodsTable class="modal-sh-complit-list__table" :items="[]" />
+          <ShippedGoodsTable
+            class="modal-sh-complit-list__table"
+            :items="stateNew.goods"
+          />
         </ContrastBlock>
 
         <div class="modal-sh-complit-list__row">
@@ -62,7 +68,8 @@
             <div class="modal-sh-complit-list__block-title">
               Описание/Примечание
             </div>
-            <YTextarea class="modal-sh-complit-list__textarea" />
+
+            <YTextarea class="modal-sh-complit-list__textarea minor" />
           </div>
         </div>
       </div>
@@ -368,12 +375,17 @@ import { showMessage } from '@/utils/';
 import { reactive, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
-import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
+import {
+  IModalShComlitUpdateProps,
+  IShippedItemGoods
+} from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import {
   DateMethods,
   dateToFormat,
   EnumCompanyType,
-  ModelCompany
+  ModelCompany,
+  ModelShipments,
+  ModelUser
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
@@ -388,6 +400,18 @@ const companyStore = useCompanyStore();
 const emits = defineEmits(['close']);
 
 const props = withDefaults(defineProps<IModalShComlitUpdateProps>(), {});
+
+const stateNew = reactive<{
+  dateShipmentFact: Date | null;
+  numberShipment: string;
+  description: string;
+  goods: IShippedItemGoods[];
+}>({
+  dateShipmentFact: null,
+  description: '',
+  numberShipment: '',
+  goods: []
+});
 
 const state = reactive({
   docFiles: [],
@@ -459,13 +483,16 @@ const unmountCloseShipmentsModal = (): void => {
 
 const update = async () => {
   state.loader = true;
-  const res = await shipmentsStore.fetchShComplitById(props.complit.id);
+  const res = await shipmentsStore.fetchShComplitById(props.complitId);
 
   state.date_shipments = res.date_shipments;
-  state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
+  // state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
+  stateNew.dateShipmentFact = new Date(res.date_shipments_fakt);
   state.numberComplit = res.number_complit;
 
-  state.child = res.shipments;
+  // state.child = res.shipments;
+  stateNew.goods = res.shipments.map(getGoodsItem);
+  console.log(res);
 
   state.description = res.description;
   state.documentsData = res?.documents || [];
@@ -474,8 +501,8 @@ const update = async () => {
 };
 
 const combackComplit = async () => {
-  if (!props.complit.id) return showMessage('', 'Нет отгрузки', 'w');
-  const result = await shipmentsStore.fetchCombackComplit(props.complit.id);
+  if (!props.complitId) return showMessage('', 'Нет отгрузки', 'w');
+  const result = await shipmentsStore.fetchCombackComplit(props.complitId);
   if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
   else showMessage('', 'Не удалось поменять статус', 'e');
 
@@ -496,7 +523,7 @@ const selectUser = (
 const fetchUpdate = async () => {
   const dm = new DateMethods();
   const formData = new FormData();
-  formData.append('id', props.complit.id);
+  formData.append('id', props.complitId);
   formData.append('description', state.description);
   const childrens = state.child.map(childShipment => {
     return {
@@ -530,11 +557,38 @@ const selectCompany = (company: ModelCompany) => {
   state.selectedCompany = company;
 };
 
+const getGoodsItem = (
+  shipment: ModelShipments & {
+    shippedByShComplit: number;
+    shipped: number;
+    controller: ModelUser;
+    builder: ModelUser;
+  }
+): IShippedItemGoods => {
+  return {
+    id: shipment.id,
+    productId: shipment.productId,
+    dateFactShipment: dateToFormat(shipment.date_order),
+    designation: shipment?.product?.articl || '-',
+    nameController: shipment.controller?.initial || '-',
+    nameCollector: shipment?.builder?.initial || '-',
+    numberOrder: shipment.number_order,
+    nameProduct: shipment?.product?.name || '-',
+    nameOrder: shipment?.base || '-',
+    remaining: shipment.kol,
+    shippedByCurrentShipments: shipment.shippedByShComplit,
+    totalShipped: shipment.shipped,
+    attention: shipment?.product?.attention,
+    description: shipment?.product?.description,
+    discontinued: shipment?.product?.discontinued
+  };
+};
+
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.complit) return closeModal();
+      if (!props.complitId) return closeModal();
       state.loader = true;
       await companyStore.fetchAllCompaniesPagination({
         filterByTypes: [EnumCompanyType.buyer]
@@ -680,7 +734,8 @@ textarea {
 }
 
 .modal-sh-complit-list__content,
-.modal-sh-complit-list__header {
+.modal-sh-complit-list__header,
+.modal-sh-complit-list__block {
   display: flex;
   flex-direction: column;
 }
@@ -714,22 +769,36 @@ textarea {
   background-color: var(--border-grey);
 }
 
-.modal-sh-complit-list__calendar {
+:deep(.modal-sh-complit-list__calendar button button) {
+  padding: 0;
 }
 
 .modal-sh-complit-list__button {
 }
 
 .modal-sh-complit-list__block {
+  gap: 10px;
 }
 
 .modal-sh-complit-list__block-title {
+  color: var(--black);
+  font-size: 18px;
 }
 
 .modal-sh-complit-list__table {
 }
 
 .modal-sh-complit-list__row {
+  display: flex;
+  gap: 15px;
+}
+
+.modal-sh-complit-list__row .modal-sh-complit-list__block:first-child {
+  flex: 1 1 0;
+}
+
+.modal-sh-complit-list__row .modal-sh-complit-list__block:last-child {
+  width: 442px;
 }
 
 .modal-sh-complit-list__attachment {
@@ -738,6 +807,10 @@ textarea {
 
 .modal-sh-complit-list__attachment > *:first-child {
   flex: 1 0 50%;
+}
+
+.modal-sh-complit-list__attachment :deep(.slider-yui-kit__wrapper) {
+  gap: 38px;
 }
 
 .modal-sh-complit-list__textarea {

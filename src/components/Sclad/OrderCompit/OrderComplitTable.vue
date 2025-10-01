@@ -170,7 +170,7 @@
         />
         <ModalShComlitUpdate
           :open="false"
-          :complit="state.selectedComplit"
+          :complit-id="state.selectedComplit?.id"
           :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
           @close="state.selectedComplit = null"
         />
@@ -183,7 +183,7 @@
 
         <ModalShComlitUpdateNew
           :open="state.isShowComplitModal"
-          :complit="state.selectedComplit"
+          :complit-id="state.selectedComplit?.id"
           @close="unmountCloseModal"
         />
         <ModalProduct
