@@ -80,7 +80,7 @@ const checkNameExistingHandleUtilit = async (
   if (Object.prototype.hasOwnProperty.call(hashObjet, hash)) {
     entityWithSameNameId = hashObjet[hash];
   } else {
-    entityWithSameNameId = await checkFunction();
+    entityWithSameNameId = Number(await checkFunction());
     hashObjet[hash] = entityWithSameNameId;
   }
 
