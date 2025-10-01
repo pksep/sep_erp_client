@@ -1,7 +1,11 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes, EnumCompanyType } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  EnumCompanyType,
+  ModelComment
+} from '@sep-erp-server/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 type listItem = {
@@ -139,7 +143,7 @@ export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalDescriptionEmit extends IYModalEmit {
-  (e: 'unmount-add', comment: any): void;
+  (e: 'unmount-add', comment: ModelComment): void;
 }
 
 export interface IModalPromptMiniProps extends IDataTestidProp {

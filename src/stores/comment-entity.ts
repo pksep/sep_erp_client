@@ -21,7 +21,7 @@ export const useCommentEntityStore = defineStore('comment-entity', {
   actions: {
     async fetchCommentEntities(
       data: ThreadEntityPaginationDtoType
-    ): Promise<void> {
+    ): Promise<IPaginationReturnData<ModelComment>> {
       this._loading = true;
       const result = await Reqi(
         `api/comments/by-entity/${data.entityType}/${data.entityId}`,
@@ -33,16 +33,22 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       } else {
         this.setCommentEntities(result);
       }
+
+      return result;
     },
 
-    async fetchOneThread(id: string): Promise<void> {
+    async fetchOneThread(id: string): Promise<ModelComment> {
       this._loading = true;
       const result = await Reqi(`api/comments/by-thread/${id}`);
 
       this.setThreadEntity(result);
+
+      return result;
     },
 
-    async createCommentEntity(data: AddCommentEntityDtoType): Promise<void> {
+    async createCommentEntity(
+      data: AddCommentEntityDtoType
+    ): Promise<ModelComment> {
       const result = await Reqi(`api/comments/create`, {
         headers: {
           Accept: 'application/json',
@@ -57,6 +63,8 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       } else {
         this.unshiftCommentEntities(result);
       }
+
+      return result;
     },
 
     setCommentEntities(data: IPaginationReturnData<ModelComment>): void {

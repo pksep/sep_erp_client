@@ -47,7 +47,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeUnmount, watch } from 'vue';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
@@ -57,11 +57,12 @@ import Placeholder from '@tiptap/extension-placeholder';
 import EmojiPicker from 'vue3-emoji-picker';
 import 'vue3-emoji-picker/css';
 import { Node, mergeAttributes } from '@tiptap/core';
+import { IContentEditorEmit } from './interfaces/content-editor';
 
 // v-model binding
 const modelValue = defineModel({ type: String, default: '' });
 const showEmojiPicker = ref(false);
-const emits = defineEmits(['unmount_send']);
+const emits = defineEmits<IContentEditorEmit>();
 
 /* ------------------ Custom Span Node ------------------ */
 const SpanNode = Node.create({
@@ -161,7 +162,7 @@ function attachFile() {
 }
 
 function handleSave() {
-  emits('unmount_send', { content: editor.value.getHTML() });
+  emits('unmount-send', { content: editor.value.getHTML() });
 }
 
 /* ------------------ Insert undeletable span ------------------ */

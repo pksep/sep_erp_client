@@ -6,7 +6,7 @@
       v-for="comment in state.comments"
       :key="comment.id"
       :comment="comment"
-      @reply="handleReply"
+      @unmount-reply="handleReply"
     />
   </div>
 </template>
@@ -16,9 +16,10 @@ import { reactive, ref, onMounted, nextTick, computed } from 'vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import EmptyCommentsContent from '@/components/Comments/EmptyCommentsContent.vue';
 import CommentItem from './CommentItem.vue';
+import { ICommentsContentEmit } from './interfaces/interfaces';
 
 const commentEntityStore = useCommentEntityStore();
-const emit = defineEmits(['reply', 'paginate']);
+const emits = defineEmits<ICommentsContentEmit>();
 const scroll = ref(null);
 
 const state = reactive({
@@ -30,21 +31,21 @@ const handleReply = (
   threadId: string,
   answerCommentId?: string
 ) => {
-  emit('reply', {
+  emits('unmount-reply', {
     content,
     threadId,
     answerCommentId
   });
 };
 
-const callPagination = () => {
+const callPagination = (): void => {
   if (!scroll.value) return;
 
   if (
     scroll.value.offsetHeight - scroll.value.scrollHeight ===
     scroll.value.scrollTop
   ) {
-    emit('paginate');
+    emits('unmount-paginate');
   }
 };
 

@@ -10,7 +10,7 @@
       </template>
       <p v-else>Комментарий отсутствует</p>
       <YButton
-        style="padding: 0; min-height: 24px; margin-left: auto"
+        class="comment-modal-button"
         size="small"
         type="secondary"
         :data-testid="`${props.dataTestid}-comment-modal-button`"
@@ -96,5 +96,11 @@ const handleChangeLast = (comment: ModelComment) => {
   & * {
     margin: 0;
   }
+}
+
+.comment-modal-button {
+  padding: 0;
+  min-height: 24px;
+  margin-left: auto;
 }
 </style>

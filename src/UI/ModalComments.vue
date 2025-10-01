@@ -3,13 +3,16 @@
     <template #title>Комментарии</template>
     <div data-testid="Comments">
       <div class="modal-comment__content">
-        <CommentsContent @reply="handleSend" @paginate="handleFetchPaginate" />
+        <CommentsContent
+          @unmount-reply="handleSend"
+          @unmount-paginate="handleFetchPaginate"
+        />
       </div>
       <div class="modal-comment__input">
         <ContentEditor
           class="modal-comment__input__editor"
           v-model="commentText"
-          @unmount_send="handleSend"
+          @unmount-send="handleSend"
         />
       </div>
     </div>

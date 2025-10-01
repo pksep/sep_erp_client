@@ -507,7 +507,7 @@
           :assemblyId="state.selectedId"
           :data-testid="`TableComplect-ModalAddWaybill`"
           @close="unmountCloseModal"
-          @update-comment="handleUpdateComment"
+          @unmount-update-comment="handleUpdateComment"
         />
 
         <ModalCbed

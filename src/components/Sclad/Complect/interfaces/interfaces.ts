@@ -1,6 +1,6 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, ModelComment } from '@sep-erp-server/zod-shared';
 import { ITableEmit, IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
@@ -98,4 +98,9 @@ export interface ITableComplectProps extends IDataTestidProp {
 
 export interface IComment {
   comment: any;
+}
+
+export interface IModalAddNewWaybillEmits {
+  (e: 'close'): void;
+  (e: 'unmount-update-comment', params: ModelComment): void;
 }

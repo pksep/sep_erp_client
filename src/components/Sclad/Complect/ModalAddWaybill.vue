@@ -1860,7 +1860,10 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import {
+  IModalAddNewWaybillEmits,
+  IModalAddNewWaybillProps
+} from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
   ActionEntityTypes,
   compareShipmentWorkingDate,
@@ -1903,7 +1906,7 @@ const router = useRouter();
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
 });
-const emit = defineEmits(['close', 'update-comment']);
+const emits = defineEmits<IModalAddNewWaybillEmits>();
 
 const state = reactive({
   ass: null,
@@ -2041,7 +2044,7 @@ const handleOpenComplect = (
 };
 
 const handleUpdateComment = (comment: ModelComment) => {
-  emit('update-comment', comment);
+  emits('unmount-update-comment', comment);
 };
 
 const getPrecentComplect = (ass: any): number => {
@@ -2300,6 +2303,7 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+
   if (!state.ass) {
     state.loader = false;
     closeModal();
@@ -2356,7 +2360,7 @@ const initFetch = async (isUpdate = false) => {
 };
 
 const closeModal = () => {
-  emit('close');
+  emits('close');
 };
 </script>
 

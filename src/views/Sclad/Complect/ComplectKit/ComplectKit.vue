@@ -367,7 +367,7 @@
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Comment"
                     :rowspan="kitsLength(ass) + 1"
-                    @dblclick="state.selectedEntityId = ass.id"
+                    @dblclick="handleSelectEntityId(ass.id)"
                   >
                     <div
                       v-html="ass.comment?.content || 'Оставьте комментарий'"
@@ -1068,6 +1068,10 @@ const openPopover = (id: number): void => {
 
 const closePopover = (id: number): void => {
   state.openPopover[id] = false;
+};
+
+const handleSelectEntityId = (id: number): void => {
+  state.selectedEntityId = id;
 };
 
 onMounted(async () => {

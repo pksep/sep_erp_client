@@ -16,7 +16,7 @@
       <ContentEditor
         ref="editor"
         v-model="commentText"
-        @unmount_send="newVal => sendReply(newVal.content, null)"
+        @unmount-send="newVal => sendReply(newVal.content, null)"
       />
     </div>
 
@@ -29,14 +29,14 @@
         <CommentItem
           :comment="reply"
           nested-item
-          @reply="newVal => sendReply(newVal, reply.id)"
+          @unmount-reply="newVal => sendReply(newVal, reply.id)"
         />
 
         <template v-if="comment.replies_count > 3">
           <p
             v-if="i === 2 && comment.replies.length < comment.replies_count"
             class="link"
-            @click="() => toggleShowButton(comment.thread_id)"
+            @click="toggleShowButton(comment.thread_id)"
           >
             Показать следующие комментарии
           </p>
@@ -46,7 +46,7 @@
       <p
         v-if="isShowedAllReplies"
         class="link"
-        @click="() => toggleShowButton(comment.thread_id)"
+        @click="toggleShowButton(comment.thread_id)"
       >
         Скрыть
       </p>
@@ -61,6 +61,7 @@ import { getLocalDate } from '@/utils/date/date-to-locale';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@sep-erp-server/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';
+import { ICommentItemEmit } from './interfaces/interfaces';
 
 const commentEntityStore = useCommentEntityStore();
 
@@ -68,14 +69,14 @@ const props = defineProps<{
   comment: ModelComment;
   nestedItem?: boolean;
 }>();
-const emit = defineEmits(['reply']);
+const emit = defineEmits<ICommentItemEmit>();
 const commentText = ref('');
 const editor = ref(null);
 
 const isReplying = ref(false);
 const isShowedAllReplies = ref(false);
 
-const toggleReply = () => {
+const toggleReply = (): void => {
   commentText.value = '';
   isReplying.value = !isReplying.value;
   if (!props.nestedItem) return;
@@ -95,8 +96,8 @@ const toggleShowButton = async (threadId: string): Promise<void> => {
   isShowedAllReplies.value = !isShowedAllReplies.value;
 };
 
-const sendReply = (content: string, repliedId?: string) => {
-  emit('reply', content, props.comment.thread_id, repliedId);
+const sendReply = (content: string, repliedId?: string): void => {
+  emit('unmount-reply', content, props.comment.thread_id, repliedId);
   isReplying.value = false;
 };
 </script>
