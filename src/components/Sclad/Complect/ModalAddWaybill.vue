@@ -41,7 +41,7 @@
               <template #colspan>
                 <col style="width: 110px" />
                 <col style="width: 170px" />
-                <col style="width: 90px" />
+                <col style="width: 95px" />
                 <col style="width: 120px" />
                 <col />
               </template>
@@ -62,7 +62,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateColumn"
                   >
-                    Дата план. отгрузки
+                    Дата плановой отгрузки
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
@@ -99,6 +99,7 @@
                   </YTableTd>
                   <!-- Наименование сборки -->
                   <YTableTd
+                    class="center"
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateCell"
                   >
                     {{ returnFirstDate(state.ass.shipments) }}
@@ -220,7 +221,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-PlannedShipmentDateColumn"
                   >
-                    Дата план. отгрузки
+                    Дата плановой отгрузки
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-CustomerColumn"
@@ -265,11 +266,13 @@
                     {{ item.number_order }}
                   </YTableTd>
                   <YTableTd
+                    class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-UrgencyDateCell`"
                   >
                     {{ dateToFormat(item?.date_by_urgency) }}
                   </YTableTd>
                   <YTableTd
+                    class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-PlannedShipmentDateCell`"
                   >
                     {{ dateToFormat(item.date_shipments) }}
@@ -430,7 +433,10 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable data-testid="ModalAddWaybill-CbedTable-Table">
+              <YTable
+                class="modal-add-waybill__table"
+                data-testid="ModalAddWaybill-CbedTable-Table"
+              >
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -439,7 +445,7 @@
                   <col style="width: 205px" />
                   <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 100px" />
+                  <col style="width: 155px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
@@ -497,7 +503,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-CollectedSetsColumn"
                     >
-                      Собранные наборы
+                      Скомплектованные наборы
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -509,7 +515,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-ScladNeedColumn"
                     >
-                      Потребность по<br />заказам покупателя
+                      Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -792,7 +798,10 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable data-testid="ModalAddWaybill-DetailsTable-Table">
+              <YTable
+                class="modal-add-waybill__table"
+                data-testid="ModalAddWaybill-DetailsTable-Table"
+              >
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -879,7 +888,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-ScladNeedColumn"
                     >
-                      Потребность по<br />заказам покупателя
+                      Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1164,7 +1173,10 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable data-testid="ModalAddWaybill-PurchasedDetailsTable-Table">
+              <YTable
+                class="modal-add-waybill__table"
+                data-testid="ModalAddWaybill-PurchasedDetailsTable-Table"
+              >
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -1220,7 +1232,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-ScladNeedColumn"
                     >
-                      Потребность по<br />заказам покупателя
+                      Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1432,7 +1444,10 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable data-testid="ModalAddWaybill-MaterialsTable-Table">
+              <YTable
+                class="modal-add-waybill__table"
+                data-testid="ModalAddWaybill-MaterialsTable-Table"
+              >
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -1488,7 +1503,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-ScladNeedColumn"
                     >
-                      Потребность по<br />заказам покупателя
+                      Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -2493,5 +2508,9 @@ h3 {
 
 :deep(textarea.input-yui-kit__input) {
   min-height: 105px;
+}
+
+.modal-add-waybill__table {
+  --th-horizontal-padding: 2px;
 }
 </style>
