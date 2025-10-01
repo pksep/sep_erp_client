@@ -2,7 +2,6 @@ import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import { areDatesEqual } from './date/default-date';
 import { sha256 } from 'js-sha256';
-import { keyBy } from 'lodash';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
 import type { OptionsObject } from 'sep-yui';
 
