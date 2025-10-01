@@ -503,7 +503,7 @@ const checkDesignationUniq = async () => {
   const result = await props.store.checkDesignationUniq(
     state.entity.designation
   );
-  state.idWithThisDesignation = result;
+  state.idWithThisDesignation = Number(result);
   state.loader = false;
 };
 

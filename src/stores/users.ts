@@ -177,7 +177,7 @@ export const useUsersStore = defineStore('users', {
           body: JSON.stringify(data)
         });
 
-        return res;
+        return Number(res);
       } catch {
         return;
       }
