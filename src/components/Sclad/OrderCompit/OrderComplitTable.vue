@@ -161,35 +161,37 @@
         </YTableRowNew>
       </template>
 
-      <ModalDescription
-        :open="state.isShowDescriptionModal"
-        :parametrs="state.description"
-        :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
-        @unmount-close="unmountCloseModal"
-      />
-      <ModalShComlitUpdate
-        :open="false"
-        :complit="state.selectedComplit"
-        :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
-        @close="state.selectedComplit = null"
-      />
-      <ModalShipmentComplect
-        v-if="state.isShowComplecationModal"
-        :shipment="state.selectedShipment"
-        :key="state.keyComplectation"
-        :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
-      />
+      <teleport to="body">
+        <ModalDescription
+          :open="state.isShowDescriptionModal"
+          :parametrs="state.description"
+          :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
+          @unmount-close="unmountCloseModal"
+        />
+        <ModalShComlitUpdate
+          :open="false"
+          :complit="state.selectedComplit"
+          :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
+          @close="state.selectedComplit = null"
+        />
+        <ModalShipmentComplect
+          v-if="state.isShowComplecationModal"
+          :shipment="state.selectedShipment"
+          :key="state.keyComplectation"
+          :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
+        />
 
-      <ModalShComlitUpdateNew
-        :open="state.isShowComplitModal"
-        :complit="state.selectedComplit"
-        @close="unmountCloseModal"
-      />
-      <ModalProduct
-        :open="state.isShowProductModal"
-        :id="state.selectedProductId"
-        @unmount="unmountCloseModal"
-      />
+        <ModalShComlitUpdateNew
+          :open="state.isShowComplitModal"
+          :complit="state.selectedComplit"
+          @close="unmountCloseModal"
+        />
+        <ModalProduct
+          :open="state.isShowProductModal"
+          :id="state.selectedProductId"
+          @unmount="unmountCloseModal"
+        />
+      </teleport>
     </template>
   </YTableNew>
 </template>

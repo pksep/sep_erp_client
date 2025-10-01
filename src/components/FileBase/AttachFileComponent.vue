@@ -124,7 +124,7 @@ onUnmounted(() => {
 
 <style scoped>
 .attach-file-component__btn {
-  justify-self: end;
+  align-self: flex-end;
 }
 
 .attach-file-component__dnd {
@@ -137,6 +137,12 @@ onUnmounted(() => {
   margin-top: 10px;
   display: grid;
   align-content: start;
+  gap: 10px;
+}
+
+.attach-file-component__functional {
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 </style>

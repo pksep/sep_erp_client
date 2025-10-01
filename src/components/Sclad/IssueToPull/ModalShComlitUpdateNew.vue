@@ -44,7 +44,6 @@
           <div class="modal-sh-complit-list__block-title">
             Информация об отгруженном товаре
           </div>
-
           <ShippedGoodsTable class="modal-sh-complit-list__table" :items="[]" />
         </ContrastBlock>
 
@@ -69,7 +68,7 @@
       </div>
     </template>
   </ModalRight>
-  <ModalShipments
+  <!-- <ModalShipments
     :open="state.isShowShipmentModal"
     :id-shipments="state.selectShipmentId"
     :data-testid="`ModalShComlitUpdate-Modal-Shipments${state.selectShipmentId}`"
@@ -104,7 +103,7 @@
     @close="state.openModalCompany = false"
     :data-testid="`${props.dataTestid}-ModalCompany`"
     view-only
-  />
+  /> -->
 </template>
 
 <script setup lang="ts">
@@ -365,9 +364,7 @@
   */
 
 import { random } from 'lodash';
-import { showMessage, toShortText } from '@/utils/';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalUsersList from '@/components/Users/ModalListUser';
+import { showMessage } from '@/utils/';
 import { reactive, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
@@ -378,14 +375,9 @@ import {
   EnumCompanyType,
   ModelCompany
 } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useCompanyStore } from '@/stores/company';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.vue';
 
@@ -558,17 +550,17 @@ watch(
 </script>
 
 <style scoped>
-.flex_direction {
+/* .flex_direction {
   display: flex;
 }
 .flex_direction > div {
   width: 300px;
   margin-right: 30px;
-}
+} */
 .attachment {
   /* width: 500px; */
 }
-.head_block * {
+/* .head_block * {
   margin: 5px;
 }
 .head_block > p {
@@ -679,7 +671,7 @@ textarea {
   to {
     opacity: 0;
   }
-}
+} */
 
 /* ----------------------------------------- */
 
