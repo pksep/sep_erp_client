@@ -67,13 +67,6 @@
         <YLoader />
       </div>
 
-      <div
-        v-if="state.userLoader"
-        class="body-user-by-production-task__wrapper"
-      >
-        <YLoader />
-      </div>
-
       <TableTaskByEntity
         v-else-if="stateTasks.items.length"
         class="body-user-by-production-task__table"
