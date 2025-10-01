@@ -580,7 +580,7 @@ const save = async (): Promise<void> => {
   await checkDesignationUniq();
   if (
     state.idWithThisDesignation &&
-    (Number(route.params.id) !== state.idWithThisDesignation ||
+    (Number(route.params.id) !== Number(state.idWithThisDesignation) ||
       props.action !== ActionsEnum.update)
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
