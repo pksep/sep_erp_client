@@ -97,12 +97,10 @@ const checkNameExistingHandleUtilit = async (
 const mergeAttributes = (original: any[], updates: any[]): any[] => {
   const byId = new Map();
 
-  // Add originals
   original.forEach(item => {
     if (item?.id !== undefined) byId.set(item.id, item);
   });
 
-  // Overwrite with updates
   updates.forEach(item => {
     if (item?.id !== undefined)
       byId.set(item.id, { ...byId.get(item.id), ...item });
