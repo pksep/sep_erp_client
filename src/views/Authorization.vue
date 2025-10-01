@@ -185,16 +185,18 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, onBeforeMount, reactive } from 'vue';
-import { showMessage, getImageString } from '@/utils';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { showMessage } from '@/utils';
 import { type NavigationFailure, useRoute, useRouter } from 'vue-router';
 
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSolidworksStore } from '@/stores/solidworks';
 
+const { getFilePath } = useFile();
+
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
+import useFile from '@/extensions/file/use-file';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -233,7 +235,7 @@ const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
   return await Promise.all(
     profiles.map(async item => ({
       id: item.id,
-      url: await getImageString(PATH_TO_FILE_CDN, item.image)
+      url: getFilePath(item.image)
     }))
   );
 };

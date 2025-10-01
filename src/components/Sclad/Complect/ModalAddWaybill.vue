@@ -398,17 +398,17 @@
             <div>
               <h3
                 style="margin-block: 15px 10px"
-                data-testid="ModalAddWaybill-descriptionComplect-label"
+                data-testid="ModalAddWaybill-Comment-label"
               >
-                Описание/Примечание:
+                Комментарии:
               </h3>
-              <YTextarea
-                placeholder="Введите описание"
-                class="initial"
-                maxlength="250"
-                v-model="state.descriptionComplect"
-                type="minor"
-                data-testid="ModalAddWaybill-descriptionComplect"
+
+              <CommentItemView
+                v-if="state.ass"
+                :comment="state.ass.comment"
+                :entity-id="state.ass.id"
+                :entity-type="ActionEntityTypes.ass"
+                @update-comment="handleUpdateComment"
               />
             </div>
           </div>
@@ -1875,19 +1875,23 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
-  moreMinusNum,
-  compareShipmentWorkingDate,
-  lessPlusNum,
+  IModalAddNewWaybillEmits,
+  IModalAddNewWaybillProps
+} from '@/components/Sclad/Complect/interfaces/interfaces';
+import {
   ActionEntityTypes,
-  openInNewTab,
-  EntityTypes,
-  dateToFormat,
+  compareShipmentWorkingDate,
   compressJson,
-  Neo4jEntityTypes,
+  dateToFormat,
+  EntityTypes,
+  lessPlusNum,
+  ModelCbed,
+  ModelComment,
   ModelDetal,
-  ModelCbed
+  moreMinusNum,
+  Neo4jEntityTypes,
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -1902,6 +1906,7 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { useRouter } from 'vue-router';
+import CommentItemView from '@/components/Comments/CommentItemView.vue';
 import TableImage from '@/UI/TableImage.vue';
 
 const stockOrderStore = useStockOrderStore();
@@ -1916,7 +1921,7 @@ const router = useRouter();
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
 });
-const emit = defineEmits(['close']);
+const emits = defineEmits<IModalAddNewWaybillEmits>();
 
 const state = reactive({
   ass: null,
@@ -1949,8 +1954,6 @@ const state = reactive({
 
   description: null,
   modalDescription: false,
-
-  descriptionComplect: null,
 
   myCount: 0,
   miniLoader: false,
@@ -2053,6 +2056,10 @@ const handleOpenComplect = (
     }
   });
   openInNewTab(route.fullPath);
+};
+
+const handleUpdateComment = (comment: ModelComment) => {
+  emits('unmount-update-comment', comment);
 };
 
 const getPrecentComplect = (ass: any): number => {
@@ -2204,7 +2211,6 @@ const createComplectKit = async () => {
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
     kolvoCollected: Number(state.myCount),
-    descriptionComplect: state.descriptionComplect,
     assembleId: state.ass.id,
     actionSendlerId: 0,
     shipmentsIds: state.activeShipmentId === -1 ? [] : [state.activeShipmentId],
@@ -2312,6 +2318,7 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+
   if (!state.ass) {
     state.loader = false;
     closeModal();
@@ -2342,7 +2349,6 @@ const initFetch = async (isUpdate = false) => {
   state.detal = state.ass.detal;
   state.materialPok = state.ass.materialPok;
   state.material = state.ass.material;
-  state.descriptionComplect = state.ass.description_complect;
   state.avaPath = state.ass.ava_path;
 
   // Нужно получить все сборки которые только есть у объекта.
@@ -2369,7 +2375,7 @@ const initFetch = async (isUpdate = false) => {
 };
 
 const closeModal = () => {
-  emit('close');
+  emits('close');
 };
 </script>
 

@@ -26,6 +26,8 @@
             <template #default>Добавить</template>
           </YButton>
 
+          {{ state.paramters }}
+
           <YButton
             :disabled="!state.isCanChange"
             class="dolzn-user__button"
@@ -56,7 +58,7 @@
 
       <ModalRoles
         :open="state.isShowModal"
-        :parametrs="state.paramters"
+        :parametrs="parametrs"
         @unmount-cancel="hideModal"
         @unmount-action="handleAction"
       />
@@ -112,10 +114,7 @@ const state = reactive<{
   isShowConfirm: boolean;
   loader: boolean;
   type: ActionsEnum.create | ActionsEnum.update;
-  paramters: ComputedRef<{
-    type: ActionsEnum.create | ActionsEnum.update;
-    role: IRole | null;
-  }>;
+
   hasAcess: ComputedRef<boolean>;
   isCanChange: ComputedRef<boolean>;
 }>({
@@ -123,10 +122,7 @@ const state = reactive<{
   isShowModal: false,
   loader: false,
   type: ActionsEnum.create,
-  paramters: computed(() => ({
-    type: state.type,
-    role: choosedRole.value
-  })),
+
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
@@ -137,6 +133,20 @@ const state = reactive<{
   ),
   isCanChange: computed(() => state.hasAcess && Boolean(choosedRole.value))
 });
+
+const parametrs = computed<{
+  type: ActionsEnum.create | ActionsEnum.update;
+  role: IRole | null;
+  id: number;
+  name: string;
+  description: string;
+}>(() => ({
+  type: state.type,
+  role: choosedRole.value,
+  id: choosedRole.value?.id,
+  description: choosedRole.value?.description,
+  name: choosedRole.value?.name
+}));
 
 const tableRef = useTemplateRef<InstanceType<typeof TableDolzn>>('tableRef');
 

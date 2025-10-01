@@ -137,6 +137,8 @@ export const useStockOrderStore = defineStore('stock-order', {
       });
 
       if (!res) return null;
+
+      return res;
     },
     async fetchOneStockOrder(
       dto: GetOneStockOrderDto
