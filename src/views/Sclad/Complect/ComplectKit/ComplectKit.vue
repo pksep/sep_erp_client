@@ -370,9 +370,11 @@
                     @dblclick="handleSelectEntityId(ass.id)"
                   >
                     <div
-                      class="comment-content"
-                      v-html="ass.comment?.content || 'Оставьте комментарий'"
+                      v-if="!!ass.comment?.content"
+                      class="comment-content link"
+                      v-html="ass.comment.content"
                     />
+                    <div v-else>Оставьте комментарий</div>
                   </YTableTd>
                   <!-- Description Complect -->
                 </YTableRow>
