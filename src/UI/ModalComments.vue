@@ -51,10 +51,10 @@ const handleSend = async (args): Promise<void> => {
   await commentEntityStore
     .createCommentEntity({
       content: args.content,
-      entity_id: props.entityId,
-      entity_type: props.entityType,
-      thread_id: args.threadId,
-      answer_comment_id: args.answerCommentId
+      entityId: props.entityId,
+      entityType: props.entityType,
+      threadId: args.threadId,
+      answerCommentId: args.answerCommentId
     })
     .then(() => {
       commentText.value = '';
