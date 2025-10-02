@@ -7,7 +7,6 @@ import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const useOrderComplitTable = (options?: IExtenstionOptions) => {
   const shipmentsStore = useShipmentStore();
@@ -64,7 +63,9 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
         dateRange: date
       });
 
-      state.items = res.rows.map(getItem);
+      state.items = getShComplits.value;
+
+      console.log('res', state.items);
 
       return res;
     };

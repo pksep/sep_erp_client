@@ -163,7 +163,6 @@ import {
 } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import {
   dateToFormat,
-  dateToTimestampFormat,
   IShippedShipment,
   ModelCompany,
   ModelDocuments,
@@ -178,7 +177,6 @@ import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { showMessage } from '@/utils';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
-import { isError } from 'lodash';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -343,10 +341,8 @@ const updateShipmentComplit = async (): Promise<void> => {
 
   formData.append('company_id', companyId);
 
-  formData.append(
-    'date_shipments_fakt',
-    dateToTimestampFormat(stateNew.dateShipmentFact.toString())
-  );
+  formData.append('date_shipments_fakt', stateNew.dateShipmentFact.toString());
+
   formData.append('description', stateNew.description);
   formData.append('numberComplit', stateNew.numberComplit);
   formData.append('docs', JSON.stringify(stateNew.documents.map(d => d.id)));
