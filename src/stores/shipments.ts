@@ -12,7 +12,6 @@ import {
   ChangeDateUrgencyDto,
   ModelShipments,
   ShipmentsListPaginationResponseDto,
-  ShComplitUpdateDto,
   ModelShComplit,
   IPaginationReturnData,
   QueueStatusEnum

@@ -63,7 +63,6 @@ import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import DragAndDrop from '@/UI/DragDropFile.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
 
@@ -89,8 +88,8 @@ const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
 };
 
-const fileUnmount = (res: ModelDocuments): Promise<void> =>
-  res?.files.map(file => state.entity.documents.push(file));
+const fileUnmount = (res: { files: ModelDocuments[] }): void =>
+  res?.files.forEach(file => state.entity.documents.push(file));
 
 const unmountFileModal = (res): void => {
   if (res)
