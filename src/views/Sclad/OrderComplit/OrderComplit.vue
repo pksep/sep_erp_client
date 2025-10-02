@@ -16,7 +16,7 @@
         <div class="order-complect__content">
           <div class="order-complect__table-wrapper">
             <OrderComplitTable
-              :sh-complits="state.getShComplits"
+              :sh-complits="stateOrderComplitTable.items"
               class="order-complect__table"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"

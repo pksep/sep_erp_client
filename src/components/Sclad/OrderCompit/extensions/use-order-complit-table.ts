@@ -2,11 +2,12 @@ import useCalendar from '@/extensions/use-calendar';
 import { useShipmentStore } from '@/stores/shipments';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat, ModelShComplit } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { printFromHtml } from '@/utils/print/print-from-html';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const useOrderComplitTable = (options?: IExtenstionOptions) => {
   const shipmentsStore = useShipmentStore();
@@ -19,10 +20,12 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     page: number;
     searchString: string;
+    items: ModelShComplit[];
   }>({
     isScrolling: false,
     page: 0,
-    searchString: ''
+    searchString: '',
+    items: []
   });
 
   watch(
@@ -47,6 +50,10 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     }
   );
 
+  watch(getShComplits, () => {
+    state.items = getShComplits.value.map(getItem);
+  });
+
   const fetchShComplitPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
       const date = getTimeForRequest(range.value);
@@ -57,7 +64,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
         dateRange: date
       });
 
-      console.log(getShComplits.value);
+      state.items = res.rows.map(getItem);
 
       return res;
     };
@@ -101,6 +108,13 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
       scrollElement: '.scroll-wrapper__slot'
     });
   };
+
+  const getItem = (shComplit: ModelShComplit): ModelShComplit => ({
+    ...shComplit,
+    date_shipments_fakt: new Date(
+      convertUTCToLocal(shComplit.date_shipments_fakt)
+    )
+  });
 
   const printOrder = (): void => {
     printFromHtml('#order-complect');

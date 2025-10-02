@@ -64,7 +64,7 @@ export const useShipmentStore = defineStore('shipments', {
     },
     async fetchShComplitPagination(
       data: ShipmentCheckPaginationDto
-    ): Promise<boolean> {
+    ): Promise<IPaginationReturnData<ModelShComplit>> {
       const res = await Req(`api/shipments/shcheck/pagination`, {
         method: 'post',
         headers: {
@@ -77,7 +77,7 @@ export const useShipmentStore = defineStore('shipments', {
       if (!res) return null;
 
       this.allShipmentsComplitPagination(res);
-      return true;
+      return res;
     },
 
     /**

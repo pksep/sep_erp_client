@@ -123,6 +123,7 @@
 
           <YButton
             class="modal-sh-complit-list__button"
+            :disabled="!hasAccess"
             @click="handleClickSave"
           >
             Сохранить
@@ -130,7 +131,11 @@
         </div>
 
         <div class="modal-sh-complit-list__buttons">
-          <YButton class="modal-sh-complit-list__button">
+          <YButton
+            class="modal-sh-complit-list__button"
+            :disabled="!hasAccess"
+            @click="handleClickComeback"
+          >
             Отменить отгрузку
           </YButton>
         </div>
@@ -147,7 +152,6 @@
  * Кликнул на строку отгрзуки
  */
 
-import { random } from 'lodash';
 import { reactive, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
@@ -160,7 +164,6 @@ import {
 import {
   dateToFormat,
   dateToTimestampFormat,
-  DtoEnumCompanyType,
   IShippedShipment,
   ModelCompany,
   ModelDocuments,
@@ -168,7 +171,6 @@ import {
   ModelShipments,
   ModelUser
 } from '@sep-erp-server/zod-shared';
-import { useCompanyStore } from '@/stores/company';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
@@ -179,7 +181,6 @@ import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-const companyStore = useCompanyStore();
 
 const emits = defineEmits<IModalShComlitUpdateEmit>();
 
@@ -207,43 +208,9 @@ const stateNew = reactive<{
   loader: false
 });
 
-const state = reactive({
-  docFiles: [],
-  keyWhenModalGenerate: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
-  showModalFiles: false,
-  komplectGenerateKey: random(1, 999),
-  showModalUser: false,
-  keyModalUser: random(1, 999),
-  selectShippedId: null,
-  child: [],
-  isShowShipmentModal: false,
-  selectShipmentId: null,
-
-  numberComplit: '',
-  date_shipments: new Date().toLocaleDateString('ru-RU'),
-  description: '',
-
-  nameCheck: '',
-
-  responsibleUser: null,
-  createrUser: null,
-  typeOpen: '',
-
-  loader: false,
-  childrens: [],
-  buyer: null,
-  documentsData: [],
-  table_document_key: random(10, 999),
-  date_shipments_fakt: new Date().toDateString(),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
-  ),
-  getOneShipments: computed(() => shipmentsStore.getOneShipments),
-  openModalCompany: false,
-  selectedCompany: null,
-  showCompanyModal: false
-});
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
+);
 
 /**
  * Обрабатывает смену пользователя для продукта
@@ -299,8 +266,11 @@ const handleClickSave = (): void => {
   updateShipmentComplit();
 };
 
+const handleClickComeback = (): void => {
+  comebackComplit();
+};
+
 const init = async () => {
-  stateNew.loader = true;
   const res = await shipmentsStore.fetchShComplitById(props.complitId);
 
   stateNew.shComplit = res;
@@ -312,8 +282,6 @@ const init = async () => {
     stateNew.goods = res.shipments.map(getGoodsItem);
   }
 
-  console.log(res);
-
   stateNew.description = res.description;
   stateNew.numberComplit = res.number_order;
   stateNew.documents = res?.documents || [];
@@ -321,17 +289,7 @@ const init = async () => {
   if (res.company) {
     stateNew.company = res.company;
   }
-  stateNew.loader = false;
 };
-
-// const combackComplit = async () => {
-//   if (!props.complitId) return showMessage('', 'Нет отгрузки', 'w');
-//   const result = await shipmentsStore.fetchCombackComplit(props.complitId);
-//   if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
-//   else showMessage('', 'Не удалось поменять статус', 'e');
-
-//   return closeModal(!!result);
-// };
 
 const closeModal = (): void => emits('unmount-close');
 /**
@@ -371,7 +329,8 @@ const getGoodsItem = (
  * Обновляет отгрузки
  */
 const updateShipmentComplit = async (): Promise<void> => {
-  if (!stateNew.shComplit) return;
+  if (!stateNew.shComplit || !hasAccess.value) return;
+
   stateNew.loader = true;
 
   const formData = new FormData();
@@ -404,6 +363,26 @@ const updateShipmentComplit = async (): Promise<void> => {
 };
 
 /**
+ * Отменяет отгрузку
+ */
+const comebackComplit = async (): Promise<void> => {
+  if (!hasAccess.value) return;
+
+  if (!stateNew.shComplit) return showMessage('', 'Нет отгрузки', 'w');
+
+  const result = await shipmentsStore.fetchCombackComplit(
+    stateNew.shComplit.id
+  );
+
+  if (!result) return showMessage('', 'Не удалось поменять статус', 'e');
+
+  showMessage('', 'Статус Задачи на загрузку изменен.', 's');
+  emits('unmount-comeback', stateNew.shComplit.id);
+
+  closeModal();
+};
+
+/**
  * Возвращает список продуктов отгрузки для обновления отгрузки
  */
 const getShipmentsComplit = (): IShippedShipment[] => {
@@ -422,14 +401,12 @@ watch(
   async () => {
     if (props.open) {
       if (!props.complitId) return closeModal();
-      state.loader = true;
-      await companyStore.fetchAllCompaniesPagination({
-        filterByTypes: [DtoEnumCompanyType.buyer]
-      });
+
+      stateNew.loader = true;
 
       await init();
 
-      state.loader = false;
+      stateNew.loader = false;
     }
   },
   { immediate: true }
