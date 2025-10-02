@@ -178,7 +178,7 @@ const checkUniqueName = debounce(async (index: number): Promise<void> => {
     '.' +
     state.arrItemsData[index].extension;
 
-  const id = await cachedCheckNameUniq(currentFile);
+  const id = Number(await cachedCheckNameUniq(currentFile));
 
   const isDuplicate =
     state.arrItemsData.filter(
