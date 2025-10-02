@@ -96,9 +96,7 @@ const unmountFileModal = (res): void => {
   if (res)
     state.entity.documents = res.map(file => ({
       ...file,
-      path: file.path.includes(PATH_TO_FILE_CDN)
-        ? file.path
-        : PATH_TO_FILE_CDN + file.path
+      path: file.path
     }));
 };
 
@@ -131,6 +129,10 @@ onUnmounted(() => {
   height: 64px;
   background: var(--background-attachment, #f8f9fd) !important;
   border-radius: 5px;
+}
+
+.attach-file-component :deep(:is(label.dnd-yui-kit__label, div.dnd-yui-kit)) {
+  background: inherit;
 }
 
 .attach-file-component {

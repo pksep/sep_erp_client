@@ -122,12 +122,24 @@
 
           <!-- ФИО сборщика -->
           <YTableTd class="shipped-goods-table__td">
-            {{ item.nameCollector }}
+            <TableUserCell
+              :login="item.nameCollector"
+              class="shipped-goods-table__user"
+              @unmount-reset="handleClickResetUser(item.productId, 'collector')"
+              @unmount-choose="handleClickUser(item, 'collector')"
+            />
           </YTableTd>
 
           <!-- ФИО контроль -->
           <YTableTd class="shipped-goods-table__td">
-            {{ item.nameController }}
+            <TableUserCell
+              :login="item.nameController"
+              class="shipped-goods-table__user"
+              @unmount-reset="
+                handleClickResetUser(item.productId, 'controller')
+              "
+              @unmount-choose="handleClickUser(item, 'controller')"
+            />
           </YTableTd>
         </YTableRow>
       </template>
@@ -144,6 +156,13 @@
           :id="state.selectedProductId"
           @unmount="unmountCloseModal"
         />
+
+        <ModalListUser
+          get-one
+          :open-modal="state.isShowUserModal"
+          @close="unmountCloseModal"
+          @unmount="unmountChooseUser"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -151,8 +170,16 @@
 
 <script setup lang="ts">
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import { IShippedGoodsTableProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
+import {
+  IShippedGoodsTableEmit,
+  IShippedGoodsTableProps,
+  IShippedItemGoods,
+  TShippedItemUser
+} from '@/components/Sclad/IssueToPull/interfaces/interfaces';
+import ModalListUser from '@/components/Users/ModalListUser.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import TableUserCell from '@/UI/Table/TableUserCell.vue';
+import { ModelUser } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({
@@ -160,23 +187,92 @@ defineOptions({
 });
 
 defineProps<IShippedGoodsTableProps>();
+const emit = defineEmits<IShippedGoodsTableEmit>();
 
 const state = reactive<{
   isShowProductModal: boolean;
+  isShowUserModal: boolean;
   selectedProductId: number | null;
+  mutableProductId: number | null;
+  mutableUser: TShippedItemUser | null;
 }>({
   isShowProductModal: false,
-  selectedProductId: null
+  isShowUserModal: false,
+  selectedProductId: null,
+  mutableProductId: null,
+  mutableUser: null
 });
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
+  state.isShowUserModal = false;
   state.selectedProductId = null;
 };
 
+/**
+ * Обрабатывает смену пользователя для продукта
+ *
+ * Меняет в продукте информацию о сборщике или контролере
+ * @param user
+ */
+const unmountChooseUser = (user: ModelUser): void => {
+  // Если нет выбранно продукта, который должен быть изменен, то выходим
+  if (!state.mutableProductId) return;
+
+  if (state.mutableUser === 'collector') {
+    emit('unmount-change-user', state.mutableProductId, user, 'collector');
+  } else if (state.mutableUser === 'controller') {
+    emit('unmount-change-user', state.mutableProductId, user, 'controller');
+  }
+};
+
+/**
+ * Обрабатывает клик по наименованию продукта
+ *
+ * Открывает модальное окно с краткой информацие о продукте
+ * @param id
+ */
 const handleClickName = (id: number): void => {
   state.selectedProductId = id;
   state.isShowProductModal = true;
+  state.isShowUserModal = false;
+};
+
+/**
+ * Обрабатывает клик по кнопке выбрать "сборщика" или "контролера"
+ *
+ * устанавливает id изменяемого продукта и тип изменяемого пользователя, после открывает модальное окно
+ * @param product
+ * @param type
+ */
+const handleClickUser = (
+  product: IShippedItemGoods,
+  type: TShippedItemUser
+): void => {
+  state.mutableProductId = product.productId;
+  state.mutableUser = type;
+  showUserChoseModal();
+};
+
+/**
+ * Обрабатывает клик по кнопке ресет в поле "сборщик" или "контролер"
+ *
+ * Отправляет событие сброса "сборщика" или "контролера"
+ * @param productId
+ * @param type
+ */
+const handleClickResetUser = (
+  productId: number,
+  type: TShippedItemUser
+): void => {
+  emit('unmount-change-user', productId, null, type);
+};
+
+/**
+ * Открывает модальное окно с выбором пользователя
+ */
+const showUserChoseModal = (): void => {
+  state.isShowUserModal = true;
 };
 </script>
 
@@ -222,5 +318,8 @@ th.shipped-goods-table__th {
 }
 
 .shipped-goods-table__td {
+}
+.shipped-goods-table__user {
+  justify-content: center;
 }
 </style>

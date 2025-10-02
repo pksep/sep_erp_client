@@ -57,6 +57,8 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
         dateRange: date
       });
 
+      console.log(getShComplits.value);
+
       return res;
     };
 

@@ -3,6 +3,7 @@
     v-bind="props"
     width="1536px"
     class="modal-sh-complit-list"
+    :loader="stateNew.loader"
     @unmount-close="closeModal"
   >
     <template #title>Информация об отгрузке</template>
@@ -16,7 +17,10 @@
             >
               № отгрузки:
             </div>
-            <div class="modal-sh-complit-list__number"></div>
+
+            <div class="modal-sh-complit-list__number">
+              {{ stateNew.numberComplit }}
+            </div>
           </div>
 
           <div class="modal-sh-complit-list__delimitr" />
@@ -37,7 +41,18 @@
               Транспортная компания:
             </div>
 
-            <YButton class="modal-sh-complit-list__button" size="little">
+            <div
+              v-if="stateNew.company"
+              class="modal-sh-complit-list__transport-company link"
+            >
+              {{ stateNew.company.name }}
+            </div>
+
+            <YButton
+              class="modal-sh-complit-list__button"
+              size="little"
+              @click="handleClickCompanyChoose"
+            >
               Выбрать
             </YButton>
           </div>
@@ -47,9 +62,11 @@
           <div class="modal-sh-complit-list__block-title">
             Информация об отгруженном товаре
           </div>
+
           <ShippedGoodsTable
             class="modal-sh-complit-list__table"
             :items="stateNew.goods"
+            @unmount-change-user="unmountChooseUser"
           />
         </ContrastBlock>
 
@@ -59,7 +76,7 @@
 
             <AttachFileComponent
               class="modal-sh-complit-list__attachment"
-              v-model="state.documentsData"
+              v-model="stateNew.documents"
               editable
             />
           </ContrastBlock>
@@ -69,8 +86,51 @@
               Описание/Примечание
             </div>
 
-            <YTextarea class="modal-sh-complit-list__textarea minor" />
+            <YTextarea
+              v-model="stateNew.description"
+              class="modal-sh-complit-list__textarea minor"
+            />
           </div>
+        </div>
+      </div>
+
+      <Teleport to="body">
+        <ModalListBuyer
+          v-if="stateNew.isShowCompanyModal"
+          :default-buyer="stateNew.company"
+          @unmount="unmountCloseModal"
+          @change="unmountChangeCompany"
+          :data-testid="`${props.dataTestid}-ModalListCompany`"
+        />
+      </Teleport>
+    </template>
+
+    <template #bottom>
+      <div class="modal-sh-complit-list__bottom">
+        <div class="modal-sh-complit-list__buttons" />
+
+        <div class="modal-sh-complit-list__buttons">
+          <YButton
+            class="modal-sh-complit-list__button"
+            autofocus
+            type="outline"
+            @click="closeModal"
+          >
+            Отменить
+          </YButton>
+
+          <YButton
+            class="modal-sh-complit-list__button"
+            @click="handleClickSave"
+          >
+            Сохранить
+          </YButton>
+        </div>
+
+        <div class="modal-sh-complit-list__buttons">
+          <YButton class="modal-sh-complit-list__button">
+            Отменить отгрузку
+          </YButton>
         </div>
       </div>
     </template>
@@ -376,11 +436,17 @@ import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   IModalShComlitUpdateProps,
-  IShippedItemGoods
+  IShippedItemGoods,
+  TShippedItemUser
 } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import {
   dateToFormat,
-  EnumCompanyType,
+  dateToTimestampFormat,
+  DtoEnumCompanyType,
+  IShippedShipment,
+  ModelCompany,
+  ModelDocuments,
+  ModelShComplit,
   ModelShipments,
   ModelUser
 } from '@sep-erp-server/zod-shared';
@@ -389,6 +455,9 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.vue';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import { showMessage } from '@/utils';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -400,14 +469,24 @@ const props = withDefaults(defineProps<IModalShComlitUpdateProps>(), {});
 
 const stateNew = reactive<{
   dateShipmentFact: Date | null;
-  numberShipment: string;
+  numberComplit: string;
   description: string;
   goods: IShippedItemGoods[];
+  company: ModelCompany | null;
+  isShowCompanyModal: boolean;
+  shComplit: ModelShComplit | null;
+  documents: ModelDocuments[];
+  loader: boolean;
 }>({
   dateShipmentFact: null,
   description: '',
-  numberShipment: '',
-  goods: []
+  numberComplit: '',
+  goods: [],
+  company: null,
+  isShowCompanyModal: false,
+  shComplit: null,
+  documents: [],
+  loader: false
 });
 
 const state = reactive({
@@ -448,6 +527,60 @@ const state = reactive({
   showCompanyModal: false
 });
 
+/**
+ * Обрабатывает смену пользователя для продукта
+ *
+ * Меняет в продукте информацию о сборщике или контролере
+ * @param user
+ */
+const unmountChooseUser = (
+  productId: number,
+  user: ModelUser | null,
+  type: TShippedItemUser
+): void => {
+  // ищем изменяемый продукт
+  const item = stateNew.goods.find(item => item.productId === productId);
+
+  // если нет, то выходим
+  if (!item) return;
+
+  if (type === 'collector') {
+    if (user) {
+      item.collectorUser = user;
+      item.nameCollector = user.login;
+    } else {
+      item.collectorUser = null;
+      item.nameCollector = '';
+    }
+  } else if (type === 'controller') {
+    if (user) {
+      item.nameController = user.login;
+      item.controllerUser = user;
+    } else {
+      item.controllerUser = null;
+      item.nameController = '';
+    }
+  }
+};
+
+const unmountCloseModal = (): void => {
+  stateNew.isShowCompanyModal = false;
+};
+
+const unmountChangeCompany = (company: ModelCompany): void => {
+  stateNew.company = company;
+};
+
+const handleClickCompanyChoose = (): void => {
+  stateNew.isShowCompanyModal = true;
+};
+
+const handleClickSave = (): void => {
+  console.log('click save');
+
+  updateShipmentComplit();
+};
+
 // const unmount_user_modal = data => {
 //   if (!data) return false;
 //   const shipmentInedx = state.child.findIndex(
@@ -478,21 +611,32 @@ const state = reactive({
 //   state.isShowShipmentModal = false;
 // };
 
-const update = async () => {
+const init = async () => {
   state.loader = true;
   const res = await shipmentsStore.fetchShComplitById(props.complitId);
 
+  stateNew.shComplit = res;
   state.date_shipments = res.date_shipments;
   // state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
-  stateNew.dateShipmentFact = new Date(res.date_shipments_fakt);
+  stateNew.dateShipmentFact = new Date(
+    convertUTCToLocal(res.date_shipments_fakt)
+  );
   state.numberComplit = res.number_complit;
 
   // state.child = res.shipments;
-  stateNew.goods = res.shipments.map(getGoodsItem);
+  if (res.shipments) {
+    stateNew.goods = res.shipments.map(getGoodsItem);
+  }
+
   console.log(res);
 
-  state.description = res.description;
-  state.documentsData = res?.documents || [];
+  stateNew.description = res.description;
+  stateNew.numberComplit = res.number_order;
+  stateNew.documents = res?.documents || [];
+
+  if (res.company) {
+    stateNew.company = res.company;
+  }
   state.selectedCompany = res.company;
   state.loader = false;
 };
@@ -567,8 +711,10 @@ const getGoodsItem = (
     productId: shipment.productId,
     dateFactShipment: dateToFormat(shipment.date_order),
     designation: shipment?.product?.articl || '-',
-    nameController: shipment.controller?.initial || '-',
-    nameCollector: shipment?.builder?.initial || '-',
+    collectorUser: shipment?.builder || null,
+    nameController: shipment.controller?.login || null,
+    controllerUser: shipment?.controller || null,
+    nameCollector: shipment?.builder?.login || null,
     numberOrder: shipment.number_order,
     nameProduct: shipment?.product?.name || '-',
     nameOrder: shipment?.base || '-',
@@ -581,6 +727,48 @@ const getGoodsItem = (
   };
 };
 
+const updateShipmentComplit = async (): Promise<void> => {
+  if (!stateNew.shComplit) return;
+  stateNew.loader = true;
+
+  const formData = new FormData();
+
+  const chilrenShipment = JSON.stringify(getShipmentsComplit());
+  formData.append('id', stateNew.shComplit.id.toString());
+  formData.append('company_id', stateNew.company.id.toString());
+  formData.append(
+    'date_shipments_fakt',
+    dateToTimestampFormat(stateNew.dateShipmentFact.toString())
+  );
+  formData.append('description', stateNew.description);
+  formData.append('numberComplit', stateNew.numberComplit);
+  formData.append('docs', JSON.stringify(stateNew.documents.map(d => d.id)));
+  formData.append('shippedShipments', chilrenShipment);
+
+  const updateResult = await shipmentsStore.fetchCreateShUpdate(formData);
+
+  if (updateResult) {
+    showMessage(
+      '',
+      `Обновление ${stateNew.numberComplit} произошло успешно`,
+      's'
+    );
+  }
+
+  stateNew.loader = false;
+};
+
+const getShipmentsComplit = (): IShippedShipment[] => {
+  if (!stateNew.shComplit || !stateNew.goods.length) return;
+
+  return stateNew.goods.map(shipment => ({
+    id: shipment.id,
+    builderId: shipment.collectorUser?.id || null,
+    controllerId: shipment.controllerUser?.id || null,
+    shipped: shipment.shippedByCurrentShipments
+  }));
+};
+
 watch(
   () => props.open,
   async () => {
@@ -588,10 +776,10 @@ watch(
       if (!props.complitId) return closeModal();
       state.loader = true;
       await companyStore.fetchAllCompaniesPagination({
-        filterByTypes: [EnumCompanyType.buyer]
+        filterByTypes: [DtoEnumCompanyType.buyer]
       });
 
-      await update();
+      await init();
 
       state.loader = false;
     }
@@ -752,6 +940,7 @@ textarea {
 }
 
 .modal-sh-complit-list__label-title {
+  flex-shrink: 0;
 }
 .modal-sh-complit-list__label-title_grey {
   color: var(--grey6);
@@ -767,7 +956,7 @@ textarea {
 }
 
 :deep(.modal-sh-complit-list__calendar button button) {
-  padding: 0;
+  display: none;
 }
 
 .modal-sh-complit-list__button {
@@ -796,14 +985,20 @@ textarea {
 
 .modal-sh-complit-list__row .modal-sh-complit-list__block:last-child {
   width: 442px;
+  flex-grow: 0;
 }
 
 .modal-sh-complit-list__attachment {
+  --background-attachment: var(--white);
   display: flex;
 }
 
-.modal-sh-complit-list__attachment > *:first-child {
+.modal-sh-complit-list__attachment:has(> *:nth-child(2)) > *:first-child {
   flex: 1 0 50%;
+}
+
+.modal-sh-complit-list__attachment:not(:has(> *:nth-child(2))) > *:first-child {
+  width: 489px;
 }
 
 .modal-sh-complit-list__attachment :deep(.slider-yui-kit__wrapper) {
@@ -811,5 +1006,28 @@ textarea {
 }
 
 .modal-sh-complit-list__textarea {
+}
+
+.modal-sh-complit-list__bottom,
+.modal-sh-complit-list__buttons {
+  display: flex;
+}
+
+.modal-sh-complit-list__bottom {
+  justify-content: space-between;
+}
+
+.modal-sh-complit-list__buttons {
+  flex: 1 1 0;
+  display: flex;
+  gap: 20px;
+}
+
+.modal-sh-complit-list__buttons:nth-child(2) {
+  justify-content: center;
+}
+
+.modal-sh-complit-list__buttons:last-child {
+  justify-content: flex-end;
 }
 </style>

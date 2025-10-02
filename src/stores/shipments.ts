@@ -79,7 +79,13 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipmentsComplitPagination(res);
       return true;
     },
-    async fetchCreateShUpdate(data: ShComplitUpdateDto): Promise<boolean> {
+
+    /**
+     *
+     * @param {ShComplitUpdateDto} data
+     * @returns
+     */
+    async fetchCreateShUpdate(data: FormData): Promise<boolean> {
       const res = await Req(`api/shipments/shcheckupdate`, {
         method: 'post',
         body: data

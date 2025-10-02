@@ -417,8 +417,9 @@ th.order-complit-table__th {
   background-color: #d1e3ff;
 }
 
-.order-complit-table__row:nth-child(2) .order-complit-table__td {
+.order-complit-table__row .order-complit-table__td {
   border-top: 0.5px solid transparent;
+  border-bottom: 0.5px solid var(--border-grey);
 }
 
 .order-complit-table__row .order-complit-table__td:first-child {
@@ -426,6 +427,12 @@ th.order-complit-table__th {
 }
 .order-complit-table__row_complit .order-complit-table__td:first-child {
   border-left: none;
+}
+
+.order-complit-table__row_complit:has(+ .order-complit-table__row)
+  > .order-complit-table__td {
+  border-top: 0.5px solid transparent;
+  border-bottom: 0.5px solid var(--border-grey);
 }
 
 .order-complit-table__td {

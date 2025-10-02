@@ -1,5 +1,6 @@
 import type { IDataTestidProp } from '@/utils/types/types';
 import { ITableItemState, IYModal } from '@/UI/interfaces/interfaces';
+import { ModelUser } from '@sep-erp-server/zod-shared';
 
 export interface IModalShComlitProps extends IDataTestidProp, IYModal {
   shipmentsId?: number | null;
@@ -23,10 +24,23 @@ export interface IShippedItemGoods extends ITableItemState {
   totalShipped: number;
   remaining: number;
   dateFactShipment: string;
-  nameCollector: string;
-  nameController: string;
+  collectorUser: ModelUser | null;
+  nameCollector: string | null;
+  controllerUser: ModelUser | null;
+  nameController: string | null;
 }
 
-export interface IShippedGoodsTableProps {
+export type TShippedItemUser = 'collector' | 'controller';
+
+export interface IShippedGoodsTableProps extends IDataTestidProp {
   items: IShippedItemGoods[];
+}
+
+export interface IShippedGoodsTableEmit {
+  (
+    e: 'unmount-change-user',
+    productId: number,
+    user: ModelUser | null,
+    type: TShippedItemUser
+  ): void;
 }
