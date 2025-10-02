@@ -8,7 +8,7 @@ export const useSupplyStore = defineStore('supply', {
 
       if (!res) return null;
 
-      return await res.text();
+      return res;
     }
   }
 });

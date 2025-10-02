@@ -380,8 +380,8 @@ const checkNameUniq = async () => {
     state.idWithThisName = state.hashObjet[hash];
   } else {
     const result = await equipmentStore.checkNameUniq(state.entity.name);
-    state.idWithThisName = result;
-    state.hashObjet[hash] = result;
+    state.idWithThisName = Number(result);
+    state.hashObjet[hash] = Number(result);
   }
 };
 const save = async (): Promise<void> => {
