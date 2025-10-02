@@ -1,6 +1,6 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, ModelComment } from '@sep-erp-server/zod-shared';
 import { ITableEmit, IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
@@ -44,14 +44,13 @@ export interface ITableCompletKit {
   isActualSpecification: boolean;
 }
 
-export interface ITableComplectItem {
+export interface ITableComplectItem extends IComment {
   id: number;
   quantityToComplect: number;
   entityId: number;
   image: string;
   discontinued: boolean;
   description?: string;
-  descriptionComplect?: string;
   attention: boolean;
   designation: string;
   name: string;
@@ -77,7 +76,8 @@ export interface ITableComplectKitWithAction extends ITableCompletKit {
 }
 
 export interface ITableComplectItemWithAction
-  extends Omit<ITableComplectItem, 'kits'> {
+  extends Omit<ITableComplectItem, 'kits'>,
+    IComment {
   isSelecte: boolean;
   shipmentPopover: IPopoverOption[];
   kits: ITableComplectKitWithAction[] | null;
@@ -94,4 +94,13 @@ export interface ITableComplectProps extends IDataTestidProp {
   type?: IzdType.product | IzdType.cbed;
   parentType?: any;
   modelsInclude?: modelsInclude[];
+}
+
+export interface IComment {
+  comment: any;
+}
+
+export interface IModalAddNewWaybillEmits {
+  (e: 'close'): void;
+  (e: 'unmount-update-comment', params: ModelComment): void;
 }

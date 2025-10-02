@@ -126,7 +126,7 @@ const checkNameExistingHandle = async (): Promise<boolean> => {
       roleStore.checkNameExisting({
         name: state.form.name
       }),
-    props.parametrs?.id
+    props.parametrs?.role?.id
   );
 
   return result;

@@ -322,8 +322,17 @@ const init = (): void => {
 
       {
         value: 'ПЗ по оборудованию',
-        function: () => {},
-        style: 'color: grey; cursor: default; background-color: transparent'
+        function: () => {
+          const { href } = router.resolve({
+            name: 'task-by-equipment',
+            params: {
+              taskId: 'null',
+              equipmentId: item.id
+            }
+          });
+
+          window.open(href, '_blank');
+        }
       }
     ]
   }));

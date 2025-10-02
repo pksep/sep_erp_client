@@ -46,7 +46,12 @@
         Сбросить
       </YButton>
     </div>
-    <TableResultWorkers v-if="!state.loader" v-model="state.entity" :range />
+    <TableResultWorkers
+      v-if="!state.loader"
+      v-model="state.entity"
+      :range
+      :total-time="state.totalTime"
+    />
     <ModalUsersList
       v-show="state.openModal"
       :open-modal="state.openModal"
@@ -74,15 +79,33 @@ import { useUsersStore } from '@/stores/users';
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
+import { getFirstTime } from 'sep-yui';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
 
+const dateRange = route.query?.endDate
+  ? new Date(
+      Array.isArray(route.query.endDate)
+        ? route.query.endDate[0]
+        : route.query.endDate
+    )
+  : new Date();
+const startDate = getFirstTime(
+  route.query?.startDate
+    ? new Date(
+        Array.isArray(route.query.startDate)
+          ? route.query.startDate[0]
+          : route.query.startDate
+      )
+    : new Date()
+);
+
 const { range, handleChange } = useCalendar({
   defaultRange: {
-    start: new Date(),
-    end: new Date()
+    start: startDate,
+    end: dateRange
   }
 });
 
@@ -103,7 +126,8 @@ const state = reactive({
   openModal: false,
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   allTypeOperations: [],
-  keyModalUser: 0
+  keyModalUser: 0,
+  totalTime: 0
 });
 
 watch(

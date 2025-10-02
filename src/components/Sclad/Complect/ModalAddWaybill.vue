@@ -41,7 +41,7 @@
               <template #colspan>
                 <col style="width: 110px" />
                 <col style="width: 170px" />
-                <col style="width: 90px" />
+                <col style="width: 95px" />
                 <col style="width: 120px" />
                 <col />
               </template>
@@ -62,7 +62,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateColumn"
                   >
-                    Дата план. отгрузки
+                    Дата плановой отгрузки
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-WaybillDetails-RequiredQuantityColumn"
@@ -99,6 +99,7 @@
                   </YTableTd>
                   <!-- Наименование сборки -->
                   <YTableTd
+                    class="center"
                     data-testid="ModalAddWaybill-WaybillDetails-ShipmentDateCell"
                   >
                     {{ returnFirstDate(state.ass.shipments) }}
@@ -220,7 +221,7 @@
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-PlannedShipmentDateColumn"
                   >
-                    Дата план. отгрузки
+                    Дата плановой отгрузки
                   </YTableTh>
                   <YTableTh
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-CustomerColumn"
@@ -265,11 +266,13 @@
                     {{ item.number_order }}
                   </YTableTd>
                   <YTableTd
+                    class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-UrgencyDateCell`"
                   >
                     {{ dateToFormat(item?.date_by_urgency) }}
                   </YTableTd>
                   <YTableTd
+                    class="center"
                     :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-PlannedShipmentDateCell`"
                   >
                     {{ dateToFormat(item.date_shipments) }}
@@ -395,17 +398,17 @@
             <div>
               <h3
                 style="margin-block: 15px 10px"
-                data-testid="ModalAddWaybill-descriptionComplect-label"
+                data-testid="ModalAddWaybill-Comment-label"
               >
-                Описание/Примечание:
+                Комментарии:
               </h3>
-              <YTextarea
-                placeholder="Введите описание"
-                class="initial"
-                maxlength="250"
-                v-model="state.descriptionComplect"
-                type="minor"
-                data-testid="ModalAddWaybill-descriptionComplect"
+
+              <CommentItemView
+                v-if="state.ass"
+                :comment="state.ass.comment"
+                :entity-id="state.ass.id"
+                :entity-type="ActionEntityTypes.ass"
+                @update-comment="handleUpdateComment"
               />
             </div>
           </div>
@@ -430,7 +433,10 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable data-testid="ModalAddWaybill-CbedTable-Table">
+              <YTable
+                class="modal-add-waybill__table"
+                data-testid="ModalAddWaybill-CbedTable-Table"
+              >
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -439,7 +445,7 @@
                   <col style="width: 205px" />
                   <col style="width: 70px" />
                   <col style="width: 110px" />
-                  <col style="width: 100px" />
+                  <col style="width: 155px" />
                   <col style="width: 115px" />
                   <col style="width: 115px" />
                   <col style="width: 90px" />
@@ -497,7 +503,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-CollectedSetsColumn"
                     >
-                      Собранные наборы
+                      Скомплектованные наборы
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -509,7 +515,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-ScladNeedColumn"
                     >
-                      Потребность по<br />заказам покупателя
+                      Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -792,7 +798,10 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable data-testid="ModalAddWaybill-DetailsTable-Table">
+              <YTable
+                class="modal-add-waybill__table"
+                data-testid="ModalAddWaybill-DetailsTable-Table"
+              >
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -879,7 +888,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-ScladNeedColumn"
                     >
-                      Потребность по<br />заказам покупателя
+                      Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1164,7 +1173,10 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable data-testid="ModalAddWaybill-PurchasedDetailsTable-Table">
+              <YTable
+                class="modal-add-waybill__table"
+                data-testid="ModalAddWaybill-PurchasedDetailsTable-Table"
+              >
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -1220,7 +1232,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-ScladNeedColumn"
                     >
-                      Потребность по<br />заказам покупателя
+                      Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1432,7 +1444,10 @@
               class="table-scroll"
               data-testid="ModalAddWaybill-CbedTable-Wrapper"
             >
-              <YTable data-testid="ModalAddWaybill-MaterialsTable-Table">
+              <YTable
+                class="modal-add-waybill__table"
+                data-testid="ModalAddWaybill-MaterialsTable-Table"
+              >
                 <template #colspan>
                   <col style="width: 28px" />
                   <col style="width: 28px" />
@@ -1488,7 +1503,7 @@
                       rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-ScladNeedColumn"
                     >
-                      Потребность по<br />заказам покупателя
+                      Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
                       rowspan="2"
@@ -1860,19 +1875,23 @@ import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import {
-  moreMinusNum,
-  compareShipmentWorkingDate,
-  lessPlusNum,
+  IModalAddNewWaybillEmits,
+  IModalAddNewWaybillProps
+} from '@/components/Sclad/Complect/interfaces/interfaces';
+import {
   ActionEntityTypes,
-  openInNewTab,
-  EntityTypes,
-  dateToFormat,
+  compareShipmentWorkingDate,
   compressJson,
-  Neo4jEntityTypes,
+  dateToFormat,
+  EntityTypes,
+  lessPlusNum,
+  ModelCbed,
+  ModelComment,
   ModelDetal,
-  ModelCbed
+  moreMinusNum,
+  Neo4jEntityTypes,
+  openInNewTab
 } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -1887,6 +1906,7 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import { useRouter } from 'vue-router';
+import CommentItemView from '@/components/Comments/CommentItemView.vue';
 import TableImage from '@/UI/TableImage.vue';
 
 const stockOrderStore = useStockOrderStore();
@@ -1901,7 +1921,7 @@ const router = useRouter();
 const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   typeOpen: 'see'
 });
-const emit = defineEmits(['close']);
+const emits = defineEmits<IModalAddNewWaybillEmits>();
 
 const state = reactive({
   ass: null,
@@ -1934,8 +1954,6 @@ const state = reactive({
 
   description: null,
   modalDescription: false,
-
-  descriptionComplect: null,
 
   myCount: 0,
   miniLoader: false,
@@ -2038,6 +2056,10 @@ const handleOpenComplect = (
     }
   });
   openInNewTab(route.fullPath);
+};
+
+const handleUpdateComment = (comment: ModelComment) => {
+  emits('unmount-update-comment', comment);
 };
 
 const getPrecentComplect = (ass: any): number => {
@@ -2189,7 +2211,6 @@ const createComplectKit = async () => {
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
     kolvoCollected: Number(state.myCount),
-    descriptionComplect: state.descriptionComplect,
     assembleId: state.ass.id,
     actionSendlerId: 0,
     shipmentsIds: state.activeShipmentId === -1 ? [] : [state.activeShipmentId],
@@ -2297,6 +2318,7 @@ const initFetch = async (isUpdate = false) => {
 
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
+
   if (!state.ass) {
     state.loader = false;
     closeModal();
@@ -2327,7 +2349,6 @@ const initFetch = async (isUpdate = false) => {
   state.detal = state.ass.detal;
   state.materialPok = state.ass.materialPok;
   state.material = state.ass.material;
-  state.descriptionComplect = state.ass.description_complect;
   state.avaPath = state.ass.ava_path;
 
   // Нужно получить все сборки которые только есть у объекта.
@@ -2354,7 +2375,7 @@ const initFetch = async (isUpdate = false) => {
 };
 
 const closeModal = () => {
-  emit('close');
+  emits('close');
 };
 </script>
 
@@ -2487,5 +2508,9 @@ h3 {
 
 :deep(textarea.input-yui-kit__input) {
   min-height: 105px;
+}
+
+.modal-add-waybill__table {
+  --th-horizontal-padding: 2px;
 }
 </style>
