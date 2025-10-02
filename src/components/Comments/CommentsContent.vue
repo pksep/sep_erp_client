@@ -42,8 +42,8 @@ const callPagination = (): void => {
   if (!scroll.value) return;
 
   if (
-    scroll.value.offsetHeight - scroll.value.scrollHeight ===
-    scroll.value.scrollTop
+    scroll.value.offsetHeight - scroll.value.scrollHeight >
+    scroll.value.scrollTop - 10
   ) {
     emits('unmount-paginate');
   }

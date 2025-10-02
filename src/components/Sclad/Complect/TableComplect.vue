@@ -420,11 +420,9 @@
             @click="state.selectedCommentEntity = item"
           >
             <div
-              v-if="!!item.comment?.content"
               class="comment-content link"
-              v-html="item.comment.content"
+              v-html="item.comment?.content || '<p>Оставьте комментарий</p>'"
             />
-            <div v-else>Оставьте комментарий</div>
           </YTableTd>
         </YTableRow>
 
