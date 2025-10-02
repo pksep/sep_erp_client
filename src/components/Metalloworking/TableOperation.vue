@@ -1,10 +1,18 @@
 <template>
-  <YTable class="table-operation-new" @unmount-scroll="unmountScroll">
+  <YTable
+    class="table-operation-new"
+    @unmount-scroll="unmountScroll"
+    :data-testid="`${props.dataTestid}-Element-Modifier`"
+  >
     <template #head>
-      <YHeadTableRow class="table-operation-new__head-row">
+      <YHeadTableRow
+        class="table-operation-new__head-row"
+        :data-testid="`${props.dataTestid}-HeadRow-Element-Modifier`"
+      >
         <YTableTh
           class="table-operation-new__th table-operation-new__th_checkbox"
           style="display: none"
+          :data-testid="`${props.dataTestid}-ThCheckbox-Element-Modifier`"
         >
           <div class="table-operation-new__wrapper">
             <YCheckbox
@@ -19,6 +27,7 @@
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_popover"
+          :data-testid="`${props.dataTestid}-ThPopover-Element-Modifier`"
         />
 
         <YTableTh
@@ -26,12 +35,14 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('number')
           }"
+          :data-testid="`${props.dataTestid}-ThNumber-Element-Modifier`"
         >
           №
         </YTableTh>
 
         <YTableTh
           class="table-operation-new__th table-operation-new__th_create-mark"
+          :data-testid="`${props.dataTestid}-ThCreateMark-Element-Modifier`"
         >
           Создать отметку
         </YTableTh>
@@ -41,6 +52,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('image')
           }"
+          :data-testid="`${props.dataTestid}-ThImage-Element-Modifier`"
         >
           Изображение
         </YTableTh>
@@ -51,6 +63,7 @@
             'table-operation-new__th_selected':
               selectedColumns.has('designation')
           }"
+          :data-testid="`${props.dataTestid}-ThDesignation-Element-Modifier`"
         >
           Обозначение
         </YTableTh>
@@ -60,6 +73,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('name')
           }"
+          :data-testid="`${props.dataTestid}-ThName-Element-Modifier`"
         >
           Наименование
         </YTableTh>
@@ -69,6 +83,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('count')
           }"
+          :data-testid="`${props.dataTestid}-ThCount-Element-Modifier`"
         >
           Кол-во, шт
         </YTableTh>
@@ -79,6 +94,7 @@
             'table-operation-new__th_selected':
               selectedColumns.has('dateUrgency')
           }"
+          :data-testid="`${props.dataTestid}-ThDateUrgency-Element-Modifier`"
         >
           Дата по срочности
         </YTableTh>
@@ -89,6 +105,7 @@
             'table-operation-new__th_selected':
               selectedColumns.has('dateShipment')
           }"
+          :data-testid="`${props.dataTestid}-ThDateShipment-Element-Modifier`"
         >
           Дата плановой отгрузки
         </YTableTh>
@@ -98,6 +115,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('parametrs')
           }"
+          :data-testid="`${props.dataTestid}-ThParameters-Element-Modifier`"
         >
           Параметры заготовки
         </YTableTh>
@@ -107,6 +125,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('workpiece')
           }"
+          :data-testid="`${props.dataTestid}-ThWorkpiece-Element-Modifier`"
         >
           Заготовка
         </YTableTh>
@@ -117,6 +136,7 @@
             'table-operation-new__th_selected':
               selectedColumns.has('operations')
           }"
+          :data-testid="`${props.dataTestid}-ThOperations-Element-Modifier`"
         >
           Операции
         </YTableTh>
@@ -127,6 +147,7 @@
             'table-operation-new__th_selected':
               selectedColumns.has('prevOperation')
           }"
+          :data-testid="`${props.dataTestid}-ThPrevOperation-Element-Modifier`"
         >
           Предыдущая операция
         </YTableTh>
@@ -136,6 +157,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('status')
           }"
+          :data-testid="`${props.dataTestid}-ThStatus-Element-Modifier`"
         >
           Статус
         </YTableTh>
@@ -145,6 +167,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('complited')
           }"
+          :data-testid="`${props.dataTestid}-ThCompleted-Element-Modifier`"
         >
           Сделано, шт
         </YTableTh>
@@ -154,6 +177,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('remaining')
           }"
+          :data-testid="`${props.dataTestid}-ThRemaining-Element-Modifier`"
         >
           Осталось, шт
         </YTableTh>
@@ -164,6 +188,7 @@
             'table-operation-new__th_selected':
               selectedColumns.has('standartTime')
           }"
+          :data-testid="`${props.dataTestid}-ThStandardTime-Element-Modifier`"
         >
           Норма времени <br />
           ч/мин
@@ -175,6 +200,7 @@
             'table-operation-new__th_selected':
               selectedColumns.has('dataExecution')
           }"
+          :data-testid="`${props.dataTestid}-ThDateExecution-Element-Modifier`"
         >
           Дата исполнения
         </YTableTh>
@@ -184,6 +210,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('executer')
           }"
+          :data-testid="`${props.dataTestid}-ThExecutor-Element-Modifier`"
         >
           Исполнитель
         </YTableTh>
@@ -193,6 +220,7 @@
           :class="{
             'table-operation-new__th_selected': selectedColumns.has('worked')
           }"
+          :data-testid="`${props.dataTestid}-ThWorked-Element-Modifier`"
         >
           Отработано <br />
           ч/мин
@@ -204,6 +232,7 @@
             'table-operation-new__th_selected':
               selectedColumns.has('nextOperation')
           }"
+          :data-testid="`${props.dataTestid}-ThNextOperation-Element-Modifier`"
         >
           Следущая операция
         </YTableTh>
@@ -215,6 +244,7 @@
         class="table-operation-new__search"
         placeholder="Поиск по обозначению, наименованию и заготовке"
         show-history
+        :data-testid="`${props.dataTestid}-Search-Element-Modifier`"
         @enter="unmounSerach"
         @choosed="unmounSerach"
       />
@@ -225,6 +255,7 @@
         v-for="(item, idx) in state.items"
         :key="item.id"
         class="table-operation-new__row"
+        :data-testid="`${props.dataTestid}-Row-Element-Modifier`"
         @click="handleSelect(item, !item.isSelected)"
       >
         <!-- Checkbox -->
@@ -234,6 +265,7 @@
               v-model="item.isSelected"
               class="table-operation-new__checkbox"
               size="small"
+              :data-testid="`${props.dataTestid}-Checkbox-Element-Modifier`"
               @change="value => handleSelect(item, value)"
               @click.stop
             />
@@ -251,6 +283,7 @@
               tooltip="Примечание и др."
               :is-show="statePopover.popoverOpen[idx]"
               :options="item.popover"
+              :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
               @close="closePopover(idx)"
               @click.stop="togglePopover(idx, $event)"
             />
@@ -258,7 +291,10 @@
         </YTableTd>
 
         <!-- № -->
-        <YTableTd class="table-operation-new__td center">
+        <YTableTd
+          class="table-operation-new__td center"
+          :data-testid="`${props.dataTestid}-TdNumber-Element-Modifier`"
+        >
           {{ idx + 1 }}
         </YTableTd>
 
@@ -268,28 +304,40 @@
           @click.stop="handleClickCreateMark(item)"
         >
           <div class="table-operation-new__wrapper">
-            <YButton class="table-operation-new__button" type="ghost">
+            <YButton
+              class="table-operation-new__button"
+              type="ghost"
+              :data-testid="`${props.dataTestid}-ButtonCreateMark-Element-Modifier`"
+            >
               <YIcon
                 class="table-operation-new__icon"
                 name="open-document"
                 width="16"
                 height="16"
+                :data-testid="`${props.dataTestid}-IconCreateMark-Element-Modifier`"
               />
             </YButton>
           </div>
         </YTableTd>
 
         <!-- Изображение -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd
+          class="table-operation-new__td"
+          :data-testid="`${props.dataTestid}-TdImage-Element-Modifier`"
+        >
           <TableImage
             class="table-operation-new__image"
             :ava-path="item.image"
             :ava-alt="item.name"
+            :data-testid="`${props.dataTestid}-Image-Element-Modifier`"
           />
         </YTableTd>
 
         <!-- Обозначение -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd
+          class="table-operation-new__td"
+          :data-testid="`${props.dataTestid}-TdDesignation-Element-Modifier`"
+        >
           {{ item.designation }}
         </YTableTd>
 
@@ -299,41 +347,67 @@
           @click.stop="handleClickName(item.detalId)"
         >
           <div class="table-operation-new__name-wrapper">
-            <div class="table-operation-new__name">
+            <div
+              class="table-operation-new__name"
+              :data-testid="`${props.dataTestid}-Name-Element-Modifier`"
+            >
               {{ item.name }}
             </div>
 
             <div class="table-operation-new__icons">
-              <DiscontinuedIcon v-if="item.discontinued" />
-              <AlertTriangle v-if="item.attention" :text="item.descriptions" />
+              <DiscontinuedIcon
+                v-if="item.discontinued"
+                :data-testid="`${props.dataTestid}-DiscontinuedIcon-Element-Modifier`"
+              />
+              <AlertTriangle
+                v-if="item.attention"
+                :text="item.descriptions"
+                :data-testid="`${props.dataTestid}-AlertTriangle-Element-Modifier`"
+              />
             </div>
           </div>
         </YTableTd>
 
         <!-- Кол-во, шт -->
-        <YTableTd class="table-operation-new__td center">
+        <YTableTd
+          class="table-operation-new__td center"
+          :data-testid="`${props.dataTestid}-TdCount-Element-Modifier`"
+        >
           {{ item.count }}
         </YTableTd>
 
         <!-- Дата по срочности -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd
+          class="table-operation-new__td"
+          :data-testid="`${props.dataTestid}-TdDateUrgency-Element-Modifier`"
+        >
           {{ item.dateUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd
+          class="table-operation-new__td"
+          :data-testid="`${props.dataTestid}-TdDateShipment-Element-Modifier`"
+        >
           {{ item.dateShipment }}
         </YTableTd>
 
         <!-- Параметры заготовки -->
         <YTableTd
           class="table-operation-new__td table-operation-new__td_parametrs"
+          :data-testid="`${props.dataTestid}-TdParameters-Element-Modifier`"
         >
-          <TableZag :characteristics="item.parametrs" />
+          <TableZag
+            :characteristics="item.parametrs"
+            :data-testid="`${props.dataTestid}-TableZag-Element-Modifier`"
+          />
         </YTableTd>
 
         <!-- Заготовка -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd
+          class="table-operation-new__td"
+          :data-testid="`${props.dataTestid}-TdWorkpiece-Element-Modifier`"
+        >
           {{ item.workpiece }}
         </YTableTd>
 
@@ -341,6 +415,7 @@
         <YTableTd
           class="table-operation-new__td center link"
           @click.stop="handleClickOperation(item.id)"
+          :data-testid="`${props.dataTestid}-TdOperations-Element-Modifier`"
         >
           {{ item.operations }}
         </YTableTd>
@@ -356,13 +431,23 @@
               item?.prevOperation?.complited >= item.prevOperation.total
           }"
           @click.stop="handleClickNewOperation(item.prevOperation)"
+          :data-testid="`${props.dataTestid}-TdPrevOperation-Element-Modifier`"
         >
-          <div class="table-operation-new__operation">
-            <div class="table-operation-new__label link">
+          <div
+            class="table-operation-new__operation"
+            :data-testid="`${props.dataTestid}-PrevOperation-Element-Modifier`"
+          >
+            <div
+              class="table-operation-new__label link"
+              :data-testid="`${props.dataTestid}-PrevOperationLabel-Element-Modifier`"
+            >
               {{ item.prevOperation.name }}
             </div>
 
-            <div class="table-operation-new__operation-count">
+            <div
+              class="table-operation-new__operation-count"
+              :data-testid="`${props.dataTestid}-PrevOperationCount-Element-Modifier`"
+            >
               {{ item.prevOperation.complited }} /
               {{ item.prevOperation.total }}
             </div>
@@ -372,46 +457,69 @@
         <YTableTd
           v-else
           class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
+          :data-testid="`${props.dataTestid}-TdPrevOperationEmpty-Element-Modifier`"
         >
           Нет
         </YTableTd>
         <!-- Статус -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd
+          class="table-operation-new__td"
+          :data-testid="`${props.dataTestid}-TdStatus-Element-Modifier`"
+        >
           <YBadges
             class="table-operation-new__budges"
             disabled
             :text="item.status"
             :type="item.statusBadgesType"
+            :data-testid="`${props.dataTestid}-Badges-Element-Modifier`"
           />
         </YTableTd>
 
         <!-- Сделано, шт -->
-        <YTableTd class="table-operation-new__td center">
+        <YTableTd
+          class="table-operation-new__td center"
+          :data-testid="`${props.dataTestid}-TdCompleted-Element-Modifier`"
+        >
           {{ item.complited }}
         </YTableTd>
 
         <!-- Осталось, шт -->
-        <YTableTd class="table-operation-new__td center">
+        <YTableTd
+          class="table-operation-new__td center"
+          :data-testid="`${props.dataTestid}-TdRemaining-Element-Modifier`"
+        >
           {{ item.remaining }}
         </YTableTd>
 
         <!-- Норма времени -->
-        <YTableTd class="table-operation-new__td center">
+        <YTableTd
+          class="table-operation-new__td center"
+          :data-testid="`${props.dataTestid}-TdStandardTime-Element-Modifier`"
+        >
           {{ item.standartTime }}
         </YTableTd>
 
         <!-- Дата исполнения -->
-        <YTableTd class="table-operation-new__td">
+        <YTableTd
+          class="table-operation-new__td"
+          :data-testid="`${props.dataTestid}-TdDateExecution-Element-Modifier`"
+        >
           {{ item.dataExecution }}
         </YTableTd>
 
         <!-- Исполнитель -->
-        <YTableTd class="table-operation-new__td center">
+        <YTableTd
+          class="table-operation-new__td center"
+          :data-testid="`${props.dataTestid}-TdExecutor-Element-Modifier`"
+        >
           {{ item.executer }}
         </YTableTd>
 
         <!-- Отработано, н.ч. -->
-        <YTableTd class="table-operation-new__td center">
+        <YTableTd
+          class="table-operation-new__td center"
+          :data-testid="`${props.dataTestid}-TdWorked-Element-Modifier`"
+        >
           {{ item.worked }}
         </YTableTd>
 
@@ -426,13 +534,23 @@
               item?.nextOperation?.complited >= item.nextOperation.total
           }"
           @click.stop="handleClickNewOperation(item.nextOperation)"
+          :data-testid="`${props.dataTestid}-TdNextOperation-Element-Modifier`"
         >
-          <div class="table-operation-new__operation">
-            <div class="table-operation-new__label link">
+          <div
+            class="table-operation-new__operation"
+            :data-testid="`${props.dataTestid}-NextOperation-Element-Modifier`"
+          >
+            <div
+              class="table-operation-new__label link"
+              :data-testid="`${props.dataTestid}-NextOperationLabel-Element-Modifier`"
+            >
               {{ item.nextOperation.name }}
             </div>
 
-            <div class="table-operation-new__operation-count">
+            <div
+              class="table-operation-new__operation-count"
+              :data-testid="`${props.dataTestid}-NextOperationCount-Element-Modifier`"
+            >
               {{ item.nextOperation.complited }} /
               {{ item.nextOperation.total }}
             </div>
@@ -442,6 +560,7 @@
         <YTableTd
           v-else
           class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
+          :data-testid="`${props.dataTestid}-TdNextOperationEmpty-Element-Modifier`"
         >
           Нет
         </YTableTd>
@@ -451,24 +570,28 @@
         <ModalDetal
           v-if="state.isShowDetalModal"
           :id="state.selectedDetalId"
+          :data-testid="`${props.dataTestid}-ModalDetal-Element-Modifier`"
           @unmount="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
           :metaloworkingId="state.selectedMetalloworkingId"
           :open="state.isShowOperationPathModal"
+          :data-testid="`${props.dataTestid}-ModalOperationPath-Element-Modifier`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalAttachFileComponent
           :open="state.isShowDocumentModal"
           v-model="state.selectedDocuments"
+          :data-testid="`${props.dataTestid}-ModalAttachFile-Element-Modifier`"
           @close="unmountCloseModal"
         />
 
         <ModalDescription
           :open="state.isShowDescription"
           :parametrs="state.selectedDescription"
+          :data-testid="`${props.dataTestid}-ModalDescription-Element-Modifier`"
           @unmount-close="unmountCloseModal"
         />
 
@@ -477,6 +600,7 @@
           :key="state.keyModal"
           :id="state.selectedShipmentId"
           :type="EntityTypes.detal"
+          :data-testid="`${props.dataTestid}-ModalShipments-Element-Modifier`"
           @unmount-close="unmountCloseModal"
         />
 
@@ -485,6 +609,7 @@
           :id="state.selectedDetalId"
           :type="IzdType.detal"
           :acess="hasAcess"
+          :data-testid="`${props.dataTestid}-ModalBelonging-Element-Modifier`"
           @unmount-close="unmountCloseModal"
         />
 
@@ -495,6 +620,7 @@
           :t-operation-id="state.selecteTypeOperationId"
           :key="state.keyModal"
           :type-izd="ProductionOperationType.metalworking"
+          :data-testid="`${props.dataTestid}-ModalMark-Element-Modifier`"
           @close="unmountCloseModal"
         />
       </Teleport>
