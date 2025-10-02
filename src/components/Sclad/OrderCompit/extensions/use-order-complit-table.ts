@@ -51,7 +51,7 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
   );
 
   watch(getShComplits, () => {
-    state.items = getShComplits.value.map(getItem);
+    state.items = getShComplits.value;
   });
 
   const fetchShComplitPagination = async (): Promise<any | null> => {
@@ -108,13 +108,6 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
       scrollElement: '.scroll-wrapper__slot'
     });
   };
-
-  const getItem = (shComplit: ModelShComplit): ModelShComplit => ({
-    ...shComplit,
-    date_shipments_fakt: new Date(
-      convertUTCToLocal(shComplit.date_shipments_fakt)
-    )
-  });
 
   const printOrder = (): void => {
     printFromHtml('#order-complect');

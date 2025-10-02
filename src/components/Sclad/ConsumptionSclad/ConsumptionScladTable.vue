@@ -366,12 +366,13 @@
           @unmount-close="unmountCloseModal"
         />
 
-        <ModalShComlitUpdate
+        <ModalShComlitUpdateNew
           :open="state.isShowShComplit"
-          :complit="{ id: state.selectedShComplitId }"
+          :complit-id="state.selectedShComplitId"
           :data-testid="`${props.dataTestid}-ModalShComlitUpdate`"
-          @close="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
+
         <ModalExpendituresComplect
           :open="state.isShowComplectation"
           :entity-id="state.selectedId"
@@ -397,6 +398,7 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/ModalExpendituresComplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

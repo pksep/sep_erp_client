@@ -115,12 +115,14 @@
     </div>
   </ModalRight>
 
-  <ModalShComlitUpdate
+  <ModalShComlitUpdateNew
     :open="!!state.selectShComplitId"
-    :complit="{ id: state.selectShComplitId }"
+    :complit-id="state.selectShComplitId"
     :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShComplitId}`"
-    @close="handleCloseShComlit"
+    @unmount-close="handleCloseShComlit"
+    @unmount-comeback="handleComebackShComplit"
   />
+
   <ModalShipments
     :open="state.shipmentModal"
     :id-shipments="state.selectShipmentId"
@@ -145,7 +147,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
 
 const shipmentsStore = useShipmentStore();
 
@@ -174,10 +176,24 @@ const openShipmentModal = (shipmentId: number): void => {
   state.shipmentModal = true;
 };
 
-const handleCloseShComlit = (isChanged: number): void => {
+const handleCloseShComlit = (): void => {
   state.selectShComplitId = null;
-  if (isChanged) {
-    closeModal();
+};
+
+const handleComebackShComplit = (id: number): void => {
+  state.shipmentList = state.shipmentList.filter(
+    shComplit => shComplit.id !== id
+  );
+
+  let count = 0;
+  state.shipmentList.forEach(shComplit => {
+    if (shComplit.numberComplit) {
+      count++;
+    }
+  });
+
+  if (count === 0) {
+    state.shipmentList = [];
   }
 };
 

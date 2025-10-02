@@ -78,6 +78,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
     return parsedData;
   }
 
+  if (!result.ok) return null;
   // Получаем тип возвращаемого контента
   const type = parse(result.headers.get('Content-Type') || 'text/html');
 

@@ -178,6 +178,7 @@ import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { showMessage } from '@/utils';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { isError } from 'lodash';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -261,8 +262,6 @@ const handleClickCompanyChoose = (): void => {
 };
 
 const handleClickSave = (): void => {
-  console.log('click save');
-
   updateShipmentComplit();
 };
 
@@ -337,7 +336,13 @@ const updateShipmentComplit = async (): Promise<void> => {
 
   const chilrenShipment = JSON.stringify(getShipmentsComplit());
   formData.append('id', stateNew.shComplit.id.toString());
-  formData.append('company_id', stateNew.company.id.toString());
+
+  const companyId = stateNew.company?.id
+    ? stateNew.company.id.toString()
+    : null;
+
+  formData.append('company_id', companyId);
+
   formData.append(
     'date_shipments_fakt',
     dateToTimestampFormat(stateNew.dateShipmentFact.toString())
@@ -357,6 +362,8 @@ const updateShipmentComplit = async (): Promise<void> => {
     );
 
     emits('unmount-update', updateResult);
+  } else {
+    showMessage('', 'Произошла ошибка при обновление отгрузки!', 'e');
   }
 
   stateNew.loader = false;

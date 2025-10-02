@@ -91,6 +91,8 @@ export const useShipmentStore = defineStore('shipments', {
         body: data
       });
 
+      if (!res) return null;
+
       this.replaceShipments(res);
 
       return res;

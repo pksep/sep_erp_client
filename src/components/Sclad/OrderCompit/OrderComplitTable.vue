@@ -180,12 +180,7 @@
           :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
           @unmount-close="unmountCloseModal"
         />
-        <ModalShComlitUpdate
-          :open="false"
-          :complit-id="state.selectedComplit?.id"
-          :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
-          @close="state.selectedComplit = null"
-        />
+
         <ModalShipmentComplect
           v-if="state.isShowComplecationModal"
           :shipment="state.selectedShipment"
@@ -196,6 +191,7 @@
         <ModalShComlitUpdateNew
           :open="state.isShowComplitModal"
           :complit-id="state.selectedComplit?.id"
+          :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
           @unmount-close="unmountCloseModal"
           @unmount-comeback="unmountComebackShcomplit"
           @unmount-update="unmountUpdateShcomplit"
@@ -230,7 +226,6 @@ import {
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
