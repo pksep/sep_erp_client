@@ -427,8 +427,8 @@ const state = reactive({
 });
 
 const checkUniqueName = debounce(async (): Promise<void> => {
-  const id = await filesStore.checkNameUniq(
-    state.name + '.' + state.typeFile.name
+  const id = Number(
+    await filesStore.checkNameUniq(state.name + '.' + state.typeFile.name)
   );
 
   state.noUnique = id !== 0 && id !== state.id;
