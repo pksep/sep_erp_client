@@ -100,7 +100,7 @@
             :rowspan="shComplit.shipped_shipments?.length + 1"
             class="order-complit-table__td"
           >
-            {{ shComplit.actualShipmentDate }}
+            {{ dateToFormat(convertUTCToLocal(shComplit.date_shipments_fakt)) }}
           </YTableTd>
 
           <YTableTd
@@ -118,15 +118,26 @@
         >
           <YTableTd
             class="order-complit-table__td"
-            @click.stop="togglePopoverComplectation(shipment.id, $event)"
+            @click.stop="
+              togglePopoverComplectation(
+                `${shComplit.id}-${shipment.id}`,
+                $event
+              )
+            "
           >
             <div class="order-complit-table__wrapper">
               <YPopover
-                :is-show="stateComplectationPopover.popoverOpen[shipment.id]"
+                :is-show="
+                  stateComplectationPopover.popoverOpen[
+                    `${shComplit.id}-${shipment.id}`
+                  ]
+                "
                 class="order-complit-table__popover"
                 :options="shipment.popovers"
                 :tooltip="$t('orderComplit.table.tooltip.complectation')"
-                @close="closePopoverComplectation(shipment.id)"
+                @close="
+                  closePopoverComplectation(`${shComplit.id}-${shipment.id}`)
+                "
               />
             </div>
           </YTableTd>
@@ -151,12 +162,13 @@
             class="order-complit-table__td order-complit-table__td_link"
             @click="handleOpenProduct(shipment.productId)"
           >
-            {{ shipment?.product?.name }}
-            <AlertTriangle
-              v-if="shipment?.product?.attention"
-              :text="shipment?.product?.description"
-            />
-            <DiscontinuedIcon v-if="shipment?.product?.discontinued" />
+            <TableNameCell
+              :attention="shipment?.product?.attention"
+              :description="shipment?.product?.description"
+              :discontinued="shipment?.product?.discontinued"
+            >
+              {{ shipment?.product?.name }}
+            </TableNameCell>
           </YTableTd>
         </YTableRowNew>
       </template>
@@ -184,7 +196,9 @@
         <ModalShComlitUpdateNew
           :open="state.isShowComplitModal"
           :complit-id="state.selectedComplit?.id"
-          @close="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
+          @unmount-comeback="unmountComebackShcomplit"
+          @unmount-update="unmountUpdateShcomplit"
         />
         <ModalProduct
           :open="state.isShowProductModal"
@@ -208,14 +222,18 @@ import {
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import { ModelShComplit, ModelShipments } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  ModelShComplit,
+  ModelShipments
+} from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 defineOptions({
   name: 'OrderComplitTable'
@@ -279,6 +297,12 @@ const unmountCloseModal = (): void => {
   state.isShowDescriptionModal = false;
   state.isShowProductModal = false;
 };
+
+const unmountComebackShcomplit = (id: number): void =>
+  emit('unmount-comeback', id);
+
+const unmountUpdateShcomplit = (shComplit: ModelShComplit): void =>
+  emit('unmount-update', shComplit);
 
 watch(
   () => props.shComplits,

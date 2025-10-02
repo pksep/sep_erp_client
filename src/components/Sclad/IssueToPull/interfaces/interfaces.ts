@@ -1,6 +1,10 @@
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ITableItemState, IYModal } from '@/UI/interfaces/interfaces';
-import { ModelUser } from '@sep-erp-server/zod-shared';
+import {
+  ITableItemState,
+  IYModal,
+  IYModalEmit
+} from '@/UI/interfaces/interfaces';
+import { ModelShComplit, ModelUser } from '@sep-erp-server/zod-shared';
 
 export interface IModalShComlitProps extends IDataTestidProp, IYModal {
   shipmentsId?: number | null;
@@ -12,6 +16,15 @@ export interface IModalShComlitUpdateProps extends IDataTestidProp, IYModal {
   complitId: number | undefined | null;
   dataTestid?: string;
 }
+
+export interface IModalShComplitUpdateEmitTemplate {
+  (e: 'unmount-update', shComplit: ModelShComplit): void;
+  (e: 'unmount-comeback', shComplitId: number): void;
+}
+
+export interface IModalShComlitUpdateEmit
+  extends IYModalEmit,
+    IModalShComplitUpdateEmitTemplate {}
 
 export interface IShippedItemGoods extends ITableItemState {
   id: number;

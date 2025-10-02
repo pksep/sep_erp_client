@@ -5,7 +5,7 @@ export interface ITableProgressCellProps extends IDataTestidProp {
 }
 
 export interface ITableUserCellProps extends IDataTestidProp {
-  login: string;
+  login: string | undefined | null;
 }
 
 export interface ITableUserCellEmit {
