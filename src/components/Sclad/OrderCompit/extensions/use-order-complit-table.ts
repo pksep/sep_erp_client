@@ -65,8 +65,6 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
 
       state.items = getShComplits.value;
 
-      console.log('res', state.items);
-
       return res;
     };
 

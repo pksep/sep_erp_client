@@ -341,7 +341,17 @@ const updateShipmentComplit = async (): Promise<void> => {
 
   formData.append('company_id', companyId);
 
-  formData.append('date_shipments_fakt', stateNew.dateShipmentFact.toString());
+  let date = stateNew.dateShipmentFact.toString();
+
+  // проверяем менялась ли дата, если нет, то отправляем корректную дата (-(минус) локальное время)
+  if (
+    convertUTCToLocal(stateNew.shComplit.date_shipments_fakt) ===
+    stateNew.dateShipmentFact.toISOString()
+  ) {
+    date = stateNew.shComplit.date_shipments_fakt.toString();
+  }
+
+  formData.append('date_shipments_fakt', date);
 
   formData.append('description', stateNew.description);
   formData.append('numberComplit', stateNew.numberComplit);
