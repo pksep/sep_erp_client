@@ -45,6 +45,7 @@ const state = reactive({
 
 const closeModal = () => {
   emits('unmount-close');
+  commentText.value = '';
 };
 
 const handleSend = async (args): Promise<void> => {

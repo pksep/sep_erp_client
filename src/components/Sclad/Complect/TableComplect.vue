@@ -419,7 +419,10 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Comment`"
             @click="state.selectedCommentEntity = item"
           >
-            <div v-html="item.comment?.content || 'Оставьте комментарий'" />
+            <div
+              class="comment-content"
+              v-html="item.comment?.content || 'Оставьте комментарий'"
+            />
           </YTableTd>
         </YTableRow>
 
@@ -931,5 +934,11 @@ th.table-complect__th {
 
 .table-complect__head-row_kits {
   color: var(--blue1);
+}
+
+.comment-content {
+  max-height: 85px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

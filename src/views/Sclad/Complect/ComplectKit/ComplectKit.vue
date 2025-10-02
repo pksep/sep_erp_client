@@ -370,6 +370,7 @@
                     @dblclick="handleSelectEntityId(ass.id)"
                   >
                     <div
+                      class="comment-content"
                       v-html="ass.comment?.content || 'Оставьте комментарий'"
                     />
                   </YTableTd>
@@ -1190,5 +1191,11 @@ onMounted(async () => {
 .complect-kit__image {
   --width: 86px;
   --height: 86px;
+}
+
+.comment-content {
+  max-height: 85px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>
