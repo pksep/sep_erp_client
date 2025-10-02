@@ -463,6 +463,11 @@ const handleOpen = (url: string): void => {
     return;
   }
 
+  if (state.typeFile?.get !== 'img') {
+    window.open(url, '_blank');
+    return;
+  }
+
   const newWin = window.open('', '_blank');
   const style = newWin.document.createElement('style');
   style.textContent = `
