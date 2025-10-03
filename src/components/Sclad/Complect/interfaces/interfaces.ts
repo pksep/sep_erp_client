@@ -97,7 +97,7 @@ export interface ITableComplectProps extends IDataTestidProp {
 }
 
 export interface IComment {
-  comment: any;
+  comment: ModelComment;
 }
 
 export interface IModalAddNewWaybillEmits {

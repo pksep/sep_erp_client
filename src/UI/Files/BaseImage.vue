@@ -66,6 +66,14 @@ const loadFile = async (): Promise<void> => {
     state.src = '';
     return;
   }
+
+  const responseImg = await fetch(response.url, { method: 'HEAD' });
+
+  if (!responseImg.ok) {
+    state.src = '';
+    return;
+  }
+
   state.src = response.url;
 };
 

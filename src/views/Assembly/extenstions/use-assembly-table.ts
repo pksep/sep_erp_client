@@ -11,10 +11,8 @@ import {
   type AssembleTableBodyItem,
   type TableHeaderItems
 } from '../interfaces/interfaces';
-import {
-  calculateTotalProductionTime,
-  getTimeMinutes
-} from '@/utils/date/default-date';
+import { getTimeMinutes } from '@/utils/date/default-date';
+import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };

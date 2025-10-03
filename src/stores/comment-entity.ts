@@ -58,8 +58,8 @@ export const useCommentEntityStore = defineStore('comment-entity', {
         body: JSON.stringify(data)
       });
 
-      if (data.thread_id) {
-        this.pushCommentEntitiesReply(result, data.thread_id);
+      if (data.threadId) {
+        this.pushCommentEntitiesReply(result, data.threadId);
       } else {
         this.unshiftCommentEntities(result);
       }
