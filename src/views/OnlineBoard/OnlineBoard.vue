@@ -224,9 +224,12 @@ const printPage = () => {
       type: 'html',
       targetStyles: ['*'],
       documentTitle: 'Онлайн табло',
-      ignoreElements: ['checbox_th', 'search_th', 'btn-container'],
-      font_size: '10pt',
-      maxWidth: '100%',
+      ignoreElements: [
+        'checbox_th',
+        'search_th',
+        'btn-container',
+        'result-row'
+      ],
       style: `
       @media print {
         * {
