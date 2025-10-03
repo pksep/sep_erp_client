@@ -353,8 +353,6 @@ const openComing = (waybillId: number): void => {
 onMounted(async () => {
   clearHistory();
   await fetchHistory();
-
-  console.log(state.movementObjectsHistory);
 });
 
 onUnmounted(() => {
