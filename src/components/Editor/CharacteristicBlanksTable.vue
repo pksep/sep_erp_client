@@ -520,7 +520,7 @@ table.table-yui-kit td.table-yui-kit__td {
 
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
-    padding: 6.5px 30px 6.5px 6.5px !important;
+    /*padding: 6.5px !important;*/
   }
 
   &.input-number {
