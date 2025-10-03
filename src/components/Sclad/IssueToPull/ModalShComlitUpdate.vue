@@ -3,488 +3,460 @@
     v-bind="props"
     width="1536px"
     class="modal-sh-complit-list"
+    :loader="stateNew.loader"
     @unmount-close="closeModal"
+    @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <template #title>Информация об отгрузке</template>
 
-    <div data-testid="ModalShComlitUpdate-Hiddens">
-      <div class="block head_block" data-testid="ModalShComlitUpdate-HeadBlock">
-        <div>
-          <span
-            style="display: flex; align-items: center; float: left"
-            data-testid="ModalShComlitUpdate-DateShipmentSpan"
-          >
-            <span data-testid="ModalShComlitUpdate-DateShipmentLabel"
-              >Дата фактический отгрузки:
-            </span>
+    <template #default>
+      <div class="modal-sh-complit-list__content">
+        <ContrastBlock class="modal-sh-complit-list__header">
+          <div class="modal-sh-complit-list__label">
+            <div
+              class="modal-sh-complit-list__label-title modal-sh-complit-list__label-title_grey"
+            >
+              № отгрузки:
+            </div>
+
+            <div class="modal-sh-complit-list__number">
+              {{ stateNew.numberComplit }}
+            </div>
+          </div>
+
+          <div class="modal-sh-complit-list__delimitr" />
+
+          <div class="modal-sh-complit-list__label">
+            <div class="modal-sh-complit-list__label-title">
+              Дата фактической отгрузки:
+            </div>
 
             <YCalendar
-              @change="changeDatePicter"
-              v-model="state.date_shipments_fakt"
-              data-testid="ModalShComlitUpdate-DatePicterCustom"
+              v-model="stateNew.dateShipmentFact"
+              class="modal-sh-complit-list__calendar"
             />
-          </span>
-          <span data-testid="ModalShComlitUpdate-ShipmentNumberLabel"
-            >№ Отгрузки:
-          </span>
-          <input
-            type="text"
-            v-model="state.numberComplit"
-            data-testid="ModalShComlitUpdate-ShipmentNumberInput"
-          />
-          <div>
-            <span data-testid="ModalShComlit-Label-TransportCompany"
-              >Транспортная компания:
-            </span>
-            <span
-              v-if="state.selectedCompany"
-              @click="state.openModalCompany = true"
-              class="link"
-              >{{ toShortText(state.selectedCompany?.name, 50) }}</span
+          </div>
+
+          <div class="modal-sh-complit-list__label">
+            <div class="modal-sh-complit-list__label-title">
+              Транспортная компания:
+            </div>
+
+            <div
+              v-if="stateNew.company"
+              class="modal-sh-complit-list__transport-company link"
             >
+              {{ stateNew.company.name }}
+            </div>
+
             <YButton
-              size="small"
-              class="select-company-button"
-              @click="state.showCompanyModal = true"
-              >Выбрать</YButton
+              class="modal-sh-complit-list__button"
+              size="little"
+              @click="handleClickCompanyChoose"
             >
+              Выбрать
+            </YButton>
+          </div>
+        </ContrastBlock>
+
+        <ContrastBlock class="modal-sh-complit-list__block">
+          <div class="modal-sh-complit-list__block-title">
+            Информация об отгруженном товаре
+          </div>
+
+          <ShippedGoodsTable
+            class="modal-sh-complit-list__table"
+            :items="stateNew.goods"
+            @unmount-change-user="unmountChooseUser"
+          />
+        </ContrastBlock>
+
+        <div class="modal-sh-complit-list__row">
+          <ContrastBlock class="modal-sh-complit-list__block">
+            <div class="modal-sh-complit-list__block-title">Медиа файлы</div>
+
+            <AttachFileComponent
+              class="modal-sh-complit-list__attachment"
+              v-model="stateNew.documents"
+              editable
+            />
+          </ContrastBlock>
+
+          <div class="modal-sh-complit-list__block">
+            <div class="modal-sh-complit-list__block-title">
+              Описание/Примечание
+            </div>
+
+            <YTextarea
+              v-model="stateNew.description"
+              class="modal-sh-complit-list__textarea minor"
+            />
           </div>
         </div>
       </div>
 
-      <div class="flex">
-        <div class="flex_direction">
-          <div>
-            <h3 data-testid="ModalShComlitUpdate-NoteTitle">Примечание</h3>
-            <textarea
-              maxlength="250"
-              v-model="state.description"
-              data-testid="ModalShComlitUpdate-NoteTextarea"
-            ></textarea>
-          </div>
-        </div>
-
-        <AttachFileComponent
-          v-model="state.documentsData"
-          editable
-          class="attachment"
+      <Teleport to="body">
+        <ModalListBuyer
+          v-if="stateNew.isShowCompanyModal"
+          :default-buyer="stateNew.company"
+          @unmount="unmountCloseModal"
+          @change="unmountChangeCompany"
+          :data-testid="`${props.dataTestid}-ModalListCompany`"
         />
-      </div>
+      </Teleport>
+    </template>
 
-      <div>
-        <h3 data-testid="ModalShComlitUpdate-ShippedProductInfoTitle">
-          Информация об отгруженном товаре
-        </h3>
-        <div class="table-scroll" data-testid="ModalShComlitUpdate-TableScroll">
-          <table data-testid="ModalShComlitUpdate-ShippedProductTable">
-            <thead data-testid="ModalShComlitUpdate-ShippedProductTableHead">
-              <tr data-testid="ModalShComlitUpdate-ShippedProductTableHeadRow">
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHeadOrderNumber"
-                >
-                  № Заказа/подзаказа
-                </th>
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHeadOrderArticle"
-                >
-                  Артикул заказа/подзаказа
-                </th>
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHeadOrderName"
-                >
-                  Наименование заказа/подзаказа
-                </th>
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHeadProductName"
-                >
-                  Наименование изделия
-                </th>
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHead-Shipped-By-ShComplit"
-                >
-                  Отгружено по этой отгрузке
-                </th>
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHead-Shipped"
-                >
-                  Отгружено всего
-                </th>
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHead-Kol"
-                >
-                  Оставшееся количество
-                </th>
+    <template #bottom>
+      <div class="modal-sh-complit-list__bottom">
+        <div class="modal-sh-complit-list__buttons" />
 
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHeadShipmentDate"
-                >
-                  Дата факт. отгрузки
-                </th>
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHeadExecutor"
-                >
-                  ФИО сборщика
-                </th>
-                <th
-                  data-testid="ModalShComlitUpdate-ShippedProductTableHeadController"
-                >
-                  ФИО контроль
-                </th>
-              </tr>
-            </thead>
-            <tbody data-testid="ModalShComlitUpdate-ShippedProductTableBody">
-              <tr
-                @dblclick="() => openModalShipment(sh.id)"
-                v-for="sh of state.child"
-                :key="sh.id"
-                class="td-row"
-                :data-testid="`ModalShComlitUpdate-ShippedProductTableRow${sh.id}`"
-              >
-                <td
-                  class="center"
-                  data-testid="ModalShComlitUpdate-ShippedProductTableBodyOrderNumber"
-                >
-                  {{ sh.number_order }}
-                </td>
-                <!-- № Заказа/подзаказа -->
-                <td
-                  class="center"
-                  data-testid="ModalShComlitUpdate-ShippedProductTableBodyOrderArticle"
-                >
-                  {{ sh?.product?.articl }}
-                </td>
-                <!-- Артикул заказа/подзаказа -->
-                <td
-                  class="center"
-                  data-testid="ModalShComlitUpdate-ShippedProductTableBodyOrderName"
-                >
-                  {{ sh.base }}
-                </td>
-                <!-- Наименование заказа/подзаказа -->
-                <td
-                  data-testid="ModalShComlitUpdate-ShippedProductTableBodyProductName"
-                >
-                  {{ sh?.product?.name }}
-                  <AlertTriangle
-                    v-if="sh?.product?.attention"
-                    :text="sh?.product?.description"
-                  />
-                  <DiscontinuedIcon v-if="sh?.product?.discontinued" />
-                </td>
-                <!-- Наименование изделия -->
-                <td
-                  class="center"
-                  data-testid="ModalShComlitUpdate-shippedByShComplit"
-                >
-                  {{ sh.shippedByShComplit }}
-                </td>
-                <!--  Отгружено по этой отгрузке -->
-                <td class="center" data-testid="ModalShComlitUpdate-shipped">
-                  {{ sh.shipped }}
-                </td>
-                <!--  Отгружено по этой отгрузке -->
-                <td class="center" data-testid="ModalShComlitUpdate-kol">
-                  {{ sh.kol }}
-                </td>
-                <!--  Отгружено по этой отгрузке -->
-                <td
-                  class="center"
-                  data-testid="ModalShComlitUpdate-ShippedProductTableBodyShipmentDate"
-                >
-                  {{ state.date_shipments_fakt }}
-                </td>
-                <!-- Дата факт. отгрузки -->
-                <td
-                  class="center cursor href"
-                  @click.stop="selectUser('executor', sh.id)"
-                  data-testid="ModalShComlitUpdate-ShippedProductTableBodyExecutor"
-                >
-                  {{ sh?.builder?.initial ? sh?.builder?.initial : 'Выбрать' }}
-                </td>
-                <!-- ФИО сборщика -->
-                <td
-                  class="center cursor href"
-                  @click.stop="selectUser('controller', sh.id)"
-                  data-testid="ModalShComlitUpdate-ShippedProductTableBodyController"
-                >
-                  {{
-                    sh?.controller?.initial
-                      ? sh?.controller?.initial
-                      : 'Выбрать'
-                  }}
-                </td>
-                <!-- ФИО контроль -->
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div
-        class="container__out-btn-control"
-        data-testid="ModalShComlitUpdate-ButtonControl"
-      >
-        <div
-          class="btn-control out-btn-control"
-          v-if="state.hasAcess"
-          data-testid="ModalShComlitUpdate-ButtonControlButtons"
-        >
-          <button
-            class="btn-status"
-            @click="closeModal()"
-            data-testid="ModalShComlitUpdate-ButtonControlCancel"
+        <div class="modal-sh-complit-list__buttons">
+          <YButton
+            class="modal-sh-complit-list__button"
+            autofocus
+            type="outline"
+            @click="closeModal"
           >
             Отменить
-          </button>
-          <button
-            class="btn-status"
-            @click="combackComplit"
-            data-testid="ModalShComlitUpdate-ButtonControlCancelShipment"
+          </YButton>
+
+          <YButton
+            class="modal-sh-complit-list__button"
+            :disabled="!hasAccess"
+            @click="handleClickSave"
+          >
+            Сохранить
+          </YButton>
+        </div>
+
+        <div class="modal-sh-complit-list__buttons">
+          <YButton
+            class="modal-sh-complit-list__button"
+            :disabled="!hasAccess"
+            @click="handleClickComeback"
           >
             Отменить отгрузку
-          </button>
-          <button
-            class="btn-status btn-black"
-            @click="fetchUpdate"
-            data-testid="ModalShComlitUpdate-ButtonControlUpdateShipment"
-          >
-            Внести изменения в отгрузку
-          </button>
+          </YButton>
         </div>
       </div>
-    </div>
+    </template>
   </ModalRight>
-  <ModalShipments
-    :open="state.isShowShipmentModal"
-    :id-shipments="state.selectShipmentId"
-    :data-testid="`ModalShComlitUpdate-Modal-Shipments${state.selectShipmentId}`"
-    @unmount-close="unmountCloseShipmentsModal"
-  />
-
-  <ModalOpenFile
-    :parametrs="state.docFiles"
-    v-if="state.showModalFiles"
-    :key="state.keyWhenModalGenerateFileOpen"
-    :data-testid="`ModalShComlitUpdate-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
-  />
-  <ModalUsersList
-    v-if="state.showModalUser"
-    :get-one="true"
-    :open-modal="state.showModalUser"
-    @close="state.showModalUser = false"
-    @unmount="unmount_user_modal"
-    :data-testid="`ModalShComlitUpdate-ModalUsersList${state.keyModalUser}`"
-  />
-  <ModalListBuyer
-    v-if="state.showCompanyModal"
-    :default-buyer="state.selectedCompany"
-    @unmount="state.showCompanyModal = false"
-    @change="selectCompany"
-    :data-testid="`${props.dataTestid}-ModalListCompany`"
-  />
-
-  <ModalCompany
-    :open="state.openModalCompany"
-    :id="state.selectedCompany?.id"
-    @close="state.openModalCompany = false"
-    :data-testid="`${props.dataTestid}-ModalCompany`"
-    view-only
-  />
 </template>
 
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:
- * Расход со склада
+ * Информация об отгрузке
  * [DiscoveryConditions]:
- * Кликнул на " любую из 3 ячеейк (№, дата, Основание) первый ряд"
+ * Кликнул на строку отгрзуки
  */
 
-import { random } from 'lodash';
-import { showMessage, toShortText } from '@/utils/';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalUsersList from '@/components/Users/ModalListUser';
 import { reactive, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
-import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import {
-  DateMethods,
+  IModalShComlitUpdateEmit,
+  IModalShComlitUpdateProps,
+  IShippedItemGoods,
+  TShippedItemUser
+} from '@/components/Sclad/IssueToPull/interfaces/interfaces';
+import {
   dateToFormat,
-  EnumCompanyType,
-  ModelCompany
+  IShippedShipment,
+  ModelCompany,
+  ModelDocuments,
+  ModelShComplit,
+  ModelShipments,
+  ModelUser
 } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import { useCompanyStore } from '@/stores/company';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
+import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
+import ShippedGoodsTable from '@/components/Sclad/IssueToPull/ShippedGoodsTable.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { showMessage } from '@/utils';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-const companyStore = useCompanyStore();
 
-const emits = defineEmits(['close']);
+const emits = defineEmits<IModalShComlitUpdateEmit>();
 
 const props = withDefaults(defineProps<IModalShComlitUpdateProps>(), {});
 
-const state = reactive({
-  docFiles: [],
-  keyWhenModalGenerate: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
-  showModalFiles: false,
-  komplectGenerateKey: random(1, 999),
-  showModalUser: false,
-  keyModalUser: random(1, 999),
-  selectShippedId: null,
-  child: [],
-  isShowShipmentModal: false,
-  selectShipmentId: null,
-
-  numberComplit: '',
-  date_shipments: new Date().toLocaleDateString('ru-RU'),
+const stateNew = reactive<{
+  dateShipmentFact: Date | null;
+  numberComplit: string;
+  description: string;
+  goods: IShippedItemGoods[];
+  company: ModelCompany | null;
+  isShowCompanyModal: boolean;
+  shComplit: ModelShComplit | null;
+  documents: ModelDocuments[];
+  loader: boolean;
+}>({
+  dateShipmentFact: null,
   description: '',
-
-  nameCheck: '',
-
-  responsibleUser: null,
-  createrUser: null,
-  typeOpen: '',
-
-  loader: false,
-  childrens: [],
-  buyer: null,
-  documentsData: [],
-  table_document_key: random(10, 999),
-  date_shipments_fakt: new Date().toDateString(),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
-  ),
-  getOneShipments: computed(() => shipmentsStore.getOneShipments),
-  openModalCompany: false,
-  selectedCompany: null,
-  showCompanyModal: false
+  numberComplit: '',
+  goods: [],
+  company: null,
+  isShowCompanyModal: false,
+  shComplit: null,
+  documents: [],
+  loader: false
 });
 
-const unmount_user_modal = data => {
-  if (!data) return false;
-  const shipmentInedx = state.child.findIndex(
-    shippedShipment => shippedShipment.id === state.selectShippedId
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
+);
+
+/**
+ * Обрабатывает смену пользователя для продукта
+ *
+ * Меняет в продукте информацию о сборщике или контролере
+ * @param user
+ */
+const unmountChooseUser = (
+  productId: number,
+  user: ModelUser | null,
+  type: TShippedItemUser
+): void => {
+  // ищем изменяемый продукт
+  const item = stateNew.goods.find(item => item.productId === productId);
+
+  // если нет, то выходим
+  if (!item) return;
+
+  if (type === 'collector') {
+    if (user) {
+      item.collectorUser = user;
+      item.nameCollector = user.login;
+    } else {
+      item.collectorUser = null;
+      item.nameCollector = '';
+    }
+  } else if (type === 'controller') {
+    if (user) {
+      item.nameController = user.login;
+      item.controllerUser = user;
+    } else {
+      item.controllerUser = null;
+      item.nameController = '';
+    }
+  }
+};
+
+const unmountCloseModal = (): void => {
+  stateNew.isShowCompanyModal = false;
+};
+
+/**
+ * Изменяет выбранную компанию
+ * @param company
+ */
+const unmountChangeCompany = (company: ModelCompany): void => {
+  stateNew.company = company;
+};
+
+/**
+ * Обрабатывает клик по кнопке "выбрать"
+ *
+ * Открывает модальное окно выбора компании
+ */
+const handleClickCompanyChoose = (): void => {
+  stateNew.isShowCompanyModal = true;
+};
+
+/**
+ * Обрабатывает клик по кнопке "сохранить"
+ *
+ * отправляет запрос на обновление отгрузки
+ */
+const handleClickSave = (): void => {
+  updateShipmentComplit();
+};
+
+const handleClickComeback = (): void => {
+  comebackComplit();
+};
+
+/**
+ * Инициализиурет отгрузку по id
+ */
+const init = async () => {
+  const res = await shipmentsStore.fetchShComplitById(props.complitId);
+
+  stateNew.shComplit = res;
+  stateNew.dateShipmentFact = new Date(
+    convertUTCToLocal(res.date_shipments_fakt)
   );
 
-  if (shipmentInedx !== -1) {
-    state.child[shipmentInedx][
-      state.typeOpen === 'executor' ? 'builder' : 'controller'
-    ] = data;
+  if (res.shipments) {
+    stateNew.goods = res.shipments.map(getGoodsItem);
   }
 
-  state.selectShippedId = null;
-  state.typeOpen = '';
-  state.keyModalUser = null;
+  stateNew.description = res.description;
+  stateNew.numberComplit = res.number_order;
+  stateNew.documents = res?.documents || [];
+
+  if (res.company) {
+    stateNew.company = res.company;
+  }
 };
 
-const changeDatePicter = val => {
-  state.date_shipments_fakt = val;
+const closeModal = (): void => emits('unmount-close');
+/**
+ * Возвращает форматированный продукт отгрузки
+ * @param shipment
+ */
+const getGoodsItem = (
+  shipment: ModelShipments & {
+    shippedByShComplit: number;
+    shipped: number;
+    controller: ModelUser;
+    builder: ModelUser;
+  }
+): IShippedItemGoods => {
+  return {
+    id: shipment.id,
+    productId: shipment.productId,
+    dateFactShipment: dateToFormat(shipment.date_order),
+    designation: shipment?.product?.articl || '-',
+    collectorUser: shipment?.builder || null,
+    nameController: shipment.controller?.login || null,
+    controllerUser: shipment?.controller || null,
+    nameCollector: shipment?.builder?.login || null,
+    numberOrder: shipment.number_order,
+    nameProduct: shipment?.product?.name || '-',
+    nameOrder: shipment?.base || '-',
+    remaining: shipment.kol,
+    shippedByCurrentShipments: shipment.shippedByShComplit,
+    totalShipped: shipment.shipped,
+    attention: shipment?.product?.attention,
+    description: shipment?.product?.description,
+    discontinued: shipment?.product?.discontinued
+  };
 };
 
-const openModalShipment = (shipmentId: number): void => {
-  state.isShowShipmentModal = true;
-  state.selectShipmentId = shipmentId;
-};
+/**
+ * Обновляет отгрузки
+ */
+const updateShipmentComplit = async (): Promise<void> => {
+  if (!stateNew.shComplit || !hasAccess.value) return;
 
-const unmountCloseShipmentsModal = (): void => {
-  state.isShowShipmentModal = false;
-};
+  stateNew.loader = true;
 
-const update = async () => {
-  state.loader = true;
-  const res = await shipmentsStore.fetchShComplitById(props.complit.id);
-
-  state.date_shipments = res.date_shipments;
-  state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
-  state.numberComplit = res.number_complit;
-
-  state.child = res.shipments;
-
-  state.description = res.description;
-  state.documentsData = res?.documents || [];
-  state.selectedCompany = res.company;
-  state.loader = false;
-};
-
-const combackComplit = async () => {
-  if (!props.complit.id) return showMessage('', 'Нет отгрузки', 'w');
-  const result = await shipmentsStore.fetchCombackComplit(props.complit.id);
-  if (result) showMessage('', 'Статус Задачи на загрузку изменен.', 's');
-  else showMessage('', 'Не удалось поменять статус', 'e');
-
-  return closeModal(!!result);
-};
-
-const selectUser = (
-  type: 'executor' | 'controller',
-  shipmentId: number
-): void => {
-  state.typeOpen = type;
-  state.selectShippedId = shipmentId;
-
-  state.showModalUser = true;
-  state.keyModalUser = random(1, 999);
-};
-
-const fetchUpdate = async () => {
-  const dm = new DateMethods();
+  // Создаем FormData
   const formData = new FormData();
-  formData.append('id', props.complit.id);
-  formData.append('description', state.description);
-  const childrens = state.child.map(childShipment => {
-    return {
-      id: childShipment.id,
-      shipped: childShipment.shippedByShComplit,
-      builderId: childShipment.builder?.id || null,
-      controllerId: childShipment.controller?.id || null
-    };
-  });
-  formData.append('shippedShipments', JSON.stringify(childrens));
-  formData.append('company_id', state.selectedCompany?.id || '');
-  formData.append('numberComplit', state.numberComplit);
-  formData.append(
-    'date_shipments_fakt',
-    dm.formatToPostgresTimeFromat(dm.toJsDateFormat(state.date_shipments_fakt))
-  );
-  formData.append('docs', JSON.stringify(state.documentsData.map(d => d.id)));
+
+  // получаем все изделия в отгрузке
+  const chilrenShipment = JSON.stringify(getShipmentsComplit());
+
+  // Устанавилваем id обновляемой отгрузки
+  formData.append('id', stateNew.shComplit.id.toString());
+
+  // Получаем id компании транспортировки
+  const companyId = stateNew.company?.id
+    ? stateNew.company.id.toString()
+    : null;
+
+  // Устанавилваем id компании
+  formData.append('company_id', companyId);
+
+  // Проверка на выбор даты
+  if (!stateNew.dateShipmentFact) {
+    showMessage('', 'Выберите дату', 'w');
+    return;
+  }
+
+  let date = stateNew.dateShipmentFact.toString();
+
+  // проверяем менялась ли дата, если нет, то отправляем корректную дата (-(минус) локальное время)
+  if (
+    convertUTCToLocal(stateNew.shComplit.date_shipments_fakt) ===
+    stateNew.dateShipmentFact.toISOString()
+  ) {
+    date = stateNew.shComplit.date_shipments_fakt.toString();
+  }
+
+  // устанавилваем дату
+  formData.append('date_shipments_fakt', date);
+
+  // Описание
+  formData.append('description', stateNew.description);
+  // Номер отгрузки
+  formData.append('numberComplit', stateNew.numberComplit);
+  // ids документов прикрепленных к отгрузке
+  formData.append('docs', JSON.stringify(stateNew.documents.map(d => d.id)));
+  // Устанавливаем прикрепленные изделия
+  formData.append('shippedShipments', chilrenShipment);
+
+  // Отправляем запрос на обновление
   const updateResult = await shipmentsStore.fetchCreateShUpdate(formData);
-  if (updateResult)
-    showMessage('', 'Обновление произошло успешно ' + state.numberComplit, 's');
-  else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
 
-  return closeModal();
+  // Проверке результата
+  if (updateResult) {
+    showMessage(
+      '',
+      `Обновление ${stateNew.numberComplit} произошло успешно`,
+      's'
+    );
+
+    emits('unmount-update', updateResult);
+  } else {
+    showMessage('', 'Произошла ошибка при обновление отгрузки!', 'e');
+  }
+
+  stateNew.loader = false;
 };
 
-const closeModal = (changed = false): void => {
-  emits('close', changed);
+/**
+ * Отменяет отгрузку
+ */
+const comebackComplit = async (): Promise<void> => {
+  // проверка прав на изменения
+  if (!hasAccess.value) return;
+
+  if (!stateNew.shComplit) return showMessage('', 'Нет отгрузки', 'w');
+
+  const result = await shipmentsStore.fetchCombackComplit(
+    stateNew.shComplit.id
+  );
+
+  if (!result) return showMessage('', 'Не удалось поменять статус', 'e');
+
+  showMessage('', 'Статус Задачи на загрузку изменен.', 's');
+  emits('unmount-comeback', stateNew.shComplit.id);
+
+  closeModal();
 };
 
-const selectCompany = (company: ModelCompany) => {
-  state.selectedCompany = company;
+/**
+ * Возвращает список продуктов отгрузки для обновления отгрузки
+ */
+const getShipmentsComplit = (): IShippedShipment[] => {
+  if (!stateNew.shComplit || !stateNew.goods.length) return;
+
+  return stateNew.goods.map(shipment => ({
+    id: shipment.id,
+    builderId: shipment.collectorUser?.id || null,
+    controllerId: shipment.controllerUser?.id || null,
+    shipped: shipment.shippedByCurrentShipments
+  }));
 };
 
 watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.complit) return closeModal();
-      state.loader = true;
-      await companyStore.fetchAllCompaniesPagination({
-        filterByTypes: [EnumCompanyType.buyer]
-      });
+      if (!props.complitId) return closeModal();
 
-      await update();
+      stateNew.loader = true;
 
-      state.loader = false;
+      await init();
+
+      stateNew.loader = false;
     }
   },
   { immediate: true }
@@ -492,126 +464,120 @@ watch(
 </script>
 
 <style scoped>
-.flex_direction {
-  display: flex;
+.modal-sh-complit-list {
+  color: var(--black3);
 }
-.flex_direction > div {
-  width: 300px;
-  margin-right: 30px;
-}
-.attachment {
-  width: 500px;
-}
-.head_block * {
-  margin: 5px;
-}
-.head_block > p {
-  display: flex;
-  align-items: center;
-}
-.head_block input {
-  width: 90px;
-}
-.wh_50p {
+
+.modal-sh-complit-list__content,
+.modal-sh-complit-list__header,
+.modal-sh-complit-list__block {
   display: flex;
   flex-direction: column;
+}
+
+.modal-sh-complit-list__content {
+  gap: 20px;
+}
+
+.modal-sh-complit-list__header {
+  gap: 15px;
+}
+
+.modal-sh-complit-list__label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.modal-sh-complit-list__label-title {
+  flex-shrink: 0;
+}
+.modal-sh-complit-list__label-title_grey {
+  color: var(--grey6);
+}
+
+.modal-sh-complit-list__number {
+}
+
+.modal-sh-complit-list__delimitr {
+  height: 1px;
+  width: 100%;
+  background-color: var(--border-grey);
+}
+
+:deep(.modal-sh-complit-list__calendar button button) {
+  display: none;
+}
+
+.modal-sh-complit-list__button {
+}
+
+.modal-sh-complit-list__block {
   gap: 10px;
 }
-.file_div {
-  margin-top: 10px;
+
+.modal-sh-complit-list__block-title {
+  color: var(--black);
+  font-size: 18px;
 }
 
-:deep(.file_div label) {
-  padding: 15px;
-  border: 1px solid transparent;
+.modal-sh-complit-list__table {
 }
 
-table {
-  width: 100%;
-  font-size: 14px;
+.modal-sh-complit-list__row {
+  display: flex;
+  gap: 15px;
 }
-textarea {
-  width: 100%;
-  height: 140px;
+
+.modal-sh-complit-list__row .modal-sh-complit-list__block:first-child {
+  flex: 1 1 0;
 }
-.out-btn-control {
-  margin-top: 100px;
+
+.modal-sh-complit-list__row .modal-sh-complit-list__block:last-child {
+  width: 442px;
+  flex-grow: 0;
 }
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
+
+.modal-sh-complit-list__attachment {
+  --background-attachment: var(--white);
+  display: flex;
 }
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
+
+.modal-sh-complit-list__attachment:has(> *:nth-child(2)) > *:first-child {
+  flex: 1 0 50%;
 }
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  width: 70vw;
+
+.modal-sh-complit-list__attachment:not(:has(> *:nth-child(2))) > *:first-child {
+  width: 489px;
 }
-.left-block-modal {
-  width: 30vw;
-  animation: width-right 1s 1 ease;
+
+.modal-sh-complit-list__attachment :deep(.slider-yui-kit__wrapper) {
+  gap: 38px;
 }
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
+
+.modal-sh-complit-list__textarea {
 }
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
+
+.modal-sh-complit-list__bottom,
+.modal-sh-complit-list__buttons {
+  display: flex;
 }
-@keyframes width {
-  from {
-    width: 1vw;
-  }
-  to {
-    width: 70vw;
-  }
+
+.modal-sh-complit-list__bottom {
+  justify-content: space-between;
 }
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 30vw;
-  }
+
+.modal-sh-complit-list__buttons {
+  flex: 1 1 0;
+  display: flex;
+  gap: 20px;
 }
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
+
+.modal-sh-complit-list__buttons:nth-child(2) {
+  justify-content: center;
 }
-@keyframes width-replace {
-  from {
-    width: 70vw;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 30vw;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
+
+.modal-sh-complit-list__buttons:last-child {
+  justify-content: flex-end;
 }
 </style>

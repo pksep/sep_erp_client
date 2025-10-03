@@ -1,10 +1,12 @@
+import { IModalShComplitUpdateEmitTemplate } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
 import { ModelShComplit, ModelShipments } from '@sep-erp-server/zod-shared';
 
 export interface IOrderComplitTableProps {
   shComplits: ModelShComplit[];
 }
 
-export interface IOrderComplitTableEmit {
+export interface IOrderComplitTableEmit
+  extends IModalShComplitUpdateEmitTemplate {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
 }
