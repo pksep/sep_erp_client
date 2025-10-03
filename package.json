@@ -4,12 +4,11 @@
   "packageManager": "pnpm@10.2.0+sha256.72f1630812107c8723eb5be4517725f3e13f09cfd8f71571cf29f23ce318bdb7",
   "private": true,
   "scripts": {
-    "serve": "vite --mode development --open",
+    "start:dev": "vite --mode development --open",
     "build": "vite build",
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
-    "serve:prod": "vite preview",
-    "cy": "cypress open",
+    "start": "vite preview",
     "prepare": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js && lefthook install"
   },
   "dependencies": {
