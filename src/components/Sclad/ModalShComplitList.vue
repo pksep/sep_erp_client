@@ -117,10 +117,12 @@
 
   <ModalShComlitUpdate
     :open="!!state.selectShComplitId"
-    :complit="{ id: state.selectShComplitId }"
+    :complit-id="state.selectShComplitId"
     :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShComplitId}`"
-    @close="handleCloseShComlit"
+    @unmount-close="handleCloseShComlit"
+    @unmount-comeback="handleComebackShComplit"
   />
+
   <ModalShipments
     :open="state.shipmentModal"
     :id-shipments="state.selectShipmentId"
@@ -174,11 +176,25 @@ const openShipmentModal = (shipmentId: number): void => {
   state.shipmentModal = true;
 };
 
-const handleCloseShComlit = (isChanged: number): void => {
+const handleCloseShComlit = (): void => {
   state.selectShComplitId = null;
-  if (isChanged) {
-    closeModal();
-  }
+};
+
+const handleComebackShComplit = (id: number): void => {
+  let isDeleteComplit = false;
+  let isFoundComebackComplit = false;
+  state.shipmentList = state.shipmentList.filter(shComplit => {
+    if (shComplit.id === id) {
+      isFoundComebackComplit = true;
+      return false;
+    }
+
+    if (isFoundComebackComplit && shComplit.numberOrder && !isDeleteComplit) {
+      isDeleteComplit = true;
+      return false;
+    }
+    return true;
+  });
 };
 
 watch(
@@ -214,6 +230,9 @@ watch(
       });
 
       state.shipmentList = data;
+
+      console.log(state.shipmentList);
+
       state.loader = false;
     }
   }

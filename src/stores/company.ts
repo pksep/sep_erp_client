@@ -21,7 +21,9 @@ export const useCompanyStore = defineStore('company', {
     getOneCompany: (state): ModelCompany => state._oneCompany
   },
   actions: {
-    async fetchAllCompaniesPagination(data: CompaniesPaginationDtoZodType) {
+    async fetchAllCompaniesPagination(
+      data: Partial<CompaniesPaginationDtoZodType>
+    ) {
       const res = await Req(`api/companies/pagination`, {
         method: 'post',
         headers: {
