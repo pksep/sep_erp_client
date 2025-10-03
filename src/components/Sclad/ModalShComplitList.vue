@@ -115,7 +115,7 @@
     </div>
   </ModalRight>
 
-  <ModalShComlitUpdateNew
+  <ModalShComlitUpdate
     :open="!!state.selectShComplitId"
     :complit-id="state.selectShComplitId"
     :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShComplitId}`"
@@ -147,7 +147,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 
 const shipmentsStore = useShipmentStore();
 
@@ -181,20 +181,20 @@ const handleCloseShComlit = (): void => {
 };
 
 const handleComebackShComplit = (id: number): void => {
-  state.shipmentList = state.shipmentList.filter(
-    shComplit => shComplit.id !== id
-  );
-
-  let count = 0;
-  state.shipmentList.forEach(shComplit => {
-    if (shComplit.numberComplit) {
-      count++;
+  let isDeleteComplit = false;
+  let isFoundComebackComplit = false;
+  state.shipmentList = state.shipmentList.filter(shComplit => {
+    if (shComplit.id === id) {
+      isFoundComebackComplit = true;
+      return false;
     }
-  });
 
-  if (count === 0) {
-    state.shipmentList = [];
-  }
+    if (isFoundComebackComplit && shComplit.numberOrder && !isDeleteComplit) {
+      isDeleteComplit = true;
+      return false;
+    }
+    return true;
+  });
 };
 
 watch(
@@ -230,6 +230,9 @@ watch(
       });
 
       state.shipmentList = data;
+
+      console.log(state.shipmentList);
+
       state.loader = false;
     }
   }

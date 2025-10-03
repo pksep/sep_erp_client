@@ -188,7 +188,7 @@
           :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
         />
 
-        <ModalShComlitUpdateNew
+        <ModalShComlitUpdate
           :open="state.isShowComplitModal"
           :complit-id="state.selectedComplit?.id"
           :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
@@ -226,9 +226,9 @@ import {
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
-import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 
 defineOptions({
   name: 'OrderComplitTable'
