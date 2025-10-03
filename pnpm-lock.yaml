@@ -20,8 +20,8 @@ importers:
         specifier: ^1.12.0
         version: 1.12.0
       '@sep-erp-server/zod-shared':
-        specifier: 0.0.470
-        version: 0.0.470
+        specifier: 0.0.471
+        version: 0.0.471
       '@tiptap/core':
         specifier: ^3.5.1
         version: 3.5.1(@tiptap/pm@3.4.4)
@@ -1040,10 +1040,10 @@ packages:
         integrity: sha512-5EwMtOqvJMMa3HbmxLlF74e+3/HhwBTMcvt3nqVJgGCozO6hzIPOBlwm8mGVNR9SN2IJpxSnlxczyDjcn7qIyw==
       }
 
-  '@sep-erp-server/zod-shared@0.0.470':
+  '@sep-erp-server/zod-shared@0.0.471':
     resolution:
       {
-        integrity: sha512-MPYqwx9Pv+S80yamCU1dhdDT8yCO04FeyMjkn9q/0jT7T4oYHZixQE06wv4typtnKogmxh+7X5deUJWJhd7TMw==
+        integrity: sha512-0PiTz8aiYS0IlZf2ZZKPXfeaGz9E7nFCEF5h6daU4JyKUiL9WsnKHUNKdpBw29tB9lg0nhdPSBkvaaEq8+4ycQ==
       }
 
   '@shoelace-style/animations@1.2.0':
@@ -5349,7 +5349,6 @@ packages:
     engines: { node: '>=0.6.0', teleport: '>=0.2.0' }
     deprecated: |-
       You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
-
       (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
 
   qr-creator@1.0.0:
@@ -7137,7 +7136,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.12.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.470':
+  '@sep-erp-server/zod-shared@0.0.471':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21

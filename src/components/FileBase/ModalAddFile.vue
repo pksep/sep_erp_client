@@ -292,7 +292,7 @@ const checkUniqueName = debounce(async (): Promise<void> => {
   const pormises = [];
   for (const fileName of uniqueNames) {
     const checkFuncPromise = async (): Promise<void> => {
-      const id = await filesStore.checkNameUniq(fileName);
+      const id = Number(await filesStore.checkNameUniq(fileName));
       resultsMap.set(fileName, id);
     };
 

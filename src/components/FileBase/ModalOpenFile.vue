@@ -427,8 +427,8 @@ const state = reactive({
 });
 
 const checkUniqueName = debounce(async (): Promise<void> => {
-  const id = await filesStore.checkNameUniq(
-    state.name + '.' + state.typeFile.name
+  const id = Number(
+    await filesStore.checkNameUniq(state.name + '.' + state.typeFile.name)
   );
 
   state.noUnique = id !== 0 && id !== state.id;
@@ -462,7 +462,28 @@ const handleOpen = (url: string): void => {
     showMessage('', 'Нет ссылки на документ', 'w');
     return;
   }
-  window.open(url, '_blank');
+
+  if (state.typeFile?.get !== 'img') {
+    window.open(url, '_blank');
+    return;
+  }
+
+  const newWin = window.open('', '_blank');
+  const style = newWin.document.createElement('style');
+  style.textContent = `
+      *{ margin: 0; padding: 0; box-sizing: border-box; }
+      img {
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+      }
+    `;
+  newWin.document.head.appendChild(style);
+
+  const img = newWin.document.createElement('img');
+  img.src = url;
+  img.alt = state.name;
+  newWin.document.body.appendChild(img);
 };
 
 const handleDownload = async (fileName: string): Promise<void> => {
