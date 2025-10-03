@@ -47,7 +47,7 @@
           colspan="4"
           :data-testid="`${dataTestid}-HeadRow-Employee`"
         >
-          Занятость сотрудника на ПЗ
+          Занятость сотрудника
         </YTableTh>
 
         <YTableTh
