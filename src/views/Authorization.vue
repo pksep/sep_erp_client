@@ -187,11 +187,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSolidworksStore } from '@/stores/solidworks';
 
-const { getFilePath } = useFile();
-
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
-import useFile from '@/extensions/file/use-file';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 
 const usersStore = useUsersStore();
