@@ -171,7 +171,7 @@
         >
           <TableImage
             class="coming-table__image"
-            :ava-path="coming?.ava_path"
+            :ava-path="coming?.avaPath"
             :ava-alt="coming.name"
             :data-testid="`${dataTestid}-Row${coming.id}-TdImage-Image`"
           />
