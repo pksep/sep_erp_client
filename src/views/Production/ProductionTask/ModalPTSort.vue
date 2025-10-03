@@ -1,5 +1,6 @@
 <template>
   <ModalRight
+    class="modal-pt-sort"
     v-bind="props"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
@@ -35,7 +36,7 @@ dialog.modal-yui-kit {
   overflow-y: hidden;
 }
 
-:deep(.modal-yui-kit__modal-content) {
+.modal-pt-sort > :deep(.modal-yui-kit__modal-content) {
   width: 90vw !important;
 }
 </style>

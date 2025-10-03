@@ -100,7 +100,7 @@
             :rowspan="shComplit.shipped_shipments?.length + 1"
             class="order-complit-table__td"
           >
-            {{ shComplit.actualShipmentDate }}
+            {{ dateToFormat(convertUTCToLocal(shComplit.date_shipments_fakt)) }}
           </YTableTd>
 
           <YTableTd
@@ -118,15 +118,26 @@
         >
           <YTableTd
             class="order-complit-table__td"
-            @click.stop="togglePopoverComplectation(shipment.id, $event)"
+            @click.stop="
+              togglePopoverComplectation(
+                `${shComplit.id}-${shipment.id}`,
+                $event
+              )
+            "
           >
             <div class="order-complit-table__wrapper">
               <YPopover
-                :is-show="stateComplectationPopover.popoverOpen[shipment.id]"
+                :is-show="
+                  stateComplectationPopover.popoverOpen[
+                    `${shComplit.id}-${shipment.id}`
+                  ]
+                "
                 class="order-complit-table__popover"
                 :options="shipment.popovers"
                 :tooltip="$t('orderComplit.table.tooltip.complectation')"
-                @close="closePopoverComplectation(shipment.id)"
+                @close="
+                  closePopoverComplectation(`${shComplit.id}-${shipment.id}`)
+                "
               />
             </div>
           </YTableTd>
@@ -151,40 +162,46 @@
             class="order-complit-table__td order-complit-table__td_link"
             @click="handleOpenProduct(shipment.productId)"
           >
-            {{ shipment?.product?.name }}
-            <AlertTriangle
-              v-if="shipment?.product?.attention"
-              :text="shipment?.product?.description"
-            />
-            <DiscontinuedIcon v-if="shipment?.product?.discontinued" />
+            <TableNameCell
+              :attention="shipment?.product?.attention"
+              :description="shipment?.product?.description"
+              :discontinued="shipment?.product?.discontinued"
+            >
+              {{ shipment?.product?.name }}
+            </TableNameCell>
           </YTableTd>
         </YTableRowNew>
       </template>
 
-      <ModalDescription
-        :open="state.isShowDescriptionModal"
-        :parametrs="state.description"
-        :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
-        @unmount-close="unmountCloseDescriptionModal"
-      />
-      <ModalShComlitUpdate
-        :open="!!state.selectedComplit?.id"
-        :complit="state.selectedComplit"
-        :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
-        @close="state.selectedComplit = null"
-      />
-      <ModalShipmentComplect
-        v-if="state.isShowComplecationModal"
-        :shipment="state.selectedShipment"
-        :key="state.keyComplectation"
-        :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
-      />
+      <teleport to="body">
+        <ModalDescription
+          :open="state.isShowDescriptionModal"
+          :parametrs="state.description"
+          :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
+          @unmount-close="unmountCloseModal"
+        />
 
-      <ModalProduct
-        :open="state.isShowProductModal"
-        :id="state.selectedProductId"
-        @unmount="unmountCloseProductModal"
-      />
+        <ModalShipmentComplect
+          v-if="state.isShowComplecationModal"
+          :shipment="state.selectedShipment"
+          :key="state.keyComplectation"
+          :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
+        />
+
+        <ModalShComlitUpdate
+          :open="state.isShowComplitModal"
+          :complit-id="state.selectedComplit?.id"
+          :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectedComplit?.id}`"
+          @unmount-close="unmountCloseModal"
+          @unmount-comeback="unmountComebackShcomplit"
+          @unmount-update="unmountUpdateShcomplit"
+        />
+        <ModalProduct
+          :open="state.isShowProductModal"
+          :id="state.selectedProductId"
+          @unmount="unmountCloseModal"
+        />
+      </teleport>
     </template>
   </YTableNew>
 </template>
@@ -201,13 +218,17 @@ import {
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import { ModelShComplit, ModelShipments } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  ModelShComplit,
+  ModelShipments
+} from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 defineOptions({
   name: 'OrderComplitTable'
@@ -266,13 +287,17 @@ const unmountSearch = (value: string): void => {
   emit('unmount-search', value.trim());
 };
 
-const unmountCloseDescriptionModal = (): void => {
+const unmountCloseModal = (): void => {
+  state.isShowComplitModal = false;
   state.isShowDescriptionModal = false;
-};
-
-const unmountCloseProductModal = (): void => {
   state.isShowProductModal = false;
 };
+
+const unmountComebackShcomplit = (id: number): void =>
+  emit('unmount-comeback', id);
+
+const unmountUpdateShcomplit = (shComplit: ModelShComplit): void =>
+  emit('unmount-update', shComplit);
 
 watch(
   () => props.shComplits,
@@ -411,8 +436,9 @@ th.order-complit-table__th {
   background-color: #d1e3ff;
 }
 
-.order-complit-table__row:nth-child(2) .order-complit-table__td {
+.order-complit-table__row .order-complit-table__td {
   border-top: 0.5px solid transparent;
+  border-bottom: 0.5px solid var(--border-grey);
 }
 
 .order-complit-table__row .order-complit-table__td:first-child {
@@ -420,6 +446,12 @@ th.order-complit-table__th {
 }
 .order-complit-table__row_complit .order-complit-table__td:first-child {
   border-left: none;
+}
+
+.order-complit-table__row_complit:has(+ .order-complit-table__row)
+  > .order-complit-table__td {
+  border-top: 0.5px solid transparent;
+  border-bottom: 0.5px solid var(--border-grey);
 }
 
 .order-complit-table__td {

@@ -46,6 +46,9 @@ export const useActionsStore = defineStore('actions', {
           this.addActionsPagination(res);
         }
       }
+
+      console.log('res', res);
+
       return res;
     },
     async fetchActionWithChilds(id: number): Promise<ModelActions> {
