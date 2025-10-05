@@ -324,8 +324,6 @@ const init = (): void => {
       {
         value: 'ПЗ по оборудованию',
         function: () => {
-          console.log(item);
-
           if (item.currentEmployee.length === 0) {
             showMessage(
               '',
