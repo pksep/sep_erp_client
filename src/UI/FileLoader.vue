@@ -5,6 +5,7 @@
     class="drag-and-drop"
     :data-testid="props.dataTestid"
   />
+
   <ModalAddFile
     v-if="state.openAddFile"
     :open="state.openAddFile"
@@ -13,29 +14,40 @@
     @close="closeModal"
     :data-testid="`${props.dataTestid}-ModalAddFile`"
   />
+
+  <DropZone
+    :drop-position="props.dropPosition"
+    :drop-title="props.dropTitle"
+    @files-dropped="fileDropped"
+  />
 </template>
 
 <script setup lang="ts">
 import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
 import { reactive, watch } from 'vue';
-import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
+import { IFileLoaderProps } from '@/UI/interfaces/interfaces';
+import DropZone from '@/UI/DropZone.vue';
 
-const props = withDefaults(defineProps<IDragDropFileProps>(), {});
+const props = withDefaults(defineProps<IFileLoaderProps>(), {
+  dropTitle: 'Загрузить файл'
+});
 const emits = defineEmits(['unmount']);
 
 const state = reactive({
-  docFiles: [],
+  docFiles: [] as File[],
   openAddFile: false
 });
 
-const unmount = res => emits('unmount', res);
+const unmount = (res: any) => emits('unmount', res);
 
-const fileDropped = data => (state.docFiles = [...data]);
+const fileDropped = (data: File[]) => {
+  state.docFiles = [...data];
+};
 
 watch(
   () => state.docFiles,
   () => {
-    state.openAddFile = true;
+    if (state.docFiles.length) state.openAddFile = true;
   }
 );
 
@@ -45,19 +57,8 @@ const closeModal = (): void => {
 </script>
 
 <style scoped>
-[v-cloak] {
-  display: none;
-}
-
-.main {
-  width: 700px;
-  height: 300px;
-  margin: 200px;
-}
-
-.hover_files {
-  background: rgb(110, 110, 110);
-  color: black;
+.drag-and-drop {
+  height: 64px !important;
 }
 
 :global(.dnd-yui-kit__label) {
