@@ -259,6 +259,7 @@ import {
   ITableEquipmentByProductionTaskProps
 } from '@/components/Production/interface';
 import usePopover from '@/extensions/popover/use-popover';
+import { showMessage } from '@/utils';
 import { Table } from 'sep-yui';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -323,6 +324,16 @@ const init = (): void => {
       {
         value: 'ПЗ по оборудованию',
         function: () => {
+          console.log(item);
+
+          if (item.currentEmployee.length === 0) {
+            showMessage(
+              '',
+              'У данного оборудования отсутствуют производственные задания',
+              'e'
+            );
+            return;
+          }
           const { href } = router.resolve({
             name: 'task-by-equipment',
             params: {
