@@ -61,11 +61,7 @@
               />
             </YTooltip>
 
-            <span
-              v-if="!state.isCollapsed"
-              class="text-item"
-              data-testid="LeftMenu-List-ItemText"
-            >
+            <span class="text-item" data-testid="LeftMenu-List-ItemText">
               {{ $tt(item.label) }}
             </span>
           </li>
@@ -175,6 +171,7 @@ ul.menu__list {
 }
 
 .menu__list-item span.text-item {
+  overflow: hidden;
   color: var(--text-black);
   font-size: 14px;
 }
@@ -212,6 +209,7 @@ ul.menu__list {
 
 .menu__list-group-circle {
   width: 6px;
+  margin-block: 7px;
   height: 6px;
   border-radius: 50%;
   background-color: var(--grey7);
@@ -235,6 +233,18 @@ ul.menu__list {
     &::before {
       background-color: transparent;
     }
+  }
+
+  .menu__list-item {
+    gap: 0;
+    width: 44px;
+    overflow: hidden;
+    padding-inline: 10px;
+  }
+
+  .text-item {
+    min-width: 142px;
+    opacity: 0;
   }
 }
 
