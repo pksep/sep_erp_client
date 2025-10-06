@@ -2,7 +2,7 @@ import useCalendar from '@/extensions/use-calendar';
 import { useShipmentStore } from '@/stores/shipments';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat, ModelShComplit } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -19,10 +19,12 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     page: number;
     searchString: string;
+    items: ModelShComplit[];
   }>({
     isScrolling: false,
     page: 0,
-    searchString: ''
+    searchString: '',
+    items: []
   });
 
   watch(
@@ -47,6 +49,10 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     }
   );
 
+  watch(getShComplits, () => {
+    state.items = getShComplits.value;
+  });
+
   const fetchShComplitPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
       const date = getTimeForRequest(range.value);
@@ -56,6 +62,8 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
         searchString: state.searchString,
         dateRange: date
       });
+
+      state.items = getShComplits.value;
 
       return res;
     };

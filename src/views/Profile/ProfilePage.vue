@@ -32,6 +32,7 @@ import getFormData from '@/utils/formData/get-form-data';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
+import { v4 } from 'uuid';
 
 defineOptions({
   name: 'ProfilePage'
@@ -103,7 +104,7 @@ const unmountsSaveUser = async (
             type: '',
             version: 1,
             description: '',
-            name: files.avatar.name,
+            name: v4() + '_' + files.avatar.name,
             newVersion: false,
             ava: true
           }

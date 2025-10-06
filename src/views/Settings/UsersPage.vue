@@ -134,6 +134,7 @@ import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/documents';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { v4 } from 'uuid';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -259,7 +260,7 @@ const unmountsSaveUser = async (
           type: '',
           version: 1,
           description: '',
-          name: files.avatar.name,
+          name: v4() + '_' + files.avatar.name,
           newVersion: false,
           ava: true
         }

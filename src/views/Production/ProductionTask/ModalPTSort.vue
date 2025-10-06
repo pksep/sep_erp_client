@@ -1,12 +1,14 @@
 <template>
   <ModalRight
+    class="modal-pt-sort"
     v-bind="props"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
   >
     <CreateProductionTask
-      :production-operation-type="props.productionOperationType"
-      :production-task-id="props.productionTaskId"
+      :production-operation-type
+      :production-task-id
+      :exclude-ids
       @unmount-add-position="unmountAddPosition"
     />
   </ModalRight>
@@ -35,7 +37,7 @@ dialog.modal-yui-kit {
   overflow-y: hidden;
 }
 
-:deep(.modal-yui-kit__modal-content) {
+.modal-pt-sort > :deep(.modal-yui-kit__modal-content) {
   width: 90vw !important;
 }
 </style>

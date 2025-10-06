@@ -3,7 +3,7 @@
     <template #default>
       <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
       <PageSteps
-        :translate-x="state.inModal ? -20 : 220"
+        :translate-x="state.inModal ? -20 : state.isCollapsedMenu ? 40 : 220"
         :class="{ 'in-modal': state.inModal }"
         ref="stepsRef"
         :disabled-next="!state.selectedPositionPO.length"
@@ -234,9 +234,11 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { handleScroll } from '@/utils/pagination';
 import PageSteps from '@/components/BasePage/PageSteps.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
+import { useGlobalStore } from '@/stores/global';
 
 const route = useRoute();
 const productionTaskStore = useProductionTaskStore();
+const globalStore = useGlobalStore();
 
 const emits = defineEmits(['unmount-add-position']);
 const props = defineProps<ICreateProductionTask>();
@@ -283,7 +285,8 @@ const state = reactive({
       item.productionOperatioins.every(item => item.selectedUsers.length > 0)
     )
   ),
-  inModal: !!props.productionTaskId
+  inModal: !!props.productionTaskId,
+  isCollapsedMenu: computed(() => globalStore.getCollapsedMenu)
 });
 
 const stepsRef = ref<InstanceType<(typeof PageSteps)['default']>>();
@@ -342,7 +345,8 @@ const unmountRefreshFilter = async (
     searchStr: filters.searchStr,
     range: filters.range,
     sortReadiness: filters.sortReadiness,
-    typeOperationIds: filters.typeOperationIds
+    typeOperationIds: filters.typeOperationIds,
+    excludeIds: props.excludeIds
   };
 
   const detailSorting: IDescriptionFilters = {
