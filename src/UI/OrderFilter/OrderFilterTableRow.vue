@@ -3,11 +3,13 @@
     :product="item.productName"
     :buyer="item.buyerName"
     ref="tooltip"
+    data-testid="OrderFilterTooltip"
   >
     <template #default="{ handleMouseEnter, handleMouseLeave }">
       <YTableRowNew
         :key="item.id"
         class="order-filter-table-row"
+        :data-testid="`OrderFilterTableRow-Row-${item.id}`"
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
         v-bind="$attrs"
@@ -21,6 +23,7 @@
               size="small"
               v-model="item.selected"
               class="order-filter-table-row__checkbox"
+              :data-testid="`OrderFilterTableRow-Checkbox-${item.id}`"
               @click.stop
               @change="(isSelected: boolean) => handleSelect(item, isSelected)"
             />
@@ -29,6 +32,7 @@
 
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__td_link order-filter-table-row__cell"
+          :data-testid="`OrderFilterTableRow-Name-${item.id}`"
           @click.stop="handleClick"
         >
           {{ item.name }}
@@ -36,6 +40,7 @@
 
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
+          :data-testid="`OrderFilterTableRow-UrgentDate-${item.id}`"
         >
           <template v-if="item.urgentDate">
             {{ item.urgentDate }}
@@ -46,6 +51,7 @@
 
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
+          :data-testid="`OrderFilterTableRow-PlaneDate-${item.id}`"
         >
           {{ item.planeDate || '-' }}
         </YTableTd>
