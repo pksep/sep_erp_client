@@ -23,13 +23,12 @@
           user: {
             name: state.getAuth ? state.getAuth.login : '',
             role: state.getAuth?.role?.name || '',
-            avatar: state.getAuth?.role?.avatar || '/img/avatar.svg'
+            avatar: state.avatar
           },
           languages: {
             items: ['en', 'ru'],
             defaultValue: i18n.global.locale.value
           },
-          avatar: '',
           closeAfterClick: true
         }"
         @click="(val: any) => transitions(val)"
@@ -39,18 +38,20 @@
   </header>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
+import useFile from '@/extensions/file/use-file';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const state = reactive({
-  clocks: new Date().toLocaleString('ru-RU'),
-  date: new Date(),
+const { getLoadFile } = useFile();
 
+const state = reactive({
+  date: new Date(),
+  avatar: null,
   getAuth: computed(() => authStore.getAuth)
 });
 
@@ -69,16 +70,25 @@ const transitions = (options: string): void => {
   }
 };
 
-const idInterval = () =>
-  setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);
-idInterval();
-
 const languageSwitch = lang => {
   i18n.global.locale.value = lang.value;
   document.documentElement.lang = i18n.global.locale.value;
 };
 
-onBeforeUnmount(() => clearInterval(idInterval()));
+watch(
+  () => authStore.getAuth,
+  async () => {
+    if (authStore.getAuth.image) {
+      const res = await getLoadFile(authStore.getAuth.image);
+      state.avatar = res.url;
+    }
+
+    if (!state.avatar) {
+      state.avatar = '/img/avatar.svg';
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>

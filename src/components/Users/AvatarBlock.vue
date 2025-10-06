@@ -1,18 +1,7 @@
 <template>
   <div class="avatar-block" data-testid="AvatarBlock">
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
-      <template v-if="url && state.isAvalibleImg">
-        <BaseImage :src="state.formatedUrl" />
-      </template>
-
-      <YIcon
-        v-else
-        name="profile"
-        :width="110"
-        :height="110"
-        class="avatar-block__icon"
-        data-testid="AvatarBlock-Icon"
-      />
+      <Avatar :src="state.formatedUrl" editable :width="200" />
     </div>
 
     <div
@@ -41,8 +30,8 @@ import {
   IAvatarBlockProps
 } from '@/components/Users/interfaces/interfaces';
 import useFile from '@/extensions/file/use-file';
-import BaseImage from '@/UI/Files/BaseImage.vue';
-import { computed, ComputedRef, reactive, watch } from 'vue';
+import Avatar from '@/UI/Avatar/Avatar.vue';
+import { reactive, watch } from 'vue';
 
 defineOptions({
   name: 'AvatarBlock'
@@ -54,37 +43,27 @@ const props = defineProps<IAvatarBlockProps>();
 const emit = defineEmits<IAvatarBlockEmit>();
 
 const state = reactive<{
-  formatedUrl: ComputedRef<string>;
-  isAvalibleImg: boolean;
+  formatedUrl: string | null;
 }>({
-  formatedUrl: computed(() => {
-    if (props.url.split(':')[0] === 'blob') return props.url;
-    const fullPath = props.url;
-    return fullPath;
-  }),
-  isAvalibleImg: false
+  formatedUrl: props.url
 });
 
 const getAvailableImg = async (): Promise<void> => {
-  const img = new Image();
-  if (state.formatedUrl.split(':')[0] === 'blob') {
-    img.src = state.formatedUrl;
-  } else {
-    const response = await getLoadFile(state.formatedUrl);
+  if (state.formatedUrl.startsWith('blob:')) return;
 
-    if (response) {
-      img.src = response.url;
-    }
+  const response = await getLoadFile(state.formatedUrl);
+
+  if (response) {
+    state.formatedUrl = response.url;
   }
-
-  img.onload = () => (state.isAvalibleImg = true);
-  img.onerror = () => (state.isAvalibleImg = false);
 };
 
 watch(
   () => props.url,
-  newUrl => {
-    if (newUrl) {
+  () => {
+    state.formatedUrl = props.url;
+
+    if (props.url) {
       getAvailableImg();
     }
   },
