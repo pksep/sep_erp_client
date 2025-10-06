@@ -325,6 +325,14 @@ const init = (): void => {
       {
         value: 'Онлайн табло по ПЗ',
         function: () => {
+          if (item.currentEmployee.length === 0) {
+            showMessage(
+              '',
+              'У данного пользователя отсутствуют производственные задания',
+              'e'
+            );
+            return;
+          }
           const { href } = router.resolve({
             name: 'sclad-board-production',
             query: {
