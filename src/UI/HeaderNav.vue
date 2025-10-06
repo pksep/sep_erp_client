@@ -1,20 +1,5 @@
 <template>
   <header class="header" data-testid="Header">
-    <div class="logo header__logo" data-testid="Header-Logotype">
-      <div
-        class="logo__cont"
-        @click="handleClick()"
-        data-testid="Header-Logotype-Click"
-      >
-        <img
-          data-testid="Header-Logotype-Image"
-          class="logo__img"
-          src="@/assets/img/logo.svg"
-          alt="logo"
-        />
-      </div>
-    </div>
-
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
       <YButton
@@ -70,10 +55,6 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth)
 });
 
-const handleClick = () => {
-  router.push('/');
-};
-
 const emits = defineEmits(['exit']);
 const transitions = (options: string): void => {
   switch (options) {
@@ -114,7 +95,7 @@ watch(
 .header {
   width: 100vw;
   height: 68px;
-  padding: 10px 25px;
+  padding: 10px 25px 10px 300px;
   display: grid;
   grid-auto-flow: column;
   justify-content: space-between;
@@ -138,13 +119,6 @@ watch(
   text-transform: uppercase;
   color: #9cbeff;
   display: block;
-}
-
-.logo__cont {
-  display: flex;
-  gap: 6.5px;
-  align-items: center;
-  cursor: pointer;
 }
 
 .header__user-menu {

@@ -5,6 +5,11 @@ export const useMenuItems: {
   accessKey?: string;
 }[] = [
   {
+    name: '',
+    icon: '',
+    label: 'leftMenu.basics'
+  },
+  {
     name: 'main',
     icon: 'mainPage',
     label: 'leftMenu.generalPage',
@@ -15,6 +20,11 @@ export const useMenuItems: {
     icon: 'chartLine',
     label: 'leftMenu.results',
     accessKey: 'workResult'
+  },
+  {
+    name: '',
+    icon: '',
+    label: 'leftMenu.bases'
   },
   {
     name: 'baseproduct',
@@ -67,6 +77,11 @@ export const useMenuItems: {
     icon: 'shippingTasks',
     label: 'leftMenu.issueShipments',
     accessKey: 'issueShipments'
+  },
+  {
+    name: '',
+    icon: '',
+    label: 'leftMenu.other'
   },
   {
     name: 'sclad',

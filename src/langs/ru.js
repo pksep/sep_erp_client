@@ -237,7 +237,10 @@ export default {
     reclamation: 'Рекламация',
     archive: 'Архив',
     contacts: 'База контактов',
-    companies: 'База компаний'
+    companies: 'База компаний',
+    basics: 'Основное',
+    bases: 'Базы',
+    other: 'Остальное'
   },
   production: {
     metalworking: 'Металлообработка',

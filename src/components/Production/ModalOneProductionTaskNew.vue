@@ -149,6 +149,7 @@
           :open="state.isShowCreateProductionModal"
           :production-task-id="state.task?.id"
           :production-operation-type="state.task?.working_type"
+          :exclude-ids="choosedAssembleOrMetalloworkingIds"
           @unmount-close="unmountCloseModal"
           @unmount-add-position="unmountAddPosition"
         />
@@ -205,8 +206,6 @@ const props = withDefaults(defineProps<IModalProductionTaskOneNewProps>(), {
 });
 const emit = defineEmits<IModalProductionTaskOneEmit>();
 
-const users = computed(() => userStore.getUsers);
-
 const state = reactive<{
   loader: boolean;
   task: (ModelProductionTask & { workingPosition: any[]; idx: number }) | null;
@@ -226,6 +225,10 @@ const state = reactive<{
   isShowCreateProductionModal: false,
   keyModal: 0
 });
+const users = computed(() => userStore.getUsers);
+const choosedAssembleOrMetalloworkingIds = computed(() =>
+  state.items.map(item => item.id)
+);
 
 /**
  * Обрабатывает закрытие основного модального окна
@@ -324,8 +327,11 @@ const handleOpenNewProduction = (): void => {
  * Обновляет данные
  */
 const handleRefresh = async (): Promise<void> => {
-  await updateProductionTask();
-  await init();
+  const res = await updateProductionTask();
+
+  if (res) {
+    await init();
+  }
 };
 
 /**
