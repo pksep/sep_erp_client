@@ -42,9 +42,11 @@
               </div>
             </div>
           </section>
+
           <section class="editor__specification">
             <div class="editor__specification__header">
               <h3 class="editor__headings">Выбор типа и подтипа</h3>
+
               <YButton
                 size="small"
                 type="ghost"
@@ -56,6 +58,7 @@
                 {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
               </YButton>
             </div>
+
             <div>
               <SelectMaterialTypeTable
                 title="Тип (Тип профиля заготовки)"
@@ -71,6 +74,7 @@
                       : null
                 "
               />
+
               <SelectMaterialTypeTable
                 title="Подтип (Материал заготовки)"
                 :type="PaginationTableTypes.subtype"
@@ -86,50 +90,74 @@
               />
             </div>
           </section>
+
           <section class="editor__additional">
             <div
               class="editor__characteristic"
               v-if="state.showCharacteristics"
             >
               <h3 class="editor__headings">Характеристики</h3>
+
               <CharacteristicsMaterial v-model="state.characteristics" />
             </div>
 
             <div class="editor__parameters">
               <h3 class="editor__headings">Параметры</h3>
-              <div>
+
+              <div class="editor__units">
                 <span>Единицы измерения:</span>
-                <label v-if="Boolean(state.entity.unitsMeasurement[0])"
-                  ><span>Шт</span>
+
+                <YDropdown
+                  class="editor__units-dropdown minor"
+                  :options="unitsOptions"
+                />
+
+                <label v-if="Boolean(state.entity.unitsMeasurement[0])">
+                  <span>Шт</span>
+
                   <YCheckbox
                     v-model="state.entity.unitsMeasurement[0].used"
                     size="big"
-                /></label>
-                <label v-if="Boolean(state.entity.unitsMeasurement[1])"
-                  ><span>л</span>
+                  />
+                </label>
+
+                <label v-if="Boolean(state.entity.unitsMeasurement[1])">
+                  <span>л</span>
+
                   <YCheckbox
                     v-model="state.entity.unitsMeasurement[1].used"
                     size="big"
-                /></label>
-                <label v-if="Boolean(state.entity.unitsMeasurement[2])"
-                  ><span>кг</span>
+                  />
+                </label>
+
+                <label v-if="Boolean(state.entity.unitsMeasurement[2])">
+                  <span>кг</span>
+
                   <YCheckbox
                     v-model="state.entity.unitsMeasurement[2].used"
                     size="big"
-                /></label>
-                <label v-if="Boolean(state.entity.unitsMeasurement[3])"
-                  ><span>м</span>
+                  />
+                </label>
+
+                <label v-if="Boolean(state.entity.unitsMeasurement[3])">
+                  <span>м</span>
+
                   <YCheckbox
                     v-model="state.entity.unitsMeasurement[3].used"
                     size="big"
-                /></label>
-                <label v-if="Boolean(state.entity.unitsMeasurement[4])"
-                  ><span>мКуб</span>
+                  />
+                </label>
+
+                <label v-if="Boolean(state.entity.unitsMeasurement[4])">
+                  <span>мКуб</span>
+
                   <YCheckbox
                     v-model="state.entity.unitsMeasurement[4].used"
                     size="big"
-                /></label>
+                  />
+                </label>
               </div>
+
               <YTableSimple
                 class="table-yui-kit"
                 data-testid="CreatorMaterial-Table-Options"
@@ -139,16 +167,21 @@
                     <th class="table-yui-kit__th colored" width="42%">
                       Наименование
                     </th>
+
                     <th class="table-yui-kit__th colored" width="22%">ЕИ</th>
+
                     <th class="table-yui-kit__th colored" width="34%">
                       Значение
                     </th>
                   </tr>
                 </thead>
+
                 <tbody class="table-yui-kit__tbody">
                   <tr class="table-yui-kit__tr">
                     <td class="table-yui-kit__td">Срок поставки</td>
+
                     <td class="table-yui-kit__td text-center">дн (дни)</td>
+
                     <td class="table-yui-kit__td">
                       <YInputNumber
                         class="editor__parameters__input initial"
@@ -165,6 +198,7 @@
 
             <div class="editor__providers">
               <h3 class="editor__headings">Поставщики</h3>
+
               <YTableSimple
                 class="table-yui-kit"
                 v-if="state.entity.providers.length > 0"
@@ -172,12 +206,15 @@
                 <thead class="table-yui-kit__thead">
                   <tr class="table-yui-kit__tr">
                     <th class="table-yui-kit__th colored" width="193">ИНН</th>
+
                     <th class="table-yui-kit__th colored" width="275">
                       Наименование
                     </th>
+
                     <th class="table-yui-kit__th colored" width="50"></th>
                   </tr>
                 </thead>
+
                 <tbody class="table-yui-kit__tbody">
                   <tr
                     class="table-yui-kit__tr"
@@ -185,7 +222,9 @@
                     :key="provider.id"
                   >
                     <td class="table-yui-kit__td">{{ provider.inn }}</td>
+
                     <td class="table-yui-kit__td">{{ provider.name }}</td>
+
                     <td class="table-yui-kit__td small center">
                       <YButton
                         type="ghost"
@@ -198,6 +237,7 @@
                   </tr>
                 </tbody>
               </YTableSimple>
+
               <div
                 v-if="state.hasAccess"
                 :class="{ 'justify-end': state.entity.providers.length > 0 }"
@@ -301,6 +341,7 @@ import type {
   ModelSubtypeMaterial
 } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import { IOption } from '@/components/interface';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -386,6 +427,29 @@ const state = reactive({
   typeMaterial: null,
   subtypeMaterial: null
 });
+
+const unitsOptions = computed<IOption<number>[]>(() => [
+  {
+    key: 1,
+    value: 'шт'
+  },
+  {
+    key: 2,
+    value: 'л'
+  },
+  {
+    key: 3,
+    value: 'кг'
+  },
+  {
+    key: 4,
+    value: 'м'
+  },
+  {
+    key: 5,
+    value: 'мКуб'
+  }
+]);
 
 const emits = defineEmits(['save']);
 
@@ -591,6 +655,7 @@ watch(
         state.entity.unitsMeasurement[0].used = true;
       }, 100);
     }
+    console.log(state.entity.unitsMeasurement);
   },
   { deep: true }
 );
