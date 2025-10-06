@@ -1,5 +1,8 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import Cookies from 'universal-cookie';
+import { useAuthStore } from '@/stores/auth';
+const cookies = new Cookies(null, { path: '/', sameSite: 'lax' });
 import {
   GetUsersDto,
   IGetArchiveEntities,
@@ -57,6 +60,49 @@ export const useUsersStore = defineStore('users', {
         method: 'post',
         body: data
       });
+
+      if (res && typeof res.id === 'number') {
+        const sessionKey = `userSession-${res.id}`;
+        const existing = cookies.get(sessionKey);
+        if (existing) {
+          const updatedSession = {
+            id: res.id,
+            tabel: res.tabel,
+            login: res.login,
+            image: res.image
+          };
+          cookies.set(sessionKey, updatedSession, { maxAge: 86400 });
+          // also update in-memory sessionHistory if currently loaded
+          if (this._sessionHistory && this._sessionHistory.id === res.id) {
+            this._sessionHistory = updatedSession;
+          }
+        }
+
+        try {
+          const authStore = useAuthStore();
+          const currentAuth = authStore._auth;
+          if (currentAuth && currentAuth.id === res.id) {
+            const updatedAuth = { ...currentAuth, ...res };
+            authStore._auth = updatedAuth;
+            localStorage.setItem('auth', JSON.stringify(updatedAuth));
+            if (
+              authStore._sessionHistory &&
+              authStore._sessionHistory.id === res.id
+            ) {
+              const updatedSession = {
+                id: res.id,
+                tabel: res.tabel,
+                login: res.login,
+                image: res.image
+              };
+              authStore._sessionHistory = updatedSession;
+              cookies.set(sessionKey, updatedSession, { maxAge: 86400 });
+            }
+          }
+        } catch {
+          return;
+        }
+      }
 
       return res;
     },
@@ -177,7 +223,7 @@ export const useUsersStore = defineStore('users', {
           body: JSON.stringify(data)
         });
 
-        return res;
+        return Number(res);
       } catch {
         return;
       }

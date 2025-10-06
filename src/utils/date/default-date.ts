@@ -1,6 +1,5 @@
 import type { IRangeForDatePicker } from 'sep-yui';
 import { getUTCDate } from '@/utils/date/get-utc-date';
-import { ModelOperation, OperationTime } from '@sep-erp-server/zod-shared';
 
 export const areDatesEqual = (date1: Date, date2: Date): boolean => {
   if (!date1 || !date2) return false;
@@ -18,6 +17,7 @@ export const getTimeMinutes = (minutes: number): string => {
   return `${hour} / ${minutesFormated}`;
 };
 
+// используется для запроса фильтрации
 export const getTimeForRequest = (
   range: IRangeForDatePicker
 ): IRangeForDatePicker => {
@@ -37,34 +37,5 @@ export const getTimeForRequest = (
       1
   );
 
-  console.log(
-    new Date(newRange.end.getTime()),
-    newRange.end.getTimezoneOffset()
-  );
-
   return newRange;
-};
-
-export const handleCalculateTime = (
-  operation: ModelOperation,
-  quantity: number
-): number => {
-  const operationTime = new OperationTime(operation, quantity);
-
-  return operationTime.count;
-};
-
-export const calculateTotalProductionTime = (
-  operations: ModelOperation[],
-  productionQuantity: number
-): number => {
-  return (
-    operations?.reduce((prev, currentOperation) => {
-      const currentTime = handleCalculateTime(
-        currentOperation,
-        productionQuantity
-      );
-      return prev + currentTime;
-    }, 0) || 0
-  );
 };

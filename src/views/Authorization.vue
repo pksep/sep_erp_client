@@ -68,17 +68,12 @@
               options-classes="authorization__block-sessions__account-info__login"
             >
               <template #header>
-                <picture
+                <Avatar
+                  :src="session.image"
+                  :width="60"
+                  data-testid="sessions__account__picture__image"
                   class="authorization__block-sessions__account__picture"
-                  data-testid="Authorization-SelectListAccount-Picture"
-                >
-                  <img
-                    class="authorization__block-sessions__account__picture__image"
-                    :src="getAvatar(session.id)"
-                    alt="аватар пользователя"
-                    data-testid="Authorization-SelectListAccount-Picture"
-                  />
-                </picture>
+                />
                 <h3
                   class="authorization__block-sessions__account__title"
                   data-testid="Authorization-SelectList-Title"
@@ -185,8 +180,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, onBeforeMount, reactive } from 'vue';
-import { showMessage, getImageString } from '@/utils';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { showMessage } from '@/utils';
 import { type NavigationFailure, useRoute, useRouter } from 'vue-router';
 
 import { useAuthStore } from '@/stores/auth';
@@ -195,6 +189,7 @@ import { useSolidworksStore } from '@/stores/solidworks';
 
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
+import Avatar from '@/UI/Avatar/Avatar.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -222,21 +217,6 @@ const state = reactive({
 });
 
 const unAuth = (): void => authStore.unAuth();
-
-const getAvatar = (id: number): string => {
-  if (state.loading) return `/img/avatar.svg`;
-  return state.image.find(item => item.id == id)?.url;
-};
-
-const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
-  const profiles = state.loginData?.profiles || state.sessions;
-  return await Promise.all(
-    profiles.map(async item => ({
-      id: item.id,
-      url: await getImageString(PATH_TO_FILE_CDN, item.image)
-    }))
-  );
-};
 
 const login = async ({
   login,
@@ -305,7 +285,6 @@ onMounted(async () => {
     }
     console.error(err);
   }
-  state.image = await getAvatarImages();
   state.loading = false;
 });
 </script>
@@ -454,11 +433,6 @@ figure.authorization__block-session__figure {
 .authorization__block-sessions__account__picture {
   grid-area: a;
   margin-bottom: -3px;
-  & .authorization__block-sessions__account__picture__image {
-    border-radius: 50%;
-    width: 60px;
-    height: 60px;
-  }
 }
 
 .authorization__block-sessions__account-info__section {

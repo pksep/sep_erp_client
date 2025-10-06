@@ -208,7 +208,7 @@ input[type='range'] {
 
 .link {
   cursor: pointer;
-  color: var(--blue20);
+  color: var(--blue20) !important;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
@@ -1337,7 +1337,6 @@ div.content-modal-right-menu {
   flex-direction: column;
   padding: 10px;
   margin: 40px;
-  margin-left: 260px;
   padding-top: 40px;
   padding-bottom: 15px;
 }

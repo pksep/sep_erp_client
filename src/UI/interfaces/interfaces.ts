@@ -1,7 +1,12 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { IDataTestidProp } from '@/utils/types/types';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  EnumCompanyType,
+  ModelComment
+} from '@sep-erp-server/zod-shared';
+import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 type listItem = {
   id: number;
@@ -106,7 +111,12 @@ export interface IDatePicterRangeProps extends IDataTestidProp {
   fromTodayTime?: boolean;
 }
 
-export interface IDragDropFileProps extends IDataTestidProp {
+export interface IDropZoneProps {
+  dropPosition?: 'full' | 'left' | 'right';
+  dropTitle?: string;
+}
+
+export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
   typeGetFile?: string;
   singleFileMode?: boolean;
   title?: string;
@@ -137,7 +147,9 @@ export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
   parametrs?: string;
 }
 
-export interface IModalDescriptionEmit extends IYModalEmit {}
+export interface IModalDescriptionEmit extends IYModalEmit {
+  (e: 'unmount-add', comment: ModelComment): void;
+}
 
 export interface IModalPromptMiniProps extends IDataTestidProp {
   text: string;
@@ -224,3 +236,14 @@ export interface IAccordionButton extends IDataTestidProp {
   isOpen: boolean;
   type?: 'default' | 'white';
 }
+
+export interface IGetCommentsProps extends IDataTestidProp {
+  entityId: number;
+  entityType: ActionEntityTypes;
+}
+
+export interface ICommentItemView extends IComment, IGetCommentsProps {}
+
+export interface IModalCommentsProps
+  extends Partial<ICommentItemView>,
+    IYModal {}

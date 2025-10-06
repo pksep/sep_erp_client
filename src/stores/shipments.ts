@@ -12,10 +12,10 @@ import {
   ChangeDateUrgencyDto,
   ModelShipments,
   ShipmentsListPaginationResponseDto,
-  ShComplitUpdateDto,
   ModelShComplit,
   IPaginationReturnData,
-  QueueStatusEnum
+  QueueStatusEnum,
+  copyObject
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -64,7 +64,7 @@ export const useShipmentStore = defineStore('shipments', {
     },
     async fetchShComplitPagination(
       data: ShipmentCheckPaginationDto
-    ): Promise<boolean> {
+    ): Promise<IPaginationReturnData<ModelShComplit>> {
       const res = await Req(`api/shipments/shcheck/pagination`, {
         method: 'post',
         headers: {
@@ -77,15 +77,25 @@ export const useShipmentStore = defineStore('shipments', {
       if (!res) return null;
 
       this.allShipmentsComplitPagination(res);
-      return true;
+      return res;
     },
-    async fetchCreateShUpdate(data: ShComplitUpdateDto): Promise<boolean> {
+
+    /**
+     *
+     * @param {ShComplitUpdateDto} data
+     * @returns
+     */
+    async fetchCreateShUpdate(data: FormData): Promise<ModelShComplit> {
       const res = await Req(`api/shipments/shcheckupdate`, {
         method: 'post',
         body: data
       });
 
-      return Boolean(res);
+      if (!res) return null;
+
+      this.replaceShipments(res);
+
+      return res;
     },
 
     async fetchShComplitById(id: number): Promise<ModelShComplit> {
@@ -274,6 +284,34 @@ export const useShipmentStore = defineStore('shipments', {
     allShipmentsComplitPagination(result) {
       this._shComplits = this._shComplits.concat(result.rows);
       this._shComplitsCount = result.rows.length ? result.count : 0;
+    },
+    /**
+     * Заменяет существующий элемент новыми данными
+     *
+     * Используется в связке с fetchCreateShUpdate
+     * @param shipments
+     * @returns
+     */
+    replaceShipments(shipments: ModelShComplit): void {
+      const arrItemShipment = this._shComplits.find(
+        shComplit => shComplit.id === shipments.id
+      );
+
+      if (!arrItemShipment) return;
+
+      const copyItem = copyObject(arrItemShipment);
+
+      copyItem.description = shipments.description;
+      copyItem.documents = shipments.documents;
+      copyItem.number_complit = shipments.number_complit;
+      copyItem.date_shipments_fakt = shipments.date_shipments_fakt;
+      copyItem.shipped_shipments = shipments.shipped_shipments;
+      copyItem.company_id = shipments.company_id;
+
+      this._shComplits = this._shComplits.map(el => {
+        if (el.id === shipments.id) return copyItem;
+        return el;
+      });
     },
     pushAddShipments(result) {
       this._shipments = result;

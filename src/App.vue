@@ -4,7 +4,7 @@
     <HeadersNav @exit="unAuth" />
     <MenuItem :active-menu="activeMenu" />
     <UserActionNotificationsVue />
-    <div class="container">
+    <div :class="{ container: true, container__large: state.isCollapsed }">
       <YBreadCrumbs
         v-if="breadcrumbs"
         :items="breadcrumbs"
@@ -37,14 +37,19 @@ import { useAuthStore } from '@/stores/auth';
 import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 import { useNavigationStore } from './stores/navigation';
+import { useGlobalStore } from '@/stores/global';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 const navigationStore = useNavigationStore();
+const globalStore = useGlobalStore();
 
 const state = reactive({
-  renderApplication: computed(() => authStore.getAuth && route.path !== '/oidc')
+  renderApplication: computed(
+    () => authStore.getAuth && route.path !== '/oidc'
+  ),
+  isCollapsed: computed(() => globalStore.getCollapsedMenu)
 });
 
 const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
@@ -128,35 +133,19 @@ button {
   border: 1px solid #d3d3d3;
 }
 
-.calendar-input {
-  width: 100px;
-  height: 22px;
-}
-
-.input-periud {
-  width: 40px;
-  height: 22px;
-}
-
 a {
   text-decoration: none;
   color: #000 !important;
 }
 
-.width-350 {
-  width: 350px;
-}
-
-.scrolls-type-490 {
-  height: 490px !important;
-}
-
-.cont {
-  float: left;
-}
-
 .container {
+  margin-left: 230px;
   margin-right: 15px;
+  transition: margin-left 0.3s;
+
+  &.container__large {
+    margin-left: 60px;
+  }
 }
 
 .block {

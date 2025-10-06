@@ -237,11 +237,11 @@
             </YButton>
           </div>
 
-          <FileUpload
+          <FileLoader
             v-if="(isEdit || isCreated) && hasAccess"
-            multiple
             data-testid="UsersBlock-Block-4-Flex-column-FileUpload"
-            @unmount-change="unmountsChooseFile"
+            @unmount="unmountsChooseFile"
+            drop-position="full"
           />
 
           <YButton
@@ -346,7 +346,6 @@
 </template>
 
 <script setup lang="ts">
-import FileUpload from '@/components/FileUpload/FileUpload';
 import AvatarBlock from '@/components/Users/AvatarBlock.vue';
 import {
   IUsersBlockEmit,
@@ -387,6 +386,7 @@ import RequisitsContactInfo from '@/components/Users/RequisitsContactInfo.vue';
 import { useAuthStore } from '@/stores/auth';
 import { EnumSubdivision } from '@sep-erp-server/zod-shared';
 import { $tt } from '@/utils/translate';
+import FileLoader from '@/UI/FileLoader.vue';
 
 defineOptions({
   name: 'UsersBlock'

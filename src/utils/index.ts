@@ -2,7 +2,6 @@ import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import { areDatesEqual } from './date/default-date';
 import { sha256 } from 'js-sha256';
-import { keyBy } from 'lodash';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
 import type { OptionsObject } from 'sep-yui';
 
@@ -44,19 +43,6 @@ const showMessage = (
 const checkIsArrayExist = (arr: any[]): boolean =>
   arr.map(el => el?.length).reduce((acc, a) => acc + a, 0) > 0;
 
-const getImageString = async (cdnURL: string, img: string): Promise<string> => {
-  const baseUrl = '/img';
-  if (!(!img && img === 'ava_defolt.png')) {
-    return `${baseUrl}/avatar.svg`;
-  }
-  const serverPath = `${cdnURL}${img}`;
-  const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
-  if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
-    return serverPath;
-  }
-  return `${baseUrl}/avatar.svg`;
-};
-
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.login }));
 
@@ -93,7 +79,7 @@ const checkNameExistingHandleUtilit = async (
   if (Object.prototype.hasOwnProperty.call(hashObjet, hash)) {
     entityWithSameNameId = hashObjet[hash];
   } else {
-    entityWithSameNameId = await checkFunction();
+    entityWithSameNameId = Number(await checkFunction());
     hashObjet[hash] = entityWithSameNameId;
   }
 
@@ -109,24 +95,23 @@ const checkNameExistingHandleUtilit = async (
 };
 
 const mergeAttributes = (original: any[], updates: any[]): any[] => {
-  const existingIds = new Set(original.map(e => e.id));
-  const updatesById = keyBy(
-    updates.filter(e => !existingIds.has(e.id)),
-    'id'
-  );
+  const byId = new Map();
 
-  const merged = original.map(e =>
-    updatesById[e.id] ? { ...e, ...updatesById[e.id] } : e
-  );
+  original.forEach(item => {
+    if (item?.id !== undefined) byId.set(item.id, item);
+  });
 
-  const additions = updates.filter(e => !existingIds.has(e.id));
-  return [...merged, ...additions];
+  updates.forEach(item => {
+    if (item?.id !== undefined)
+      byId.set(item.id, { ...byId.get(item.id), ...item });
+  });
+
+  return Array.from(byId.values());
 };
 
 export {
   showMessage,
   checkIsArrayExist,
-  getImageString,
   unwrapTitle,
   checkNameExistingHandleUtilit,
   areDatesEqual,

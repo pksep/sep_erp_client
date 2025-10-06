@@ -128,11 +128,11 @@
         </YTableTh>
 
         <YTableTh
-          class="table-complect__th table-complect__th_description_complect"
+          class="table-complect__th table-complect__th_comment"
           rowspan="2"
-          :data-testid="`${props.dataTestid}-Thead-descriptionComplect`"
+          :data-testid="`${props.dataTestid}-Thead-Comment`"
         >
-          Примечание
+          Комментарии
         </YTableTh>
 
         <YTableTh
@@ -416,9 +416,13 @@
           <YTableTd
             class="table-complect__td"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-descriptionComplect`"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-Comment`"
+            @click="state.selectedCommentEntity = item"
           >
-            {{ item.descriptionComplect || '-' }}
+            <div
+              class="comment-content link"
+              v-html="item.comment?.content || '<p>Оставьте комментарий</p>'"
+            />
           </YTableTd>
         </YTableRow>
 
@@ -506,6 +510,7 @@
           :assemblyId="state.selectedId"
           :data-testid="`TableComplect-ModalAddWaybill`"
           @close="unmountCloseModal"
+          @unmount-update-comment="handleUpdateComment"
         />
 
         <ModalCbed
@@ -558,6 +563,14 @@
           :assemble-id="state.selectedId"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalComments
+          :entity-id="state.selectedCommentEntity?.id || 0"
+          :entity-type="ActionEntityTypes.ass"
+          :open="Boolean(state.selectedCommentEntity)"
+          @unmount-close="unmountCloseModal"
+          @unmount-add="handleUpdateComment"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -586,9 +599,11 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import {
   ActionEntityTypes,
   IzdType,
+  ModelComment,
   PositionItemType
 } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
+import ModalComments from '@/UI/ModalComments.vue';
 
 defineOptions({
   name: 'TableComplectNew'
@@ -628,6 +643,7 @@ const state = reactive<{
   selectedId: number | null;
   selectedDescription: string;
   keyModal: number;
+  selectedCommentEntity: any;
 }>({
   isShowCbed: false,
   isShowProduct: false,
@@ -640,7 +656,8 @@ const state = reactive<{
   selectedDescription: '',
   items: [],
   selectedId: null,
-  keyModal: 0
+  keyModal: 0,
+  selectedCommentEntity: null
 });
 
 const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
@@ -656,7 +673,16 @@ const unmountCloseModal = (): void => {
   state.isShowDeficit = false;
   state.isShowAddWaybill = false;
   state.selectedId = null;
+  state.selectedCommentEntity = null;
 };
+
+const handleUpdateComment = (comment: ModelComment): void => {
+  const id = state.selectedCommentEntity?.id || state.selectedId;
+  const index = state.items.findIndex(item => item.id === id);
+
+  if (index > -1) state.items[index].comment = comment;
+};
+
 watch(
   () => props.items,
   () => {
@@ -764,8 +790,6 @@ onMounted(() => {
 .table-complect {
   min-height: 210px;
 }
-.table-complect__head-row {
-}
 
 .table-complect__head-row:nth-child(2) > *:first-child {
   border-left: 0.5px solid var(--border-grey);
@@ -818,7 +842,7 @@ th.table-complect__th {
   width: 88px;
 }
 
-.table-complect__th_description_complect {
+.table-complect__th_comment {
   width: 144px;
 }
 
@@ -854,21 +878,12 @@ th.table-complect__th {
   justify-content: center;
 }
 
-.table-complect__checkbox {
-}
-
 .table-complect .table-complect__tooltip {
   width: initial;
 }
 
 .table-complect__search {
   max-width: 580px;
-}
-
-.table-complect__row {
-}
-
-.table-complect__row_cbed {
 }
 
 .table-complect__row_kit:nth-child(2) > * {
@@ -893,18 +908,12 @@ th.table-complect__th {
   display: flex;
 }
 
-.table-complect__popover {
-}
-
 .table-complect__percent-wrapper {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 6.5ch;
   gap: 5px;
-}
-
-.table-complect__progress {
 }
 
 .table-complect__image {
@@ -925,5 +934,11 @@ th.table-complect__th {
 
 .table-complect__head-row_kits {
   color: var(--blue1);
+}
+
+.comment-content {
+  max-height: 85px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

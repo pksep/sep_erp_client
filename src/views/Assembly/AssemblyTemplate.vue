@@ -9,6 +9,7 @@
         <YButton
           class="order-filter__build"
           size="small"
+          :data-testid="`${props.dataTestid}-Filters-ButtonAssemblyByOperation`"
           type="outline"
           @click="openBuildOperation"
         >

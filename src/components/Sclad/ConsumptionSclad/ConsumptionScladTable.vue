@@ -368,10 +368,11 @@
 
         <ModalShComlitUpdate
           :open="state.isShowShComplit"
-          :complit="{ id: state.selectedShComplitId }"
+          :complit-id="state.selectedShComplitId"
           :data-testid="`${props.dataTestid}-ModalShComlitUpdate`"
-          @close="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
+
         <ModalExpendituresComplect
           :open="state.isShowComplectation"
           :entity-id="state.selectedId"
