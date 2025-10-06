@@ -4,12 +4,14 @@
       <col width="28px" />
       <col width="90px" />
       <col width="150px" />
-      <col width="70px" />
       <col width="90px" />
-      <col width="60px" />
-      <col width="70px" />
       <col width="90px" />
-      <col width="60px" />
+      <col width="90px" />
+      <col width="90px" />
+      <col width="90px" />
+      <col width="90px" />
+      <col width="90px" />
+      <col width="90px" />
       <col width="220px" />
     </template>
 
@@ -42,15 +44,15 @@
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_employee"
-          colspan="3"
+          colspan="4"
           :data-testid="`${dataTestid}-HeadRow-Employee`"
         >
-          Занятость сотрудника на ПЗ
+          Занятость сотрудника
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_employee-current"
-          colspan="3"
+          colspan="4"
           :data-testid="`${dataTestid}-HeadRow-EmployeeCurrent`"
         >
           Занятость на данный момент
@@ -73,42 +75,88 @@
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
-          Кол-во позиций
+          <YTooltip
+            class="table-user-by-production-task__tooltip"
+            position="top-left"
+            hint="Кол-во позиций по заказам склада и производственным заданиям"
+            hint-class="table-user-by-production-task__hint"
+          >
+            Кол-во позиций <br />
+            ЗС/ПЗ
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
-          Кол-во сущностей
+          <YTooltip
+            class="table-user-by-production-task__tooltip"
+            position="top-left"
+            hint="Кол-во сущностей  по заказам склада и производственным заданиям"
+            hint-class="table-user-by-production-task__hint table-user-by-production-task__hint_entity"
+          >
+            Кол-во сущностей <br />
+            ЗС/ПЗ
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
+        >
+          Время, ч/мин ЗС
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
-          Время, ч/мин
+          Время, ч/мин ПЗ
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-position"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountPosition`"
         >
-          Кол-во позиций
+          <YTooltip
+            class="table-user-by-production-task__tooltip"
+            position="top-left"
+            hint="Кол-во позиций по заказам склада и производственным заданиям"
+            hint-class="table-user-by-production-task__hint"
+          >
+            Кол-во позиций <br />
+            ЗС/ПЗ
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_count-entity"
           :data-testid="`${dataTestid}-HeadRow-Sub-CountEntity`"
         >
-          Кол-во сущностей
+          <YTooltip
+            class="table-user-by-production-task__tooltip"
+            position="top-left"
+            hint="Кол-во сущностей  по заказам склада и производственным заданиям"
+            hint-class="table-user-by-production-task__hint table-user-by-production-task__hint_entity"
+          >
+            Кол-во сущностей <br />
+            ЗС/ПЗ
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
+          class="table-user-by-production-task__th table-user-by-production-task__th_time"
+          :data-testid="`${dataTestid}-HeadRow-Sub-StorageTime`"
+        >
+          Время, ч/мин ЗС
         </YTableTh>
 
         <YTableTh
           class="table-user-by-production-task__th table-user-by-production-task__th_time"
           :data-testid="`${dataTestid}-HeadRow-Sub-Time`"
         >
-          Время, ч/мин
+          Время, ч/мин ПЗ
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -167,7 +215,7 @@
             {{ item.name }}
           </YTableTd>
 
-          <!-- Кол-во позиций -->
+          <!-- Кол-во позиций ЗС/ПЗ -->
           <YTableTd
             class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-CountPosition`"
@@ -175,10 +223,11 @@
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
           >
+            {{ item.employee.countStoragePosition }} /
             {{ item.employee.countPostion }}
           </YTableTd>
 
-          <!-- Кол-во сущностей -->
+          <!-- Кол-во сущностей ЗС/ПЗ -->
           <YTableTd
             class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-CountEntity`"
@@ -186,10 +235,22 @@
               item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
             "
           >
+            {{ item.employee.countStorageEntity }} /
             {{ item.employee.countEntity }}
           </YTableTd>
 
-          <!-- Время ч/мин -->
+          <!-- Время ч/мин ЗС -->
+          <YTableTd
+            class="table-user-by-production-task__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-StorageTime`"
+            :rowspan="
+              item.currentEmployee.length ? item.currentEmployee.length + 1 : 2
+            "
+          >
+            {{ item.employee.storageTime }}
+          </YTableTd>
+
+          <!-- Время ч/мин ПЗ -->
           <YTableTd
             class="table-user-by-production-task__td center"
             :data-testid="`${dataTestid}-Row${item.id}-Time`"
@@ -204,27 +265,37 @@
         <template v-if="item.currentEmployee.length !== 0">
           <YTableRow
             v-for="(operation, idx) in item.currentEmployee"
+            class="table-user-by-production-task__row table-user-by-production-task__row_operation"
             :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}`"
             :key="idx"
-            class="table-user-by-production-task__row table-user-by-production-task__row_operation"
+            @click="unmountSelectUser(item.id)"
           >
-            <!-- Кол-во позиций на данный момент -->
+            <!-- Кол-во позиций ЗС/ПЗ на данный момент -->
             <YTableTd
               class="table-user-by-production-task__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-CountPosition`"
             >
+              {{ operation.countStoragePosition }} /
               {{ operation.countPostion }}
             </YTableTd>
 
-            <!-- Кол-во сущностей на данный момент -->
+            <!-- Кол-во сущностей ЗС/ПЗ на данный момент -->
             <YTableTd
               class="table-user-by-production-task__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-CountEntity`"
             >
-              {{ operation.countEntity }}
+              {{ operation.countStorageEntity }} / {{ operation.countEntity }}
             </YTableTd>
 
-            <!-- Время ч/мин на данный момент -->
+            <!-- Время ч/мин ЗС на данный момент -->
+            <YTableTd
+              class="table-user-by-production-task__td center"
+              :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-StorageTime`"
+            >
+              {{ operation.storageTime }}
+            </YTableTd>
+
+            <!-- Время ч/мин ПЗ на данный момент -->
             <YTableTd
               class="table-user-by-production-task__td center"
               :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}-Time`"
@@ -255,6 +326,12 @@
           <YTableTd
             class="table-user-by-production-task__td"
             :data-testid="`${dataTestid}-Row${item.id}-NonOperation-CountEntity`"
+          />
+
+          <!-- Время ч/мин ЗС на данный момент -->
+          <YTableTd
+            class="table-user-by-production-task__td center"
+            :data-testid="`${dataTestid}-Row${item.id}-NonOperation-StorageTime`"
           />
 
           <YTableTd
@@ -457,5 +534,18 @@ th.table-user-by-production-task__th_operations {
 }
 
 .table-user-by-production-task__popover {
+}
+
+div.table-user-by-production-task__tooltip {
+  width: 100%;
+}
+
+:global(div.table-user-by-production-task__hint.tooltip-yui-kit__hint) {
+  --hint-width: 288px;
+  text-align: center;
+}
+
+:global(div.table-user-by-production-task__hint_entity.tooltip-yui-kit__hint) {
+  --hint-width: 299px;
 }
 </style>

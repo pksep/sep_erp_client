@@ -345,7 +345,8 @@ const unmountRefreshFilter = async (
     searchStr: filters.searchStr,
     range: filters.range,
     sortReadiness: filters.sortReadiness,
-    typeOperationIds: filters.typeOperationIds
+    typeOperationIds: filters.typeOperationIds,
+    excludeIds: props.excludeIds
   };
 
   const detailSorting: IDescriptionFilters = {

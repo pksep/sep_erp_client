@@ -2,9 +2,9 @@ import { ITableUserByProductionTaskItem } from '@/components/Production/interfac
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
+import { getTimeFromMinute } from '@/utils/time';
 import {
   EnumSubdivision,
   IUnicalUsers,
@@ -101,13 +101,19 @@ const useTableUserByProductionTask = (options?: IExtenstionOptions) => {
     return {
       employee: {
         countEntity: item.employment.quantityEntities,
+        countStorageEntity: item.employment.storageQuantityEntities,
         countPostion: item.employment.quantityPositions,
-        time: getTimeMinutes(item.employment.executionTime)
+        countStoragePosition: item.employment.storageQuantityPositions,
+        time: getTimeFromMinute(item.employment.executionTime),
+        storageTime: getTimeFromMinute(item.employment.storageExecutionTime)
       },
       currentEmployee: item.currentEmployment.map(current => ({
         countEntity: current.quantityEntities,
+        countStorageEntity: current.storageQuantityEntities,
         countPostion: current.quantityPositions,
-        time: getTimeMinutes(current.executionTime),
+        countStoragePosition: current.storageQuantityPositions,
+        time: getTimeFromMinute(current.executionTime),
+        storageTime: getTimeFromMinute(current.storageExecutionTime),
         operationName: current.full_name,
         operationId: current.tOperationId
       })),
