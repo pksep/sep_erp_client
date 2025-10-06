@@ -356,6 +356,7 @@ import {
   ITableUserByProductionTaskProps
 } from '@/components/Production/interface';
 import usePopover from '@/extensions/popover/use-popover';
+import { showMessage } from '@/utils';
 import { Table } from 'sep-yui';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -401,6 +402,14 @@ const init = (): void => {
       {
         value: 'Онлайн табло по ПЗ',
         function: () => {
+          if (item.currentEmployee.length === 0) {
+            showMessage(
+              '',
+              'У данного пользователя отсутствуют производственные задания',
+              'e'
+            );
+            return;
+          }
           const { href } = router.resolve({
             name: 'sclad-board-production',
             query: {
@@ -416,6 +425,14 @@ const init = (): void => {
       {
         value: 'ПЗ по пользователю',
         function: () => {
+          if (item.currentEmployee.length === 0) {
+            showMessage(
+              '',
+              'У данного пользователя отсутствуют производственные задания',
+              'e'
+            );
+            return;
+          }
           const { href } = router.resolve({
             name: 'task-by-user',
             params: {
