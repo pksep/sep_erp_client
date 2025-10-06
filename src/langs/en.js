@@ -166,7 +166,10 @@ export default {
     reclamation: 'Reclamation',
     archive: 'Archive',
     contacts: 'Contacts base',
-    companies: 'Companies base'
+    companies: 'Companies base',
+    basics: 'Basics',
+    bases: 'Bases',
+    other: 'Other'
   },
   production: {
     metalworking: 'Metalworking',
