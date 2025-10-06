@@ -1,6 +1,7 @@
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateEdizmDtoZodType,
+  ModelEdizm,
   UpdateEdizmDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -15,10 +16,12 @@ export const useEdizmStore = defineStore('edizm', {
     allTypeEdizm: state => state._typeEdizm
   },
   actions: {
-    async getAllEdizm(): Promise<void> {
+    async getAllEdizm(): Promise<ModelEdizm[]> {
       const edizm = await Reqi(`api/settings/edizm`);
 
       this.updateEdizm(edizm);
+
+      return edizm;
     },
 
     async getAllTypeEdizm(): Promise<void> {

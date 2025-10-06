@@ -105,57 +105,14 @@
               <h3 class="editor__headings">Параметры</h3>
 
               <div class="editor__units">
-                <span>Единицы измерения:</span>
+                <div class="editor__label-wrapper">
+                  <span class="editor__label">Базовая ЕИ:</span>
 
-                <YDropdown
-                  class="editor__units-dropdown minor"
-                  :options="unitsOptions"
-                />
-
-                <label v-if="Boolean(state.entity.unitsMeasurement[0])">
-                  <span>Шт</span>
-
-                  <YCheckbox
-                    v-model="state.entity.unitsMeasurement[0].used"
-                    size="big"
+                  <YDropdown
+                    class="editor__units-dropdown minor"
+                    :options="unitsOptions"
                   />
-                </label>
-
-                <label v-if="Boolean(state.entity.unitsMeasurement[1])">
-                  <span>л</span>
-
-                  <YCheckbox
-                    v-model="state.entity.unitsMeasurement[1].used"
-                    size="big"
-                  />
-                </label>
-
-                <label v-if="Boolean(state.entity.unitsMeasurement[2])">
-                  <span>кг</span>
-
-                  <YCheckbox
-                    v-model="state.entity.unitsMeasurement[2].used"
-                    size="big"
-                  />
-                </label>
-
-                <label v-if="Boolean(state.entity.unitsMeasurement[3])">
-                  <span>м</span>
-
-                  <YCheckbox
-                    v-model="state.entity.unitsMeasurement[3].used"
-                    size="big"
-                  />
-                </label>
-
-                <label v-if="Boolean(state.entity.unitsMeasurement[4])">
-                  <span>мКуб</span>
-
-                  <YCheckbox
-                    v-model="state.entity.unitsMeasurement[4].used"
-                    size="big"
-                  />
-                </label>
+                </div>
               </div>
 
               <YTableSimple
@@ -177,6 +134,22 @@
                 </thead>
 
                 <tbody class="table-yui-kit__tbody">
+                  <tr class="table-yui-kit__tr">
+                    <td class="table-yui-kit__td">Срок поставки</td>
+
+                    <td class="table-yui-kit__td text-center">дн (дни)</td>
+
+                    <td class="table-yui-kit__td">
+                      <YInputNumber
+                        class="editor__parameters__input initial"
+                        size="small"
+                        is-integer
+                        v-model="state.entity.deliveryTime"
+                        min="0"
+                      />
+                    </td>
+                  </tr>
+
                   <tr class="table-yui-kit__tr">
                     <td class="table-yui-kit__td">Срок поставки</td>
 
@@ -316,11 +289,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useAuthStore } from '@/stores/auth';
-import { useUsersStore } from '@/stores/users';
 import { sha256 } from 'js-sha256';
 import { useMaterialStore } from '@/stores/material';
 
@@ -338,13 +310,15 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type {
   ModelTypeMaterial,
-  ModelSubtypeMaterial
+  ModelSubtypeMaterial,
+  ModelEdizm
 } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { IOption } from '@/components/interface';
+import { useEdizmStore } from '@/stores/edizm';
 
-const usersStore = useUsersStore();
 const authStore = useAuthStore();
+const edizmStore = useEdizmStore();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const materialStore = useMaterialStore();
@@ -405,7 +379,6 @@ const state = reactive({
   showCharacteristics: false,
   hashObjet: {},
   idWithThisName: -1,
-  getLinkId: computed(() => materialStore.getLinkId),
   modals: {
     fileModal: false,
     showProvider: false,
@@ -413,7 +386,6 @@ const state = reactive({
     accessoryModal: false
   },
   editedParent: false,
-  getUsers: computed(() => usersStore.getUsers),
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
@@ -425,31 +397,17 @@ const state = reactive({
     }
   ]),
   typeMaterial: null,
-  subtypeMaterial: null
+  subtypeMaterial: null,
+  selectedUnitId: 3,
+  edizmUnits: [] as ModelEdizm[]
 });
 
-const unitsOptions = computed<IOption<number>[]>(() => [
-  {
-    key: 1,
-    value: 'шт'
-  },
-  {
-    key: 2,
-    value: 'л'
-  },
-  {
-    key: 3,
-    value: 'кг'
-  },
-  {
-    key: 4,
-    value: 'м'
-  },
-  {
-    key: 5,
-    value: 'мКуб'
-  }
-]);
+const unitsOptions = computed<IOption<number>[]>(() =>
+  state.edizmUnits.map(el => ({
+    key: el.id,
+    value: el.name
+  }))
+);
 
 const emits = defineEmits(['save']);
 
@@ -647,20 +605,23 @@ const setDefaultCharacteristics = () => {
   }
 };
 
-watch(
-  () => state.entity?.unitsMeasurement,
-  () => {
-    if (state.entity?.unitsMeasurement.every(u => !u.used)) {
-      setTimeout(() => {
-        state.entity.unitsMeasurement[0].used = true;
-      }, 100);
-    }
-    console.log(state.entity.unitsMeasurement);
-  },
-  { deep: true }
-);
+// watch(
+//   () => state.entity?.unitsMeasurement,
+//   () => {
+//     if (state.entity?.unitsMeasurement.every(u => !u.used)) {
+//       setTimeout(() => {
+//         state.entity.unitsMeasurement[0].used = true;
+//       }, 100);
+//     }
+//     console.log(state.entity.unitsMeasurement);
+//   },
+//   { deep: true }
+// );
 
 onMounted(async () => {
+  // Получаем все единицы измерения
+  state.edizmUnits = await edizmStore.getAllEdizm();
+  // устанавливаем характеристики по умолчанию
   setDefaultCharacteristics();
 });
 </script>
@@ -702,31 +663,6 @@ onMounted(async () => {
       font-size: 16px;
       font-weight: 400;
       line-height: 19.36px;
-    }
-
-    & > div {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-
-      & > span {
-        font-size: 16px;
-        font-weight: 700;
-        line-height: 19.36px;
-        color: var(--blue1);
-      }
-
-      & label {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 400;
-        line-height: 19.36px;
-        color: var(--black);
-        display: flex;
-        align-items: center;
-        gap: 5px;
-      }
     }
   }
 
@@ -952,6 +888,28 @@ onMounted(async () => {
     display: block !important;
     padding: 0 !important;
   }
+}
+
+.editor__label-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.editor__label {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 19.36px;
+  color: var(--blue1);
+}
+
+.editor__units-dropdown {
+  --width: 100px;
+  width: var(--width);
+}
+
+:deep(.editor__units-dropdown .dropdown-yui-kit__text) {
+  padding: 9px 0;
 }
 
 :deep(.editor__information-top button.button-yui-kit) {
