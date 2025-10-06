@@ -109,8 +109,10 @@
                   <span class="editor__label">Базовая ЕИ:</span>
 
                   <YDropdown
-                    class="editor__units-dropdown minor"
-                    :options="unitsOptions"
+                    class="editor__edizm-dropdown minor"
+                    :options="edizmOptions"
+                    :default-option="state.selectedUnitName"
+                    @change="unmountChangeBaseUnit"
                   />
                 </div>
               </div>
@@ -121,15 +123,16 @@
               >
                 <thead class="table-yui-kit__thead">
                   <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored" width="42%">
+                    <th class="table-yui-kit__th colored" width="32%">
                       Наименование
                     </th>
 
-                    <th class="table-yui-kit__th colored" width="22%">ЕИ</th>
+                    <th class="table-yui-kit__th colored" width="32%">ЕИ</th>
 
-                    <th class="table-yui-kit__th colored" width="34%">
+                    <th class="table-yui-kit__th colored" width="30%">
                       Значение
                     </th>
+                    <th class="table-yui-kit__th colored" width="9%" />
                   </tr>
                 </thead>
 
@@ -148,23 +151,91 @@
                         min="0"
                       />
                     </td>
-                  </tr>
 
-                  <tr class="table-yui-kit__tr">
-                    <td class="table-yui-kit__td">Срок поставки</td>
-
-                    <td class="table-yui-kit__td text-center">дн (дни)</td>
-
-                    <td class="table-yui-kit__td">
-                      <YInputNumber
-                        class="editor__parameters__input initial"
-                        size="small"
-                        is-integer
-                        v-model="state.entity.deliveryTime"
-                        min="0"
-                      />
+                    <td class="table-yui-kit__td small">
+                      <div class="center">
+                        <YButton
+                          type="ghost"
+                          size="small"
+                          class="editor__button editor__button_delete"
+                          disabled
+                        >
+                          <YIcon name="delete-small" />
+                        </YButton>
+                      </div>
                     </td>
                   </tr>
+
+                  <template v-if="state.units?.length">
+                    <tr
+                      v-for="unit in state.units"
+                      :key="unit.id"
+                      class="table-yui-kit__tr"
+                    >
+                      <td class="table-yui-kit__td">
+                        {{ unit.name }}
+                      </td>
+
+                      <td class="table-yui-kit__td">
+                        <YDropdown
+                          class="editor__units-dropdown minor"
+                          :options="unitOptions"
+                          :default-option="unit.short_name"
+                          :disabled="unit.id === state.selectedUnitId"
+                          @change="value => unmountChangeUnit(unit, value)"
+                        />
+                      </td>
+
+                      <td class="table-yui-kit__td">
+                        <YInputNumber
+                          class="editor__parameters__input initial"
+                          size="small"
+                          v-model="unit.convertRate"
+                          min="0"
+                        />
+                      </td>
+
+                      <td class="table-yui-kit__td small">
+                        <div class="center">
+                          <YButton
+                            type="ghost"
+                            size="small"
+                            class="editor__button editor__button_delete"
+                            :disabled="unit.id === state.selectedUnitId"
+                            @click="handleDeleteUnit(unit.id)"
+                          >
+                            <YIcon name="delete-small" />
+                          </YButton>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+
+                  <template v-if="state.units.length < edizmLength">
+                    <tr class="table-yui-kit__tr">
+                      <td class="table-yui-kit__td" colspan="4">
+                        <div class="center">
+                          <YButton
+                            class="editor__button editor__button_add"
+                            type="ghost"
+                            size="small"
+                            @click="handleAddUnit"
+                          >
+                            <template #left-icon>
+                              <YIcon
+                                class="editor__icon"
+                                name="plus"
+                                width="16"
+                                height="16"
+                              />
+                            </template>
+
+                            <template #default> Добавить </template>
+                          </YButton>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
                 </tbody>
               </YTableSimple>
             </div>
@@ -178,13 +249,13 @@
               >
                 <thead class="table-yui-kit__thead">
                   <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored" width="193">ИНН</th>
+                    <th class="table-yui-kit__th colored" width="36.5%">ИНН</th>
 
-                    <th class="table-yui-kit__th colored" width="275">
+                    <th class="table-yui-kit__th colored" width="53.5%">
                       Наименование
                     </th>
 
-                    <th class="table-yui-kit__th colored" width="50"></th>
+                    <th class="table-yui-kit__th colored" width="8.5%"></th>
                   </tr>
                 </thead>
 
@@ -198,14 +269,17 @@
 
                     <td class="table-yui-kit__td">{{ provider.name }}</td>
 
-                    <td class="table-yui-kit__td small center">
-                      <YButton
-                        type="ghost"
-                        size="small"
-                        @click="removeProvider(provider.id)"
-                      >
-                        <YIcon name="delete-small" />
-                      </YButton>
+                    <td class="table-yui-kit__td small">
+                      <div class="center">
+                        <YButton
+                          type="ghost"
+                          size="small"
+                          class="editor__button editor__button_delete"
+                          @click="removeProvider(provider.id)"
+                        >
+                          <YIcon name="delete-small" />
+                        </YButton>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -311,14 +385,21 @@ import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import type {
   ModelTypeMaterial,
   ModelSubtypeMaterial,
-  ModelEdizm
+  ModelEdizm,
+  IUnitsMeasurement
 } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { IOption } from '@/components/interface';
 import { useEdizmStore } from '@/stores/edizm';
+import useTransate from '@/extensions/use-translate';
+import { storeToRefs } from 'pinia';
+import { IUnitParametr } from '@/views/Materials/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const edizmStore = useEdizmStore();
+const { $tt } = useTransate();
+
+const { allEdizm } = storeToRefs(edizmStore);
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const materialStore = useMaterialStore();
@@ -398,16 +479,32 @@ const state = reactive({
   ]),
   typeMaterial: null,
   subtypeMaterial: null,
-  selectedUnitId: 3,
+  selectedUnitName: $tt('unitDefignation.pcs'),
+  selectedUnitId: 1,
+  units: [] as IUnitParametr[],
   edizmUnits: [] as ModelEdizm[]
 });
 
-const unitsOptions = computed<IOption<number>[]>(() =>
+const edizmLength = computed<number>(
+  () => allEdizm.value.filter(edizm => edizm.id !== 1).length
+);
+
+// Список опций для выбора базовой единицы измерения
+const edizmOptions = computed<IOption<number>[]>(() =>
   state.edizmUnits.map(el => ({
     key: el.id,
-    value: el.name
+    value: $tt(`unitDefignation`, el.short_name)
   }))
 );
+
+// Список опций для выбора единиц измерения, исключая уже выбранные
+const unitOptions = computed<IOption<number | null>[]>(() => {
+  const options: IOption<number | null>[] = [...edizmOptions.value];
+
+  return options
+    .filter(option => !state.units.find(unit => unit.id === option.key))
+    .filter(option => option.key !== 1);
+});
 
 const emits = defineEmits(['save']);
 
@@ -425,10 +522,73 @@ const unmountFileModal = (res): void => {
   closeFileModal();
 };
 
-const closeFileModal = () => (state.modals.fileModal = false);
+/**
+ * Обрабатывает изменения типа единицы измерения
+ * @param unit
+ * @param id
+ */
+const unmountChangeUnit = (unit: IUnitParametr, id: number): void => {
+  // Ищем единицу измерения
+  const edizm = allEdizm.value.find(edizm => edizm.id === id);
+
+  if (!edizm) return;
+  // устанавливаем значения единицы измерения
+  unit.id = edizm.id;
+  unit.short_name = $tt('unitDefignation', edizm.short_name);
+  unit.name = $tt('unitDefignation', edizm.name);
+};
+
+/**
+ * Обрабатывает изменения базовой единицы измерения
+ * @param id
+ */
+const unmountChangeBaseUnit = (id: number): void => {
+  const edizm = allEdizm.value.find(edizm => edizm.id === id);
+
+  if (!edizm) return;
+
+  state.selectedUnitName = $tt('unitDefignation', edizm.short_name);
+  state.selectedUnitId = edizm.id;
+
+  // Ищем единицу измерения в текущем массиве
+  const findUnit = state.units.find(unit => unit.id === id);
+
+  // Если нет, то добавляем новую единицу измерения
+  if (!findUnit && id !== 1) {
+    addUnit({
+      id: edizm.id,
+      convertRate: 1,
+      name: $tt('unitDefignation', edizm.name),
+      short_name: $tt('unitDefignation', edizm.short_name)
+    });
+  }
+};
+
+const closeFileModal = () => {
+  state.modals.fileModal = false;
+};
 
 const unmountProviderModal = (res): void => {
   state.entity.providers = res;
+};
+
+/**
+ * Обрабатывает клик по кнопке "Добваить" в таблице параметров
+ *
+ * Добавляет поле единицы измерения
+ */
+const handleAddUnit = (): void => {
+  addUnit();
+};
+
+/**
+ * Обрабатывает нажатие кнопки "Удалить" в таблице параметров у единиц измерений
+ *
+ * Удаляет единицу измерения из массива
+ * @param id
+ */
+const handleDeleteUnit = (id: number): void => {
+  state.units = state.units.filter(unit => unit.id !== id);
 };
 
 const removeProvider = (providerId: number): void => {
@@ -530,6 +690,16 @@ const isCharactersticsFilled = (): boolean => {
   return true;
 };
 
+const isUnitCheck = (): boolean => {
+  for (const unit of state.units) {
+    if (unit.id === null) {
+      showMessage('', 'Необходимо выбрать единицу измерения.', 'w');
+      return false;
+    }
+  }
+  return true;
+};
+
 const save = async (): Promise<void> => {
   if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
@@ -563,10 +733,12 @@ const save = async (): Promise<void> => {
     'characteristics',
     JSON.stringify(state.characteristics)
   );
-  state.formData.append(
-    'units_measurement',
-    JSON.stringify(state.entity.unitsMeasurement)
-  );
+
+  const units = getUnitsForRequest();
+
+  if (!isUnitCheck()) return;
+
+  state.formData.append('units_measurement', JSON.stringify(units));
   state.formData.append(
     'companyIds',
     JSON.stringify(state.entity.providers.map(p => p.id))
@@ -584,8 +756,80 @@ const addProvider = () => {
   state.modals.showProvider = true;
 };
 
+/**
+ * Добавляет поле единицы измерения
+ * @param unit
+ */
+const addUnit = (
+  unit: IUnitParametr = {
+    id: null,
+    convertRate: 1,
+    name: 'Используемая ЕИ',
+    short_name: 'Не выбрано'
+  }
+): void => {
+  // Если единица измерения уже есть, то обновляем
+  const unitItem = state.units.find(unitItem => unitItem.id === unit.id);
+
+  if (unitItem) {
+    Object.assign(unitItem, unit);
+  }
+
+  // Если кол-во элементов в массиве меньше кол-ва единиц измерения, то добавляем новый элемент
+  if (state.units.length < edizmLength.value) {
+    state.units.push(unit);
+    // Если кол-во элементов в массиве больше или равно кол-ву единиц измерений, то обновляем
+    // первый попавшийся не определенный элемент
+  } else {
+    for (const unitItem of state.units) {
+      if (unitItem.id === null) {
+        Object.assign(unitItem, unit);
+        break;
+      }
+    }
+  }
+};
+
+/**
+ * Форматирует единицы измерений для запроса на сервер
+ */
+const getUnitsForRequest = (): IUnitsMeasurement[] => {
+  const requestUnits: IUnitsMeasurement[] = [];
+
+  // Ищем "Шт", т.к. из ui он исключен
+  const pscUnit = state.entity.unitsMeasurement.find(unit => unit.id === 1);
+
+  // Добавляем его из тела ответа с сервера
+  if (pscUnit) {
+    requestUnits.push({
+      unitTypeId: pscUnit.unitTypeId,
+      convertRate: pscUnit.convertRate,
+      isBase: pscUnit.id === state.selectedUnitId
+    });
+    // если нет, то добавляем в ручную
+  } else {
+    requestUnits.push({
+      convertRate: 1,
+      unitTypeId: 1,
+      isBase: state.selectedUnitId === 1
+    });
+  }
+
+  // Добавляем остальные заполненые единицы измерения
+  requestUnits.push(
+    ...state.units.map(unit => {
+      return {
+        unitTypeId: unit.id,
+        convertRate: unit.convertRate,
+        isBase: state.selectedUnitId === unit.id
+      };
+    })
+  );
+
+  return requestUnits;
+};
+
 const setDefaultCharacteristics = () => {
-  state.entity = Object.assign(entity.value, {});
   if (entity.value['characteristics']) {
     state.characteristics = entity.value['characteristics'];
   }
@@ -605,22 +849,69 @@ const setDefaultCharacteristics = () => {
   }
 };
 
-// watch(
-//   () => state.entity?.unitsMeasurement,
-//   () => {
-//     if (state.entity?.unitsMeasurement.every(u => !u.used)) {
-//       setTimeout(() => {
-//         state.entity.unitsMeasurement[0].used = true;
-//       }, 100);
-//     }
-//     console.log(state.entity.unitsMeasurement);
-//   },
-//   { deep: true }
-// );
+/**
+ * Устанавливает базувую единицу измерения
+ */
+const setDefaultUnitsMeasurement = (): void => {
+  // Если нет единиц измерения, то выходим
+  if (!state.entity.unitsMeasurement.length) return;
+
+  // Получаем базовую единицу измерения
+  const baseUnit = state.entity.unitsMeasurement.find(unit => unit.isBase);
+
+  // если нет базовой единицы измерения, то выходим
+  if (!baseUnit) return;
+
+  // Получаем полный объект единицы измерения для получения  short_name
+  const baseEdizm = allEdizm.value.find(
+    edizm => edizm.id === baseUnit.unitTypeId
+  );
+
+  // устанавилваем базовую единицу
+  state.selectedUnitName = $tt('unitDefignation', baseEdizm.short_name);
+  state.selectedUnitId = baseEdizm.id;
+};
+
+/**
+ * Устанавливает полученные единицы измерения в массив
+ */
+const setUnitsMeasurement = (): void => {
+  // если нет единиц измерения, то выходим
+  if (!state.entity.unitsMeasurement.length) return;
+
+  const units: IUnitParametr[] = state.entity.unitsMeasurement
+    // Фильтруем только те, которые указаны в бд
+    .filter(unit => allEdizm.value.find(edizm => edizm.id === unit.unitTypeId))
+    // Убираем из выборки "Шт"
+    .filter(unit => unit.unitTypeId !== 1)
+    // получаем данные для таблицы
+    .map(unit => {
+      const edizm = allEdizm.value.find(edizm => edizm.id === unit.unitTypeId);
+
+      return {
+        id: edizm.id,
+        name: $tt('unitDefignation', edizm.name),
+        short_name: $tt('unitDefignation', edizm.short_name),
+        convertRate: unit.convertRate,
+        isBase: unit.isBase
+      };
+    });
+
+  // Устанавливаем значение
+  state.units = units;
+};
 
 onMounted(async () => {
+  state.entity = Object.assign(entity.value, {});
   // Получаем все единицы измерения
   state.edizmUnits = await edizmStore.getAllEdizm();
+
+  // Устанавилваем базовую еденицу измерения
+  setDefaultUnitsMeasurement();
+
+  // Заполняем табличку полученными единицами измерения
+  setUnitsMeasurement();
+
   // устанавливаем характеристики по умолчанию
   setDefaultCharacteristics();
 });
@@ -644,6 +935,10 @@ onMounted(async () => {
   padding: 15px;
   min-height: calc(100vh - 409px);
 
+  @media (max-width: 1700px) {
+    grid-column: 1 / span 2;
+  }
+
   & h3 {
     margin: 0;
   }
@@ -656,7 +951,6 @@ onMounted(async () => {
     & .editor__parameters__input {
       --background: var(--blue9);
       width: 100%;
-      max-width: 160px;
     }
 
     & label span {
@@ -698,12 +992,14 @@ onMounted(async () => {
       & td.table-yui-kit__td {
         padding: 3px 8px;
         text-align: left;
+        hyphens: auto;
+        overflow-wrap: anywhere;
 
         &.small {
           padding-block: 0;
         }
 
-        &.center {
+        & .center {
           display: flex;
           justify-content: center;
         }
@@ -715,6 +1011,10 @@ onMounted(async () => {
         & button.button-yui-kit {
           padding: 2px;
           margin: 0;
+
+          &.editor__button_add {
+            padding: 0 75px;
+          }
 
           & .icon-yui-kit {
             color: var(--color, var(--red5));
@@ -738,6 +1038,9 @@ onMounted(async () => {
 }
 
 .editor__specification {
+  @media (max-width: 1700px) {
+    grid-column: 1 / span 2;
+  }
   & .editor__specification__header {
     display: flex;
     align-items: center;
@@ -903,9 +1206,28 @@ onMounted(async () => {
   color: var(--blue1);
 }
 
-.editor__units-dropdown {
+.editor__edizm-dropdown {
   --width: 100px;
   width: var(--width);
+}
+
+.editor__units-dropdown {
+  --width: 126px;
+  width: var(--width);
+}
+button.editor__button_delete {
+  padding: 0;
+  min-height: auto;
+}
+
+button.editor__button_delete:disabled {
+  background: transparent;
+  --color: var(--grey7);
+}
+
+button.editor__button_add {
+  padding: 0 75px;
+  --color: var(--black2);
 }
 
 :deep(.editor__units-dropdown .dropdown-yui-kit__text) {

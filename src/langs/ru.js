@@ -366,7 +366,7 @@ export default {
   },
   unitDefignation: {
     m2: 'м2',
-    d: 'д',
+    d: 'дн (дни)',
     m: 'м',
     mm: 'мм',
     kg: 'кг',
