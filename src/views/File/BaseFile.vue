@@ -212,10 +212,6 @@ const exitModalAttach = (): void => {
 </script>
 
 <style scoped>
-:global(.container) {
-  margin-left: 240px;
-}
-
 h3.base-file__heading {
   margin-bottom: 15px;
   margin-top: 8px;
