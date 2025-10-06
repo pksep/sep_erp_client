@@ -27,10 +27,8 @@ import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import printJS from 'print-js';
 import { $tt } from '@/utils/translate';
-import {
-  calculateTotalProductionTime,
-  getTimeMinutes
-} from '@/utils/date/default-date';
+import { getTimeMinutes } from '@/utils/date/default-date';
+import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 
 const useMetalloworkinTable = (options?: {
   decorators: IExtensionDecorators & {

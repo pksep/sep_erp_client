@@ -111,7 +111,12 @@ export interface IDatePicterRangeProps extends IDataTestidProp {
   fromTodayTime?: boolean;
 }
 
-export interface IDragDropFileProps extends IDataTestidProp {
+export interface IDropZoneProps {
+  dropPosition?: 'full' | 'left' | 'right';
+  dropTitle?: string;
+}
+
+export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
   typeGetFile?: string;
   singleFileMode?: boolean;
   title?: string;

@@ -3,3 +3,13 @@ import { IDataTestidProp } from '@/utils/types/types';
 export interface ITableProgressCellProps extends IDataTestidProp {
   percent: number;
 }
+
+export interface ITableUserCellProps extends IDataTestidProp {
+  login: string | undefined | null;
+}
+
+export interface ITableUserCellEmit {
+  (e: 'unmount-choose'): void;
+  (e: 'unmount-click-label'): void;
+  (e: 'unmount-reset'): void;
+}

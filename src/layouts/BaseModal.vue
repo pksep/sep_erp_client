@@ -413,12 +413,14 @@ const changeKolvo = (value: string, item: IListType): void => {
       );
     } else {
       item.quantity = newValue;
+      state.isDisabledAdd = false;
     }
   } else {
     if (!newValue || newValue < 0.01) {
       showMessage('', 'Запрещено вводить числа меньше 0.01.', 'w');
     } else {
       item.quantity = newValue;
+      state.isDisabledAdd = false;
     }
   }
 };

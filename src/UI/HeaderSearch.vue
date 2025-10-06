@@ -94,6 +94,7 @@ const search = async (value: string) => {
 <style scoped>
 .header__search {
   width: 533px;
+  margin-left: calc(50vw - 533px);
   & div.search-yui-kit {
     height: 40px !important;
   }
