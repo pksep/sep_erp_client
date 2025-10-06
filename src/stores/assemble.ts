@@ -60,7 +60,7 @@ export const useAssembleStore = defineStore('assemble', {
       return res;
     },
     async getAssembleKitById(id: number): Promise<ModelAssembleKit> {
-      const res = await Req(`api/assemble/complectkit/${id}`);
+      const res = await Req(`api/assemble/complect-kit/${id}`);
 
       if (!res) return null;
 
@@ -224,7 +224,7 @@ export const useAssembleStore = defineStore('assemble', {
     async fetchCreateAssembleKit(
       data: CreateAssembleKitDtoType
     ): Promise<ModelAssembleKit | void> {
-      const res = await Req(`api/assemble/complectkit/create`, {
+      const res = await Req(`api/assemble/complect-kit/create`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -253,7 +253,7 @@ export const useAssembleStore = defineStore('assemble', {
       data: AssembleKitPaginateDtoZodType
     ): Promise<void> {
       const res: IPaginationReturnData<ModelAssembleKit> = await Req(
-        `api/assemble/complectkit/getall/`,
+        `api/assemble/complect-kit/get-all/`,
         {
           method: 'post',
           headers: {
@@ -269,14 +269,16 @@ export const useAssembleStore = defineStore('assemble', {
       this.allAssemble(res);
     },
     async fetchСountDisactiveKits(type: IzdType | 'all'): Promise<number> {
-      const res = await Req(`api/assemble/complectkit/disactive/count/${type}`);
+      const res = await Req(
+        `api/assemble/complect-kit/disactive/count/${type}`
+      );
       if (!res) return null;
 
       return res;
     },
     async fetchСountActiveKitsById(id: number, type: IzdType): Promise<number> {
       const res = await Req(
-        `api/assemble/complectkit/active/count/${id}/${type}`
+        `api/assemble/complect-kit/active/count/${id}/${type}`
       );
       if (!res) return null;
 
@@ -343,7 +345,7 @@ export const useAssembleStore = defineStore('assemble', {
       assembly_id: number
     ): Promise<ModelAssembleKit[] | never> {
       const result = await Reqi(
-        `api/assemble/complectkit/getbyassembly/${assembly_id}`
+        `api/assemble/complect-kit/getbyassembly/${assembly_id}`
       );
       return result;
     },
@@ -352,7 +354,7 @@ export const useAssembleStore = defineStore('assemble', {
       userId: number;
     }): Promise<void> {
       const res = await Req(
-        `api/assemble/complectkit/update-responsible/${data.id}/${data.userId}`
+        `api/assemble/complect-kit/update-responsible/${data.id}/${data.userId}`
       );
       if (!res) return null;
 
@@ -362,7 +364,7 @@ export const useAssembleStore = defineStore('assemble', {
     async fetchUpdateAssembleKit(
       data: UpdateAssembleKitDtoZodType
     ): Promise<boolean> {
-      const res = await Req(`api/assemble/complectkit/update`, {
+      const res = await Req(`api/assemble/complect-kit/update`, {
         method: 'put',
         body: JSON.stringify(data)
       });

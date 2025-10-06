@@ -79,7 +79,7 @@ export const useProductStore = defineStore('product', {
     async fetchIncludesProduct(
       data: GetIncludeProductDto
     ): Promise<ModelProduct> {
-      const res = await Req(`api/product/getinclude/${data.id} `, {
+      const res = await Req(`api/product/get-include/${data.id} `, {
         method: 'post',
         headers: {
           Accept: 'application/json',

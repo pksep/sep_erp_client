@@ -55,7 +55,7 @@ export const useShipmentStore = defineStore('shipments', {
       else return null;
     },
     async fetchCreateShComplit(data: ShCheckDto): Promise<boolean> {
-      const res = await Req(`api/shipments/shcheck`, {
+      const res = await Req(`api/shipments/sh-check`, {
         method: 'post',
         body: JSON.stringify(data)
       });
@@ -65,7 +65,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchShComplitPagination(
       data: ShipmentCheckPaginationDto
     ): Promise<IPaginationReturnData<ModelShComplit>> {
-      const res = await Req(`api/shipments/shcheck/pagination`, {
+      const res = await Req(`api/shipments/sh-check/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -86,7 +86,7 @@ export const useShipmentStore = defineStore('shipments', {
      * @returns
      */
     async fetchCreateShUpdate(data: FormData): Promise<ModelShComplit> {
-      const res = await Req(`api/shipments/shcheckupdate`, {
+      const res = await Req(`api/shipments/sh-checkupdate`, {
         method: 'post',
         body: data
       });
@@ -99,19 +99,19 @@ export const useShipmentStore = defineStore('shipments', {
     },
 
     async fetchShComplitById(id: number): Promise<ModelShComplit> {
-      const res = await Req(`api/shipments/shcomplite/${id}`);
+      const res = await Req(`api/shipments/sh-complite/${id}`);
 
       return res;
     },
     async fetchShComplit(): Promise<ModelShComplit[]> {
-      const res = await Req(`api/shipments/shcheck`);
+      const res = await Req(`api/shipments/sh-check`);
       if (!res) return null;
 
       this.allShComplit(res);
       return res;
     },
     async fetchCombackComplit(id: number): Promise<boolean> {
-      const res = await Req(`api/shipments/combackcomplit/${id}`, {
+      const res = await Req(`api/shipments/comback-complit/${id}`, {
         method: 'delete'
       });
       if (!res) return false;
@@ -128,7 +128,7 @@ export const useShipmentStore = defineStore('shipments', {
       return Boolean(res);
     },
     async fetchGetOneShipment(id: number): Promise<ModelShipments | null> {
-      const res = await Req(`api/shipments/oneships/${id}`);
+      const res = await Req(`api/shipments/one-ships/${id}`);
       if (!res) return null;
 
       this.setOneShipment(res);
@@ -186,7 +186,7 @@ export const useShipmentStore = defineStore('shipments', {
       id: number;
       includes: string[];
     }): Promise<ModelShipments> {
-      const res = await Req(`api/shipments/getinclude/${data.id}/`, {
+      const res = await Req(`api/shipments/get-include/${data.id}/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
