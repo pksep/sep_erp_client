@@ -1,18 +1,41 @@
 <template>
   <YAvatar
     class="avatar"
-    is-icon
-    :url="props.src ? PATH_TO_FILE_CDN + props.src : null"
+    :url="image"
+    default-image="/img/avatar.svg"
     alt="avatar"
     :style="{ '--size-avatar': props.width ? props.width + 'px' : '35px' }"
   />
 </template>
 
 <script lang="ts" setup>
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { ref, watch } from 'vue';
 import { IAvatarProps } from './interface';
+import useFile from '@/extensions/file/use-file';
+
+const { getLoadFile } = useFile();
+
+const image = ref<string | null>(null);
 
 const props = withDefaults(defineProps<IAvatarProps>(), {
-  width: 35
+  width: 35,
+  editable: false
 });
+
+watch(
+  () => props.src,
+  async () => {
+    if (props.editable) {
+      image.value = props.src;
+      return;
+    }
+    if (props.src) {
+      const res = await getLoadFile(props.src);
+      image.value = res.url;
+    } else {
+      image.value = null;
+    }
+  },
+  { immediate: true }
+);
 </script>
