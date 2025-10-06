@@ -255,11 +255,15 @@
         v-for="(item, idx) in state.items"
         :key="item.id"
         class="table-operation-new__row"
-        :data-testid="`${props.dataTestid}-Row-Element-Modifier`"
+        :data-testid="`${props.dataTestid}-Row-${item.id}`"
         @click="handleSelect(item, !item.isSelected)"
       >
         <!-- Checkbox -->
-        <YTableTd class="table-operation-new__td" style="display: none">
+        <YTableTd
+          class="table-operation-new__td"
+          style="display: none"
+          :data-testid="`${props.dataTestid}-TdCheckbox-${item.id}`"
+        >
           <div class="table-operation-new__wrapper">
             <YCheckbox
               v-model="item.isSelected"
@@ -276,6 +280,7 @@
         <YTableTd
           class="table-operation-new__td"
           @click.stop="togglePopover(idx, $event)"
+          :data-testid="`${props.dataTestid}-TdPopover-${item.id}`"
         >
           <div class="table-operation-new__wrapper">
             <YPopover
@@ -293,7 +298,7 @@
         <!-- № -->
         <YTableTd
           class="table-operation-new__td center"
-          :data-testid="`${props.dataTestid}-TdNumber-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdNumber-${item.id}`"
         >
           {{ idx + 1 }}
         </YTableTd>
@@ -302,6 +307,7 @@
         <YTableTd
           class="table-operation-new__td"
           @click.stop="handleClickCreateMark(item)"
+          :data-testid="`${props.dataTestid}-TdCreateMark-${item.id}`"
         >
           <div class="table-operation-new__wrapper">
             <YButton
@@ -323,7 +329,7 @@
         <!-- Изображение -->
         <YTableTd
           class="table-operation-new__td"
-          :data-testid="`${props.dataTestid}-TdImage-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdImage-${item.id}`"
         >
           <TableImage
             class="table-operation-new__image"
@@ -336,7 +342,7 @@
         <!-- Обозначение -->
         <YTableTd
           class="table-operation-new__td"
-          :data-testid="`${props.dataTestid}-TdDesignation-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdDesignation-${item.id}`"
         >
           {{ item.designation }}
         </YTableTd>
@@ -345,6 +351,7 @@
         <YTableTd
           class="table-operation-new__td link"
           @click.stop="handleClickName(item.detalId)"
+          :data-testid="`${props.dataTestid}-TdName-${item.id}`"
         >
           <div class="table-operation-new__name-wrapper">
             <div
@@ -371,7 +378,7 @@
         <!-- Кол-во, шт -->
         <YTableTd
           class="table-operation-new__td center"
-          :data-testid="`${props.dataTestid}-TdCount-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdCount-${item.id}`"
         >
           {{ item.count }}
         </YTableTd>
@@ -379,7 +386,7 @@
         <!-- Дата по срочности -->
         <YTableTd
           class="table-operation-new__td"
-          :data-testid="`${props.dataTestid}-TdDateUrgency-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdDateUrgency-${item.id}`"
         >
           {{ item.dateUrgency }}
         </YTableTd>
@@ -387,7 +394,7 @@
         <!-- Дата плановой отгрузки -->
         <YTableTd
           class="table-operation-new__td"
-          :data-testid="`${props.dataTestid}-TdDateShipment-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdDateShipment-${item.id}`"
         >
           {{ item.dateShipment }}
         </YTableTd>
@@ -395,7 +402,7 @@
         <!-- Параметры заготовки -->
         <YTableTd
           class="table-operation-new__td table-operation-new__td_parametrs"
-          :data-testid="`${props.dataTestid}-TdParameters-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdParameters-${item.id}`"
         >
           <TableZag
             :characteristics="item.parametrs"
@@ -406,7 +413,7 @@
         <!-- Заготовка -->
         <YTableTd
           class="table-operation-new__td"
-          :data-testid="`${props.dataTestid}-TdWorkpiece-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdWorkpiece-${item.id}`"
         >
           {{ item.workpiece }}
         </YTableTd>
@@ -415,7 +422,7 @@
         <YTableTd
           class="table-operation-new__td center link"
           @click.stop="handleClickOperation(item.id)"
-          :data-testid="`${props.dataTestid}-TdOperations-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdOperations-${item.id}`"
         >
           {{ item.operations }}
         </YTableTd>
@@ -431,7 +438,7 @@
               item?.prevOperation?.complited >= item.prevOperation.total
           }"
           @click.stop="handleClickNewOperation(item.prevOperation)"
-          :data-testid="`${props.dataTestid}-TdPrevOperation-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdPrevOperation-${item.id}`"
         >
           <div
             class="table-operation-new__operation"
@@ -457,14 +464,14 @@
         <YTableTd
           v-else
           class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_prev-operation"
-          :data-testid="`${props.dataTestid}-TdPrevOperationEmpty-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdPrevOperationEmpty-${item.id}`"
         >
           Нет
         </YTableTd>
         <!-- Статус -->
         <YTableTd
           class="table-operation-new__td"
-          :data-testid="`${props.dataTestid}-TdStatus-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdStatus-${item.id}`"
         >
           <YBadges
             class="table-operation-new__budges"
@@ -478,7 +485,7 @@
         <!-- Сделано, шт -->
         <YTableTd
           class="table-operation-new__td center"
-          :data-testid="`${props.dataTestid}-TdCompleted-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdCompleted-${item.id}`"
         >
           {{ item.complited }}
         </YTableTd>
@@ -486,7 +493,7 @@
         <!-- Осталось, шт -->
         <YTableTd
           class="table-operation-new__td center"
-          :data-testid="`${props.dataTestid}-TdRemaining-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdRemaining-${item.id}`"
         >
           {{ item.remaining }}
         </YTableTd>
@@ -494,7 +501,7 @@
         <!-- Норма времени -->
         <YTableTd
           class="table-operation-new__td center"
-          :data-testid="`${props.dataTestid}-TdStandardTime-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdStandardTime-${item.id}`"
         >
           {{ item.standartTime }}
         </YTableTd>
@@ -502,7 +509,7 @@
         <!-- Дата исполнения -->
         <YTableTd
           class="table-operation-new__td"
-          :data-testid="`${props.dataTestid}-TdDateExecution-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdDateExecution-${item.id}`"
         >
           {{ item.dataExecution }}
         </YTableTd>
@@ -510,7 +517,7 @@
         <!-- Исполнитель -->
         <YTableTd
           class="table-operation-new__td center"
-          :data-testid="`${props.dataTestid}-TdExecutor-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdExecutor-${item.id}`"
         >
           {{ item.executer }}
         </YTableTd>
@@ -518,7 +525,7 @@
         <!-- Отработано, н.ч. -->
         <YTableTd
           class="table-operation-new__td center"
-          :data-testid="`${props.dataTestid}-TdWorked-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdWorked-${item.id}`"
         >
           {{ item.worked }}
         </YTableTd>
@@ -534,7 +541,7 @@
               item?.nextOperation?.complited >= item.nextOperation.total
           }"
           @click.stop="handleClickNewOperation(item.nextOperation)"
-          :data-testid="`${props.dataTestid}-TdNextOperation-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdNextOperation-${item.id}`"
         >
           <div
             class="table-operation-new__operation"
@@ -560,7 +567,7 @@
         <YTableTd
           v-else
           class="table-operation-new__td table-operation-new__td-operation table-operation-new__td_next-operation"
-          :data-testid="`${props.dataTestid}-TdNextOperationEmpty-Element-Modifier`"
+          :data-testid="`${props.dataTestid}-TdNextOperationEmpty-${item.id}`"
         >
           Нет
         </YTableTd>
