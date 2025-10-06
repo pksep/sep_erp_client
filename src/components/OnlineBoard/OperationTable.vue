@@ -382,7 +382,7 @@
 
       <YTableRow
         data-testid="OperationTable-tbodyRow"
-        class="td-row operation-table__row operation-table__row_result"
+        class="td-row operation-table__row operation-table__row_result result-row"
       >
         <!-- Итого -->
         <YTableTd

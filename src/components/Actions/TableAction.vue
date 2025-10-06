@@ -151,8 +151,8 @@
 
           <ModalShComlitUpdate
             :open="state.isShowShComplitModal"
-            :complit="{ id: state.entityId }"
-            @close="unmountCloseModal"
+            :complit-id="state.entityId"
+            @unmount-close="unmountCloseModal"
           />
 
           <ModalMark
@@ -191,9 +191,9 @@ import ModalProduct from '../BaseProduct/ModalProduct.vue';
 import ModalTechProcess from '../BaseDetal/ModalTechProcess.vue';
 import ModalShipments from '../IssueShipment/ModalShipments.vue';
 import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
-import ModalShComlitUpdate from '../Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import ModalMark from '../Sclad/ModalMark.vue';
 import { useRouter } from 'vue-router';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 
 defineOptions({
   name: 'TableAction'
