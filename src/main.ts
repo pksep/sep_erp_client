@@ -8,7 +8,6 @@ import { $tt } from './utils/translate';
 import '@/workers';
 import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
-import FileLoader from '@/UI/DragDropFile.vue';
 import QuickFilter from '@/UI/QuickFilter.vue';
 import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
@@ -50,8 +49,6 @@ app
   .component('Search', Search)
   // @ts-ignore
   .component('MiniLoader', MiniLoader)
-  // @ts-ignore
-  .component('FileLoader', FileLoader)
   // @ts-ignore
   .component('QuickFilter', QuickFilter)
   // @ts-ignore
