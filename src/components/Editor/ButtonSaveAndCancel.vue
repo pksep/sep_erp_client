@@ -1,6 +1,10 @@
 <template>
   <div
-    :class="[`editor-buttons`, props.class]"
+    :class="[
+      `editor-buttons`,
+      props.class,
+      state.isCollapsed ? 'editor-buttons__large' : ''
+    ]"
     :data-testid="props.dataTestid"
     id="buttons"
   >
@@ -134,28 +138,31 @@
 
 <script setup lang="ts">
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
 import { useBanItem } from '@/extensions/use-ban-item';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { useGlobalStore } from '@/stores/global';
+
+const navigationStore = useNavigationStore();
+const globalStore = useGlobalStore();
+const router = useRouter();
+const route = useRoute();
+const id = ref(+route.params.id);
+
+const emits = defineEmits(['save', 'print']);
 
 const props = withDefaults(defineProps<IButtonSaveAndCancelProps>(), {
   dataTestid: 'ButtonSaveAndCancel'
 });
 
 const state = reactive({
-  banDialogOpen: false
+  banDialogOpen: false,
+  isCollapsed: computed(() => globalStore.getCollapsedMenu)
 });
-
-const navigationStore = useNavigationStore();
-const router = useRouter();
-const route = useRoute();
-const id = ref(+route.params.id);
-
-const emits = defineEmits(['save', 'print']);
 
 const exit = (): void => {
   router.push({ name: props.exitPath });
@@ -213,15 +220,21 @@ onBeforeRouteUpdate(to => {
   box-shadow: 0 0 22px 0 #00000012;
   position: fixed;
   bottom: 20px;
-  left: 250px;
+  left: 240px;
   right: 24px;
-  width: calc(100vw - 274px);
+  width: calc(100vw - 270px);
   z-index: 2;
   border-radius: 10px;
+  transition: all 0.3s;
 
   & > div {
     height: 50px;
   }
+}
+
+.editor-buttons__large {
+  width: calc(100vw - 100px);
+  left: 70px;
 }
 
 .editor-button__center {

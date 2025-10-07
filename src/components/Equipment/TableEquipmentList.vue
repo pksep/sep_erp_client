@@ -224,7 +224,7 @@ const paginationFunction = {
 }
 
 :deep(.base-pagination-table) {
-  width: calc(100vw / 3 - 96px);
+  min-width: calc(100vw / 3 - 96px);
   --base-pagination-table-height: calc(100vh - 285px);
   padding: 12px;
   padding-right: 2px;
