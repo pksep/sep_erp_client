@@ -251,8 +251,10 @@
             >
               Медиа файлы
             </h3>
+
             <AttachFileComponent
               v-model="state.entity.documents"
+              :ava-path="state.entity.avaPath"
               editable
               :data-testid="`${props.dataTestid}-FileComponent`"
             />
@@ -366,6 +368,7 @@ const state = reactive({
     attention: false,
     is_custom: false,
     discontinued: false,
+    avaPath: null,
     designation: '',
     articl: '',
     name: '',
@@ -793,6 +796,17 @@ const fillCharacteriticWithUpdate = (): void => {
         ? state.entity?.parametrs
         : [Object.assign({}, defaultParametrsCbedProduct)];
     }
+  }
+
+  if (state.entity.avaPath) {
+    state.entity.documents = (state.entity.documents as any).sort((a, b) => {
+      const aMatches = a.path === state.entity.avaPath;
+      const bMatches = b.path === state.entity.avaPath;
+
+      if (aMatches && !bMatches) return -1;
+      if (!aMatches && bMatches) return 1;
+      return 0;
+    });
   }
 
   state.tableSpecification = useSpecificationItems({
