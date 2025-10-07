@@ -124,11 +124,11 @@
 
             <!-- Основание -->
 
-            <template v-if="hist.shipments_id">
+            <template v-if="hist.sh_complit_id">
               <YTableTd
                 class="link"
                 :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-                @click="handleClickShComplit(hist.shipments_id)"
+                @click="handleClickShComplit(hist.sh_complit_id)"
               >
                 {{ hist.base }}
               </YTableTd>
@@ -144,11 +144,41 @@
               </YTableTd>
             </template>
 
-            <template v-else-if="hist.revision_id">
+            <template v-else-if="hist.revision_id && hist.cbed_id">
               <YTableTd
                 class="link"
                 :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
                 @click="handleClickRevision(hist.cbed_id, hist.type)"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
+
+            <template v-else-if="hist.revision_id && hist.cbed_id">
+              <YTableTd
+                class="link"
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                @click="handleClickRevision(hist.cbed_id, hist.type)"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
+
+            <template v-else-if="hist.revision_id && hist.detal_id">
+              <YTableTd
+                class="link"
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                @click="handleClickRevision(hist.detal_id, hist.type)"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
+
+            <template v-else-if="hist.revision_id && hist.product_id">
+              <YTableTd
+                class="link"
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                @click="handleClickRevision(hist.product_id, hist.type)"
               >
                 {{ hist.base }}
               </YTableTd>
@@ -190,7 +220,7 @@
 
     <ModalShComlitUpdate
       :open="state.isShowShComplitModal"
-      :complit="{ id: state.shComplitId }"
+      :complit-id="state.shComplitId"
       @close="unmountCloseModal"
     />
 
