@@ -1,7 +1,8 @@
 import {
   returnEzName,
   lessPlusNum,
-  moreMinusNum
+  moreMinusNum,
+  IUnitsMeasurement
 } from '@sep-erp-server/zod-shared';
 
 export function getMaterialDeficit() {
@@ -10,28 +11,22 @@ export function getMaterialDeficit() {
     let rowspan = 2;
     if (this.typeCategory == 'mat') {
       let useds = 0;
-      for (const unit of item.units_measurement) {
-        if (unit.used) useds += 1;
-      }
+      item.units_measurement.forEach(() => {
+        useds += 1;
+      });
       rowspan += useds ? useds - 1 : 0;
     }
 
     return rowspan;
   };
 
-  const getUsedUnitsMeasurement = (item: any, inx: number) => {
-    const filtered_used_unit = item.units_measurement.filter(el => el.used);
+  const getUsedUnitsMeasurement = (
+    item: any,
+    inx: number
+  ): IUnitsMeasurement => {
+    const filtered_used_unit = item.units_measurement;
     const find_item = filtered_used_unit[inx - 1];
-    return {
-      units_type: find_item?.units_type,
-      shipments: find_item?.shipments || 0,
-      delivery: find_item?.delivery || 0,
-      quantity: find_item?.quantity || 0,
-      price: find_item?.price || 0,
-      used: find_item?.used || 0,
-      min_remaining: find_item?.min_remaining || 0,
-      working_quantity: find_item?.working_quantity || 0
-    };
+    return find_item;
   };
 
   // Получаем остаток
@@ -47,8 +42,8 @@ export function getMaterialDeficit() {
   // Получаем единицу измерения
   const getUnit = (item: any, inx: number): string => {
     if (this.typeCategory == 'mat') {
-      const { units_type } = this.getUsedUnitsMeasurement(item, inx);
-      if (units_type) return returnEzName(units_type);
+      const { unitTypeId } = this.getUsedUnitsMeasurement(item, inx);
+      if (unitTypeId) return returnEzName(unitTypeId);
     }
 
     return 'шт';
@@ -72,12 +67,6 @@ export function getMaterialDeficit() {
    * Потребность по заказам склада
    */
   const warehouseRequirement = (item: any, inx: number): number => {
-    if (this.typeCategory == 'mat') {
-      const { working_quantity } = this.getUsedUnitsMeasurement(item, inx);
-
-      return working_quantity;
-    }
-
     return moreMinusNum(this.getDeficit(item, inx));
   };
 
@@ -179,7 +168,7 @@ export function getMaterialDeficit() {
       return deficit + delivery;
     }
 
-    return deficit + item.deliveries_kolvo;
+    return deficit + item.delivery_ordered;
   };
 
   // План дефицит/профицит

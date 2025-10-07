@@ -431,7 +431,7 @@
           :metaloworkingId="state.selectedMetalloworkingId"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalOperationPathMetaloworking`"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalWorkersForIzd

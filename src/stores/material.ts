@@ -758,11 +758,11 @@ export const useMaterialStore = defineStore('material', {
 
       if (params.val == 'yes')
         this._materials = this._stateMaterialTime.filter(
-          m => m.deliveries_kolvo > 0
+          m => m.delivery_ordered > 0
         );
       if (params.val == 'no')
         this._materials = this._stateMaterialTime.filter(
-          m => m.deliveries_kolvo <= 0
+          m => m.delivery_ordered <= 0
         );
 
       if (params.val == 'def') {

@@ -321,8 +321,8 @@ const useDeficitComplectation = () => {
     // Заказано на производстве
     let orderedOnProduction = 0;
 
-    if ('deliveries_kolvo' in entity) {
-      orderedOnProduction = entity.deliveries_kolvo;
+    if ('delivery_ordered' in entity) {
+      orderedOnProduction = entity.delivery_ordered;
     }
 
     if ('production_ordered' in entity) {

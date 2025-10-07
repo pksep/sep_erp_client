@@ -181,6 +181,7 @@
 import { onBeforeMount, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import {
+  IUnitsMeasurement,
   IUnitsMeasurementStructure,
   UnitsEnum
 } from '@sep-erp-server/zod-shared';
@@ -317,9 +318,7 @@ const respons = (): void => {
 };
 
 //**Возвращает первый доступный тип единицы измерения и массив доступных единиц измерения */
-const getUnits = <
-  T extends { units_measurement?: IUnitsMeasurementStructure[] }
->(
+const getUnits = <T extends { units_measurement?: IUnitsMeasurement[] }>(
   entity: T
 ): [number, UnitsEnum[] | null] => {
   if (!entity.units_measurement) return [1, null];
@@ -331,14 +330,12 @@ const getUnits = <
   const unitsArr: UnitsEnum[] = [];
 
   for (const unit of unitsMeasurement) {
-    if (unit.used) {
-      if (!isFindFirstAvailableUnit) {
-        isFindFirstAvailableUnit = true;
-        firstUnit = unit.units_type;
-      }
-
-      unitsArr.push(state.units[unit.units_type - 1]);
+    if (!isFindFirstAvailableUnit) {
+      isFindFirstAvailableUnit = true;
+      firstUnit = unit.unitTypeId;
     }
+
+    unitsArr.push(state.units[unit.unitTypeId - 1]);
   }
 
   return [firstUnit, unitsArr];
