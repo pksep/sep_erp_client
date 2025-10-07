@@ -187,12 +187,18 @@
                       </td>
 
                       <td class="table-yui-kit__td">
-                        <YInputNumber
-                          class="editor__parameters__input initial"
-                          size="small"
-                          v-model="unit.convertRate"
-                          min="0"
-                        />
+                        <YTooltip
+                          class="editor__tooltip"
+                          position="top-center"
+                          :hint="`Значение=1шт`"
+                        >
+                          <YInputNumber
+                            class="editor__parameters__input initial"
+                            size="small"
+                            v-model="unit.convertRate"
+                            min="0"
+                          />
+                        </YTooltip>
                       </td>
 
                       <td class="table-yui-kit__td small">
@@ -392,14 +398,11 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { IOption } from '@/components/interface';
 import { useEdizmStore } from '@/stores/edizm';
 import useTransate from '@/extensions/use-translate';
-import { storeToRefs } from 'pinia';
 import { IUnitParametr } from '@/views/Materials/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const edizmStore = useEdizmStore();
 const { $tt } = useTransate();
-
-const { allEdizm } = storeToRefs(edizmStore);
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
 const materialStore = useMaterialStore();
@@ -485,8 +488,9 @@ const state = reactive({
   edizmUnits: [] as ModelEdizm[]
 });
 
-const edizmLength = computed<number>(
-  () => allEdizm.value.filter(edizm => edizm.id !== 1).length
+// Допустимое кол-во единиц измерений (максимум 3)
+const edizmLength = computed<number>(() =>
+  Math.min(state.edizmUnits.filter(edizm => edizm.id !== 1).length, 3)
 );
 
 // Список опций для выбора базовой единицы измерения
@@ -529,7 +533,7 @@ const unmountFileModal = (res): void => {
  */
 const unmountChangeUnit = (unit: IUnitParametr, id: number): void => {
   // Ищем единицу измерения
-  const edizm = allEdizm.value.find(edizm => edizm.id === id);
+  const edizm = state.edizmUnits.find(edizm => edizm.id === id);
 
   if (!edizm) return;
   // устанавливаем значения единицы измерения
@@ -543,7 +547,7 @@ const unmountChangeUnit = (unit: IUnitParametr, id: number): void => {
  * @param id
  */
 const unmountChangeBaseUnit = (id: number): void => {
-  const edizm = allEdizm.value.find(edizm => edizm.id === id);
+  const edizm = state.edizmUnits.find(edizm => edizm.id === id);
 
   if (!edizm) return;
 
@@ -555,12 +559,17 @@ const unmountChangeBaseUnit = (id: number): void => {
 
   // Если нет, то добавляем новую единицу измерения
   if (!findUnit && id !== 1) {
-    addUnit({
-      id: edizm.id,
-      convertRate: 1,
-      name: $tt('unitDefignation', edizm.name),
-      short_name: $tt('unitDefignation', edizm.short_name)
-    });
+    if (state.units.length < edizmLength.value) {
+      addUnit({
+        id: edizm.id,
+        convertRate: 1,
+        name: $tt('unitDefignation', edizm.name),
+        short_name: $tt('unitDefignation', edizm.short_name)
+      });
+    } else {
+      // если кол-во единиц измерений превышает допустимое, то выводим сообщение
+      showMessage('', 'Укажите базовую единицу измерения', 'w');
+    }
   }
 };
 
@@ -691,11 +700,25 @@ const isCharactersticsFilled = (): boolean => {
 };
 
 const isUnitCheck = (): boolean => {
+  let isBaseExist = false;
+  // Проходимся по всем единицам измерения
   for (const unit of state.units) {
+    // Если какая-либо единица измерения не выбрана, то возвращаем false
     if (unit.id === null) {
       showMessage('', 'Необходимо выбрать единицу измерения.', 'w');
       return false;
     }
+
+    // Если в списке есть базовая единица измерения, то устанавливаем флаг на true
+    if (unit.id === state.selectedUnitId || state.selectedUnitId === 1) {
+      isBaseExist = true;
+    }
+  }
+
+  // Если базовая единица измерения не выбрана, то возвращаем false
+  if (!isBaseExist) {
+    showMessage('', 'Необходимо указать базовую единицу измерения.', 'w');
+    return false;
   }
   return true;
 };
@@ -863,7 +886,7 @@ const setDefaultUnitsMeasurement = (): void => {
   if (!baseUnit) return;
 
   // Получаем полный объект единицы измерения для получения  short_name
-  const baseEdizm = allEdizm.value.find(
+  const baseEdizm = state.edizmUnits.find(
     edizm => edizm.id === baseUnit.unitTypeId
   );
 
@@ -881,12 +904,16 @@ const setUnitsMeasurement = (): void => {
 
   const units: IUnitParametr[] = state.entity.unitsMeasurement
     // Фильтруем только те, которые указаны в бд
-    .filter(unit => allEdizm.value.find(edizm => edizm.id === unit.unitTypeId))
+    .filter(unit =>
+      state.edizmUnits.find(edizm => edizm.id === unit.unitTypeId)
+    )
     // Убираем из выборки "Шт"
     .filter(unit => unit.unitTypeId !== 1)
     // получаем данные для таблицы
     .map(unit => {
-      const edizm = allEdizm.value.find(edizm => edizm.id === unit.unitTypeId);
+      const edizm = state.edizmUnits.find(
+        edizm => edizm.id === unit.unitTypeId
+      );
 
       return {
         id: edizm.id,
@@ -904,7 +931,14 @@ const setUnitsMeasurement = (): void => {
 onMounted(async () => {
   state.entity = Object.assign(entity.value, {});
   // Получаем все единицы измерения
-  state.edizmUnits = await edizmStore.getAllEdizm();
+
+  const allType = await edizmStore.getAllTypeEdizm();
+
+  const quantitiesType = allType.find(
+    type => type.name === 'Quantitative units'
+  );
+
+  state.edizmUnits = quantitiesType.edizm;
 
   // Устанавилваем базовую еденицу измерения
   setDefaultUnitsMeasurement();
@@ -1228,6 +1262,10 @@ button.editor__button_delete:disabled {
 button.editor__button_add {
   padding: 0 75px;
   --color: var(--black2);
+}
+
+.editor .editor__tooltip {
+  width: 100%;
 }
 
 :deep(.editor__units-dropdown .dropdown-yui-kit__text) {
