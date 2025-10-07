@@ -263,8 +263,12 @@ const unmountOpenDialog = (): void => {
   state.banDialogOpen = true;
 };
 
-const handleArchiveItems = (): void => {
-  fetchDeletedItems(state.selectedIds);
+const handleArchiveItems = async (): Promise<void> => {
+  await fetchDeletedItems(state.selectedIds);
+
+  if (!stateTable.items.length) {
+    emit('unmount-delete-all');
+  }
 
   state.selectedIds = [];
   unmountCloseDialog();

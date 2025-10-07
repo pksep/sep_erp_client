@@ -101,7 +101,6 @@ export interface IModalStartProductionEmit<T = any | ModelProductDeficit> {
 export type TModalStockOrderType = 'show' | 'edit';
 export interface IModalStockOrderProps extends IDataTestidProp, IYModal {
   stockOrderId: number | null;
-  type?: TModalStockOrderType;
 }
 
 export interface IModalStockOrderEmit {
@@ -117,6 +116,7 @@ export interface IModalWorkersForIzdProps extends IDataTestidProp, IYModal {
 
 export interface IModalWorkersForIzdEmit extends IYModalEmit {
   (e: 'unmount-update', izdId: number): void;
+  (e: 'unmount-delete-all'): void;
 }
 
 export interface IModalWorkingsOperationsProps
@@ -165,7 +165,6 @@ export interface IComputedTableStockOrderItem extends ITableStockOrderItem {
 }
 
 export interface ITableStockOrderItemsProps extends IDataTestidProp {
-  isEdit?: boolean;
   items: IModelStockOrderItem[];
   numberOrder: string;
 }
@@ -173,6 +172,7 @@ export interface ITableStockOrderItemsProps extends IDataTestidProp {
 export interface ITableStockOrderItemsEmit {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-search', value: string): void;
+  (e: 'unmount-changed-items', changed: ITableStockOrderItem[]): void;
 }
 
 export interface ITableShipmentsList {

@@ -5,7 +5,7 @@
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
   >
-    <template #title> {{ titleLabel }} </template>
+    <template #title>Редактирование заказа</template>
 
     <template #default>
       <div
@@ -66,34 +66,12 @@
           <TableStockOrderItems
             :items="state.komplect"
             :number-order="state.numberOrder"
-            :is-edit
             class="modal-worker__table"
             :data-testid="`${props.dataTestid}-Content-BlockTable-Table`"
             @unmount-select="unmountSelectedItems"
             @unmount-search="unmountSearchItems"
+            @unmount-changed-items="unmountChangedItems"
           />
-
-          <YButton
-            v-if="isEdit"
-            class="modal-worker__button"
-            :disabled="!isSelctedItems"
-            size="small"
-            style="max-height: 40px"
-            :data-testid="`${props.dataTestid}-Content-BlockTable-Archive`"
-            @click="handleArchiveItems"
-          >
-            <template #left-icon>
-              <YIcon
-                class="modal-worker__icon"
-                name="archive"
-                :width="16"
-                :height="16"
-                :data-testid="`${props.dataTestid}-Content-BlockTable-Archive-Icon`"
-              />
-            </template>
-
-            <template #default> Архив</template>
-          </YButton>
         </div>
 
         <div
@@ -111,8 +89,7 @@
             v-model="state.description"
             class="modal-worker__textarea"
             type="minor"
-            :placeholder="textareaPlaceholder"
-            :readonly="!isEdit"
+            placeholder="Введите описание/примечание"
             :data-testid="`${props.dataTestid}-Content-BlockDescription-Textarea`"
           />
         </div>
@@ -124,61 +101,37 @@
         class="modal-worker__buttons"
         :data-testid="`${props.dataTestid}-Buttons`"
       >
-        <template v-if="!isEdit">
-          <YButton
-            class="modal-worker__button"
-            type="outline"
-            autofocus
-            :data-testid="`${props.dataTestid}-Buttons-ButtonCancel`"
-            @click="unmountClose"
-          >
-            Отменить
-          </YButton>
+        <YButton
+          class="modal-worker__button"
+          type="outline"
+          autofocus
+          :data-testid="`${props.dataTestid}-Buttons-ButtonCancel`"
+          @click="unmountClose"
+        >
+          Отменить
+        </YButton>
 
-          <YButton
-            class="modal-worker__button"
-            :data-testid="`${props.dataTestid}-Buttons-ButtonArchive`"
-            @click="handleArchiveOrder"
-          >
-            <template #left-icon>
-              <YIcon name="archive" :width="16" :height="16" />
-            </template>
+        <YButton
+          class="modal-worker__button"
+          :data-testid="`${props.dataTestid}-Buttons-ButtonSave`"
+          @click="handleSave"
+        >
+          Сохранить
+        </YButton>
 
-            <template #default>Архив</template>
-          </YButton>
+        <YButton
+          class="modal-worker__button modal-worker__button_right"
+          type="outline"
+          :data-testid="`${props.dataTestid}-Buttons-ButtonArchive`"
+          :disabled="!isSelectedItems"
+          @click="handleArchive"
+        >
+          <template #left-icon>
+            <YIcon name="archive" :width="16" :height="16" />
+          </template>
 
-          <YButton
-            class="modal-worker__button modal-worker__button_right"
-            type="outline"
-            :data-testid="`${props.dataTestid}-Buttons-ButtonEdit`"
-            @click="handleClickEdit"
-          >
-            <template #left-icon>
-              <YIcon name="editing" :width="16" :height="16" />
-            </template>
-
-            <template #default>Редактировать</template>
-          </YButton>
-        </template>
-
-        <template v-else>
-          <YButton
-            class="modal-worker__button"
-            type="outline"
-            :data-testid="`${props.dataTestid}-Buttons-ButtonCancel`"
-            @click="handleCancelEdit"
-          >
-            Отменить
-          </YButton>
-
-          <YButton
-            class="modal-worker__button"
-            :data-testid="`${props.dataTestid}-Buttons-ButtonSave`"
-            @click="handleSave"
-          >
-            Сохранить
-          </YButton>
-        </template>
+          <template #default>Архив</template>
+        </YButton>
 
         <Loader
           v-if="state.loader"
@@ -217,7 +170,7 @@ import { computed, reactive, watch } from 'vue';
 import {
   IModalStockOrderEmit,
   IModalStockOrderProps,
-  TModalStockOrderType
+  ITableStockOrderItem
 } from '@/components/Sclad/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -235,29 +188,18 @@ import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 const stockOrderStore = useStockOrderStore();
 
 const props = withDefaults(defineProps<IModalStockOrderProps>(), {
-  type: 'show',
   width: '771px',
   dataTestid: 'ModalWorker'
 });
 const emit = defineEmits<IModalStockOrderEmit>();
 
-const titleLabel = computed(() =>
-  state.type === 'show' ? 'Заказ' : 'Редактирование заказа'
-);
-
 const entityLabel = computed(() =>
   state.entityType === StockOrderType.ass ? 'Сборки' : 'Металлообработки'
 );
 
-const textareaPlaceholder = computed(() =>
-  isEdit.value ? 'Введите описание/примечание' : 'Отсутствует'
-);
-
-const isEdit = computed(() => state.type === 'edit');
-const isSelctedItems = computed(() => state.selectedItemIds.length !== 0);
+const isSelectedItems = computed(() => state.selectedItemIds.length !== 0);
 
 const state = reactive<{
-  type: TModalStockOrderType;
   loader: boolean;
   stockOrder: IStockOrderWithItems | null;
   dateOrder: string;
@@ -271,8 +213,8 @@ const state = reactive<{
   entityType: StockOrderType;
   confirmFunction: () => Promise<void> | null;
   searchString: string;
+  changedItems: ITableStockOrderItem[];
 }>({
-  type: props.type,
   loader: false,
   stockOrder: null,
   dateOrder: '',
@@ -285,8 +227,13 @@ const state = reactive<{
   entityType: StockOrderType.ass,
   isShowConfirm: false,
   confirmFunction: null,
-  searchString: ''
+  searchString: '',
+  changedItems: []
 });
+
+const activeKomplectCount = computed(
+  () => state.komplect.filter(item => !item.ban).length
+);
 
 const unmountClose = (): void => {
   emit('unmount-close');
@@ -304,6 +251,12 @@ const unmountSearchItems = async (search: string): Promise<void> => {
   init();
 };
 
+const unmountChangedItems = async (
+  items: ITableStockOrderItem[]
+): Promise<void> => {
+  state.changedItems = items;
+};
+
 const handleArchiveItems = (): void => {
   state.confirmLabel = 'Вы уверены, что хотите перенести выбранное в архив?';
   state.confirmFunction = handleConfirmArchiveItems;
@@ -314,6 +267,12 @@ const handleArchiveOrder = (): void => {
   state.confirmLabel = 'Вы уверены, что хотите перенести в архив весь заказ?';
   state.confirmFunction = handleArcheveStockOrder;
   showConfirm();
+};
+
+const handleArchive = (): void => {
+  activeKomplectCount.value === state.selectedItemIds.length
+    ? handleArchiveOrder()
+    : handleArchiveItems();
 };
 
 const handleConfirmArchiveItems = async (): Promise<void> => {
@@ -328,26 +287,19 @@ const handleConfirmArchiveItems = async (): Promise<void> => {
   state.selectedItemIds = [];
 
   hideConfirm();
-};
 
-const handleClickEdit = (): void => {
-  state.type = 'edit';
-};
-
-const handleCancelEdit = (): void => {
-  reset();
-  state.type = 'show';
+  await arhciveStockOrderItems();
 };
 
 const handleSave = async (): Promise<void> => {
   state.loader = true;
-  await Promise.allSettled([arhciveStockOrderItems(), updateStockOrder()]);
+  await Promise.allSettled([updateStockOrder(), updateStockOrderItems()]);
 
   state.stockOrder = await getStockOrder();
   state.loader = false;
 
+  unmountClose();
   reset();
-  state.type = 'show';
 };
 
 const showConfirm = (): void => {
@@ -393,6 +345,31 @@ const arhciveStockOrderItems = async (): Promise<void> => {
     if (state.unstageArchiveIds.includes(item.id)) {
       promises.push(archiveStockOrderItem(item));
     }
+  });
+
+  try {
+    await Promise.all(promises);
+
+    init();
+  } catch (error) {
+    showMessage(
+      '',
+      'Произошла ошибка при переносе элементов сборки в архив',
+      'e'
+    );
+  }
+};
+
+const updateStockOrderItems = async (): Promise<void> => {
+  const promises = [];
+
+  state.changedItems.forEach(item => {
+    promises.push(
+      stockOrderStore.fetchUpdateStockOrderItem({
+        id: item.id,
+        countShipments: item.count_shipments
+      })
+    );
   });
 
   try {
@@ -458,7 +435,6 @@ const reset = (): void => {
   state.komplect = state.stockOrder?.items || [];
   state.description = state.stockOrder?.description || '';
   state.searchString = '';
-  state.type = 'show';
 };
 
 watch(
@@ -552,7 +528,7 @@ button.modal-worker__button {
   fill: var(--blue1);
 }
 
-.modal-worker :deep(.input-yui-kit__input) {
+.modal-worker :deep(textarea.input-yui-kit__input) {
   height: 140px !important;
 }
 </style>
