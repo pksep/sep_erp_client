@@ -5,7 +5,7 @@
     :data-testid="`${props.dataTestid}`"
     @unmount-close="unmountClose"
   >
-    <template #title>Редактирование заказа</template>
+    <template #title>Заказ (редактирование)</template>
 
     <template #default>
       <div

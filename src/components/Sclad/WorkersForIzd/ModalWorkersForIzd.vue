@@ -9,7 +9,7 @@
     @unmount-close="unmountClose"
     @unmount-action="unmountSave"
   >
-    <template #title>Редактирование</template>
+    <template #title>Редактирование заказа</template>
 
     <template #default>
       <div
@@ -141,6 +141,7 @@
       >
         <YButton
           class="modal-workers-for-izd__button"
+          type="outline"
           :disabled="!isCanArchive"
           :data-testid="`${props.dataTestid}-RightButtons-Archive`"
           @click="unmountOpenDialog"
