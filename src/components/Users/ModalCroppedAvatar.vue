@@ -161,7 +161,6 @@ const croppedImage = () => {
   const file = cropper.value.cropImage();
   if (file) {
     const fileName = file.name;
-    console.log(fileName);
 
     const fileWithUuid = getChangedNameFile(file, fileName);
 

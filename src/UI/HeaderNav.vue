@@ -1,20 +1,5 @@
 <template>
   <header class="header" data-testid="Header">
-    <div class="logo header__logo" data-testid="Header-Logotype">
-      <div
-        class="logo__cont"
-        @click="handleClick()"
-        data-testid="Header-Logotype-Click"
-      >
-        <img
-          data-testid="Header-Logotype-Image"
-          class="logo__img"
-          src="@/assets/img/logo.svg"
-          alt="logo"
-        />
-      </div>
-    </div>
-
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
       <YButton
@@ -38,13 +23,12 @@
           user: {
             name: state.getAuth ? state.getAuth.login : '',
             role: state.getAuth?.role?.name || '',
-            avatar: state.getAuth?.role?.avatar || '/img/avatar.svg'
+            avatar: state.avatar
           },
           languages: {
             items: ['en', 'ru'],
             defaultValue: i18n.global.locale.value
           },
-          avatar: '',
           closeAfterClick: true
         }"
         @click="(val: any) => transitions(val)"
@@ -54,24 +38,22 @@
   </header>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
+import useFile from '@/extensions/file/use-file';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const state = reactive({
-  clocks: new Date().toLocaleString('ru-RU'),
-  date: new Date(),
+const { getLoadFile } = useFile();
 
+const state = reactive({
+  date: new Date(),
+  avatar: null,
   getAuth: computed(() => authStore.getAuth)
 });
-
-const handleClick = () => {
-  router.push('/');
-};
 
 const emits = defineEmits(['exit']);
 const transitions = (options: string): void => {
@@ -88,23 +70,32 @@ const transitions = (options: string): void => {
   }
 };
 
-const idInterval = () =>
-  setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);
-idInterval();
-
 const languageSwitch = lang => {
   i18n.global.locale.value = lang.value;
   document.documentElement.lang = i18n.global.locale.value;
 };
 
-onBeforeUnmount(() => clearInterval(idInterval()));
+watch(
+  () => authStore.getAuth,
+  async () => {
+    if (authStore.getAuth.image) {
+      const res = await getLoadFile(authStore.getAuth.image);
+      state.avatar = res.url;
+    }
+
+    if (!state.avatar) {
+      state.avatar = '/img/avatar.svg';
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>
 .header {
   width: 100vw;
   height: 68px;
-  padding: 10px 25px;
+  padding: 10px 25px 10px 300px;
   display: grid;
   grid-auto-flow: column;
   justify-content: space-between;
@@ -128,13 +119,6 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   text-transform: uppercase;
   color: #9cbeff;
   display: block;
-}
-
-.logo__cont {
-  display: flex;
-  gap: 6.5px;
-  align-items: center;
-  cursor: pointer;
 }
 
 .header__user-menu {

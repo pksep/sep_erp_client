@@ -295,9 +295,12 @@ table.table-yui-kit td.table-yui-kit__td {
   font-size: 14px;
   height: 32px !important;
   margin-left: 0;
+}
 
-  & :deep(.input-yui-kit__input) {
-    padding: 6.5px 30px 6.5px 6.5px !important;
+:deep(fieldset.input-yui-kit.small.table-input) {
+  & input.input-yui-kit__input {
+    padding: 6.5px !important;
+    padding-right: 0 !important;
   }
 }
 

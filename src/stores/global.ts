@@ -6,6 +6,7 @@ export const useGlobalStore = defineStore('global', {
     _messageInform: '',
     _typeInform: '',
     _keyInform: 999,
+    _isCollapsedMenu: localStorage.getItem('collapsedMenu') === 'true',
 
     _historySearch: localStorage.getItem('historySearch')
       ? JSON.parse(localStorage.getItem('historySearch'))
@@ -16,7 +17,8 @@ export const useGlobalStore = defineStore('global', {
     getMessageInform: state => state._messageInform,
     getTypeInform: state => state._typeInform,
     getKeyInform: state => state._keyInform,
-    getHistorySearch: state => state._historySearch
+    getHistorySearch: state => state._historySearch,
+    getCollapsedMenu: state => state._isCollapsedMenu
   },
   actions: {
     addHistorySearch(search_item: string): void {
@@ -32,6 +34,11 @@ export const useGlobalStore = defineStore('global', {
         'historySearch',
         JSON.stringify(this._historySearch)
       );
+    },
+
+    toggleMenu(): void {
+      this._isCollapsedMenu = !this._isCollapsedMenu;
+      localStorage.setItem('collapsedMenu', this._isCollapsedMenu);
     }
   }
 });

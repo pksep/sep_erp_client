@@ -1,4 +1,4 @@
-import { Reqi } from '@/utils/req';
+import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { IGetOperarationListResponse } from '@/stores/interfaces/production-task';
 import {
@@ -309,7 +309,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchNeedsByProductionTask(
       data: GetPercentCreatedByProductionTasksDtoZodType
     ): Promise<number> {
-      const result = await Reqi(
+      const result = await Req(
         `api/production-task/shipment/${data.productionType}/${data.id}`
       );
       if (!result) return 0;
