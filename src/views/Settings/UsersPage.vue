@@ -10,7 +10,7 @@
             class="roles-select"
             default-option="Не выбран"
             is-search
-            :options="state.roles"
+            :options="unwrapTitle(state.roles)"
             title="Роль:"
             is-posible-to-clear
             @change="handleSelectRole"
@@ -143,7 +143,7 @@ import {
 import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/documents';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModelRole } from '@sep-erp-server/zod-shared';
 import { v4 } from 'uuid';
 import { useRolesStore } from '@/stores/roles';
 import { OptionsObject } from '@/utils/types/types';
@@ -164,7 +164,7 @@ const state = reactive<{
   userData: IUserData | null;
   isShowConfirm: boolean;
   selectStatus: TUsersBlockType;
-  roles: (OptionsObject & { id: number })[];
+  roles: ModelRole[];
 }>({
   loader: false,
   selectUser: null,
@@ -381,23 +381,17 @@ const banUser = async (): Promise<void> => {
 };
 
 const handleSelectRole = (newVal: string): void => {
-  roleId.value = state.roles.find(role => role.value === newVal)?.id || null;
+  roleId.value = state.roles.find(role => role.name === newVal)?.id || null;
 };
 
-onMounted(async () => {
-  const fetchRoles = async (): Promise<void> => {
-    const roles = await useRoles.fetchRoles();
-    state.roles = roles.map(role => ({
-      id: role.id,
-      key: role.name,
-      value: role.name
-    }));
-  };
+const unwrapTitle = (objectItems: ModelRole[]): OptionsObject[] =>
+  objectItems.map(item => ({ key: item.name, value: item.name }));
 
+onMounted(async () => {
   state.loader = true;
+  state.roles = await useRoles.fetchRoles();
   await fetchUsersWithPagination();
   await checkFirstOpenTable();
-  await fetchRoles();
   state.loader = false;
 });
 
