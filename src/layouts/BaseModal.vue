@@ -180,11 +180,7 @@
 <script setup lang="ts">
 import { onBeforeMount, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
-import {
-  IUnitsMeasurement,
-  IUnitsMeasurementStructure,
-  UnitsEnum
-} from '@sep-erp-server/zod-shared';
+import { IUnitsMeasurement, UnitsEnum } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { toPascalCase } from '@/utils';
