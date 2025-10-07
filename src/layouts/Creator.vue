@@ -803,8 +803,8 @@ const fillCharacteriticWithUpdate = (): void => {
       const aMatches = a.path === state.entity.avaPath;
       const bMatches = b.path === state.entity.avaPath;
 
-      if (aMatches && !bMatches) return -1;
-      if (!aMatches && bMatches) return 1;
+      if (aMatches) return 1;
+      if (bMatches) return -1;
       return 0;
     });
   }
