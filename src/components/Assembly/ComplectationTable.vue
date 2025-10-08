@@ -91,10 +91,10 @@
                 data-testid="ComplectationTable-Td-ImageAvaPath"
                 class="center_block"
               >
-                <BaseImage
-                  class="table-complect__image"
-                  :src="komp.image"
-                  :alt="komp.name"
+                <TableImage
+                  class="result-work__table-image"
+                  :ava-path="komp.avaPath"
+                  :ava-alt="komp.name"
                 />
               </YTableTd>
               <YTableTd data-testid="ComplectationTable-Td-Designation">
@@ -285,6 +285,7 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import BaseImage from '@/UI/Files/BaseImage.vue';
+import TableImage from '@/UI/TableImage.vue';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -575,5 +576,10 @@ h3 {
 :deep(.accordion__summary h3) {
   color: var(--black) !important;
   font-weight: 400 !important;
+}
+
+.result-work__table-image {
+  --width: 86px;
+  --height: 75px;
 }
 </style>
