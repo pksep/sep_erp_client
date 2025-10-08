@@ -293,6 +293,7 @@ const init = async () => {
 
   if (!res) {
     closeModal();
+    showMessage('', 'Не удалось загрузить отгрузку', 'e');
     return;
   }
 
