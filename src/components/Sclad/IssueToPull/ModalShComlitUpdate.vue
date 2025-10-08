@@ -133,7 +133,7 @@
         <div class="modal-sh-complit-list__buttons">
           <YButton
             class="modal-sh-complit-list__button"
-            :disabled="!hasAccess"
+            :disabled="!hasAccess || !isCanComeBack"
             @click="handleClickComeback"
           >
             Отменить отгрузку
@@ -209,6 +209,10 @@ const stateNew = reactive<{
 
 const hasAccess = computed(() =>
   authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
+);
+
+const isCanComeBack = computed(
+  () => stateNew.shComplit && !stateNew.shComplit.ban
 );
 
 /**
@@ -416,7 +420,7 @@ const updateShipmentComplit = async (): Promise<void> => {
  */
 const comebackComplit = async (): Promise<void> => {
   // проверка прав на изменения
-  if (!hasAccess.value) return;
+  if (!hasAccess.value || !isCanComeBack.value) return;
 
   if (!stateNew.shComplit) return showMessage('', 'Нет отгрузки', 'w');
 
@@ -427,6 +431,7 @@ const comebackComplit = async (): Promise<void> => {
   if (!result) return showMessage('', 'Не удалось поменять статус', 'e');
 
   showMessage('', 'Статус Задачи на загрузку изменен.', 's');
+  stateNew.shComplit.ban = true;
   emits('unmount-comeback', stateNew.shComplit.id);
 
   closeModal();

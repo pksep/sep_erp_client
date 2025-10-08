@@ -211,7 +211,7 @@
     <ModalShComlitUpdate
       :open="state.isShowShComplitModal"
       :complit-id="state.shComplitId"
-      @close="unmountCloseModal"
+      @unmount-close="unmountCloseModal"
     />
 
     <YLoader
