@@ -30,7 +30,7 @@
         v-if="state.isEdit"
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
       >
-        <DragAndDrop
+        <FileLoader
           title="Прикрепить документ"
           @unmount="fileUnmount"
           :data-testid="`${props.dataTestid}-DragAndDrop`"
@@ -61,7 +61,7 @@
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import TableDocument from '@/components/FileBase/TableDocument.vue';
-import DragAndDrop from '@/UI/DragDropFile.vue';
+import FileLoader from '@/UI/FileLoader.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';

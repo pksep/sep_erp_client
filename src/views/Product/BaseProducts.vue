@@ -321,9 +321,6 @@ const banned = async () => {
 </script>
 
 <style scoped>
-:global(.container) {
-  margin-left: 240px;
-}
 .productsdb {
   display: grid;
   justify-content: start;

@@ -125,6 +125,7 @@ import FileWindow from '@/components/FileBase/FileWindow.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
+import FileLoader from '@/UI/FileLoader.vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -212,10 +213,6 @@ const exitModalAttach = (): void => {
 </script>
 
 <style scoped>
-:global(.container) {
-  margin-left: 240px;
-}
-
 h3.base-file__heading {
   margin-bottom: 15px;
   margin-top: 8px;

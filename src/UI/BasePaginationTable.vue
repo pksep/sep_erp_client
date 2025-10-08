@@ -229,11 +229,9 @@ defineExpose({
 }
 
 .base-pagination-table__wrapper {
-  width: calc(100vw / 3 - 117px);
   margin-top: 0;
   margin-bottom: 12px;
   margin-left: 12px;
-  margin-right: 12px;
 }
 
 .base-pagination-table__table {
