@@ -9,7 +9,7 @@
         />
       </div>
       <div class="modal-comment__input">
-        <ContentEditor
+        <YContentEditor
           class="modal-comment__input__editor"
           v-model="commentText"
           @unmount-send="handleSend"
@@ -26,7 +26,6 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
-import ContentEditor from '@/UI/ContentEditor.vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 
 const commentText = ref('');

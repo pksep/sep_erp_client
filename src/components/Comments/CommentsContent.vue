@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, onMounted, nextTick, computed } from 'vue';
+import { reactive, ref, computed } from 'vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import EmptyCommentsContent from '@/components/Comments/EmptyCommentsContent.vue';
 import CommentItem from './CommentItem.vue';
@@ -42,24 +42,18 @@ const callPagination = (): void => {
   if (!scroll.value) return;
 
   if (
-    scroll.value.offsetHeight - scroll.value.scrollHeight >
-    scroll.value.scrollTop - 10
+    scroll.value.offsetHeight + scroll.value.scrollTop >
+    scroll.value.scrollHeight - 10
   ) {
     emits('unmount-paginate');
   }
 };
-
-onMounted(() => {
-  nextTick(() => {
-    if (scroll.value) scroll.value.scrollTop = scroll.value.scrollHeight;
-  });
-});
 </script>
 
 <style scoped>
 .comment-content {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   justify-content: flex-start;
   gap: 10px;
   overflow-y: auto;

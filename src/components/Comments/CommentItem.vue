@@ -13,7 +13,7 @@
     </div>
 
     <div v-if="isReplying" class="comment-reply-editor">
-      <ContentEditor
+      <YContentEditor
         ref="editor"
         v-model="commentText"
         @unmount-send="newVal => sendReply(newVal.content, null)"
@@ -21,6 +21,13 @@
     </div>
 
     <div v-if="comment.replies?.length" class="replies">
+      <p
+        v-if="isShowedAllReplies"
+        class="link"
+        @click="toggleShowButton(comment.thread_id)"
+      >
+        Скрыть
+      </p>
       <div
         v-for="(reply, i) in comment.replies"
         :key="reply.id"
@@ -34,29 +41,20 @@
 
         <template v-if="comment.replies_count > 3">
           <p
-            v-if="i === 2 && comment.replies.length < comment.replies_count"
+            v-if="i === 0 && comment.replies.length < comment.replies_count"
             class="link"
             @click="toggleShowButton(comment.thread_id)"
           >
-            Показать следующие комментарии
+            Показать предыдущие комментарии
           </p>
         </template>
       </div>
-
-      <p
-        v-if="isShowedAllReplies"
-        class="link"
-        @click="toggleShowButton(comment.thread_id)"
-      >
-        Скрыть
-      </p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import ContentEditor from '@/UI/ContentEditor.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@sep-erp-server/zod-shared';
@@ -164,7 +162,7 @@ const sendReply = (content: string, repliedId?: string): void => {
 
 .replies {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
 
   & .link {
     margin: 0;
