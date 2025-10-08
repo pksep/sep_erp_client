@@ -284,7 +284,6 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import BaseImage from '@/UI/Files/BaseImage.vue';
 import TableImage from '@/UI/TableImage.vue';
 
 const cbedStore = useCbedStore();
