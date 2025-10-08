@@ -291,6 +291,11 @@ const handleClickComeback = (): void => {
 const init = async () => {
   const res = await shipmentsStore.fetchShComplitById(props.complitId);
 
+  if (!res) {
+    closeModal();
+    return;
+  }
+
   stateNew.shComplit = res;
   stateNew.dateShipmentFact = new Date(
     convertUTCToLocal(res.date_shipments_fakt)

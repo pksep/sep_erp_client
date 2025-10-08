@@ -240,9 +240,12 @@ import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import { useRouter } from 'vue-router';
 import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { useShipmentStore } from '@/stores/shipments';
 
 const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
+const shipmentsStore = useShipmentStore();
+
 const state = reactive({
   loader: false,
   page: 0,
@@ -307,7 +310,14 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
   await fetchHistory();
 };
 
-const handleClickShComplit = (id: number): void => {
+const handleClickShComplit = async (id: number): Promise<void> => {
+  const res = await shipmentsStore.fetchShComplitByIdHead(id);
+
+  if (!res) {
+    showMessage('', 'Невозможно открыть отгрузку, либо она уже отменена', 'w');
+    return;
+  }
+
   state.shComplitId = id;
   state.isShowShComplitModal = true;
 };
