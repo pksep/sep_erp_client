@@ -127,31 +127,9 @@
                 class="center"
                 data-testid="ComplectationTable-Td-Units"
               >
-                <span
-                  v-if="komp.units == 1"
-                  data-testid="ComplectationTable-Span-UnitsSh"
-                  >шт</span
-                >
-                <span
-                  v-if="komp.units == 2"
-                  data-testid="ComplectationTable-Span-UnitsL"
-                  >л</span
-                >
-                <span
-                  v-if="komp.units == 3"
-                  data-testid="ComplectationTable-Span-UnitsKg"
-                  >кг</span
-                >
-                <span
-                  v-if="komp.units == 4"
-                  data-testid="ComplectationTable-Span-UnitsM"
-                  >м</span
-                >
-                <span
-                  v-if="komp.units == 5"
-                  data-testid="ComplectationTable-Span-UnitsM3"
-                  >м.куб</span
-                >
+                <span data-testid="ComplectationTable-Span-UnitsSh">
+                  {{ komp.units }}
+                </span>
               </YTableTd>
               <YTableTd
                 class="center"
@@ -285,17 +263,24 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import BaseImage from '@/UI/Files/BaseImage.vue';
+import { useEdizmStore } from '@/stores/edizm';
+import { storeToRefs } from 'pinia';
+import useTransate from '@/extensions/use-translate';
 
+const edizmStore = useEdizmStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const assembleStore = useAssembleStore();
 const metalloworkingStore = useMetalworkingStore();
 const productionTaskStore = useProductionTaskStore();
+const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
   dataTestid: 'ComplectationTable-Accordion'
 });
+
+const { allEdizm } = storeToRefs(edizmStore);
 
 const state = reactive({
   load: false,
@@ -389,14 +374,47 @@ const getPercentComplect = (
   );
 };
 
+/**
+ * Возвращает короткое наименование по id единицы измерения
+ * @param id
+ */
+const getMesureShortName = (id: number | undefined): string => {
+  let currentId = 1;
+  if (id) {
+    currentId = id;
+  }
+
+  const edizm = allEdizm.value.find(ed => ed.id === currentId);
+
+  const name = edizm ? $tt('unitDefignation', edizm.short_name) : 'шт';
+  return name;
+};
+
 onMounted(async () => {
   if (!props.entity) return false;
 
-  if (props.entity?.id && props.entityType)
-    state.needByParent = await productionTaskStore.fetchNeedsByProductionTask({
-      id: props.entity?.id,
-      productionType: props.entityType as any
-    });
+  const promises = [];
+
+  if (props.entity?.id && props.entityType) {
+    const promiseFunc = async (): Promise<void> => {
+      state.needByParent = await productionTaskStore.fetchNeedsByProductionTask(
+        {
+          id: props.entity?.id,
+          productionType: props.entityType as any
+        }
+      );
+    };
+
+    promises.push(promiseFunc());
+  }
+
+  const promiseFuncGetUnit = async (): Promise<void> => {
+    await edizmStore.getAllEdizm();
+  };
+
+  promises.push(promiseFuncGetUnit());
+
+  await Promise.all(promises);
 
   state.productionOrdered = props.entity.production_ordered;
   state.shipmentQuantity = props.entity.shipments_kolvo;
@@ -406,6 +424,7 @@ onMounted(async () => {
     if (props.entity.listCbed) {
       try {
         const cb = props.entity.listCbed;
+
         for (const iz of cb) {
           const cbed = await cbedStore.getOneCbEdById({
             id: iz.id
@@ -423,7 +442,7 @@ onMounted(async () => {
             designation: iz.designation,
             name: iz.name,
             quantity: iz.quantity,
-            units: iz.units,
+            units: getMesureShortName(iz.measureId),
             avaPath: cbed.ava_path,
             quantityAll: cbed.quantity,
             needByProduction: iz.quantity * state.needByParent,
@@ -463,7 +482,7 @@ onMounted(async () => {
             designation: iz.designation,
             name: iz.name,
             quantity: iz.quantity,
-            units: iz.units,
+            units: getMesureShortName(iz.measureId),
             quantityAll: detal.quantity,
             shipmentsKolvo: state.shipmentQuantity * iz.quantity,
             dificit: detal.deficit,
@@ -484,6 +503,7 @@ onMounted(async () => {
     if (props.entity.listPokDet) {
       try {
         const pd = props.entity.listPokDet;
+
         for (const iz of pd) {
           const mat = await materialStore.fetchGetOneMaterial({
             id: iz.id,
@@ -499,7 +519,7 @@ onMounted(async () => {
             designation: iz.designation,
             name: iz.name,
             quantity: iz.quantity,
-            units: iz.units,
+            units: getMesureShortName(iz.measureId),
             quantityAll: mat.quantity,
             needByProduction: iz.quantity * state.needByParent,
             shipmentsKolvo: shipmentsKolvo,
@@ -532,7 +552,7 @@ onMounted(async () => {
           name: iz.name,
           avaPath: '',
           quantity: iz.quantity,
-          units: iz.units,
+          units: getMesureShortName(iz.measureId),
           quantityAll: mat.quantity,
           shipmentsKolvo: shipmentsKolvo,
           dificit: mat.deficit,
