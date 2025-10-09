@@ -324,9 +324,13 @@ const unmountModalInfo = (): void => {
 const openModalInfo = (item: any): void => {
   if (!item?.id || !item.type) return;
 
+  console.log(item);
+  state.entityId = item.id;
+
   switch (item.type) {
     case 'СБ':
       state.entityType = ActionEntityTypes.cbed;
+      state.isShowCbedModal = true;
       break;
     case 'Д':
       state.entityType = ActionEntityTypes.detal;
@@ -335,8 +339,6 @@ const openModalInfo = (item: any): void => {
       state.entityType = ActionEntityTypes.material;
       break;
   }
-
-  state.entityId = item.id;
 };
 
 const openOperationPath = async (item): Promise<void> => {
