@@ -76,7 +76,7 @@ export const useAuthStore = defineStore('auth', {
       if (auth.id) {
         this.updateAuth({ auth }, data.saveSession);
         return {
-          status: res.status,
+          status: 201,
           message: 'Пользователь авторизован'
         };
       }

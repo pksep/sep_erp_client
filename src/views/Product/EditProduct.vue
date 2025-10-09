@@ -90,6 +90,7 @@ const updateForEdit = async (): Promise<void> => {
     attention: state.getOneSelectProduct.attention,
     discontinued: state.getOneSelectProduct.discontinued,
     is_custom: state.getOneSelectProduct.is_custom,
+    avaPath: state.getOneSelectProduct.ava_path,
     list: {
       cbed: state.getOneSelectProduct.listCbed,
       detal: state.getOneSelectProduct.listDetal,

@@ -58,6 +58,11 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   setTimeout(() => window.watchRequest(newRequest), 1000);
 
+  if (options.method === 'head' || options.method === 'HEAD') {
+    if (!result.ok) return false;
+    return true;
+  }
+
   const encoding = result.headers.get('Content-Encoding');
 
   if (encoding === 'lz-string') {
@@ -79,6 +84,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
   }
 
   if (!result.ok) return null;
+
   // Получаем тип возвращаемого контента
   const type = parse(result.headers.get('Content-Type') || 'text/html');
 

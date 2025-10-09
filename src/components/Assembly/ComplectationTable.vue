@@ -91,10 +91,10 @@
                 data-testid="ComplectationTable-Td-ImageAvaPath"
                 class="center_block"
               >
-                <BaseImage
-                  class="table-complect__image"
-                  :src="komp.image"
-                  :alt="komp.name"
+                <TableImage
+                  class="result-work__table-image"
+                  :ava-path="komp.avaPath"
+                  :ava-alt="komp.name"
                 />
               </YTableTd>
               <YTableTd data-testid="ComplectationTable-Td-Designation">
@@ -284,7 +284,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import BaseImage from '@/UI/Files/BaseImage.vue';
+import TableImage from '@/UI/TableImage.vue';
 
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
@@ -324,9 +324,13 @@ const unmountModalInfo = (): void => {
 const openModalInfo = (item: any): void => {
   if (!item?.id || !item.type) return;
 
+  console.log(item);
+  state.entityId = item.id;
+
   switch (item.type) {
     case 'СБ':
       state.entityType = ActionEntityTypes.cbed;
+      state.isShowCbedModal = true;
       break;
     case 'Д':
       state.entityType = ActionEntityTypes.detal;
@@ -335,8 +339,6 @@ const openModalInfo = (item: any): void => {
       state.entityType = ActionEntityTypes.material;
       break;
   }
-
-  state.entityId = item.id;
 };
 
 const openOperationPath = async (item): Promise<void> => {
@@ -575,5 +577,10 @@ h3 {
 :deep(.accordion__summary h3) {
   color: var(--black) !important;
   font-weight: 400 !important;
+}
+
+.result-work__table-image {
+  --width: 86px;
+  --height: 75px;
 }
 </style>
