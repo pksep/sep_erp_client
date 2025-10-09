@@ -271,6 +271,8 @@ watch(
   () => {
     state.list = JSON.parse(JSON.stringify(props.list));
     state.oldList = JSON.parse(JSON.stringify(props.list));
+
+    console.log(state.list);
   },
   { immediate: true, deep: true }
 );

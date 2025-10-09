@@ -700,8 +700,9 @@ const isCharactersticsFilled = (): boolean => {
 };
 
 const isUnitCheck = (): boolean => {
-  let isBaseExist = false;
+  let isBaseExist = !state.units.length;
   // Проходимся по всем единицам измерения
+
   for (const unit of state.units) {
     // Если какая-либо единица измерения не выбрана, то возвращаем false
     if (unit.id === null) {
