@@ -58,6 +58,10 @@ export interface IExecutiveBodyProps {
   descripiton?: string;
 }
 
+export interface IExecutiveContentProps {
+  positions: IExecutiveBodyProps[];
+}
+
 export interface ITaskTableEmit extends ITableEmit {
   (e: 'unmount-click', item: ModelProductionTask): void;
   (

@@ -9,30 +9,8 @@
           <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
         </div>
 
-        <YButton
-          class="task-by-user__button"
-          id="task-by-user-print"
-          size="small"
-          @click="handlePrint"
-        >
-          <template #left-icon>
-            <YIcon
-              class="task-by-user__icon"
-              name="printer"
-              width="16"
-              height="16"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
-
         <div v-if="!state.loader" class="task-by-user__list">
-          <ExecutiveBody
-            v-for="(task, idx) in state.positions"
-            :key="idx"
-            v-bind="task"
-          />
+          <ExecutiveContent :positions="state.positions" />
         </div>
 
         <Loader v-else data-testid="TaskByUser-Loader" />
@@ -47,7 +25,7 @@ import { onMounted, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
+import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
   IExecutiveBodyProps,
   IExecutiveMark,
@@ -65,7 +43,6 @@ import {
   worksHors
 } from '@sep-erp-server/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
-import printJS from 'print-js';
 
 const route = useRoute();
 const router = useRouter();
@@ -206,36 +183,6 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
     dateExecution: new Date(position.due_data),
     descripiton: position.description
   };
-};
-
-const handlePrint = (): void => {
-  printJS({
-    printable: 'task-by-user-content',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Производственная задание',
-    ignoreElements: [
-      'task-by-user-print',
-      'executive-table__th_mark',
-      'executive-table__td_mark'
-    ],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.5;
-        }
-
-        .link {
-          color: black !important;
-          text-decoration:none !important;
-        }
-      }
-    `
-  });
 };
 
 onMounted(async () => {
