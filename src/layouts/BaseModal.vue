@@ -191,7 +191,7 @@ import { useEdizmStore } from '@/stores/edizm';
 import { storeToRefs } from 'pinia';
 import { IOption } from '@/components/interface';
 import useTransate from '@/extensions/use-translate';
-import { ModelEdizm } from '@sep-erp-server/zod-shared';
+import { ModelEdizm, IUnitsMeasurement } from '@sep-erp-server/zod-shared';
 
 const edizmStore = useEdizmStore();
 const { $tt } = useTransate();
