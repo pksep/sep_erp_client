@@ -89,6 +89,7 @@ const updateForEdit = async () => {
     parametrs: state.getOneSelectCbEd.parametrs,
     characteristic: state.getOneSelectCbEd.characteristic,
     attention: state.getOneSelectCbEd.attention,
+    avaPath: state.getOneSelectCbEd.ava_path,
     discontinued: state.getOneSelectCbEd.discontinued,
     list: {
       cbed: state.getOneSelectCbEd.listCbed,
