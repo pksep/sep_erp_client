@@ -133,22 +133,10 @@
                             :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
                             width="10%"
                           >
-                            <template
-                              v-for="(unit, index) in units"
-                              :key="unit"
-                            >
-                              <span
-                                v-if="entity.units - 1 === index"
-                                :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
-                              >
-                                {{ unit }}
-                              </span>
-                            </template>
                             <span
-                              v-if="!entity.units"
                               :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
                             >
-                              {{ 'шт' }}
+                              {{ getUnitShortName(entity.measureId) }}
                             </span>
                           </td>
                           <td
@@ -191,7 +179,7 @@
   />
 </template>
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import type {
   ISpecificationProps,
   ISpecificationTableEmit
@@ -207,11 +195,18 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useSpecificationStore } from '@/stores/specification';
 import { mergeAttributes } from '@/utils';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelEdizm } from '@sep-erp-server/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { useEdizmStore } from '@/stores/edizm';
+import { storeToRefs } from 'pinia';
+import useTransate from '@/extensions/use-translate';
 
 const emits = defineEmits<ISpecificationTableEmit>();
+const { $tt } = useTransate();
+const edizmStore = useEdizmStore();
 const specificationStore = useSpecificationStore();
+
+const { allTypeEdizm } = storeToRefs(edizmStore);
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -226,6 +221,7 @@ const state = reactive<{
     cbedId: number | null;
   };
   isShowCbedModal: boolean;
+  units: ModelEdizm[];
 }>({
   tableSpecification: [],
   parametrs: {
@@ -233,14 +229,13 @@ const state = reactive<{
     detalId: null,
     cbedId: null
   },
-  isShowCbedModal: false
+  isShowCbedModal: false,
+  units: []
 });
 
 const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
 };
-
-const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
 
 const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
   switch (type) {
@@ -261,6 +256,14 @@ const clickFn = (type: TSpecificatuionItemsType, id: number): void => {
 
 const unmountChangeDraggable = (): void => {
   emits('unmount-draggable', state.tableSpecification);
+};
+
+const getUnitShortName = (id: number): string => {
+  const unit = state.units.find(item => item.id === id);
+
+  if (!unit) return 'шт';
+
+  return $tt('unitDefignation', unit.short_name);
 };
 
 watch(
@@ -293,6 +296,13 @@ watch(
   },
   { immediate: true }
 );
+
+onMounted(async () => {
+  await edizmStore.getAllTypeEdizm();
+  state.units =
+    allTypeEdizm.value.find(item => item.name === 'Quantitative units')
+      ?.edizm || [];
+});
 </script>
 
 <style scoped>
