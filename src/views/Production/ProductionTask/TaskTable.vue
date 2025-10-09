@@ -2,6 +2,7 @@
   <YTable
     data-testid="TaskTable-Table"
     @unmount-scroll="$emit('unmount-scroll', $event)"
+    @unmount-paginate="unmountPaginate"
     class="task-table"
   >
     <template #colspan>
@@ -229,6 +230,7 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
   inModal: false,
   isSearch: false
 });
+const emits = defineEmits<ITaskTableEmit>();
 
 const state = reactive({
   selectItem: null,
@@ -241,7 +243,8 @@ const state = reactive({
   searchValue: ''
 });
 
-const emits = defineEmits<ITaskTableEmit>();
+const unmountPaginate = (isCanPaginate: boolean): void =>
+  emits('unmount-paginate', isCanPaginate);
 
 const changeStatus = (item: any, newStatus: StatusProductionTaskEnum) => {
   if (item.status === StatusProductionTaskEnum.archive) return;
