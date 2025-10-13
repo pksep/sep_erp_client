@@ -31,7 +31,8 @@ jobs:
           # Extract Server Branch Name from PR description
           SERVER_BRANCH=$(echo "${{ github.event.pull_request.body }}" | grep -oP '(?<=Server branch: )[^ ]+' || echo "default-branch")
           if [ "$SERVER_BRANCH" = "default-branch" ]; then
-            echo "::warning::Server branch not found in PR description. \nPlease use the format: 'Server branch: your-branch-name' in the PR description to specify which server branch to merge into the target branch."
+            echo "::warning::Server branch not found in PR description."
+            echo "::warning::Please use the format: 'Server branch: your-branch-name' in the PR description to specify which server branch to merge into the target branch."
           fi
           echo "SERVER_BRANCH=$SERVER_BRANCH" >> $GITHUB_ENV
           echo "Extracted SERVER_BRANCH: $SERVER_BRANCH"  # Debugging output
