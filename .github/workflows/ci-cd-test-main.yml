@@ -111,7 +111,7 @@ jobs:
           rsync -av build/ dist/ || { echo "Failed to sync build to dist"; exit 1; }
           '"
 
-      - name: Server Connect and Perform Git Operations
+      - name: Step 5 - Server Connect and Perform Git Operations
         run: |
           # Attempt SSH connection with debugging enabled
           ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa -p 2222 npo@89.23.4.133 \
