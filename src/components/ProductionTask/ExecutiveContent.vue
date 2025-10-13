@@ -3,12 +3,12 @@
     <YTable class="executive-table">
       <template #colspan>
         <col style="width: 50px" />
-        <col style="width: 68px" />
-        <col style="width: 90px" />
+        <col style="width: 38px" />
+        <col style="width: 96px" />
         <col style="width: 110px" />
         <col style="width: 150px" />
         <col style="width: 80px" />
-        <col style="width: 50px" />
+        <col style="width: 60px" />
         <col style="width: 140px" />
         <col style="width: 140px" />
         <col style="width: 200px" />
@@ -98,51 +98,47 @@
       </template>
 
       <template #body>
-        <template v-for="(position, pIdx) in state.positions" :key="pIdx">
-          <YTableRow class="executive-table__row">
-            <YTableTd
-              class="executive-table__td center"
-              :rowspan="getAllMarksCount(position)"
-            />
-            <YTableTd
-              class="executive-table__td center"
-              :rowspan="getAllMarksCount(position)"
-            >
-              {{ pIdx + 1 }}
-            </YTableTd>
-            <YTableTd
-              class="executive-table__td center"
-              :rowspan="getAllMarksCount(position)"
-            >
-              {{ position.numberTask }}
-            </YTableTd>
-            <YTableTd
-              class="executive-table__td center"
-              :rowspan="getAllMarksCount(position)"
-            >
-              {{ position.dateExecution }}
-            </YTableTd>
-            <YTableTd
-              class="executive-table__td center"
-              :rowspan="getAllMarksCount(position)"
-            >
-              {{ position.descripiton }}
-            </YTableTd>
-          </YTableRow>
-
-          <template v-for="task in position.tasks" :key="task.id">
+        <Draggable
+          :list="state.positions"
+          group="positions"
+          tag="tbody"
+          handle=".drag-handle"
+          class="table-yui-kit__body"
+          style="display: contents"
+          @change="(...val) => console.log(val)"
+        >
+          <template #item="{ element: position, index: pIdx }">
             <YTableRow class="executive-table__row">
+              <YTableTd
+                class="executive-table__td drag-handle"
+                data-testid="CommonTable-Row-Select"
+              >
+                <div class="center_block" style="height: 100%">
+                  <YIcon name="move" color="var(--grey4)" />
+                </div>
+              </YTableTd>
+              <YTableTd class="executive-table__td center">
+                {{ pIdx + 1 }}
+              </YTableTd>
+              <YTableTd class="executive-table__td center">
+                {{ position.numberTask }}
+              </YTableTd>
+              <YTableTd class="executive-table__td center">
+                {{ dateToFormat(position.dateExecution) }}
+              </YTableTd>
+              <YTableTd class="executive-table__td center">
+                {{ position.descripiton }}
+              </YTableTd>
               <!-- Создать отметку -->
               <YTableTd
                 class="executive-table__td"
                 id="executive-table__td_mark"
-                :rowspan="getTaskRowspan(task)"
               >
                 <div class="center_block">
                   <YButton
                     class="executive-table__button"
                     type="ghost"
-                    @click="handleClickCreateMark(task)"
+                    @click="handleClickCreateMark(position.task)"
                   >
                     <YIcon
                       class="executive-table__icon"
@@ -155,113 +151,87 @@
               </YTableTd>
 
               <!-- Тип -->
-              <YTableTd
-                class="executive-table__td"
-                :rowspan="getTaskRowspan(task)"
-              >
-                <YBadges
-                  class="executive-table__badges"
-                  type="contrast-blue"
-                  disabled
-                  :text="task.typeLabel"
-                />
+              <YTableTd class="executive-table__td">
+                <div class="center_block">
+                  <YBadges
+                    class="executive-table__badges"
+                    type="contrast-blue"
+                    disabled
+                    :text="position.task.typeLabel"
+                  />
+                </div>
               </YTableTd>
 
               <!-- Изображение -->
-              <YTableTd
-                class="executive-table__td"
-                :rowspan="getTaskRowspan(task)"
-              >
+              <YTableTd class="executive-table__td">
                 <TableImage
-                  :ava-path="task.image"
-                  :ava-alt="task.name"
+                  :ava-path="position.task.image"
+                  :ava-alt="position.task.name"
                   class="executive-table__table-image"
                 />
               </YTableTd>
 
               <!-- Обозначение -->
-              <YTableTd
-                class="executive-table__td"
-                :rowspan="getTaskRowspan(task)"
-              >
-                {{ task.designation }}
+              <YTableTd class="executive-table__td">
+                {{ position.task.designation }}
               </YTableTd>
 
               <!-- Наименование -->
               <YTableTd
                 class="executive-table__td link"
-                :rowspan="getTaskRowspan(task)"
-                @click.stop="handleClickName(task)"
+                @click.stop="handleClickName(position.task)"
               >
                 <div class="executive-table__name-wrapper">
-                  <div class="executive-table__name">{{ task.name }}</div>
+                  <div class="executive-table__name">
+                    {{ position.task.name }}
+                  </div>
                   <div class="executive-table__icons">
                     <AlertTriangle
-                      v-if="task?.attention"
-                      :text="task?.description"
+                      v-if="position.task?.attention"
+                      :text="position.task?.description"
                       @click.stop
                     />
-                    <DiscontinuedIcon v-if="task.discontinued" @click.stop />
+                    <DiscontinuedIcon
+                      v-if="position.task.discontinued"
+                      @click.stop
+                    />
                   </div>
                 </div>
               </YTableTd>
 
-              <YTableTd
-                class="executive-table__td center"
-                :rowspan="getTaskRowspan(task)"
-                >0</YTableTd
-              >
-              <YTableTd
-                class="executive-table__td center"
-                :rowspan="getTaskRowspan(task)"
-                >0</YTableTd
-              >
-              <YTableTd
-                class="executive-table__td center"
-                :rowspan="getTaskRowspan(task)"
-                >0/0</YTableTd
-              >
+              <YTableTd class="executive-table__td center">0</YTableTd>
+              <YTableTd class="executive-table__td center">0</YTableTd>
+              <YTableTd class="executive-table__td center">0/0</YTableTd>
 
-              <YTableTd
-                class="executive-table__td center"
-                :rowspan="getTaskRowspan(task)"
-              >
-                {{ task.countByProductionTask }}
+              <YTableTd class="executive-table__td center">
+                {{ position.task.countByProductionTask }}
               </YTableTd>
-              <YTableTd
-                class="executive-table__td center"
-                :rowspan="getTaskRowspan(task)"
-              >
-                {{ task.remaining }}
+              <YTableTd class="executive-table__td center">
+                {{ position.task.remaining }}
               </YTableTd>
-              <YTableTd
-                class="executive-table__td center"
-                :rowspan="getTaskRowspan(task)"
-              >
-                {{ task.timeToPrepare }}
+              <YTableTd class="executive-table__td center">
+                {{ position.task.timeToPrepare }}
               </YTableTd>
 
               <YTableTd
                 class="executive-table__td center link"
-                :rowspan="getTaskRowspan(task)"
-                @click="handleClickOperation(task)"
+                @click="handleClickOperation(position.task)"
               >
-                {{ task.operation }}
+                {{ position.task.operation }}
               </YTableTd>
 
               <YTableTd
-                v-if="task.prevOperation"
+                v-if="position.task.prevOperation"
                 class="executive-table__td executive-table__td-operation"
-                :class="getOperationClass(task.prevOperation)"
-                :rowspan="getTaskRowspan(task)"
+                :class="getOperationClass(position.task.prevOperation)"
               >
                 <div class="executive-table__operation">
                   <div class="executive-table__operation-name">
-                    {{ task.prevOperation.name }}
+                    {{ position.task.prevOperation.name }}
                   </div>
                   <div class="executive-table__operation-count">
-                    ({{ task.prevOperation.complited }}/{{
-                      task.prevOperation.total
+                    ({{ position.task.prevOperation.complited }}/{{
+                      position.task.prevOperation.total
                     }})
                   </div>
                 </div>
@@ -269,26 +239,24 @@
               <YTableTd
                 v-else
                 class="executive-table__td executive-table__td-operation center"
-                :rowspan="getTaskRowspan(task)"
                 >-</YTableTd
               >
 
               <YTableTd
-                v-if="task.currentOperation"
+                v-if="position.task.currentOperation"
                 class="executive-table__td executive-table__td-operation"
-                :class="getOperationClass(task.currentOperation)"
-                :rowspan="getTaskRowspan(task)"
+                :class="getOperationClass(position.task.currentOperation)"
               >
                 <div class="executive-table__operation">
                   <div class="executive-table__operation-name">
-                    {{ task.currentOperation.name }}
+                    {{ position.task.currentOperation.name }}
                   </div>
                   <div
-                    v-if="task.prevOperation"
+                    v-if="position.task.prevOperation"
                     class="executive-table__operation-count"
                   >
-                    ({{ task.currentOperation.complited }}/{{
-                      task.currentOperation.total
+                    ({{ position.task.currentOperation.complited }}/{{
+                      position.task.currentOperation.total
                     }})
                   </div>
                 </div>
@@ -296,23 +264,21 @@
               <YTableTd
                 v-else
                 class="executive-table__td executive-table__td-operation center"
-                :rowspan="getTaskRowspan(task)"
                 >-</YTableTd
               >
 
               <YTableTd
-                v-if="task.nextOperation"
+                v-if="position.task.nextOperation"
                 class="executive-table__td executive-table__td-operation"
-                :class="getOperationClass(task.nextOperation)"
-                :rowspan="getTaskRowspan(task)"
+                :class="getOperationClass(position.task.nextOperation)"
               >
                 <div class="executive-table__operation">
                   <div class="executive-table__operation-name">
-                    {{ task.nextOperation.name }}
+                    {{ position.task.nextOperation.name }}
                   </div>
                   <div class="executive-table__operation-count">
-                    ({{ task.nextOperation.complited }}/{{
-                      task.nextOperation.total
+                    ({{ position.task.nextOperation.complited }}/{{
+                      position.task.nextOperation.total
                     }})
                   </div>
                 </div>
@@ -320,22 +286,18 @@
               <YTableTd
                 v-else
                 class="executive-table__td executive-table__td-operation center"
-                :rowspan="getTaskRowspan(task)"
                 >-</YTableTd
               >
 
               <!-- Исполнитель -->
-              <YTableTd
-                :rowspan="getTaskRowspan(task)"
-                class="executive-table__td"
-              >
+              <YTableTd class="executive-table__td">
                 <div class="center_block">
                   <span
                     class="link left"
-                    v-if="!!task.controller?.login"
-                    @click="handleOpenProfile(task.controller?.id)"
+                    v-if="!!position.task.controller?.login"
+                    @click="handleOpenProfile(position.task.controller?.id)"
                   >
-                    {{ task.controller?.login }}
+                    {{ position.task.controller?.login }}
                   </span>
 
                   <YButton
@@ -343,7 +305,7 @@
                     type="secondary"
                     size="small"
                     class="select-button"
-                    @click.stop="selectUser(task.id)"
+                    @click.stop="selectUser(position.task.id)"
                   >
                     Выбрать
                   </YButton>
@@ -352,44 +314,37 @@
                     size="small"
                     class="reset-button"
                     type="secondary"
-                    v-if="!!task.controller?.login"
-                    @click.stop="task.controller = null"
+                    v-if="!!position.task.controller?.login"
+                    @click.stop="position.task.controller = null"
                   >
                     <YIcon name="reset" width="18" height="18" />
                   </YButton>
                 </div>
               </YTableTd>
-            </YTableRow>
-
-            <!-- marks -->
-            <template v-if="task.marks?.length">
-              <YTableRow
-                v-for="(mark, idx) in task.marks"
-                :key="idx"
-                class="executive-table__row executive-table__row_mark"
-                @click="handleClickMark(task, mark)"
-              >
-                <YTableTd class="executive-table__td center">{{
-                  mark.dateExecution
-                }}</YTableTd>
-                <YTableTd class="executive-table__td center">{{
-                  mark.timeExecution
-                }}</YTableTd>
-                <YTableTd class="executive-table__td center">{{
-                  mark.countComplited
-                }}</YTableTd>
-              </YTableRow>
-            </template>
-            <YTableRow
-              v-else
-              class="executive-table__row executive-table__row_mark"
-            >
-              <YTableTd class="executive-table__td center" />
-              <YTableTd class="executive-table__td center" />
-              <YTableTd class="executive-table__td center" />
+              <!-- marks -->
+              <YTableTd class="executive-table__td center p-0" colspan="3">
+                <div class="marks" v-if="position.task.marks.length">
+                  <div
+                    v-for="(mark, idx) in position.task.marks"
+                    :key="idx"
+                    @click="handleClickMark(position.task, mark)"
+                  >
+                    <div class="center_block">{{ mark.dateExecution }}</div>
+                    <div class="center_block">{{ mark.timeExecution }}</div>
+                    <div class="center_block">{{ mark.countComplited }}</div>
+                  </div>
+                </div>
+                <div class="marks" v-else>
+                  <div>
+                    <div class="center_block">-</div>
+                    <div class="center_block">-</div>
+                    <div class="center_block">-</div>
+                  </div>
+                </div>
+              </YTableTd>
             </YTableRow>
           </template>
-        </template>
+        </Draggable>
       </template>
     </YTable>
   </div>
@@ -472,9 +427,15 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { IzdType, ProductionOperationType } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  IzdType,
+  openInNewTab,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
+import Draggable from 'vuedraggable';
 
 defineOptions({ name: 'ExecutiveContent' });
 
@@ -507,9 +468,8 @@ const unmountUserModal = (user: any) => {
   if (!user) return;
 
   for (const position of state.positions) {
-    const task = position.tasks.find(t => t.id === state.selectedTaskId);
-    if (task) {
-      task.controller = user;
+    if (position.task) {
+      position.task.controller = user;
       break;
     }
   }
@@ -570,13 +530,6 @@ const handleClickMark = (item: IExecutiveTableItem, mark: IExecutiveMark) => {
   handleClickCreateMark(item);
 };
 
-const getTaskRowspan = (task: IExecutiveTableItem) =>
-  task.marks?.length ? task.marks.length + 1 : 2;
-
-const getAllMarksCount = (position: IExecutiveBodyProps) => {
-  return position.tasks.reduce((sum, task) => sum + getTaskRowspan(task), 1);
-};
-
 const getOperationClass = (op: any) => ({
   'executive-table__td-operation_complited': op.total === op.complited,
   'executive-table__td-operation_in-work':
@@ -613,6 +566,16 @@ const handlePrint = (): void => {
   });
 };
 
+const handleOpenProfile = (id: number): void => {
+  const route = router.resolve({
+    name: 'profile',
+    params: {
+      id
+    }
+  });
+  openInNewTab(route.fullPath);
+};
+
 onMounted(() => {
   console.log(state.positions);
 });
@@ -644,6 +607,7 @@ onMounted(() => {
 }
 .center_block {
   gap: 6px;
+  padding: 0;
 }
 .select-button,
 .reset-button {
@@ -681,17 +645,34 @@ button.executive-table__button {
   color: var(--blue1);
 }
 
-.executive-table__row .executive-table__td:first-child {
-  border-left: 0.5px solid var(--border-grey);
-}
+.executive-table__td .marks {
+  display: grid;
+  min-height: 146px;
 
-.executive-table__row_mark .executive-table__td:first-child {
-  border-left: 0.5px solid var(--border-grey);
-}
+  & > div {
+    display: flex;
+    height: 100%;
+    &:last-child {
+      & > div {
+        border-bottom: none;
+      }
+    }
 
-.executive-table__row_mark:nth-child(2) .executive-table__td {
-  border-top: 0.5px solid transparent;
-  border-left: 0.5px solid var(--border-grey);
+    & > div {
+      border-right: 0.5px solid var(--border-grey);
+      border-bottom: 0.5px solid var(--border-grey);
+      &:nth-child(1) {
+        width: 110px;
+      }
+      &:nth-child(2) {
+        width: 130px;
+      }
+      &:nth-child(3) {
+        width: 100px;
+        border-right: none;
+      }
+    }
+  }
 }
 
 .executive-table__head-row-1 {

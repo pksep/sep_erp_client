@@ -8,7 +8,12 @@
           <div class="task-by-user__label-title">Сотрудник:</div>
           <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
         </div>
-
+        <div class="task-by-user__label">
+          <div class="task-by-user__label-title">Дата:</div>
+          <YCalendar is-small :set-date="date" @change="handleChangeDate" />
+          <div class="task-by-user__label-title">Время:</div>
+          <YTimePicker v-model="date" />
+        </div>
         <div v-if="!state.loader" class="task-by-user__list">
           <ExecutiveContent :positions="state.positions" />
         </div>
@@ -43,10 +48,14 @@ import {
   worksHors
 } from '@sep-erp-server/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
+import useCalendar from '@/extensions/use-calendar';
 
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
+const { date, handleChange: handleChangeDate } = useCalendar({
+  defaultDate: new Date()
+});
 
 const state = reactive<{
   positions: IExecutiveBodyProps[];
@@ -172,13 +181,15 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   };
 };
 
-const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
-  const tasks = position.workingPosition.map(work =>
-    getTaskByUserItem(work, position.id, position.working_type)
+const getProductionTaskProps = async (position: any): Promise<any> => {
+  const task = getTaskByUserItem(
+    position.workingPosition,
+    position.id,
+    position.working_type
   );
 
   return {
-    tasks,
+    task: task,
     numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
     dateExecution: new Date(position.due_data),
     descripiton: position.description
@@ -199,8 +210,20 @@ onMounted(async () => {
     taskId
   });
 
+  console.log(state.data);
+
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+
+  for (const _ of state.positions) {
+    const i = state.positions.indexOf(_);
+    const timeForStart = await productionTaskStore.setStartTime({
+      userId: +route.params.userId,
+      time: i ? state.positions[i - 1].timeForStart : date.value
+    });
+
+    state.positions[i].timeForStart = timeForStart;
+  }
 
   state.loader = false;
 });

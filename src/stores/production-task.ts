@@ -288,6 +288,18 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    async setStartTime(data: any) {
+      const result = await Reqi(`api/production-task/set/start/time`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      return result;
+    },
+
     async fetchGetTaskByEquipment(
       data: GetProductionTaskByEquipmentDtoZodType
     ) {

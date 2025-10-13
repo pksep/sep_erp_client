@@ -52,7 +52,9 @@ export interface IExecutiveTableProps {
 
 export interface IExecutiveBodyProps {
   numberTask: string;
-  tasks: IExecutiveTableItem[];
+  tasks?: IExecutiveTableItem[];
+  task?: IExecutiveTableItem;
+  timeForStart?: string;
   executer?: string;
   dateExecution: Date;
   descripiton?: string;
