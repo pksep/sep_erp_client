@@ -25,7 +25,21 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+        with:
+          fetch-depth: 0
+          submodules: false
+
+      - name: Get Branch Names and Target Branch
+        run: |
+          echo "CLIENT_BRANCH=${{ github.head_ref }}" >> $GITHUB_ENV
+          echo "TARGET_BRANCH=${{ github.base_ref }}" >> $GITHUB_ENV
+
+          # Extract Server Branch Name from PR description
+          SERVER_BRANCH=$(echo "${{ github.event.pull_request.body }}" | grep -oP '(?<=Server branch: )[^ ]+' || echo "default-branch")
+
+          echo "Extracted SERVER_BRANCH: $SERVER_BRANCH"  # Debugging output
+          echo "SERVER_BRANCH=${SERVER_BRANCH:-$CLIENT_BRANCH}" >> $GITHUB_ENV
+          
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
