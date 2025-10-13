@@ -1,4 +1,4 @@
-SOFTWARE LICENSE AGREEMENT FOR SEP_ERP_CLIENT
+SOFTWARE LICENSE AGREEMENT FOR SEP_ERP_CLIENT test 2
 
 Important:
 Please read the following terms and conditions carefully before using this software.
