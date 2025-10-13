@@ -181,7 +181,7 @@
                           class="editor__units-dropdown minor"
                           :options="unitOptions"
                           :default-option="unit.short_name"
-                          :disabled="unit.id === state.selectedUnitId"
+                          :disabled="disbledUnitIds.includes(unit.id)"
                           @change="value => unmountChangeUnit(unit, value)"
                         />
                       </td>
@@ -196,7 +196,7 @@
                             class="editor__parameters__input initial"
                             size="small"
                             v-model="unit.convertRate"
-                            min="0"
+                            :min="unit.id === 3 ? 0.001 : 0"
                           />
                         </YTooltip>
                       </td>
@@ -207,8 +207,8 @@
                             type="ghost"
                             size="small"
                             class="editor__button editor__button_delete"
-                            :disabled="unit.id === state.selectedUnitId"
-                            @click="handleDeleteUnit(unit.id)"
+                            :disabled="disbledUnitIds.includes(unit.id)"
+                            @click="handleDeleteUnit(unit)"
                           >
                             <YIcon name="delete-small" />
                           </YButton>
@@ -510,6 +510,10 @@ const unitOptions = computed<IOption<number | null>[]>(() => {
     .filter(option => option.key !== 1);
 });
 
+// id единиц измерений, которые нельзя удалять.
+// 3 - id кг
+const disbledUnitIds = computed(() => [state.selectedUnitId, 3]);
+
 const emits = defineEmits(['save']);
 
 const entity = defineModel<any>();
@@ -596,8 +600,8 @@ const handleAddUnit = (): void => {
  * Удаляет единицу измерения из массива
  * @param id
  */
-const handleDeleteUnit = (id: number): void => {
-  state.units = state.units.filter(unit => unit.id !== id);
+const handleDeleteUnit = (currentUnit: IUnitsMeasurement): void => {
+  state.units = state.units.filter(unit => unit !== currentUnit);
 };
 
 const removeProvider = (providerId: number): void => {
@@ -932,7 +936,6 @@ const setUnitsMeasurement = (): void => {
 onMounted(async () => {
   state.entity = Object.assign(entity.value, {});
   // Получаем все единицы измерения
-
   const allType = await edizmStore.getAllTypeEdizm();
 
   const quantitiesType = allType.find(
