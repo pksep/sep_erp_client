@@ -23,13 +23,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          submodules: false
-
-      - name: Get Branch Names and Target Branch
+      - name: Step 1 - Get Branch Names and Target Branch
         run: |
           echo "CLIENT_BRANCH=${{ github.head_ref }}" >> $GITHUB_ENV
           echo "TARGET_BRANCH=${{ github.base_ref }}" >> $GITHUB_ENV
@@ -39,6 +33,13 @@ jobs:
 
           echo "Extracted SERVER_BRANCH: $SERVER_BRANCH"  # Debugging output
           echo "SERVER_BRANCH=${SERVER_BRANCH:-$CLIENT_BRANCH}" >> $GITHUB_ENV
+
+      - name: Step 2 - Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.AUTOTEST_ACTIONS }}" | sed 's/\\n/\n/g' > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p 2222 89.23.4.133 >> ~/.ssh/known_hosts
           
       - name: Setup Node.js
         uses: actions/setup-node@v4
