@@ -85,12 +85,6 @@
         </div>
       </div>
 
-      <ModalOpenFile
-        v-if="state.itemFiles"
-        data-testid="ComingToSclad-Modal-OpenFile"
-        :parametrs="state.itemFiles"
-        :key="state.keyWhenModalGenerateFileOpen"
-      />
       <ModalDescription
         data-testid="ComingToSclad-Modal-Description"
         :open="state.isShowdescription"
@@ -120,7 +114,6 @@ import { random } from 'lodash';
 import { WaybilTypeComingEnums } from '@sep-erp-server/zod-shared';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
@@ -171,8 +164,7 @@ const state = reactive({
   detals_order: [],
   span: null,
   order: null,
-  itemFiles: null,
-  keyWhenModalGenerateFileOpen: random(1, 999),
+  isShowFileModal: false,
 
   description: '',
   isShowdescription: false,

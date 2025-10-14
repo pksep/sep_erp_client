@@ -1,9 +1,12 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
+  <ModalRight
     class="file-modal"
+    width="758px"
+    :open="props.open"
     :data-testid="props.dataTestid"
+    @unmount-close="closeModal"
+    @unmount-end-animation="$emit('unmount-end-animation')"
+    @unmount-unmounted="$emit('unmount-unmounted')"
   >
     <section
       class="file-modal__content"
@@ -40,7 +43,7 @@
           size="small"
           :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
           @click="printDocument(state.urlImg)"
-          :disabled="!printableFormats.includes(state.typeFile.name)"
+          :disabled="isCanPrint"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="printer" />
@@ -73,7 +76,7 @@
           class="file-modal__content__file-name__content"
           :data-testid="`${props.dataTestid}-FileContent-Content`"
         >
-          {{ state.name + '.' + state.typeFile.name }}
+          {{ state.name + '.' + state.typeFile?.name || '' }}
         </span>
       </div>
 
@@ -248,7 +251,7 @@
               v-if="!state.isEdit"
               :data-testid="`${props.dataTestid}-ParametersFile-Name`"
             >
-              {{ state.name + '.' + state.typeFile.name }}
+              {{ state.name + '.' + state.typeFile?.name || '' }}
             </span>
             <YInput
               v-else
@@ -338,7 +341,7 @@
       @unmount-close="state.historyModal = false"
     />
     <ModalLoader v-if="state.loader" />
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -349,7 +352,7 @@
  */
 
 import print from 'print-js';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -358,7 +361,10 @@ import {
   FileType,
   ModelUser
 } from '@sep-erp-server/zod-shared';
-import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
+import {
+  IModalOpenFileEmit,
+  IModalOpenFileProps
+} from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
@@ -368,6 +374,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { watch } from 'vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import useFile from '@/extensions/file/use-file';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -380,7 +387,7 @@ const props = withDefaults(defineProps<IModalOpenFileProps>(), {
 });
 
 const printableFormats = ['jpg', 'png', 'jpeg', 'webp', 'svg', 'pdf'];
-const emit = defineEmits(['unmount', 'change']);
+const emit = defineEmits<IModalOpenFileEmit>();
 
 const defaultOptionResponsible = ref(null);
 
@@ -410,7 +417,6 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   ),
   getUsers: computed(() => usersStore.getUsers),
-  openModal: false,
   type: '',
   ava: false,
   noUnique: false,
@@ -425,6 +431,10 @@ const state = reactive({
   ]),
   fileName: ''
 });
+
+const isCanPrint = computed(
+  () => state.typeFile?.name && !printableFormats.includes(state.typeFile.name)
+);
 
 const checkUniqueName = debounce(async (): Promise<void> => {
   const id = Number(
@@ -501,8 +511,7 @@ const handleCancelEdit = () => {
 };
 
 const closeModal = (): void => {
-  state.openModal = false;
-  emit('unmount');
+  emit('unmount-close');
 };
 
 const update = async (): Promise<void> => {
@@ -530,21 +539,19 @@ const update = async (): Promise<void> => {
 
   const res = await filesStore.updateDataFile(data);
   if (res) {
-    emit('change', res);
-    setTimeout(() => {
-      emit('unmount', {
-        status: 'OK',
-        message: 'Документ успешно обновлен',
-        type: 's'
-      });
-    }, 1000);
+    emit('unmount-change', res);
+    emit('unmount-status', {
+      status: 'OK',
+      message: 'Документ успешно обновлен',
+      type: 's'
+    });
   } else
-    emit('unmount', {
+    emit('unmount-status', {
       message: 'Произошла ошибка при обновлении документа',
       type: 'e'
     });
 
-  state.openModal = false;
+  emit('unmount-close');
 };
 
 const printDocument = (image: string) => {
@@ -612,26 +619,18 @@ const setState = async () => {
   }
 
   await loadFile();
-
-  state.openModal = props.open;
 };
 
 watch(
   () => props.open,
-  () => setState()
+  () => setState(),
+  {
+    immediate: true
+  }
 );
-
-onMounted(() => {
-  setState();
-});
 </script>
 <style scoped>
-.file-modal {
-  min-height: 100vh;
-}
-
 section.file-modal__content {
-  padding: 30px 30px 64px 30px;
   display: grid;
   gap: 15px;
 

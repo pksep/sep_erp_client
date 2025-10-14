@@ -513,12 +513,6 @@
           Передать на сборку
         </YButton>
       </div>
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.itemFiles.length"
-        :key="state.keyWhenModalGenerateFileOpen"
-        :data-testid="`ComplectKit-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
-      />
       <ModalShipmentsToIzed
         v-if="state.shipmentKey"
         :key="state.shipmentKey"
@@ -659,7 +653,6 @@ const state = reactive({
   shipmentKey: null,
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
-  itemFiles: [],
   showModalUser: false,
   type_open: 'open',
 

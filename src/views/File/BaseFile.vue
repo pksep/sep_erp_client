@@ -87,11 +87,12 @@
         />
       </section>
       <ModalOpenFile
-        v-if="state.itemFiles && state.showModalOpenFile"
+        :open="state.showModalOpenFile"
         :parametrs="state.itemFiles"
         data-testid="BaseFile-ModalOpenFile"
         editable
-        @unmount="unmount"
+        @unmount-status="unmount"
+        @unmount-close="unmountCloseModal"
       />
       <ModalConfirm
         :open="state.banDialogOpen"
@@ -143,9 +144,11 @@ const state = reactive({
   )
 });
 
-const unmount = (res): void => {
+const unmountCloseModal = (): void => {
   state.showModalOpenFile = false;
+};
 
+const unmount = (res): void => {
   if (!res) {
     return;
   }
