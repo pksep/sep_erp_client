@@ -607,7 +607,6 @@ import {
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
