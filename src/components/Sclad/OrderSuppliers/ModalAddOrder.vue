@@ -237,7 +237,7 @@ watch(
 
 <style scoped>
 .modal-create-order-supliers__content {
-  width: Min(100%, 540px);
+  width: max(100%, 540px);
 
   padding: 60px 40px;
 
