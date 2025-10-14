@@ -7,31 +7,22 @@ export interface IReqOptions extends RequestInit {
   query?: any;
 }
 
-function getAuthHeader() {
-  let auth = null;
-  if (localStorage.getItem('auth'))
-    auth = JSON.parse(localStorage.getItem('auth'));
-  if (import.meta.env.DEV && (!auth || !auth?.token))
-    console.error('User not Authorized: ', auth);
-
-  const authHeader = {
-    Authorization: `Bearer ${auth?.token}`,
-    'user-id': `${auth?.id}`
-  };
-
-  return authHeader;
-}
-
 window.REQUEST_STATE = [];
 export default async function Req(path: string, options: IReqOptions = {}) {
-  const authHeader = getAuthHeader();
+  const defaultOptions: RequestInit = {
+    credentials: 'include'
+  };
 
-  options.headers = options.headers
-    ? new Headers({
-        ...options.headers,
-        ...authHeader
-      })
-    : new Headers(authHeader);
+  // Объединяем с пользовательскими настройками
+  options = {
+    ...defaultOptions,
+    ...options
+  };
+
+  // Если есть кастомные headers, создаем Headers объект
+  if (options.headers) {
+    options.headers = new Headers(options.headers);
+  }
 
   if (options.query) {
     path = `${path}?` + new URLSearchParams(options.query).toString();
