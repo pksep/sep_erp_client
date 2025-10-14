@@ -743,7 +743,7 @@ const save = async (): Promise<void> => {
 
   if (!isCharactersticsFilled()) return;
 
-  if (!state.formData) state.formData = new FormData();
+  state.formData = new FormData();
 
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', state.entity.id);
