@@ -12,6 +12,7 @@ export interface IRequisiteTable extends IDataTestidProp {
 
 export interface IAttachFileComponent extends IDataTestidProp {
   editable?: boolean;
+  horizontal?: boolean;
 }
 
 export interface IAttachFileComponentModal

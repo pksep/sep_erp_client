@@ -137,7 +137,6 @@ const state = reactive({
   isDisabled: true,
   showMiniModal: false,
   banDialogOpen: false,
-  isUnpin: false,
   actionWord: '',
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
@@ -156,10 +155,9 @@ const unmount = (res): void => {
 };
 
 const banned = async (): Promise<void> => {
-  state.isUnpin = state.isBanCategory !== 'ban';
   const result = await filesStore.bannedFiles({
     id: state.itemFiles.id,
-    unpin: state.isUnpin
+    unpin: false
   });
 
   showMessage('', result.message, result.type);
