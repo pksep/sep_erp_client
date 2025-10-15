@@ -318,7 +318,7 @@
         </div>
       </div>
     </section>
-    <YDialog
+    <BaseModal
       width="655px"
       height="649px"
       class="editor__information-accessory"
@@ -330,7 +330,7 @@
         :file="state.accessory"
         :data-testid="`${props.dataTestid}-Accessory-NodeTable`"
       />
-    </YDialog>
+    </BaseModal>
     <ModalHistoryAction
       v-if="state.historyModal"
       :open="state.historyModal"
@@ -375,6 +375,7 @@ import { watch } from 'vue';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import useFile from '@/extensions/file/use-file';
 import ModalRight from '@/UI/ModalRight.vue';
+import BaseModal from '@/UI/Modal/BaseModal.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
