@@ -372,7 +372,7 @@
         @unmount-close="unmountCloseConfirmChangeUnitModal"
         @unmount-confirm="state.changeEdizmFunction"
       >
-        <template #title>Предупреждегие</template>
+        <template #title>Предупреждение</template>
 
         <template #default>
           Изменение Базовой ЕИ повлечет за собой необратимое изменение во всех
@@ -858,13 +858,9 @@ const save = async (): Promise<void> => {
   state.formData.append('file_base', JSON.stringify(files));
 
   emits('save', state.formData);
-  updateAfterSaveEntity();
+  state.entity.unitsMeasurement = units;
 
   state.formData = null;
-};
-
-const updateAfterSaveEntity = (): void => {
-  state.entity.unitsMeasurement = state.units;
 };
 
 const addProvider = () => {
