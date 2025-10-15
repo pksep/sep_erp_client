@@ -1,6 +1,9 @@
 import { showMessage } from '@/utils/';
 import PATH_TO_SERVER from '@/utils/path';
-import { decompressJson } from '@sep-erp-server/zod-shared';
+import {
+  addFieldByCondition,
+  decompressJson
+} from '@sep-erp-server/zod-shared';
 import { parse } from 'content-type';
 
 export interface IReqOptions extends RequestInit {
@@ -12,6 +15,11 @@ export default async function Req(path: string, options: IReqOptions = {}) {
   const defaultOptions: RequestInit = {
     credentials: 'include'
   };
+  const user = localStorage.getItem('auth')
+    ? JSON.parse(localStorage.getItem('auth'))
+    : null;
+
+  const id = user?.id || null;
 
   // Объединяем с пользовательскими настройками
   options = {
@@ -20,9 +28,11 @@ export default async function Req(path: string, options: IReqOptions = {}) {
   };
 
   // Если есть кастомные headers, создаем Headers объект
-  if (options.headers) {
-    options.headers = new Headers(options.headers);
-  }
+
+  options.headers = new Headers({
+    ...addFieldByCondition(options.headers, options.headers),
+    ...addFieldByCondition(id, { 'user-id': `${id}` })
+  });
 
   if (options.query) {
     path = `${path}?` + new URLSearchParams(options.query).toString();
