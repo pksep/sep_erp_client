@@ -112,7 +112,7 @@
                     class="editor__edizm-dropdown minor"
                     :options="edizmOptions"
                     :default-option="state.selectedUnitName"
-                    @change="unmountChangeBaseUnit"
+                    @change="handleChangeUnit"
                   />
                 </div>
               </div>
@@ -335,7 +335,7 @@
         v-if="state.modals.fileModal"
         :fileArrModal="state.entity.documents"
         @unmount="unmountFileModal"
-        @close="closeFileModal"
+        @close="unmountCloseModal"
         :search="state.entity.designation"
       />
 
@@ -364,12 +364,27 @@
       >
         <NodeTable :file="state.entity.accessory" />
       </YModal>
+
+      <ModalConfirm
+        cancel-label="Отменить"
+        confirm-label="Изменить"
+        :open="state.modals.confirmChangeUnitModal"
+        @unmount-close="unmountCloseConfirmChangeUnitModal"
+        @unmount-confirm="state.changeEdizmFunction"
+      >
+        <template #title>Предупреждегие</template>
+
+        <template #default>
+          Изменение Базовой ЕИ повлечет за собой необратимое изменение во всех
+          спецификациях в которых этот материал был занесен
+        </template>
+      </ModalConfirm>
     </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
+import { computed, nextTick, onMounted, reactive } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useAuthStore } from '@/stores/auth';
@@ -399,6 +414,7 @@ import { IOption } from '@/components/interface';
 import { useEdizmStore } from '@/stores/edizm';
 import useTransate from '@/extensions/use-translate';
 import { IUnitParametr } from '@/views/Materials/interfaces/interfaces';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const authStore = useAuthStore();
 const edizmStore = useEdizmStore();
@@ -467,7 +483,8 @@ const state = reactive({
     fileModal: false,
     showProvider: false,
     historyModal: false,
-    accessoryModal: false
+    accessoryModal: false,
+    confirmChangeUnitModal: false
   },
   editedParent: false,
   hasAccess: computed(() =>
@@ -484,8 +501,10 @@ const state = reactive({
   subtypeMaterial: null,
   selectedUnitName: $tt('unitDefignation.pcs'),
   selectedUnitId: 1,
+  savedSelectedUnitId: 1,
   units: [] as IUnitParametr[],
-  edizmUnits: [] as ModelEdizm[]
+  edizmUnits: [] as ModelEdizm[],
+  changeEdizmFunction: null
 });
 
 // Допустимое кол-во единиц измерений (максимум 3)
@@ -495,10 +514,23 @@ const edizmLength = computed<number>(() =>
 
 // Список опций для выбора базовой единицы измерения
 const edizmOptions = computed<IOption<number>[]>(() =>
-  state.edizmUnits.map(el => ({
-    key: el.id,
-    value: $tt(`unitDefignation`, el.short_name)
-  }))
+  state.edizmUnits
+    .filter(el => {
+      if (
+        state.savedSelectedUnitId === 1 ||
+        props.action === ActionsEnum.create ||
+        props.action === ActionsEnum.copy
+      )
+        return true;
+
+      if (el.id === 1) return false;
+
+      return true;
+    })
+    .map(el => ({
+      key: el.id,
+      value: $tt(`unitDefignation`, el.short_name)
+    }))
 );
 
 // Список опций для выбора единиц измерения, исключая уже выбранные
@@ -518,6 +550,11 @@ const emits = defineEmits(['save']);
 
 const entity = defineModel<any>();
 
+const unmountCloseModal = (): void => {
+  state.modals.confirmChangeUnitModal = false;
+  state.modals.fileModal = false;
+};
+
 const unmountFileModal = (res): void => {
   if (res)
     state.entity.documents = res.map(file => ({
@@ -527,7 +564,7 @@ const unmountFileModal = (res): void => {
         : PATH_TO_FILE_CDN + file.path
     }));
 
-  closeFileModal();
+  unmountCloseModal();
 };
 
 /**
@@ -551,12 +588,23 @@ const unmountChangeUnit = (unit: IUnitParametr, id: number): void => {
  * @param id
  */
 const unmountChangeBaseUnit = (id: number): void => {
+  if (
+    state.savedSelectedUnitId !== 1 &&
+    id === 1 &&
+    props.action === ActionsEnum.update
+  ) {
+    showMessage(
+      '',
+      `Нельзя выбрать 'шт' как базовую ЕИ после выбора другой ЕИ `,
+      'w'
+    );
+    return;
+  }
   const edizm = state.edizmUnits.find(edizm => edizm.id === id);
 
   if (!edizm) return;
 
-  state.selectedUnitName = $tt('unitDefignation', edizm.short_name);
-  state.selectedUnitId = edizm.id;
+  setBaseUnit(id);
 
   // Ищем единицу измерения в текущем массиве
   const findUnit = state.units.find(unit => unit.id === id);
@@ -577,12 +625,33 @@ const unmountChangeBaseUnit = (id: number): void => {
   }
 };
 
-const closeFileModal = () => {
-  state.modals.fileModal = false;
-};
-
 const unmountProviderModal = (res): void => {
   state.entity.providers = res;
+};
+
+/**
+ * Обрабатывает отмену изменения базовой единицы измерения
+ */
+const unmountCloseConfirmChangeUnitModal = (): void => {
+  // Закрываем модальное окно
+  unmountCloseModal();
+  // Меняем базовую единицу измерения, чтобы изменилось отображение в default-option в dropdown
+  state.selectedUnitName = '.';
+
+  // В следущем кадре вовзращаем старое значение отображения
+  nextTick(() => {
+    setBaseUnit(state.selectedUnitId);
+  });
+};
+
+const handleChangeUnit = (id: number): void => {
+  if (props.action === ActionsEnum.update) {
+    state.changeEdizmFunction = unmountChangeBaseUnit.bind(null, id);
+
+    state.modals.confirmChangeUnitModal = true;
+  } else {
+    unmountChangeBaseUnit(id);
+  }
 };
 
 /**
@@ -602,6 +671,19 @@ const handleAddUnit = (): void => {
  */
 const handleDeleteUnit = (currentUnit: IUnitsMeasurement): void => {
   state.units = state.units.filter(unit => unit !== currentUnit);
+};
+
+/**
+ * Устанавливает базовую единицу измерения
+ * @param id
+ */
+const setBaseUnit = (id: number): void => {
+  const edizm = state.edizmUnits.find(edizm => edizm.id === id);
+
+  if (!edizm) return;
+
+  state.selectedUnitName = $tt('unitDefignation', edizm.short_name);
+  state.selectedUnitId = edizm.id;
 };
 
 const removeProvider = (providerId: number): void => {
@@ -898,6 +980,7 @@ const setDefaultUnitsMeasurement = (): void => {
   // устанавилваем базовую единицу
   state.selectedUnitName = $tt('unitDefignation', baseEdizm.short_name);
   state.selectedUnitId = baseEdizm.id;
+  state.savedSelectedUnitId = baseEdizm.id;
 };
 
 /**
@@ -933,16 +1016,8 @@ const setUnitsMeasurement = (): void => {
   state.units = units;
 };
 
-onMounted(async () => {
+const init = (): void => {
   state.entity = Object.assign(entity.value, {});
-  // Получаем все единицы измерения
-  const allType = await edizmStore.getAllTypeEdizm();
-
-  const quantitiesType = allType.find(
-    type => type.name === 'Quantitative units'
-  );
-
-  state.edizmUnits = quantitiesType.edizm;
 
   // Устанавилваем базовую еденицу измерения
   setDefaultUnitsMeasurement();
@@ -952,6 +1027,24 @@ onMounted(async () => {
 
   // устанавливаем характеристики по умолчанию
   setDefaultCharacteristics();
+};
+
+onMounted(async () => {
+  // Получаем все единицы измерения
+  const allType = await edizmStore.getAllTypeEdizm();
+
+  const quantitiesType = allType.find(
+    type => type.name === 'Quantitative units'
+  );
+
+  state.edizmUnits = quantitiesType.edizm;
+
+  init();
+});
+
+defineExpose({
+  setDefaultUnitsMeasurement,
+  init
 });
 </script>
 
