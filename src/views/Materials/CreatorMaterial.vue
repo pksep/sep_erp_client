@@ -858,8 +858,13 @@ const save = async (): Promise<void> => {
   state.formData.append('file_base', JSON.stringify(files));
 
   emits('save', state.formData);
+  updateAfterSaveEntity();
 
   state.formData = null;
+};
+
+const updateAfterSaveEntity = (): void => {
+  state.entity.unitsMeasurement = state.units;
 };
 
 const addProvider = () => {
@@ -1030,8 +1035,6 @@ const setUnitsMeasurement = (): void => {
 };
 
 const init = (): void => {
-  state.entity = Object.assign(entity.value, {});
-
   // Устанавилваем базовую еденицу измерения
   setDefaultUnitsMeasurement();
 
@@ -1051,6 +1054,7 @@ onMounted(async () => {
   );
 
   state.edizmUnits = quantitiesType.edizm;
+  state.entity = Object.assign(entity.value, {});
 
   init();
 });
