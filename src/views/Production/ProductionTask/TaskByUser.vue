@@ -14,11 +14,14 @@
           <div class="task-by-user__label-title">Время:</div>
           <YTimePicker v-model="date" />
         </div>
-        <div v-if="!state.loader" class="task-by-user__list">
-          <ExecutiveContent :positions="state.positions" />
-        </div>
+        <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
 
-        <Loader v-else data-testid="TaskByUser-Loader" />
+        <div v-else class="task-by-user__list">
+          <ExecutiveContent
+            :positions="state.positions"
+            @unmount-handle-change-idx="init"
+          />
+        </div>
       </div>
     </template>
   </BasePage>
@@ -26,7 +29,7 @@
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import { onMounted, reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -49,6 +52,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
+import Loader from '@/UI/Loader.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -69,6 +73,44 @@ const state = reactive<{
   },
   positions: []
 });
+
+// TODO взять функцию из zod
+const calculateEndDate = (startDate: Date, totalMinutes: number): Date => {
+  let currentDate = new Date(startDate);
+  let remainingMinutes = totalMinutes;
+  const workDayHours = 8;
+
+  while (remainingMinutes > 0) {
+    const dayOfWeek = currentDate.getUTCDay();
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+      currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+      currentDate.setUTCHours(5, 0, 0, 0);
+      continue;
+    }
+
+    const workDayEnd = new Date(currentDate);
+    workDayEnd.setUTCHours(5 + workDayHours, 0, 0, 0);
+
+    const availableMinutesToday = Math.min(
+      remainingMinutes,
+      (workDayEnd.getTime() - currentDate.getTime()) / (1000 * 60)
+    );
+
+    if (availableMinutesToday > 0) {
+      currentDate = new Date(
+        currentDate.getTime() + availableMinutesToday * 60 * 1000
+      );
+      remainingMinutes -= availableMinutesToday;
+    }
+
+    if (remainingMinutes > 0) {
+      currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+      currentDate.setUTCHours(5, 0, 0, 0);
+    }
+  }
+
+  return currentDate;
+};
 
 const getTaskByUserItem = (
   item: any,
@@ -110,7 +152,8 @@ const getTaskByUserItem = (
     marks: item.userOperations?.current?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(item),
     productionTaskId,
-    productionOperationType: operationTypeAssign[stockOrderType]
+    productionOperationType: operationTypeAssign[stockOrderType],
+    responsibleUser: item.responsibleUser
   };
 };
 
@@ -181,7 +224,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   };
 };
 
-const getProductionTaskProps = async (position: any): Promise<any> => {
+const getProductionTaskProps = (position: any): any => {
   const task = getTaskByUserItem(
     position.workingPosition,
     position.id,
@@ -189,14 +232,20 @@ const getProductionTaskProps = async (position: any): Promise<any> => {
   );
 
   return {
+    id: position.id,
     task: task,
     numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
     dateExecution: new Date(position.due_data),
-    descripiton: position.description
+    fabricationTime:
+      position.workingPosition.metalloworkingTime +
+      position.workingPosition.assembleTime,
+    relativeTime: position.workingPosition.relativeTime,
+    descripiton: position.description,
+    idxByCurrentUser: position.idxByCurrentUser
   };
 };
 
-onMounted(async () => {
+const init = async () => {
   const userId = Number(route.params.userId);
   const taskId = Number(route.params.taskId);
 
@@ -205,6 +254,8 @@ onMounted(async () => {
     return router.go(-1);
   }
 
+  state.loader = true;
+
   state.data = await productionTaskStore.fetchGetTaskByUser({
     userId,
     taskId
@@ -212,21 +263,30 @@ onMounted(async () => {
 
   console.log(state.data);
 
+  const timeForStart = await productionTaskStore.setStartTime({
+    userId: +route.params.userId,
+    time: date.value
+  });
+
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
 
   for (const _ of state.positions) {
     const i = state.positions.indexOf(_);
-    const timeForStart = await productionTaskStore.setStartTime({
-      userId: +route.params.userId,
-      time: i ? state.positions[i - 1].timeForStart : date.value
-    });
 
-    state.positions[i].timeForStart = timeForStart;
+    state.positions[i].timeForStart =
+      i === 0
+        ? timeForStart.time
+        : calculateEndDate(
+            new Date(state.positions[i - 1].timeForStart),
+            state.positions[i - 1].relativeTime
+          );
   }
 
   state.loader = false;
-});
+};
+
+watch(() => date.value, init, { immediate: true });
 </script>
 
 <style scoped>
@@ -240,6 +300,8 @@ onMounted(async () => {
   display: flex;
   gap: 10px;
   font-size: 18px;
+  max-height: 44px;
+  align-items: center;
 }
 
 .task-by-user__employee {
@@ -249,5 +311,14 @@ onMounted(async () => {
 
 .task-by-user__button {
   align-self: flex-start;
+}
+
+:deep(.date-picker-yui-kit__header-btn_table-view) {
+  padding: 9px 10px !important;
+}
+
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
 }
 </style>

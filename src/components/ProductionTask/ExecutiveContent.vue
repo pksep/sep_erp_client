@@ -105,10 +105,11 @@
           handle=".drag-handle"
           class="table-yui-kit__body"
           style="display: contents"
-          @change="(...val) => console.log(val)"
+          item-key="id"
+          @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
-            <YTableRow class="executive-table__row">
+            <YTableRow class="executive-table__row" v-if="position.task">
               <YTableTd
                 class="executive-table__td drag-handle"
                 data-testid="CommonTable-Row-Select"
@@ -199,9 +200,15 @@
                 </div>
               </YTableTd>
 
-              <YTableTd class="executive-table__td center">0</YTableTd>
-              <YTableTd class="executive-table__td center">0</YTableTd>
-              <YTableTd class="executive-table__td center">0/0</YTableTd>
+              <YTableTd class="executive-table__td center">{{
+                getTimeFromMinute(position.fabricationTime)
+              }}</YTableTd>
+              <YTableTd class="executive-table__td center">{{
+                getLocalDate(position.timeForStart)
+              }}</YTableTd>
+              <YTableTd class="executive-table__td center">{{
+                getTimeFromMinute(position.relativeTime)
+              }}</YTableTd>
 
               <YTableTd class="executive-table__td center">
                 {{ position.task.countByProductionTask }}
@@ -221,7 +228,7 @@
               </YTableTd>
 
               <YTableTd
-                v-if="position.task.prevOperation"
+                v-if="position.task?.prevOperation"
                 class="executive-table__td executive-table__td-operation"
                 :class="getOperationClass(position.task.prevOperation)"
               >
@@ -243,7 +250,7 @@
               >
 
               <YTableTd
-                v-if="position.task.currentOperation"
+                v-if="position.task?.currentOperation"
                 class="executive-table__td executive-table__td-operation"
                 :class="getOperationClass(position.task.currentOperation)"
               >
@@ -268,7 +275,7 @@
               >
 
               <YTableTd
-                v-if="position.task.nextOperation"
+                v-if="position.task?.nextOperation"
                 class="executive-table__td executive-table__td-operation"
                 :class="getOperationClass(position.task.nextOperation)"
               >
@@ -294,10 +301,12 @@
                 <div class="center_block">
                   <span
                     class="link left"
-                    v-if="!!position.task.controller?.login"
-                    @click="handleOpenProfile(position.task.controller?.id)"
+                    v-if="!!position.task.responsibleUser?.login"
+                    @click="
+                      handleOpenProfile(position.task.responsibleUser?.id)
+                    "
                   >
-                    {{ position.task.controller?.login }}
+                    {{ position.task.responsibleUser?.login }}
                   </span>
 
                   <YButton
@@ -305,7 +314,7 @@
                     type="secondary"
                     size="small"
                     class="select-button"
-                    @click.stop="selectUser(position.task.id)"
+                    @click.stop="selectUser(position)"
                   >
                     Выбрать
                   </YButton>
@@ -314,8 +323,8 @@
                     size="small"
                     class="reset-button"
                     type="secondary"
-                    v-if="!!position.task.controller?.login"
-                    @click.stop="position.task.controller = null"
+                    v-if="!!position.task.responsibleUser?.login"
+                    @click.stop="selectUser(position)"
                   >
                     <YIcon name="reset" width="18" height="18" />
                   </YButton>
@@ -413,11 +422,12 @@
 <script setup lang="ts">
 import {
   IExecutiveBodyProps,
+  IExecutiveContentEmit,
   IExecutiveContentProps,
   IExecutiveMark,
   IExecutiveTableItem
 } from '@/components/ProductionTask/interface';
-import { onMounted, reactive } from 'vue';
+import { onMounted, reactive, watchEffect } from 'vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -430,14 +440,24 @@ import TableImage from '@/UI/TableImage.vue';
 import {
   dateToFormat,
   IzdType,
+  ModelUser,
   openInNewTab,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getTimeFromMinute } from '@/utils/time';
+import { useProductionTaskStore } from '@/stores/production-task';
+import { useRoute, useRouter } from 'vue-router';
 
 defineOptions({ name: 'ExecutiveContent' });
+const emit = defineEmits<IExecutiveContentEmit>();
+
+const route = useRoute();
+const router = useRouter();
+const productionTaskStore = useProductionTaskStore();
 
 const props = defineProps<IExecutiveContentProps>();
 
@@ -456,25 +476,46 @@ const state = reactive({
   keyModal: 0,
 
   showModalUser: false,
-  selectedTaskId: null
+  selectedPosition: null
 });
 
-const selectUser = (taskId: number) => {
-  state.selectedTaskId = taskId;
+const handleChangeOrder = async val => {
+  console.log(props.positions[val.moved.oldIndex]);
+
+  const newIdx =
+    val.moved.oldIndex < val.moved.newIndex
+      ? props.positions[val.moved.newIndex - 1].idxByCurrentUser
+      : props.positions[val.moved.newIndex + 1].idxByCurrentUser;
+
+  await productionTaskStore.setOrder({
+    userId: +route.params.userId,
+    operationId: val.moved.element.task.currentOperation.id,
+    productionItemId: val.moved.element.task.id,
+    productionTaskId: val.moved.element.id,
+    newIdx
+  });
+
+  emit('unmount-handle-change-idx');
+};
+
+const selectUser = (position: IExecutiveBodyProps) => {
+  state.selectedPosition = position;
+  console.log(state.selectedPosition);
   state.showModalUser = true;
 };
 
-const unmountUserModal = (user: any) => {
+const unmountUserModal = async (user: ModelUser) => {
   if (!user) return;
 
-  for (const position of state.positions) {
-    if (position.task) {
-      position.task.controller = user;
-      break;
-    }
-  }
+  await productionTaskStore.setResponsible({
+    userId: user.id,
+    productionItemId: state.selectedPosition.task.id,
+    productionTaskId: state.selectedPosition.id
+  });
 
-  state.selectedTaskId = null;
+  state.selectedPosition.task.responsibleUser = user;
+
+  state.selectedPosition = null;
   state.showModalUser = false;
 };
 
@@ -490,6 +531,8 @@ const unmountCloseModal = () => {
   state.selectedId = null;
   state.selectedType = null;
 };
+
+watchEffect(() => (state.positions = props.positions), {});
 
 const handleClickName = (item: IExecutiveTableItem) => {
   state.selectedId = item.entityId;
@@ -531,9 +574,10 @@ const handleClickMark = (item: IExecutiveTableItem, mark: IExecutiveMark) => {
 };
 
 const getOperationClass = (op: any) => ({
-  'executive-table__td-operation_complited': op.total === op.complited,
-  'executive-table__td-operation_in-work':
-    op.complited > 0 && op.complited < op.total
+  success_operation: op.total === op.complited,
+  work_operation: op.complited > 0 && op.complited < op.total,
+  process_operation: op.complited === 0,
+  operation: true
 });
 
 const handlePrint = (): void => {
@@ -592,7 +636,7 @@ onMounted(() => {
 }
 
 .executive-table {
-  height: calc(100vh - 280px);
+  height: calc(100vh - 340px);
 }
 
 .task-by-user__button {
@@ -613,6 +657,12 @@ onMounted(() => {
 .reset-button {
   display: inline-flex;
   align-items: center;
+  min-height: 30px !important;
+  padding: 6.5px 13px !important;
+}
+
+.reset-button {
+  padding: 7px 8px !important;
 }
 
 .executive-table__head-row:nth-child(2) .executive-table__th:first-child {
@@ -681,5 +731,18 @@ button.executive-table__button {
 
 .executive-table__head-row-2 {
   height: 50px;
+}
+
+.operation {
+  padding: 17px 8px;
+  text-align: center;
+
+  & .executive-table__operation-count {
+    font-weight: 700;
+  }
+}
+
+.executive-table__td-operation.center {
+  background-color: var(--grey1);
 }
 </style>

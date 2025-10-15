@@ -2,6 +2,7 @@ import { ITableEmit } from '@/UI/interfaces/interfaces';
 import {
   IzdType,
   ModelProductionTask,
+  ModelUser,
   ProductionOperationType,
   StatusProductionTaskEnum
 } from '@sep-erp-server/zod-shared';
@@ -44,6 +45,7 @@ export interface IExecutiveTableItem {
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
   marks: IExecutiveMark[];
+  responsibleUser?: ModelUser;
 }
 
 export interface IExecutiveTableProps {
@@ -51,6 +53,7 @@ export interface IExecutiveTableProps {
 }
 
 export interface IExecutiveBodyProps {
+  id: number;
   numberTask: string;
   tasks?: IExecutiveTableItem[];
   task?: IExecutiveTableItem;
@@ -58,6 +61,8 @@ export interface IExecutiveBodyProps {
   executer?: string;
   dateExecution: Date;
   descripiton?: string;
+  relativeTime?: number;
+  idxByCurrentUser?: number;
 }
 
 export interface IExecutiveContentProps {
@@ -75,4 +80,8 @@ export interface ITaskTableEmit extends ITableEmit {
   );
   (e: 'unmount-dbclick', item: ModelProductionTask): void;
   (e: 'update-data'): void;
+}
+
+export interface IExecutiveContentEmit {
+  (e: 'unmount-handle-change-idx'): void;
 }

@@ -300,6 +300,40 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    async getStartTime(data: any) {
+      const result = await Reqi(
+        `api/production-task/get/start/time/${data.userId}`
+      );
+      return result;
+    },
+
+    async setResponsible(data: any) {
+      const result = await Reqi(
+        `api/production-task/responsible/operation/pos`,
+        {
+          method: 'POST',
+          body: JSON.stringify(data),
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+      return result;
+    },
+
+    async setOrder(data: any) {
+      const result = await Reqi(`api/production-task/operation/pos`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      return result;
+    },
+
     async fetchGetTaskByEquipment(
       data: GetProductionTaskByEquipmentDtoZodType
     ) {
