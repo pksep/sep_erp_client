@@ -20,10 +20,6 @@
       <div class="revision__tables" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
           v-if="state.typeObject === EntityTypes.product"
-          @unmount-clear-data="productStore.clearProduct"
-          @unmount="unmountTable"
-          @unmount-dbl-click="unmountProductTable"
-          @unmount-click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="$tt('revision.table.search')"
           :type-object="EntityTypes.product"
@@ -31,13 +27,13 @@
           :items="state.allProduct"
           :title="$tt('entityNames.product')"
           data-testid="Revision-TableRevisionPagination-Products"
+          @unmount-clear-data="productStore.clearProduct"
+          @unmount="unmountTable"
+          @unmount-dbl-click="unmountProductTable"
+          @unmount-click="unmountClickTable"
         />
         <TableRevisionPagination
           v-if="state.typeObject === EntityTypes.cbed"
-          @unmount="unmountTable"
-          @unmount-clear-data="cbedStore.clearAllCbed"
-          @unmount-dbl-click="unmountCbedTable"
-          @unmount-click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
           :type-object="EntityTypes.cbed"
@@ -45,13 +41,13 @@
           :items="state.allCbed"
           :title="`${$tt('entityNames.cbed')} ${$tt('revision.cbedTableTitle')}`"
           data-testid="Revision-TableRevisionPagination-Cbeds"
+          @unmount="unmountTable"
+          @unmount-clear-data="cbedStore.clearAllCbed"
+          @unmount-dbl-click="unmountCbedTable"
+          @unmount-click="unmountClickTable"
         />
         <TableRevisionPagination
           v-if="state.typeObject === EntityTypes.detal"
-          @unmount="unmountTable"
-          @unmount-click="unmountClickTable"
-          @unmount-clear-data="detalStore.clearDetal"
-          @unmount-dbl-click="unmountDetalTable"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
           :is-type-changed="state.isTypeChanged"
           :type-object="EntityTypes.detal"
@@ -59,13 +55,13 @@
           :items="state.allDetal"
           :title="`${$tt('entityNames.detal')} ${$tt('revision.detalTableTitle')}`"
           data-testid="Revision-TableRevisionPagination-Detals"
+          @unmount="unmountTable"
+          @unmount-click="unmountClickTable"
+          @unmount-clear-data="detalStore.clearDetal"
+          @unmount-dbl-click="unmountDetalTable"
         />
         <TableRevisionPagination
           v-if="state.typeObject === EntityTypes.material"
-          @unmount="unmountTable"
-          @unmount-click="unmountClickTable"
-          @unmount-clear-data="materialStore.clearMaterial"
-          @unmount-dbl-click="unmountMaterialTable"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
           :type-object="EntityTypes.material"
@@ -73,6 +69,10 @@
           :items="state.getAllMaterials"
           :title="$tt('entityNames.material')"
           data-testid="Revision-TableRevisionPagination-Materials"
+          @unmount="unmountTable"
+          @unmount-click="unmountClickTable"
+          @unmount-clear-data="materialStore.clearMaterial"
+          @unmount-dbl-click="unmountMaterialTable"
         />
 
         <TableHistoryRevision

@@ -195,6 +195,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     if (state.filters.isReadnessToComplectation) {
       if (!state.itemReadyToComplectationIds.length) {
         productionTaskStore.clearOnlineBoardProductionItems();
+        state.loader = false;
         return;
       } else {
         parametrs.productionIds = state.itemReadyToComplectationIds;
@@ -206,7 +207,9 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
 
   if (res) {
-    state.itemReadyToComplectationIds = res.complect;
+    if (!state.page) {
+      state.itemReadyToComplectationIds = res.complect;
+    }
     state.totalTime = res.resultTime.totalTime;
     state.totalTimePerItem = res.resultTime.totalTimePerItem;
     state.totalRemainingTime = res.resultTime.totalRemainingTime;
