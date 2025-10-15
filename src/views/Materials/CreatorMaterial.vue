@@ -180,7 +180,7 @@
                         <YDropdown
                           class="editor__units-dropdown minor"
                           :options="unitOptions"
-                          :default-option="unit.short_name"
+                          :default-option="unit.shortName"
                           :disabled="disbledUnitIds.includes(unit.id)"
                           @change="value => unmountChangeUnit(unit, value)"
                         />
@@ -579,7 +579,7 @@ const unmountChangeUnit = (unit: IUnitParametr, id: number): void => {
   if (!edizm) return;
   // устанавливаем значения единицы измерения
   unit.id = edizm.id;
-  unit.short_name = $tt('unitDefignation', edizm.short_name);
+  unit.shortName = $tt('unitDefignation', edizm.short_name);
   unit.name = $tt('unitDefignation', edizm.name);
 };
 
@@ -616,7 +616,7 @@ const unmountChangeBaseUnit = (id: number): void => {
         id: edizm.id,
         convertRate: 1,
         name: $tt('unitDefignation', edizm.name),
-        short_name: $tt('unitDefignation', edizm.short_name)
+        shortName: $tt('unitDefignation', edizm.short_name)
       });
     } else {
       // если кол-во единиц измерений превышает допустимое, то выводим сообщение
@@ -876,7 +876,7 @@ const addUnit = (
     id: null,
     convertRate: 1,
     name: 'Используемая ЕИ',
-    short_name: 'Не выбрано'
+    shortName: 'Не выбрано'
   }
 ): void => {
   // Если единица измерения уже есть, то обновляем
@@ -1025,7 +1025,7 @@ const setUnitsMeasurement = (): void => {
       id: 3,
       convertRate: 1,
       name: $tt('unitDefignation', kilogramEdizm.name),
-      short_name: $tt('unitDefignation', kilogramEdizm.short_name)
+      shortName: $tt('unitDefignation', kilogramEdizm.short_name)
     });
   }
 };

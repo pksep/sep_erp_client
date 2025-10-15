@@ -19,6 +19,6 @@ type CharacteristicItem = {
 export interface IUnitParametr {
   id: number | null;
   name: string;
-  short_name: string;
+  shortName: string;
   convertRate: number;
 }
