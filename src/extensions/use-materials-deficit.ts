@@ -25,8 +25,8 @@ export function getMaterialDeficit() {
     inx: number
   ): IUnitsMeasurement => {
     const filteredUsedUnit = item.units_measurement;
-    const find_item = filteredUsedUnit[inx - 1];
-    return find_item;
+    const findItem = filteredUsedUnit[inx - 1];
+    return findItem;
   };
 
   // Получаем остаток
