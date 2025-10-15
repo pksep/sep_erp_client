@@ -1014,6 +1014,19 @@ const setUnitsMeasurement = (): void => {
 
   // Устанавливаем значение
   state.units = units;
+
+  // Ищем "кг" в списке
+  const kilogramUnit = state.units.find(unit => unit.id === 3);
+  // если нет, то добавляем в список
+  if (!kilogramUnit) {
+    const kilogramEdizm = state.edizmUnits.find(edizm => edizm.id === 3);
+    addUnit({
+      id: 3,
+      convertRate: 1,
+      name: $tt('unitDefignation', kilogramEdizm.name),
+      short_name: $tt('unitDefignation', kilogramEdizm.short_name)
+    });
+  }
 };
 
 const init = (): void => {
