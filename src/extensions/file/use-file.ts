@@ -63,10 +63,8 @@ const useFile = () => {
     url: string;
     filename: string;
   } | null> => {
-    const requestUrl = getFilePath(url);
-
     // Получаем файл
-    const response = await fetch(requestUrl, { credentials: 'include' });
+    const response = await fetch(url, { credentials: 'include' });
 
     // если нет, то ставим пустой путь
     if (!response.ok) {
