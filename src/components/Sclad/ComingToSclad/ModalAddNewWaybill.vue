@@ -887,7 +887,7 @@ const getProductList = (data: IComing[] | any[]): CreateWaybillProductDto[] => {
         description: currentElement.description,
         sum: currentElement.sum,
         kitsSelected: currentElement.kitsSelected,
-        unitType: currentElement?.units_type || null,
+        unitType: currentElement?.unitTypeId || null,
         materialId,
         toolsId,
         productId,

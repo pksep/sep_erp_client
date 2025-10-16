@@ -1,18 +1,17 @@
 <template>
   <Loader v-if="state.loader" />
   <CreatorMaterial
+    ref="materialRef"
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} материала`"
     v-model="state.entity"
     :is="ActionEntityTypes.material"
-    :action="
-      route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
-    "
+    :action
     @save="saveMaterial"
   />
 </template>
 <script setup lang="ts">
-import { reactive, computed, onMounted } from 'vue';
+import { reactive, computed, onMounted, useTemplateRef } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
@@ -56,11 +55,26 @@ const state = reactive({
   getOneMaterial: computed(() => materialStore.getOneMaterial)
 });
 
+const action = computed<ActionsEnum>(() => {
+  if (route.name === 'material-add') {
+    return ActionsEnum.create;
+  }
+
+  if (route.params.copy === 'false') {
+    return ActionsEnum.update;
+  } else {
+    return ActionsEnum.copy;
+  }
+});
+
+const materialRef = useTemplateRef('materialRef');
+
 const saveMaterial = async (formData: FormData): Promise<void> => {
   const res = await materialStore.createNewMaterial(formData);
   if (res) {
     if (route.params.copy === 'false') {
       showMessage('', `Материал успешно обновлен`, 's');
+      materialRef.value?.init();
     } else {
       showMessage('', `Материал успешно создан`, 's');
 

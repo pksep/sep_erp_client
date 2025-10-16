@@ -20,8 +20,8 @@ importers:
         specifier: ^1.13.0
         version: 1.13.0
       '@sep-erp-server/zod-shared':
-        specifier: 0.0.471
-        version: 0.0.471
+        specifier: 0.0.472
+        version: 0.0.472
       '@tiptap/core':
         specifier: ^3.6.5
         version: 3.6.5(@tiptap/pm@3.6.5)
@@ -7069,7 +7069,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.13.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.471':
+  '@sep-erp-server/zod-shared@0.0.472':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21
