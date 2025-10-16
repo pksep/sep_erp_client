@@ -76,7 +76,7 @@ export const useAuthStore = defineStore('auth', {
       if (auth.id) {
         this.updateAuth({ auth }, data.saveSession);
         return {
-          status: res.status,
+          status: 201,
           message: 'Пользователь авторизован'
         };
       }
@@ -105,7 +105,8 @@ export const useAuthStore = defineStore('auth', {
         this._sessionHistory = {
           id: auth.id,
           tabel: auth.tabel,
-          login: auth.login
+          login: auth.login,
+          image: auth.image
         };
         cookies.set(`userSession-${auth.id}`, this._sessionHistory, {
           maxAge: 86400

@@ -87,11 +87,12 @@
         />
       </section>
       <ModalOpenFile
-        v-if="state.itemFiles && state.showModalOpenFile"
+        :open="state.showModalOpenFile"
         :parametrs="state.itemFiles"
         data-testid="BaseFile-ModalOpenFile"
         editable
-        @unmount="unmount"
+        @unmount-status="unmount"
+        @unmount-close="unmountCloseModal"
       />
       <ModalConfirm
         :open="state.banDialogOpen"
@@ -125,6 +126,7 @@ import FileWindow from '@/components/FileBase/FileWindow.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
+import FileLoader from '@/UI/FileLoader.vue';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -136,16 +138,17 @@ const state = reactive({
   isDisabled: true,
   showMiniModal: false,
   banDialogOpen: false,
-  isUnpin: false,
   actionWord: '',
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
-const unmount = (res): void => {
+const unmountCloseModal = (): void => {
   state.showModalOpenFile = false;
+};
 
+const unmount = (res): void => {
   if (!res) {
     return;
   }
@@ -155,10 +158,9 @@ const unmount = (res): void => {
 };
 
 const banned = async (): Promise<void> => {
-  state.isUnpin = state.isBanCategory !== 'ban';
   const result = await filesStore.bannedFiles({
     id: state.itemFiles.id,
-    unpin: state.isUnpin
+    unpin: false
   });
 
   showMessage('', result.message, result.type);
@@ -212,10 +214,6 @@ const exitModalAttach = (): void => {
 </script>
 
 <style scoped>
-:global(.container) {
-  margin-left: 240px;
-}
-
 h3.base-file__heading {
   margin-bottom: 15px;
   margin-top: 8px;

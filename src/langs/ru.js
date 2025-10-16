@@ -237,7 +237,10 @@ export default {
     reclamation: 'Рекламация',
     archive: 'Архив',
     contacts: 'База контактов',
-    companies: 'База компаний'
+    companies: 'База компаний',
+    basics: 'Основное',
+    bases: 'Базы',
+    other: 'Остальное'
   },
   production: {
     metalworking: 'Металлообработка',
@@ -366,7 +369,7 @@ export default {
   },
   unitDefignation: {
     m2: 'м2',
-    d: 'д',
+    d: 'дн (дни)',
     m: 'м',
     mm: 'мм',
     kg: 'кг',

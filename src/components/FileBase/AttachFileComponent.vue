@@ -1,36 +1,39 @@
 <template>
-  <section class="attach-file-component" :data-testid="props.dataTestid">
-    <template v-if="state.entity.documents?.length">
-      <MediaSlider
-        :data="state.entity.documents.filter(d => !d.ban)"
-        ref="mediaSliderRef"
-        :data-testid="`${props.dataTestid}-MediaSlider`"
-      />
-    </template>
+  <section
+    class="attach-file-component"
+    :class="{ 'attach-file-component--horizontal': props.horizontal }"
+    :data-testid="props.dataTestid"
+  >
+    <MediaSlider
+      v-if="state.entity.documents.length"
+      class="attach-file-component__slider"
+      :data="state.entity.documents.filter(d => !d.ban)"
+      ref="mediaSliderRef"
+      :data-testid="`${props.dataTestid}-MediaSlider`"
+    />
 
     <div class="attach-file-component__functional">
-      <template v-if="state.entity.documents?.length">
-        <div
-          class="editor__table-document"
-          :data-testid="`${props.dataTestid}-Document`"
-        >
-          <TableDocument
-            :documents="state.entity.documents.filter(d => !d.ban)"
-            :change-slide="changeSlide"
-            show-all
-            :data-testid="`${props.dataTestid}-DocumentTable`"
-            :enable-change="state.isEdit"
-            @unmount="unmountFileModal"
-          />
-        </div>
-      </template>
+      <div
+        class="editor__table-document"
+        v-if="state.entity.documents.length"
+        :data-testid="`${props.dataTestid}-Document`"
+      >
+        <TableDocument
+          :documents="state.entity.documents.filter(d => !d.ban)"
+          :change-slide="changeSlide"
+          show-all
+          :enable-change="state.isEdit"
+          @unmount="unmountFileModal"
+          :data-testid="`${props.dataTestid}-DocumentTable`"
+        />
+      </div>
 
       <div
         class="attach-file-component__dnd"
         v-if="state.isEdit"
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
       >
-        <DragAndDrop
+        <FileLoader
           title="Прикрепить документ"
           @unmount="fileUnmount"
           :data-testid="`${props.dataTestid}-DragAndDrop`"
@@ -61,15 +64,15 @@
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import TableDocument from '@/components/FileBase/TableDocument.vue';
-import DragAndDrop from '@/UI/DragDropFile.vue';
+import FileLoader from '@/UI/FileLoader.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
-
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import type { IAttachFileComponent } from '@/components/Contact/interfaces/interface';
 
 const props = withDefaults(defineProps<IAttachFileComponent>(), {
   editable: false,
+  horizontal: false,
   dataTestid: 'AttachFileComponent'
 });
 
@@ -110,7 +113,7 @@ watch(
   }
 );
 
-onMounted(async () => {
+onMounted(() => {
   state.entity = { documents: entity };
 });
 
@@ -120,20 +123,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.attach-file-component__btn {
-  align-self: flex-end;
-}
-
-.attach-file-component__dnd {
-  height: 64px;
-  background: var(--background-attachment, #f8f9fd) !important;
-  border-radius: 5px;
-}
-
-.attach-file-component :deep(:is(label.dnd-yui-kit__label, div.dnd-yui-kit)) {
-  background: inherit;
-}
-
 .attach-file-component {
   margin-top: 10px;
   display: grid;
@@ -145,5 +134,40 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.attach-file-component__btn {
+  align-self: flex-end;
+  justify-self: right;
+}
+
+.attach-file-component__dnd {
+  height: 64px;
+  background: var(--background-attachment, #f8f9fd) !important;
+  border-radius: 5px;
+}
+
+.attach-file-component--horizontal {
+  display: flex;
+  gap: 10px;
+}
+
+.attach-file-component--horizontal .attach-file-component__slider {
+  width: 480px;
+}
+
+.attach-file-component--horizontal .attach-file-component__functional {
+  width: 480px;
+  display: grid;
+  gap: 10px;
+  flex: none;
+}
+
+:deep(:is(label.dnd-yui-kit__label, div.dnd-yui-kit)) {
+  background: inherit;
+}
+
+:deep(.table-yui-kit__tr) {
+  --background: var(--white);
 }
 </style>

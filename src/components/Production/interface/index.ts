@@ -6,8 +6,11 @@ import { IRangeForDatePicker } from 'sep-yui';
 
 export interface ITableUserByProductionEmployee {
   countPostion: number;
+  countStoragePosition: number;
   countEntity: number;
+  countStorageEntity: number;
   time: string;
+  storageTime: string;
   operationName?: string;
 }
 

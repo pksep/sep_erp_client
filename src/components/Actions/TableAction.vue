@@ -100,9 +100,9 @@
 
         <Teleport to="body">
           <ModalOpenFile
-            v-if="!!state.parametrs"
+            :open="state.isShowFileModal"
             :parametrs="state.parametrs"
-            @unmount="state.parametrs = null"
+            @unmount="unmountCloseModal"
           />
 
           <ModalChain
@@ -220,6 +220,7 @@ const state = reactive<{
   openActionChain: boolean;
   isShowProductModal: boolean;
   isShowCbedModal: boolean;
+  isShowFileModal: boolean;
   openPopover: {
     [key: number]: boolean;
   };
@@ -256,6 +257,7 @@ const state = reactive<{
   isShowProductModal: false,
   isShowShComplitModal: false,
   isShowWaybillModal: false,
+  isShowFileModal: false,
   openPopover: {}
 });
 
@@ -271,6 +273,7 @@ const unmountCloseModal = (): void => {
   state.entityId = null;
   state.isShowShComplitModal = false;
   state.isShowWaybillModal = false;
+  state.isShowFileModal = false;
 };
 
 const closeChainModal = () => {
@@ -395,6 +398,7 @@ const getPopoverOptions = (action: ModelActions) => {
       function: () => {
         if (action.document_id) {
           state.parametrs = { id: action.document_id };
+          state.isShowFileModal = true;
         } else {
           showMessage('', 'Документ не существует', 'w');
         }

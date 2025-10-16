@@ -229,13 +229,15 @@ defineExpose({
 }
 
 .base-pagination-table__wrapper {
-  width: calc(100vw / 3 - 117px);
+  padding-right: 9px;
   margin-top: 0;
   margin-bottom: 12px;
   margin-left: 12px;
-  margin-right: 12px;
 }
 
+.base-pagination-table__wrapper:has(.scroll-wrapper__track_vertical) {
+  padding-right: 0;
+}
 .base-pagination-table__table {
   height: calc(100vh - 370px);
   --th-vertical-padding: 13px;

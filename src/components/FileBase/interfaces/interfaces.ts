@@ -1,6 +1,7 @@
 import type { ModelDocuments } from '@sep-erp-server/zod-shared';
 import type { ClassValue, IDataTestidProp } from '@/utils/types/types';
 import { IUniTableEmits, IUniTableProps } from '@/UI/interfaces/uni-table';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IAssignProps extends IDataTestidProp {
   modelValue: ModelDocuments;
@@ -37,6 +38,17 @@ export interface IModalOpenFileProps extends IDataTestidProp {
   editable?: boolean;
 }
 
+export interface IModalOpenFileEmit extends IYModalEmit {
+  (e: 'unmount-change', file: ModelDocuments): void;
+  (
+    e: 'unmount-status',
+    data: {
+      status?: string;
+      message?: string;
+      type?: string;
+    }
+  );
+}
 export interface INodeTableProps extends IDataTestidProp {
   file: any;
 }

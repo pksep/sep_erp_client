@@ -6,8 +6,9 @@
     @unmount-close="closeModal"
   >
     <CreateProductionTask
-      :production-operation-type="props.productionOperationType"
-      :production-task-id="props.productionTaskId"
+      :production-operation-type
+      :production-task-id
+      :exclude-ids
       @unmount-add-position="unmountAddPosition"
     />
   </ModalRight>

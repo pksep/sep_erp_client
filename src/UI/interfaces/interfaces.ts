@@ -21,6 +21,7 @@ export interface IYModal extends IDataTestidProp {
   width?: string;
   height?: string;
   animateType?: string;
+  position?: 'center' | 'right';
 }
 
 export interface IYModalEmit {
@@ -41,6 +42,7 @@ export interface IModalActionEmit {
 export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
+  (e: 'unmount-paginate', isCanPaginate: boolean): void;
 }
 
 export interface ITableSelectEmit {
@@ -111,7 +113,12 @@ export interface IDatePicterRangeProps extends IDataTestidProp {
   fromTodayTime?: boolean;
 }
 
-export interface IDragDropFileProps extends IDataTestidProp {
+export interface IDropZoneProps {
+  dropPosition?: 'full' | 'left' | 'right';
+  dropTitle?: string;
+}
+
+export interface IFileLoaderProps extends IDropZoneProps, IDataTestidProp {
   typeGetFile?: string;
   singleFileMode?: boolean;
   title?: string;

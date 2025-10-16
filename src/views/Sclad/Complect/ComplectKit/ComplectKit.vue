@@ -513,12 +513,6 @@
           Передать на сборку
         </YButton>
       </div>
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.itemFiles.length"
-        :key="state.keyWhenModalGenerateFileOpen"
-        :data-testid="`ComplectKit-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
-      />
       <ModalShipmentsToIzed
         v-if="state.shipmentKey"
         :key="state.shipmentKey"
@@ -613,7 +607,6 @@ import {
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
@@ -659,7 +652,6 @@ const state = reactive({
   shipmentKey: null,
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
-  itemFiles: [],
   showModalUser: false,
   type_open: 'open',
 

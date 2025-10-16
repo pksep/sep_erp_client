@@ -16,7 +16,9 @@ import { IBaseModalEmit } from '@/UI/Modal/interface';
 defineOptions({
   name: 'BaseModal'
 });
-const props = defineProps<IYModal>();
+const props = withDefaults(defineProps<IYModal>(), {
+  position: 'center'
+});
 const emit = defineEmits<IBaseModalEmit>();
 
 const unmountClose = (): void => {

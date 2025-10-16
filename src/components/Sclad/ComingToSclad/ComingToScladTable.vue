@@ -185,21 +185,21 @@
           :open="state.isShowDescrtiptionModal"
           :parametrs="state.description"
           :data-testid="`${dataTestid}-Modal-Description`"
-          @unmount-close="unmountCloseDescription"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalUpComing
           :open="state.isShowUpComingModal"
           :order="state.dblclickWaybill"
           :data-testid="`${dataTestid}-Modal-UpdateComing`"
-          @unmount-close="unmountCloseUpComing"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOpenFile
-          v-if="state.itemFiles"
+          :open="state.isShowFileModal"
           :parametrs="state.itemFiles"
-          :key="state.keyWhenModalGenerateFileOpen"
           :data-testid="`${dataTestid}-Modal-OpenFile`"
+          @unmount-close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -240,9 +240,9 @@ const state = reactive<{
   waybills: IComingToScladWaybillWithActions[];
   description: string;
   keyDescription: number;
-  keyWhenModalGenerateFileOpen: number;
   dblclickWaybill: ModelWaybill | null;
   isShowDescrtiptionModal: boolean;
+  isShowFileModal: boolean;
   isShowUpComingModal: boolean;
   itemFiles: ModelDocuments | null;
 }>({
@@ -250,15 +250,11 @@ const state = reactive<{
   dblclickWaybill: null,
   description: '',
   keyDescription: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
+  isShowFileModal: false,
   isShowDescrtiptionModal: false,
   isShowUpComingModal: false,
   itemFiles: null
 });
-
-const unmountCloseDescription = (): void => {
-  state.isShowDescrtiptionModal = false;
-};
 
 const unmountSearch = (value: string): void => {
   emit('unmount-search', value);
@@ -268,7 +264,9 @@ const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
 };
 
-const unmountCloseUpComing = (): void => {
+const unmountCloseModal = (): void => {
+  state.isShowDescrtiptionModal = false;
+  state.isShowFileModal = false;
   state.isShowUpComingModal = false;
   state.dblclickWaybill = null;
 };
@@ -291,7 +289,7 @@ const handleOpenDesciption = (description: string): void => {
 
 const handleOpenFile = (file: ModelDocuments): void => {
   state.itemFiles = file;
-  state.keyWhenModalGenerateFileOpen = random(1, 999);
+  state.isShowFileModal = true;
 };
 
 const handleDblclick = (waybill: ModelWaybill): void => {

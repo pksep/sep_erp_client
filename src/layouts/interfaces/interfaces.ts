@@ -1,7 +1,8 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionEntityTypes, UnitsEnum } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { RouteRecordName } from 'vue-router';
+import { IOption } from '@/components/interface';
 
 export interface ICreatorProps extends IDataTestidProp {
   title: string;
@@ -15,11 +16,11 @@ export interface ICreatorProps extends IDataTestidProp {
 export interface IListType {
   id: number;
   name: string;
-  units: number;
-  availableUnits?: UnitsEnum[];
+  availableUnits?: IOption<number>[];
   designation: string;
   quantity: number;
   discontinued: boolean;
+  measureId: number;
   characteristics?: any | null;
 }
 

@@ -168,102 +168,11 @@
         Медиа файлы
       </div>
 
-      <div class="users-block__flex" data-testid="UsersBlock-Block-4-Flex">
-        <YSlider
-          ref="slider"
-          v-if="formatedFile.length"
-          :items="filesPath"
-          data-testid="UsersBlock-Block-4-Flex-Slide"
-        />
-
-        <div
-          class="users-block__column"
-          data-testid="UsersBlock-Block-4-Flex-column"
-        >
-          <UsersFileTable
-            class="users-block__file-table"
-            v-if="formatedFile.length"
-            :files="formatedFile"
-            :choosed-ids="choosedFileIds"
-            data-testid="UsersBlock-Block-4-Flex-column-FileTable"
-            @unmount-change="unmountsChangeChooseFiles"
-            @unmount-click-name="unmountsClickFileRow"
-          />
-
-          <div
-            v-if="isShowFilesButtons"
-            class="users-block__buttons"
-            data-testid="UsersBlock-Block-4-Flex-column-Buttons"
-          >
-            <YButton
-              :disabled="!state.choosenFiles.length"
-              class="users-block__button"
-              size="small"
-              data-testid="UsersBlock-Block-4-Flex-column-Buttons-Print"
-              @click="printFiles"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="users-block__icon"
-                  :width="16"
-                  :height="16"
-                  name="printer"
-                  data-testid="UsersBlock-Block-4-Flex-column-Buttons-Print-Icon"
-                />
-              </template>
-
-              <template #default> Печать</template>
-            </YButton>
-
-            <YButton
-              :disabled="!state.choosenFiles.length"
-              v-if="(isEdit || isCreated) && hasAccess"
-              class="users-block__button"
-              size="small"
-              data-testid="UsersBlock-Block-4-Flex-column-Buttons-Delete"
-              @click="unmountsDeleteFiles"
-            >
-              <template #left-icon>
-                <YIcon
-                  class="users-block__icon"
-                  :width="16"
-                  :height="16"
-                  name="trash"
-                  data-testid="UsersBlock-Block-4-Flex-column-Buttons-Delete-Icon"
-                />
-              </template>
-
-              <template #default> Удалить</template>
-            </YButton>
-          </div>
-
-          <FileUpload
-            v-if="(isEdit || isCreated) && hasAccess"
-            multiple
-            data-testid="UsersBlock-Block-4-Flex-column-FileUpload"
-            @unmount-change="unmountsChooseFile"
-          />
-
-          <YButton
-            v-if="(isCreated || isEdit) && hasAccess"
-            class="users-block__button users-block__button_end"
-            data-testid="UsersBlock-Block-4-Flex-column-AddFromBase"
-            @click="unmountsShowFileBaseModal"
-          >
-            <template #left-icon>
-              <YIcon
-                class="users-block__icon"
-                :width="16"
-                :height="16"
-                name="plus16"
-                data-testid="UsersBlock-Block-4-Flex-column-AddFromBase-Icon"
-              />
-            </template>
-
-            <template #default> Добавить из базы</template>
-          </YButton>
-        </div>
-      </div>
+      <AttachFileComponent
+        v-model="state.files"
+        :editable="(isEdit || isCreated) && hasAccess"
+        horizontal
+      />
     </div>
 
     <div
@@ -311,20 +220,6 @@
       </YButton>
     </div>
 
-    <ModalAddFile
-      v-if="state.isShowFileModal"
-      :parametrs="state.loadedFiles"
-      @unmount-close="unmountsModal"
-      @unmount="unmountsAddedFile"
-    />
-
-    <ModalBaseFiles
-      v-if="state.isShowFileBaseModal"
-      :file-arr-modal="state.files"
-      @unmount-close="unmountsModal"
-      @unmount="unmountsChangeBaseFile"
-    />
-
     <ModalCroppedAvatar
       :open="state.isShowCroppedAvatarModal"
       :image="state.imageFile"
@@ -346,18 +241,14 @@
 </template>
 
 <script setup lang="ts">
-import FileUpload from '@/components/FileUpload/FileUpload';
 import AvatarBlock from '@/components/Users/AvatarBlock.vue';
 import {
   IUsersBlockEmit,
   IUsersBlockProps,
   IUsersFile
 } from '@/components/Users/interfaces/interfaces';
-import ModalAddFile from '@/components/Users/ModalAddFile.vue';
-import ModalBaseFiles from '@/components/Users/ModalBaseFiles.vue';
 import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
-import UsersFileTable from '@/components/Users/UsersFileTable.vue';
 import UsersWorkTable from '@/components/Users/UsersWorkTable.vue';
 import { TMarkResultFetch } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
@@ -368,25 +259,23 @@ import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import { getUTCDate } from '@/utils/date/get-utc-date';
-import PATH_TO_SERVER from '@/utils/path';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
   ModelDocuments,
   ModelRole,
-  photoPreloadUrl,
   RequisiteUserZodType
 } from '@sep-erp-server/zod-shared';
 import { debounce, isEqual } from 'lodash';
-import printJS from 'print-js';
-import { IRangeForDatePicker, OptionsObject, Slider } from 'sep-yui';
+import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { nextTick, reactive } from 'vue';
-import { computed, onMounted, toRaw, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, toRaw, watch } from 'vue';
 import StableContactInfo from '@/components/Users/StableContactInfo.vue';
 import RequisitsContactInfo from '@/components/Users/RequisitsContactInfo.vue';
 import { useAuthStore } from '@/stores/auth';
 import { EnumSubdivision } from '@sep-erp-server/zod-shared';
 import { $tt } from '@/utils/translate';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 defineOptions({
   name: 'UsersBlock'
@@ -483,28 +372,6 @@ const optionsSubdivision = computed<OptionsObject[]>(() => {
   return result;
 });
 
-const filesPath = computed(() => {
-  if (state.files) {
-    const result = state.files.map(file => ({
-      path: PATH_TO_SERVER + '/' + file.path
-    }));
-    return result;
-  }
-
-  return [];
-});
-const formatedFile = computed<IUsersFile[]>(() =>
-  state.files
-    .map(file => ({
-      id: file.id,
-      name: file.name
-    }))
-    .filter(
-      file =>
-        !state.unstagesFiles.delete.map(value => value.id).includes(file.id)
-    )
-);
-
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
 const isShow = computed(() => props.type === 'show');
@@ -518,7 +385,6 @@ const onlineDate = computed(() => {
 
   return 'никогда';
 });
-const isShowFilesButtons = computed(() => state.files.length);
 
 const optionsRole = computed<OptionsObject[]>(() => {
   let result: OptionsObject[] = [
@@ -548,12 +414,9 @@ const blockClass = computed(() => [
   }
 ]);
 
-const choosedFileIds = computed(() => state.choosenFiles.map(file => file.id));
-
 const state = reactive<{
   loader: boolean;
   files: ModelDocuments[];
-  loadedFiles: File[];
   roles: ModelRole[];
   imageFile: File | null;
   imageSrc: string;
@@ -564,14 +427,12 @@ const state = reactive<{
   };
   inputMessage: string;
   choosenFiles: IUsersFile[];
-  isShowFileModal: boolean;
   isShowFileBaseModal: boolean;
   isShowCroppedAvatarModal: boolean;
   isShowHistoryModal: boolean;
 }>({
   loader: false,
   files: [],
-  loadedFiles: [],
   roles: [],
   imageFile: null,
   imageSrc: props.user?.image || '',
@@ -582,27 +443,15 @@ const state = reactive<{
   },
   inputMessage: 'Введите ФИО',
   choosenFiles: [],
-  isShowFileModal: false,
   isShowCroppedAvatarModal: false,
   isShowFileBaseModal: false,
   isShowHistoryModal: false
 });
 
-const sliderRef = useTemplateRef<InstanceType<typeof Slider>>('slider');
-
 const unmountsModal = (): void => {
-  state.isShowFileModal = false;
   state.isShowFileBaseModal = false;
   state.isShowCroppedAvatarModal = false;
   state.isShowHistoryModal = false;
-};
-
-const unmountsShowFileModal = (): void => {
-  state.isShowFileModal = true;
-};
-
-const unmountsShowFileBaseModal = (): void => {
-  state.isShowFileBaseModal = true;
 };
 
 const unmountsShowHistoryModal = (): void => {
@@ -634,31 +483,6 @@ const unmountsInputName = (value: string): void => {
   state.inputMessage = 'Введите Фио';
 };
 
-const unmountsChooseFile = (files: FileList | null): void => {
-  if (files) {
-    const itemFiles: File[] = [];
-
-    for (const file of files) {
-      itemFiles.push(file);
-    }
-    state.loadedFiles = itemFiles;
-
-    unmountsShowFileModal();
-  }
-};
-
-const unmountsAddedFile = async (value: ModelDocuments[]): Promise<void> => {
-  value.forEach(file => state.files.push(file));
-};
-
-const unmountsChangeChooseFiles = (ids: number[]): void => {
-  setChoosedFiles(ids);
-};
-
-const unmountsChangeBaseFile = (value: ModelDocuments[]): void => {
-  state.files = value;
-};
-
 const unmountsCreateAdditionalInfo = (): void => {
   user.value.requisites.push({
     title: {
@@ -666,10 +490,6 @@ const unmountsCreateAdditionalInfo = (): void => {
     },
     value: ''
   });
-};
-
-const unmountsClickFileRow = (id: number): void => {
-  if (sliderRef.value) sliderRef.value.setSlide(id);
 };
 
 const unmountsDeleteAdditionalInfo = (info: RequisiteUserZodType): void => {
@@ -697,19 +517,6 @@ const unmountsChangeRequisitType = (
   type: EnumRequisitesUserType
 ): void => {
   requisiteObj.title.type = EnumRequisitesUserType[type];
-};
-
-const unmountsDeleteFiles = async (): Promise<void> => {
-  if (state.choosenFiles) {
-    const choosenIds = state.choosenFiles.map(file => file.id);
-    state.unstagesFiles.delete.push(
-      ...state.files.filter(file => choosenIds.includes(file.id))
-    );
-
-    state.files = state.files.filter(file => !choosenIds.includes(file.id));
-  }
-
-  state.choosenFiles.length = 0;
 };
 
 const unmountsCroppedImage = (file: File): void => {
@@ -835,99 +642,12 @@ const setResetData = (): void => {
   rangeDateJobs.value = defaultDate;
 };
 
-const setChoosedFiles = (ids: number[]): void => {
-  state.choosenFiles = state.files
-    .map(file => ({ id: file.id, name: file.name }))
-    .filter(file => ids.includes(file.id));
-};
-
 const resetUnstageFile = (): void => {
   state.unstagesFiles = {
     avatar: null,
     existing: [],
     delete: []
   };
-};
-
-const printFiles = async (): Promise<void> => {
-  const choosenIds = state.choosenFiles.map(file => file.id);
-  const printendFiles = state.files.filter(file =>
-    choosenIds.includes(file.id)
-  );
-
-  if (!printendFiles.length) {
-    showMessage('', 'Нет объектов для печати', 'w');
-    return;
-  }
-
-  const imagesArray: string[] = [];
-  const docsArray: string[] = [];
-  const anotherFile: string[] = [];
-
-  const checkFileExists = async (url: string): Promise<boolean> => {
-    try {
-      const response = await fetch(url, { method: 'HEAD' });
-      return response.ok; // Если 200 OK, значит файл доступен
-    } catch {
-      return false;
-    }
-  };
-
-  const preloadPromises = printendFiles.map(async file => {
-    return new Promise<void>(resolve => {
-      photoPreloadUrl(
-        { name: file.path },
-        async res => {
-          if (!res) return resolve();
-
-          const fullPath = file.path.includes(PATH_TO_SERVER)
-            ? file.path
-            : `${PATH_TO_SERVER}${file.path}`;
-
-          // Проверяем доступность файла перед добавлением
-          if (!(await checkFileExists(fullPath))) {
-            showMessage('', `Файл недоступен: ${fullPath.split('__')[0]}`, 'w');
-            return resolve();
-          }
-
-          if (res.type === 'img') {
-            imagesArray.push(fullPath);
-          } else if (res.typename === 'pdf') {
-            docsArray.push(fullPath);
-          } else {
-            anotherFile.push(fullPath);
-          }
-
-          resolve();
-        },
-        true
-      );
-    });
-  });
-
-  await Promise.all(preloadPromises.filter(Boolean)); // Дожидаемся завершения всех проверок
-  showMessage('Файл не может быть распечатан', anotherFile.join(','), 'w');
-
-  if (imagesArray.length) {
-    await new Promise<void>(resolve => {
-      printJS({
-        printable: imagesArray,
-        type: 'image',
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;',
-        onLoadingEnd: () => {
-          resolve();
-        }
-      });
-    });
-  }
-
-  if (docsArray.length) {
-    printJS({
-      printable: docsArray,
-      type: 'pdf',
-      imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-    });
-  }
 };
 
 const saveData = async () => {

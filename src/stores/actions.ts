@@ -47,8 +47,6 @@ export const useActionsStore = defineStore('actions', {
         }
       }
 
-      console.log('res', res);
-
       return res;
     },
     async fetchActionWithChilds(id: number): Promise<ModelActions> {

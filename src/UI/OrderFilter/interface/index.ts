@@ -1,5 +1,6 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { IYModal } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 import { IzdType, OrderTypeEnum } from '@sep-erp-server/zod-shared';
 
 export interface IOrderFilterTableItem {
@@ -14,7 +15,7 @@ export interface IOrderFilterTableItem {
 export interface IOrderFilterTableItemWithSelect extends IOrderFilterTableItem {
   selected: boolean;
 }
-export interface IOrderFilterTableProps {
+export interface IOrderFilterTableProps extends IDataTestidProp {
   items: IOrderFilterTableItem[];
   selectedIds?: number[];
   isSingle?: boolean;
@@ -29,7 +30,7 @@ export interface IOrderFilterTableEmit {
   (e: 'unmount-scroll', event: Event): void;
 }
 
-export interface IOrderFilterTableRowProps {
+export interface IOrderFilterTableRowProps extends IDataTestidProp {
   item: IOrderFilterTableItemWithSelect;
 }
 
@@ -64,7 +65,7 @@ export interface IOrderFilterSettingsEmit {
   (e: 'unmount-select', ids: number[]): void;
 }
 
-export interface IOrderFilterProps {
+export interface IOrderFilterProps extends IDataTestidProp {
   typeEntity?: OrderTypeEnum;
   selectedIds?: number[];
   isShowVerticalScroll?: boolean;
