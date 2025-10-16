@@ -359,9 +359,9 @@
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
-      v-if="state.itemFiles.length"
-      :key="state.keyWhenModalGenerateFileOpen"
-      :data-testid="`TableKomplect-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
+      :open="state.isShowFileModal"
+      :data-testid="`TableKomplect-ModalOpenFile`"
+      @unmount-close="unmountCloseModal"
     />
     <ModalComplect
       :open="state.showComplectModal"
@@ -374,7 +374,7 @@
       :open="state.showModalShipments"
       :id-shipments="state.selectShipments.id"
       :data-testid="`TableKomplect-ModalShipments${state.selectShipments.id}`"
-      @unmount-close="unmountShipmentModalClose"
+      @unmount-close="unmountCloseModal"
     />
   </div>
 </template>
@@ -391,7 +391,7 @@ import {
   SPETIFICATION_FOR_OBJECT
 } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { reactive, computed, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useShipmentStore } from '@/stores/shipments';
@@ -426,7 +426,7 @@ const state = reactive({
   description: '',
 
   itemFiles: [],
-  keyWhenModalGenerateFileOpen: random(1, 999),
+  isShowFileModal: false,
 
   loader: false,
 
@@ -485,7 +485,8 @@ const openShipmentsModal = (sh): void => {
   state.showModalShipments = true;
 };
 
-const unmountShipmentModalClose = (): void => {
+const unmountCloseModal = (): void => {
+  state.isShowFileModal = false;
   state.showModalShipments = false;
 };
 
@@ -547,8 +548,8 @@ const openDocuments = async (shipments): Promise<void> => {
   if (ships.documents && ships.documents.length) {
     for (const doc of ships.documents) {
       if (doc.name == shipments.base) {
-        state.keyWhenModalGenerateFileOpen = random(1, 999);
         state.itemFiles = [doc];
+        state.isShowFileModal = true;
       }
     }
   } else showMessage('', 'Документов нет', 'w');

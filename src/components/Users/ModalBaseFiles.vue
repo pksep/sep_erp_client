@@ -59,8 +59,8 @@
     </div>
     <ModalOpenFile
       :parametrs="state.itemFile"
-      v-if="state.WhenModalGenerateFileOpenShow"
-      :key="state.keyWhenModalGenerateFileOpen"
+      :open="state.isShowFileModal"
+      @unmount-close="unmountCloseModal"
     />
   </YModal>
 </template>
@@ -93,14 +93,17 @@ const state = reactive({
   openModal: false,
 
   keyWhenModalGenerate: random(10, 99),
-  keyWhenModalGenerateFileOpen: random(10, 99),
-  WhenModalGenerateFileOpenShow: false,
+  isShowFileModal: false,
 
   modalArrFiles: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowFileModal = false;
+};
 
 const handleClose = () => {
   state.openModal = false;
@@ -127,13 +130,11 @@ const deleteFile = (id): void => {
 
 const dbPushFile = (file): void => {
   if (state.itemFile) {
-    state.keyWhenModalGenerateFileOpen = random(5, 99);
-    state.WhenModalGenerateFileOpenShow = true;
+    state.isShowFileModal = true;
   } else {
     filesStore.fetchFileById(file.id).then(res => {
       state.itemFile = res;
-      state.keyWhenModalGenerateFileOpen = random(5, 99);
-      state.WhenModalGenerateFileOpenShow = true;
+      state.isShowFileModal = true;
     });
   }
 };

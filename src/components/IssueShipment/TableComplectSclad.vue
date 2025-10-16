@@ -262,10 +262,10 @@
       @unmount-close="state.showDescriptionModal = false"
     />
     <ModalOpenFile
+      :open="state.isShowFileModal"
       :parametrs="state.itemFiles"
-      v-if="state.itemFiles.length"
-      :key="state.keyWhenModalGenerateFileOpen"
-      :data-testid="`TableComplectSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
+      :data-testid="`TableComplectSclad-Modal-OpenFile`"
+      @unmount-close="unmountCloseModal"
     />
     <ModalComplect
       :open="state.showComplectModal"
@@ -278,7 +278,7 @@
       :open="state.showModalShipments"
       :id-shipments="state.selectShipments.id"
       :shipment-sclad="props.shipmentSclad"
-      @unmount-close="unmountCloseShipmentsModal"
+      @unmount-close="unmountCloseModal"
       :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
     <ModalAddWaybill
@@ -302,7 +302,7 @@ import {
   organiseListToFormat
 } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalDescription from '@/UI/ModalDescription';
 import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
@@ -335,7 +335,7 @@ const state = reactive({
   description: '',
 
   itemFiles: [],
-  keyWhenModalGenerateFileOpen: random(1, 999),
+  isShowFileModal: false,
 
   loader: false,
 
@@ -391,8 +391,9 @@ const shipmentsModal = () => {
   }
 };
 
-const unmountCloseShipmentsModal = (): void => {
+const unmountCloseModal = (): void => {
   state.showModalShipments = false;
+  state.isShowFileModal = false;
 };
 
 const shipmentsNullOneHandle = sh => {
@@ -442,8 +443,8 @@ const openDocuments = async shipments => {
   if (ships.documents && ships.documents.length) {
     for (const doc of ships.documents) {
       if (doc.name == shipments.base) {
-        state.keyWhenModalGenerateFileOpen = random(1, 999);
         state.itemFiles = [doc];
+        state.isShowFileModal = true;
       }
     }
   } else showMessage('', 'Документов нет', 'w');

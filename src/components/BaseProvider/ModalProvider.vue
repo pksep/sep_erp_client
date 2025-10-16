@@ -231,12 +231,6 @@
               </div>
             </div>
           </div>
-          <ModalOpenFile
-            :parametrs="state.itemFiles"
-            v-if="state.itemFiles != null"
-            :key="state.keyWhenModalGenerateFileOpen"
-            :data-testid="`ModalProvider-ModalOpenFile-Component${state.keyWhenModalGenerateFileOpen}`"
-          />
         </div>
       </div>
     </div>
@@ -253,7 +247,6 @@
 import { random } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive } from 'vue';
 import { IModalProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
@@ -277,7 +270,6 @@ const state = reactive({
     documents: []
   },
   provider: null,
-  itemFiles: null,
   keyWhenModalGenerateFileOpen: random(10, 999),
   tr: null
 });
