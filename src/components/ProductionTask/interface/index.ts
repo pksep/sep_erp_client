@@ -63,6 +63,7 @@ export interface IExecutiveBodyProps {
   descripiton?: string;
   relativeTime?: number;
   idxByCurrentUser?: number;
+  fabricationTime?: number;
 }
 
 export interface IExecutiveContentProps {

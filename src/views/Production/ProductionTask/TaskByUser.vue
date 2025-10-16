@@ -16,7 +16,7 @@
         </div>
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
 
-        <div v-else class="task-by-user__list">
+        <div class="task-by-user__list">
           <ExecutiveContent
             :positions="state.positions"
             @unmount-handle-change-idx="init"
@@ -48,7 +48,8 @@ import {
   moreMinusNum,
   ProductionOperationType,
   StockOrderType,
-  worksHors
+  worksHors,
+  calculateEndDate
 } from '@sep-erp-server/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
@@ -73,44 +74,6 @@ const state = reactive<{
   },
   positions: []
 });
-
-// TODO взять функцию из zod
-const calculateEndDate = (startDate: Date, totalMinutes: number): Date => {
-  let currentDate = new Date(startDate);
-  let remainingMinutes = totalMinutes;
-  const workDayHours = 8;
-
-  while (remainingMinutes > 0) {
-    const dayOfWeek = currentDate.getUTCDay();
-    if (dayOfWeek === 0 || dayOfWeek === 6) {
-      currentDate.setUTCDate(currentDate.getUTCDate() + 1);
-      currentDate.setUTCHours(5, 0, 0, 0);
-      continue;
-    }
-
-    const workDayEnd = new Date(currentDate);
-    workDayEnd.setUTCHours(5 + workDayHours, 0, 0, 0);
-
-    const availableMinutesToday = Math.min(
-      remainingMinutes,
-      (workDayEnd.getTime() - currentDate.getTime()) / (1000 * 60)
-    );
-
-    if (availableMinutesToday > 0) {
-      currentDate = new Date(
-        currentDate.getTime() + availableMinutesToday * 60 * 1000
-      );
-      remainingMinutes -= availableMinutesToday;
-    }
-
-    if (remainingMinutes > 0) {
-      currentDate.setUTCDate(currentDate.getUTCDate() + 1);
-      currentDate.setUTCHours(5, 0, 0, 0);
-    }
-  }
-
-  return currentDate;
-};
 
 const getTaskByUserItem = (
   item: any,
@@ -224,7 +187,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
   };
 };
 
-const getProductionTaskProps = (position: any): any => {
+const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
   const task = getTaskByUserItem(
     position.workingPosition,
     position.id,
@@ -260,8 +223,6 @@ const init = async () => {
     userId,
     taskId
   });
-
-  console.log(state.data);
 
   const timeForStart = await productionTaskStore.setStartTime({
     userId: +route.params.userId,
