@@ -480,8 +480,6 @@ const state = reactive({
 });
 
 const handleChangeOrder = async val => {
-  console.log(props.positions[val.moved.oldIndex]);
-
   const newIdx =
     val.moved.oldIndex < val.moved.newIndex
       ? props.positions[val.moved.newIndex - 1].idxByCurrentUser
