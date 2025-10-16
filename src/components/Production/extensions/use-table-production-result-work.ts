@@ -33,7 +33,12 @@ const useTableProductionResultWork = (options?: IExtenstionOptions) => {
     }
   ]);
 
-  const { range, handleChange } = useCalendar();
+  const { range, handleChange } = useCalendar({
+    defaultRange: {
+      start: new Date(),
+      end: new Date()
+    }
+  });
 
   const state = reactive<{
     isScrolling: boolean;

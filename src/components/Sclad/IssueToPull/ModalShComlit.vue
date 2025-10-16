@@ -492,8 +492,8 @@
   />
   <ModalOpenFile
     :parametrs="{ id: state.selectedDocumentId }"
-    v-if="!!state.selectedDocumentId"
-    @unmount="state.selectedDocumentId = null"
+    :open="state.isShowFileModal"
+    @unmount-close="unmountCloseModal"
   />
 </template>
 
@@ -575,6 +575,7 @@ const state = reactive({
   tableDocumentKey: random(10, 999),
   dateShipmentsFakt: new Date().toLocaleDateString('ru-RU'),
   showCompanyModal: false,
+  isShowFileModal: false,
   selectedProductId: null,
   selectedDocumentId: null,
   selectedCopmanyId: null,
@@ -593,6 +594,7 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
+  state.isShowFileModal = false;
   state.selectedProductId = null;
 };
 

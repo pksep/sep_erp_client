@@ -102,12 +102,12 @@
     </YTable>
 
     <ModalOpenFile
-      :parametrs="state.itemFile"
       editable
-      v-if="state.showModalFiles"
+      :open="state.showModalFiles"
+      :parametrs="state.itemFile"
       :data-testid="`${props.dataTestid}-OpenFile`"
-      @unmount="state.showModalFiles = false"
-      @change="updateFile"
+      @unmount-close="unmountCloseModal"
+      @unmount-change="updateFile"
     />
     <div
       class="table-document__btns"
@@ -143,7 +143,7 @@
 import print from 'print-js';
 import { ModelDocuments, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 
 import { onMounted, reactive, watch } from 'vue';
 import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
@@ -162,6 +162,10 @@ const state = reactive({
 });
 
 const emit = defineEmits(['unmount']);
+
+const unmountCloseModal = (): void => {
+  state.showModalFiles = false;
+};
 
 const checkAll = (val: boolean | null): void => {
   if (val === null) return;

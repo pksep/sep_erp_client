@@ -113,12 +113,13 @@
                   <YDropdown
                     v-if="item.availableUnits?.length"
                     class="base-modal__dropdown"
-                    :options="state.units"
-                    @change="val => handleChangeUnit(item, val)"
-                    :defaultOption="state.units[item.units - 1]"
+                    :options="item.availableUnits"
+                    @change="value => handleChangeUnit(item, value)"
+                    :defaultOption="getUnitShorName(item.measureId || 1)"
                     :data-testid="`${props.dataTestid}-Unit-Dropdown`"
                   />
-                  <span v-else>{{ state.units[item.units - 1] }}</span>
+
+                  <span v-else>{{ getUnitShorName(item.measureId || 1) }}</span>
                 </td>
                 <td
                   class="table-yui-kit__td"
@@ -129,9 +130,9 @@
                     size="small"
                     :model-value="item.quantity"
                     @update:model-value="value => changeKolvo(value, item)"
-                    :is-integer="item.units === 1"
+                    :is-integer="item.measureId === 1"
                     class="table-input active"
-                    :min="item.units === 1 ? 1 : 0"
+                    :min="item.measureId === 1 ? 1 : 0"
                     :data-testid="`${props.dataTestid}-Quantity-Input`"
                   />
                 </td>
@@ -178,19 +179,22 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onBeforeMount, reactive, watch } from 'vue';
+import { onBeforeMount, onMounted, reactive, watch } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
-import {
-  IUnitsMeasurementStructure,
-  UnitsEnum
-} from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { toPascalCase } from '@/utils';
 import { baseModalboxTableItems } from './base-modal';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { isEqual } from 'lodash';
+import { useEdizmStore } from '@/stores/edizm';
+import { storeToRefs } from 'pinia';
+import { IOption } from '@/components/interface';
+import useTransate from '@/extensions/use-translate';
+import { ModelEdizm, IUnitsMeasurement } from '@sep-erp-server/zod-shared';
 
+const edizmStore = useEdizmStore();
+const { $tt } = useTransate();
 const emits = defineEmits([
   'unmount',
   'response',
@@ -206,14 +210,16 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
   isDesignationPossibleToEdit: false
 });
 
+const { allTypeEdizm } = storeToRefs(edizmStore);
+
 interface IStateType {
   isDisabled: boolean;
   isDisabledAdd: boolean;
   idsToIgnore: number[];
   isDelete: boolean;
-  units: UnitsEnum[];
   list: IListType[];
   oldList: IListType[];
+  units: ModelEdizm[];
   baseModalboxTableItems: { header: Array<{ label: string }> };
   openModal: boolean;
 }
@@ -223,9 +229,9 @@ const state = reactive<IStateType>({
   isDisabledAdd: true,
   isDelete: false,
   idsToIgnore: [],
-  units: Object.values(UnitsEnum),
   list: [],
   oldList: [],
+  units: [],
   baseModalboxTableItems,
   openModal: props.openModal
 });
@@ -264,8 +270,7 @@ watch(
     }
   },
   {
-    deep: true,
-    once: true
+    deep: true
   }
 );
 
@@ -278,8 +283,8 @@ watch(
   { immediate: true, deep: true }
 );
 
-const handleChangeUnit = (item: IListType, type: UnitsEnum): void => {
-  item.units = state.units.indexOf(type) + 1;
+const handleChangeUnit = (item: IListType, id: number): void => {
+  item.measureId = id;
 };
 
 const respons = (): void => {
@@ -294,7 +299,7 @@ const respons = (): void => {
     id: selected.value.id,
     discontinued: selected.value.discontinued,
     quantity: 1,
-    units: units,
+    measureId: units,
     availableUnits,
     characteristics: selected.value.characteristics || null
   };
@@ -317,28 +322,27 @@ const respons = (): void => {
 };
 
 //**Возвращает первый доступный тип единицы измерения и массив доступных единиц измерения */
-const getUnits = <
-  T extends { units_measurement?: IUnitsMeasurementStructure[] }
->(
+const getUnits = <T extends { units_measurement?: IUnitsMeasurement[] }>(
   entity: T
-): [number, UnitsEnum[] | null] => {
+): [number, IOption<number>[] | null] => {
   if (!entity.units_measurement) return [1, null];
 
   const unitsMeasurement = entity.units_measurement;
 
   let firstUnit = 1;
-  let isFindFirstAvailableUnit = false;
-  const unitsArr: UnitsEnum[] = [];
+  const unitsArr: IOption<number>[] = [];
 
   for (const unit of unitsMeasurement) {
-    if (unit.used) {
-      if (!isFindFirstAvailableUnit) {
-        isFindFirstAvailableUnit = true;
-        firstUnit = unit.units_type;
-      }
+    if (!unit.isBase && unit.unitTypeId !== 1) continue;
 
-      unitsArr.push(state.units[unit.units_type - 1]);
+    if (unit.isBase) {
+      firstUnit = unit.unitTypeId;
     }
+
+    unitsArr.push({
+      key: unit.unitTypeId,
+      value: getUnitShorName(unit.unitTypeId)
+    });
   }
 
   return [firstUnit, unitsArr];
@@ -355,7 +359,7 @@ const returnList = (): void => {
   if (!props.getOne && props.enableDataCheck) {
     // проверяем на корректность данных
     state.list.forEach(item => {
-      switch (item.units) {
+      switch (item.measureId) {
         case 1:
           if (item.quantity < 1) {
             error[0] = item.name + ' не может быть меньше 1';
@@ -404,7 +408,7 @@ const closeModal = (): void => {
 const changeKolvo = (value: string, item: IListType): void => {
   const newValue = Number(value);
 
-  if (item.units === 1) {
+  if (item.measureId === 1) {
     if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
       showMessage(
         '',
@@ -434,10 +438,46 @@ const setIgnoreIdsList = (): void => {
   );
 };
 
-onBeforeMount(() => {
+const getUnitShorName = (id: number): string => {
+  const unit = state.units.find(item => item.id === id)?.short_name;
+
+  if (!unit) return 'шт';
+  return $tt('unitDefignation', unit);
+};
+
+const initUnits = async (): Promise<void> => {
+  await edizmStore.getAllTypeEdizm();
+
+  const units = allTypeEdizm.value.find(
+    item => item.name === 'Quantitative units'
+  );
+
+  state.units = units?.edizm || [];
+};
+
+const initUnitsExistItems = (): void => {
+  state.list.forEach(item => {
+    item.availableUnits = state.units
+      .filter(unit => unit.id === item.measureId || unit.id === 1)
+      .map(unit => {
+        return {
+          key: unit.id,
+          value: getUnitShorName(unit.id)
+        };
+      });
+  });
+
+  state.oldList = JSON.parse(JSON.stringify(state.list));
+};
+
+onBeforeMount(async () => {
+  await initUnits();
   state.list = JSON.parse(JSON.stringify(props.list));
   setIgnoreIdsList();
+  initUnitsExistItems();
 });
+
+onMounted(async () => {});
 </script>
 
 <style scoped>

@@ -49,6 +49,7 @@
               @unmount-dbclick="dbClickRows"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearchValue"
+              @unmount-paginate="unmountPaginate"
             />
           </div>
         </div>
@@ -171,7 +172,8 @@ const {
   fetchProductionTask,
   clearPagination,
   unmountChangeStatus,
-  unmountSearchValue
+  unmountSearchValue,
+  unmountPaginate
 } = useTaskTable({
   decorators: {
     fetch: calle => {
