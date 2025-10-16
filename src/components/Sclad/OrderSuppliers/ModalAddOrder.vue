@@ -236,9 +236,11 @@ watch(
 </script>
 
 <style scoped>
-.modal-create-order-supliers__content {
-  width: max(100%, 540px);
+.modal-create-order-supliers {
+  width: min(100%, 540px);
+}
 
+.modal-create-order-supliers__content {
   padding: 60px 40px;
 
   display: flex;

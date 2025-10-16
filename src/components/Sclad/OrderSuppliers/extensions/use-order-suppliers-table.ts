@@ -24,15 +24,19 @@ import {
   ModelDeliveries,
   ModelStockOrder,
   ModelStockOrderItem,
-  StockOrderType
+  StockOrderType,
+  UnitsEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import { useEdizmStore } from '@/stores/edizm';
 
 const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const stockOrderStore = useStockOrderStore();
   const deliveriesStore = useDeliveriesStore();
+  const edizmStore = useEdizmStore();
+  const { allTypeEdizm } = storeToRefs(edizmStore);
 
   const { $tt } = useTransate();
   const { range, handleChange: handleRange } = useCalendar();
@@ -330,6 +334,10 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     const items = delivery.delivery_position_list;
     if (!items) return;
 
+    const edizm = allTypeEdizm.value.find(
+      type => type.name === 'Quantitative units'
+    );
+
     for (const item of items) {
       let entity;
 
@@ -361,12 +369,20 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
       if (!entity) continue;
 
+      let edShortName = $tt('unitDefignation', UnitsEnum.pc);
+
+      if (edizm) {
+        const unit = edizm.edizm.find(edizm => edizm.id === item.ezId);
+        edShortName = $tt('unitDefignation', unit.short_name);
+      }
+
       const name = entity.name;
 
       results.push({
         name,
         designation: '-',
         note: item.description,
+        edShortName,
         quantity: item.quantity
       });
     }
@@ -503,6 +519,12 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const unmountSearch = (value: string): void => {
     state.searchString = value;
   };
+
+  onMounted(async () => {
+    if (allTypeEdizm.value.length === 0) {
+      await edizmStore.getAllTypeEdizm();
+    }
+  });
 
   return {
     range,

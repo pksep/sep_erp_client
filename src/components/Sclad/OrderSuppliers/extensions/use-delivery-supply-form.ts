@@ -2,18 +2,23 @@ import useDeliverChoosedTable from '@/components/Delivery/extensions/use-deliver
 import { IDeliveryItem } from '@/components/Delivery/interface';
 import useCalendar from '@/extensions/use-calendar';
 import { useDeliveriesStore } from '@/stores/deliveries';
+import { useEdizmStore } from '@/stores/edizm';
 import { showMessage } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';
+import { $tt } from '@/utils/translate';
 import {
   DELIVERY_POSITION_LIST_ITEM,
   ModelCompany,
   ModelDeliveries,
-  ModelDocuments,
-  UnitsEnum
+  ModelDocuments
 } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import { storeToRefs } from 'pinia';
+import { onMounted, reactive } from 'vue';
 
 const useDeliverySupplyForm = () => {
+  const edizmStore = useEdizmStore();
+
+  const { allTypeEdizm } = storeToRefs(edizmStore);
   const useDelivery = useDeliveriesStore();
 
   const { date, handleChange: handleCalendar } = useCalendar({
@@ -106,38 +111,22 @@ const useDeliverySupplyForm = () => {
     items: IDeliveryItem[]
   ): DELIVERY_POSITION_LIST_ITEM[] =>
     items.map<DELIVERY_POSITION_LIST_ITEM>(item => {
+      const edizm = allTypeEdizm.value.find(
+        type => type.name === 'Quantitative units'
+      ).edizm;
+
       let ezId = 1;
 
-      switch (item.ezType) {
-        case UnitsEnum.pc:
-          ezId = 1;
-          break;
+      ezId = edizm.find(
+        edizm => $tt('unitDefignation', edizm.short_name) === item.ezType
+      ).id;
 
-        case UnitsEnum.l:
-          ezId = 2;
-          break;
-
-        case UnitsEnum.kg:
-          ezId = 3;
-          break;
-
-        case UnitsEnum.m:
-          ezId = 4;
-          break;
-
-        case UnitsEnum.mCub:
-          ezId = 5;
-          break;
-
-        default:
-          break;
-      }
       return {
         coming: 0,
         description: item.description,
         entityId: item.entityId,
         ezId,
-        quantity: item.quantity,
+        quantity: Number(item.quantity),
         sum: item.sum,
         type: item.type
       };
@@ -223,6 +212,12 @@ const useDeliverySupplyForm = () => {
     stateErrors.company = '';
     stateErrors.numberAccount = '';
   };
+
+  onMounted(async () => {
+    if (allTypeEdizm.value.length === 0) {
+      await edizmStore.getAllTypeEdizm();
+    }
+  });
 
   return {
     state,

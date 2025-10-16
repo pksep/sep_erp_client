@@ -86,6 +86,7 @@
             @mouseleave="handleMouseLeave"
             @dblclick="handleDoubleClick(item)"
           >
+            <!-- № Заказа -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumber`"
@@ -93,6 +94,7 @@
               {{ item.numberOrder }}
             </YTableTd>
 
+            <!-- Дата создания -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateCreate`"
@@ -100,6 +102,7 @@
               {{ item.dateCreation }}
             </YTableTd>
 
+            <!-- Наименование поставщика -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
@@ -109,6 +112,7 @@
               {{ item.name }}
             </YTableTd>
 
+            <!-- № счета и дата -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumberBill`"
@@ -116,6 +120,7 @@
               {{ item.numberBill }}
             </YTableTd>
 
+            <!-- Сумма, руб -->
             <YTableTd
               class="order-suppliers-table__td order-suppliers-table__td_center"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdSum`"
@@ -123,6 +128,7 @@
               {{ item.sum }}
             </YTableTd>
 
+            <!-- Дата прихода -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
@@ -130,6 +136,7 @@
               {{ item.dateArrival }}
             </YTableTd>
 
+            <!-- Статус -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus`"

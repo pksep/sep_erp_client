@@ -1,3 +1,4 @@
+import { IOption } from '@/components/interface';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EnumEntityDeliveryItem, UnitsEnum } from '@sep-erp-server/zod-shared';
 
@@ -8,7 +9,7 @@ export interface IDeliveryItem {
   quantity: number;
   sum: number;
   ezType: UnitsEnum;
-  availableUnits: UnitsEnum[];
+  availableUnits: IOption<number>[];
   description?: string;
 }
 export interface IDeliveryChoosedTableProps extends IDataTestidProp {
