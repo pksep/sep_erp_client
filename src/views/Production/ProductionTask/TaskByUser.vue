@@ -12,7 +12,7 @@
           <div class="task-by-user__label-title">Дата:</div>
           <YCalendar is-small :set-date="date" @change="handleChangeDate" />
           <div class="task-by-user__label-title">Время:</div>
-          <YTimePicker v-model="date" />
+          <YTimePicker v-model="date" hide-clear-button />
         </div>
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
 
