@@ -5,6 +5,16 @@
     <template #default>
       <div class="users-page__content">
         <div class="users-page__column">
+          <YBaseFilter
+            :model-value="''"
+            class="roles-select"
+            default-option="Не выбран"
+            is-search
+            :options="unwrapTitle(state.roles)"
+            title="Роль:"
+            is-posible-to-clear
+            @change="handleSelectRole"
+          />
           <div class="users-page__list-wrapper">
             <div class="users-page__list-title">{{ $t('settings.staff') }}</div>
             <UserTableListNew
@@ -133,12 +143,15 @@ import {
 import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/documents';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModelRole } from '@sep-erp-server/zod-shared';
 import { v4 } from 'uuid';
+import { useRolesStore } from '@/stores/roles';
+import { OptionsObject } from '@/utils/types/types';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
+const useRoles = useRolesStore();
 
 const hasAccess = computed(() =>
   authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
@@ -151,13 +164,15 @@ const state = reactive<{
   userData: IUserData | null;
   isShowConfirm: boolean;
   selectStatus: TUsersBlockType;
+  roles: ModelRole[];
 }>({
   loader: false,
   selectUser: null,
   selectStatus: 'show',
 
   isShowConfirm: false,
-  userData: null
+  userData: null,
+  roles: []
 });
 
 const checkFirstOpenTable = async (): Promise<void> => {
@@ -185,7 +200,8 @@ const {
   users,
   searchStr,
   paginationFetch,
-  fetchUsersWithPagination
+  fetchUsersWithPagination,
+  roleId
 } = useUsersTable({
   search: checkFirstOpenTable
 });
@@ -364,8 +380,16 @@ const banUser = async (): Promise<void> => {
   hideConfirm();
 };
 
+const handleSelectRole = (newVal: string): void => {
+  roleId.value = state.roles.find(role => role.name === newVal)?.id || null;
+};
+
+const unwrapTitle = (objectItems: ModelRole[]): OptionsObject[] =>
+  objectItems.map(item => ({ key: item.name, value: item.name }));
+
 onMounted(async () => {
   state.loader = true;
+  state.roles = await useRoles.fetchRoles();
   await fetchUsersWithPagination();
   await checkFirstOpenTable();
   state.loader = false;
@@ -383,7 +407,7 @@ onUnmounted(() => {
   overflow-y: scroll;
 }
 .users-page__table {
-  height: calc(100vh - 271px);
+  height: calc(100vh - 331px);
 }
 
 .users-page__content {
@@ -452,5 +476,10 @@ onUnmounted(() => {
 .profile-enter-to,
 .profile-leave-from {
   opacity: 1;
+}
+
+:deep(.roles-select .filter__options) {
+  max-height: 427px;
+  width: 296px;
 }
 </style>
