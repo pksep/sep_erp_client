@@ -59,7 +59,8 @@
             >Начало работ</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
-            >Расчётное время выполнения ч/мин</YTableTh
+            >Расчётное <br />
+            время выполнения ч/мин</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
             >Кол-во заказанное по ПЗ</YTableTh
@@ -68,7 +69,8 @@
             >Осталось сделать</YTableTh
           >
           <YTableTh class="executive-table__th p-5" rowspan="2"
-            >Время на изготовление ч/мин</YTableTh
+            >Время <br />
+            на изготовление ч/мин</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2">Операции</YTableTh>
           <YTableTh class="executive-table__th" rowspan="2"
