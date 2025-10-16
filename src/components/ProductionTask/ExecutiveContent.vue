@@ -34,7 +34,7 @@
         >
           <YTableTh class="executive-table__th" rowspan="2" />
           <YTableTh class="executive-table__th" rowspan="2">№</YTableTh>
-          <YTableTh class="executive-table__th" rowspan="2">Номер ПЗ</YTableTh>
+          <YTableTh class="executive-table__th" rowspan="2">№ ПЗ</YTableTh>
           <YTableTh class="executive-table__th" rowspan="2"
             >Дата выполнения</YTableTh
           >
@@ -55,11 +55,11 @@
           <YTableTh class="executive-table__th" rowspan="2"
             >Время изг. дефицитных Д/СБ</YTableTh
           >
-          <YTableTh class="executive-table__th" rowspan="2"
+          <YTableTh class="executive-table__th p-5" rowspan="2"
             >Начало работ</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
-            >Расчётное время выполнения ч/мин</YTableTh
+            >Расчётное время выполнения ч/мин</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
             >Кол-во заказанное по ПЗ</YTableTh
@@ -67,8 +67,8 @@
           <YTableTh class="executive-table__th" rowspan="2"
             >Осталось сделать</YTableTh
           >
-          <YTableTh class="executive-table__th" rowspan="2"
-            >Время на изготовление ч/мин</YTableTh
+          <YTableTh class="executive-table__th p-5" rowspan="2"
+            >Время на изготовление ч/мин</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2">Операции</YTableTh>
           <YTableTh class="executive-table__th" rowspan="2"
@@ -127,7 +127,7 @@
               <YTableTd class="executive-table__td center">
                 {{ dateToFormat(position.dateExecution) }}
               </YTableTd>
-              <YTableTd class="executive-table__td center">
+              <YTableTd class="executive-table__td">
                 {{ position.descripiton }}
               </YTableTd>
               <!-- Создать отметку -->

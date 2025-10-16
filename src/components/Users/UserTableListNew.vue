@@ -62,7 +62,7 @@ import {
   IUserTableListEmit,
   IUserTableListNewProps
 } from '@/components/Users/interfaces/interfaces';
-import { reactive, watch } from 'vue';
+import { reactive, watch, watchEffect } from 'vue';
 
 defineOptions({
   name: 'UserTableListNew'
@@ -111,6 +111,8 @@ watch(
     }
   }
 );
+
+watchEffect(() => (state.searchStr = props.searchStr));
 </script>
 
 <style scoped>

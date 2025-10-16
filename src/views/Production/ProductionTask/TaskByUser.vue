@@ -49,7 +49,8 @@ import {
   ProductionOperationType,
   StockOrderType,
   worksHors,
-  calculateEndDate
+  calculateEndDate,
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
@@ -200,8 +201,9 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
     numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
     dateExecution: new Date(position.due_data),
     fabricationTime:
-      position.workingPosition.metalloworkingTime +
-      position.workingPosition.assembleTime,
+      position.workingPosition.type_izd === ActionEntityTypes.detal
+        ? position.workingPosition.metalloworkingTime
+        : position.workingPosition.assembleTime,
     relativeTime: position.workingPosition.relativeTime,
     descripiton: position.description,
     idxByCurrentUser: position.idxByCurrentUser
@@ -228,6 +230,8 @@ const init = async () => {
     userId: +route.params.userId,
     time: date.value
   });
+
+  console.log(state.data.positions);
 
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
