@@ -1032,10 +1032,10 @@ packages:
         integrity: sha512-WJFej426qe4RWOm9MMtP4V3CV4AucXolQty+GRgAWLgQXmpCuwzs7hEpxxhSc/znXUSxum9d/P/32MW0FlAAlA==
       }
 
-  '@sep-erp-server/zod-shared@0.0.472':
+  '@sep-erp-server/zod-shared@0.0.471':
     resolution:
       {
-        integrity: sha512-Y2GUoEjqHxBVP9fmlw/0qqwf24QuAHobx+obP7a1NI7hhECW8oq3n63GAvgtYsTQ7P/HyIWZN0Q1DnOQWDjcTQ==
+        integrity: sha512-0PiTz8aiYS0IlZf2ZZKPXfeaGz9E7nFCEF5h6daU4JyKUiL9WsnKHUNKdpBw29tB9lg0nhdPSBkvaaEq8+4ycQ==
       }
 
   '@shoelace-style/animations@1.2.0':
@@ -2015,10 +2015,10 @@ packages:
         integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==
       }
 
-  baseline-browser-mapping@2.8.12:
+  baseline-browser-mapping@2.8.14:
     resolution:
       {
-        integrity: sha512-vAPMQdnyKCBtkmQA6FMCBvU9qFIppS3nzyXnEM+Lo2IAhG4Mpjv9cCxMudhgV3YdNNJv6TNqXy97dfRVL2LmaQ==
+        integrity: sha512-GM9c0cWWR8Ga7//Ves/9KRgTS8nLausCkP3CGiFLrnwA2CDUluXgaQqvrULoR2Ujrd/mz/lkX87F5BHFsNr5sQ==
       }
     hasBin: true
 
