@@ -472,6 +472,12 @@ const init = async (): Promise<void> => {
 
   await Promise.all(promises);
 
+  if (!state.task) {
+    unmountClose();
+    showMessage('', 'Отсутствуют производственные задания', 'e');
+    return;
+  }
+
   setDate();
   setItems();
   setUsers();

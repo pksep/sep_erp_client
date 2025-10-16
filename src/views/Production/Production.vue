@@ -70,6 +70,19 @@
               Онлайн табло по пз
             </YCard>
           </RouterLink>
+
+          <RouterLink
+            class="poduction__link"
+            data-testid="Production-Container-Nav-OnlineBoardProductionMO"
+            :to="{ name: 'production-board-production-mo' }"
+          >
+            <YCard
+              class="poduction__card"
+              data-testid="Production-Container-Nav-OnlineBoardProductionMO-Card"
+            >
+              Онлайн табло по для МО по ПЗ Сборки
+            </YCard>
+          </RouterLink>
         </div>
 
         <div class="production__row" data-testid="Production-Container-Row">
