@@ -1,31 +1,18 @@
-import { useAuthStore } from '@/stores/auth';
 import PATH_TO_SERVER, { PATH_TO_FILE_CDN } from '@/utils/path';
-import { storeToRefs } from 'pinia';
 
 const useFile = () => {
-  const authStore = useAuthStore();
-
-  const { getAuth } = storeToRefs(authStore);
-
   /**
    * Возвращает путь до файла по наменованию файла
    * @param filePath
    * @returns
    */
   const getFilePath = (filePath: string): string => {
-    const token = getAuth.value?.token || '';
-
     let pathToCdn = PATH_TO_FILE_CDN;
 
     if (window.location.hostname === 'localhost')
       pathToCdn = PATH_TO_SERVER + 'api/documents/cdn/';
 
-    // если передали полный путь, то просто возвращаем с токеном
-    if (filePath.startsWith(pathToCdn)) {
-      return filePath + '?jwt=' + token;
-    }
-
-    return pathToCdn + filePath + '?jwt=' + token;
+    return pathToCdn + filePath;
   };
 
   /**
@@ -44,7 +31,7 @@ const useFile = () => {
       return;
     }
 
-    const response = await fetch(fullFilePath);
+    const response = await fetch(fullFilePath, { credentials: 'include' });
 
     if (!response.ok)
       throw new Error(`Failed to fetch file: ${response.statusText}`);
@@ -79,7 +66,7 @@ const useFile = () => {
     const requestUrl = getFilePath(url);
 
     // Получаем файл
-    const response = await fetch(requestUrl);
+    const response = await fetch(requestUrl, { credentials: 'include' });
 
     // если нет, то ставим пустой путь
     if (!response.ok) {

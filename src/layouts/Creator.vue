@@ -694,6 +694,7 @@ const save = async (): Promise<void> => {
       {
         setTimeout(() => {
           window.location.reload();
+          state.loader = false;
         }, 1000);
       }
     }
