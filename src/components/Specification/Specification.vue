@@ -33,12 +33,11 @@
       :data-testid="`${removeLastPart(props.dataTestid)}-TableSpecification-${toPascalCase(props.type)}`"
       @unmount-draggable="unmountDraggable"
     />
-    <YDialog
+    <BaseModal
       :open="state.specificationDialog"
       class="specification-dialog"
+      position="center"
       data-testid="Specification-DialogSpecification"
-      width="540px"
-      height="419px"
       @close="state.specificationDialog = false"
     >
       <div
@@ -73,7 +72,7 @@
           </YCard>
         </template>
       </div>
-    </YDialog>
+    </BaseModal>
     <ModalBaseCbed
       v-if="state.show.createCbed"
       :data-testid="`Specification-ModalBaseCbed`"
@@ -131,6 +130,7 @@ import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import { useRoute } from 'vue-router';
 import { useSpecificationStore } from '@/stores/specification';
+import BaseModal from '@/UI/Modal/BaseModal.vue';
 
 const route = useRoute();
 const specificationStore = useSpecificationStore();
@@ -378,11 +378,16 @@ onMounted(async () => {
 }
 
 .specification-dialog__wrapper {
+  padding: 60px 40px;
+  background-color: var(--blue9);
   display: grid;
   grid-template-areas:
     '. .'
     '. .';
   gap: 20px;
+}
+
+.specification-dialog {
 }
 
 .specification-dialog__card {

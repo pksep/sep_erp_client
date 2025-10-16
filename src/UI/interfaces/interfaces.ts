@@ -21,6 +21,7 @@ export interface IYModal extends IDataTestidProp {
   width?: string;
   height?: string;
   animateType?: string;
+  position?: 'center' | 'right';
 }
 
 export interface IYModalEmit {
@@ -41,6 +42,7 @@ export interface IModalActionEmit {
 export interface ITableEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
+  (e: 'unmount-paginate', isCanPaginate: boolean): void;
 }
 
 export interface ITableSelectEmit {

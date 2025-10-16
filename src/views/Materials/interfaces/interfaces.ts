@@ -15,3 +15,10 @@ type CharacteristicItem = {
   znach: number;
   shortName: string;
 };
+
+export interface IUnitParametr {
+  id: number | null;
+  name: string;
+  shortName: string;
+  convertRate: number;
+}

@@ -1,5 +1,9 @@
 <template>
-  <BaseTooltip ref="tooltip" :is-teleport="Boolean(product) && Boolean(buyer)">
+  <BaseTooltip
+    ref="tooltip"
+    :is-teleport="Boolean(product) && Boolean(buyer)"
+    data-testid="OrderFilterTooltip-Tooltip"
+  >
     <template #default="{ handleMouseEnter, handleMouseLeave }">
       <slot
         :handle-mouse-enter="handleMouseEnter"
@@ -8,24 +12,50 @@
     </template>
 
     <template #hint>
-      <table class="order-filter-tooltip table-yui-kit">
-        <tbody class="order-filter-tooltip__body">
+      <table
+        class="order-filter-tooltip table-yui-kit"
+        data-testid="OrderFilterTooltip-Table"
+      >
+        <tbody
+          class="order-filter-tooltip__body"
+          data-testid="OrderFilterTooltip-TableBody"
+        >
           <tr
             class="order-filter-tooltip__row order-filter-tooltip__row_header"
+            data-testid="OrderFilterTooltip-TableRow-Header"
           >
-            <th class="order-filter-tooltip__cell">
+            <th
+              class="order-filter-tooltip__cell"
+              data-testid="OrderFilterTooltip-TableHeaderCell-Product"
+            >
               {{ $t('orderFilter.tooltip.table.headers.product') }}
             </th>
 
-            <th class="order-filter-tooltip__cell">
+            <th
+              class="order-filter-tooltip__cell"
+              data-testid="OrderFilterTooltip-TableHeaderCell-Buyer"
+            >
               {{ $t('orderFilter.tooltip.table.headers.buyer') }}
             </th>
           </tr>
 
-          <tr class="order-filter-tooltip__row">
-            <td class="order-filter-tooltip__cell">{{ product }}</td>
+          <tr
+            class="order-filter-tooltip__row"
+            data-testid="OrderFilterTooltip-TableRow"
+          >
+            <td
+              class="order-filter-tooltip__cell"
+              data-testid="OrderFilterTooltip-TableCell-Product"
+            >
+              {{ product }}
+            </td>
 
-            <td class="order-filter-tooltip__cell">{{ buyer }}</td>
+            <td
+              class="order-filter-tooltip__cell"
+              data-testid="OrderFilterTooltip-TableCell-Buyer"
+            >
+              {{ buyer }}
+            </td>
           </tr>
         </tbody>
       </table>

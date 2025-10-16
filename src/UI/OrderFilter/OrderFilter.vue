@@ -1,6 +1,14 @@
 <template>
-  <div class="order-filter" :class="filterClass">
-    <div class="order-filter__header" @click="handleClick">
+  <div
+    class="order-filter"
+    :class="filterClass"
+    :data-testid="`${props.dataTestid}-OrderFilter`"
+  >
+    <div
+      class="order-filter__header"
+      @click="handleClick"
+      :data-testid="`${props.dataTestid}-Header`"
+    >
       <YIcon
         name="filter"
         :width="24"
@@ -8,7 +16,12 @@
         class="order-filter__icon"
       />
 
-      <div class="order-filter__label">{{ $t('orderFilter.title') }}</div>
+      <div
+        class="order-filter__label"
+        :data-testid="`${props.dataTestid}-Label`"
+      >
+        {{ $t('orderFilter.title') }}
+      </div>
 
       <YIcon
         name="chevronDown"
@@ -18,7 +31,11 @@
       />
     </div>
 
-    <div v-show="state.isOpen" class="order-filter__delimitr"></div>
+    <div
+      v-show="state.isOpen"
+      class="order-filter__delimitr"
+      :data-testid="`${props.dataTestid}-Delimiter`"
+    ></div>
 
     <OrderFilterSettings
       v-show="state.isOpen"
@@ -27,6 +44,7 @@
       :access-type-entity
       :is-single
       :subtype-entity
+      data-testid="OrderFilterSettings"
       v-model="state.typeEnity"
       class="order-filter__settings"
       @unmount-select="unmountSelect"

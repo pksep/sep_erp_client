@@ -431,7 +431,7 @@
           :metaloworkingId="state.selectedMetalloworkingId"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalOperationPathMetaloworking`"
-          @unmount="unmountCloseModal"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalWorkersForIzd
@@ -442,6 +442,7 @@
           :data-testid="`${props.dataTestid}-ModalWorkersForIzd`"
           @unmount-close="unmountCloseModal"
           @unmount-update="unmountUpdate"
+          @unmount-delete-all="unmountDeleteAll"
         />
 
         <ModalNeedShipmentsToSclad
@@ -556,6 +557,11 @@ const unmountCloseModal = (): void => {
 
 const unmountUpdate = (detalId: number): void =>
   emit('unmount-update', detalId);
+
+const unmountDeleteAll = (): void => {
+  emit('unmount-delete-all', state.selectedMetalloworkingId);
+  unmountCloseModal();
+};
 
 watch(
   () => props.items,

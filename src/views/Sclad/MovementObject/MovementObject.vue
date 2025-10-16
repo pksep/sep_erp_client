@@ -7,11 +7,13 @@
     <template #title>
       {{ $tt('views.movement.title') }}
     </template>
+
     <div class="movement-object__filters">
       <ParentFilter
         data-testid="MovementObject-ParentFilter"
         @unmount-select="unmountParentFilter"
       />
+
       <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"
         is-range
@@ -20,6 +22,7 @@
         @change="unmountDate"
       />
     </div>
+
     <section class="movement-object__section">
       <YTableNew
         class="movement-object__table"
@@ -37,6 +40,7 @@
             >
               №
             </YTableTh>
+
             <template
               v-for="item of state.movementTableItems.header"
               :key="item.label"
@@ -50,6 +54,7 @@
             </template>
           </YHeadTableRowNew>
         </template>
+
         <template #body>
           <YTableRowNew
             v-for="(hist, inx) of state.movementObjectsHistory"
@@ -62,12 +67,15 @@
             >
               {{ inx + 1 }}
             </YTableTd>
+
+            <!-- Дата и время создания -->
             <YTableTd
               :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
             >
               {{ getLocalDate(hist.createdAt) }}
             </YTableTd>
-            <!-- Дата и время создания -->
+
+            <!-- Приход -->
             <YTableTd
               class="center"
               @click="openComing(hist.waybill_id)"
@@ -86,9 +94,11 @@
                   <YIcon name="arrow-up" width="16" height="16" />
                 </span>
               </template>
+
               <template v-else> 0 </template>
             </YTableTd>
-            <!-- Приход -->
+
+            <!-- Расход -->
             <YTableTd
               class="movement-object__table__td-consumption center"
               :data-testid="`MovementObject-TableCell-Outgoing${hist.id}`"
@@ -100,26 +110,82 @@
                 {{ hist.consumption }}
                 <YIcon name="arrow-down" width="16" height="16" />
               </span>
+
               <template v-else> 0 </template>
             </YTableTd>
-            <!-- Расход -->
+
+            <!-- Остаток -->
             <YTableTd
               class="movement-object__table__td-outgoing center"
               :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
             >
               {{ hist.remainder || 0 }}
             </YTableTd>
-            <!-- Остаток -->
-            <YTableTd
-              :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-            >
-              {{ hist.base }}
-            </YTableTd>
+
             <!-- Основание -->
+
+            <template v-if="hist.sh_complit_id">
+              <YTableTd
+                class="link"
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                @click="handleClickShComplit(hist.sh_complit_id)"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
+
+            <template v-else-if="hist.waybill_id">
+              <YTableTd
+                class="link"
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                @click="openComing(hist.waybill_id)"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
+
+            <template v-else-if="hist.revision_id && hist.cbed_id">
+              <YTableTd
+                class="link"
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                @click="handleClickRevision(hist.cbed_id, hist.type)"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
+
+            <template v-else-if="hist.revision_id && hist.detal_id">
+              <YTableTd
+                class="link"
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                @click="handleClickRevision(hist.detal_id, hist.type)"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
+
+            <template v-else-if="hist.revision_id && hist.product_id">
+              <YTableTd
+                class="link"
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+                @click="handleClickRevision(hist.product_id, hist.type)"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
+
+            <template v-else>
+              <YTableTd
+                :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+              >
+                {{ hist.base }}
+              </YTableTd>
+            </template>
           </YTableRowNew>
         </template>
       </YTableNew>
     </section>
+
     <div class="movement-object__buttons">
       <YButton
         type="primary"
@@ -134,12 +200,20 @@
         Печать
       </YButton>
     </div>
+
     <ModalUpComing
       :open="state.isShowWaybillModal"
       :waybill-id="state.waybillId"
       :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybillId}`"
-      @unmount-close="unmountCloseWaybillModal"
+      @unmount-close="unmountCloseModal"
     />
+
+    <ModalShComlitUpdate
+      :open="state.isShowShComplitModal"
+      :complit-id="state.shComplitId"
+      @unmount-close="unmountCloseModal"
+    />
+
     <YLoader
       data-testid="MovementObject-MovementObject-Loader-Loading"
       v-if="state.loader"
@@ -163,13 +237,22 @@ import type { IRangeForDatePicker } from 'sep-yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import { useRouter } from 'vue-router';
+import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { useShipmentStore } from '@/stores/shipments';
 
+const router = useRouter();
 const movementObjectStore = useMovementObjectStore();
+const shipmentsStore = useShipmentStore();
+
 const state = reactive({
   loader: false,
   page: 0,
   data: null,
   isPrint: false,
+  isShowShComplitModal: false,
+  shComplitId: null,
   date: {
     start: null,
     end: null
@@ -227,6 +310,30 @@ const unmountParentFilter = async (data: IParentItems): Promise<void> => {
   await fetchHistory();
 };
 
+const handleClickShComplit = async (id: number): Promise<void> => {
+  const res = await shipmentsStore.fetchShComplitByIdHead(id);
+
+  if (!res) {
+    showMessage('', 'Невозможно открыть отгрузку, либо она уже отменена', 'w');
+    return;
+  }
+
+  state.shComplitId = id;
+  state.isShowShComplitModal = true;
+};
+
+const handleClickRevision = (id: number, type: string): void => {
+  const route = router.resolve({
+    name: 'revision',
+    params: {
+      entityId: id,
+      entityType: type
+    }
+  });
+
+  openInNewTab(route.fullPath);
+};
+
 const fetchHistory = async (): Promise<void> => {
   state.loader = true;
   if (state.range?.start === null && state.range?.end === null) {
@@ -262,7 +369,8 @@ const printPage = (): void => {
   printFromHtml('#movement-object');
 };
 
-const unmountCloseWaybillModal = (): void => {
+const unmountCloseModal = (): void => {
+  state.isShowShComplitModal = false;
   state.isShowWaybillModal = false;
 };
 

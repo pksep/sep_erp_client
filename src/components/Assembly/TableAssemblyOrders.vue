@@ -202,7 +202,6 @@
         />
 
         <ModalWorker
-          type="show"
           :open="state.isShowWorkerModal"
           :stock-order-id="state.selectedId"
           @unmount-close="unmountCloseModal"

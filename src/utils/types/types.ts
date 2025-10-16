@@ -1,3 +1,9 @@
+export interface IHandlePagination {
+  fetchFunction: () => Promise<void>;
+  itemsCount: number;
+  itemsLength: number;
+}
+
 export type IHandleScroll = {
   event: any;
   fetchFunction: () => Promise<void>;
