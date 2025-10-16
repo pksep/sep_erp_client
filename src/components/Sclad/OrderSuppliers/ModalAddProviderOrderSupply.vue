@@ -198,7 +198,6 @@ import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
-import { showMessage } from '@/utils';
 import { IDataTestidProp } from '@/utils/types/types';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
