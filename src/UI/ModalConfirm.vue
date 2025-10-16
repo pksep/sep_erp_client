@@ -64,7 +64,8 @@ const props = withDefaults(defineProps<IModalConfirm>(), {
   cancelLabel: 'Нет',
   confirmLabel: 'Да',
   animateType: 'fade',
-  dataTestid: 'ModalConfirm'
+  dataTestid: 'ModalConfirm',
+  position: 'center'
 });
 
 const emit = defineEmits<{

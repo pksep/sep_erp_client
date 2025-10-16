@@ -379,7 +379,7 @@ import BaseModal from '@/UI/Modal/BaseModal.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
-const { getFilePath, downloadFile, getLoadFile } = useFile();
+const { downloadFile, getLoadFile } = useFile();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false,
@@ -465,7 +465,7 @@ const showDocs = file => {
 
   state.fileName = file.path;
 
-  state.requestUrl = getFilePath(file.path);
+  state.requestUrl = file.path;
 };
 
 const handleOpen = (url: string): void => {

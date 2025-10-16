@@ -1399,7 +1399,7 @@
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-StatusCell`"
                     >
                       <YBadges
-                        v-if="mat.deliveries_kolvo"
+                        v-if="mat.delivery_ordered"
                         :text="trueStatus()"
                         type="green"
                         readonly
@@ -1418,7 +1418,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-OrderedQuantityCell`"
                     >
-                      {{ mat.deliveries_kolvo }}
+                      {{ mat.delivery_ordered }}
                     </YTableTd>
                     <!-- Заказано у поставщиков -->
                     <YTableTd
@@ -1656,7 +1656,7 @@
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-StatusCell`"
                     >
                       <YBadges
-                        v-if="mat.deliveries_kolvo"
+                        v-if="mat.delivery_ordered"
                         :text="trueStatus()"
                         type="green"
                         readonly
@@ -1674,7 +1674,7 @@
                       class="center"
                       :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-OrderedQuantityCell`"
                     >
-                      {{ mat.deliveries_kolvo }}
+                      {{ mat.delivery_ordered }}
                     </YTableTd>
                     <YTableTd
                       class="center"
