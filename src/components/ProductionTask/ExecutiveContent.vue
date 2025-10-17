@@ -94,7 +94,9 @@
           class="executive-table__head-row executive-table__head-row-2"
         >
           <YTableTh class="executive-table__th">Дата исполнения</YTableTh>
-          <YTableTh class="executive-table__th">Время ч/мин</YTableTh>
+          <YTableTh class="executive-table__th" style="padding-inline: 40px"
+            >Время ч/мин</YTableTh
+          >
           <YTableTh class="executive-table__th">Кол-во, собрано</YTableTh>
         </YHeadTableRow>
       </template>
@@ -206,7 +208,7 @@
                 getTimeFromMinute(position.fabricationTime)
               }}</YTableTd>
               <YTableTd class="executive-table__td center">{{
-                getLocalDate(position.timeForStart)
+                getLocalDate(position.timeForStart, true)
               }}</YTableTd>
               <YTableTd class="executive-table__td center">{{
                 getTimeFromMinute(position.relativeTime)
@@ -692,7 +694,7 @@ button.executive-table__button {
 
 .executive-table__td .marks {
   display: grid;
-  min-height: 146px;
+  min-height: 126px;
 
   & > div {
     display: flex;
@@ -739,5 +741,10 @@ button.executive-table__button {
 
 .executive-table__td-operation.center {
   background-color: var(--grey1);
+}
+
+.executive-table__table-image {
+  --width: 85px;
+  --height: 76px;
 }
 </style>
