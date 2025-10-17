@@ -106,7 +106,7 @@ const sendReply = (content: string, repliedId?: string): void => {
   border-radius: 10px;
   background-color: var(--blue15);
 
-  &:first-child {
+  &:last-child {
     margin-bottom: auto;
   }
 }
