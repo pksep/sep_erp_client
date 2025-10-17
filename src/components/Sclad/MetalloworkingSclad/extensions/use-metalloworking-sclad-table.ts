@@ -366,10 +366,14 @@ const useMetalloworkinScladTable = (options?: {
         };
       }
     } else {
-      state.parentData = {
-        parentId: value.id,
-        parentType: ParentTypeEnum[value.type]
-      };
+      if (!value) {
+        state.parentData = null;
+      } else {
+        state.parentData = {
+          parentId: value.id,
+          parentType: ParentTypeEnum[value.type]
+        };
+      }
     }
   };
 
