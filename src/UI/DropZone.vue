@@ -50,7 +50,8 @@ const handleWindowDragover = (e: DragEvent): void => {
 
 const handleWindowDragEnter = (e: DragEvent): void => {
   e.preventDefault();
-  if (e.dataTransfer.types.includes('Files')) {
+  console.log(e.dataTransfer.types);
+  if (e.dataTransfer.types[0] === 'Files') {
     state.dragging = true;
   }
 };
