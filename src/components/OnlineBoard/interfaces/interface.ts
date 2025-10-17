@@ -18,7 +18,7 @@ import { ComputedRef } from 'vue';
 export interface IOperationTabelProps {
   page: number;
   searchString: string;
-  workingType: StockOrderType;
+  workingType?: StockOrderType;
   items: ModelMetaloworking[] | ModelAssemble[];
   totalTimePerItem: number;
   totalTime: number;

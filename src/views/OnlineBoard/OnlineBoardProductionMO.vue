@@ -7,7 +7,6 @@
         data-testid="OnlineBoard-boardFilters"
         tooltip-text-date="Начало работ"
         :type="OnlineBoardEnum.onlineBoard"
-        :working-type="state.workingType"
         @unmount="unmountRefreshFilter"
         @unmount-open-order-filter="unmountOpenOrderFilter"
       />
@@ -20,7 +19,6 @@
         data-testid="OnlineBoard-operationTable"
         :items="state.getOnlineBoardItems"
         :key="state.keyOperationTable"
-        :working-type="state.workingType"
         :page="state.page"
         :search-string="state.searchString"
         :type-operation-id="state.filters?.typeOperationId"
@@ -79,7 +77,6 @@ const state = reactive<{
   keyOperationTable: string;
   getOnlineBoardItems: any;
   itemReadyToComplectationIds: number[];
-  workingType: StockOrderType;
   switchDefaulValue: string;
   historySearch: any;
   loader: boolean;
@@ -92,9 +89,10 @@ const state = reactive<{
   searchString: '',
   filters: null,
   keyOperationTable: uuidv4(),
-  getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
+  getOnlineBoardItems: computed(
+    () => productionTaskStore.getOnlineBoardProductionMOItems
+  ),
   itemReadyToComplectationIds: [],
-  workingType: props.orderType || StockOrderType.metall,
   historySearch: null,
   loader: true,
   openOrderFilter: false,
@@ -131,7 +129,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   const parametrs = {
     page: state.page,
-    workingType: state.workingType,
     typeOperationId: state.filters.typeOperationId,
     employeIds: state.filters.employeIds,
     range: range,
@@ -144,24 +141,14 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     userByProductioinTask: state.filters.userByProductioinTask
   };
 
-  if (state.workingType === StockOrderType.ass) {
-    if (state.filters.isReadnessToComplectation) {
-      if (!state.itemReadyToComplectationIds.length) {
-        productionTaskStore.clearOnlineBoardItems();
-        return;
-      } else {
-        parametrs.productionIds = state.itemReadyToComplectationIds;
-      }
-    }
-  }
-
-  const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
+  const res =
+    await productionTaskStore.fetchOnlineBoardProductionMOItems(parametrs);
 
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
-    state.totalTimePerItem = res.resultTime.totalTimePerItem;
-    state.totalTime = res.resultTime.totalTime;
-    state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    state.totalTimePerItem = res.resultTime?.totalTimePerItem;
+    state.totalTime = res.resultTime?.totalTime;
+    state.totalRemainingTime = res.resultTime?.totalRemainingTime;
   }
 
   state.loader = false;

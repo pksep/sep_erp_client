@@ -294,14 +294,14 @@
         <YTableTd data-testid="OperationTable-tdImage" class="center">
           <TableImage
             class="operation-table__image"
-            :ava-path="item.entity?.ava_path"
-            :ava-alt="item?.entity?.name"
+            :ava-path="item?.detalAva"
+            :ava-alt="item?.detalAva"
           />
         </YTableTd>
 
         <!-- Обозначение -->
         <YTableTd data-testid="OperationTable-tdDesignation">
-          {{ item.entity?.designation }}
+          {{ item.detalDesignation }}
         </YTableTd>
 
         <!-- Наименование -->
@@ -310,7 +310,7 @@
           data-testid="OperationTable-tdName"
           @click="openModal(item)"
         >
-          {{ item.entity?.name }}
+          {{ item.detalName }}
           <AlertTriangle
             v-if="item?.entity?.attention"
             :text="item?.entity?.description"
@@ -364,7 +364,7 @@
           :class="{ link: !!item.operations?.length }"
           @click="openOperationPath(item)"
         >
-          {{ item.operations.length }}
+          {{ item.operations?.length }}
         </YTableTd>
 
         <!-- Операции -->
@@ -495,18 +495,6 @@
     </template>
   </YTable>
 
-  <ModalCbed
-    :open="state.openCbed"
-    :id="state.selectCbed?.id"
-    :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
-    @unmount="state.openCbed = false"
-  />
-  <ModalProduct
-    :open="state.openProduct"
-    :id="state.selectProduct?.id"
-    :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
-    @unmount="state.openProduct = false"
-  />
   <ModalDetal
     :open="state.openDetal"
     :id="state.selectDetal?.id"
@@ -630,7 +618,7 @@ const state = reactive({
   openDetal: false,
   openCbed: false,
   shipmentKey: null,
-  entityTypeForShipment: null,
+  entityTypeForShipment: StockOrderType.metall,
   openPopover: {},
   entityIdForShipment: null,
   getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
@@ -661,6 +649,7 @@ const getExecutionTime = (
   item: ModelMetaloworking | ModelAssemble,
   isMultyOperationCount: boolean = false
 ) => {
+  return 0;
   const operations = item.operations as ModelOperation[];
 
   return operations.reduce(
@@ -675,6 +664,7 @@ const getExecutionTime = (
 
 const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
   const operations = item.operations as ModelOperation[];
+  return 0;
 
   return operations.reduce((aggr, operation) => {
     const count = operation.actualCount - operation.markCreated;
@@ -691,7 +681,8 @@ const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
 };
 
 const drawOperations = ({ operations }) => {
-  const differenseSize = getMaxLengthOperation.value - operations.length;
+  return [];
+  const differenseSize = getMaxLengthOperation.value - operations?.length;
   if (differenseSize) {
     const generateEmptyOperation = new Array(differenseSize).fill(0);
     return operations.concat(generateEmptyOperation);
@@ -727,31 +718,12 @@ const returnUrgencyDate = productionEntity => {
 };
 
 const openModal = item => {
-  if (props.workingType === StockOrderType.metall) {
-    state.openDetal = true;
-    state.selectDetal = item?.entity;
-    state.detalModalKey = random(1, 999);
-    return;
-  }
-
-  if (item?.type_izd === ActionEntityTypes.cbed) {
-    state.openCbed = true;
-    state.selectCbed = item?.entity;
-    state.cbedModalKey = random(1, 999);
-  }
-
-  if (item?.type_izd === ActionEntityTypes.product) {
-    state.openProduct = true;
-    state.selectProduct = item?.entity;
-    state.productModalKey = random(1, 999);
-  }
+  state.openDetal = true;
+  state.selectDetal = item?.entity;
+  state.detalModalKey = random(1, 999);
 };
 
 const openShipments = item => {
-  if (props.workingType === StockOrderType.metall) {
-    state.entityTypeForShipment = ActionEntityTypes.detal;
-  } else state.entityTypeForShipment = item?.type_izd;
-
   state.shipmentKey = random(1, 999);
   state.entityIdForShipment = item.entity.id;
 };
@@ -774,14 +746,6 @@ const closeOperationModal = () => {
 const openOperationPath = entity => {
   if (!entity.operations || !entity.operations?.length)
     return showMessage('', 'Нет Технологической операции!', 'w');
-
-  if (props.workingType === StockOrderType.ass) {
-    state.assembleId = entity?.id;
-    state.showAssembleOperationPathModal = true;
-  } else if (props.workingType === StockOrderType.metall) {
-    state.metaloworkingId = entity?.id;
-    state.showOperationPathModal = true;
-  }
 };
 
 const handleSearch = (val: string) => {

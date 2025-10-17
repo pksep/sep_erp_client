@@ -36,6 +36,8 @@ export const useProductionTaskStore = defineStore('production_task', {
     _onlineBoardCount: 0,
     _onlineBoardProductionItems: [],
     _onlineBoardProductionCount: 0,
+    _onlineBoardProductionMOItems: [],
+    _onlineBoardProductionMOCount: 0,
     _planProductionTaskMo: [],
     _planProductionTaskMoCount: 0,
     _planProductionTaskAss: [],
@@ -53,6 +55,10 @@ export const useProductionTaskStore = defineStore('production_task', {
     getOnlineBoardCount: state => state._onlineBoardCount,
     getOnlineBoardProductionItems: state => state._onlineBoardProductionItems,
     getOnlineBoardProductionCount: state => state._onlineBoardProductionCount,
+    getOnlineBoardProductionMOItems: state =>
+      state._onlineBoardProductionMOItems,
+    getOnlineBoardProductionMOCount: state =>
+      state._onlineBoardProductionMOCount,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
     getProductionTaskMoCount: state => state._planProductionTaskMoCount,
@@ -141,6 +147,30 @@ export const useProductionTaskStore = defineStore('production_task', {
         this.pushOnlineBoardProductionItems(result.rows, result.count);
       } else {
         this.refreshOnlineBoardProductionItems(result.rows, result.count);
+      }
+
+      return result;
+    },
+
+    async fetchOnlineBoardProductionMOItems(
+      data: OnlineBoardWorkingDtoZodType
+    ): Promise<IPaginationReturnData<any>> {
+      const result = await Reqi(`api/production-task/detal/deficit`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!result) return null;
+
+      console.log(result);
+
+      if (data.page) {
+        this.pushOnlineBoardProductionMOItems(result.rows, result.count);
+      } else {
+        this.refreshOnlineBoardProductionMOItems(result.rows, result.count);
       }
 
       return result;
@@ -471,6 +501,22 @@ export const useProductionTaskStore = defineStore('production_task', {
         this._onlineBoardProductionCount = 0;
       }
     },
+    refreshOnlineBoardProductionMOItems(
+      result: ModelMetaloworking[] | ModelAssemble[],
+      count = 0
+    ) {
+      this._onlineBoardProductionMOItems = result || [];
+      this._onlineBoardProductionMOCount = count;
+    },
+    pushOnlineBoardProductionMOItems(
+      result: ModelMetaloworking[] | ModelAssemble[]
+    ) {
+      this._onlineBoardProductionMOItems =
+        this._onlineBoardProductionMOItems.concat(result);
+      if (result.length === 0) {
+        this._onlineBoardProductionMOCount = 0;
+      }
+    },
     cleanProductionTask() {
       this._productionTask = [];
       this._countProductionTask = 0;
@@ -482,6 +528,10 @@ export const useProductionTaskStore = defineStore('production_task', {
     clearOnlineBoardItems() {
       this._onlineBoardItems = [];
       this._onlineBoardCount = 0;
+    },
+    clearOnlineBoardProductionMOItems() {
+      this._onlineBoardProductionMOItems = [];
+      this._onlineBoardProductionMOCount = 0;
     },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);
