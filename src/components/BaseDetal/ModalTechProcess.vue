@@ -101,7 +101,7 @@
           </thead>
 
           <Draggable
-            :list="state.allOperationNewList"
+            :list="state.operations"
             group="operations"
             item-key="id"
             tag="tbody"
@@ -484,13 +484,15 @@ const state = reactive({
   selectedOperation: null,
   description: '',
   documents: props.documents,
+  operations: [],
 
-  allOperationNewList: computed(() => operationStore.allOperationNewList),
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
+
+const allOperationNewLis = computed(() => operationStore.allOperationNewList);
 
 const openItemModal = (id: number, type: ActionEntityTypes) => {
   state.showItemId = id;
@@ -532,17 +534,14 @@ const closeModal = () => {
 
 const saveTechProcess = async () => {
   if (!state.formData) state.formData = new FormData();
-  if (isEmpty(state.allOperationNewList))
+  if (isEmpty(state.operations))
     return showMessage(
       '',
       'Добавьте операции чтобы сохранить Тех Процесс',
       'w'
     );
 
-  state.formData.append(
-    'operationList',
-    JSON.stringify(state.allOperationNewList)
-  );
+  state.formData.append('operationList', JSON.stringify(state.operations));
 
   state.formData.append('description', state.description);
 
@@ -556,12 +555,10 @@ const saveTechProcess = async () => {
   const res = await techProcessStore.createTechProcess(state.formData);
   state.formData = null;
   if (res) {
-    console.log('save tech');
-
     emits('unmount', {
       id: res.id,
-      opers: state.allOperationNewList,
-      operations: state.allOperationNewList
+      opers: state.operations,
+      operations: state.operations
     });
 
     showMessage('', 'Удалось обновить Технологический процесс', 's');
@@ -611,6 +608,17 @@ const updateVarilables = async () => {
   }
 };
 
+/**
+ * Получает операции, копирует и сортирует по порядку idx
+ */
+const setOperationsList = (): void => {
+  const originOperations = JSON.parse(JSON.stringify(allOperationNewLis.value));
+
+  const sortedOperations = originOperations.sort((a, b) => a.idx - b.idx);
+
+  state.operations = sortedOperations;
+};
+
 onMounted(async () => {
   await operationStore.getAllTypeOperations();
 
@@ -621,6 +629,9 @@ onMounted(async () => {
     operationStore.allOperationMutations([]);
     state.description = '';
   }
+
+  setOperationsList();
+
   state.openModal = true;
 });
 
