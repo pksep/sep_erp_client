@@ -129,7 +129,7 @@
                 class="center"
                 data-testid="OperationPathInfo-Tbody-worksHorsHandle"
               >
-                {{ getTimeFromMinute(worksHorsHandle(obj.opearation)) }}
+                {{ getTimeFromMinute(worksHorsHandle(obj.operation)) }}
               </YTableTd>
 
               <!-- Норма времени, итого -->
@@ -159,7 +159,7 @@
                 {{
                   getTimeFromMinute(
                     returnKolvoCreateMark(obj.operation, false) *
-                      worksHorsHandle(obj.opearation)
+                      worksHorsHandle(obj.operation)
                   )
                 }}
               </YTableTd>
@@ -187,7 +187,7 @@
                 class="center"
                 data-testid="OperationPathInfo-tbodysdelano-sh"
               >
-                {{ returnKolvoCreateMark(obj.opeartion, false) }}
+                {{ returnKolvoCreateMark(obj.operation, false) }}
               </YTableTd>
 
               <!-- Осталось сделать, шт -->
