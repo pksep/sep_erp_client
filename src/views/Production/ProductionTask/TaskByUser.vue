@@ -229,8 +229,6 @@ const init = async () => {
     time: date.value
   });
 
-  console.log(state.data.positions);
-
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
 
