@@ -53,7 +53,7 @@
             >Наименование</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
-            >Время изг. дефицитных Д/СБ</YTableTh
+            >Время изг. дефицитных Д и СБ</YTableTh
           >
           <YTableTh class="executive-table__th p-5" rowspan="2"
             >Начало работ</YTableTh
@@ -429,7 +429,7 @@ import {
   IExecutiveMark,
   IExecutiveTableItem
 } from '@/components/ProductionTask/interface';
-import { onMounted, reactive, watchEffect } from 'vue';
+import { reactive, watchEffect } from 'vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -500,7 +500,6 @@ const handleChangeOrder = async val => {
 
 const selectUser = (position: IExecutiveBodyProps) => {
   state.selectedPosition = position;
-  console.log(state.selectedPosition);
   state.showModalUser = true;
 };
 
@@ -619,10 +618,6 @@ const handleOpenProfile = (id: number): void => {
   });
   openInNewTab(route.fullPath);
 };
-
-onMounted(() => {
-  console.log(state.positions);
-});
 </script>
 
 <style scoped>

@@ -201,9 +201,8 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
     numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
     dateExecution: new Date(position.due_data),
     fabricationTime:
-      position.workingPosition.type_izd === ActionEntityTypes.detal
-        ? position.workingPosition.metalloworkingTime
-        : position.workingPosition.assembleTime,
+      position.workingPosition.metalloworkingTime +
+      position.workingPosition.assembleTime,
     relativeTime: position.workingPosition.relativeTime,
     descripiton: position.description,
     idxByCurrentUser: position.idxByCurrentUser
