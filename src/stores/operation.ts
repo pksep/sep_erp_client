@@ -114,7 +114,7 @@ export const useOperationStore = defineStore('operation', {
 
       this.banOperationMuttation(id);
     },
-    async createOperation(data: UpCreateOperationDto): Promise<void> {
+    async createOperation(data: FormData): Promise<ModelOperation | null> {
       const result = await Reqi(`api/operation/operation`, {
         method: 'post',
         body: data
@@ -123,8 +123,9 @@ export const useOperationStore = defineStore('operation', {
       if (!result) return null;
 
       this.addNewOperationToList(result);
+      return result;
     },
-    async updateOperation(data: UpCreateOperationDto): Promise<void> {
+    async updateOperation(data: FormData): Promise<ModelOperation | null> {
       const result = await Reqi(`api/operation/operation/update`, {
         method: 'post',
         body: data
@@ -132,6 +133,8 @@ export const useOperationStore = defineStore('operation', {
 
       if (!result) return null;
       this.updateOperationToList(result);
+
+      return result;
     },
     addNewTypeOperation(to) {
       this._typeOperations.push(to);

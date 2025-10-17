@@ -403,8 +403,9 @@
       v-if="state.operationShow"
       :operation="state.selectedOperation"
       :entity-type="props.entityType"
-      @close="state.operationShow = false"
       :data-testid="`${props.dataTestid}-ModalAddOperation`"
+      @unmount-close="state.operationShow = false"
+      @unmount-save="unmountSaveOperation"
     />
     <ModalHistoryAction
       :open="state.historyShow"
@@ -493,6 +494,27 @@ const state = reactive({
 });
 
 const allOperationNewLis = computed(() => operationStore.allOperationNewList);
+
+/**
+ * Обрабатывает вызов emit внутри modalAddOperation unmount-save
+ *
+ * Добавляет в список новую операцию или обновляет старую
+ * @param operation
+ */
+const unmountSaveOperation = (operation: ModelOperation): void => {
+  // Ищем существующую операцию
+  const oldOperation = state.operations.find(
+    existOperation => existOperation.id === operation.id
+  );
+
+  // Если существует операция, то обновляем
+  if (oldOperation) {
+    Object.assign(oldOperation, operation);
+  } else {
+    // Иначе добавляем в массив
+    state.operations.push(operation);
+  }
+};
 
 const openItemModal = (id: number, type: ActionEntityTypes) => {
   state.showItemId = id;
