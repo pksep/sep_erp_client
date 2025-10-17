@@ -1,6 +1,7 @@
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, ModelOperation } from '@sep-erp-server/zod-shared';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IListDetalType extends IListType {}
 
@@ -14,6 +15,10 @@ export interface IHaracteristicZagProps {
 export interface IModalAddOperationProps extends IDataTestidProp {
   operation: any;
   entityType: IzdType;
+}
+
+export interface IModalAddOperationEmit extends IYModalEmit {
+  (e: 'unmount-save', operation: ModelOperation): void;
 }
 
 export interface IModalDetalProps extends IDataTestidProp {

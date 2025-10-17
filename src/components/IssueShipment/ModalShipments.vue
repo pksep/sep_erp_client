@@ -247,9 +247,9 @@
       />
 
       <ModalOpenFile
-        v-if="state.openModalBase"
+        :open="state.openModalBase"
         :parametrs="state.baseFile"
-        @unmount="handleCloseModalDocument"
+        @unmount-close="handleCloseModalDocument"
         :data-testid="`${props.dataTestid}-ModalOpenFile`"
       />
 

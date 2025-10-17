@@ -358,9 +358,9 @@
   </YTable>
   <Teleport to="body">
     <ModalOpenFile
+      :open="state.isShowFileModal"
       :parametrs="state.itemFiles"
-      v-if="state.itemFiles.length"
-      @unmount="state.itemFiles = []"
+      @unmount="unmountCloseModal"
       :data-testid="`TableOperation-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
@@ -496,7 +496,8 @@ const state = reactive({
   openPopover: {},
   openMarkPopover: {},
   assembleProps: null,
-  isShowAssembleOperation: false
+  isShowAssembleOperation: false,
+  isShowFileModal: false
 });
 
 const unmountMarksUpdate = (res): void => {
@@ -507,6 +508,7 @@ const unmountMarksUpdate = (res): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowAssembleOperation = false;
+  state.isShowFileModal = false;
 };
 
 const unmountMarks = (res): void | boolean => {

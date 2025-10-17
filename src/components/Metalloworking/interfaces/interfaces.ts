@@ -102,7 +102,8 @@ export interface IMetalloworkingTableOperationItemExtenasion
   statusBadgesType: 'blue' | 'orange' | 'green';
 }
 
-export interface IMetalloworkingTableOperationBodyProps {
+export interface IMetalloworkingTableOperationBodyProps
+  extends IDataTestidProp {
   typeOperationId: number | null;
 }
 
@@ -112,7 +113,8 @@ export interface IMetalloworkingTableOperationItemWithAction
     ITableItemPopover {}
 
 export interface IMetalloworkinTableOperationProps
-  extends ITableProps<keyof IMetalloworkingTableOperationItem> {
+  extends ITableProps<keyof IMetalloworkingTableOperationItem>,
+    IDataTestidProp {
   items: IMetalloworkingTableOperationItemExtenasion[];
 }
 

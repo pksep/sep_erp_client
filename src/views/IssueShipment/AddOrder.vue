@@ -339,7 +339,7 @@
 
       <ModalListProduct
         v-if="state.showProduct"
-        @change="unmount_product"
+        @change="unmountProduct"
         @unmount="state.showProduct = false"
         :data-testid="`${props.dataTestid}-ModalListProduct`"
         :default-product="state.selectedProduct"
@@ -347,7 +347,7 @@
 
       <ModalListBuyer
         v-if="state.showBuyersModal"
-        @change="unmount_buyer"
+        @change="unmountBuyer"
         @unmount="state.showBuyersModal = false"
         :default-buyer="state.selectedCompany"
         :data-testid="`${props.dataTestid}-ModalListBuyer`"
@@ -362,10 +362,10 @@
       />
 
       <ModalOpenFile
-        v-if="state.openModalBase"
+        :open="state.openModalBase"
         :parametrs="state.baseFile"
-        @unmount="state.openModalBase = false"
         :data-testid="`${props.dataTestid}-ModalOpenFile`"
+        @unmount-close="unmountCloseModal"
       />
 
       <ModalHistoryAction
@@ -558,11 +558,15 @@ const openChangeProductModal = (): void => {
   state.showProduct = true;
 };
 
-const unmount_buyer = async buyer => {
+const unmountCloseModal = (): void => {
+  state.openModalBase = false;
+};
+
+const unmountBuyer = async buyer => {
   state.selectedCompany = buyer;
 };
 
-const unmount_product = async product => {
+const unmountProduct = async product => {
   if (!product) return;
   state.isCustomProduct = false;
   state.list_cbed_detal = [];

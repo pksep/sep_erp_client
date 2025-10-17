@@ -4,16 +4,10 @@
     :data-testid="`${props.dataTestid}-TableStockOrderItems-Table`"
   >
     <template #colspan>
-      <col v-if="isEdit" style="width: 50px" />
-      <col
-        :style="{ width: isEdit ? '73px' : '115px' }"
-        class="table-stock-order-items__col"
-      />
+      <col style="width: 50px" />
+      <col style="width: 73px" class="table-stock-order-items__col" />
       <col class="table-stock-order-items__col" style="width: 100px" />
-      <col
-        class="table-stock-order-items__col"
-        :style="{ width: isEdit ? '225px' : '215px' }"
-      />
+      <col class="table-stock-order-items__col" style="width: 225px" />
       <col class="table-stock-order-items__col" style="width: 100px" />
       <col class="table-stock-order-items__col" style="width: 80px" />
       <col class="table-stock-order-items__col" style="width: 80px" />
@@ -25,7 +19,6 @@
         :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead`"
       >
         <YTableTh
-          v-if="isEdit"
           class="table-stock-order-items__th"
           :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-Select`"
         >
@@ -72,16 +65,16 @@
 
         <YTableTh
           class="table-stock-order-items__th"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberInOrder`"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberDone`"
         >
-          {{ $t('stockOrder.complectTable.headers.numberInOrder') }}
+          {{ $t('stockOrder.complectTable.headers.numberDone') }}
         </YTableTh>
 
         <YTableTh
           class="table-stock-order-items__th"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberDone`"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableHead-NumberInOrder`"
         >
-          {{ $t('stockOrder.complectTable.headers.numberDone') }}
+          {{ $t('stockOrder.complectTable.headers.numberInOrder') }}
         </YTableTh>
       </YHeadTableRow>
     </template>
@@ -103,10 +96,9 @@
         :key="item.id"
         class="table-stock-order-items__row"
         :data-testid="`${props.dataTestid}-TableStockOrderItems-TableRow-${item.id}`"
-        @click="handleCickRow(item)"
+        @click="handleClickRow(item)"
       >
         <YTableTd
-          v-if="isEdit"
           class="table-stock-order-items__td"
           :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-Select`"
         >
@@ -201,16 +193,24 @@
 
         <YTableTd
           class="table-stock-order-items__td table-stock-order-items__td_center"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-NumberInOrder-${item.id}`"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-NumberDone-${item.id}`"
         >
-          {{ item.count_shipments }}
+          {{ item.count_create }}
         </YTableTd>
 
         <YTableTd
           class="table-stock-order-items__td table-stock-order-items__td_center"
-          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-NumberDone-${item.id}`"
+          :data-testid="`${props.dataTestid}-TableStockOrderItems-TableData-NumberInOrder-${item.id}`"
         >
-          {{ item.count_create }}
+          <YInputNumber
+            @click.stop
+            :model-value="item.count_shipments"
+            min="0"
+            class="minor count-shipments"
+            size="small"
+            :disabled="item.ban"
+            @update:modelValue="val => handleCountShipmentsChange(item, +val)"
+          />
         </YTableTd>
       </YTableRow>
     </template>
@@ -235,7 +235,6 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<ITableStockOrderItemsProps>(), {
-  isEdit: false,
   dataTestid: 'TableStockOrderItems'
 });
 
@@ -290,10 +289,12 @@ const state = reactive<{
   items: ITableStockOrderItem[];
   isAllSelected: boolean;
   searchString: string;
+  changedItems: ITableStockOrderItem[];
 }>({
   items: [],
   isAllSelected: false,
-  searchString: ''
+  searchString: '',
+  changedItems: []
 });
 
 const unmountSelect = (): void => {
@@ -319,10 +320,8 @@ const handleSelect = (id: number, isSelected: boolean): void => {
   }
 };
 
-const handleCickRow = (item: ITableStockOrderItem): void => {
-  if (props.isEdit) {
-    handleSelect(item.id, !item.isSelected);
-  }
+const handleClickRow = (item: ITableStockOrderItem): void => {
+  handleSelect(item.id, !item.isSelected);
 };
 
 const handleAllSelect = (isSelected: boolean): void => {
@@ -337,13 +336,6 @@ watch(
   () => setItems(),
   {
     deep: true
-  }
-);
-
-watch(
-  () => props.isEdit,
-  () => {
-    if (!props.isEdit) reset();
   }
 );
 
@@ -383,6 +375,12 @@ const setItems = (): void => {
     if (aBan === bBan) return 0;
     return aBan ? 1 : -1;
   });
+
+  state.changedItems = state.changedItems.filter(chItem => {
+    const item = state.items.find(it => it.id === chItem.id);
+    return !item?.isDisabled;
+  });
+  emit('unmount-changed-items', state.changedItems);
 };
 
 const setAllItemsSelected = (isSelected: boolean): void => {
@@ -391,10 +389,6 @@ const setAllItemsSelected = (isSelected: boolean): void => {
       item.isSelected = isSelected;
     }
   });
-};
-
-const reset = (): void => {
-  setItems();
 };
 
 const setIsAllSelected = (): void => {
@@ -412,6 +406,24 @@ const setIsAllSelected = (): void => {
       state.isAllSelected = false;
     }
   });
+};
+
+const handleCountShipmentsChange = (
+  item: ITableStockOrderItem,
+  val: number
+) => {
+  const idx = state.changedItems.findIndex(ch => ch.id === item.id);
+
+  if (item.count_shipments !== val) {
+    const updated = { ...item, count_shipments: val };
+    idx === -1
+      ? state.changedItems.push(updated)
+      : (state.changedItems[idx] = updated);
+  } else if (idx !== -1) {
+    state.changedItems.splice(idx, 1);
+  }
+
+  emit('unmount-changed-items', state.changedItems);
 };
 
 onMounted(() => {
@@ -459,5 +471,9 @@ onMounted(() => {
 
 .table-stock-order-items__td_center {
   text-align: center;
+}
+
+.count-shipments {
+  width: 38px;
 }
 </style>

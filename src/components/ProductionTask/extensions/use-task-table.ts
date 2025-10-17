@@ -1,6 +1,6 @@
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { handleScroll } from '@/utils/pagination';
+import { handlePagination, handleScroll } from '@/utils/pagination';
 import {
   GetProductionTaskDtoZodType,
   StatusProductionTaskEnum,
@@ -23,6 +23,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     productionOperationType: StockOrderType | undefined | null;
     searchValue?: string;
     isCanWatch: boolean;
+    isCanPaginate: boolean;
+    isFetching: boolean;
   }>({
     isScrolling: false,
     page: 0,
@@ -30,7 +32,9 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     responsibleUserIds: null,
     productionOperationType: null,
     searchValue: '',
-    isCanWatch: true
+    isCanWatch: true,
+    isCanPaginate: false,
+    isFetching: false
   });
 
   watch(
@@ -51,6 +55,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
    */
   const fetchProductionTask = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
+      state.isFetching = true;
       const params: GetProductionTaskDtoZodType = {
         page: state.page,
         status: state.status,
@@ -67,9 +72,16 @@ const useTaskTable = (options?: IExtenstionOptions) => {
       if (state.productionOperationType)
         params.productionOperationType = state.productionOperationType;
 
-      await productionTaskStore.fetchGetProductionTaskPagination(params);
+      const res =
+        await productionTaskStore.fetchGetProductionTaskPagination(params);
 
-      return;
+      if (state.isCanPaginate) {
+        return await paginationFetch();
+      }
+
+      state.isFetching = false;
+
+      return res;
     };
 
     if (options?.decorators?.fetch) {
@@ -104,8 +116,27 @@ const useTaskTable = (options?: IExtenstionOptions) => {
    */
   const paginationFetch = async (): Promise<void> => {
     if (getProductionTask.value.length) {
+      // Блокируем возможность прямой пагинации из-за множества событий
+      state.isCanPaginate = false;
       state.page += 1;
-      return await fetchProductionTask();
+      return await handlePagination({
+        fetchFunction: fetchProductionTask,
+        itemsCount: getProductionTaskCount.value,
+        itemsLength: getProductionTask.value.length
+      });
+    }
+  };
+
+  /**
+   * Обновляет состояние флага пагинации
+   * @param isCanPaginate
+   */
+  const unmountPaginate = async (isCanPaginate: boolean): Promise<void> => {
+    state.isCanPaginate = isCanPaginate;
+
+    // Если пагинация разрешена и не происходит загрузка данных - загружаем данные
+    if (isCanPaginate && !state.isFetching) {
+      await paginationFetch();
     }
   };
 
@@ -150,7 +181,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     paginationFetch,
     state,
     unmountSearchValue,
-    unmountChangeStatus
+    unmountChangeStatus,
+    unmountPaginate
   };
 };
 

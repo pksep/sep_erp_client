@@ -72,6 +72,7 @@
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectMetalloworking"
               @unmount-update="unmountUpdateByDetalId"
+              @unmount-delete-all="unmountDeleteMetalloworking"
             />
           </div>
 
@@ -303,6 +304,10 @@ const unmountSelectMetalloworking = (ids: number[]): void => {
   state.selectedMetalloworkingIds = ids;
 };
 
+const unmountDeleteMetalloworking = (metalloworkingId: number): void => {
+  handleArchive([metalloworkingId]);
+};
+
 // Получение id выбранных заказов в фильтре заказа
 const unmountSelectOrderFilter = (ids: number[]): void => {
   switch (stateMetalloworkinTable.typeEntity) {
@@ -451,7 +456,6 @@ onUnmounted(() => {
 
 .metalloworking-sclad__table-wrapper {
   grid-area: table;
-  max-width: calc(100vw - 265px);
   overflow: auto;
   height: calc(100vh - 330px);
   padding: 10px;

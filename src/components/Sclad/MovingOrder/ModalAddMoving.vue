@@ -173,28 +173,7 @@
           ></textarea>
         </div>
 
-        <div class="block block_file" data-testid="ModalAddMoving-AttachFile">
-          <input
-            type="file"
-            id="file"
-            hidden
-            @change="e => addDock(e.target)"
-            data-testid="ModalAddMoving-AttachFileInput"
-          />
-          <label
-            for="file"
-            class="btn-small append_file"
-            data-testid="ModalAddMoving-AttachFileLabel"
-          >
-            Прикрепить файл
-          </label>
-          <span
-            v-if="state.formData.get('document')"
-            data-testid="ModalAddMoving-AttachedFileName"
-          >
-            {{ state.formData.get('document').name }}
-          </span>
-        </div>
+        <AttachFileComponent v-model="state.docFiles" editable />
 
         <div
           class="container__out-btn-control"
@@ -240,14 +219,6 @@
         </div>
       </div>
     </div>
-    <ModalAddFile
-      :parametrs="state.docFiles"
-      v-if="state.isChangeFolderFile"
-      @unmount="unmount"
-      :type-get-gile="'getfile'"
-      :key="state.keyWhenModalGenerate"
-      data-testid="ModalAddMoving-ModalAddFile"
-    />
     <ModalUsersList
       v-if="state.showModalUser"
       :open-modal="state.showModalUser"
@@ -269,7 +240,6 @@
 
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
@@ -278,6 +248,7 @@ import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useMovingStore } from '@/stores/moving';
 import { IDataTestidProp } from '@/utils/types/types';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 const productStore = useProductStore();
 const movingStore = useMovingStore();
@@ -337,19 +308,6 @@ const response_user_list = user => {
 const returnUsers = (): Array<number> => {
   if (state.from_is_to == 'to') return [state.to_user?.id];
   if (state.from_is_to == 'from') return [state.from_user?.id];
-};
-
-const unmount = e => {
-  if (!e) return 0;
-  state.formData = e.formData;
-};
-
-const addDock = val => {
-  val.files.forEach(f => {
-    state.docFiles.push(f);
-  });
-  state.keyWhenModalGenerate = random(10, 999);
-  state.isChangeFolderFile = true;
 };
 
 const openUserModal = from_is_to => {
