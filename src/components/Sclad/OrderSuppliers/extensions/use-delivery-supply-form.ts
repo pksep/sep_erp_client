@@ -6,6 +6,7 @@ import { useEdizmStore } from '@/stores/edizm';
 import { showMessage } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 import { $tt } from '@/utils/translate';
+import { isClientError } from '@pksep/reqi';
 import {
   DELIVERY_POSITION_LIST_ITEM,
   ModelCompany,
@@ -93,18 +94,24 @@ const useDeliverySupplyForm = () => {
     const deliveryPositionList = getDeliveryListItem(stateDilveryTable.items);
     const documentsIds = state.documents.map(document => document.id);
 
-    const delivery = await useDelivery.fetchNewDeliveries({
-      count: Number(state.sum),
-      dateShipments: getUTCDate(date.value).toString(),
-      deliveryPositionList,
-      description: state.description,
-      nds: Number(state.nds),
-      numberCheck: state.numberAccount,
-      companyId: state.company.id,
-      documentsIds
-    });
+    try {
+      const delivery = await useDelivery.fetchNewDeliveries({
+        count: Number(state.sum),
+        dateShipments: getUTCDate(date.value).toString(),
+        deliveryPositionList,
+        description: state.description,
+        nds: Number(state.nds),
+        numberCheck: state.numberAccount,
+        companyId: state.company.id,
+        documentsIds
+      });
 
-    return delivery;
+      return delivery;
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'w');
+      }
+    }
   };
 
   const getDeliveryListItem = (
@@ -128,7 +135,8 @@ const useDeliverySupplyForm = () => {
         ezId,
         quantity: Number(item.quantity),
         sum: item.sum,
-        type: item.type
+        type: item.type,
+        shipped: 0
       };
     });
 

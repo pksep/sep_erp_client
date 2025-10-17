@@ -369,7 +369,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
       if (!entity) continue;
 
-      let edShortName = $tt('unitDefignation', UnitsEnum.pc);
+      let edShortName = UnitsEnum.pc.toString();
 
       if (edizm) {
         const unit = edizm.edizm.find(edizm => edizm.id === item.ezId);
