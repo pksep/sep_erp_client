@@ -57,7 +57,6 @@ const callPagination = (): void => {
   justify-content: flex-start;
   gap: 10px;
   overflow-y: auto;
-  height: calc(100vh - 220px);
-  width: calc(100% + 5px);
+  width: calc(100% + -4px);
 }
 </style>

@@ -1,18 +1,18 @@
 <template>
   <ModalRight v-bind="props" @close="closeModal" class="modal-comment">
     <template #title>Комментарии</template>
-    <div data-testid="Comments">
-      <div class="modal-comment__content">
-        <CommentsContent
-          @unmount-reply="handleSend"
-          @unmount-paginate="handleFetchPaginate"
-        />
-      </div>
+    <div data-testid="Comments" class="comments-container">
       <div class="modal-comment__input">
         <YContentEditor
           class="modal-comment__input__editor"
           v-model="commentText"
           @unmount-send="handleSend"
+        />
+      </div>
+      <div class="modal-comment__content">
+        <CommentsContent
+          @unmount-reply="handleSend"
+          @unmount-paginate="handleFetchPaginate"
         />
       </div>
     </div>
@@ -88,20 +88,25 @@ watch(
 </script>
 
 <style scoped>
+.comments-container {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: calc(100vh - 100px);
+}
 .modal-comment__content {
-  height: calc(100vh - 210px);
+  margin-top: 15px;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  width: calc(100% + 10px);
 }
 
 .modal-comment__input {
-  position: relative;
   background-color: var(--white);
   width: 100%;
-  height: 110px;
 }
 
 .modal-comment__input__editor {
   width: 100%;
-  position: absolute;
   bottom: 0;
 }
 </style>
