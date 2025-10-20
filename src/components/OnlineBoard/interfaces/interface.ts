@@ -3,9 +3,7 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   IFiltersByUserProductionTask,
   ITotalTimeForOnlineBoard,
-  ModelAssemble,
   ModelMarks,
-  ModelMetaloworking,
   ModelOperation,
   ModelProductionTask,
   ModelUser,
@@ -19,7 +17,7 @@ export interface IOperationTabelProps {
   page: number;
   searchString: string;
   workingType?: StockOrderType;
-  items: ModelMetaloworking[] | ModelAssemble[];
+  items: any[];
   totalTimePerItem: number;
   totalTime: number;
   totalRemainingTime: number;
@@ -62,7 +60,7 @@ export interface IFilterObject {
 export interface IBoardFilterProps {
   modelsInclude?: ModuleInclude[];
   type: OnlineBoardEnum;
-  workingType: StockOrderType;
+  workingType?: StockOrderType;
   tooltipTextDate: string | undefined | null;
 }
 

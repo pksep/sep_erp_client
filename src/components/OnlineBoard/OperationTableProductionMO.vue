@@ -231,7 +231,7 @@
     <template v-if="items?.length" #body>
       <YTableRow
         v-for="(item, inx) of items"
-        :key="`${item.id}_${inx}`"
+        :key="`${item.detalId}_${inx}`"
         data-testid="OperationTable-tbodyRow"
         class="td-row operation-table__row"
       >
@@ -239,14 +239,14 @@
         <YTableTd
           data-testid="OperationTable-Popover"
           class="center no-print"
-          @click="openPopover(item.id)"
+          @click="openPopover(item.detalId)"
           @click.stop
         >
           <div class="center_block">
             <YPopover
               tooltip="Заказы и др."
-              :is-show="state.openPopover[item.id]"
-              @close="() => (state.openPopover[item.id] = false)"
+              :is-show="state.openPopover[item.detalId]"
+              @close="() => (state.openPopover[item.detalId] = false)"
               :options="[
                 {
                   value: 'Заказы',
@@ -254,7 +254,8 @@
                 },
                 {
                   value: 'Производственные задания',
-                  function: () => (state.selectProductionTaskId = item.id)
+                  function: () =>
+                    (state.selectProductionTaskId = item.productionTaskId)
                 }
               ]"
             />
@@ -308,7 +309,7 @@
         <YTableTd
           class="link"
           data-testid="OperationTable-tdName"
-          @click="openModal(item)"
+          @click="openModal(item.detalId)"
         >
           {{ item.detalName }}
           <AlertTriangle
@@ -497,8 +498,8 @@
 
   <ModalDetal
     :open="state.openDetal"
-    :id="state.selectDetal?.id"
-    :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
+    :id="state.selectDetalId"
+    :data-testid="`OperationTable-ModalDetal${state.selectDetalId}`"
     @unmount="state.openDetal = false"
   />
 
@@ -608,8 +609,7 @@ const state = reactive({
   cbedModalKey: null,
   selectProduct: null,
   productModalKey: null,
-  selectDetal: null,
-  detalModalKey: null,
+  selectDetalId: null,
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
@@ -717,10 +717,9 @@ const returnUrgencyDate = productionEntity => {
     : '-';
 };
 
-const openModal = item => {
+const openModal = (detalId: number) => {
   state.openDetal = true;
-  state.selectDetal = item?.entity;
-  state.detalModalKey = random(1, 999);
+  state.selectDetalId = detalId;
 };
 
 const openShipments = item => {
