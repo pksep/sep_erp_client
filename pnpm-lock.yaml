@@ -15,8 +15,8 @@ importers:
         specifier: ^5.2.8
         version: 5.2.8
       '@pksep/reqi':
-        specifier: ^0.0.16
-        version: 0.0.16
+        specifier: ^0.0.19
+        version: 0.0.19
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -579,8 +579,8 @@ packages:
     resolution: {integrity: sha512-QNqXyfVS2wm9hweSYD2O7F0G06uurj9kZ96TRQE5Y9hU7+tgdZwIkbAKc5Ocy1HxEY2kuDQa6cQ1WRs/O5LFKA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
-  '@pksep/reqi@0.0.16':
-    resolution: {integrity: sha512-/BzzMgGBM+p1Cw2niIzze+OaoEkLUFwehEJHKBLTwUZmpgvAJXKVdreEr52KD3gM7ySdKa6Hf35vYArKfbhOtA==, tarball: https://npm.pkg.github.com/download/@pksep/reqi/0.0.16/5c18699fd1527963df39f5e49d012cd2d6d55265}
+  '@pksep/reqi@0.0.19':
+    resolution: {integrity: sha512-rvD6bXaEPOpHmHV7pRbNqCCxgqBBNkJNqDXW3Qq4wHkjeCMUzsb64CePxXtNL+8kAt2cSdXAzS+/NUKNLEpFZQ==, tarball: https://npm.pkg.github.com/download/@pksep/reqi/0.0.19/c158e0cd1d0c5eef64a9ff36410288b44c2bc922}
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
@@ -4317,7 +4317,7 @@ snapshots:
 
   '@pkgr/core@0.2.9': {}
 
-  '@pksep/reqi@0.0.16':
+  '@pksep/reqi@0.0.19':
     dependencies:
       '@sep-erp-server/zod-shared': 0.0.462
       content-type: 1.0.5
