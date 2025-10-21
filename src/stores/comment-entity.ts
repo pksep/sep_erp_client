@@ -68,7 +68,10 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
-    async updateCommentEntity(id: string, data: UpdateCommentEntityDtoType): Promise<ModelComment> {
+    async updateCommentEntity(
+      id: string,
+      data: UpdateCommentEntityDtoType
+    ): Promise<ModelComment> {
       const result = await Reqi(`api/comments/${id}`, {
         headers: {
           Accept: 'application/json',
