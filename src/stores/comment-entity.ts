@@ -1,6 +1,7 @@
 import { Reqi } from '@/utils/req';
 import {
   AddCommentEntityDtoType,
+  UpdateCommentEntityDtoType,
   IPaginationReturnData,
   ModelComment,
   ThreadEntityPaginationDtoType
@@ -67,8 +68,8 @@ export const useCommentEntityStore = defineStore('comment-entity', {
       return result;
     },
 
-    async updateCommentEntity(data: any): Promise<ModelComment> {
-      const result = await Reqi(`api/comments/${data.id}`, {
+    async updateCommentEntity(id: string, data: UpdateCommentEntityDtoType): Promise<ModelComment> {
+      const result = await Reqi(`api/comments/${id}`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'

@@ -150,7 +150,7 @@ export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalDescriptionEmit extends IYModalEmit {
-  (e: 'unmount-add', comment: ModelComment): void;
+  (e: 'unmount-change-first-comment', comment: ModelComment): void;
 }
 
 export interface IModalPromptMiniProps extends IDataTestidProp {

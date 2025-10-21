@@ -46,6 +46,16 @@
             />
           </YTooltip>
         </template>
+
+        <YIcon
+          v-if="!!comment.replies?.length"
+          :name="isShowedReplies ? 'chevron-up' : 'chevron-down'"
+          width="24"
+          height="24"
+          color="var(--grey4)"
+          class="cursor"
+          @click="isShowedReplies = !isShowedReplies"
+        />
       </div>
 
       <template v-if="!isEditing">
@@ -69,7 +79,7 @@
       />
     </div>
 
-    <div v-if="comment.replies?.length" class="replies">
+    <div v-if="!!comment.replies?.length && isShowedReplies" class="replies">
       <p
         v-if="isShowedAllReplies"
         class="link"
@@ -129,10 +139,12 @@ const editor = ref(null);
 const isReplying = ref(false);
 const isEditing = ref(false);
 const isShowedAllReplies = ref(false);
+const isShowedReplies = ref(true);
 
 const toggleReply = (): void => {
   commentText.value = '';
   isReplying.value = !isReplying.value;
+  isShowedReplies.value = true;
   if (!props.parentAuthorId) return;
   setTimeout(() => {
     editor.value?.addSpanLink(props.comment.user.login);
@@ -156,8 +168,7 @@ const sendReply = (content: string, repliedId?: string): void => {
 };
 
 const handleUpdateComment = async (content: string): Promise<void> => {
-  await commentEntityStore.updateCommentEntity({
-    id: props.comment.id,
+  await commentEntityStore.updateCommentEntity(props.comment.id, {
     content
   });
   isEditing.value = false;

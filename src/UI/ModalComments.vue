@@ -13,6 +13,7 @@
         <CommentsContent
           @unmount-reply="handleSend"
           @unmount-paginate="handleFetchPaginate"
+          @unmount-change-first-comment="handleChangeFirstComment"
         />
       </div>
     </div>
@@ -27,6 +28,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
+import { ModelComment } from '@sep-erp-server/zod-shared';
 
 const commentText = ref('');
 const commentEntityStore = useCommentEntityStore();
@@ -58,9 +60,6 @@ const handleSend = async (args): Promise<void> => {
     })
     .then(() => {
       commentText.value = '';
-      if (!args.threadId) {
-        emits('unmount-add', state.comments[0]);
-      }
     });
 };
 
@@ -73,6 +72,9 @@ const handleFetchPaginate = async () => {
   });
   state.page++;
 };
+
+const handleChangeFirstComment = (comment: ModelComment) =>
+  emits('unmount-change-first-comment', comment);
 
 watch(
   () => props.open,

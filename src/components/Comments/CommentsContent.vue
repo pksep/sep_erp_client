@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, computed } from 'vue';
+import { reactive, ref, computed, watch } from 'vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import EmptyCommentsContent from '@/components/Comments/EmptyCommentsContent.vue';
 import CommentItem from './CommentItem.vue';
@@ -48,6 +48,14 @@ const callPagination = (): void => {
     emits('unmount-paginate');
   }
 };
+
+watch(
+  () => state.comments,
+  () => {
+    emits('unmount-change-first-comment', state.comments[0] || null);
+  },
+  { deep: true }
+);
 </script>
 
 <style scoped>
