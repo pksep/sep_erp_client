@@ -14,7 +14,7 @@
   "dependencies": {
     "@babel/eslint-parser": "^7.28.4",
     "@fontsource-variable/inter": "^5.2.8",
-    "@pksep/reqi": "github:pksep/reqi",
+    "@pksep/reqi": "^0.0.20",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.14.0",
     "@sep-erp-server/zod-shared": "0.0.472",
@@ -36,7 +36,7 @@
     "pinia": "^2.3.1",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.6.0",
-    "sep-yui": "^0.1.115",
+    "sep-yui": "^0.1.116",
     "socket.io-client": "^4.8.1",
     "typesense": "^2.1.0",
     "universal-cookie": "^7.2.2",
@@ -68,7 +68,7 @@
     "lefthook": "^1.13.6",
     "prettier": "3.2.4",
     "typescript": "~5.6.3",
-    "vite": "^5.4.20",
+    "vite": "^5.4.21",
     "vue-tsc": "^2.2.12"
   },
   "babel": {
