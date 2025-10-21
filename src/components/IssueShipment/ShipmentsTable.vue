@@ -596,9 +596,9 @@
       />
       <ModalOpenFile
         :parametrs="state.itemFiles"
-        v-if="state.itemFiles !== null"
-        :key="state.keyWhenModalGenerateFileOpen"
+        :open="state.isShowFileModal"
         :data-testid="`${props.dataTestid}-ModalOpenFile`"
+        @unmount-close="unmountCloseModal"
       />
       <ModalShipmentComplect
         v-if="state.showShipmentComplectModal"
@@ -637,7 +637,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { showMessage, toShortText } from '@/utils/';
 import {
   dateToFormat,
@@ -648,7 +647,7 @@ import {
   ModelProduct
 } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { reactive, computed, watch, onMounted, nextTick } from 'vue';
@@ -691,6 +690,7 @@ const state = reactive({
 
   isShowProductModal: false,
   showDescriptionModal: false,
+  isShowFileModal: false,
   description: '',
 
   itemFiles: null,
@@ -698,7 +698,6 @@ const state = reactive({
     start: null,
     end: null
   },
-  keyWhenModalGenerateFileOpen: random(1, 999),
 
   loader: false,
 
@@ -741,6 +740,7 @@ const state = reactive({
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
   state.selectedProductId = null;
+  state.isShowFileModal = false;
 };
 
 const isDisabledStatus = (status: string) =>
@@ -910,8 +910,8 @@ const openDocuments = async (shipments: ModelShipments) => {
   if (ships.documents && ships.documents.length) {
     for (const doc of ships.documents) {
       if (doc.name == shipments.base) {
-        state.keyWhenModalGenerateFileOpen = random(1, 999);
         state.itemFiles = doc;
+        state.isShowFileModal = true;
       }
     }
   } else showMessage('', 'Документов нет', 'w');

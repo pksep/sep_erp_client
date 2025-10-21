@@ -513,11 +513,21 @@ onMounted(async () => {
           });
           if (!mat) continue;
 
+          let avaPath = '';
+
+          if (mat.documents && mat.documents.length > 0) {
+            mat.documents.forEach(doc => {
+              if (doc.ava) {
+                avaPath = doc.path;
+              }
+            });
+          }
+
           const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
           state.komplect.push({
             id: iz.id,
             type: 'ПД',
-            avaPath: '',
+            avaPath,
             designation: iz.designation,
             name: iz.name,
             quantity: iz.quantity,
@@ -546,13 +556,24 @@ onMounted(async () => {
           light: true
         });
         if (!mat) continue;
+
+        let avaPath = '';
+
+        if (mat.documents && mat.documents.length > 0) {
+          mat.documents.forEach(doc => {
+            if (doc.ava) {
+              avaPath = doc.path;
+            }
+          });
+        }
+
         const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
         state.komplect.push({
           id: iz.id,
           type: 'РМ',
           designation: iz.designation,
           name: iz.name,
-          avaPath: '',
+          avaPath,
           quantity: iz.quantity,
           units: getMesureShortName(iz.measureId),
           quantityAll: mat.quantity,

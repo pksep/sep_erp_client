@@ -108,11 +108,6 @@
         :items="state.getAccessoryFields"
         v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
       />
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.showFile"
-        :key="state.keyWhenModalGenerateFileOpen"
-      />
     </section>
   </YModal>
 </template>
@@ -125,7 +120,6 @@
  */
 
 import { random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
@@ -148,11 +142,9 @@ const emits = defineEmits<IModalMaterialInformationEmits>();
 const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {});
 
 const state = reactive({
-  itemFiles: null,
   showFile: false,
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
   getOneMaterial: null,
   getAccessoryFields: null,
   loader: false

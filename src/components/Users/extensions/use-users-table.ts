@@ -23,11 +23,23 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     isScrolling: false,
     isArchiveUsers: false
   });
+  const roleId = ref<number>(null);
 
   watch(
     () => searchStr.value,
     async newSearchString => {
       searchStr.value = newSearchString;
+      currentPage.value = 1;
+      usersStore.clearUsersFromPagination();
+      await fetchUsersWithPagination();
+      await callbacks.search?.();
+    }
+  );
+
+  watch(
+    () => roleId.value,
+    async () => {
+      searchStr.value = '';
       currentPage.value = 1;
       usersStore.clearUsersFromPagination();
       await fetchUsersWithPagination();
@@ -43,7 +55,8 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
       searchSring: searchStr.value,
       ban: state.value.isArchiveUsers,
       page: currentPage.value,
-      ids: []
+      ids: [],
+      roleId: roleId.value
     });
 
     totalCount.value = res.count;
@@ -81,6 +94,7 @@ const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
     fetchUsersWithPagination,
     users,
     searchStr,
+    roleId,
     getUsersCount,
     getUserBan,
     getUsersPaginate,

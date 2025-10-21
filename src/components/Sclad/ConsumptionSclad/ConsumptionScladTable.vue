@@ -345,7 +345,7 @@
         />
 
         <ModalOpenFile
-          v-if="state.isShowDocument"
+          :open="state.isShowDocument"
           :parametrs="state.documentParametrs"
           :data-testid="`${props.dataTestid}-ModalOpenFile`"
           @unmount="unmountCloseModal"
