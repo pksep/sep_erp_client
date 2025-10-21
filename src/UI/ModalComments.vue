@@ -110,5 +110,6 @@ watch(
 .modal-comment__input__editor {
   width: 100%;
   bottom: 0;
+  word-break: break-word;
 }
 </style>
