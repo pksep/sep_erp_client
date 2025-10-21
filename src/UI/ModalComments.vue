@@ -99,7 +99,7 @@ watch(
   margin-top: 15px;
   overflow-y: scroll;
   overflow-x: hidden;
-  width: calc(100% + 10px);
+  width: calc(100% + 18px);
 }
 
 .modal-comment__input {

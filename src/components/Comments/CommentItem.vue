@@ -49,7 +49,7 @@
 
         <YIcon
           v-if="!!comment.replies?.length"
-          :name="isShowedReplies ? 'chevron-up' : 'chevron-down'"
+          :name="!isShowedReplies ? 'chevron-up' : 'chevron-down'"
           width="24"
           height="24"
           color="var(--grey4)"
@@ -215,6 +215,7 @@ const handleUpdateComment = async (content: string): Promise<void> => {
 
 .comment-item-html {
   margin-top: 10px;
+  word-break: break-word;
 }
 .comment-item-html * {
   margin: 0;

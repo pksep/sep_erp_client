@@ -62,9 +62,10 @@ watch(
 .comment-content {
   display: flex;
   flex-direction: column;
+  height: 100%;
   justify-content: flex-start;
   gap: 10px;
   overflow-y: auto;
-  width: calc(100% + -4px);
+  width: calc(100% - 6px);
 }
 </style>
