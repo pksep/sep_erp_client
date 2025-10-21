@@ -1,14 +1,17 @@
 import { IDeliveryItem } from '@/components/Delivery/interface';
+import { IOption } from '@/components/interface';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
-import {
-  EdizmNameById,
-  EnumEntityDeliveryItem,
-  getAvailableUnitsIdsByUnitsMeasurementStructure,
-  UnitsEnum
-} from '@sep-erp-server/zod-shared';
-import { computed, reactive } from 'vue';
+import { useEdizmStore } from '@/stores/edizm';
+import { $tt } from '@/utils/translate';
+import { EnumEntityDeliveryItem, UnitsEnum } from '@sep-erp-server/zod-shared';
+import { storeToRefs } from 'pinia';
+import { computed, onMounted, reactive } from 'vue';
 
 const useDeliverChoosedTable = () => {
+  const edizmStore = useEdizmStore();
+
+  const { allTypeEdizm } = storeToRefs(edizmStore);
+
   const duplicateUnique = computed(() =>
     state.items.map(item => getUnique(item))
   );
@@ -22,19 +25,28 @@ const useDeliverChoosedTable = () => {
   const getDeliveryItem = (item: TRecourceEntity): IDeliveryItem => {
     let type: EnumEntityDeliveryItem = EnumEntityDeliveryItem.material;
 
-    let availableUnits = [UnitsEnum.pc];
+    const edizm = allTypeEdizm.value.find(
+      type => type.name === 'Quantitative units'
+    ).edizm;
+
+    let availableUnits: IOption<number>[] = [
+      {
+        key: 1,
+        value: $tt('unitDefignation', UnitsEnum.pc)
+      }
+    ];
 
     if ('pInstrumentId' in item) type = EnumEntityDeliveryItem.instrument;
     if ('equipmentPTypeId' in item) type = EnumEntityDeliveryItem.equipment;
     if ('parent_pt_id' in item) type = EnumEntityDeliveryItem.inventary;
     if ('units_measurement' in item) {
-      const unitsIds = getAvailableUnitsIdsByUnitsMeasurementStructure(
-        item.units_measurement
-      );
-      availableUnits = [];
+      availableUnits = item.units_measurement.map(unit => {
+        const unitEd = edizm.find(edizm => edizm.id === unit.unitTypeId);
 
-      unitsIds.forEach(id => {
-        availableUnits.push(EdizmNameById[id]);
+        return {
+          key: unitEd.id,
+          value: $tt('unitDefignation', unitEd.short_name)
+        };
       });
     }
 
@@ -42,6 +54,7 @@ const useDeliverChoosedTable = () => {
       entityId: item.id,
       name: item.name,
       ezType: UnitsEnum.pc,
+      unitId: 1,
       quantity: 0,
       sum: 0,
       type,
@@ -105,6 +118,12 @@ const useDeliverChoosedTable = () => {
 
     if (oldItem) Object.assign(oldItem, item);
   };
+
+  onMounted(async () => {
+    if (allTypeEdizm.value.length === 0) {
+      await edizmStore.getAllTypeEdizm();
+    }
+  });
 
   return {
     state,

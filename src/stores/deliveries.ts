@@ -1,3 +1,4 @@
+import serverApi from '@/utils/api/server-api';
 import Req from '@/utils/req';
 import {
   AllDeliveryPaginationDtoZodType,
@@ -20,16 +21,15 @@ export const useDeliveriesStore = defineStore('deliveries', {
     async fetchNewDeliveries(
       data: CreateDeliveriesDtoZodType
     ): Promise<ModelDeliveries | null> {
-      const res = await Req(`api/deliveries`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
+      const res = await serverApi.post('/deliveries', data, {
+        parsed: true,
+        requset: {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          }
+        }
       });
-
-      if (!res) return null;
 
       return res;
     },
