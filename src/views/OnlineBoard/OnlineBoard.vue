@@ -150,7 +150,11 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
-  const range = getTimeForRequest(state.filters.range);
+  let range = null;
+
+  if (state.filters.range?.start || state.filters.range?.end) {
+    range = getTimeForRequest(state.filters.range);
+  }
 
   const parametrs = {
     page: state.page,
