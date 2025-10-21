@@ -29,7 +29,10 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
   const { $tt } = useTransate();
 
   const { range, handleChange: handleRange } = useCalendar({
-    defaultRange: null
+    defaultRange: {
+      start: new Date(),
+      end: new Date()
+    }
   });
 
   const state = reactive<{

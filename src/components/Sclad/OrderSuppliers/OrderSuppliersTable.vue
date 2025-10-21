@@ -76,6 +76,8 @@
         v-for="item in items"
         :key="item.id"
         :items="item.tooltips"
+        :type="item.tooltipType"
+        :total-sum="item.totalSumInTooltip"
         :data-testid="`${props.dataTestid}-Tooltip${item.id}`"
       >
         <template #default="{ handleMouseLeave, handleMouseEnter }">
@@ -104,12 +106,24 @@
 
             <!-- Наименование поставщика -->
             <YTableTd
-              class="order-suppliers-table__td"
+              v-if="item.type === EnumOrderSuppliers.provider"
+              class="order-suppliers-table__td link"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
-              :class="{ link: item.type === EnumOrderSuppliers.provider }"
               @click="handleClickName(item)"
             >
               {{ item.name }}
+            </YTableTd>
+
+            <YTableTd
+              v-else
+              class="order-suppliers-table__td"
+              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
+            >
+              <YBadges
+                disabled
+                :text="item.name"
+                :type="item.nameBadgesStatus"
+              />
             </YTableTd>
 
             <!-- № счета и дата -->

@@ -5,7 +5,9 @@ import {
 import {
   IOrderSuppliersItem,
   IOrderSuppliersTootilip,
-  TOrderSuppliersBadges
+  TOrderSuppliersBadges,
+  TOrderSuppliersNameBadges,
+  TOrderSuppliersTypeToolip
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
@@ -31,6 +33,7 @@ import { storeToRefs } from 'pinia';
 import { onMounted, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useEdizmStore } from '@/stores/edizm';
+import { ItemTypeEnum, ProductTypeEnum } from '@/utils/enums';
 
 const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const stockOrderStore = useStockOrderStore();
@@ -39,7 +42,12 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const { allTypeEdizm } = storeToRefs(edizmStore);
 
   const { $tt } = useTransate();
-  const { range, handleChange: handleRange } = useCalendar();
+  const { range, handleChange: handleRange } = useCalendar({
+    defaultRange: {
+      start: new Date(),
+      end: new Date()
+    }
+  });
   const { types: switchType, handleSwitch } = useSwitch([
     {
       label: 'Все',
@@ -212,20 +220,36 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
         );
     const tooltips = getTooltipItems(stock.items);
 
+    const totalSumInTooltip = tooltips.reduce((acc, item) => {
+      return acc + item.sum;
+    }, 0);
+
     const name =
       stock.type === StockOrderType.ass ? 'Сборка' : 'Металлообработка';
+
+    // Устанавливаем цвет для наименования поставщика
+    let nameBadgesStatus: TOrderSuppliersNameBadges = 'blue';
+    if (stock.type === StockOrderType.ass) {
+      nameBadgesStatus = 'violet';
+    }
+
+    let tooltipType: TOrderSuppliersTypeToolip = stock.type;
     return {
       badgesStatus,
       dateArrival: '-',
       dateCreation: dateToFormat(stock.createdAt),
       id: stock.id,
       name,
+      nameBadgesStatus,
+      stockType: stock.type,
       numberBill: dateToFormat(stock.date_order),
       numberOrder: stock.number_order,
       sum: 0,
       type: EnumOrderSuppliers.stock,
       status,
-      tooltips
+      tooltips,
+      tooltipType,
+      totalSumInTooltip
     };
   };
 
@@ -283,6 +307,10 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
     const createdAt = dateToFormat(delivery.createdAt);
 
+    const totalSumInTooltip = tooltips.reduce((acc, item) => {
+      return acc + item.sum;
+    }, 0);
+
     return {
       badgesStatus,
       dateArrival: dateToFormat(delivery.date_shipments),
@@ -295,7 +323,9 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       status: status,
       sum: delivery.count,
       tooltips,
-      type: EnumOrderSuppliers.provider
+      tooltipType: 'dilivery',
+      type: EnumOrderSuppliers.provider,
+      totalSumInTooltip
     };
   };
 
@@ -316,11 +346,18 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
         item?.product?.designation ||
         '';
 
+      // Устанавливаем наименования типа для сборки
+      let typeLabel = ProductTypeEnum.detal;
+      if (item?.cbed) typeLabel = ProductTypeEnum.cbed;
+      if (item?.product) typeLabel = ProductTypeEnum.product;
+
       return {
         name,
         designation,
+        typeLabel,
         note: item.description,
-        quantity: item.count_shipments
+        quantity: item.count_shipments,
+        sum: 0
       };
     });
   };
@@ -335,6 +372,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   ): IOrderSuppliersTootilip[] => {
     const results: IOrderSuppliersTootilip[] = [];
     const items = delivery.delivery_position_list;
+
     if (!items) return;
 
     const edizm = allTypeEdizm.value.find(
@@ -343,6 +381,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
     for (const item of items) {
       let entity;
+      let typeLabel = ItemTypeEnum.material;
 
       switch (item.type) {
         case EnumEntityDeliveryItem.material:
@@ -355,23 +394,29 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
           entity = delivery.equipments.find(
             equipment => item.entityId === equipment.id
           );
+
+          typeLabel = ItemTypeEnum.equipment;
           break;
 
         case EnumEntityDeliveryItem.instrument:
-          entity = delivery.materials.find(
+          entity = delivery.tools.find(
             instrument => item.entityId === instrument.id
           );
+
+          typeLabel = ItemTypeEnum.instrument;
           break;
 
         case EnumEntityDeliveryItem.inventary:
-          entity = delivery.materials.find(
+          entity = delivery.inventary.find(
             invetary => item.entityId === invetary.id
           );
+          typeLabel = ItemTypeEnum.inventary;
           break;
       }
 
       if (!entity) continue;
 
+      // Устанавливаем единицы измерения
       let edShortName = UnitsEnum.pc.toString();
 
       if (edizm) {
@@ -386,7 +431,9 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
         designation: '-',
         note: item.description,
         edShortName,
-        quantity: item.quantity
+        typeLabel,
+        quantity: item.quantity,
+        sum: item.sum
       });
     }
 

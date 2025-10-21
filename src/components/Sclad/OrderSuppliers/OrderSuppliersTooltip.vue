@@ -11,6 +11,9 @@
     <template #hint>
       <table
         class="order-suppliers-tooltip__table tooltip-table"
+        :class="{
+          'order-suppliers-tooltip__table_delivery': type === 'dilivery'
+        }"
         :data-testid="`${props.dataTestid}-Table`"
       >
         <thead
@@ -21,7 +24,10 @@
             class="order-suppliers-tooltip__head-row"
             :data-testid="`${props.dataTestid}-Table-Head-Row`"
           >
-            <th class="order-suppliers-tooltip__th tooltip-table__th">
+            <th
+              v-if="type !== 'dilivery'"
+              class="order-suppliers-tooltip__th tooltip-table__th"
+            >
               Обозначение
             </th>
 
@@ -33,6 +39,20 @@
             </th>
 
             <th
+              v-if="type === 'dilivery'"
+              class="order-suppliers-tooltip__th tooltip-table__th"
+            >
+              ЕИ
+            </th>
+
+            <th
+              v-if="type !== StockOrderType.metall"
+              class="order-suppliers-tooltip__th order-suppliers-tooltip__th_type tooltip-table__th"
+            >
+              Тип
+            </th>
+
+            <th
               class="order-suppliers-tooltip__th order-suppliers-tooltip__th_count tooltip-table__th"
               :data-testid="`${props.dataTestid}-Table-Head-Row-ThCount`"
             >
@@ -40,11 +60,14 @@
             </th>
 
             <th
+              v-if="type === 'dilivery'"
               class="order-suppliers-tooltip__th tooltip-table__th"
               :data-testid="`${props.dataTestid}-Table-Head-Row-ThNote`"
             >
               Примечание
             </th>
+
+            <th class="order-suppliers-tooltip__th tooltip-table__th">Сумма</th>
           </tr>
         </thead>
 
@@ -58,13 +81,16 @@
             class="order-suppliers-tooltip__row tooltip-table__tr"
             :data-testid="`${props.dataTestid}-Row${idx}`"
           >
+            <!-- Обозначение -->
             <td
+              v-if="type !== 'dilivery'"
               class="order-suppliers-tooltip__td tooltip-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
               {{ item.designation || '-' }}
             </td>
 
+            <!-- Наименование -->
             <td
               class="order-suppliers-tooltip__td tooltip-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
@@ -72,18 +98,68 @@
               {{ item.name || '-' }}
             </td>
 
+            <!-- ЕИ -->
+            <td
+              v-if="type === 'dilivery'"
+              class="order-suppliers-tooltip__td tooltip-table__td"
+              :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
+            >
+              {{ item.edShortName || 'шт' }}
+            </td>
+
+            <!-- Тип -->
+            <td
+              v-if="type !== StockOrderType.metall"
+              class="order-suppliers-tooltip__td tooltip-table__td"
+              :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
+            >
+              <div class="order-suppliers-tooltip__wrapper">
+                <YBadges
+                  class="order-suppliers-tooltip"
+                  type="contrast-blue"
+                  disabled
+                  :text="item.typeLabel"
+                />
+              </div>
+            </td>
+
+            <!-- Кол-во -->
             <td
               class="order-suppliers-tooltip__td tooltip-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
-              {{ item.quantity || 0 }} {{ item.edShortName }}
+              {{ item.quantity || 0 }}
             </td>
 
+            <!-- Примечение -->
             <td
+              v-if="type === 'dilivery'"
               class="order-suppliers-tooltip__td tooltip-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
               {{ item.note || '-' }}
+            </td>
+
+            <!-- Сумма -->
+            <td
+              class="order-suppliers-tooltip__td tooltip-table__td center"
+              :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
+            >
+              {{ item.sum }}
+            </td>
+          </tr>
+
+          <tr
+            class="order-suppliers-tooltip__row tooltip-table__tr"
+            :data-testid="`${props.dataTestid}-TooltipTotalRow`"
+          >
+            <td
+              class="order-suppliers-tooltip__td tooltip-table__td"
+              :colspan="countColumns"
+              :data-testid="`${props.dataTestid}-TooltipTotalRow-Td`"
+            >
+              Общая сумма:
+              {{ totalSum }}
             </td>
           </tr>
         </tbody>
@@ -93,9 +169,13 @@
 </template>
 
 <script setup lang="ts">
-import { IOrderSuppliersTootilip } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import {
+  IOrderSuppliersTootilip,
+  TOrderSuppliersTypeToolip
+} from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import BaseTooltip from '@/UI/Tooltip/BaseTooltip.vue';
 import { IDataTestidProp } from '@/utils/types/types';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 import { computed } from 'vue';
 
 defineOptions({
@@ -106,6 +186,8 @@ const props = withDefaults(
   defineProps<
     {
       items: IOrderSuppliersTootilip[];
+      type: TOrderSuppliersTypeToolip;
+      totalSum: number;
     } & IDataTestidProp
   >(),
   {
@@ -116,6 +198,19 @@ const props = withDefaults(
 const isHideTooltip = computed(() =>
   Boolean(props.items && props.items.length)
 );
+
+const countColumns = computed(() => {
+  switch (props.type) {
+    case 'dilivery':
+      return 6;
+
+    case StockOrderType.ass:
+      return 6;
+
+    default:
+      return 4;
+  }
+});
 </script>
 
 <style scoped>
@@ -130,5 +225,19 @@ const isHideTooltip = computed(() =>
 .order-suppliers-tooltip__td {
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.order-suppliers-tooltip__wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.order-suppliers-tooltip__th_type {
+  width: 70px;
+}
+
+.order-suppliers-tooltip__table_delivery .order-suppliers-tooltip__th_type {
+  width: 130px;
 }
 </style>

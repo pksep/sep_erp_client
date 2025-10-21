@@ -270,7 +270,7 @@ th.order-to-way-table__th {
 }
 
 .order-to-way-table__th_provider {
-  width: 146px;
+  width: 150px;
 }
 
 .order-to-way-table__th_name-provider {
