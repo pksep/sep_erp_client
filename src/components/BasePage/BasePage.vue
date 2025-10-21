@@ -9,11 +9,13 @@
         <slot name="title" />
       </h3>
       <slot />
+      <ChatButton />
     </div>
   </main>
 </template>
 
 <script setup lang="ts">
+import ChatButton from '../Chat/ChatButton.vue';
 import type { IBasePageProps } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<IBasePageProps>(), {
