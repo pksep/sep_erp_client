@@ -5,7 +5,6 @@ import { useDeliveriesStore } from '@/stores/deliveries';
 import { useEdizmStore } from '@/stores/edizm';
 import { showMessage } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';
-import { $tt } from '@/utils/translate';
 import { isClientError } from '@pksep/reqi';
 import {
   DELIVERY_POSITION_LIST_ITEM,
