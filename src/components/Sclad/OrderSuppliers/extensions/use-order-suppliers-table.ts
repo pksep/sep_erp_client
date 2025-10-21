@@ -276,6 +276,9 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
     const name = delivery?.company?.name;
 
+    const nameCheck =
+      delivery.number_check + ' от ' + dateToFormat(delivery.createdAt);
+
     const tooltips = getTooltipItemsByDelivery(delivery);
 
     const createdAt = dateToFormat(delivery.createdAt);
@@ -287,7 +290,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       id: delivery.id,
       companyId: delivery?.company_id,
       name: name,
-      numberBill: delivery.number_check,
+      numberBill: nameCheck,
       numberOrder: delivery.number_order,
       status: status,
       sum: delivery.count,
