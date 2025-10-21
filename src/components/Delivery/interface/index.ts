@@ -9,6 +9,7 @@ export interface IDeliveryItem {
   quantity: number;
   sum: number;
   ezType: UnitsEnum;
+  unitId: number;
   availableUnits: IOption<number>[];
   description?: string;
 }

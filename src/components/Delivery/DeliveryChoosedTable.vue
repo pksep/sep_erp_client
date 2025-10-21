@@ -281,6 +281,7 @@ const handleChangeItem = (item: IDeliveryItem): void =>
 
 const handleChangeUnitType = (id: number, item: IDeliveryItem): void => {
   item.ezType = EdizmNameById[id];
+  item.unitId = id;
 
   emit('unmount-change-item', item);
 };

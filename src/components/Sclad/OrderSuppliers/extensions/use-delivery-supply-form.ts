@@ -118,15 +118,7 @@ const useDeliverySupplyForm = () => {
     items: IDeliveryItem[]
   ): DELIVERY_POSITION_LIST_ITEM[] =>
     items.map<DELIVERY_POSITION_LIST_ITEM>(item => {
-      const edizm = allTypeEdizm.value.find(
-        type => type.name === 'Quantitative units'
-      ).edizm;
-
-      let ezId = 1;
-
-      ezId = edizm.find(
-        edizm => $tt('unitDefignation', edizm.short_name) === item.ezType
-      ).id;
+      const ezId = item.unitId || 1;
 
       return {
         coming: 0,

@@ -54,6 +54,7 @@ const useDeliverChoosedTable = () => {
       entityId: item.id,
       name: item.name,
       ezType: UnitsEnum.pc,
+      unitId: 1,
       quantity: 0,
       sum: 0,
       type,
