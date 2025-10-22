@@ -48,7 +48,7 @@
           </div>
         </div>
 
-        <YButton class="deficit-material__button" size="small">
+        <YButton class="deficit-material__button" size="small" disabled>
           <template #left-icon>
             <YIcon
               class="deficit-material__icon"
