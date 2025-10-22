@@ -1,5 +1,12 @@
 <template>
-  <YTable class="deficit-material-table" :data-testid>
+  <YTable
+    class="deficit-material-table"
+    :data-testid
+    @unmount-scroll="$emit('unmount-scroll', $event)"
+    @unmount-paginate="
+      (isCanPaginate: boolean) => $emit('unmount-paginate', isCanPaginate)
+    "
+  >
     <template #head>
       <YHeadTableRow
         class="deficit-material-table__head-row"
@@ -10,9 +17,12 @@
           :data-testid="`${dataTestid}-HeadRow-CheckboxTh`"
         >
           <YCheckbox
+            v-model="state.isAllSelected"
             class="deficit-material-table__checkbox"
             size="small"
+            :disabled="isAllSelectDiabled"
             :data-testid="`${dataTestid}-HeadRow-CheckboxTh-Checkbox`"
+            @change="(isSelect: boolean) => handleChangeAllSelect(isSelect)"
           />
         </YTableTh>
 
@@ -71,6 +81,7 @@
             class="deficit-material-table__tooltip"
             hint="Потребность по заказам склада"
             position="top-left"
+            :data-testid="`${dataTestid}-HeadRow-DemandTh-Tooltip`"
           >
             Потребность...
           </YTooltip>
@@ -119,6 +130,7 @@
             class="deficit-material-table__tooltip"
             hint="Кол-во (по ум.=рекомендуемому кол-ву)"
             position="top-left"
+            :data-testid="`${dataTestid}-HeadRow-QuantityTh-Tooltip`"
           >
             СВОЕ
           </YTooltip>
@@ -139,6 +151,7 @@
             class="deficit-material-table__tooltip"
             hint="Дефицит с учетом производства"
             position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-DeficitWithProductionTh-Tooltip`"
           >
             Дефицит с учетом произв.
           </YTooltip>
@@ -153,6 +166,7 @@
             hint="Реальный остаток с учетом планируемых отгрузок и планируемого производства"
             hint-class="deficit-material-table__hint deficit-material-table__hint_real-remaining"
             position="top-right"
+            :data-testid="`${dataTestid}-HeadRow-RealRemainingTh-Tooltip`"
           >
             Реальный остаток...
           </YTooltip>
@@ -160,101 +174,270 @@
       </YHeadTableRow>
     </template>
 
+    <template #search>
+      <YSearch
+        class="deficit-material-table__search"
+        show-history
+        :data-testid="`${dataTestid}-Search`"
+        @enter="unmountSearch"
+        @choosed="unmountSearch"
+      />
+    </template>
+
     <template #body>
-      <YTableRow class="deficit-material-table__row">
+      <YTableRow
+        v-for="(item, idx) in state.items"
+        :key="item.id"
+        class="deficit-material-table__row"
+      >
         <!-- checkbox -->
         <YTableTd class="deficit-material-table__td">
           <div class="deficit-material-table__wrapper">
-            <YCheckbox class="deficit-material-table__checkbox" size="small" />
+            <YCheckbox
+              v-model="item.isSelected"
+              class="deficit-material-table__checkbox"
+              size="small"
+              @change="
+                (isSelect: boolean) => handleChangeSelectItem(isSelect, item)
+              "
+            />
           </div>
         </YTableTd>
 
         <!-- popover -->
         <YTableTd class="deficit-material-table__td">
           <div class="deficit-material-table__wrapper">
-            <YPopover class="deficit-material-table__popover" />
+            <YPopover
+              :options="item.popover"
+              class="deficit-material-table__popover"
+            />
           </div>
         </YTableTd>
 
         <!-- № -->
-        <YTableTd class="deficit-material-table__td center"> 1 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ idx + 1 }}
+        </YTableTd>
 
         <!-- Наименование -->
         <YTableTd class="deficit-material-table__td link">
-          Наименование
+          {{ item.name }}
         </YTableTd>
 
         <!-- Дата по срочности -->
         <YTableTd class="deficit-material-table__td center">
-          01.01.2025
+          {{ item.dateUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
         <YTableTd class="deficit-material-table__td center">
-          01.01.2025
+          {{ item.dateShipment }}
         </YTableTd>
 
         <!-- ЕИ -->
-        <YTableTd class="deficit-material-table__td center"> ЕИ </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.measurement }}
+        </YTableTd>
 
         <!-- Дефицит -->
-        <YTableTd class="deficit-material-table__td center"> -32 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.deficit }}
+        </YTableTd>
 
         <!-- Потребность по заказам склада -->
-        <YTableTd class="deficit-material-table__td center link"> 1 </YTableTd>
+        <YTableTd class="deficit-material-table__td center link">
+          {{ item.demand }}
+        </YTableTd>
 
         <!-- Остаток -->
-        <YTableTd class="deficit-material-table__td center"> 1 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.remaining }}
+        </YTableTd>
 
         <!-- С учетом прихода сб, изд, д -->
-        <YTableTd class="deficit-material-table__td center"> 1 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.takingAccountEntity }}
+        </YTableTd>
 
         <!-- Статус -->
         <YTableTd class="deficit-material-table__td">
           <YBadges
             class="deficit-material-table__badges"
             disabled
-            text="test"
-            type="red"
+            :text="item.status"
+            :type="item.statusType"
           />
         </YTableTd>
 
         <!-- Минимальный остаток -->
-        <YTableTd class="deficit-material-table__td center"> 1 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.minRemaining }}
+        </YTableTd>
 
         <!-- Рекомендуемый остаток -->
-        <YTableTd class="deficit-material-table__td center"> 1 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.recommendedRemaining }}
+        </YTableTd>
 
         <!-- СВОЕ -->
         <YTableTd class="deficit-material-table__td">
           <YInputNumber
             class="deficit-material-table__input minor"
             size="small"
+            v-model="item.qunatity"
           />
         </YTableTd>
 
         <!-- Заказано -->
-        <YTableTd class="deficit-material-table__td center"> 1 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.ordered }}
+        </YTableTd>
 
         <!-- Дефицит с учетоим производства -->
-        <YTableTd class="deficit-material-table__td center"> -2 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.deficitWithProduction }}
+        </YTableTd>
 
         <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
-        <YTableTd class="deficit-material-table__td center"> 2 </YTableTd>
+        <YTableTd class="deficit-material-table__td center">
+          {{ item.realReamining }}
+        </YTableTd>
       </YTableRow>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
-import { ITableMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import {
+  IDeficitMaterialTableEmit,
+  IDeficitMaterialTableItem,
+  IDeficitMaterialTableItemWithActions,
+  IDeficitMaterialTableProps
+} from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'DeficitMaterialTable'
 });
 
-withDefaults(defineProps<ITableMaterialProps>(), {
+const props = withDefaults(defineProps<IDeficitMaterialTableProps>(), {
   dataTestid: 'DeficitMaterialTable'
+});
+
+const emits = defineEmits<IDeficitMaterialTableEmit>();
+
+const state = reactive<{
+  items: IDeficitMaterialTableItemWithActions[];
+  isAllSelected: boolean;
+  selectedItems: number[];
+}>({
+  items: [],
+  isAllSelected: false,
+  selectedItems: []
+});
+
+const isAllSelectDiabled = computed(() => {
+  return state.items.length === 0 ? true : false;
+});
+
+watch(
+  () => props.items,
+  () => {
+    init();
+  },
+  {
+    deep: true
+  }
+);
+
+const unmountSearch = (value: string): void => {
+  emits('unmount-search', value);
+};
+
+/**
+ * Обрабатывает изменение селекта у элемента
+ * @param isSelected
+ * @param item
+ */
+const handleChangeSelectItem = (
+  isSelected: boolean,
+  item: IDeficitMaterialTableItemWithActions
+): void => {
+  item.isSelected = isSelected;
+
+  setSelectedItems();
+
+  emits('unmount-select', state.selectedItems);
+
+  setAllSelect();
+};
+
+/**
+ * Обрабатывает изменение глобального селекта
+ * @param isSelect
+ */
+const handleChangeAllSelect = (isSelect: boolean): void => {
+  state.items.forEach(product => {
+    product.isSelected = isSelect;
+  });
+
+  setSelectedItems();
+
+  emits('unmount-select', state.selectedItems);
+};
+
+/**
+ * Устанавливает глобальному селекту значение в зависимости выбранны все или нет
+ */
+const setAllSelect = (): void => {
+  if (state.items.length === 0) {
+    state.isAllSelected = false;
+    return;
+  }
+
+  state.isAllSelected = state.items.every(item => item.isSelected);
+};
+
+/**
+ * Устанавливает выбранные  id в переменную
+ */
+const setSelectedItems = (): void => {
+  state.selectedItems = state.items
+    .filter(item => item.isSelected)
+    .map(item => item.id);
+};
+
+const init = (): void => {
+  const oldItems: IDeficitMaterialTableItemWithActions[] = JSON.parse(
+    JSON.stringify(state.items)
+  );
+
+  const originItems: IDeficitMaterialTableItem[] = JSON.parse(
+    JSON.stringify(props.items)
+  );
+
+  state.items = originItems.map(item => ({
+    ...item,
+    isSelected: oldItems.find(i => i.id === item.id)?.isSelected || false,
+    popover: [
+      {
+        value: 'Заказы',
+        function: () => {
+          console.log('Заказы');
+        }
+      },
+      {
+        value: 'Примечание',
+        function: () => {
+          console.log('Примечание');
+        }
+      }
+    ]
+  }));
+};
+
+onMounted(() => {
+  init();
 });
 </script>
 
@@ -352,5 +535,9 @@ th.deficit-material-table__th {
 
 :global(.deficit-material-table__hint_real-remaining) {
   width: 324px !important;
+}
+
+.deficit-material-table__search {
+  max-width: 580px;
 }
 </style>

@@ -11,19 +11,19 @@
             <YFilterTag
               class="deficit-material__filter deficit-material__filter_status"
               :multiply="false"
-              :options="state.statusWorkings"
-              :selected-values="[statusWorkingsDeficit.all]"
+              :options="stateTable.statusWorkings"
+              :selected-values="[stateTable.selectedStatusWorking]"
               :title="`${$t('deficit.izd.filters.titles.status')}:`"
-              data-testid="DeficitIzd-Main-Filters-Status"
+              @change="unmountChangeStatusWorking"
             />
 
             <YFilterTag
               class="deficit-material__filter deficit-material__filter_deficit"
               :multiply="false"
-              :options="state.enumDeficit"
-              :selected-values="[enumDeficit.all]"
+              :options="stateTable.enumDeficit"
+              :selected-values="[stateTable.selectedEnumDeficit]"
               :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
-              data-testid="DeficitIzd-Main-Filters-Deficit"
+              @change="unmountChangeEnumDeficit"
             />
           </div>
 
@@ -33,11 +33,17 @@
                 class="deficit-material__recources"
                 :is-show-entity="false"
                 type="contrast"
+                @unmount-change-entity-type="unmountChangeEntityType"
               />
             </div>
 
             <div class="deficit-material__table-wrapper">
-              <DeficitMaterialTable class="deficit-material__table" />
+              <DeficitMaterialTable
+                class="deficit-material__table"
+                :items="stateTable.items"
+                @unmount-search="unmountSearch"
+                @unmount-scroll="callPagination"
+              />
             </div>
           </div>
         </div>
@@ -55,53 +61,57 @@
           <template #default> Создать заказ </template>
         </YButton>
       </div>
+
+      <Loader v-if="state.loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { ITagOption } from '@/components/interface';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
+import useDeficitMaterialTable from '@/components/Sclad/DeficitMaterial/extension/use-deficit-material-table';
+import Loader from '@/UI/Loader.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import { enumDeficit, statusWorkingsDeficit } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive } from 'vue';
 
 defineOptions({
   name: 'DeficitMaterial'
 });
 
-const state = reactive<{
-  statusWorkings: ITagOption<statusWorkingsDeficit>[];
-  enumDeficit: ITagOption<enumDeficit>[];
-}>({
-  statusWorkings: [
-    {
-      label: 'Заказано',
-      value: statusWorkingsDeficit.order,
-      type: 'green'
-    },
-    {
-      label: 'Не заказано',
-      value: statusWorkingsDeficit.notOrder,
-      type: 'red'
+const {
+  unmountSearch,
+  callPagination,
+  state: stateTable,
+  fetchMaterials,
+  unmountChangeStatusWorking,
+  unmountChangeEnumDeficit,
+  unmountChangeEntityType
+} = useDeficitMaterialTable({
+  decorators: {
+    fetch: calle => {
+      return async (...args) => {
+        try {
+          state.loader = true;
+
+          return await calle(...args);
+        } finally {
+          state.loader = false;
+        }
+      };
     }
-  ],
-  enumDeficit: [
-    {
-      label: 'Общие',
-      value: enumDeficit.common,
-      type: 'blue'
-    },
-    {
-      label: 'Заказы покупателя',
-      value: enumDeficit.customerOrders,
-      type: 'green'
-    }
-  ]
+  }
 });
 
-onMounted(() => {});
+const state = reactive<{
+  loader: boolean;
+}>({
+  loader: false
+});
+
+onMounted(() => {
+  fetchMaterials();
+});
 </script>
 
 <style scoped>
