@@ -247,18 +247,15 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
 import { ITableMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 
 defineOptions({
   name: 'DeficitMaterialTable'
 });
 
-const props = withDefaults(defineProps<ITableMaterialProps>(), {
+withDefaults(defineProps<ITableMaterialProps>(), {
   dataTestid: 'DeficitMaterialTable'
 });
-
-const state = reactive({});
 </script>
 
 <style scoped>
