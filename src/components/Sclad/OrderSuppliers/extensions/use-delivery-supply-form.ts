@@ -2,18 +2,23 @@ import useDeliverChoosedTable from '@/components/Delivery/extensions/use-deliver
 import { IDeliveryItem } from '@/components/Delivery/interface';
 import useCalendar from '@/extensions/use-calendar';
 import { useDeliveriesStore } from '@/stores/deliveries';
+import { useEdizmStore } from '@/stores/edizm';
 import { showMessage } from '@/utils';
 import { getUTCDate } from '@/utils/date/get-utc-date';
+import { isClientError } from '@pksep/reqi';
 import {
   DELIVERY_POSITION_LIST_ITEM,
   ModelCompany,
   ModelDeliveries,
-  ModelDocuments,
-  UnitsEnum
+  ModelDocuments
 } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import { storeToRefs } from 'pinia';
+import { onMounted, reactive } from 'vue';
 
 const useDeliverySupplyForm = () => {
+  const edizmStore = useEdizmStore();
+
+  const { allTypeEdizm } = storeToRefs(edizmStore);
   const useDelivery = useDeliveriesStore();
 
   const { date, handleChange: handleCalendar } = useCalendar({
@@ -88,58 +93,41 @@ const useDeliverySupplyForm = () => {
     const deliveryPositionList = getDeliveryListItem(stateDilveryTable.items);
     const documentsIds = state.documents.map(document => document.id);
 
-    const delivery = await useDelivery.fetchNewDeliveries({
-      count: Number(state.sum),
-      dateShipments: getUTCDate(date.value).toString(),
-      deliveryPositionList,
-      description: state.description,
-      nds: Number(state.nds),
-      numberCheck: state.numberAccount,
-      companyId: state.company.id,
-      documentsIds
-    });
+    try {
+      const delivery = await useDelivery.fetchNewDeliveries({
+        count: Number(state.sum),
+        dateShipments: getUTCDate(date.value).toString(),
+        deliveryPositionList,
+        description: state.description,
+        nds: Number(state.nds),
+        numberCheck: state.numberAccount,
+        companyId: state.company.id,
+        documentsIds
+      });
 
-    return delivery;
+      return delivery;
+    } catch (error) {
+      if (isClientError(error)) {
+        showMessage('', error.message, 'w');
+      }
+    }
   };
 
   const getDeliveryListItem = (
     items: IDeliveryItem[]
   ): DELIVERY_POSITION_LIST_ITEM[] =>
     items.map<DELIVERY_POSITION_LIST_ITEM>(item => {
-      let ezId = 1;
+      const ezId = item.unitId || 1;
 
-      switch (item.ezType) {
-        case UnitsEnum.pc:
-          ezId = 1;
-          break;
-
-        case UnitsEnum.l:
-          ezId = 2;
-          break;
-
-        case UnitsEnum.kg:
-          ezId = 3;
-          break;
-
-        case UnitsEnum.m:
-          ezId = 4;
-          break;
-
-        case UnitsEnum.mCub:
-          ezId = 5;
-          break;
-
-        default:
-          break;
-      }
       return {
         coming: 0,
         description: item.description,
         entityId: item.entityId,
         ezId,
-        quantity: item.quantity,
+        quantity: Number(item.quantity),
         sum: item.sum,
-        type: item.type
+        type: item.type,
+        shipped: 0
       };
     });
 
@@ -223,6 +211,12 @@ const useDeliverySupplyForm = () => {
     stateErrors.company = '';
     stateErrors.numberAccount = '';
   };
+
+  onMounted(async () => {
+    if (allTypeEdizm.value.length === 0) {
+      await edizmStore.getAllTypeEdizm();
+    }
+  });
 
   return {
     state,

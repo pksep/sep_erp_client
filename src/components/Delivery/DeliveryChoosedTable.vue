@@ -211,7 +211,11 @@ import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentI
 import { IOption } from '@/components/interface';
 import ModalInventary from '@/components/Inventary/ModalInformation.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import { EnumEntityDeliveryItem, UnitsEnum } from '@sep-erp-server/zod-shared';
+import {
+  EdizmNameById,
+  EnumEntityDeliveryItem,
+  UnitsEnum
+} from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -275,8 +279,9 @@ const handleClickDelete = (item: IDeliveryItem): void =>
 const handleChangeItem = (item: IDeliveryItem): void =>
   emit('unmount-change-item', item);
 
-const handleChangeUnitType = (type: UnitsEnum, item: IDeliveryItem): void => {
-  item.ezType = type;
+const handleChangeUnitType = (id: number, item: IDeliveryItem): void => {
+  item.ezType = EdizmNameById[id];
+  item.unitId = id;
 
   emit('unmount-change-item', item);
 };

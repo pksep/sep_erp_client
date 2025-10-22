@@ -2,13 +2,12 @@
   <TemplateRightModal
     v-bind="props"
     class="modal-one-product-task"
-    width="1536px"
     :loader="state.loader"
     @unmount-close="unmountClose"
     @unmount-end-animation="unmountEndAnimation"
   >
     <template #title>
-      Производтственное задание № {{ state.task?.id }}
+      Производственное задание № {{ state.task?.id }}
     </template>
 
     <template #default>
@@ -49,7 +48,6 @@
             <YTextarea
               v-if="state.task"
               class="modal-one-product-task__description minor"
-              readonly
               v-model="state.task.description"
             />
           </div>
@@ -504,6 +502,9 @@ watch(
 
 <style scoped>
 .modal-one-product-task {
+  &:deep(.modal-yui-kit__modal-content) {
+    width: 90vw;
+  }
 }
 .modal-one-product-task__content {
   display: flex;
