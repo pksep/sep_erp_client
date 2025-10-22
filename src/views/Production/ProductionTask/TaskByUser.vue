@@ -62,7 +62,7 @@ const { date, handleChange: handleChangeDate } = useCalendar({
   defaultDate:
     (await productionTaskStore
       .getStartTime(+route.params.userId)
-      .then(res => res?.time)) || new Date()
+      .then(res => new Date(res?.time))) || new Date()
 });
 
 const state = reactive<{
@@ -284,5 +284,9 @@ watch(() => date.value, init, { immediate: true });
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
   min-height: fit-content;
+}
+
+:deep(.date-picker-close-yui-kit) {
+  display: none !important;
 }
 </style>
