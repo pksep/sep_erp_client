@@ -5,44 +5,81 @@
         <Avatar :src="comment.user.image" />
         <p class="comment-item-name">{{ comment.user.login }}</p>
         <p class="comment-item-time">{{ getLocalDate(comment.created_at) }}</p>
+
+        <template
+          v-if="
+            +authUser?.id === +comment.author_id ||
+            +authUser?.id === +props.parentAuthorId
+          "
+        >
+          <YPopover
+            v-if="!isEditing"
+            tooltip="Больше действий"
+            tooltip-position="top-right"
+            :options="[
+              {
+                value: 'Удалить',
+                function: () =>
+                  commentEntityStore.deleteCommentEntity(comment.id)
+              },
+              ...(authUser?.id === +comment.author_id
+                ? [
+                    {
+                      value: 'Редактировать',
+                      function: () => {
+                        isEditing = true;
+                        editedText = comment.content;
+                      }
+                    }
+                  ]
+                : [])
+            ]"
+          />
+          <YTooltip v-else hint="Отменить" position="top-right">
+            <YIcon
+              name="exit-circle"
+              width="20"
+              height="20"
+              color="var(--red5)"
+              class="cursor"
+              @click="isEditing = false"
+            />
+          </YTooltip>
+        </template>
+
+        <YIcon
+          v-if="!!comment.replies?.length"
+          :name="!isShowedReplies ? 'chevron-up' : 'chevron-down'"
+          width="24"
+          height="24"
+          color="var(--grey4)"
+          class="cursor"
+          @click="isShowedReplies = !isShowedReplies"
+        />
       </div>
 
-      <div class="comment-item-html" v-html="comment.content"></div>
+      <template v-if="!isEditing">
+        <div class="comment-item-html" v-html="comment.content"></div>
+        <p class="comment-item-reply" @click="toggleReply">Ответить</p>
+      </template>
 
-      <p class="comment-item-reply" @click="toggleReply">Ответить</p>
+      <YContentEditor
+        v-else
+        class="comment-item-edit"
+        v-model="editedText"
+        @unmount-send="() => handleUpdateComment(editedText)"
+      />
     </div>
 
     <div v-if="isReplying" class="comment-reply-editor">
-      <ContentEditor
+      <YContentEditor
         ref="editor"
         v-model="commentText"
         @unmount-send="newVal => sendReply(newVal.content, null)"
       />
     </div>
 
-    <div v-if="comment.replies?.length" class="replies">
-      <div
-        v-for="(reply, i) in comment.replies"
-        :key="reply.id"
-        class="comment-item reply-item"
-      >
-        <CommentItem
-          :comment="reply"
-          nested-item
-          @unmount-reply="newVal => sendReply(newVal, reply.id)"
-        />
-
-        <template v-if="comment.replies_count > 3">
-          <p
-            v-if="i === 2 && comment.replies.length < comment.replies_count"
-            class="link"
-            @click="toggleShowButton(comment.thread_id)"
-          >
-            Показать следующие комментарии
-          </p>
-        </template>
-      </div>
-
+    <div v-if="!!comment.replies?.length && isShowedReplies" class="replies">
       <p
         v-if="isShowedAllReplies"
         class="link"
@@ -50,36 +87,65 @@
       >
         Скрыть
       </p>
+      <div
+        v-for="(reply, i) in comment.replies"
+        :key="reply.id"
+        class="comment-item reply-item"
+      >
+        <CommentItem
+          :comment="reply"
+          :parent-author-id="comment.author_id"
+          @unmount-reply="newVal => sendReply(newVal, reply.id)"
+        />
+
+        <template v-if="comment.replies_count > 3">
+          <p
+            v-if="i === 0 && comment.replies.length < comment.replies_count"
+            class="link"
+            @click="toggleShowButton(comment.thread_id)"
+          >
+            Показать предыдущие комментарии
+          </p>
+        </template>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import ContentEditor from '@/UI/ContentEditor.vue';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@sep-erp-server/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { ICommentItemEmit } from './interfaces/interfaces';
+import { useAuthStore } from '@/stores/auth';
 
 const commentEntityStore = useCommentEntityStore();
 
 const props = defineProps<{
   comment: ModelComment;
-  nestedItem?: boolean;
+  parentAuthorId?: string;
 }>();
+
+const authStore = useAuthStore();
+const authUser = authStore.getAuth;
+
 const emit = defineEmits<ICommentItemEmit>();
 const commentText = ref('');
+const editedText = ref(props.comment.content);
 const editor = ref(null);
 
 const isReplying = ref(false);
+const isEditing = ref(false);
 const isShowedAllReplies = ref(false);
+const isShowedReplies = ref(true);
 
 const toggleReply = (): void => {
   commentText.value = '';
   isReplying.value = !isReplying.value;
-  if (!props.nestedItem) return;
+  isShowedReplies.value = true;
+  if (!props.parentAuthorId) return;
   setTimeout(() => {
     editor.value?.addSpanLink(props.comment.user.login);
   }, 0);
@@ -100,6 +166,13 @@ const sendReply = (content: string, repliedId?: string): void => {
   emit('unmount-reply', content, props.comment.thread_id, repliedId);
   isReplying.value = false;
 };
+
+const handleUpdateComment = async (content: string): Promise<void> => {
+  await commentEntityStore.updateCommentEntity(props.comment.id, {
+    content
+  });
+  isEditing.value = false;
+};
 </script>
 
 <style scoped>
@@ -108,7 +181,7 @@ const sendReply = (content: string, repliedId?: string): void => {
   border-radius: 10px;
   background-color: var(--blue15);
 
-  &:first-child {
+  &:last-child {
     margin-bottom: auto;
   }
 }
@@ -137,10 +210,12 @@ const sendReply = (content: string, repliedId?: string): void => {
 .comment-item-time {
   font-weight: 400;
   color: var(--grey6);
+  margin-right: auto;
 }
 
 .comment-item-html {
   margin-top: 10px;
+  word-break: break-word;
 }
 .comment-item-html * {
   margin: 0;
@@ -154,8 +229,13 @@ const sendReply = (content: string, repliedId?: string): void => {
   line-height: 100%;
   color: var(--grey6);
 }
+
 .comment-item-reply:hover {
   text-decoration: underline;
+}
+
+.comment-item-edit {
+  margin-top: 10px;
 }
 
 .comment-reply-editor {
@@ -164,7 +244,7 @@ const sendReply = (content: string, repliedId?: string): void => {
 
 .replies {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
 
   & .link {
     margin: 0;

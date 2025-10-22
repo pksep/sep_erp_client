@@ -572,7 +572,7 @@
         :entity-type="ActionEntityTypes.ass"
         :open="Boolean(state.selectedEntityId)"
         @unmount-close="unmountCloseModal"
-        @unmount-add="handleUpdateComment"
+        @unmount-change-first-comment="handleUpdateComment"
       />
       <ModalConfirm
         v-if="!!state.banId"

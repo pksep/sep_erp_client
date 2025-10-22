@@ -121,7 +121,7 @@ onMounted(() => {
   border-bottom-left-radius: 10px;
   width: max-content;
   & :deep(.modal-yui-kit__modal-content) {
-    width: clamp(587px, 30vw, 900px);
+    width: clamp(587px, 30vw, max-content);
   }
 }
 
