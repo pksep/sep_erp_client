@@ -59,7 +59,10 @@ const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
 const { date, handleChange: handleChangeDate } = useCalendar({
-  defaultDate: new Date()
+  defaultDate:
+    (await productionTaskStore
+      .getStartTime(+route.params.userId)
+      .then(res => res?.time)) || new Date()
 });
 
 const state = reactive<{
