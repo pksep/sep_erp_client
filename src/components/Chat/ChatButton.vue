@@ -149,6 +149,10 @@ button {
   all: unset;
   cursor: pointer;
   display: inline-block;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
 }
 
 :deep(.chat-container) {

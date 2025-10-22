@@ -14,7 +14,7 @@
   "dependencies": {
     "@babel/eslint-parser": "^7.28.4",
     "@fontsource-variable/inter": "^5.2.8",
-    "@pksep/chat-core": "link:local-packages/chat-core",
+    "@pksep/chat-core": "^25.10.0",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.14.0",
     "@sep-erp-server/zod-shared": "0.0.474",
