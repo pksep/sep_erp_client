@@ -19,7 +19,8 @@ const useRecourcesEntityTable = (
     type: () => EnumEntityDeliveryItem;
     instance?: () => InstansMaterial | InstansTypeInstrument;
   },
-  options?: IExtenstionOptions
+  options?: IExtenstionOptions,
+  isLoadEntity: boolean = true
 ) => {
   const materialStore = useMaterialStore();
   const instumentStore = useInstrumentStore();
@@ -118,6 +119,7 @@ const useRecourcesEntityTable = (
    * @returns
    */
   const fetchRecourceEntity = async (): Promise<void> => {
+    if (!isLoadEntity) return;
     const func = async (): Promise<void> => {
       let res = [];
 

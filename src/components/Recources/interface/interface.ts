@@ -54,10 +54,15 @@ export interface IRecourceItem {
 
 export interface IRecourcesRepresintationProps extends IDataTestidProp {
   hidenIds?: number[];
+  // Показывать ли таблицу сущностей
+  isShowEntity?: boolean;
+  type?: 'default' | 'contrast';
 }
 
 export interface IRecourcesRepresintationEmit {
-  (e: 'unmount-select', item: TRecourceType | null): void;
+  (e: 'unmount-select', item: TRecourceEntity | null): void;
+  (e: 'unmount-select-subtype', item: TRecourceSubype | null): void;
+  (e: 'unmount-select-type', item: TRecourceType | null): void;
 }
 
 export interface IRecourcesTablesProps extends IDataTestidProp {
@@ -67,6 +72,8 @@ export interface IRecourcesTablesProps extends IDataTestidProp {
   subtypeItems: IRecourceSubtypeItem[];
   entityItems: IRecourceItem[];
   hidenIds?: number[];
+  // Показывать ли таблицу сущностей
+  isShowEntity?: boolean;
 }
 
 export interface IRecourcesTablesEmit {

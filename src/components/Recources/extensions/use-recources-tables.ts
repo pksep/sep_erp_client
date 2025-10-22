@@ -11,7 +11,16 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
-const useRecourcesTables = (options?: IExtenstionOptions) => {
+/**
+ * Composible фунция для подгрузки таблиц ресурсов
+ * @param options
+ * @param isLoadEntity флаг нужно ли подгружать данные сущностей
+ * @returns
+ */
+const useRecourcesTables = (
+  options?: IExtenstionOptions,
+  isLoadEntity: boolean = true
+) => {
   const { types: switchTypesEntity, handleSwitch: handleSwitchEntity } =
     useSwitch([
       {
@@ -100,7 +109,8 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
         }
       }
     },
-    options
+    options,
+    isLoadEntity
   );
 
   const fetchTypeItems = async (): Promise<void> => {

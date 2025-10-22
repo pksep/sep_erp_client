@@ -9,7 +9,4 @@ export interface IModalShipmentsToMaterialProps extends IDataTestidProp {
   shipments?: any[];
 }
 
-export interface ITableMaterialProps extends IDataTestidProp {
-  type_view: string;
-  sortByWorkings: string;
-}
+export interface ITableMaterialProps extends IDataTestidProp {}

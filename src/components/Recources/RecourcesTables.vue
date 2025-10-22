@@ -27,6 +27,7 @@
     />
 
     <RecourcesTable
+      v-if="isShowEntity"
       header-title="Наименование"
       class="resources-tables__table resources-tables__table_name"
       search-placeholder="Поиск по наименованию"
@@ -89,7 +90,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IRecourcesTablesProps>(), {
-  dataTestid: 'RecourcesTables'
+  dataTestid: 'RecourcesTables',
+  isShowEntity: true
 });
 const emit = defineEmits<IRecourcesTablesEmit>();
 
