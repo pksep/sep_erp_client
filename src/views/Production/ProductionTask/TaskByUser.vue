@@ -253,7 +253,20 @@ const init = async () => {
   state.loader = false;
 };
 
-watch(() => date.value, init, { immediate: true });
+watch(
+  () => date.value,
+  (newVal, oldVal) => {
+    if (oldVal && newVal.getDate() !== oldVal.getDate()) {
+      const updated = new Date(newVal);
+      updated.setHours(oldVal.getHours(), oldVal.getMinutes());
+
+      date.value = updated;
+    }
+
+    init();
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>
