@@ -569,7 +569,7 @@
           :entity-type="ActionEntityTypes.ass"
           :open="Boolean(state.selectedCommentEntity)"
           @unmount-close="unmountCloseModal"
-          @unmount-add="handleUpdateComment"
+          @unmount-change-first-comment="handleUpdateComment"
         />
       </Teleport>
     </template>
