@@ -32,6 +32,7 @@
               <RecourcesRepresintation
                 class="deficit-material__recources"
                 :is-show-entity="false"
+                type="contrast"
               />
             </div>
 
@@ -62,8 +63,6 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { ITagOption } from '@/components/interface';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
-import { useDeficitStore } from '@/stores/deficit';
-import { useMaterialStore } from '@/stores/material';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { enumDeficit, statusWorkingsDeficit } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive } from 'vue';
@@ -71,9 +70,6 @@ import { onMounted, reactive } from 'vue';
 defineOptions({
   name: 'DeficitMaterial'
 });
-
-const deficitStore = useDeficitStore();
-const materialStore = useMaterialStore();
 
 const state = reactive<{
   statusWorkings: ITagOption<statusWorkingsDeficit>[];
@@ -105,13 +101,7 @@ const state = reactive<{
   ]
 });
 
-onMounted(() => {
-  const isFetch = false;
-  if (isFetch) {
-    deficitStore.fetchGetAllDeficitPPM();
-    materialStore.clearMaterial();
-  }
-});
+onMounted(() => {});
 </script>
 
 <style scoped>
@@ -131,7 +121,7 @@ onMounted(() => {
   gap: 15px var(--horizontal-gap, 10px);
 
   grid-template-columns: 380px auto;
-  grid-template-rows: 44px auto;
+  grid-template-rows: 44px calc(100vh - 273px);
 
   grid-template-areas:
     'order filter'

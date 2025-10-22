@@ -127,7 +127,7 @@ const useRecourcesTables = (
    */
   const unmountSwitchEntity = (
     item: ISwitchEmitItem<EnumEntityDeliveryItem>
-  ): void => {
+  ): EnumEntityDeliveryItem => {
     const newType = handleSwitchEntity(item);
 
     // сбрасываем подтипы, если переходим на другой тип сущности
@@ -137,6 +137,7 @@ const useRecourcesTables = (
     }
 
     state.type = newType;
+    return newType;
   };
 
   /**

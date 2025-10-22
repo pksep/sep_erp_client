@@ -4,7 +4,8 @@
       class="recources-represintation__switch"
       :items="switchTypesEntity"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
-      @change="unmountSwitchEntity"
+      :theme="type"
+      @change="unmountSwitchEntityType"
     />
 
     <YSwitch
@@ -12,6 +13,7 @@
       class="recources-represintation__switch"
       :items="switchMaterialTypes"
       :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
+      :theme="type"
       @change="unmountSwitchMaterialWithReset"
     />
 
@@ -20,6 +22,7 @@
       class="recources-represintation__switch"
       :items="switchInstrumentTypes"
       :data-testid="`${props.dataTestid}-SwitchInstrumentTypes`"
+      :theme="type"
       @change="unmountSwitchInstrumentWithReset"
     />
 
@@ -193,6 +196,19 @@ const unmountSwitchInstrumentWithReset = (
 ): void => {
   emit('unmount-select', null);
   unmountSwitchInstrument(filter);
+};
+
+/**
+ * Обрабатывает изменение типа сущнсоти (материал, инструмент, оборудование, техника и инвентарь)
+ *
+ * Отдает выбаранный тип родительскому компоненту
+ * @param filter
+ */
+const unmountSwitchEntityType = (
+  filter: ISwitchEmitItem<EnumEntityDeliveryItem>
+): void => {
+  const key = unmountSwitchEntity(filter);
+  emit('unmount-change-entity-type', key);
 };
 
 onMounted(async () => {

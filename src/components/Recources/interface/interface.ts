@@ -63,6 +63,7 @@ export interface IRecourcesRepresintationEmit {
   (e: 'unmount-select', item: TRecourceEntity | null): void;
   (e: 'unmount-select-subtype', item: TRecourceSubype | null): void;
   (e: 'unmount-select-type', item: TRecourceType | null): void;
+  (e: 'unmount-change-entity-type', type: EnumEntityDeliveryItem): void;
 }
 
 export interface IRecourcesTablesProps extends IDataTestidProp {
