@@ -273,10 +273,12 @@ const useOrderSuppliersTable = (
     const tooltipType: TOrderSuppliersTypeToolip = stock.type;
 
     // Проверяем каждый заказ на отгрузку
-    if (stock.items) {
+    if (stock.items && !stock.ban) {
       // Проходимся по каждому элементу в заказе и суммируем сколько сделано и сколько заказано
       const sum = stock.items.reduce(
         (acc, item) => {
+          if (item.ban) return acc;
+
           acc.created += item.count_create;
           acc.shipment += item.count_shipments;
 
