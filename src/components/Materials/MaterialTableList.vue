@@ -299,7 +299,7 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
         }
       }
 
-      if (state.material.documents && state.material.documents.length > 0) {
+      if (state.material?.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
       }
       emits('unmount-set', state.material, PaginationTableTypes.item);

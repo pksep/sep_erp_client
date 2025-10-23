@@ -109,7 +109,7 @@
           handle=".drag-handle"
           class="table-yui-kit__body"
           style="display: contents"
-          item-key="id"
+          item-key="idxByCurrentUser"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
