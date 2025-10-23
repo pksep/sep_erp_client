@@ -50,25 +50,32 @@
           />
         </div>
 
-        <YButton
-          class="order-suppliers__button"
-          data-testid="OrderSuppliers-Main-Button"
-          size="small"
-          :disabled="!hasAccess"
-          @click="handleOpenModalCreate"
+        <YTooltip
+          class="order-suppliers__tooltip"
+          :hint="createButtonHint"
+          :is-can-show="isShowTooltipCreateButton"
+          position="top-center"
         >
-          <template #left-icon>
-            <YIcon
-              class="order-suppliers__icon"
-              data-testid="OrderSuppliers-Main-Button-Icon"
-              name="plus16"
-              width="16"
-              height="16"
-            />
-          </template>
+          <YButton
+            class="order-suppliers__button"
+            data-testid="OrderSuppliers-Main-Button"
+            size="small"
+            :disabled="!hasAccess"
+            @click="handleOpenModalCreate"
+          >
+            <template #left-icon>
+              <YIcon
+                class="order-suppliers__icon"
+                data-testid="OrderSuppliers-Main-Button-Icon"
+                name="plus16"
+                width="16"
+                height="16"
+              />
+            </template>
 
-          <template #default> Создать заказ </template>
-        </YButton>
+            <template #default> Создать заказ </template>
+          </YButton>
+        </YTooltip>
       </div>
 
       <ModalAddOrder
@@ -156,6 +163,12 @@ const hasAccess = computed(() =>
   )
 );
 
+const createButtonHint = computed(() => {
+  return !hasAccess.value ? 'Нет прав на создание' : '';
+});
+
+const isShowTooltipCreateButton = computed(() => !hasAccess.value);
+
 const unmountCloseModal = (): void => {
   state.isShowModalCreate = false;
 };
@@ -213,6 +226,7 @@ onMounted(async () => {
 }
 
 .order-suppliers__table-wrapper {
+  height: max(calc(100vh - 273px), 300px);
   gap: 10px;
   padding: 12px 3px 12px 12px;
   background-color: var(--white);
@@ -223,7 +237,7 @@ onMounted(async () => {
   max-height: calc(100vh - 350px);
 }
 
-.order-suppliers__button {
+.order-suppliers__tooltip {
   align-self: flex-end;
 }
 </style>

@@ -27,7 +27,7 @@
           class="order-suppliers-table__th order-suppliers-table__th_name"
           :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
-          Наименование поставщика
+          Поставщик
         </YTableTh>
 
         <YTableTh
