@@ -110,7 +110,11 @@
   </div>
   <Teleport to="body">
     <YModal position="center" :open="state.open" @close="closeModal">
-      <ChatContainer :user="getUser" class="chat-button__container" />
+      <ChatContainer
+        :user="getUser"
+        :base-url="baseUrl"
+        class="chat-button__container"
+      />
     </YModal>
   </Teleport>
 </template>
@@ -134,6 +138,10 @@ const getUser = computed(() => ({
   avatarUrl: state.getAuth.avatar,
   avatarAlt: 'User GetAuthAlt'
 }));
+
+const baseUrl = computed(
+  () => import.meta.env.VITE_CHAT_MASTRA_URL ?? 'http://localhost:4111'
+);
 
 const openModal = () => {
   state.open = true;
