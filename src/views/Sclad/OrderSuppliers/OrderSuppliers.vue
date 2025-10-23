@@ -17,11 +17,11 @@
 
           <YFilterTag
             class="order-suppliers__filter"
-            :multiply="false"
-            :options="[]"
-            :selected-values="[]"
+            :options="stateOrderSuppliersTable.optionStatus"
+            :selected-values="stateOrderSuppliersTable.status"
             :title="`Статус:`"
             data-testid="DeficitIzd-Main-Filters-Status"
+            @change="unmountChangeStatus"
           />
         </div>
 
@@ -94,7 +94,11 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { ModelDeliveries, ModelStockOrder } from '@sep-erp-server/zod-shared';
+import {
+  EnumStatusOrder,
+  ModelDeliveries,
+  ModelStockOrder
+} from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, onMounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -110,7 +114,10 @@ const props = defineProps<{
   rangeStart?: string;
   rangeEnd?: string;
   type?: string;
+  status?: EnumStatusOrder[];
 }>();
+
+console.log(props);
 
 const {
   state: stateOrderSuppliersTable,
@@ -124,7 +131,8 @@ const {
   addOrderSupplyByStockOrder,
   addOrderSupplyByDelivery,
   unmountArchiveStockOrder,
-  unmountSearch
+  unmountSearch,
+  unmountChangeStatus
 } = useOrderSuppliersTable({
   decorators: {
     fetch: calle => {
@@ -142,7 +150,8 @@ const {
     type: props.type ? Number(props.type) : undefined,
     q: props.q,
     rangeStart: props.rangeStart ? new Date(props.rangeStart) : undefined,
-    rangeEnd: props.rangeEnd ? new Date(props.rangeEnd) : undefined
+    rangeEnd: props.rangeEnd ? new Date(props.rangeEnd) : undefined,
+    status: props.status ? props.status : undefined
   }
 });
 

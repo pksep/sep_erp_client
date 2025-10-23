@@ -23,6 +23,7 @@ import {
   dateToFormat,
   EnumEntityDeliveryItem,
   EnumStatusDelivery,
+  EnumStatusOrder,
   ModelDeliveries,
   ModelStockOrder,
   ModelStockOrderItem,
@@ -36,6 +37,7 @@ import { useEdizmStore } from '@/stores/edizm';
 import { ItemTypeEnum, ProductTypeEnum } from '@/utils/enums';
 import { useRoute, useRouter } from 'vue-router';
 import { IRangeForDatePicker } from 'sep-yui';
+import { ITagOption } from '@/components/interface';
 
 const useOrderSuppliersTable = (
   options?: IExtenstionOptions & {
@@ -44,6 +46,7 @@ const useOrderSuppliersTable = (
       rangeStart?: Date;
       rangeEnd?: Date;
       q?: string;
+      status?: EnumStatusOrder[];
     };
   }
 ) => {
@@ -92,18 +95,46 @@ const useOrderSuppliersTable = (
     searchString: string;
     type: number;
     items: IOrderSuppliersItem[];
+    status?: EnumStatusOrder[];
+    optionStatus: ITagOption<EnumStatusOrder>[];
   }>({
     isScrolling: false,
     page: 0,
     searchString: options?.filters?.q || '',
     type: options?.filters?.type || 3,
-    items: []
+    items: [],
+    status: options?.filters?.status || [],
+    optionStatus: [
+      {
+        label: 'В пути',
+        value: EnumStatusOrder.ordered,
+        type: 'yellow'
+      },
+
+      {
+        label: 'Отгружено',
+        type: 'green',
+        value: EnumStatusOrder.shipped
+      },
+
+      {
+        label: 'В архиве',
+        type: 'pink',
+        value: EnumStatusOrder.archive
+      },
+
+      {
+        label: 'Просрочено',
+        type: 'red',
+        value: EnumStatusOrder.overdue
+      }
+    ]
   });
 
   const selecteSwitchLabel = computed(() => getLabelByValue(state.type));
 
   watch(
-    [() => state.type, () => state.searchString, range],
+    [() => state.type, () => state.searchString, range, () => state.status],
     async () => {
       clearPagination();
       await fetchOrderSuppliers();
@@ -140,7 +171,8 @@ const useOrderSuppliersTable = (
         deliveries = await fetchDeliveries({
           page: state.page,
           dateRange: date,
-          searchString: state.searchString
+          searchString: state.searchString,
+          status: state.status
         });
       }
 
@@ -577,6 +609,15 @@ const useOrderSuppliersTable = (
     setPath();
   };
 
+  const unmountChangeStatus = (value: EnumStatusOrder[]): void => {
+    if (value.length) {
+      state.status = value;
+    } else {
+      state.status = [];
+    }
+    setPath();
+  };
+
   const handleRange = (range?: IRangeForDatePicker | null): void => {
     handleChange(range);
     setPath();
@@ -599,7 +640,9 @@ const useOrderSuppliersTable = (
 
       rangeEnd: range.value?.end ? range.value?.end.toString() : undefined,
 
-      type: state.type.toString()
+      type: state.type.toString(),
+
+      status: state.status || undefined
     };
 
     router.replace({
@@ -628,7 +671,8 @@ const useOrderSuppliersTable = (
     unmountSwitch,
     unmountSearch,
     unmountArchiveStockOrder,
-    selecteSwitchLabel
+    selecteSwitchLabel,
+    unmountChangeStatus
   };
 };
 

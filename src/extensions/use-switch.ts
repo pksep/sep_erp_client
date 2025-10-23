@@ -5,20 +5,26 @@ import { ref } from 'vue';
  * Composable функция для обработки YSwitch компонента с заменой значение на другое имя
  */
 const useSwitch = <T>(arrSwitchEntity: ISwtichItem<T>[]) => {
+  const types = ref(arrSwitchEntity.map(item => item.label));
+
   /**
-   * Из возвращаем необходимое значение при событии
+   * Возвращает значение по label
+   *
+   * Используется для события изменения в YSwitch
    * @param choosed
    * @returns
    */
-
-  const types = ref(arrSwitchEntity.map(item => item.label));
-
   const handleSwitch = (choosed: ISwitchEmitItem<T>): T | undefined => {
     const type = arrSwitchEntity.find(type => type.label === choosed.value);
 
     return type?.value;
   };
 
+  /**
+   * Возвращает label по значению
+   * @param value
+   * @returns
+   */
   const getLabelByValue = (value: T): string => {
     const type = arrSwitchEntity.find(type => type.value === value);
 

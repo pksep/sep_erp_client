@@ -170,7 +170,9 @@ const scaldChildren: RouteRecordRaw[] = [
       // Дата окончания
       rangeEnd: route.query.rangeEnd,
       // Тип выборки
-      type: route.query.type
+      type: route.query.type,
+      // Фильтр по статусу
+      status: route.query.status
     })
   },
 

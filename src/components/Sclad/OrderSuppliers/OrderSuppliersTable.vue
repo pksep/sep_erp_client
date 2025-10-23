@@ -314,10 +314,6 @@ th.order-suppliers-table__th {
   hyphens: auto;
 }
 
-.order-suppliers-table__row:nth-child(2n) {
-  background-color: var(--blue15);
-}
-
 .order-suppliers-table__search {
   max-width: 580px;
 }
