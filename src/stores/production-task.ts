@@ -459,14 +459,31 @@ export const useProductionTaskStore = defineStore('production_task', {
      * @param data
      * @returns
      */
-    async addingProductionTask(data: UpdateStatusProductionTaskEnumDtoZodType) {
-      const result = await Reqi(`api/production-task/add-items`, {
+    async addingProductionTaskPositions(data: any) {
+      const result = await Reqi(`api/production-task/create/operation/pos`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      return result;
+    },
+    async updateProductionTaskPositions(data: any) {
+      const result = await Reqi(`api/production-task/update/operation/pos`, {
         method: 'PUT',
         body: JSON.stringify(data),
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         }
+      });
+      return result;
+    },
+    async deleteProductionTaskPositions(id: number) {
+      const result = await Reqi(`api/production-task/ban/operation/pos/${id}`, {
+        method: 'DELETE'
       });
       return result;
     },

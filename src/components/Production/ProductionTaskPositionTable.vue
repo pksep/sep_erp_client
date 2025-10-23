@@ -529,6 +529,8 @@ const getItemWithAction = (
       {
         value: 'Удалить позицию',
         function: () => {
+          console.log(item);
+
           emit('unmount-delete', item.id);
         },
         style: {

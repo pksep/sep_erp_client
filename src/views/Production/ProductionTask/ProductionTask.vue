@@ -231,10 +231,10 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   // В одной позиции может быть 1 и тот же пользователь, поэтому в 1 позиции он должен быть уникальным
   if (productionOperationPos) {
     for (const productionOperation of productionOperationPos) {
-      const { operationPositions } = productionOperation;
+      const { operation_positions } = productionOperation;
       const unicalsUsers = new Set<number>();
 
-      unicalUsersInPZ(operationPositions, unicalsUsers);
+      unicalUsersInPZ(operation_positions, unicalsUsers);
     }
 
     await fetchTOpeartionList(
@@ -354,10 +354,10 @@ const filterByProductionTask = async (
     const { production_operation_pos } = item;
 
     for (const productionOperation of production_operation_pos) {
-      const { operationPositions } = productionOperation;
+      const { operation_positions } = productionOperation;
       const unicalsUsers = new Set<number>();
 
-      unicalUsersInPZ(operationPositions, unicalsUsers);
+      unicalUsersInPZ(operation_positions, unicalsUsers);
     }
   }
 };

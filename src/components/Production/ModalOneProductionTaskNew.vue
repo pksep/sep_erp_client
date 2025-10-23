@@ -184,7 +184,8 @@ import {
   DateMethods,
   dateToFormat,
   ModelProductionTask,
-  ModelUser
+  ModelUser,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -261,19 +262,27 @@ const unmountChangeQueue = (
   // получаем все операции
   const operationPos = state.task.production_operation_pos;
 
+  console.log(operationPos, items);
+
   // для каждой операции меняем очередь на новую
-  operationPos.forEach(pos => {
-    pos.idx = items.find(item => item.id === pos.id).queue;
+  operationPos.forEach(operation => {
+    operation.idx = items.find(
+      pos => operation[`${operation.type}_id`] === pos.id
+    ).queue;
   });
 
   // Сортируем операции по очереди
   operationPos.sort((a, b) => a.idx - b.idx);
+
+  console.log(operationPos);
 };
 
 const unmountChangeQuantity = (id: number, quantity: number): void => {
   if (!state.task) return;
+  console.log(state.task, id);
+
   const operation = state.task.production_operation_pos.find(
-    operation => operation.id === id
+    operation => operation[`${operation.type}_id`] === id
   );
 
   operation.quantity = quantity;
@@ -290,8 +299,17 @@ const unmountCloseModal = (): void => {
  * Обрабатывает удаление элемента из списка
  * @param id
  */
-const unmountDeletePosition = (id: number): void => {
+const unmountDeletePosition = async (id: number): Promise<void> => {
   if (!state.task) return;
+
+  // Отправляем запрос на удаление позиции
+  const operation = state.task.production_operation_pos.find(
+    operation => operation[`${operation.type}_id`] === id
+  );
+
+  console.log(operation);
+
+  await productionTaskStore.deleteProductionTaskPositions(operation.id);
 
   // Получаем операции
   const operations = state.task.production_operation_pos;
@@ -382,6 +400,11 @@ const setItems = (): void => {
         state.task.working_type,
         state.task.production_operation_pos.find(el => el.id === item.id)
       )
+    )
+    .filter(item =>
+      state.task.production_operation_pos.find(
+        operation => operation[`${operation.type}_id`] === item.id
+      )
     );
 };
 
@@ -390,7 +413,7 @@ const setItems = (): void => {
  */
 const setUsers = (): void => {
   state.task.production_operation_pos.forEach(operationPos => {
-    const { operationPositions } = operationPos;
+    const { operation_positions: operationPositions } = operationPos;
 
     const usersId = new Set();
 
@@ -442,6 +465,21 @@ const updateProductionTask = async (): Promise<void> => {
     production_operation_pos: state.task.production_operation_pos
   });
 
+  const promises = state.task.production_operation_pos.map(pos =>
+    productionTaskStore.updateProductionTaskPositions({
+      id: pos.id,
+      type: pos.type,
+      production_task_id: pos.production_task_id,
+      operation_positions: pos.operation_positions,
+      quantity: +pos.quantity,
+      idx: pos.idx,
+      ass_id: pos.ass_id,
+      metall_id: pos.metall_id
+    })
+  );
+
+  const results = await Promise.all(promises);
+
   // Выводим сообщение если произошла ошибка
   if (!res) {
     showMessage('', 'Произошла ошибка при обновлении задачи', 'e');
@@ -457,6 +495,7 @@ const updateProductionTask = async (): Promise<void> => {
  */
 const getProductionTaskFunc = async () => {
   state.task = await productionTaskStore.fetchProductionTaskById(props.id);
+  console.log(state.task);
 };
 
 const init = async (): Promise<void> => {
