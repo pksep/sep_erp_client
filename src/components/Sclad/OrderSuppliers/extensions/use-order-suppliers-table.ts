@@ -30,35 +30,46 @@ import {
   UnitsEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useEdizmStore } from '@/stores/edizm';
 import { ItemTypeEnum, ProductTypeEnum } from '@/utils/enums';
+import { useRoute, useRouter } from 'vue-router';
+import { IRangeForDatePicker } from 'sep-yui';
 
-const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
+const useOrderSuppliersTable = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      type?: number;
+      rangeStart?: Date;
+      rangeEnd?: Date;
+      q?: string;
+    };
+  }
+) => {
   const stockOrderStore = useStockOrderStore();
   const deliveriesStore = useDeliveriesStore();
   const edizmStore = useEdizmStore();
   const { allTypeEdizm } = storeToRefs(edizmStore);
 
   const { $tt } = useTransate();
-  const { range, handleChange: handleRange } = useCalendar({
+  const { range, handleChange } = useCalendar({
     defaultRange: {
-      start: new Date(),
-      end: new Date()
+      start: options?.filters?.rangeStart,
+      end: options?.filters?.rangeEnd
     }
   });
-  const { types: switchType, handleSwitch } = useSwitch([
+
+  const route = useRoute();
+  const router = useRouter();
+
+  const {
+    types: switchType,
+    handleSwitch,
+    getLabelByValue
+  } = useSwitch([
     {
-      label: 'Все',
-      value: 1
-    },
-    {
-      label: 'От поставщика',
-      value: 2
-    },
-    {
-      label: 'Только сборки',
+      label: 'Сборка',
       value: 3
     },
     {
@@ -66,8 +77,8 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       value: 4
     },
     {
-      label: 'Архив',
-      value: 5
+      label: 'Компания',
+      value: 2
     }
   ]);
 
@@ -79,16 +90,17 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     page: number;
     searchString: string;
-    // todo переделать потом на enum
     type: number;
     items: IOrderSuppliersItem[];
   }>({
     isScrolling: false,
     page: 0,
-    searchString: '',
-    type: 1,
+    searchString: options?.filters?.q || '',
+    type: options?.filters?.type || 3,
     items: []
   });
+
+  const selecteSwitchLabel = computed(() => getLabelByValue(state.type));
 
   watch(
     [() => state.type, () => state.searchString, range],
@@ -111,7 +123,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       const date = getTimeForRequest(range.value);
       let stocks = [];
 
-      if (state.type !== 2)
+      if (state.type !== 2) {
         stocks = await fetchStockOrder({
           isArchive,
           page: state.page,
@@ -120,33 +132,25 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
           modelsInclude: '[]',
           searchString: state.searchString
         });
+      }
 
       let deliveries = [];
 
-      if (![3, 4].includes(state.type))
+      if (state.type === 2) {
         deliveries = await fetchDeliveries({
           page: state.page,
           dateRange: date,
           searchString: state.searchString
         });
+      }
 
-      let newOrders = [];
+      const newOrders = [];
 
-      if (stocks) newOrders.push(...getOrderSuppliersItemByStock(stocks));
-      if (stocks)
+      if (stocks.length)
+        newOrders.push(...getOrderSuppliersItemByStock(stocks));
+
+      if (deliveries.length)
         newOrders.push(...getOrderSuppliersItemsByDeliveries(deliveries));
-
-      newOrders = newOrders.sort((a, b) => {
-        if (!a.numberOrder || !b.numberOrder) return 0;
-
-        const aNumber = a.numberOrder.split('-')[1];
-        const bNumber = b.numberOrder.split('-')[1];
-
-        if (aNumber < bNumber) return 1;
-        if (aNumber > bNumber) return -1;
-
-        return 0;
-      });
 
       state.items.push(...newOrders);
     };
@@ -233,7 +237,7 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       nameBadgesStatus = 'violet';
     }
 
-    let tooltipType: TOrderSuppliersTypeToolip = stock.type;
+    const tooltipType: TOrderSuppliersTypeToolip = stock.type;
     return {
       badgesStatus,
       dateArrival: '-',
@@ -554,6 +558,8 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     const type = handleSwitch(choosed);
 
     if (type) state.type = type;
+
+    setPath();
   };
 
   /**
@@ -568,6 +574,38 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
   const unmountSearch = (value: string): void => {
     state.searchString = value;
+    setPath();
+  };
+
+  const handleRange = (range?: IRangeForDatePicker | null): void => {
+    handleChange(range);
+    setPath();
+  };
+
+  /**
+   * Устанавливает в query путя значения фильтра
+   */
+  const setPath = (): void => {
+    const { name } = route;
+
+    const query = {
+      ...route.query,
+
+      q: state.searchString || undefined,
+
+      rangeStart: range.value?.start
+        ? range.value?.start.toString()
+        : undefined,
+
+      rangeEnd: range.value?.end ? range.value?.end.toString() : undefined,
+
+      type: state.type.toString()
+    };
+
+    router.replace({
+      name,
+      query
+    });
   };
 
   onMounted(async () => {
@@ -589,7 +627,8 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     switchType,
     unmountSwitch,
     unmountSearch,
-    unmountArchiveStockOrder
+    unmountArchiveStockOrder,
+    selecteSwitchLabel
   };
 };
 

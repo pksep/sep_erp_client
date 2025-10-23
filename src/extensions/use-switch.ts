@@ -19,9 +19,16 @@ const useSwitch = <T>(arrSwitchEntity: ISwtichItem<T>[]) => {
     return type?.value;
   };
 
+  const getLabelByValue = (value: T): string => {
+    const type = arrSwitchEntity.find(type => type.value === value);
+
+    return type?.label || '';
+  };
+
   return {
     types,
-    handleSwitch
+    handleSwitch,
+    getLabelByValue
   };
 };
 

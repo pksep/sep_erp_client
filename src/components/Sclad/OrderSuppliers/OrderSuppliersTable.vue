@@ -65,6 +65,7 @@
         class="order-suppliers-table__search"
         placeholder="Поиск по обозначению, наименованию и номеру заказа"
         show-history
+        v-model="state.searchValue"
         :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -208,10 +209,12 @@ const props = withDefaults(
   defineProps<
     {
       items: IOrderSuppliersItem[];
+      searchValue?: string;
     } & IDataTestidProp
   >(),
   {
-    dataTestid: 'OrderSuppliersTable'
+    dataTestid: 'OrderSuppliersTable',
+    searchValue: ''
   }
 );
 
@@ -221,10 +224,12 @@ const state = reactive<{
   selectedId: number | null;
   isShowOrdersModal: boolean;
   isShowCompanyModal: boolean;
+  searchValue: string;
 }>({
   selectedId: null,
   isShowOrdersModal: false,
-  isShowCompanyModal: false
+  isShowCompanyModal: false,
+  searchValue: props.searchValue
 });
 
 /**

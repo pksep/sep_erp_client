@@ -160,7 +160,18 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ordersuppliers',
     name: 'ordersuppliers',
     component: OrderSuppliers,
-    meta: { title: 'Заказаны у поставщиков' }
+    meta: { title: 'Заказаны у поставщиков' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+      // Дата начала
+      rangeStart: route.query.rangeStart,
+      // Дата окончания
+      rangeEnd: route.query.rangeEnd,
+      // Тип выборки
+      type: route.query.type
+    })
   },
 
   {
