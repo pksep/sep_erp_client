@@ -117,8 +117,6 @@ const props = defineProps<{
   status?: EnumStatusOrder[];
 }>();
 
-console.log(props);
-
 const {
   state: stateOrderSuppliersTable,
   range,
@@ -151,7 +149,11 @@ const {
     q: props.q,
     rangeStart: props.rangeStart ? new Date(props.rangeStart) : undefined,
     rangeEnd: props.rangeEnd ? new Date(props.rangeEnd) : undefined,
-    status: props.status ? props.status : undefined
+    status: props.status
+      ? Array.isArray(props.status)
+        ? props.status
+        : [props.status]
+      : undefined
   }
 });
 

@@ -89,6 +89,12 @@ const useOrderSuppliersTable = (
   const { getAllDeliveries, getAllDeliveriesCount } =
     storeToRefs(deliveriesStore);
 
+  const overdueOptionStatus = {
+    label: 'Просрочено',
+    type: 'red',
+    value: EnumStatusOrder.overdue
+  };
+
   const state = reactive<{
     isScrolling: boolean;
     page: number;
@@ -121,12 +127,6 @@ const useOrderSuppliersTable = (
         label: 'В архиве',
         type: 'pink',
         value: EnumStatusOrder.archive
-      },
-
-      {
-        label: 'Просрочено',
-        type: 'red',
-        value: EnumStatusOrder.overdue
       }
     ]
   });
@@ -161,7 +161,8 @@ const useOrderSuppliersTable = (
           typeFilter: state.type,
           dateRange: date,
           modelsInclude: '[]',
-          searchString: state.searchString
+          searchString: state.searchString,
+          status: state.status
         });
       }
 
@@ -246,8 +247,8 @@ const useOrderSuppliersTable = (
   const getOneOrderSupplyItem = (
     stock: ModelStockOrder
   ): IOrderSuppliersItem => {
-    const badgesStatus = stock.ban ? 'pink' : 'yellow';
-    const status = stock.ban
+    let badgesStatus: TOrderSuppliersBadges = stock.ban ? 'pink' : 'yellow';
+    let status = stock.ban
       ? $tt(
           `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.archive}`
         )
@@ -270,6 +271,29 @@ const useOrderSuppliersTable = (
     }
 
     const tooltipType: TOrderSuppliersTypeToolip = stock.type;
+
+    // Проверяем каждый заказ на отгрузку
+    if (stock.items) {
+      // Проходимся по каждому элементу в заказе и суммируем сколько сделано и сколько заказано
+      const sum = stock.items.reduce(
+        (acc, item) => {
+          acc.created += item.count_create;
+          acc.shipment += item.count_shipments;
+
+          return acc;
+        },
+        {
+          shipment: 0,
+          created: 0
+        }
+      );
+
+      // Если сделаного больше или равно заказаному, то заказ - отгружен
+      if (sum.created >= sum.shipment) {
+        badgesStatus = 'green';
+        status = 'Отгружено';
+      }
+    }
     return {
       badgesStatus,
       dateArrival: '-',
@@ -591,6 +615,8 @@ const useOrderSuppliersTable = (
 
     if (type) state.type = type;
 
+    setTypeOptions();
+
     setPath();
   };
 
@@ -651,10 +677,40 @@ const useOrderSuppliersTable = (
     });
   };
 
+  const setTypeOptions = (): void => {
+    // Если выбрана сборка или металлообработка
+    if ([4, 3].includes(state.type)) {
+      state.optionStatus = state.optionStatus.filter(
+        value => value.value !== EnumStatusOrder.overdue
+      );
+      // Если есть статусы пришедшие из route
+      if (state.status) {
+        // Ищем статус с "Просрочено"
+        const overdue = state.status.find(
+          value => value === EnumStatusOrder.overdue
+        );
+
+        // Если есть "Просрочено" убираем его
+        if (overdue) {
+          state.status = state.status.filter(
+            value => value !== EnumStatusOrder.overdue
+          );
+
+          // Обновляем query с фильтрами
+          setPath();
+        }
+      }
+    } else {
+      state.optionStatus = [...state.optionStatus, overdueOptionStatus];
+    }
+  };
+
   onMounted(async () => {
     if (allTypeEdizm.value.length === 0) {
       await edizmStore.getAllTypeEdizm();
     }
+
+    setTypeOptions();
   });
 
   return {
