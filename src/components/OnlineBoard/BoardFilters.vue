@@ -82,7 +82,6 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
   EntityTypes,
-  ModelOperation,
   ModelUser,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
