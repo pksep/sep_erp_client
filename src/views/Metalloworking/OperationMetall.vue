@@ -3,8 +3,14 @@
     <template #title> Операция: {{ state.nameOperaiton }} </template>
 
     <template #default>
-      <div class="operation-metall__content">
-        <TableOperationBody :type-operation-id="state.typeOperationId" />
+      <div
+        class="operation-metall__content"
+        data-testid="OperationMetall-Wrapper"
+      >
+        <TableOperationBody
+          :type-operation-id="state.typeOperationId"
+          data-testid="OperationMetall-Body"
+        />
       </div>
     </template>
   </BasePage>

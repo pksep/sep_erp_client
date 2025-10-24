@@ -380,10 +380,11 @@
         <div class="block">
           <h3 class="shCompit-title">Медиа файлы</h3>
 
-          <AttachFileComponentHorizontal
+          <AttachFileComponent
             class="attachment"
             v-model="state.documentsData"
             editable
+            horizontal
           />
         </div>
         <div
@@ -491,8 +492,8 @@
   />
   <ModalOpenFile
     :parametrs="{ id: state.selectedDocumentId }"
-    v-if="!!state.selectedDocumentId"
-    @unmount="state.selectedDocumentId = null"
+    :open="state.isShowFileModal"
+    @unmount-close="unmountCloseModal"
   />
 </template>
 
@@ -520,7 +521,6 @@ import { IModalShComlitProps } from './interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
-import AttachFileComponentHorizontal from '@/components/FileBase/AttachFileComponentHorizontal.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import print from 'print-js';
@@ -529,6 +529,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useRouter } from 'vue-router';
 import ModalComplect from '@/components/IssueShipment/ModalComplect.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -574,6 +575,7 @@ const state = reactive({
   tableDocumentKey: random(10, 999),
   dateShipmentsFakt: new Date().toLocaleDateString('ru-RU'),
   showCompanyModal: false,
+  isShowFileModal: false,
   selectedProductId: null,
   selectedDocumentId: null,
   selectedCopmanyId: null,
@@ -592,6 +594,7 @@ const state = reactive({
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
+  state.isShowFileModal = false;
   state.selectedProductId = null;
 };
 
@@ -979,5 +982,9 @@ table {
 
 :deep(.tooltip-yui-kit__hint) {
   --hint-width: 273px;
+}
+
+.attachment :deep(.drag-and-drop) {
+  --background: var(--white) !important;
 }
 </style>

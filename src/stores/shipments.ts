@@ -103,6 +103,17 @@ export const useShipmentStore = defineStore('shipments', {
 
       return res;
     },
+
+    async fetchShComplitByIdHead(id: number): Promise<boolean> {
+      const res = await Req(`api/shipments/shcomplite/${id}`, {
+        method: 'head'
+      });
+
+      if (!res) return false;
+
+      return true;
+    },
+
     async fetchShComplit(): Promise<ModelShComplit[]> {
       const res = await Req(`api/shipments/sh-check`);
       if (!res) return null;

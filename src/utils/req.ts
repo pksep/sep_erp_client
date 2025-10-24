@@ -1,37 +1,38 @@
 import { showMessage } from '@/utils/';
 import PATH_TO_SERVER from '@/utils/path';
-import { decompressJson } from '@sep-erp-server/zod-shared';
+import {
+  addFieldByCondition,
+  decompressJson
+} from '@sep-erp-server/zod-shared';
 import { parse } from 'content-type';
 
 export interface IReqOptions extends RequestInit {
   query?: any;
 }
 
-function getAuthHeader() {
-  let auth = null;
-  if (localStorage.getItem('auth'))
-    auth = JSON.parse(localStorage.getItem('auth'));
-  if (import.meta.env.DEV && (!auth || !auth?.token))
-    console.error('User not Authorized: ', auth);
-
-  const authHeader = {
-    Authorization: `Bearer ${auth?.token}`,
-    'user-id': `${auth?.id}`
-  };
-
-  return authHeader;
-}
-
 window.REQUEST_STATE = [];
 export default async function Req(path: string, options: IReqOptions = {}) {
-  const authHeader = getAuthHeader();
+  const defaultOptions: RequestInit = {
+    credentials: 'include'
+  };
+  const user = localStorage.getItem('auth')
+    ? JSON.parse(localStorage.getItem('auth'))
+    : null;
 
-  options.headers = options.headers
-    ? new Headers({
-        ...options.headers,
-        ...authHeader
-      })
-    : new Headers(authHeader);
+  const id = user?.id || null;
+
+  // Объединяем с пользовательскими настройками
+  options = {
+    ...defaultOptions,
+    ...options
+  };
+
+  // Если есть кастомные headers, создаем Headers объект
+
+  options.headers = new Headers({
+    ...addFieldByCondition(options.headers, options.headers),
+    ...addFieldByCondition(id, { 'user-id': `${id}` })
+  });
 
   if (options.query) {
     path = `${path}?` + new URLSearchParams(options.query).toString();
@@ -58,6 +59,11 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   setTimeout(() => window.watchRequest(newRequest), 1000);
 
+  if (options.method === 'head' || options.method === 'HEAD') {
+    if (!result.ok) return false;
+    return true;
+  }
+
   const encoding = result.headers.get('Content-Encoding');
 
   if (encoding === 'lz-string') {
@@ -79,6 +85,7 @@ export default async function Req(path: string, options: IReqOptions = {}) {
   }
 
   if (!result.ok) return null;
+
   // Получаем тип возвращаемого контента
   const type = parse(result.headers.get('Content-Type') || 'text/html');
 

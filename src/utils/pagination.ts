@@ -1,4 +1,4 @@
-import { IHandleScroll } from './types/types';
+import { IHandlePagination, IHandleScroll } from './types/types';
 
 /**
  * Поднимает текущее положение экрана пользователя на тот,
@@ -40,4 +40,12 @@ const handleScroll = async (data: IHandleScroll): Promise<void> => {
   }
 };
 
-export { handleScroll };
+const handlePagination = async (data: IHandlePagination): Promise<any> => {
+  if (data.itemsCount > data.itemsLength) {
+    return await data.fetchFunction();
+  }
+
+  return null;
+};
+
+export { handleScroll, handlePagination };

@@ -1,6 +1,14 @@
 <template>
-  <div ref="settingsRef" v-bind="$attrs" class="order-filter-settings">
-    <div class="order-filter-settings__types">
+  <div
+    ref="settingsRef"
+    v-bind="$attrs"
+    class="order-filter-settings"
+    :data-testid="`${props.dataTestid}-Settings`"
+  >
+    <div
+      class="order-filter-settings__types"
+      :data-testid="`${props.dataTestid}-Types`"
+    >
       <Chip
         v-if="isBuyerActive"
         name="order"
@@ -8,6 +16,7 @@
         v-model="orderType"
         :value="OrderTypeEnum.buyer"
         class="order-filter-settings__chip"
+        :data-testid="`${props.dataTestid}-Chip-Buyer`"
       >
         {{ $t('orderFilter.chips.shipment') }}
       </Chip>
@@ -19,6 +28,7 @@
         v-model="orderType"
         :value="OrderTypeEnum.sclad"
         class="order-filter-settings__chip"
+        :data-testid="`${props.dataTestid}-Chip-Storage`"
       >
         {{ $t('orderFilter.chips.storage') }}
       </Chip>
@@ -35,18 +45,20 @@
       @unmount-select="unmountSelect"
       @unmount-search="unmountSearch"
       @unmount-scroll="unmountScroll"
+      :data-testid="`${props.dataTestid}-Table`"
     />
 
     <ModalWorker
       :stock-order-id="state.enityId"
       :open="state.isShowStorageModal"
-      data-testid="ModalShipmentsToIzed-ModalWorker"
+      :data-testid="`${props.dataTestid}-ModalWorker`"
       @unmount-close="unmountCloseStorageModal"
     />
 
     <ModalShipments
       :open="state.isShowShipemntModal"
       :id-shipments="state.enityId"
+      :data-testid="`${props.dataTestid}-ModalShipments`"
       @unmount-close="unmountCloseShipemntModal"
     />
   </div>

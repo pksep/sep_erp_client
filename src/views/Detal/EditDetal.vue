@@ -59,6 +59,7 @@ const updateForEditDetal = async () => {
     responsible: state.getOneSelectDetal.responsibleId,
     attention: state.getOneSelectDetal.attention,
     discontinued: state.getOneSelectDetal.discontinued,
+    avaPath: state.getOneSelectDetal.ava_path,
     characteristic: characteristic,
     parametrs: state.getOneSelectDetal.parametrs,
     documents: state.getOneSelectDetal.documents,

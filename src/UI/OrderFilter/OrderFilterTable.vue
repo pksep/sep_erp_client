@@ -3,12 +3,19 @@
     v-bind="$attrs"
     ref="table"
     class="order-filter-table"
+    :data-testid="`${props.dataTestid}-OrderFilterTable`"
     :is-show-vertical-scroll
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRowNew class="order-filter-table__head-row">
-        <YTableTh class="order-filter-table__th order-filter-table__cell">
+      <YHeadTableRowNew
+        class="order-filter-table__head-row"
+        :data-testid="`${props.dataTestid}-HeadRow`"
+      >
+        <YTableTh
+          class="order-filter-table__th order-filter-table__cell"
+          :data-testid="`${props.dataTestid}-Th-Reset`"
+        >
           <div class="order-filter-table__cell-wrapper">
             <YTooltip
               position="top-right"
@@ -19,6 +26,7 @@
                 type="minor"
                 :disabled="disabledReset"
                 class="order-filter-table__button"
+                :data-testid="`${props.dataTestid}-Button-Reset`"
                 @click="handleResetSelected"
               >
                 <YIcon
@@ -26,13 +34,17 @@
                   :width="20"
                   :height="20"
                   class="order-filter-table__icon"
+                  :data-testid="`${props.dataTestid}-Icon-Reset`"
                 />
               </YButton>
             </YTooltip>
           </div>
         </YTableTh>
 
-        <YTableTh class="order-filter-table__th order-filter-table__cell">
+        <YTableTh
+          class="order-filter-table__th order-filter-table__cell"
+          :data-testid="`${props.dataTestid}-Th-Order`"
+        >
           <template v-if="props.typeEntity === OrderTypeEnum.buyer">
             {{ $t('orderFilter.table.headers.order') }}
           </template>
@@ -42,11 +54,17 @@
           </template>
         </YTableTh>
 
-        <YTableTh class="order-filter-table__th order-filter-table__cell">
+        <YTableTh
+          class="order-filter-table__th order-filter-table__cell"
+          :data-testid="`${props.dataTestid}-Th-UrgentDate`"
+        >
           {{ $t('orderFilter.table.headers.urgentDate') }}
         </YTableTh>
 
-        <YTableTh class="order-filter-table__th order-filter-table__cell">
+        <YTableTh
+          class="order-filter-table__th order-filter-table__cell"
+          :data-testid="`${props.dataTestid}-Th-PlaneDate`"
+        >
           {{ $t('orderFilter.table.headers.planeDate') }}
         </YTableTh>
       </YHeadTableRowNew>
@@ -58,6 +76,7 @@
         show-history
         :placeholder="$t('orderFilter.table.placeholder.search')"
         class="order-filter-table__search"
+        :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -67,18 +86,24 @@
       <YTableRowNew
         v-if="selectedItems.length"
         class="order-filter-table__row order-filter-table__row-selected"
+        :data-testid="`${props.dataTestid}-Row-Selected`"
       >
         <YTableTd
           colspan="4"
           class="order-filter-table__td order-filter-table__td-selected order-filter-table__td_non-padding"
+          :data-testid="`${props.dataTestid}-Td-Selected`"
         >
           <div class="order-filter-table__scroll-wrapper">
-            <table class="order-filter-table__selected-table">
+            <table
+              class="order-filter-table__selected-table"
+              :data-testid="`${props.dataTestid}-SelectedTable`"
+            >
               <tbody class="order-filter-table__selected-tbody">
                 <OrderFilterTableRow
                   v-for="item in selectedItems"
                   :key="item.id"
                   :item="item"
+                  :data-testid="`${props.dataTestid}-Row-${item.id}`"
                   @unmount-select="unmountSelect"
                   @unmount-click="unmountDblclick(item.id)"
                 />
@@ -92,6 +117,7 @@
         v-for="item in unSelecteItems"
         :key="item.id"
         :item="item"
+        :data-testid="`${props.dataTestid}-Row-${item.id}`"
         @unmount-select="unmountSelect"
         @unmount-click="unmountDblclick(item.id)"
       />

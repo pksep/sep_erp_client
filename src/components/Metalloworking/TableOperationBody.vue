@@ -1,16 +1,27 @@
 <template>
-  <div class="table-operation-body">
-    <div class="table-operation-body__content">
+  <div
+    class="table-operation-body"
+    :data-testid="`${props.dataTestid}-TableOperationBody`"
+  >
+    <div
+      class="table-operation-body__content"
+      :data-testid="`${props.dataTestid}-Content`"
+    >
       <OrderFilter
         class="table-operation-body__order-filter"
+        :data-testid="`${props.dataTestid}-OrderFilter`"
         :subtype-entity="[IzdType.detal]"
         @unmount-type="unmountChangeTypeOrderFilter"
         @unmount-select="unmountSelectOrderFilter"
       />
 
-      <div class="table-operation-body__filters">
+      <div
+        class="table-operation-body__filters"
+        :data-testid="`${props.dataTestid}-Filters`"
+      >
         <ParentFilter
           class="table-operation-body__parent-filter"
+          :data-testid="`${props.dataTestid}-ParentFilter`"
           :is-show-detal="false"
           @unmount-select="unmountChangePrantData"
         />
@@ -22,35 +33,46 @@
           :options="stateOperations.typeOptions"
           :multiply="false"
           class="table-operation-body__filter-type"
+          :data-testid="`${props.dataTestid}-FilterType`"
         />
       </div>
 
-      <div class="table-operation-body__table-wrapper">
+      <div
+        class="table-operation-body__table-wrapper"
+        :data-testid="`${props.dataTestid}-TableWrapper`"
+      >
         <TableOperation
           :selected-columns="stateOperations.selectedColumns"
           :items="stateOperations.items"
           class="table-operation-body__table"
+          :data-testid="`${props.dataTestid}-TableOperation`"
           @unmount-scroll="callPagination"
           @unmount-search="unmountSearch"
         />
       </div>
 
-      <div class="table-operation-body__buttons">
+      <div
+        class="table-operation-body__buttons"
+        :data-testid="`${props.dataTestid}-Buttons`"
+      >
         <YTooltip
           hint="Сначала закончите настройку столбцов"
           position="top-center"
           class="table-operation-body__tooltip"
+          :data-testid="`${props.dataTestid}-Tooltip`"
           :is-can-show="state.isShowColumnsSelect"
         >
           <YButton
             size="small"
             class="table-operation-body__button"
+            :data-testid="`${props.dataTestid}-Button-Columns`"
             :disabled="state.isShowColumnsSelect"
             @click="handleClickShowColumnsSelect"
           >
             <template #left-icon>
               <YIcon
                 class="table-operation-body__icon"
+                :data-testid="`${props.dataTestid}-Icon-Printer`"
                 name="printer"
                 width="16"
                 height="16"
@@ -61,11 +83,21 @@
           </YButton>
         </YTooltip>
 
-        <YButton size="small" class="table-operation-body__button" disabled>
+        <YButton
+          size="small"
+          class="table-operation-body__button"
+          :data-testid="`${props.dataTestid}-Button-Export`"
+          disabled
+        >
           Экспорт в EXCEL
         </YButton>
 
-        <YButton size="small" class="table-operation-body__button" disabled>
+        <YButton
+          size="small"
+          class="table-operation-body__button"
+          :data-testid="`${props.dataTestid}-Button-Request`"
+          disabled
+        >
           Сформировать заявку
         </YButton>
       </div>
@@ -75,6 +107,7 @@
           v-if="state.isShowColumnsSelect"
           translation-prefix="operation"
           class="table-operation-body__select-сolumn"
+          :data-testid="`${props.dataTestid}-ExportTable`"
           :columns="stateOperations.optionsSelectedColumns"
           @unmount-cancel="unmountCloseSelectColumn"
           @unmount-select="unmountSelectColumns"
@@ -83,7 +116,7 @@
       </ShiftTransition>
     </div>
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </div>
 </template>
 

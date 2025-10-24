@@ -2,8 +2,8 @@
   <YModal
     :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
-    @close="closeModal"
     class="modal-operation"
+    @close="closeModal"
   >
     <div
       ref="content"
@@ -410,7 +410,10 @@ import {
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
-import { IModalAddOperationProps } from '@/components/BaseDetal/interfaces/interfaces';
+import {
+  IModalAddOperationEmit,
+  IModalAddOperationProps
+} from '@/components/BaseDetal/interfaces/interfaces';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
 import { IzdType, ModelOperation } from '@sep-erp-server/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
@@ -420,7 +423,7 @@ import { RecourcesEntityEnum } from '@/utils/enums';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
-const emits = defineEmits(['close']);
+const emits = defineEmits<IModalAddOperationEmit>();
 const defaultOption = ref(null);
 
 type typeOfAttachment =
@@ -524,7 +527,7 @@ const setAttachment = (res: any) => {
   state.attachmentType = null;
 };
 
-const saveOperation = () => {
+const saveOperation = async (): Promise<void> => {
   if (!state.formData) state.formData = new FormData();
 
   if (state.name === null) {
@@ -561,13 +564,18 @@ const saveOperation = () => {
     'eqList',
     state.eqList.length ? JSON.stringify(state.eqList) : null
   );
+  let res;
   if (props.operation?.id && state.id) {
     state.formData.append('id', state.id);
-    operationStore.updateOperation(state.formData);
+    res = await operationStore.updateOperation(state.formData);
   } else {
-    operationStore.createOperation(state.formData);
+    res = await operationStore.createOperation(state.formData);
   }
   state.formData = new FormData();
+
+  if (res) {
+    emits('unmount-save', res);
+  }
   closeModal();
 };
 
@@ -582,7 +590,7 @@ onUnmounted(() => {
 const closeModal = () => {
   state.openModal = false;
 
-  emits('close');
+  emits('unmount-close');
 };
 
 onMounted(async () => {
