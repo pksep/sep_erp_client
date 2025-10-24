@@ -1,5 +1,10 @@
 <template>
-  <ModalRight v-bind="props" @close="closeModal" class="modal-comment">
+  <ModalRight
+    v-bind="props"
+    @close="closeModal"
+    class="modal-comment"
+    width="600px"
+  >
     <template #title>Комментарии</template>
     <div data-testid="Comments" class="comments-container">
       <div class="modal-comment__input">
