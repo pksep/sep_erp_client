@@ -174,7 +174,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, ref, onBeforeMount, watchEffect } from 'vue';
+import { reactive, computed, ref, onBeforeMount } from 'vue';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
