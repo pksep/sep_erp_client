@@ -132,7 +132,21 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ordertoway',
     name: 'ordertoway',
     component: OrderToWay,
-    meta: { title: 'Заказано/в пути' }
+    meta: { title: 'Заказано/в пути' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Тип заказа
+      type: route.query.type,
+
+      // Дата начала
+      rangeStart: route.query.rangeStart,
+
+      // Дата окончания
+      rangeEnd: route.query.rangeEnd
+    })
   },
 
   {

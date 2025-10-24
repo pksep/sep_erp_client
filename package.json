@@ -12,12 +12,12 @@
     "prepare": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js && lefthook install"
   },
   "dependencies": {
-    "@babel/eslint-parser": "^7.28.4",
+    "@babel/eslint-parser": "^7.28.5",
     "@fontsource-variable/inter": "^5.2.8",
     "@pksep/reqi": "^0.0.20",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.14.0",
-    "@sep-erp-server/zod-shared": "0.0.478",
+    "@sep-erp-server/zod-shared": "0.0.479",
     "@tiptap/core": "^3.7.2",
     "@tiptap/extension-image": "^3.7.2",
     "@tiptap/extension-link": "^3.7.2",

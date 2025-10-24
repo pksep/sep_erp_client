@@ -73,7 +73,7 @@
     </template>
 
     <template #body>
-      <OrderSuppliersTooltip
+      <OrderTooltip
         v-for="item in items"
         :key="item.id"
         :items="item.tooltips"
@@ -166,7 +166,7 @@
             </YTableTd>
           </YTableRow>
         </template>
-      </OrderSuppliersTooltip>
+      </OrderTooltip>
 
       <Teleport to="body">
         <ModalWorker
@@ -192,12 +192,12 @@
 <script setup lang="ts">
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IOrderSuppliersItem,
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import OrderSuppliersTooltip from '@/components/Sclad/OrderSuppliers/OrderSuppliersTooltip.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { reactive } from 'vue';
 

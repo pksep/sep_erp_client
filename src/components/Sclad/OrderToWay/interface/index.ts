@@ -1,8 +1,11 @@
-import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
-import { ModelDetal, ModelStockOrder } from '@sep-erp-server/zod-shared';
+import {
+  IOrderTooltip,
+  TOrderTypeTooltip
+} from '@/components/Sclad/Order/interface';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 export interface IOrderToWayTableProps {
-  orders: ModelStockOrder[];
+  items: IOrderToWayTableOrder[];
 }
 
 export interface IOrderToWayTableEmit {
@@ -10,28 +13,19 @@ export interface IOrderToWayTableEmit {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-search', value: string): void;
 }
-
-export type TOrderToWayTableOrder = OrderToWayProviderEnum;
 export type TOrderToWayTableOrderColor = 'blue' | 'violet' | 'green';
 
-export interface IOrderToWayTableOrder extends ModelStockOrder {
+export interface IOrderToWayTableOrder {
+  id: number;
   isSelected: boolean;
   numberOrder: string;
-  type: TOrderToWayTableOrder;
-  typeColor: TOrderToWayTableOrderColor;
+  numberBill?: string;
+  companyId?: number;
+  type?: StockOrderType | 'delivery';
+  typeColor?: TOrderToWayTableOrderColor;
+  tooltips: IOrderTooltip[];
+  tooltipType: TOrderTypeTooltip;
   name: string;
   sum: string;
-  items: IOrderToWayTooltip[];
-}
-
-export interface IOrderToWayTooltip
-  extends Pick<
-    ModelDetal,
-    'designation' | 'id' | 'name' | 'shipments_kolvo' | 'description'
-  > {
-  count_shipments: number;
-}
-
-export interface IOrderToWayTooltipProps {
-  items: IOrderToWayTooltip[];
+  createdAt: string;
 }

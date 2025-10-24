@@ -150,7 +150,7 @@
           </tr>
 
           <tr
-            class="order-suppliers-tooltip__row tooltip-table__tr"
+            class="order-suppliers-tooltip__row order-suppliers-tooltip__row_sum tooltip-table__tr"
             :data-testid="`${props.dataTestid}-TooltipTotalRow`"
           >
             <td
@@ -170,9 +170,9 @@
 
 <script setup lang="ts">
 import {
-  IOrderSuppliersTootilip,
-  TOrderSuppliersTypeToolip
-} from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+  IOrderTooltip,
+  TOrderTypeTooltip
+} from '@/components/Sclad/Order/interface';
 import BaseTooltip from '@/UI/Tooltip/BaseTooltip.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
@@ -185,13 +185,13 @@ defineOptions({
 const props = withDefaults(
   defineProps<
     {
-      items: IOrderSuppliersTootilip[];
-      type: TOrderSuppliersTypeToolip;
+      items: IOrderTooltip[];
+      type: TOrderTypeTooltip;
       totalSum: number;
     } & IDataTestidProp
   >(),
   {
-    dataTestid: 'OrderSuppliersTooltip'
+    dataTestid: 'OrderTooltip'
   }
 );
 
@@ -239,5 +239,19 @@ const countColumns = computed(() => {
 
 .order-suppliers-tooltip__table_delivery .order-suppliers-tooltip__th_type {
   width: 130px;
+}
+
+.order-suppliers-tooltip__row_sum {
+  position: sticky;
+  bottom: 0;
+}
+
+.order-suppliers-tooltip__row_sum .order-suppliers-tooltip__td {
+  border-top: 0.5px solid var(--white);
+}
+
+.order-suppliers-tooltip__row:has(+ .order-suppliers-tooltip__row_sum)
+  .order-suppliers-tooltip__td {
+  border-bottom: none;
 }
 </style>

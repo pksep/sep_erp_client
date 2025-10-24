@@ -6,19 +6,30 @@
 
     <template #default>
       <main class="order-to-way__main">
-        <YCalendar
-          is-range
-          :range
-          @change="handleRange"
-          class="order-to-way__calendar"
-        />
+        <YTooltip hint="Дата создания" position="top-center">
+          <YCalendar
+            is-range
+            :range
+            @change="handleRange"
+            class="order-to-way__calendar"
+          />
+        </YTooltip>
 
         <div class="order-to-way__content">
           <div class="order-to-way__table-wrapper">
+            <YSwitch
+              class="order-to-way__switch"
+              data-testid="OrderSuppliers-Main-Content-Switch"
+              theme="contrast"
+              :items="switchType"
+              :default-value="selecteSwitchLabel"
+              @change="unmountSwitch"
+            />
+
             <OrderToWayTable
               ref="table"
               class="order-to-way__table"
-              :orders="getStockOrders"
+              :items="stateTable.items"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelect"
@@ -70,14 +81,25 @@ import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
 
 const stockOrderStore = useStockOrderStore();
 
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string;
+  rangeEnd?: string;
+  type?: string;
+}>();
+
 const {
   fetchOrderToWay,
   callPagination,
-  state: stateOrderToWayTable,
   range,
   handleRange,
   clearPagination,
-  printOrders
+  printOrders,
+  unmountSearch,
+  switchType,
+  unmountSwitch,
+  selecteSwitchLabel,
+  state: stateTable
 } = useOrderToWayTable({
   decorators: {
     fetch: calle => {
@@ -100,6 +122,12 @@ const {
         calle();
       };
     }
+  },
+  filters: {
+    q: props.q,
+    rangeStart: props.rangeStart ? new Date(props.rangeStart) : undefined,
+    rangeEnd: props.rangeEnd ? new Date(props.rangeEnd) : undefined,
+    type: props.type ? Number(props.type) : undefined
   }
 });
 const getStockOrders = computed<ModelStockOrder[]>(
@@ -119,10 +147,6 @@ const state = reactive<{
 });
 
 const table = useTemplateRef<InstanceType<typeof OrderToWayTable>>('table');
-
-const unmountSearch = (value: string): void => {
-  stateOrderToWayTable.searchString = value;
-};
 
 const unmountSelect = (ids: number[]): void => {
   state.selectedIds = ids;
@@ -154,7 +178,8 @@ onUnmounted(() => {
 }
 
 .order-to-way__content,
-.order-to-way__main {
+.order-to-way__main,
+.order-to-way__table-wrapper {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -169,7 +194,7 @@ onUnmounted(() => {
   background-color: var(--white);
 }
 .order-to-way__table {
-  max-height: calc(100vh - 290px);
+  max-height: calc(100vh - 326px);
 
   border-radius: 10px;
 }
@@ -186,5 +211,9 @@ button.order-to-way__button {
 :deep(.order-to-way__calendar button.small) {
   padding: 0;
   min-height: auto;
+}
+
+.order-to-way__switch {
+  align-self: flex-start;
 }
 </style>

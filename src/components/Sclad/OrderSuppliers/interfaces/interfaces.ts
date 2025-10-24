@@ -1,3 +1,7 @@
+import {
+  IOrderTooltip,
+  TOrderTypeTooltip
+} from '@/components/Sclad/Order/interface';
 import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IModalActionEmit,
@@ -23,20 +27,6 @@ export interface ISelectTypeObjectProps extends IDataTestidProp {
   typeComing: string;
 }
 
-export type TOrderSuppliersTypeToolip =
-  | 'dilivery'
-  | StockOrderType.ass
-  | StockOrderType.metall;
-
-export interface IOrderSuppliersTootilip {
-  designation: string;
-  name: string;
-  quantity: number;
-  note: string;
-  typeLabel: string;
-  edShortName?: string;
-  sum: number;
-}
 export interface IOrderSuppliersTableEmit extends ITableEmit {
   (e: 'unmount-delete-stock-order', stockOrderId: number): void;
 }
@@ -59,8 +49,8 @@ export interface IOrderSuppliersItem {
   status: string;
   badgesStatus: TOrderSuppliersBadges;
   type: EnumOrderSuppliers;
-  tooltips: IOrderSuppliersTootilip[];
-  tooltipType: TOrderSuppliersTypeToolip;
+  tooltips: IOrderTooltip[];
+  tooltipType: TOrderTypeTooltip;
   totalSumInTooltip: number;
 }
 
