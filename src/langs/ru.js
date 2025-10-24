@@ -452,6 +452,15 @@ export default {
     [EntityTypes.detal]: 'Детали',
     [EntityTypes.material]: 'Материалы'
   },
+  revisionEntityTypes: {
+    product: 'Изделие',
+    cbed: 'Сборки',
+    detal: 'Детали',
+    material: 'Материалы',
+    instrument: 'Инструмент',
+    equipment: 'Оборудование',
+    inventary: 'Техника и инвентарь',
+  },
   staff: {
     table: {
       headers: {

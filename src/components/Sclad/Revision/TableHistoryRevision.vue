@@ -18,7 +18,11 @@
             >№</YTableTh
           >
           <YTableTh
-            v-if="props.typeObject !== EntityTypes.material"
+            v-if="
+              state.revisionTableItems.header[1].include?.includes(
+                props.typeObject
+              ) || state.revisionTableItems.header[1].include?.length === 0
+            "
             class="revision-history-table__th-designation"
             :data-testid="`${props.dataTestid}-TableRevision-TableHead-Designation`"
           >
@@ -60,7 +64,11 @@
             {{ key + 1 }}
           </YTableTd>
           <YTableTd
-            v-if="props.typeObject !== EntityTypes.material"
+            v-if="
+              state.revisionTableItems.header[1].include?.includes(
+                props.typeObject
+              ) || state.revisionTableItems.header[1].include?.length === 0
+            "
             :data-testid="`${props.dataTestid}-TableRevision-TableData-Designation`"
           >
             {{ item.entity?.designation || '-' }}
@@ -98,14 +106,6 @@
           >
             {{ getTimer(item.createdAt) }}
           </YTableTd>
-          <YTableTd
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-EntityType`"
-            class="center table__revision-table-td__name"
-          >
-            {{
-              $tt(`entityNames.${state?.selectedObject || EntityTypes.product}`)
-            }}
-          </YTableTd>
         </YTableRow>
       </template>
     </YTable>
@@ -122,7 +122,10 @@ import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
 import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
-import { revisionHistoryTableItems } from './revision-items';
+import {
+  revisionHistoryTableItems,
+  revisionTableItems
+} from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
@@ -138,6 +141,7 @@ const state = reactive({
   isFirstLoad: true,
   loader: false,
   revisionHistoryTableItems,
+  revisionTableItems,
   getRevisions: computed(() => scladStore.getRevisions),
   getRevisionCount: computed(() => scladStore.getRevisionCount),
   getUsers: computed(() => usersStore.getUsers),

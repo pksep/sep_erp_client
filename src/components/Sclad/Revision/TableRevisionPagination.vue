@@ -11,57 +11,74 @@
       @unmount-scroll="callPagination"
       :data-testid="`${props.dataTestid}-Table`"
       class="revision__table-pagination"
+      :column-count="
+        state.revisionTableItems.header[0].include.includes(props.typeObject)
+          ? 5
+          : state.revisionTableItems.header[1].include.includes(
+                props.typeObject
+              )
+            ? 4
+            : 3
+      "
     >
       <template #colspan>
         <col
-          class="revision__table-pagination__col-number"
-          v-if="props.typeObject === EntityTypes.product"
+          style="width: 130px"
+          v-if="
+            state.revisionTableItems.header[0].include.includes(
+              props.typeObject
+            ) || state.revisionTableItems.header[0].include.length === 0
+          "
         />
-        <col class="revision__table-pagination__col-designation" />
-        <col class="revision__table-pagination__col-name" />
-        <col class="revision__table-pagination__col-current" />
-        <col class="revision__table-pagination__col-actual" />
+        <col
+          style="width: 115px"
+          v-if="
+            state.revisionTableItems.header[1].include.includes(
+              props.typeObject
+            ) || state.revisionTableItems.header[1].include.length === 0
+          "
+        />
+        <col />
+        <col style="width: 80px" />
+        <col style="width: 115px" />
       </template>
 
       <template #head>
-        <YTableRow data-testid="TableRevisionPagination-TableRow-Header">
-          <YTableTh
-            :colspan="props.typeObject === EntityTypes.product ? '3' : '2'"
-            scope="col"
-            class="revision__table-pagination-title"
-            data-testid="TableRevisionPagination-TableHead-Title"
-          >
-            {{ props.title }}
-          </YTableTh>
-
-          <YTableTh
-            colspan="2"
-            scope="col"
-            class="revision__table-pagination-quantity"
-            data-testid="TableRevisionPagination-TableHead-Quantity"
-          >
-            {{ $tt('revision.table.quantity') }}
-          </YTableTh>
-        </YTableRow>
-
         <YTableRow data-testid="TableRevisionPagination-TableRow-Columns">
           <template
-            v-for="item of state.revisionTableItems.header"
+            v-for="(item, i) in state.revisionTableItems.header"
             :key="item.label"
           >
             <YTableTh
               v-if="
-                item.show === props.typeObject ||
-                item.show === 'both' ||
-                (props.typeObject !== EntityTypes.material &&
-                  item.show === 'noMaterial')
+                item.include.includes(props.typeObject) ||
+                item.include.length === 0
               "
-              :class="`${transformToClasses(item.label, ['revision', 'table'])} blue`"
+              :class="`${transformToClasses(item.label, ['revision', 'table'])}`"
               :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+              :rowspan="state.revisionTableItems.header.length - i >= 2 ? 2 : 1"
+              :colspan="state.revisionTableItems.header.length - i <= 1 ? 2 : 1"
             >
               {{ $tt(item.label) }}
             </YTableTh>
           </template>
+        </YTableRow>
+
+        <YTableRow data-testid="TableRevisionPagination-TableRow-Header">
+          <YTableTh
+            scope="col"
+            class="revision__table-pagination-current blue"
+            data-testid="TableRevisionPagination-TableHead-current"
+          >
+            {{ $tt('revision.table.current') }}
+          </YTableTh>
+          <YTableTh
+            scope="col"
+            class="revision__table-pagination-actual blue"
+            data-testid="TableRevisionPagination-TableHead-actual"
+          >
+            {{ $tt('revision.table.actual') }}
+          </YTableTh>
         </YTableRow>
       </template>
 
@@ -86,27 +103,33 @@
           :type="state.activeElements.has(item.id) && 'selected'"
         >
           <YTableTd
-            v-if="props.typeObject === EntityTypes.material"
-            data-testid="TableRevisionPagination-TableData-Type"
-          >
-            {{ item?.material?.name }}
-          </YTableTd>
-
-          <YTableTd
-            v-if="props.typeObject === EntityTypes.product"
+            v-if="
+              state.revisionTableItems.header[0].include.includes(
+                props.typeObject
+              ) || state.revisionTableItems.header[0].include.length === 0
+            "
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
             {{ item.articl || item.designation }}
           </YTableTd>
 
           <YTableTd
-            v-if="props.typeObject !== EntityTypes.material"
+            v-if="
+              state.revisionTableItems.header[1].include.includes(
+                props.typeObject
+              ) || state.revisionTableItems.header[1].include.length === 0
+            "
             data-testid="TableRevisionPagination-TableData-Designation"
           >
             {{ item?.designation }}
           </YTableTd>
 
           <YTableTd
+            v-if="
+              state.revisionTableItems.header[2].include.includes(
+                props.typeObject
+              ) || state.revisionTableItems.header[2].include.length === 0
+            "
             class="table__revision-table-td__name"
             data-testid="TableRevisionPagination-TableData-Name"
           >
@@ -198,12 +221,19 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import { EntityTypes, GetRemainsDtoZodType } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  EntityTypes,
+  GetRemainsDtoZodType
+} from '@sep-erp-server/zod-shared';
 import type {
   ITableRevisionPaginationProps,
   IRevisionEmits
 } from '@/components/Sclad/Revision/interfaces/interfaces';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { useInstrumentStore } from '@/stores/instrument';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useInventaryStore } from '@/stores/inventary';
 
 const route = useRoute();
 
@@ -211,6 +241,9 @@ const detalStore = useDetalStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const materialStore = useMaterialStore();
+const instrumentStore = useInstrumentStore();
+const equipmentStore = useEquipmentStore();
+const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
 const scladStore = useScladStore();
 const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
@@ -323,6 +356,12 @@ const updateData = async (entityId: number = null): Promise<void> => {
     cbedStore.addAllCbedPagination(result);
   } else if (props.typeObject === EntityTypes.material) {
     materialStore.pushAllMaterialsPagination(result);
+  } else if (props.typeObject === ActionEntityTypes.instrument) {
+    instrumentStore.pushAllInstrumentPagination(result);
+  } else if (props.typeObject === ActionEntityTypes.equipment) {
+    equipmentStore.pushAllEquipmentPagination(result);
+  } else if (props.typeObject === ActionEntityTypes.inventary) {
+    inventaryStore.pushAllInventaryPagination(result);
   }
 
   state.loader = false;
@@ -448,24 +487,6 @@ th.blue {
   }
 }
 
-table {
-  & th.revision__table-pagination-quantity {
-    width: 195px;
-  }
-
-  & col.revision__table-pagination__col-number {
-    width: 130px;
-  }
-
-  & & col.revision__table-pagination__col-current {
-    width: 80px;
-  }
-
-  & col.revision__table-pagination__col-actual {
-    width: 115px;
-  }
-}
-
 .revision__table-pagination:has(.scroll-wrapper__track_vertical) {
   margin-right: -9px;
   margin-left: 0;
@@ -474,5 +495,9 @@ table {
 .table__revision-table-td__name {
   overflow: hidden;
   overflow-wrap: break-word;
+}
+
+.revision__table-pagination-current {
+  border-left: 0.5px solid var(--border-grey) !important;
 }
 </style>
