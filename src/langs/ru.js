@@ -459,7 +459,7 @@ export default {
     material: 'Материалы',
     instrument: 'Инструмент',
     equipment: 'Оборудование',
-    inventary: 'Техника и инвентарь',
+    inventary: 'Техника и инвентарь'
   },
   staff: {
     table: {

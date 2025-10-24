@@ -294,7 +294,7 @@ export default {
     material: 'Materials',
     instrument: 'Instruments',
     equipment: 'Equipments',
-    inventary: 'Inventaries',
+    inventary: 'Inventaries'
   },
   staff: {
     table: {
