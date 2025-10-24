@@ -30,6 +30,7 @@
               ref="table"
               class="order-to-way__table"
               :items="stateTable.items"
+              :search-value="stateTable.searchString"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelect"
@@ -83,8 +84,8 @@ const stockOrderStore = useStockOrderStore();
 
 const props = defineProps<{
   q?: string;
-  rangeStart?: string;
-  rangeEnd?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
   type?: string;
 }>();
 
@@ -125,8 +126,16 @@ const {
   },
   filters: {
     q: props.q,
-    rangeStart: props.rangeStart ? new Date(props.rangeStart) : undefined,
-    rangeEnd: props.rangeEnd ? new Date(props.rangeEnd) : undefined,
+    rangeStart: props.rangeStart
+      ? new Date(props.rangeStart)
+      : props.rangeStart === null
+        ? null
+        : undefined,
+    rangeEnd: props.rangeEnd
+      ? new Date(props.rangeEnd)
+      : props.rangeEnd === null
+        ? null
+        : undefined,
     type: props.type ? Number(props.type) : undefined
   }
 });

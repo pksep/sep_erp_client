@@ -38,8 +38,8 @@ const useOrderSuppliersTable = (
   options?: IExtenstionOptions & {
     filters?: {
       type?: number;
-      rangeStart?: Date;
-      rangeEnd?: Date;
+      rangeStart?: Date | null;
+      rangeEnd?: Date | null;
       q?: string;
       status?: EnumStatusOrder[];
     };
@@ -51,8 +51,14 @@ const useOrderSuppliersTable = (
   const { $tt } = useTransate();
   const { range, handleChange } = useCalendar({
     defaultRange: {
-      start: options?.filters?.rangeStart || new Date(),
-      end: options?.filters?.rangeEnd || new Date()
+      start:
+        options?.filters?.rangeStart !== undefined
+          ? options.filters.rangeStart
+          : new Date(),
+      end:
+        options?.filters?.rangeEnd !== undefined
+          ? options.filters.rangeEnd
+          : new Date()
     }
   });
 
@@ -547,11 +553,9 @@ const useOrderSuppliersTable = (
 
       q: state.searchString || undefined,
 
-      rangeStart: range.value?.start
-        ? range.value?.start.toString()
-        : undefined,
+      rangeStart: range.value?.start ? range.value?.start.toString() : null,
 
-      rangeEnd: range.value?.end ? range.value?.end.toString() : undefined,
+      rangeEnd: range.value?.end ? range.value?.end.toString() : null,
 
       type: state.type.toString(),
 

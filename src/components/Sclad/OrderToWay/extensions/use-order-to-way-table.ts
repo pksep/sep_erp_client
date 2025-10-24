@@ -31,8 +31,8 @@ const useOrderToWayTable = (
   options?: IExtenstionOptions & {
     filters?: {
       q?: string;
-      rangeStart?: Date;
-      rangeEnd?: Date;
+      rangeStart?: Date | null;
+      rangeEnd?: Date | null;
       type: number;
     };
   }
@@ -50,10 +50,14 @@ const useOrderToWayTable = (
 
   const { range, handleChange } = useCalendar({
     defaultRange: {
-      start: options?.filters?.rangeStart
-        ? options.filters.rangeStart
-        : new Date(),
-      end: options?.filters?.rangeEnd ? options.filters.rangeEnd : new Date()
+      start:
+        options?.filters?.rangeStart !== undefined
+          ? options.filters.rangeStart
+          : new Date(),
+      end:
+        options?.filters?.rangeEnd !== undefined
+          ? options.filters.rangeEnd
+          : new Date()
     }
   });
 
@@ -406,11 +410,9 @@ const useOrderToWayTable = (
 
       type: state.type.toString(),
 
-      rangeStart: range.value?.start
-        ? range.value?.start.toString()
-        : undefined,
+      rangeStart: range.value?.start ? range.value?.start.toString() : null,
 
-      rangeEnd: range.value?.end ? range.value?.end.toString() : undefined
+      rangeEnd: range.value?.end ? range.value?.end.toString() : null
     };
 
     router.replace({

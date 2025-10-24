@@ -10,6 +10,7 @@ import {
   ModelDeliveries,
   ModelStockOrder,
   ModelStockOrderItem,
+  ModelWaybill,
   UnitsEnum
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -141,6 +142,73 @@ const useOrderTooltip = () => {
     return results;
   };
 
+  /**
+   * Получаем список всплывающих подсказок по накладной
+   * @param waybill
+   * @returns
+   */
+  const getTooltipByWaybill = (waybill: ModelWaybill): IOrderTooltip[] => {
+    const result: IOrderTooltip[] = waybill.waybill_product.map(product => {
+      let unitsType = '';
+
+      const edizm = allTypeEdizm.value.find(
+        type => type.name === 'Quantitative units'
+      );
+
+      if (edizm) {
+        const unit = edizm.edizm.find(edizm => edizm.id === product.ez_id);
+        unitsType = $tt('unitDefignation', unit.short_name);
+      }
+
+      const designation =
+        product?.cbed?.designation ||
+        product?.product?.designation ||
+        product?.detal?.designation ||
+        '-';
+      const name =
+        product?.cbed?.name ||
+        product?.product?.name ||
+        product?.material?.name ||
+        product?.detal?.name ||
+        product?.equipment?.name ||
+        product?.instrument?.name ||
+        product?.inventary?.name ||
+        product?.tools?.name ||
+        '-';
+
+      let typeLabel: ProductTypeEnum | ItemTypeEnum = ProductTypeEnum.detal;
+
+      if (product?.cbed) typeLabel = ProductTypeEnum.cbed;
+      if (product?.product) typeLabel = ProductTypeEnum.product;
+      if (product?.detal) typeLabel = ProductTypeEnum.detal;
+      if (product.material) typeLabel = ItemTypeEnum.material;
+      if (product.equipment) typeLabel = ItemTypeEnum.equipment;
+      if (product.instrument) typeLabel = ItemTypeEnum.instrument;
+      if (product.inventary) typeLabel = ItemTypeEnum.inventary;
+
+      return {
+        designation,
+        name,
+        note: product.description,
+        quantity: product.quantity,
+        sum: product.sum,
+        typeLabel,
+        edShortName: unitsType
+      };
+    });
+
+    return result;
+  };
+
+  const getTooltipTotalSumByWaybill = (waybill: ModelWaybill): number => {
+    const product = waybill.waybill_product;
+    let count = 0;
+    for (const prod of product) {
+      count = count + Number(prod.sum);
+    }
+    return count;
+  };
+
   onMounted(async () => {
     if (allTypeEdizm.value.length === 0) {
       await edizmStore.getAllTypeEdizm();
@@ -150,7 +218,9 @@ const useOrderTooltip = () => {
   return {
     getTooltipByStockOrderItems,
     getTooltipTypeByStockOrder,
-    getTooltipItemsByDelivery
+    getTooltipItemsByDelivery,
+    getTooltipByWaybill,
+    getTooltipTotalSumByWaybill
   };
 };
 

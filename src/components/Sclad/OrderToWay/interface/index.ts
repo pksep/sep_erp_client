@@ -2,9 +2,10 @@ import {
   IOrderTooltip,
   TOrderTypeTooltip
 } from '@/components/Sclad/Order/interface';
+import { ITableProps } from '@/UI/interfaces/interfaces';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 
-export interface IOrderToWayTableProps {
+export interface IOrderToWayTableProps extends ITableProps {
   items: IOrderToWayTableOrder[];
 }
 

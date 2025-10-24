@@ -47,7 +47,16 @@ const scaldChildren: RouteRecordRaw[] = [
     component: ComingToSclad,
     meta: {
       title: 'Приход на склад от поставщиков и производства'
-    }
+    },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+      // Дата начала
+      rangeStart: route.query.rangeStart,
+      // Дата окончания
+      rangeEnd: route.query.rangeEnd
+    })
   },
 
   {

@@ -187,7 +187,7 @@ const state = reactive<{
 }>({
   orders: [],
   isAllSelected: false,
-  searchString: '',
+  searchString: props.searchValue || '',
   isShowCompanyModal: false,
   selectedId: null
 });

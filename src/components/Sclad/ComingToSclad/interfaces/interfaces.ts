@@ -17,6 +17,10 @@ import {
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
+import {
+  IOrderTooltip,
+  TOrderTypeTooltip
+} from '@/components/Sclad/Order/interface';
 
 export interface IModalKitsListProps extends IDataTestidProp, IYModal {
   assemblyId: number | null;
@@ -88,6 +92,9 @@ export interface IComingToScladWaybill extends ModelWaybill {
   providerName: string;
   providerType: TComingToScladWaybillProvider;
   titleFile: ModelDocuments | null;
+  tooltips: IOrderTooltip[];
+  tooltipType: TOrderTypeTooltip;
+  tooltipTotalSum: number;
   sum: string;
 }
 
@@ -97,11 +104,6 @@ export interface IComingToScladWaybillWithActions
     value: string;
     function: () => void;
   }[];
-}
-
-export interface IComingToScladTooltipProps extends IDataTestidProp {
-  product: ModelWaybillProduct[];
-  type: WaybilTypeComingEnums;
 }
 
 export interface IUpComingTableProps extends IDataTestidProp {
