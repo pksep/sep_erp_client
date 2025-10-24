@@ -281,8 +281,6 @@ const unmountChangeQueue = (
     ass_id: pos.ass_id,
     metall_id: pos.metall_id
   });
-
-  console.log(operationPos);
 };
 
 const unmountChangeQuantity = (id: number, quantity: number): void => {
@@ -323,8 +321,6 @@ const unmountDeletePosition = async (id: number): Promise<void> => {
   const operation = state.task.production_operation_pos.find(
     operation => operation[`${operation.type}_id`] === id
   );
-
-  console.log(operation);
 
   await productionTaskStore.deleteProductionTaskPositions(operation.id);
 
@@ -496,7 +492,6 @@ const updateProductionTask = async (): Promise<void> => {
  */
 const getProductionTaskFunc = async () => {
   state.task = await productionTaskStore.fetchProductionTaskById(props.id);
-  console.log(state.task);
 };
 
 const init = async (): Promise<void> => {

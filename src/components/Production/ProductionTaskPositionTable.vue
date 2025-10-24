@@ -503,7 +503,6 @@ const handleChangeQuantity = (): void => {
 
 const updateQuantity = (entity: IProductionTaskPositionWithAction): void => {
   state.selectedEntityForDialog = entity;
-  console.log(entity);
 };
 
 const init = (): void => {
@@ -552,8 +551,6 @@ const getItemWithAction = (
       {
         value: 'Удалить позицию',
         function: () => {
-          console.log(item);
-
           emit('unmount-delete', item.id);
         },
         style: {
