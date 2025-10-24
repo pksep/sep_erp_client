@@ -50,6 +50,12 @@
               class="modal-one-product-task__description minor"
               v-model="state.task.description"
             />
+            <YButton
+              class="modal-one-product-task__button"
+              @click="handleRefresh"
+            >
+              Обновить
+            </YButton>
           </div>
         </div>
 
@@ -111,15 +117,6 @@
 
     <template #right-buttons>
       <div class="modal-one-product-task__buttons">
-        <YButton
-          class="modal-one-product-task__button"
-          type="outline"
-          autofocus
-          @click="handleRefresh"
-        >
-          Обновить
-        </YButton>
-
         <YButton class="modal-one-product-task__button" type="outline" disabled>
           <template #left-icon>
             <YIcon
@@ -184,8 +181,7 @@ import {
   DateMethods,
   dateToFormat,
   ModelProductionTask,
-  ModelUser,
-  StockOrderType
+  ModelUser
 } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -256,13 +252,12 @@ const unmountAddPosition = async (): Promise<void> => {
  * @param items
  */
 const unmountChangeQueue = (
-  items: IProductionTaskPositionQueueItem[]
+  items: IProductionTaskPositionQueueItem[],
+  newIndex: number
 ): void => {
   if (!state.task) return;
   // получаем все операции
   const operationPos = state.task.production_operation_pos;
-
-  console.log(operationPos, items);
 
   // для каждой операции меняем очередь на новую
   operationPos.forEach(operation => {
@@ -274,18 +269,40 @@ const unmountChangeQueue = (
   // Сортируем операции по очереди
   operationPos.sort((a, b) => a.idx - b.idx);
 
+  const pos = state.task.production_operation_pos[newIndex];
+
+  productionTaskStore.updateProductionTaskPositions({
+    id: pos.id,
+    type: pos.type,
+    production_task_id: pos.production_task_id,
+    operation_positions: pos.operation_positions,
+    quantity: +pos.quantity,
+    idx: newIndex,
+    ass_id: pos.ass_id,
+    metall_id: pos.metall_id
+  });
+
   console.log(operationPos);
 };
 
 const unmountChangeQuantity = (id: number, quantity: number): void => {
   if (!state.task) return;
-  console.log(state.task, id);
 
-  const operation = state.task.production_operation_pos.find(
+  const pos = state.task.production_operation_pos.find(
     operation => operation[`${operation.type}_id`] === id
   );
 
-  operation.quantity = quantity;
+  pos.quantity = quantity;
+  productionTaskStore.updateProductionTaskPositions({
+    id: pos.id,
+    type: pos.type,
+    production_task_id: pos.production_task_id,
+    operation_positions: pos.operation_positions,
+    quantity: +pos.quantity,
+    idx: pos.idx,
+    ass_id: pos.ass_id,
+    metall_id: pos.metall_id
+  });
 };
 
 /**
@@ -461,24 +478,8 @@ const updateProductionTask = async (): Promise<void> => {
   const res = await productionTaskStore.fetchUpdateProductionTask({
     productionTaskId: state.task.id,
     description: state.task?.description || '',
-    dueDate: dateMethods.formatToPostgresTimeFromat(date.value),
-    production_operation_pos: state.task.production_operation_pos
+    dueDate: dateMethods.formatToPostgresTimeFromat(date.value)
   });
-
-  const promises = state.task.production_operation_pos.map(pos =>
-    productionTaskStore.updateProductionTaskPositions({
-      id: pos.id,
-      type: pos.type,
-      production_task_id: pos.production_task_id,
-      operation_positions: pos.operation_positions,
-      quantity: +pos.quantity,
-      idx: pos.idx,
-      ass_id: pos.ass_id,
-      metall_id: pos.metall_id
-    })
-  );
-
-  const results = await Promise.all(promises);
 
   // Выводим сообщение если произошла ошибка
   if (!res) {
@@ -623,6 +624,7 @@ watch(
 
 button.modal-one-product-task__button {
   gap: 10px;
+  align-self: flex-end;
 }
 
 :deep(button.modal-one-product-task__button span) {
