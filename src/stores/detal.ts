@@ -117,7 +117,7 @@ export const useDetalStore = defineStore('detal', {
     async fetchIncludesDetal(
       data: GetIncludeDetalDtoType & { id: number }
     ): Promise<ModelDetal> {
-      const res = await Req(`api/detal/getinclude/${data.id}`, {
+      const res = await Req(`api/detal/get-include/${data.id}`, {
         method: 'post',
         headers: {
           Accept: 'application/json',

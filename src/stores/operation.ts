@@ -19,7 +19,7 @@ export const useOperationStore = defineStore('operation', {
   },
   actions: {
     async createTypeOperation(data: CreateTypeOperationDto): Promise<void> {
-      const res = await Req(`api/operation/typeoperation`, {
+      const res = await Req(`api/operation/type`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -48,7 +48,7 @@ export const useOperationStore = defineStore('operation', {
       return res;
     },
     async updateTypeOperation(data: UpdateTypeOperationDto): Promise<void> {
-      const res = await Req(`api/operation/typeoperation/update`, {
+      const res = await Req(`api/operation/type/update`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -63,7 +63,7 @@ export const useOperationStore = defineStore('operation', {
       }
     },
     async getAllTypeOperations(light = false): Promise<ModelTypeOperation[]> {
-      const res = await Req(`api/operation/typeoperation/${light}`);
+      const res = await Req(`api/operation/type/${light}`);
       if (!res) return null;
 
       this.addListTypeOperations(res);
@@ -81,14 +81,14 @@ export const useOperationStore = defineStore('operation', {
     async getAllTypeOperationsStatic({
       forWorking = 'metall'
     }): Promise<ITypeOperationInWork[]> {
-      const res = await Req(`api/operation/typeoperation/static/${forWorking}`);
+      const res = await Req(`api/operation/type/static/${forWorking}`);
       if (!res) return null;
 
       this.addListTypeOperations(res);
       return res;
     },
     async deleteTypeOperation(id: number): Promise<ModelTypeOperation> {
-      const res = await Req(`api/operation/typeoperation/${id}`, {
+      const res = await Req(`api/operation/type/${id}`, {
         method: 'delete'
       });
       if (!res) return null;

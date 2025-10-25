@@ -83,13 +83,13 @@ export const useDeficitStore = defineStore('deficit', {
       return res;
     },
     async getShipmentsForOneMaterial(id) {
-      const res = await Req(`api/deficits/materialonecshipments/${id}`);
+      const res = await Req(`api/deficits/material-one-shipments/${id}`);
       if (!res) return null;
 
       return res;
     },
     async fetchMatRemParent(id) {
-      const res = await Req(`api/deficits/materialparents/${id}`);
+      const res = await Req(`api/deficits/material-parents/${id}`);
       if (!res) return null;
 
       return res;

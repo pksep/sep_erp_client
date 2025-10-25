@@ -197,7 +197,7 @@ export const useShipmentStore = defineStore('shipments', {
       id: number;
       includes: string[];
     }): Promise<ModelShipments> {
-      const res = await Req(`api/shipments/getinclude/${data.id}/`, {
+      const res = await Req(`api/shipments/get-include/${data.id}/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',

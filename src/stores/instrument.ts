@@ -261,7 +261,7 @@ export const useInstrumentStore = defineStore('instrument', {
     async updateNameInstrument(
       data: UpdateNameInstrumentDtoType
     ): Promise<ModelNameInstrument> {
-      const res = await Req(`api/instrument/nameinstrument/update`, {
+      const res = await Req(`api/instrument/name-instrument/update`, {
         method: 'post',
         body: data
       });
@@ -289,7 +289,7 @@ export const useInstrumentStore = defineStore('instrument', {
     async getAllNameInstrumentArchive(
       data: IGetArchiveEntities
     ): Promise<void> {
-      const res = await Req(`api/instrument/nameinstrument/archive/`, {
+      const res = await Req(`api/instrument/name-instrument/archive/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
