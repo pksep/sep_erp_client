@@ -51,7 +51,6 @@ export interface IOrderSuppliersItem {
   type: EnumOrderSuppliers;
   tooltips: IOrderTooltip[];
   tooltipType: TOrderTypeTooltip;
-  totalSumInTooltip: number;
 }
 
 export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {

@@ -187,7 +187,6 @@ const props = withDefaults(
     {
       items: IOrderTooltip[];
       type: TOrderTypeTooltip;
-      totalSum: number;
     } & IDataTestidProp
   >(),
   {
@@ -211,6 +210,10 @@ const countColumns = computed(() => {
       return 4;
   }
 });
+
+const totalSum = computed(() =>
+  props.items.reduce((acc, item) => acc + item.sum, 0)
+);
 </script>
 
 <style scoped>

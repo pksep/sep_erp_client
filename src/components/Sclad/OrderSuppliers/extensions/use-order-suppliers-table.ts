@@ -259,10 +259,6 @@ const useOrderSuppliersTable = (
         );
     const tooltips = getTooltipByStockOrderItems(stock.items);
 
-    const totalSumInTooltip = tooltips.reduce((acc, item) => {
-      return acc + item.sum;
-    }, 0);
-
     const name =
       stock.type === StockOrderType.ass ? 'Сборка' : 'Металлообработка';
 
@@ -312,8 +308,7 @@ const useOrderSuppliersTable = (
       type: EnumOrderSuppliers.stock,
       status,
       tooltips,
-      tooltipType,
-      totalSumInTooltip
+      tooltipType
     };
   };
 
@@ -388,8 +383,7 @@ const useOrderSuppliersTable = (
       sum: delivery.count,
       tooltips,
       tooltipType: 'dilivery',
-      type: EnumOrderSuppliers.provider,
-      totalSumInTooltip
+      type: EnumOrderSuppliers.provider
     };
   };
 

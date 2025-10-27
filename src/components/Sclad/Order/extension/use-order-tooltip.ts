@@ -209,6 +209,15 @@ const useOrderTooltip = () => {
     return count;
   };
 
+  const getTooltipTotalSumByDelivery = (delivery: ModelDeliveries): number => {
+    const product = delivery.delivery_position_list;
+    let count = 0;
+    for (const prod of product) {
+      count = count + Number(prod.sum);
+    }
+    return count;
+  };
+
   onMounted(async () => {
     if (allTypeEdizm.value.length === 0) {
       await edizmStore.getAllTypeEdizm();
@@ -220,7 +229,8 @@ const useOrderTooltip = () => {
     getTooltipTypeByStockOrder,
     getTooltipItemsByDelivery,
     getTooltipByWaybill,
-    getTooltipTotalSumByWaybill
+    getTooltipTotalSumByWaybill,
+    getTooltipTotalSumByDelivery
   };
 };
 

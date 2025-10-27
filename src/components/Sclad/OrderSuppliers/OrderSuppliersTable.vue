@@ -78,7 +78,6 @@
         :key="item.id"
         :items="item.tooltips"
         :type="item.tooltipType"
-        :total-sum="item.totalSumInTooltip"
         :data-testid="`${props.dataTestid}-Tooltip${item.id}`"
       >
         <template #default="{ handleMouseLeave, handleMouseEnter }">

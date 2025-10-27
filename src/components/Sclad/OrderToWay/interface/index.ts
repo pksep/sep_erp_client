@@ -27,6 +27,7 @@ export interface IOrderToWayTableOrder {
   typeColor?: TOrderToWayTableOrderColor;
   tooltips: IOrderTooltip[];
   tooltipType: TOrderTypeTooltip;
+  tooltipTotalSum?: number;
   name: string;
   sum: string;
   createdAt: string;
