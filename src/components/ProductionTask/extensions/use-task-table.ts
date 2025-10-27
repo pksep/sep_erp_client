@@ -98,8 +98,6 @@ const useTaskTable = (options?: IExtenstionOptions) => {
    * @returns
    */
   const clearPagination = () => {
-    console.log('clearPagination');
-    
     const func = (): void => {
       productionTaskStore.cleanProductionTask();
       state.page = 0;
