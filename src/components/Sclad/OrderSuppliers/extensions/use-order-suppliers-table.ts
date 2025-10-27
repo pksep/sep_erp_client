@@ -581,7 +581,8 @@ const useOrderSuppliersTable = (
         }
       }
     } else {
-      state.optionStatus = [...state.optionStatus, overdueOptionStatus];
+      if (!state.optionStatus.includes(overdueOptionStatus))
+        state.optionStatus = [...state.optionStatus, overdueOptionStatus];
     }
   };
 
