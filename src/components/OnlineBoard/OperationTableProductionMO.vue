@@ -568,11 +568,9 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
-import { convertUTCToLocal } from '@/utils/date/get-utc-date';
 import {
   getLocalDate,
   getLocalDateAndTime,
-  getLocalTime
 } from '@/utils/date/date-to-locale';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 

@@ -177,7 +177,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
-
       if (data.page) {
         this.pushOnlineBoardProductionMOItems(result.rows, result.count);
       } else {
