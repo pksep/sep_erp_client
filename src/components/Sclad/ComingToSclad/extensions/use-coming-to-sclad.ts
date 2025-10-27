@@ -10,6 +10,7 @@ import { handleScroll } from '@/utils/pagination';
 import {
   dateToFormat,
   ModelWaybill,
+  StockOrderType,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -19,6 +20,8 @@ import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-toolti
 import { useRoute, useRouter } from 'vue-router';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { IRangeForDatePicker } from 'sep-yui';
+import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
 
 const useComingToSclad = (
   options?: IExtenstionOptions & {
@@ -31,7 +34,7 @@ const useComingToSclad = (
 ) => {
   const waybillsStore = useWaybillsStore();
   const { $tt } = useTransate();
-  const { range, handleChange: handleRange } = useCalendar({
+  const { range, handleChange } = useCalendar({
     defaultRange: {
       start:
         options?.filters?.rangeStart !== undefined
@@ -180,6 +183,14 @@ const useComingToSclad = (
       const tooltips = getTooltipByWaybill(waybill);
       const tooltipTotalSum = getTooltipTotalSumByWaybill(waybill);
 
+      let tooltipType: TOrderTypeTooltip = 'dilivery';
+
+      if (waybill.type_сoming === WaybilTypeComingEnums.cbed) {
+        tooltipType = StockOrderType.ass;
+      } else if (waybill.type_сoming === WaybilTypeComingEnums.metal) {
+        tooltipType = StockOrderType.metall;
+      }
+
       return {
         ...waybill,
         arrivalDate,
@@ -189,7 +200,7 @@ const useComingToSclad = (
         sum,
         tooltips,
         tooltipTotalSum,
-        tooltipType: 'dilivery'
+        tooltipType
       };
     });
 
@@ -254,6 +265,11 @@ const useComingToSclad = (
     const type = handleSwitch(choosed);
 
     if (type) state.typeComing = type;
+    setPath();
+  };
+
+  const handleRange = (range?: IRangeForDatePicker | null): void => {
+    handleChange(range);
     setPath();
   };
 

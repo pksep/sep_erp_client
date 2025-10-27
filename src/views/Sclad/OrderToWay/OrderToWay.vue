@@ -1,25 +1,36 @@
 <template>
-  <BasePage class="order-to-way">
+  <BasePage class="order-to-way" data-testid="OrderToWay">
     <template #title>
       {{ $t('sclad.transit') }}
     </template>
 
     <template #default>
-      <main class="order-to-way__main">
-        <YTooltip hint="Дата создания" position="top-center">
+      <div class="order-to-way__main" data-testid="OrderToWay-Main">
+        <YTooltip
+          hint="Дата создания"
+          position="top-center"
+          data-testid="OrderToWay-Main-Tooltip"
+        >
           <YCalendar
             is-range
+            class="order-to-way__calendar"
+            data-testid="OrderToWay-Main-Tooltip-Calendar"
             :range
             @change="handleRange"
-            class="order-to-way__calendar"
           />
         </YTooltip>
 
-        <div class="order-to-way__content">
-          <div class="order-to-way__table-wrapper">
+        <div
+          class="order-to-way__content"
+          data-testid="OrderToWay-Main-Content"
+        >
+          <div
+            class="order-to-way__table-wrapper"
+            data-testid="OrderToWay-Main-Content-TableWrapper"
+          >
             <YSwitch
               class="order-to-way__switch"
-              data-testid="OrderSuppliers-Main-Content-Switch"
+              data-testid="OrderSuppliers-Main-Content-TableWrapper-Switch"
               theme="contrast"
               :items="switchType"
               :default-value="selecteSwitchLabel"
@@ -29,6 +40,7 @@
             <OrderToWayTable
               ref="table"
               class="order-to-way__table"
+              data-testid="OrderToWay-Main-Content-TableWrapper-Table"
               :items="stateTable.items"
               :search-value="stateTable.searchString"
               @unmount-scroll="callPagination"
@@ -41,6 +53,7 @@
             :disabled="!isCanPrint"
             class="order-to-way__button"
             size="small"
+            data-testid="OrderToWay-Main-Content-Button"
             @click="handlePrint"
           >
             <template #default>Печать</template>
@@ -51,16 +64,14 @@
                 width="16"
                 heihgt="16"
                 name="printer"
+                data-testid="OrderToWay-Main-Content-Button-Icon"
               />
             </template>
           </YButton>
         </div>
-      </main>
+      </div>
 
-      <Loader
-        v-if="state.loader"
-        data-testid="OrderToWay-Loader-LoadingIndicator"
-      />
+      <Loader v-if="state.loader" data-testid="OrderToWay-Loader" />
     </template>
   </BasePage>
 </template>

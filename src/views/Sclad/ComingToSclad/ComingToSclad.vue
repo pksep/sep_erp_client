@@ -14,11 +14,15 @@
           class="coming-to-sclad__filters"
           data-testid="ComingToSclad-Main-Filters"
         >
-          <YTooltip hint="Дата прихода" position="top-center">
+          <YTooltip
+            hint="Дата прихода"
+            position="top-center"
+            data-testid="ComingToSclad-Main-Filters-Tooltip"
+          >
             <YCalendar
-              class="coming-to-sclad__calendar"
               is-range
-              data-testid="ComingToSclad-Main-Filters-Calendar"
+              class="coming-to-sclad__calendar"
+              data-testid="ComingToSclad-Main-Filters-Tooltip-Calendar"
               :range
               @change="handleRange"
             />
@@ -27,15 +31,15 @@
 
         <div
           class="coming-to-sclad__content"
-          data-testid="ComingToSclad-Content"
+          data-testid="ComingToSclad-Main-Content"
         >
           <div
             class="coming-to-sclad__table-wrapper"
-            data-testid="ComingToSclad-Content-TableWrapper"
+            data-testid="ComingToSclad-Main-Content-TableWrapper"
           >
             <YSwitch
               class="coming-to-sclad__switch"
-              data-testid="ComingToSclad-Content-TableWrapper-Switch"
+              data-testid="ComingToSclad-Main-Content-TableWrapper-Switch"
               theme="contrast"
               :items="switchType"
               :default-value="selecteSwitchLabel"
@@ -44,7 +48,7 @@
 
             <ComingToScladTable
               class="coming-to-sclad__table"
-              data-testid="ComingToSclad-Content-TableWrapper-Table"
+              data-testid="ComingToSclad-Main-Content-TableWrapper-Table"
               :waybills="state.getAllWaybills"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -53,12 +57,12 @@
 
           <div
             class="coming-to-sclad__buttons"
-            data-testid="ComingToSclad-Content-Buttons"
+            data-testid="ComingToSclad-Main-Content-Buttons"
           >
             <YButton
               class="coming-to-sclad__button"
               size="small"
-              data-testid="ComingToSclad-Content-Buttons-Print"
+              data-testid="ComingToSclad-Main-Content-Buttons-Print"
               @click="handlePrint"
             >
               <template #left-icon>
@@ -67,7 +71,7 @@
                   width="16"
                   height="16"
                   name="printer"
-                  data-testid="ComingToSclad-Content-Buttons-Print-Icon"
+                  data-testid="ComingToSclad-Main-Content-Buttons-Print-Icon"
                 />
               </template>
 
@@ -78,13 +82,14 @@
 
             <YTooltip
               position="top-center"
+              data-testid="ComingToSclad-Main-Content-Tooltip"
               :is-can-show="isShowTooltipCreateButton"
               :hint="createButtonHint"
             >
               <YButton
                 class="coming-to-sclad__button"
                 size="small"
-                data-testid="ComingToSclad-Content-Buttons-Parish"
+                data-testid="ComingToSclad-Main-Content-Tooltip-Buttons-Parish"
                 :disabled="!hasAccess"
                 @click="handleComing"
               >
@@ -96,20 +101,20 @@
       </div>
 
       <ModalDescription
-        data-testid="ComingToSclad-Modal-Description"
+        data-testid="ComingToSclad-ModalDescription"
         :open="state.isShowdescription"
         @unmount-close="unmountDescription"
         :parametrs="state.description"
       />
       <ModalUpComing
-        data-testid="ComingToSclad-Modal-UpdateComing"
+        data-testid="ComingToSclad-ModalUpdateComing"
         :open="state.isShowWaybillModal"
         :order="state.order"
         @unmount-close="unmountCloseUpComing"
       />
 
       <ModalComing
-        data-testid="ComingToSclad-Modal-Coming"
+        data-testid="ComingToSclad-ModalComing"
         :open="state.isShowComingModal"
         :loader="true"
         @unmount-close="unmountCloseComing"

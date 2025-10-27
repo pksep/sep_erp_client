@@ -99,7 +99,7 @@
 
             <!-- Дата создания -->
             <YTableTd
-              class="order-suppliers-table__td"
+              class="order-suppliers-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateCreate`"
             >
               {{ item.dateCreation }}
@@ -129,7 +129,7 @@
 
             <!-- № счета и дата -->
             <YTableTd
-              class="order-suppliers-table__td"
+              class="order-suppliers-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumberBill`"
             >
               {{ item.numberBill }}
@@ -145,7 +145,7 @@
 
             <!-- Дата прихода -->
             <YTableTd
-              class="order-suppliers-table__td"
+              class="order-suppliers-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
             >
               {{ item.dateArrival }}

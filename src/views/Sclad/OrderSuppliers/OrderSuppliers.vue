@@ -4,13 +4,20 @@
 
     <template #default>
       <div class="order-suppliers__main" data-testid="OrderSuppliers-Main">
-        <div class="order-suppliers__filters">
-          <YTooltip hint="Дата создания" position="top-center">
+        <div
+          class="order-suppliers__filters"
+          data-testid="OrderSuppliers-Main-Filters"
+        >
+          <YTooltip
+            hint="Дата создания"
+            position="top-center"
+            data-testid="OrderSuppliers-Main-Filters-Tooltip"
+          >
             <YCalendar
               is-range
               :range
               class="order-suppliers__calendar"
-              data-testid="OrderSuppliers-Main-Calendar"
+              data-testid="OrderSuppliers-Main-Filters-Tooltip-Calendar"
               @change="handleRange"
             />
           </YTooltip>
@@ -52,9 +59,10 @@
 
         <YTooltip
           class="order-suppliers__tooltip"
+          position="top-center"
+          data-testid="OrderSuppliers-Main-Button-Tooltip"
           :hint="createButtonHint"
           :is-can-show="isShowTooltipCreateButton"
-          position="top-center"
         >
           <YButton
             class="order-suppliers__button"
@@ -86,10 +94,7 @@
         @unmount-create-delivery="unmountCreateDelivery"
       />
 
-      <Loader
-        v-if="state.loader"
-        data-testid="OrderSuppliers-Loader-LoadingIndicator"
-      />
+      <Loader v-if="state.loader" data-testid="OrderSuppliers-Loader" />
     </template>
   </BasePage>
 </template>

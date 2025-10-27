@@ -101,7 +101,7 @@
             <!-- ЕИ -->
             <td
               v-if="type === 'dilivery'"
-              class="order-suppliers-tooltip__td tooltip-table__td"
+              class="order-suppliers-tooltip__td tooltip-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
               {{ item.edShortName || 'шт' }}

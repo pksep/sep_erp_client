@@ -131,7 +131,7 @@
 
               <!-- Дата прихода -->
               <YTableTd
-                class="coming-to-sclad-table__td"
+                class="coming-to-sclad-table__td center"
                 :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdDateArrival`"
               >
                 {{ waybill.arrivalDate }}
