@@ -29,7 +29,9 @@ export const useScladStore = defineStore('sclad', {
   },
   actions: {
     async fetchComplitAssembly(data) {
-      const res = await Req(`api/sclad/complitass/${data.id}/${data.type_izd}`);
+      const res = await Req(
+        `api/sclad/complit-ass/${data.id}/${data.type_izd}`
+      );
 
       return res;
     },

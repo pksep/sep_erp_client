@@ -439,7 +439,7 @@ const updateProductionTask = async (): Promise<void> => {
     productionTaskId: state.task.id,
     description: state.task?.description || '',
     dueDate: dateMethods.formatToPostgresTimeFromat(date.value),
-    production_operation_pos: state.task.production_operation_pos
+    productionOperationPos: state.task.production_operation_pos
   });
 
   // Выводим сообщение если произошла ошибка

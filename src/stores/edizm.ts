@@ -26,7 +26,7 @@ export const useEdizmStore = defineStore('edizm', {
     },
 
     async getAllTypeEdizm(): Promise<ModelTypeEdizm[]> {
-      const eType = await Reqi(`api/settings/typeedizm`);
+      const eType = await Reqi(`api/settings/type-edizm`);
 
       this.updateTypeEdizm(eType);
       return eType;

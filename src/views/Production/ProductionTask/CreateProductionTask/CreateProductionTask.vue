@@ -411,7 +411,7 @@ const saveProductionTask = async (isNew = true) => {
     ? {
         dueDate: state.dueDate,
         typeWork: state.productionOperationType,
-        details_filters: state.historySearch,
+        detailsFilters: state.historySearch,
         description: state.description,
         productionOperationPos
       }
