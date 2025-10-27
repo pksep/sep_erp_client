@@ -34,7 +34,9 @@
             @change="unmountChangeStatus"
           />
           <div style="margin-top: 15px">
+            <MiniLoader v-if="state.loader" />
             <TaskTable
+              v-else
               data-testid="ProductionTask-TaskTable"
               :status="stateTaskTable.status"
               :production-operation-type="
@@ -134,7 +136,6 @@
         @close="state.modalProductionType = false"
       />
     </div>
-    <Loader v-if="state.loader" />
   </BasePage>
 </template>
 
@@ -158,11 +159,11 @@ import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSe
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
-import Loader from '@/UI/Loader.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import MiniLoader from '@/UI/MiniLoader.vue';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -400,13 +401,16 @@ const toGoCreateProductionPage = () => {
 };
 
 const selectedProductionType = (type: StockOrderType) => {
-  state.modalProductionType = false;
-  router.push({
-    name: 'create-production-task',
-    params: {
-      productionType: type
-    }
-  });
+  router
+    .push({
+      name: 'create-production-task',
+      params: {
+        productionType: type
+      }
+    })
+    .then(() => {
+      state.modalProductionType = false;
+    });
 };
 
 onMounted(async () => {
