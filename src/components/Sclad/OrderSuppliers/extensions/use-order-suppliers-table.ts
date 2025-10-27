@@ -479,15 +479,14 @@ const useOrderSuppliersTable = (
    * @param event
    */
   const callPagination = (event: Event): void => {
-    const itemsCount = Math.max(
-      getAllDeliveriesCount.value,
-      getStockOrdersCount.value
-    );
+    let itemsCount = getStockOrdersCount.value;
 
-    const itemsLength = Math.max(
-      getAllDeliveries.value.length,
-      getStockOrders.value.length
-    );
+    let itemsLength = getStockOrders.value.length;
+
+    if (state.type === 2) {
+      itemsCount = getAllDeliveriesCount.value;
+      itemsLength = getAllDeliveries.value.length;
+    }
 
     handleScroll({
       event,

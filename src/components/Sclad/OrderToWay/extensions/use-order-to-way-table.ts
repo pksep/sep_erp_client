@@ -149,7 +149,7 @@ const useOrderToWayTable = (
             });
 
             if (res) {
-              state.items = getStockOrdersToWay(res.rows);
+              state.items = getStockOrdersToWay(getStockOrders.value);
             }
           }
 
@@ -161,7 +161,7 @@ const useOrderToWayTable = (
             });
 
             if (res) {
-              state.items = res.rows.map(getItemByDelivery);
+              state.items = getAllDeliveries.value.map(getItemByDelivery);
             }
           }
 
