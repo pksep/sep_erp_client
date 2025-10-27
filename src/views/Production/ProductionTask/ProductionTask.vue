@@ -34,7 +34,9 @@
             @change="unmountChangeStatus"
           />
           <div style="margin-top: 15px">
+            <MiniLoader v-if="state.loader" />
             <TaskTable
+              v-else
               data-testid="ProductionTask-TaskTable"
               :status="stateTaskTable.status"
               :production-operation-type="
@@ -71,7 +73,7 @@
       >
         <Accordion
           open
-          type="white"
+          :type="AccordionTypeEnum.white"
           class="accordion"
           title="Операции по металлообработке"
           data-testid="ProductionTask-MetalloworkingTOperation-Container"
@@ -90,7 +92,7 @@
         <Accordion
           open
           class="accordion"
-          type="white"
+          :type="AccordionTypeEnum.white"
           title="Операции по сборке"
           data-testid="ProductionTask-AssemblyTOperation-Container"
         >
@@ -108,7 +110,7 @@
         <Accordion
           open
           class="accordion"
-          type="white"
+          :type="AccordionTypeEnum.white"
           title="Исполнители"
           data-testid="ProductionTask-Empl-Container"
         >
@@ -134,7 +136,6 @@
         @close="state.modalProductionType = false"
       />
     </div>
-    <Loader v-if="state.loader" />
   </BasePage>
 </template>
 
@@ -158,10 +159,11 @@ import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSe
 import BasePage from '@/components/BasePage/BasePage.vue';
 import FilterStatus from '@/views/Production/ProductionTask/FilterStatus.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
-import Loader from '@/UI/Loader.vue';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { AccordionTypeEnum } from '@/UI/Accordion/enum';
+import MiniLoader from '@/UI/MiniLoader.vue';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -231,10 +233,10 @@ const selectRows = async (item?: ModelProductionTask): Promise<void> => {
   // В одной позиции может быть 1 и тот же пользователь, поэтому в 1 позиции он должен быть уникальным
   if (productionOperationPos) {
     for (const productionOperation of productionOperationPos) {
-      const { operationPositions } = productionOperation;
+      const { operation_positions } = productionOperation;
       const unicalsUsers = new Set<number>();
 
-      unicalUsersInPZ(operationPositions, unicalsUsers);
+      unicalUsersInPZ(operation_positions, unicalsUsers);
     }
 
     await fetchTOpeartionList(
@@ -354,10 +356,10 @@ const filterByProductionTask = async (
     const { production_operation_pos } = item;
 
     for (const productionOperation of production_operation_pos) {
-      const { operationPositions } = productionOperation;
+      const { operation_positions } = productionOperation;
       const unicalsUsers = new Set<number>();
 
-      unicalUsersInPZ(operationPositions, unicalsUsers);
+      unicalUsersInPZ(operation_positions, unicalsUsers);
     }
   }
 };
@@ -399,13 +401,16 @@ const toGoCreateProductionPage = () => {
 };
 
 const selectedProductionType = (type: StockOrderType) => {
-  state.modalProductionType = false;
-  router.push({
-    name: 'create-production-task',
-    params: {
-      productionType: type
-    }
-  });
+  router
+    .push({
+      name: 'create-production-task',
+      params: {
+        productionType: type
+      }
+    })
+    .then(() => {
+      state.modalProductionType = false;
+    });
 };
 
 onMounted(async () => {
