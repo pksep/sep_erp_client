@@ -32,7 +32,9 @@ import {
   UpdateProductionTaskREsponsibleDtoZodType,
   updateOperationPosDtoZodType,
   IUnicalEquipments,
-  CreateProductionOperationPosZodType
+  CreateProductionOperationPosZodType,
+  GetDeficitsDetalByProductionTaskDtoZodType,
+  IGetDeficitsDetalByProductionTask
 } from '@sep-erp-server/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
@@ -158,8 +160,13 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
 
     async fetchOnlineBoardProductionMOItems(
-      data: OnlineBoardWorkingDtoZodType
-    ): Promise<IPaginationReturnData<any>> {
+      data: GetDeficitsDetalByProductionTaskDtoZodType
+    ): Promise<
+      IPaginationReturnData<IGetDeficitsDetalByProductionTask> & {
+        time: ITotalTimeForOnlineBoard;
+        complect: number[];
+      }
+    > {
       const result = await Reqi(`api/production-task/detal/deficit`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -170,7 +177,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       if (!result) return null;
 
-      console.log(result);
 
       if (data.page) {
         this.pushOnlineBoardProductionMOItems(result.rows, result.count);

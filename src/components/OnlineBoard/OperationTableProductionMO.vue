@@ -271,25 +271,25 @@
         <YTableTd
           data-testid="OperationTable-tdProductionTaskNumber"
           class="center"
-          >???</YTableTd
+          >{{ item.productionTaskId }}</YTableTd
         >
 
         <!-- Дата выполнения Пз -->
         <YTableTd
           data-testid="OperationTable-tdProductionTaskFinishDate"
           class="center"
-          >???</YTableTd
+          >{{ getLocalDate(item.productionTaskDueDate) }}</YTableTd
         >
 
-        <!-- Дата выполнения Пз -->
-        <YTableTd data-testid="OperationTable-tdResponsible" class="center"
-          >???</YTableTd
-        >
+        <!-- Сотрудник сборки Пз -->
+        <YTableTd data-testid="OperationTable-tdResponsible" class="center">{{
+          item.productionTaskResponsibleUser
+        }}</YTableTd>
 
         <!-- Начало работ -->
-        <YTableTd data-testid="OperationTable-tdStartDate" class="center"
-          >???</YTableTd
-        >
+        <YTableTd data-testid="OperationTable-tdStartDate" class="center">{{
+          getLocalDate(item.startTime)
+        }}</YTableTd>
 
         <!-- Изображение -->
         <YTableTd data-testid="OperationTable-tdImage" class="center">
@@ -321,12 +321,12 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd data-testid="OperationTable-tdUrgencyDate" class="center">
-          ???
+          {{ getLocalDate(calculateEndDate(item.startTime, item.totalTime)) }}
         </YTableTd>
 
         <!-- Расчетная дата изготовления -->
         <YTableTd data-testid="OperationTable-tdPlanDate" class="center">
-          ???
+          {{ getLocalDate(calculateEndDate(new Date(), item.totalTime)) }}
         </YTableTd>
 
         <!-- Изменить ПЗ по МО -->
@@ -362,10 +362,10 @@
         <YTableTd
           data-testid="OperationTable-tdOperations-count"
           class="center"
-          :class="{ link: !!item.operations?.length }"
+          :class="{ link: !!item.detalTechProcess?.operations?.length }"
           @click="openOperationPath(item)"
         >
-          {{ item.operations?.length }}
+          {{ item.detalTechProcess?.operations?.length || '-' }}
         </YTableTd>
 
         <!-- Операции -->
@@ -376,7 +376,9 @@
           :class="{
             center: true,
             operation: true,
-            'founded-operation': operation.name === props.typeOperationId,
+            'founded-operation': props.typeOperationIds?.includes(
+              operation.name
+            ),
             [calculateOperationStyle(operation.markCreated, item.actualCount)]:
               true
           }"
@@ -428,7 +430,7 @@
           data-testid="OperationTable-tdOperations-allProductionTaskCount"
           class="center"
         >
-          ???
+          {{ item.deficitByStockOrder }}
         </YTableTd>
 
         <YTableTd
@@ -443,7 +445,7 @@
           data-testid="OperationTable-tdItemTime"
           class="center operation-table__cell_per-item"
         >
-          {{ getTimeFromMinute(getExecutionTime(item)) }}
+          {{ getTimeFromMinute(item.totalTimePerItem) }}
         </YTableTd>
 
         <!-- Все по ПЗ -->
@@ -451,7 +453,7 @@
           data-testid="OperationTable-tdAllTime"
           class="center operation-table__cell_total"
         >
-          {{ getTimeFromMinute(getExecutionTime(item, true)) }}
+          {{ getTimeFromMinute(item.totalTime) }}
         </YTableTd>
 
         <!-- Осталось на ПЗ -->
@@ -459,7 +461,7 @@
           data-testid="OperationTable-tdLeftTime"
           class="center operation-table__cell_left"
         >
-          {{ getTimeFromMinute(getLeftTime(item)) }}
+          {{ getTimeFromMinute(item.totalRemainingTime) }}
         </YTableTd>
       </YTableRow>
 
@@ -536,7 +538,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, reactive } from 'vue';
+import { computed, onMounted, reactive, watchEffect } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
@@ -544,7 +546,9 @@ import {
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  IGetDeficitsDetalByProductionTask,
+  calculateEndDate
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -584,7 +588,10 @@ const dynamicCountColumn = computed<number>(() => {
   let countOperation = 1;
 
   for (const item of props.items) {
-    countOperation = Math.max(countOperation, item?.operations?.length || 0);
+    countOperation = Math.max(
+      countOperation,
+      item.detalTechProcess?.operations?.length || 0
+    );
   }
 
   count += countOperation;
@@ -595,7 +602,7 @@ const dynamicCountColumn = computed<number>(() => {
 const getMaxLengthOperation = computed(() => {
   let maxSize = 1;
   for (const item of props.items) {
-    const size = item.operations?.length;
+    const size = item.detalTechProcess?.operations?.length || 0;
     if (maxSize < size) maxSize = size;
   }
 
@@ -645,43 +652,8 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
     emit('unmount-change-operations', operations, state.assembleId);
 };
 
-const getExecutionTime = (
-  item: ModelMetaloworking | ModelAssemble,
-  isMultyOperationCount: boolean = false
-) => {
-  return 0;
-  const operations = item.operations as ModelOperation[];
-
-  return operations.reduce(
-    (aggr, operation) =>
-      aggr +
-      operation.preTime +
-      (operation.helperTime + operation.mainTime) *
-        (isMultyOperationCount ? operation.actualCount : 1),
-    0
-  );
-};
-
-const getLeftTime = (item: ModelMetaloworking | ModelAssemble) => {
-  const operations = item.operations as ModelOperation[];
-  return 0;
-
-  return operations.reduce((aggr, operation) => {
-    const count = operation.actualCount - operation.markCreated;
-    if (count) {
-      return (
-        aggr +
-        operation.preTime +
-        count * (operation.helperTime + operation.mainTime)
-      );
-    }
-
-    return aggr;
-  }, 0);
-};
-
-const drawOperations = ({ operations }) => {
-  return [];
+const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
+  const operations = item.detalTechProcess?.operations || [];
   const differenseSize = getMaxLengthOperation.value - operations?.length;
   if (differenseSize) {
     const generateEmptyOperation = new Array(differenseSize).fill(0);
@@ -700,21 +672,6 @@ const calculateOperationStyle = (
     : markCreated === 0
       ? 'work_operation'
       : 'process_operation';
-};
-
-const returnFirstDate = productionEntity => {
-  return productionEntity?.shipment
-    ? dateToFormat(convertUTCToLocal(productionEntity?.shipment.date_shipments))
-    : '-';
-};
-
-const returnUrgencyDate = productionEntity => {
-  return productionEntity?.shipment &&
-    productionEntity?.shipment.date_by_urgency
-    ? dateToFormat(
-        convertUTCToLocal(productionEntity?.shipment.date_by_urgency)
-      )
-    : '-';
 };
 
 const openModal = (detalId: number) => {
@@ -764,6 +721,10 @@ const handlePaginate = () => {
     scrollElement: '.scroll-wrapper__slot'
   });
 };
+
+watchEffect(() => {
+  console.log(props.items);
+});
 </script>
 
 <style scoped>

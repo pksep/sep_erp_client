@@ -129,7 +129,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   const parametrs = {
     page: state.page,
-    typeOperationId: state.filters.typeOperationId,
+    typeOperationIds: state.filters.typeOperationIds,
     employeIds: state.filters.employeIds,
     range: range,
     searchStr: state.searchString,
@@ -146,9 +146,9 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
-    state.totalTimePerItem = res.resultTime?.totalTimePerItem;
-    state.totalTime = res.resultTime?.totalTime;
-    state.totalRemainingTime = res.resultTime?.totalRemainingTime;
+    state.totalTimePerItem = res.time?.totalTimePerItem;
+    state.totalTime = res.time?.totalTime;
+    state.totalRemainingTime = res.time?.totalRemainingTime;
   }
 
   state.loader = false;
