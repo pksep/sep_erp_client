@@ -32,7 +32,7 @@
     :entity-type="props.entityType"
     :open="state.openModal"
     @unmount-close="closeModal"
-    @unmount-add="handleChangeLast"
+    @unmount-change-first-comment="handleChangeLast"
   />
 </template>
 <script setup lang="ts">

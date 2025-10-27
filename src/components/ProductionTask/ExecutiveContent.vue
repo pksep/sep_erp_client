@@ -109,7 +109,7 @@
           handle=".drag-handle"
           class="table-yui-kit__body"
           style="display: contents"
-          item-key="id"
+          item-key="idxByCurrentUser"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
@@ -317,7 +317,7 @@
                     v-else
                     type="secondary"
                     size="small"
-                    class="select-button"
+                    class="select-button no-print"
                     @click.stop="selectUser(position)"
                   >
                     Выбрать
@@ -325,7 +325,7 @@
 
                   <YButton
                     size="small"
-                    class="reset-button"
+                    class="reset-button no-print"
                     type="secondary"
                     v-if="!!position.task.responsibleUser?.login"
                     @click.stop="selectUser(position)"
@@ -582,6 +582,13 @@ const getOperationClass = (op: any) => ({
 });
 
 const handlePrint = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `
+    .executive-content * { color: black !important; }
+    .no-print { display: none !important; }
+  `;
+  document.head.appendChild(style);
+
   printJS({
     printable: 'task-by-user-content',
     type: 'html',
@@ -603,12 +610,12 @@ const handlePrint = (): void => {
         }
 
         .link {
-          color: black !important;
           text-decoration:none !important;
         }
       }
     `
   });
+  style.remove();
 };
 
 const handleOpenProfile = (id: number): void => {

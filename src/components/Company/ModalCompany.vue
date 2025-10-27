@@ -420,16 +420,23 @@ watch(
   async () => {
     if (!props.open) return;
     if (props.id) {
-      await companyStore.fetchOneCompany(props.id);
-      await companyStore.fetchIncludesCompany(props.id, [
-        'documents',
-        'shipments',
-        'instruments',
-        'materials',
-        'equipments',
-        'inventary',
-        'contacts'
-      ]);
+      const promises = [];
+      promises.push(companyStore.fetchOneCompany(props.id));
+
+      promises.push(
+        companyStore.fetchIncludesCompany(props.id, [
+          'documents',
+          'shipments',
+          'instruments',
+          'materials',
+          'equipments',
+          'inventary',
+          'contacts'
+        ])
+      );
+
+      await Promise.all(promises);
+
       state.entity = JSON.parse(JSON.stringify(state.company));
     } else {
       state.action = ActionsEnum.create;
@@ -483,10 +490,6 @@ watch(
     }
   }
 );
-
-onUnmounted(() => {
-  closeModal();
-});
 
 const emits = defineEmits(['close']);
 
@@ -563,6 +566,10 @@ const toggleType = (type: EnumCompanyType): void => {
     state.entity.type.splice(index, 1);
   }
 };
+
+onUnmounted(() => {
+  closeModal();
+});
 </script>
 
 <style scoped>

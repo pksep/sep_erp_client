@@ -27,6 +27,7 @@ export interface IOrderSuppliersTootilip {
   name: string;
   quantity: number;
   note: string;
+  edShortName?: string;
 }
 export interface IOrderSuppliersTableEmit extends ITableEmit {
   (e: 'unmount-delete-stock-order', stockOrderId: number): void;

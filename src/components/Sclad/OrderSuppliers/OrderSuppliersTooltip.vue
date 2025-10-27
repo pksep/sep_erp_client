@@ -76,7 +76,7 @@
               class="order-suppliers-tooltip__td tooltip-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${idx}-Row-Td`"
             >
-              {{ item.quantity || 0 }}
+              {{ item.quantity || 0 }} {{ item.edShortName }}
             </td>
 
             <td
