@@ -103,7 +103,7 @@
           <YTableTd
             :data-testid="`${props.dataTestid}-TableRevision-TableData-DateTime`"
           >
-            {{ getLocalDate(item.createdAt) }}
+            {{ getLocalDate(item.createdAt, false, true) }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -116,7 +116,7 @@ import { reactive, onMounted, computed, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { getReversDate, RevisionEntityTypes } from '@sep-erp-server/zod-shared';
+import { RevisionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
 import { toPascalCase } from '@/utils';
@@ -164,11 +164,6 @@ watch(
     await keySearch(newVal);
   }
 );
-
-const getTimer = (dateCreate: Date): string => {
-  const { date, time } = getReversDate(dateCreate);
-  return `${date}, ${time}`;
-};
 
 const currentObject = (): RevisionEntityTypes => {
   return RevisionEntityTypes[props.typeObject];

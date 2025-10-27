@@ -8,7 +8,11 @@ export const revisionTableItems = {
     },
     {
       label: 'revision.table.designation',
-      include: [RevisionEntityTypes.product, RevisionEntityTypes.cbed, RevisionEntityTypes.detal]
+      include: [
+        RevisionEntityTypes.product,
+        RevisionEntityTypes.cbed,
+        RevisionEntityTypes.detal
+      ]
     },
     { label: 'revision.table.name', include: [] },
     { label: 'revision.table.quantity', include: [] }
