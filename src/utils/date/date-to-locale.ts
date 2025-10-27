@@ -1,6 +1,6 @@
 import i18n from '@/langs/config';
 
-const getLocalDate = (date?: string | Date, hideSeconds = false): string => {
+const getLocalDate = (date?: string | Date, hideSeconds = false, ): string => {
   if (!date) return '';
 
   const dateObj = typeof date === 'string' ? new Date(date) : date;

@@ -101,10 +101,9 @@
             {{ item.new_count }}
           </YTableTd>
           <YTableTd
-            class="center"
             :data-testid="`${props.dataTestid}-TableRevision-TableData-DateTime`"
           >
-            {{ getTimer(item.createdAt) }}
+            {{ getLocalDate(item.createdAt) }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -117,7 +116,7 @@ import { reactive, onMounted, computed, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes, getReversDate } from '@sep-erp-server/zod-shared';
+import { getReversDate, RevisionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
 import { toPascalCase } from '@/utils';
@@ -128,6 +127,7 @@ import {
 } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
@@ -170,8 +170,8 @@ const getTimer = (dateCreate: Date): string => {
   return `${date}, ${time}`;
 };
 
-const currentObject = (): EntityTypes => {
-  return EntityTypes[props.typeObject];
+const currentObject = (): RevisionEntityTypes => {
+  return RevisionEntityTypes[props.typeObject];
 };
 
 const clearPaginationData = (): void => {
@@ -228,7 +228,7 @@ const getUserLogin = (userId: number): string => {
 onMounted(async () => {
   state.loader = true;
   await clearAllData();
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   state.loader = false;
 });
 

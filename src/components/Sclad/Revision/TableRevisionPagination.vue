@@ -222,8 +222,7 @@ import { transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
-  ActionEntityTypes,
-  EntityTypes,
+  RevisionEntityTypes,
   GetRemainsDtoZodType
 } from '@sep-erp-server/zod-shared';
 import type {
@@ -348,19 +347,19 @@ const updateData = async (entityId: number = null): Promise<void> => {
 
   const result = await scladStore.fetchRemainsPagination(paginationData);
 
-  if (props.typeObject === EntityTypes.detal) {
+  if (props.typeObject === RevisionEntityTypes.detal) {
     detalStore.addDetalPagination(result);
-  } else if (props.typeObject === EntityTypes.product) {
+  } else if (props.typeObject === RevisionEntityTypes.product) {
     productStore.addProductsPagination(result);
-  } else if (props.typeObject === EntityTypes.cbed) {
+  } else if (props.typeObject === RevisionEntityTypes.cbed) {
     cbedStore.addAllCbedPagination(result);
-  } else if (props.typeObject === EntityTypes.material) {
+  } else if (props.typeObject === RevisionEntityTypes.material) {
     materialStore.pushAllMaterialsPagination(result);
-  } else if (props.typeObject === ActionEntityTypes.instrument) {
+  } else if (props.typeObject === RevisionEntityTypes.instrument) {
     instrumentStore.pushAllInstrumentPagination(result);
-  } else if (props.typeObject === ActionEntityTypes.equipment) {
+  } else if (props.typeObject === RevisionEntityTypes.equipment) {
     equipmentStore.pushAllEquipmentPagination(result);
-  } else if (props.typeObject === ActionEntityTypes.inventary) {
+  } else if (props.typeObject === RevisionEntityTypes.inventary) {
     inventaryStore.pushAllInventaryPagination(result);
   }
 

@@ -1,14 +1,14 @@
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { RevisionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export const revisionTableItems = {
   header: [
     {
       label: 'revision.table.factoryNumber',
-      include: [EntityTypes.product]
+      include: [RevisionEntityTypes.product]
     },
     {
       label: 'revision.table.designation',
-      include: [EntityTypes.product, EntityTypes.cbed, EntityTypes.detal]
+      include: [RevisionEntityTypes.product, RevisionEntityTypes.cbed, RevisionEntityTypes.detal]
     },
     { label: 'revision.table.name', include: [] },
     { label: 'revision.table.quantity', include: [] }
