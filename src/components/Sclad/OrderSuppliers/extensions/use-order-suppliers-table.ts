@@ -366,10 +366,6 @@ const useOrderSuppliersTable = (
 
     const createdAt = dateToFormat(delivery.createdAt);
 
-    const totalSumInTooltip = tooltips.reduce((acc, item) => {
-      return acc + item.sum;
-    }, 0);
-
     return {
       badgesStatus,
       dateArrival: dateToFormat(delivery.date_shipments),
