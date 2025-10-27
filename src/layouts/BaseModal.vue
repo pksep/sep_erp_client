@@ -262,12 +262,12 @@ watch(
 
 watch(
   () => state.list,
-  () => {
-    if (isEqual(state.list, state.oldList)) {
+  (newList, oldList) => {
+    if (isEqual(newList, oldList)) {
       state.isDisabledAdd = true;
-    } else {
-      state.isDisabledAdd = false;
+      return;
     }
+    state.isDisabledAdd = false;
   },
   {
     deep: true

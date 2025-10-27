@@ -429,9 +429,9 @@
               :class="{
                 center: true,
                 operation: true,
-                'founded-operation':
-                  productionItem.operations?.[operInx]?.name ===
-                  props.typeOperationId,
+                'founded-operation': props.typeOperationIds.includes(
+                  productionItem.operations?.[operInx]?.name
+                ),
                 [calculateOperationStyle(
                   productionItem.operations?.[operInx]?.markCreated,
                   productionItem.actualCount

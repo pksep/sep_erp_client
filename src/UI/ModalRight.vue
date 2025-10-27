@@ -68,7 +68,6 @@ const slots = useSlots();
 const props = withDefaults(
   defineProps<IYModal & { loader?: boolean } & IDataTestidProp>(),
   {
-    width: 'clamp(587px, 30vw, 900px)',
     height: '100%',
     loader: false,
     dataTestid: 'ModalRight'
@@ -121,6 +120,9 @@ onMounted(() => {
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;
   width: max-content;
+  & :deep(.modal-yui-kit__modal-content) {
+    width: clamp(587px, 30vw, max-content);
+  }
 }
 
 .modal-right__content,

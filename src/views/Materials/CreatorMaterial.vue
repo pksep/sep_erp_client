@@ -1007,7 +1007,7 @@ const setUnitsMeasurement = (): void => {
       return {
         id: edizm.id,
         name: $tt('unitDefignation', edizm.name),
-        short_name: $tt('unitDefignation', edizm.short_name),
+        shortName: $tt('unitDefignation', edizm.short_name),
         convertRate: unit.convertRate,
         isBase: unit.isBase
       };
@@ -1019,6 +1019,7 @@ const setUnitsMeasurement = (): void => {
   // Ищем "кг" в списке
   const kilogramUnit = state.units.find(unit => unit.id === 3);
   // если нет, то добавляем в список
+
   if (!kilogramUnit) {
     const kilogramEdizm = state.edizmUnits.find(edizm => edizm.id === 3);
     addUnit({

@@ -1,9 +1,18 @@
 import i18n from '@/langs/config';
 
-const getLocalDate = (date?: string | Date): string => {
+const getLocalDate = (date?: string | Date, hideSeconds = false): string => {
   if (!date) return '';
-  return (typeof date === 'string' ? new Date(date) : date).toLocaleString(
-    i18n.global.locale.value
+
+  const dateObj = typeof date === 'string' ? new Date(date) : date;
+
+  return (
+    dateObj.toLocaleDateString('ru-RU') +
+    ' ' +
+    dateObj.toLocaleTimeString('ru-RU', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: !hideSeconds ? '2-digit' : undefined
+    })
   );
 };
 

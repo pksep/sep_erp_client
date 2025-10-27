@@ -8,34 +8,24 @@
           <div class="task-by-user__label-title">Сотрудник:</div>
           <div class="task-by-user__employee">{{ state.data.user?.login }}</div>
         </div>
-
-        <YButton
-          class="task-by-user__button"
-          id="task-by-user-print"
-          size="small"
-          @click="handlePrint"
-        >
-          <template #left-icon>
-            <YIcon
-              class="task-by-user__icon"
-              name="printer"
-              width="16"
-              height="16"
-            />
-          </template>
-
-          <template #default> Печать </template>
-        </YButton>
-
-        <div v-if="!state.loader" class="task-by-user__list">
-          <ExecutiveBody
-            v-for="(task, idx) in state.positions"
-            :key="idx"
-            v-bind="task"
+        <div class="task-by-user__label">
+          <div class="task-by-user__label-title">Дата:</div>
+          <YCalendar is-small :set-date="date" @change="handleChangeDate" />
+          <div class="task-by-user__label-title">Время:</div>
+          <YTimePicker
+            :model-value="date"
+            @update:model-value="newVal => (date = new Date(newVal))"
+            hide-clear-button
           />
         </div>
+        <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
 
-        <Loader v-else data-testid="TaskByUser-Loader" />
+        <div class="task-by-user__list">
+          <ExecutiveContent
+            :positions="state.positions"
+            @unmount-handle-change-idx="init"
+          />
+        </div>
       </div>
     </template>
   </BasePage>
@@ -43,11 +33,11 @@
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import { onMounted, reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
+import ExecutiveContent from '@/components/ProductionTask/ExecutiveContent.vue';
 import {
   IExecutiveBodyProps,
   IExecutiveMark,
@@ -62,14 +52,21 @@ import {
   moreMinusNum,
   ProductionOperationType,
   StockOrderType,
-  worksHors
+  worksHors,
+  calculateEndDate
 } from '@sep-erp-server/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
-import printJS from 'print-js';
+import useCalendar from '@/extensions/use-calendar';
+import Loader from '@/UI/Loader.vue';
 
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
+const { date, handleChange: handleChangeDate } = useCalendar({
+  defaultDate: await productionTaskStore
+    .getStartTime(+route.params.userId)
+    .then(res => new Date(res?.time || Date.now()))
+});
 
 const state = reactive<{
   positions: IExecutiveBodyProps[];
@@ -124,7 +121,8 @@ const getTaskByUserItem = (
     marks: item.userOperations?.current?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(item),
     productionTaskId,
-    productionOperationType: operationTypeAssign[stockOrderType]
+    productionOperationType: operationTypeAssign[stockOrderType],
+    responsibleUser: item.responsibleUser
   };
 };
 
@@ -196,49 +194,27 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
 };
 
 const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
-  const tasks = position.workingPosition.map(work =>
-    getTaskByUserItem(work, position.id, position.working_type)
+  const task = getTaskByUserItem(
+    position.workingPosition,
+    position.id,
+    position.working_type
   );
 
   return {
-    tasks,
+    id: position.id,
+    task: task,
     numberTask: `№ ${position.id} от ${dateToFormat(position.createdAt)}`,
     dateExecution: new Date(position.due_data),
-    descripiton: position.description
+    fabricationTime:
+      position.workingPosition.metalloworkingTime +
+      position.workingPosition.assembleTime,
+    relativeTime: position.workingPosition.relativeTime,
+    descripiton: position.description,
+    idxByCurrentUser: position.idxByCurrentUser
   };
 };
 
-const handlePrint = (): void => {
-  printJS({
-    printable: 'task-by-user-content',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Производственная задание',
-    ignoreElements: [
-      'task-by-user-print',
-      'executive-table__th_mark',
-      'executive-table__td_mark'
-    ],
-    style: `
-      @media print {
-        * {
-          overflow: visible !important;
-          height: auto !important;
-        }
-        body {
-          zoom: 0.5;
-        }
-
-        .link {
-          color: black !important;
-          text-decoration:none !important;
-        }
-      }
-    `
-  });
-};
-
-onMounted(async () => {
+const init = async () => {
   const userId = Number(route.params.userId);
   const taskId = Number(route.params.taskId);
 
@@ -247,16 +223,50 @@ onMounted(async () => {
     return router.go(-1);
   }
 
+  state.loader = true;
+
   state.data = await productionTaskStore.fetchGetTaskByUser({
     userId,
     taskId
   });
 
+  const timeForStart = await productionTaskStore.setStartTime({
+    userId: +route.params.userId,
+    time: date.value
+  });
+
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
 
+  for (const _ of state.positions) {
+    const i = state.positions.indexOf(_);
+
+    state.positions[i].timeForStart =
+      i === 0
+        ? timeForStart.time
+        : calculateEndDate(
+            new Date(state.positions[i - 1].timeForStart),
+            state.positions[i - 1].relativeTime
+          );
+  }
+
   state.loader = false;
-});
+};
+
+watch(
+  () => date.value,
+  (newVal, oldVal) => {
+    if (oldVal && newVal.getDate() !== oldVal.getDate()) {
+      const updated = new Date(newVal);
+      updated.setHours(oldVal.getHours(), oldVal.getMinutes());
+
+      date.value = updated;
+    }
+
+    init();
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>
@@ -270,6 +280,8 @@ onMounted(async () => {
   display: flex;
   gap: 10px;
   font-size: 18px;
+  max-height: 44px;
+  align-items: center;
 }
 
 .task-by-user__employee {
@@ -279,5 +291,18 @@ onMounted(async () => {
 
 .task-by-user__button {
   align-self: flex-start;
+}
+
+:deep(.date-picker-yui-kit__header-btn_table-view) {
+  padding: 9px 10px !important;
+}
+
+:deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
+  padding: 0;
+  min-height: fit-content;
+}
+
+:deep(.date-picker-close-yui-kit) {
+  display: none !important;
 }
 </style>

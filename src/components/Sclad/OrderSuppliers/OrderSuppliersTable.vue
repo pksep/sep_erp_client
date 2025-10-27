@@ -63,7 +63,7 @@
     <template #search>
       <YSearch
         class="order-suppliers-table__search"
-        placeholder="Поиск по обозначению и наименованию"
+        placeholder="Поиск по обозначению, наименованию и номеру заказа"
         show-history
         :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
@@ -86,6 +86,7 @@
             @mouseleave="handleMouseLeave"
             @dblclick="handleDoubleClick(item)"
           >
+            <!-- № Заказа -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumber`"
@@ -93,6 +94,7 @@
               {{ item.numberOrder }}
             </YTableTd>
 
+            <!-- Дата создания -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateCreate`"
@@ -100,6 +102,7 @@
               {{ item.dateCreation }}
             </YTableTd>
 
+            <!-- Наименование поставщика -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
@@ -109,6 +112,7 @@
               {{ item.name }}
             </YTableTd>
 
+            <!-- № счета и дата -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumberBill`"
@@ -116,6 +120,7 @@
               {{ item.numberBill }}
             </YTableTd>
 
+            <!-- Сумма, руб -->
             <YTableTd
               class="order-suppliers-table__td order-suppliers-table__td_center"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdSum`"
@@ -123,6 +128,7 @@
               {{ item.sum }}
             </YTableTd>
 
+            <!-- Дата прихода -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
@@ -130,6 +136,7 @@
               {{ item.dateArrival }}
             </YTableTd>
 
+            <!-- Статус -->
             <YTableTd
               class="order-suppliers-table__td"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdStatus`"
@@ -158,9 +165,9 @@
         <ModalCompany
           :open="state.isShowCompanyModal"
           :id="state.selectedId"
-          :key="state.ketCompany"
           :data-testid="`${props.dataTestid}-Modal-Company`"
           view-only
+          @close="unmountCloseModal"
         />
       </Teleport>
     </template>
@@ -177,7 +184,6 @@ import {
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import OrderSuppliersTooltip from '@/components/Sclad/OrderSuppliers/OrderSuppliersTooltip.vue';
 import { IDataTestidProp } from '@/utils/types/types';
-import { random } from 'lodash';
 import { reactive } from 'vue';
 
 defineOptions({
@@ -201,12 +207,10 @@ const state = reactive<{
   selectedId: number | null;
   isShowOrdersModal: boolean;
   isShowCompanyModal: boolean;
-  ketCompany: number | null;
 }>({
   selectedId: null,
   isShowOrdersModal: false,
-  isShowCompanyModal: false,
-  ketCompany: null
+  isShowCompanyModal: false
 });
 
 /**
@@ -215,7 +219,6 @@ const state = reactive<{
 const unmountCloseModal = (): void => {
   state.isShowOrdersModal = false;
   state.isShowCompanyModal = false;
-  state.ketCompany = null;
 };
 
 /**
@@ -257,7 +260,6 @@ const handleClickName = (item: IOrderSuppliersItem): void => {
   if (item.type === EnumOrderSuppliers.provider) {
     state.selectedId = item.companyId;
     state.isShowCompanyModal = true;
-    state.ketCompany = random(1, 999);
   }
 };
 </script>

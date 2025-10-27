@@ -21,7 +21,7 @@ export interface IOperationTabelProps {
   totalTimePerItem: number;
   totalTime: number;
   totalRemainingTime: number;
-  typeOperationId?: number | null;
+  typeOperationIds?: number[] | null;
 }
 
 export interface IOperationTableEmit {
@@ -37,8 +37,7 @@ export interface IOperationTableEmit {
 
 export interface IFilterObject {
   productionWorkType: StockOrderType;
-  typeOperationId: number | null;
-  typeOperationIds?: number[] | null;
+  typeOperationIds: number[] | null;
   employeIds: number[];
   searchStr: string;
   byParents: {
@@ -69,7 +68,7 @@ export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
   workingType: StockOrderType;
   searchString?: string;
   page: number;
-  typeOperationId?: number | null;
+  typeOperationIds?: number[] | null;
 }
 
 export interface IOperationTableProductionEmit {

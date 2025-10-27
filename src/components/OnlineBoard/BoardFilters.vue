@@ -82,7 +82,6 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import {
   EntityTypes,
-  ModelOperation,
   ModelUser,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
@@ -120,7 +119,7 @@ const state = reactive<IStateBoardFilter>({
   filterObject: {
     range: { start: null, end: null },
     productionWorkType: props.workingType,
-    typeOperationId: null,
+    typeOperationIds: [],
     employeIds: Number(route.query.userIdByProductionTask)
       ? [Number(route.query.userIdByProductionTask)]
       : [],
@@ -177,9 +176,17 @@ watch(
   }
 );
 
-const unmountWorkingOperation = (oper: ModelOperation) => {
-  state.filterObject.typeOperationId =
-    state.operations.find(operation => operation.key === oper)?.id || null;
+const unmountWorkingOperation = (operationNames?: string) => {
+  if (typeof operationNames === 'string') {
+    const names = new Set(operationNames.split(','));
+
+    state.filterObject.typeOperationIds = state.operations
+      .filter(item => names.has(item.key))
+      .map(item => item?.id);
+  } else {
+    state.filterObject.typeOperationIds = [];
+  }
+
   emit('unmount', state.filterObject);
 };
 

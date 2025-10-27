@@ -283,7 +283,9 @@ const handleCreateSupply = async (): Promise<void> => {
   try {
     const res = await createDelivery();
 
-    if (!res) return;
+    if (!res) {
+      return;
+    }
 
     emit('unmount-create', res);
     emit('unmount-close');

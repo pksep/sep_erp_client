@@ -27,7 +27,11 @@ import {
   StockOrderType,
   UpdateProductionTaskDtoZodType,
   UpdateProductionTaskMarksDtoZodType,
-  UpdateStatusProductionTaskEnumDtoZodType
+  UpdateStatusProductionTaskEnumDtoZodType,
+  SetStartTimeDtoZodType,
+  UpdateProductionTaskREsponsibleDtoZodType,
+  updateOperationPosDtoZodType,
+  IUnicalEquipments
 } from '@sep-erp-server/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
@@ -318,6 +322,50 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
+    async setStartTime(data: SetStartTimeDtoZodType) {
+      const result = await Reqi(`api/production-task/set/start/time`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      return result;
+    },
+
+    async getStartTime(userId: number) {
+      const result = await Reqi(`api/production-task/get/start/time/${userId}`);
+      return result;
+    },
+
+    async setResponsible(data: UpdateProductionTaskREsponsibleDtoZodType) {
+      const result = await Reqi(
+        `api/production-task/responsible/operation/pos`,
+        {
+          method: 'POST',
+          body: JSON.stringify(data),
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+      return result;
+    },
+
+    async setOrder(data: updateOperationPosDtoZodType) {
+      const result = await Reqi(`api/production-task/operation/pos`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      return result;
+    },
+
     async fetchGetTaskByEquipment(
       data: GetProductionTaskByEquipmentDtoZodType
     ) {
@@ -377,7 +425,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async fetchGetTaskForAllEquipment(): Promise<any[]> {
+    async fetchGetTaskForAllEquipment(): Promise<IUnicalEquipments[]> {
       const result = await Reqi(`api/production-task/for-all-equipments`);
       if (result) this.refreshAllTaskForAllEquipment(result);
 
