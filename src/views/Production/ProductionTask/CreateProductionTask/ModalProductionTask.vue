@@ -81,7 +81,8 @@ const {
   paginationFetch,
   state: stateTaskTable,
   unmountSearchValue,
-  unmountChangeStatus
+  unmountChangeStatus,
+  reset
 } = useTaskTable({
   decorators: {
     fetch: calle => {
@@ -149,6 +150,8 @@ watch(
   async () => {
     if (props.open) {
       init();
+    } else {
+      reset();
     }
   }
 );

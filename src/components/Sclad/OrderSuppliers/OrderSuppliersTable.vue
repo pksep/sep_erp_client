@@ -27,7 +27,7 @@
           class="order-suppliers-table__th order-suppliers-table__th_name"
           :data-testid="`${props.dataTestid}-HeadRow-ThName`"
         >
-          Наименование поставщика
+          Поставщик
         </YTableTh>
 
         <YTableTh
@@ -65,6 +65,7 @@
         class="order-suppliers-table__search"
         placeholder="Поиск по обозначению, наименованию и номеру заказа"
         show-history
+        v-model="state.searchValue"
         :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -72,10 +73,11 @@
     </template>
 
     <template #body>
-      <OrderSuppliersTooltip
+      <OrderTooltip
         v-for="item in items"
         :key="item.id"
         :items="item.tooltips"
+        :type="item.tooltipType"
         :data-testid="`${props.dataTestid}-Tooltip${item.id}`"
       >
         <template #default="{ handleMouseLeave, handleMouseEnter }">
@@ -96,7 +98,7 @@
 
             <!-- Дата создания -->
             <YTableTd
-              class="order-suppliers-table__td"
+              class="order-suppliers-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateCreate`"
             >
               {{ item.dateCreation }}
@@ -104,17 +106,29 @@
 
             <!-- Наименование поставщика -->
             <YTableTd
-              class="order-suppliers-table__td"
+              v-if="item.type === EnumOrderSuppliers.provider"
+              class="order-suppliers-table__td link"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
-              :class="{ link: item.type === EnumOrderSuppliers.provider }"
               @click="handleClickName(item)"
             >
               {{ item.name }}
             </YTableTd>
 
+            <YTableTd
+              v-else
+              class="order-suppliers-table__td"
+              :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdName`"
+            >
+              <YBadges
+                disabled
+                :text="item.name"
+                :type="item.nameBadgesStatus"
+              />
+            </YTableTd>
+
             <!-- № счета и дата -->
             <YTableTd
-              class="order-suppliers-table__td"
+              class="order-suppliers-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdNumberBill`"
             >
               {{ item.numberBill }}
@@ -130,7 +144,7 @@
 
             <!-- Дата прихода -->
             <YTableTd
-              class="order-suppliers-table__td"
+              class="order-suppliers-table__td center"
               :data-testid="`${props.dataTestid}-Tooltip${item.id}-Row-TdDateComing`"
             >
               {{ item.dateArrival }}
@@ -151,7 +165,7 @@
             </YTableTd>
           </YTableRow>
         </template>
-      </OrderSuppliersTooltip>
+      </OrderTooltip>
 
       <Teleport to="body">
         <ModalWorker
@@ -177,12 +191,12 @@
 <script setup lang="ts">
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IOrderSuppliersItem,
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import OrderSuppliersTooltip from '@/components/Sclad/OrderSuppliers/OrderSuppliersTooltip.vue';
 import { IDataTestidProp } from '@/utils/types/types';
 import { reactive } from 'vue';
 
@@ -194,10 +208,12 @@ const props = withDefaults(
   defineProps<
     {
       items: IOrderSuppliersItem[];
+      searchValue?: string;
     } & IDataTestidProp
   >(),
   {
-    dataTestid: 'OrderSuppliersTable'
+    dataTestid: 'OrderSuppliersTable',
+    searchValue: ''
   }
 );
 
@@ -207,10 +223,12 @@ const state = reactive<{
   selectedId: number | null;
   isShowOrdersModal: boolean;
   isShowCompanyModal: boolean;
+  searchValue: string;
 }>({
   selectedId: null,
   isShowOrdersModal: false,
-  isShowCompanyModal: false
+  isShowCompanyModal: false,
+  searchValue: props.searchValue
 });
 
 /**
@@ -293,10 +311,6 @@ th.order-suppliers-table__th {
 .order-suppliers-table__th,
 .order-suppliers-table__td {
   hyphens: auto;
-}
-
-.order-suppliers-table__row:nth-child(2n) {
-  background-color: var(--blue15);
 }
 
 .order-suppliers-table__search {
