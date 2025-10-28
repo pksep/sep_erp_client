@@ -61,15 +61,6 @@ import OperationTableProductionMO from '@/components/OnlineBoard/OperationTableP
 
 const productionTaskStore = useProductionTaskStore();
 
-const props = withDefaults(
-  defineProps<{
-    orderType?: StockOrderType;
-  }>(),
-  {
-    orderType: StockOrderType.metall
-  }
-);
-
 const state = reactive<{
   page: number;
   searchString: string;
