@@ -310,8 +310,8 @@ const start = async (): Promise<void> => {
     return showMessage('', 'Сначала выберите изделие', 'w');
 
   const workersData = {
-    date_order: dateToTimestampFormat(state.date_order),
-    number_order: state.number_order,
+    dateOrder: dateToTimestampFormat(state.date_order),
+    numberOrder: state.number_order,
     description: state.description,
     type: props.parametrs.type
   };
@@ -322,12 +322,12 @@ const start = async (): Promise<void> => {
     // если количество не выбрано, то пропускаем
     if (komplect.myQuantity < 1) continue;
 
-    data['my_kolvo'] = Number(komplect.myQuantity);
-    data['shipments_kolvo'] = komplect.shipments_kolvo;
+    data['myKolvo'] = Number(komplect.myQuantity);
+    data['shipmentsKolvo'] = komplect.shipments_kolvo;
 
     working.push({
       ...data,
-      object_id: komplect.id
+      objectId: komplect.id
     });
   }
 

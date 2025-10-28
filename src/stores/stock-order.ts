@@ -107,21 +107,6 @@ export const useStockOrderStore = defineStore('stock-order', {
       });
     },
     /**
-     * 
-     * @param {*} data : {
-     *  workers_complect: Array<{
-     *    cbed_id: number,
-     *    detal_id: number,
-     *    my_kolvo: number,
-     *    shipments_kolvo: number,
-     *  }>
-     *  workers_data: {
-     *    date_order: string,
-          number_order: string,
-          description: string, 
-          type: string
-     *  }
-     * }
      * @returns
      */
     async fetchCreateStockOrder(
@@ -165,7 +150,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       typeObject
     }): Promise<ModelStockOrderItem[]> {
       const res = await Req(
-        `api/stock-order/by_obj_id/${entityId}/${typeObject}`
+        `api/stock-order/by-obj-id/${entityId}/${typeObject}`
       );
       if (!res) return null;
 
@@ -229,7 +214,7 @@ export const useStockOrderStore = defineStore('stock-order', {
     addAllStockOrders(stockOrders) {
       if (stockOrders?.rows) {
         this._stockOrders = this._stockOrders.concat(
-          differencesShipments(stockOrders.rows, 'date_order', false)
+          differencesShipments(stockOrders.rows, 'dateOrder', false)
         );
         this._stockOrdersCount = stockOrders.rows.length
           ? stockOrders.count
@@ -237,7 +222,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       } else {
         this._stockOrders = differencesShipments(
           stockOrders,
-          'date_order',
+          'dateOrder',
           false
         );
       }

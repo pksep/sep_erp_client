@@ -848,7 +848,7 @@ const save = async (): Promise<void> => {
 
   if (!isUnitCheck()) return;
 
-  state.formData.append('units_measurement', JSON.stringify(units));
+  state.formData.append('unitsMeasurement', JSON.stringify(units));
   state.formData.append(
     'companyIds',
     JSON.stringify(state.entity.providers.map(p => p.id))

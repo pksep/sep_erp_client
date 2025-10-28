@@ -391,7 +391,7 @@ const updateShipmentComplit = async (): Promise<void> => {
   }
 
   // устанавилваем дату
-  formData.append('date_shipments_fakt', date);
+  formData.append('dateShipmentsFakt', date);
 
   // Описание
   formData.append('description', stateNew.description);

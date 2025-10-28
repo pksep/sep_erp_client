@@ -237,7 +237,7 @@ const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
     if (res.action === ActionsEnum.create) {
       await inventaryStore.addNewPTInventary({
         name: res.name,
-        inventary_type_id: state.typeId
+        inventaryTypeId: state.typeId
       });
     }
     if (res.action === ActionsEnum.update) {
