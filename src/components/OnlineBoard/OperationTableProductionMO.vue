@@ -3,7 +3,7 @@
     data-testid="OperationTable-table"
     class="operation-table"
     @unmount-scroll="handlePaginate"
-    :column-count="21 + getMaxLengthOperation"
+    :column-count="20 + getMaxLengthOperation"
   >
     <template #colspan>
       <col style="width: 28px" class="no-print" />
@@ -23,7 +23,6 @@
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col v-for="i in getMaxLengthOperation" :key="i" style="width: 140px" />
-      <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
       <col style="width: 90px" />
@@ -163,14 +162,6 @@
 
         <YTableTh
           style="height: 30px"
-          rowspan="2"
-          data-testid="OperationTable-thOperations-actualCountProductionTask"
-        >
-          Осталось по заказу склада
-        </YTableTh>
-
-        <YTableTh
-          style="height: 30px"
           data-testid="OperationTable-thExecutionTime"
           colspan="3"
           class="operation-table__th operation-table__th_time"
@@ -283,7 +274,7 @@
 
         <!-- Сотрудник сборки Пз -->
         <YTableTd data-testid="OperationTable-tdResponsible" class="center">{{
-          item.productionTaskResponsibleUser
+          item.productionTaskResponsibleUser?.name || '-'
         }}</YTableTd>
 
         <!-- Начало работ -->
@@ -325,7 +316,13 @@
         </YTableTd>
 
         <!-- Расчетная дата изготовления -->
-        <YTableTd data-testid="OperationTable-tdPlanDate" class="center">
+        <YTableTd
+          data-testid="OperationTable-tdPlanDate"
+          :class="[
+            'center',
+            new Date(item.startTime) < new Date() ? 'color_red' : 'color_green'
+          ]"
+        >
           {{ getLocalDate(calculateEndDate(new Date(), item.totalTime)) }}
         </YTableTd>
 
@@ -342,7 +339,7 @@
           data-testid="OperationTable-tdNeedDeficitCount"
           class="center"
         >
-          ???
+          {{ item.deficitByDetal }}
         </YTableTd>
 
         <!-- Заказано по ПЗ МО -->
@@ -419,8 +416,15 @@
               </span>
             </div>
 
-            <span class="operation-end-time">
-              {{ getLocalDateAndTime(new Date()) }}
+            <span
+              :class="[
+                'operation-end-time',
+                new Date(operation.endTime) < new Date()
+                  ? 'color_red'
+                  : 'color_green'
+              ]"
+            >
+              {{ getLocalDateAndTime(operation.endTime) }}
             </span>
           </div>
         </YTableTd>
@@ -431,13 +435,6 @@
           class="center"
         >
           {{ item.deficitByStockOrder }}
-        </YTableTd>
-
-        <YTableTd
-          data-testid="OperationTable-tdOperations-actualCountProductionTask"
-          class="center"
-        >
-          ???
         </YTableTd>
 
         <!-- 1 шт -->
@@ -538,7 +535,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, onMounted, reactive, watchEffect } from 'vue';
+import { computed, reactive } from 'vue';
 import {
   dateToFormat,
   StockOrderType,
@@ -568,10 +565,7 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
-import {
-  getLocalDate,
-  getLocalDateAndTime,
-} from '@/utils/date/date-to-locale';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
 const props = defineProps<IOperationTabelProps>();
@@ -581,7 +575,7 @@ const emit = defineEmits<IOperationTableEmit>();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 18;
+  let count = 17;
 
   let countOperation = 1;
 
@@ -720,9 +714,6 @@ const handlePaginate = () => {
   });
 };
 
-watchEffect(() => {
-  console.log(props.items);
-});
 </script>
 
 <style scoped>

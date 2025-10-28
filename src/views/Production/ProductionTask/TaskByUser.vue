@@ -210,7 +210,8 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
       position.workingPosition.assembleTime,
     relativeTime: position.workingPosition.relativeTime,
     descripiton: position.description,
-    idxByCurrentUser: position.idxByCurrentUser
+    idxByCurrentUser: position.idxByCurrentUser,
+    operationPosId: position.workingPosition.operationPosId
   };
 };
 
