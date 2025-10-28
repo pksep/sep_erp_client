@@ -307,7 +307,7 @@ export const useMaterialStore = defineStore('material', {
       this.deleteSubtypeMaterial(id);
     },
     async getOneSubType(id: number): Promise<ModelSubtypeMaterial> {
-      const result = await Reqi(`api/material/typematerialid/${id}`);
+      const result = await Reqi(`api/material/subtype/${id}`);
       if (!result) return null;
 
       this.setOneTypeMaterialMytation(result);
@@ -431,7 +431,7 @@ export const useMaterialStore = defineStore('material', {
     async fetchGetAllMaterialsTypeProviderPagination(
       data: GetMaterialsProviderPaginateDtoZodType
     ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
-      const res = await Req(`api/material/pagination/typematerials-provider`, {
+      const res = await Req(`api/material/pagination/type-provider`, {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {
@@ -450,17 +450,14 @@ export const useMaterialStore = defineStore('material', {
     async fetchGetAllMaterialsSubtypeProviderPagination(
       data: GetMaterialsProviderPaginateDtoZodType
     ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
-      const res = await Req(
-        `api/material/pagination/subtypematerials-provider`,
-        {
-          method: 'POST',
-          body: JSON.stringify(data),
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          }
+      const res = await Req(`api/material/pagination/subtype-provider`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
         }
-      );
+      });
       if (!res) return null;
 
       if (data?.providerId) {

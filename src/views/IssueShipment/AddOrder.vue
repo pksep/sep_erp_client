@@ -757,7 +757,7 @@ const saveOrder = async () => {
     bron: state.bron,
     base: state.base,
     buyer: state.selectedCompany.id,
-    is_custom_product: state.isCustomProduct,
+    isCustomProduct: state.isCustomProduct,
     description: state.description,
     name_custom_product: state.nameCustomProduct,
     manager_id: state.userOptions.find(item => item.used)?.id

@@ -121,7 +121,7 @@ export const useInstrumentStore = defineStore('instrument', {
     async fetchAllTypeInstrumentPagination(
       data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
     ): Promise<void> {
-      data.instance_type = data.instans || 0;
+      data.instanceType = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/type/pagination`, {
         method: 'post',
@@ -140,7 +140,7 @@ export const useInstrumentStore = defineStore('instrument', {
     async fetchAllSubtypeInstrumentPagination(
       data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
     ): Promise<void> {
-      data.instance_type = data.instans || 0;
+      data.instanceType = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/subtype/pagination`, {
         method: 'post',
@@ -159,7 +159,7 @@ export const useInstrumentStore = defineStore('instrument', {
     async fetchAllInstrumentPagination(
       data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
     ): Promise<void> {
-      data.instance_type = data.instans || 0;
+      data.instanceType = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/instrument/pagination`, {
         method: 'post',
@@ -229,7 +229,7 @@ export const useInstrumentStore = defineStore('instrument', {
     async addNameInstrument(
       data: CreateNameInstrumentDtoType
     ): Promise<ModelNameInstrument> {
-      const res = await Req(`api/instrument/nameinstrument`, {
+      const res = await Req(`api/instrument/name-instrument`, {
         method: 'post',
         body: data
       });
@@ -261,7 +261,7 @@ export const useInstrumentStore = defineStore('instrument', {
     async updateNameInstrument(
       data: UpdateNameInstrumentDtoType
     ): Promise<ModelNameInstrument> {
-      const res = await Req(`api/instrument/nameinstrument/update`, {
+      const res = await Req(`api/instrument/name-instrument/update`, {
         method: 'post',
         body: data
       });
@@ -280,7 +280,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.hideNameInstrument(id);
     },
     async fetchAllInstruments(): Promise<void> {
-      const res = await Req(`api/instrument/nameinstrument`);
+      const res = await Req(`api/instrument/name-instrument`);
 
       if (!res) return null;
 
@@ -289,7 +289,7 @@ export const useInstrumentStore = defineStore('instrument', {
     async getAllNameInstrumentArchive(
       data: IGetArchiveEntities
     ): Promise<void> {
-      const res = await Req(`api/instrument/nameinstrument/archive/`, {
+      const res = await Req(`api/instrument/name-instrument/archive/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',

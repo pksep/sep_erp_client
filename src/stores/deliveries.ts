@@ -66,7 +66,7 @@ export const useDeliveriesStore = defineStore('deliveries', {
       return true;
     },
     async fetchGetDeliveriesComing() {
-      const res = await Req(`api/waybill/deliveriedcoming`);
+      const res = await Req(`api/waybill/deliveried-coming`);
       if (!res) return null;
 
       this.setAllDeliveries(res);

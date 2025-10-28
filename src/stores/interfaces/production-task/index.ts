@@ -36,7 +36,7 @@ export interface IProductionTaskPositions {
 export interface ICreateProductionTaskData {
   readonly dueDate: Date;
   readonly typeWork: StockOrderType;
-  readonly details_filters: IDescriptionFilters;
+  readonly detailsFilters: IDescriptionFilters;
   readonly productionOperationPos: IProductionTaskPositions[];
   readonly description: string;
 }

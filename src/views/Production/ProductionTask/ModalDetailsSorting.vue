@@ -13,7 +13,7 @@
         <h3 data-testid="ModalDetailsSorting-Title">Детали сортировки</h3>
 
         <div
-          v-if="props.details_filters"
+          v-if="props.detailsFilters"
           data-testid="ModalDetailsSorting-DetailsFilters"
         ></div>
       </div>
@@ -37,7 +37,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const props = defineProps<
   {
-    details_filters: string;
+    detailsFilters: string;
   } & IDataTestidProp
 >();
 </script>

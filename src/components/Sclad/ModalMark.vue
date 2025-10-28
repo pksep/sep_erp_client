@@ -734,15 +734,15 @@ const save = async (): Promise<void> => {
   const data = {
     kol: +state.actualKol,
     brak: state.brak,
-    date_build: getFirstTime(state.date),
-    user_id: state.userId,
-    oper_id: state.operationId,
-    assemble_id: state.assembleId,
+    dateBuild: getFirstTime(state.date),
+    userId: state.userId,
+    operId: state.operationId,
+    assembleId: state.assembleId,
     description: state.description,
-    metaloworking_id: state.metaloworkingId,
-    operation_execution_time: state.operationExecutionTime,
-    execution_time: Math.round(+state.executionTime),
-    production_task_id: props.productionTaksId || null
+    metaloworkingId: state.metaloworkingId,
+    operationExecutionTime: state.operationExecutionTime,
+    executionTime: Math.round(+state.executionTime),
+    productionTaskId: props.productionTaksId || null
   };
 
   state.loader = true;
@@ -758,13 +758,13 @@ const fethUpdate = async (): Promise<void> => {
   const res = await marksStore.fetchUpdateMarks({
     id: props.markId,
     kol: +state.actualKol,
-    date_build: getFirstTime(state.date).toISOString(),
+    dateBuild: getFirstTime(state.date).toISOString(),
     description: state.description,
-    user_id: state.userId,
+    userId: state.userId,
     brak: state.brak,
-    oper_id: state.operationId,
-    operation_execution_time: JSON.stringify(state.operationExecutionTime),
-    execution_time: Math.round(+state.executionTime)
+    operId: state.operationId,
+    operationExecutionTime: JSON.stringify(state.operationExecutionTime),
+    executionTime: Math.round(+state.executionTime)
   });
   state.loader = false;
   if (!res) return;

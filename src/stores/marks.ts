@@ -46,7 +46,7 @@ export const useMarkStore = defineStore('mark', {
         })
       | null
     > {
-      const res = await Reqi(`api/marks/resultworks/`, {
+      const res = await Reqi(`api/marks/result-works/`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -64,7 +64,7 @@ export const useMarkStore = defineStore('mark', {
     },
 
     async fetchCreateMarks(
-      data: CreateMarkDto & { date_build: Date }
+      data: CreateMarkDto & { dateBuild: Date }
     ): Promise<ModelMarks> {
       const res = await Req(`api/marks/mark`, {
         method: 'post',

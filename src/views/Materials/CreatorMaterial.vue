@@ -855,7 +855,7 @@ const save = async (): Promise<void> => {
   );
 
   const files = state.entity.documents.map(file => file.id);
-  state.formData.append('file_base', JSON.stringify(files));
+  state.formData.append('fileBase', JSON.stringify(files));
 
   emits('save', state.formData);
   state.entity.unitsMeasurement = units;

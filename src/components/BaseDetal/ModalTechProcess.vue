@@ -570,8 +570,8 @@ const saveTechProcess = async () => {
   if (props.techProcessId) state.formData.append('id', props.techProcessId);
 
   if (props.entityId && props.entityType) {
-    state.formData.append('izd_type', props.entityType);
-    state.formData.append('izd_id', props.entityId);
+    state.formData.append('izdType', props.entityType);
+    state.formData.append('izdId', props.entityId);
   }
 
   const res = await techProcessStore.createTechProcess(state.formData);
