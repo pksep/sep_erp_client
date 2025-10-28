@@ -1,11 +1,11 @@
 <template>
-  <YTableNew
+  <YTable
     class="coming-to-sclad-table"
     :data-testid="dataTestid"
     @unmount-scroll="unmountScroll"
   >
     <template #head>
-      <YHeadTableRowNew
+      <YHeadTableRow
         class="coming-to-sclad-table__head-row"
         :data-testid="`${dataTestid}-HeadRow`"
       >
@@ -62,7 +62,7 @@
         >
           {{ $t('comingToSclad.table.headers.sum') }}
         </YTableTh>
-      </YHeadTableRowNew>
+      </YHeadTableRow>
     </template>
 
     <template #search>
@@ -78,9 +78,10 @@
 
     <template #body>
       <template v-for="(waybill, idx) in state.waybills" :key="waybill.id">
-        <ComingToScladTooltip
-          :product="waybill.waybill_product"
-          :type="waybill.type_сoming"
+        <OrderTooltip
+          :items="waybill.tooltips"
+          :type="waybill.tooltipType"
+          :total-sum="waybill.tooltipTotalSum"
           :data-testid="`${dataTestid}-Table-Body-Tooltip${idx}`"
         >
           <template #default="{ handleMouseEnter, handleMouseLeave }">
@@ -107,7 +108,7 @@
                     :is-show="statePopover.popoverOpen[waybill.id]"
                     :tooltip="$t('comingToSclad.table.tooltips.popover')"
                     :options="waybill.popover"
-                    @close="closePopover"
+                    @close="closePopover(waybill.id)"
                   />
                 </div>
               </YTableTd>
@@ -130,7 +131,7 @@
 
               <!-- Дата прихода -->
               <YTableTd
-                class="coming-to-sclad-table__td"
+                class="coming-to-sclad-table__td center"
                 :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdDateArrival`"
               >
                 {{ waybill.arrivalDate }}
@@ -146,6 +147,7 @@
 
               <!-- Поставщик -->
               <YTableTd
+                v-if="waybill.type_сoming !== WaybilTypeComingEnums.provider"
                 class="coming-to-sclad-table__td"
                 :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdProvider`"
               >
@@ -156,6 +158,15 @@
                   :text="waybill.providerName"
                   :type="waybill.providerType"
                 />
+              </YTableTd>
+
+              <YTableTd
+                v-else
+                class="coming-to-sclad-table__td link"
+                :data-testid="`${dataTestid}-Table-Body-Row${idx}-TdProvider`"
+                @click.stop="handleClickCopamnyName(waybill)"
+              >
+                {{ waybill.providerName }}
               </YTableTd>
 
               <!-- Основание -->
@@ -177,7 +188,7 @@
               </YTableTd>
             </YTableRow>
           </template>
-        </ComingToScladTooltip>
+        </OrderTooltip>
       </template>
 
       <Teleport to="body">
@@ -201,14 +212,20 @@
           :data-testid="`${dataTestid}-Modal-OpenFile`"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalCompany
+          :open="state.isShowCompanyModal"
+          :id="state.selectedCompanyId"
+          @close="unmountCloseModal"
+        />
       </Teleport>
     </template>
-  </YTableNew>
+  </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import ComingToScladTooltip from '@/components/Sclad/ComingToSclad/ComingToScladTooltip.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import {
   IComingToScladTable,
@@ -216,12 +233,16 @@ import {
   IComingToScladWaybillWithActions
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
+import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import { ModelDocuments, ModelWaybill } from '@sep-erp-server/zod-shared';
+import {
+  ModelDocuments,
+  ModelWaybill,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
 
-import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -239,21 +260,23 @@ const emit = defineEmits<IComingToScladTableEmit>();
 const state = reactive<{
   waybills: IComingToScladWaybillWithActions[];
   description: string;
-  keyDescription: number;
   dblclickWaybill: ModelWaybill | null;
   isShowDescrtiptionModal: boolean;
   isShowFileModal: boolean;
   isShowUpComingModal: boolean;
+  isShowCompanyModal: boolean;
   itemFiles: ModelDocuments | null;
+  selectedCompanyId: number | null;
 }>({
   waybills: [],
   dblclickWaybill: null,
   description: '',
-  keyDescription: random(1, 999),
   isShowFileModal: false,
   isShowDescrtiptionModal: false,
   isShowUpComingModal: false,
-  itemFiles: null
+  isShowCompanyModal: false,
+  itemFiles: null,
+  selectedCompanyId: null
 });
 
 const unmountSearch = (value: string): void => {
@@ -268,7 +291,9 @@ const unmountCloseModal = (): void => {
   state.isShowDescrtiptionModal = false;
   state.isShowFileModal = false;
   state.isShowUpComingModal = false;
+  state.isShowCompanyModal = false;
   state.dblclickWaybill = null;
+  state.selectedCompanyId = null;
 };
 
 watch(
@@ -283,11 +308,11 @@ watch(
 
 const handleOpenDesciption = (description: string): void => {
   state.description = description;
-  state.keyDescription = random(1, 999);
   state.isShowDescrtiptionModal = true;
 };
 
-const handleOpenFile = (file: ModelDocuments): void => {
+const handleOpenFile = (file?: ModelDocuments): void => {
+  if (!file) return;
   state.itemFiles = file;
   state.isShowFileModal = true;
 };
@@ -295,6 +320,13 @@ const handleOpenFile = (file: ModelDocuments): void => {
 const handleDblclick = (waybill: ModelWaybill): void => {
   state.isShowUpComingModal = true;
   state.dblclickWaybill = waybill;
+};
+
+const handleClickCopamnyName = (waybill: ModelWaybill): void => {
+  if (waybill.company_id) {
+    state.selectedCompanyId = waybill.company_id;
+    state.isShowCompanyModal = true;
+  }
 };
 
 /**

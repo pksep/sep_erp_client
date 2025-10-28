@@ -1,5 +1,4 @@
 import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
-import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -9,7 +8,8 @@ import {
   StatusStockOrderEnum,
   statusWorkingsDeficit,
   EnumSubdivision,
-  ProductionOperationType
+  ProductionOperationType,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -692,8 +692,7 @@ export default {
         sum: 'Сумма,руб'
       },
       search: {
-        placeholder:
-          'Поиск по номеру заказа, обозначению и наименованию сущности'
+        placeholder: 'Поиск по номеру заказа, обозначению и наименованию'
       },
       body: {
         names: {
@@ -701,9 +700,8 @@ export default {
           assembly: 'Сборка'
         },
         providerType: {
-          [OrderToWayProviderEnum.metallowirking]: 'Металлообработка',
-          [OrderToWayProviderEnum.assembly]: 'Сборка',
-          [OrderToWayProviderEnum.company]: 'Компания'
+          [StockOrderType.metall]: 'Металлообработка',
+          [StockOrderType.ass]: 'Сборка'
         }
       },
       tooltip: {

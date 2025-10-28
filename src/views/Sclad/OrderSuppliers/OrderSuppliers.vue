@@ -4,105 +4,138 @@
 
     <template #default>
       <div class="order-suppliers__main" data-testid="OrderSuppliers-Main">
-        <YCalendar
-          is-range
-          :range
-          class="order-suppliers__calendar"
-          data-testid="OrderSuppliers-Main-Calendar"
-          @change="handleRange"
-        />
+        <div
+          class="order-suppliers__filters"
+          data-testid="OrderSuppliers-Main-Filters"
+        >
+          <YTooltip
+            hint="Дата создания"
+            position="top-center"
+            data-testid="OrderSuppliers-Main-Filters-Tooltip"
+          >
+            <YCalendar
+              is-range
+              :range
+              class="order-suppliers__calendar"
+              data-testid="OrderSuppliers-Main-Filters-Tooltip-Calendar"
+              @change="handleRange"
+            />
+          </YTooltip>
+
+          <YFilterTag
+            class="order-suppliers__filter"
+            :options="stateOrderSuppliersTable.optionStatus"
+            :selected-values="stateOrderSuppliersTable.status"
+            :title="`Статус:`"
+            data-testid="DeficitIzd-Main-Filters-Status"
+            @change="unmountChangeStatus"
+          />
+        </div>
 
         <div
-          class="order-suppliers__content"
+          class="order-suppliers__table-wrapper"
           data-testid="OrderSuppliers-Main-Content"
         >
           <YSwitch
             class="order-suppliers__switch"
             data-testid="OrderSuppliers-Main-Content-Switch"
+            theme="contrast"
             :items="switchType"
-            @change="unmountSwitch"
+            :default-value="selecteSwitchLabel"
+            @change="handleSwitch"
           />
 
-          <div
-            class="order-suppliers__table-wrapper"
-            data-testid="OrderSuppliers-Main-Content-TableWrapper"
-          >
-            <OrderSuppliersTable
-              class="order-suppliers__table"
-              data-testid="OrderSuppliers-Main-Content-TableWrapper-Table"
-              is-show-vertical-scroll
-              :items="stateOrderSuppliersTable.items"
-              @unmount-scroll="callPaginationOrderSuppliers"
-              @unmount-delete-stock-order="unmountArchiveStockOrder"
-              @unmount-search="unmountSearch"
-            />
-          </div>
+          <OrderSuppliersTable
+            class="order-suppliers__table"
+            data-testid="OrderSuppliers-Main-Content-TableWrapper-Table"
+            is-show-vertical-scroll
+            :search-value="stateOrderSuppliersTable.searchString"
+            :items="stateOrderSuppliersTable.items"
+            @unmount-scroll="callPaginationOrderSuppliers"
+            @unmount-delete-stock-order="unmountArchiveStockOrder"
+            @unmount-search="unmountSearch"
+          />
         </div>
 
-        <YButton
-          class="order-suppliers__button"
-          data-testid="OrderSuppliers-Main-Button"
-          size="small"
-          @click="handleOpenModalCreate"
+        <YTooltip
+          class="order-suppliers__tooltip"
+          position="top-center"
+          data-testid="OrderSuppliers-Main-Button-Tooltip"
+          :hint="createButtonHint"
+          :is-can-show="isShowTooltipCreateButton"
         >
-          <template #left-icon>
-            <YIcon
-              class="order-suppliers__icon"
-              data-testid="OrderSuppliers-Main-Button-Icon"
-              name="plus16"
-              width="16"
-              height="16"
-            />
-          </template>
+          <YButton
+            class="order-suppliers__button"
+            data-testid="OrderSuppliers-Main-Button"
+            size="small"
+            :disabled="!hasAccess"
+            @click="handleOpenModalCreate"
+          >
+            <template #left-icon>
+              <YIcon
+                class="order-suppliers__icon"
+                data-testid="OrderSuppliers-Main-Button-Icon"
+                name="plus16"
+                width="16"
+                height="16"
+              />
+            </template>
 
-          <template #default> Создать заказ </template>
-        </YButton>
+            <template #default> Создать заказ </template>
+          </YButton>
+        </YTooltip>
       </div>
 
       <ModalAddOrder
-        :open="stateNew.isShowModalCreate"
+        :open="state.isShowModalCreate"
         data-testid="OrderSuppliers-Modal-AddOrder"
         @unmount-close="unmountCloseModal"
         @unmount-create-stock-order="unmountCreateStockOrder"
         @unmount-create-delivery="unmountCreateDelivery"
       />
 
-      <Loader
-        v-if="state.loader"
-        data-testid="OrderSuppliers-Loader-LoadingIndicator"
-      />
+      <Loader v-if="state.loader" data-testid="OrderSuppliers-Loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
-import { ModelDeliveries, ModelStockOrder } from '@sep-erp-server/zod-shared';
+import {
+  EnumStatusOrder,
+  ModelDeliveries,
+  ModelStockOrder
+} from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, onMounted } from 'vue';
-import { useStockOrderStore } from '@/stores/stock-order';
-import { dateToTimestampFormat } from '@sep-erp-server/zod-shared';
-import { useDeliveriesStore } from '@/stores/deliveries';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useOrderSuppliersTable from '@/components/Sclad/OrderSuppliers/extensions/use-order-suppliers-table';
 import OrderSuppliersTable from '@/components/Sclad/OrderSuppliers/OrderSuppliersTable.vue';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder.vue';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
 
-const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
-const deliveriesStore = useDeliveriesStore();
+
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  type?: string;
+  status?: EnumStatusOrder[];
+}>();
 
 const {
   state: stateOrderSuppliersTable,
   range,
   handleRange,
   switchType,
+  selecteSwitchLabel,
   unmountSwitch,
   fetchOrderSuppliers,
   callPagination: callPaginationOrderSuppliers,
   addOrderSupplyByStockOrder,
   addOrderSupplyByDelivery,
   unmountArchiveStockOrder,
-  unmountSearch
+  unmountSearch,
+  unmountChangeStatus
 } = useOrderSuppliersTable({
   decorators: {
     fetch: calle => {
@@ -115,66 +148,53 @@ const {
         }
       };
     }
+  },
+  filters: {
+    type: props.type ? Number(props.type) : undefined,
+    q: props.q,
+    rangeStart: props.rangeStart
+      ? new Date(props.rangeStart)
+      : props.rangeStart === null
+        ? null
+        : undefined,
+    rangeEnd: props.rangeEnd
+      ? new Date(props.rangeEnd)
+      : props.rangeEnd === null
+        ? null
+        : undefined,
+    status: props.status
+      ? Array.isArray(props.status)
+        ? props.status
+        : [props.status]
+      : undefined
   }
 });
 
-const stateNew = reactive<{
+const state = reactive<{
   isShowModalCreate: boolean;
+  loader: boolean;
 }>({
+  loader: false,
   isShowModalCreate: false
 });
 
-const state = reactive({
-  currentPage: 0,
-  searchString: '',
-  dateRange: {
-    start: dateToTimestampFormat(
-      `${new Date(new Date().setHours(6, 0, 0, 0))}`
-    ),
-    end: dateToTimestampFormat(
-      `${new Date(new Date().setHours(23, 59, 59, 999))}`
-    )
-  },
-  select_nav: 1,
-  isScrolling: false,
-  items: [],
-  showAddOrder: false,
-  AddOrderKey: random(1, 999),
-
-  top: 0,
-  left: 0,
-
-  detals_order: [],
-  span: null,
-  order: null,
-  orderParametr: null,
-
-  loader: false,
-
-  showDev: true,
-  showWork: true,
-
-  selectWorkerId: null,
-  showWorker: false,
-  arhives: false,
-
-  update_mini_nav: 0,
-  getAllDeliveriesCount: computed(() => deliveriesStore.getAllDeliveriesCount),
-  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
-  getAllDeliveries: computed(() => deliveriesStore.getAllDeliveries),
-  getStockOrders: computed(() => stockOrderStore.getStockOrders),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'sclad',
-      'changeEverything',
-      'orderingSuppliers',
-      true
-    )
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess(
+    'sclad',
+    'changeEverything',
+    'orderingSuppliers',
+    true
   )
+);
+
+const createButtonHint = computed(() => {
+  return !hasAccess.value ? 'Нет прав на создание' : '';
 });
 
+const isShowTooltipCreateButton = computed(() => !hasAccess.value);
+
 const unmountCloseModal = (): void => {
-  stateNew.isShowModalCreate = false;
+  state.isShowModalCreate = false;
 };
 
 const unmountCreateStockOrder = async (
@@ -190,7 +210,11 @@ const unmountCreateDelivery = async (
 };
 
 const handleOpenModalCreate = (): void => {
-  stateNew.isShowModalCreate = true;
+  state.isShowModalCreate = true;
+};
+
+const handleSwitch = (choosed: ISwitchEmitItem<number>): void => {
+  unmountSwitch(choosed);
 };
 
 onMounted(async () => {
@@ -199,37 +223,14 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.tooltip {
-  position: relative;
-  margin-top: 40px;
-}
-
-.tooltip .tooltiptext {
-  visibility: hidden;
-  background-color: #464646;
-  color: #fff;
-  text-align: center;
-  border-radius: 3px;
-  padding: 5px 5px;
-  position: fixed;
-  z-index: 999;
-  border-left: 3px solid rgba(61, 150, 34, 0.788);
-}
-
-.tooltip:hover .tooltiptext {
-  visibility: visible;
-}
-
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 90vh;
-  max-height: 650px;
-  overflow-y: scroll;
+.order-suppliers__filters {
+  display: flex;
+  gap: 10px;
 }
 
 .order-suppliers__main,
-.order-suppliers__content {
+.order-suppliers__content,
+.order-suppliers__table-wrapper {
   display: flex;
   flex-direction: column;
 }
@@ -237,10 +238,6 @@ onMounted(async () => {
 .order-suppliers__main {
   max-width: 1240px;
   gap: 15px;
-}
-
-.order-suppliers__content {
-  gap: 10px;
 }
 
 .order-suppliers .order-suppliers__switch {
@@ -253,6 +250,8 @@ onMounted(async () => {
 }
 
 .order-suppliers__table-wrapper {
+  height: max(calc(100vh - 273px), 300px);
+  gap: 10px;
   padding: 12px 3px 12px 12px;
   background-color: var(--white);
   border-radius: 10px;
@@ -262,7 +261,7 @@ onMounted(async () => {
   max-height: calc(100vh - 350px);
 }
 
-.order-suppliers__button {
+.order-suppliers__tooltip {
   align-self: flex-end;
 }
 </style>

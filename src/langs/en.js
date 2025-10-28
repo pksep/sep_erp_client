@@ -1,4 +1,3 @@
-import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -6,7 +5,8 @@ import {
   EnumRequisitesUserType,
   StatusStockOrderEnum,
   statusWorkingsDeficit,
-  EnumSubdivision
+  EnumSubdivision,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -459,9 +459,8 @@ export default {
           assembly: 'Assembly'
         },
         providerType: {
-          [OrderToWayProviderEnum.metallowirking]: 'Metalloworking',
-          [OrderToWayProviderEnum.assembly]: 'Assembly',
-          [OrderToWayProviderEnum.company]: 'Company'
+          [StockOrderType.metall]: 'Metalloworking',
+          [StockOrderType.ass]: 'Assembly'
         }
       },
       tooltip: {
