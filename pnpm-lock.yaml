@@ -23,8 +23,8 @@ importers:
         specifier: ^1.14.1
         version: 1.14.1
       '@sep-erp-server/zod-shared':
-        specifier: 0.0.474
-        version: 0.0.474
+        specifier: 0.0.476
+        version: 0.0.476
       '@tiptap/core':
         specifier: ^3.8.0
         version: 3.8.0(@tiptap/pm@3.8.0)
@@ -1047,13 +1047,7 @@ packages:
         integrity: sha512-jGTk8UD/RdjsNZW8qq10r0RBvxL8OWtoT+kImlzPDFilmozzM+9QmIJsmze9UiSBrFU45ZxhTYBypn9q9z/VfQ==
       }
 
-  '@sep-erp-server/zod-shared@0.0.462':
-    resolution:
-      {
-        integrity: sha512-J/w0FxyGvl3s3BVGlCREmEJu22a9skM9i9bQ4U6heGlZ8SNz97hWQyc25MeJQmqivWqf/hWtrcyIHz6zxkBhEg==
-      }
-
-  '@sep-erp-server/zod-shared@0.0.474':
+  '@sep-erp-server/zod-shared@0.0.476':
     resolution:
       {
         integrity: sha512-4HWjT4ZZsXgHx04UkFstj7bwmE9NNR+ZaTOpPIMLC50HCtLs9zyDR/YJn8UnJUpybayBB1JdXVhzPVTEmKtnDg==
@@ -7120,14 +7114,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.14.1': {}
 
-  '@sep-erp-server/zod-shared@0.0.462':
-    dependencies:
-      '@types/lodash': 4.17.20
-      lodash: 4.17.21
-      lz-string: 1.5.0
-      zod: 3.25.76
-
-  '@sep-erp-server/zod-shared@0.0.474':
+  '@sep-erp-server/zod-shared@0.0.476':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21

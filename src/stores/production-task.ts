@@ -31,7 +31,10 @@ import {
   SetStartTimeDtoZodType,
   UpdateProductionTaskREsponsibleDtoZodType,
   updateOperationPosDtoZodType,
-  IUnicalEquipments
+  IUnicalEquipments,
+  CreateProductionOperationPosZodType,
+  GetDeficitsDetalByProductionTaskDtoZodType,
+  IGetDeficitsDetalByProductionTask
 } from '@sep-erp-server/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
@@ -40,6 +43,8 @@ export const useProductionTaskStore = defineStore('production_task', {
     _onlineBoardCount: 0,
     _onlineBoardProductionItems: [],
     _onlineBoardProductionCount: 0,
+    _onlineBoardProductionMOItems: [],
+    _onlineBoardProductionMOCount: 0,
     _planProductionTaskMo: [],
     _planProductionTaskMoCount: 0,
     _planProductionTaskAss: [],
@@ -57,6 +62,10 @@ export const useProductionTaskStore = defineStore('production_task', {
     getOnlineBoardCount: state => state._onlineBoardCount,
     getOnlineBoardProductionItems: state => state._onlineBoardProductionItems,
     getOnlineBoardProductionCount: state => state._onlineBoardProductionCount,
+    getOnlineBoardProductionMOItems: state =>
+      state._onlineBoardProductionMOItems,
+    getOnlineBoardProductionMOCount: state =>
+      state._onlineBoardProductionMOCount,
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
     getProductionTaskMoCount: state => state._planProductionTaskMoCount,
@@ -145,6 +154,33 @@ export const useProductionTaskStore = defineStore('production_task', {
         this.pushOnlineBoardProductionItems(result.rows, result.count);
       } else {
         this.refreshOnlineBoardProductionItems(result.rows, result.count);
+      }
+
+      return result;
+    },
+
+    async fetchOnlineBoardProductionMOItems(
+      data: GetDeficitsDetalByProductionTaskDtoZodType
+    ): Promise<
+      IPaginationReturnData<IGetDeficitsDetalByProductionTask> & {
+        time: ITotalTimeForOnlineBoard;
+        complect: number[];
+      }
+    > {
+      const result = await Reqi(`api/production-task/detal/deficit`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!result) return null;
+
+      if (data.page) {
+        this.pushOnlineBoardProductionMOItems(result.rows, result.count);
+      } else {
+        this.refreshOnlineBoardProductionMOItems(result.rows, result.count);
       }
 
       return result;
@@ -459,14 +495,35 @@ export const useProductionTaskStore = defineStore('production_task', {
      * @param data
      * @returns
      */
-    async addingProductionTask(data: UpdateStatusProductionTaskEnumDtoZodType) {
-      const result = await Reqi(`api/production-task/add-items`, {
+    async addingProductionTaskPositions(
+      data: CreateProductionOperationPosZodType
+    ) {
+      const result = await Reqi(`api/production-task/create/operation/pos`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      return result;
+    },
+    async updateProductionTaskPositions(
+      data: CreateProductionOperationPosZodType
+    ) {
+      const result = await Reqi(`api/production-task/update/operation/pos`, {
         method: 'PUT',
         body: JSON.stringify(data),
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         }
+      });
+      return result;
+    },
+    async deleteProductionTaskPositions(id: number) {
+      const result = await Reqi(`api/production-task/ban/operation/pos/${id}`, {
+        method: 'DELETE'
       });
       return result;
     },
@@ -519,6 +576,22 @@ export const useProductionTaskStore = defineStore('production_task', {
         this._onlineBoardProductionCount = 0;
       }
     },
+    refreshOnlineBoardProductionMOItems(
+      result: ModelMetaloworking[] | ModelAssemble[],
+      count = 0
+    ) {
+      this._onlineBoardProductionMOItems = result || [];
+      this._onlineBoardProductionMOCount = count;
+    },
+    pushOnlineBoardProductionMOItems(
+      result: ModelMetaloworking[] | ModelAssemble[]
+    ) {
+      this._onlineBoardProductionMOItems =
+        this._onlineBoardProductionMOItems.concat(result);
+      if (result.length === 0) {
+        this._onlineBoardProductionMOCount = 0;
+      }
+    },
     cleanProductionTask() {
       this._productionTask = [];
       this._countProductionTask = 0;
@@ -531,11 +604,15 @@ export const useProductionTaskStore = defineStore('production_task', {
       this._onlineBoardItems = [];
       this._onlineBoardCount = 0;
     },
+    clearOnlineBoardProductionMOItems() {
+      this._onlineBoardProductionMOItems = [];
+      this._onlineBoardProductionMOCount = 0;
+    },
     refreshProductionTask(result: any) {
       this._productionTask = this._productionTask.concat(result.rows);
       this._countProductionTask = result.rows.length
         ? result.count
-        : this._productionTask.length;
+        : this._countProductionTask.length;
     },
     refreshStatusProductionTask(
       result: UpdateStatusProductionTaskEnumDtoZodType

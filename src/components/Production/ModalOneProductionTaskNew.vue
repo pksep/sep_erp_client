@@ -50,6 +50,12 @@
               class="modal-one-product-task__description minor"
               v-model="state.task.description"
             />
+            <YButton
+              class="modal-one-product-task__button"
+              @click="handleRefresh"
+            >
+              Обновить
+            </YButton>
           </div>
         </div>
 
@@ -111,15 +117,6 @@
 
     <template #right-buttons>
       <div class="modal-one-product-task__buttons">
-        <YButton
-          class="modal-one-product-task__button"
-          type="outline"
-          autofocus
-          @click="handleRefresh"
-        >
-          Обновить
-        </YButton>
-
         <YButton class="modal-one-product-task__button" type="outline" disabled>
           <template #left-icon>
             <YIcon
@@ -255,28 +252,55 @@ const unmountAddPosition = async (): Promise<void> => {
  * @param items
  */
 const unmountChangeQueue = (
-  items: IProductionTaskPositionQueueItem[]
+  items: IProductionTaskPositionQueueItem[],
+  newIndex: number
 ): void => {
   if (!state.task) return;
   // получаем все операции
   const operationPos = state.task.production_operation_pos;
 
   // для каждой операции меняем очередь на новую
-  operationPos.forEach(pos => {
-    pos.idx = items.find(item => item.id === pos.id).queue;
+  operationPos.forEach(operation => {
+    operation.idx = items.find(
+      pos => operation[`${operation.type}_id`] === pos.id
+    ).queue;
   });
 
   // Сортируем операции по очереди
   operationPos.sort((a, b) => a.idx - b.idx);
+
+  const pos = state.task.production_operation_pos[newIndex];
+
+  productionTaskStore.updateProductionTaskPositions({
+    id: pos.id,
+    type: pos.type,
+    production_task_id: pos.production_task_id,
+    operation_positions: pos.operation_positions,
+    quantity: +pos.quantity,
+    idx: newIndex,
+    ass_id: pos.ass_id,
+    metall_id: pos.metall_id
+  });
 };
 
 const unmountChangeQuantity = (id: number, quantity: number): void => {
   if (!state.task) return;
-  const operation = state.task.production_operation_pos.find(
-    operation => operation.id === id
+
+  const pos = state.task.production_operation_pos.find(
+    operation => operation[`${operation.type}_id`] === id
   );
 
-  operation.quantity = quantity;
+  pos.quantity = quantity;
+  productionTaskStore.updateProductionTaskPositions({
+    id: pos.id,
+    type: pos.type,
+    production_task_id: pos.production_task_id,
+    operation_positions: pos.operation_positions,
+    quantity: +pos.quantity,
+    idx: pos.idx,
+    ass_id: pos.ass_id,
+    metall_id: pos.metall_id
+  });
 };
 
 /**
@@ -290,8 +314,15 @@ const unmountCloseModal = (): void => {
  * Обрабатывает удаление элемента из списка
  * @param id
  */
-const unmountDeletePosition = (id: number): void => {
+const unmountDeletePosition = async (id: number): Promise<void> => {
   if (!state.task) return;
+
+  // Отправляем запрос на удаление позиции
+  const operation = state.task.production_operation_pos.find(
+    operation => operation[`${operation.type}_id`] === id
+  );
+
+  await productionTaskStore.deleteProductionTaskPositions(operation.id);
 
   // Получаем операции
   const operations = state.task.production_operation_pos;
@@ -382,6 +413,11 @@ const setItems = (): void => {
         state.task.working_type,
         state.task.production_operation_pos.find(el => el.id === item.id)
       )
+    )
+    .filter(item =>
+      state.task.production_operation_pos.find(
+        operation => operation[`${operation.type}_id`] === item.id
+      )
     );
 };
 
@@ -390,7 +426,7 @@ const setItems = (): void => {
  */
 const setUsers = (): void => {
   state.task.production_operation_pos.forEach(operationPos => {
-    const { operationPositions } = operationPos;
+    const { operation_positions: operationPositions } = operationPos;
 
     const usersId = new Set();
 
@@ -438,8 +474,7 @@ const updateProductionTask = async (): Promise<void> => {
   const res = await productionTaskStore.fetchUpdateProductionTask({
     productionTaskId: state.task.id,
     description: state.task?.description || '',
-    dueDate: dateMethods.formatToPostgresTimeFromat(date.value),
-    production_operation_pos: state.task.production_operation_pos
+    dueDate: dateMethods.formatToPostgresTimeFromat(date.value)
   });
 
   // Выводим сообщение если произошла ошибка
@@ -584,6 +619,7 @@ watch(
 
 button.modal-one-product-task__button {
   gap: 10px;
+  align-self: flex-end;
 }
 
 :deep(button.modal-one-product-task__button span) {
