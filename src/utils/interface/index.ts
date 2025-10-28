@@ -1,3 +1,4 @@
+import { ItemTypeEnum, ProductTypeEnum } from '@/utils/enums';
 import {
   ModelEquipment,
   ModelInstrument,
@@ -21,3 +22,5 @@ export interface IDiscontinuedEntity {
 }
 
 export interface IStateEntity extends IAttentionEntity, IDiscontinuedEntity {}
+
+export type TEntityTypeName = ItemTypeEnum | ProductTypeEnum;
