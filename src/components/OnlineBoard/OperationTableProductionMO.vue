@@ -537,20 +537,14 @@
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import {
-  dateToFormat,
   StockOrderType,
-  ActionEntityTypes,
-  ModelAssemble,
-  ModelMetaloworking,
   ModelOperation,
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
   calculateEndDate
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
