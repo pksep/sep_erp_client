@@ -332,6 +332,7 @@ export const useInstrumentStore = defineStore('instrument', {
     },
     pushAllInstrumentPagination(data) {
       this._instrument = this._instrument.concat(data.rows);
+      this._instrumentCount = data.count;
     },
     pushAllTypeInstrumentPagination(data) {
       this._InstrumentType = this._InstrumentType.concat(data.rows);

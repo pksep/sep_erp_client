@@ -287,6 +287,15 @@ export default {
     [EntityTypes.detal]: 'Parts',
     [EntityTypes.material]: 'Materials'
   },
+  revisionEntityTypes: {
+    product: 'Products',
+    cbed: 'Assemblies',
+    detal: 'Details',
+    material: 'Materials',
+    instrument: 'Instruments',
+    equipment: 'Equipments',
+    inventary: 'Inventaries'
+  },
   staff: {
     table: {
       headers: {

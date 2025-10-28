@@ -309,7 +309,6 @@ const unmountModalInfo = (): void => {
 const openModalInfo = (item: any): void => {
   if (!item?.id || !item.type) return;
 
-  console.log(item);
   state.entityId = item.id;
 
   switch (item.type) {
