@@ -26,3 +26,16 @@ export enum OnlineBoardEnum {
   onlineBoard = 'onlineBoard',
   onlineBoardProduction = 'onlineBoardProduction'
 }
+
+export enum ProductTypeEnum {
+  product = 'ИЗД',
+  cbed = 'СБ',
+  detal = 'Д'
+}
+
+export enum ItemTypeEnum {
+  material = 'Материал',
+  instrument = 'Инструмент',
+  equipment = 'Оборудование',
+  inventary = 'Техника'
+}

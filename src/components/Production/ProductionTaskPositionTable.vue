@@ -261,9 +261,7 @@
                   is-integer
                   :min="1"
                   :max="entity.ordered"
-                  @update:model-value="
-                    value => handleChangeQuantity(entity.id, value)
-                  "
+                  @keyup.enter="updateQuantity(entity)"
                 />
               </div>
             </YTableTd>
@@ -275,7 +273,19 @@
           </YTableRow>
         </template>
       </Draggable>
+      <ModalConfirm
+        :open="!!state.selectedEntityForDialog"
+        @unmount-confirm="handleChangeQuantity"
+        @unmount-close="state.selectedEntityForDialog = null"
+      >
+        <template #title>Вы уверены?</template>
 
+        <template #default>
+          Вы уверены, что хотите изменить кол-во на “{{
+            state.selectedEntityForDialog?.myQuantity
+          }}”?
+        </template>
+      </ModalConfirm>
       <Teleport to="body">
         <ModalDetal
           :open="state.isShowDetalModal"
@@ -349,6 +359,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import TableImage from '@/UI/TableImage.vue';
 import {
   EntityTypes,
@@ -380,6 +391,7 @@ const state = reactive<{
   selectedEntityId: number | null;
   selectedEntityType: EntityTypes | null;
   selectedId: number | null;
+  selectedEntityForDialog: IProductionTaskPositionWithAction | null;
 }>({
   items: [],
   isShowDetalModal: false,
@@ -391,7 +403,8 @@ const state = reactive<{
   isShowWaybillModal: false,
   selectedEntityId: null,
   selectedEntityType: null,
-  selectedId: null
+  selectedId: null,
+  selectedEntityForDialog: null
 });
 
 const unmountCloseModal = (): void => {
@@ -404,7 +417,7 @@ const unmountCloseModal = (): void => {
   state.isShowWaybillModal = false;
   state.selectedEntityId = null;
   state.selectedEntityType = null;
-  state.selectedId = null;
+  state.selectedEntityForDialog = null;
 };
 
 watch(
@@ -468,7 +481,7 @@ const handleClickOnOrders = (item: IProductionTaskPosition): void => {
  * Обрабатывает событие перемещения позиции
  * Отправляет новый порядок в родительский компонент
  */
-const handleMovedPosition = (): void => {
+const handleMovedPosition = ({ moved }): void => {
   const quantities: IProductionTaskPositionQueueItem[] = state.items.map(
     (item, idx) => ({
       id: item.id,
@@ -476,11 +489,20 @@ const handleMovedPosition = (): void => {
     })
   );
 
-  emit('unmount-change-order', quantities);
+  emit('unmount-change-order', quantities, moved.newIndex);
 };
 
-const handleChangeQuantity = (id: number, quantity: number): void => {
-  emit('unmount-change-quantity', id, quantity);
+const handleChangeQuantity = (): void => {
+  emit(
+    'unmount-change-quantity',
+    state.selectedEntityForDialog.id,
+    state.selectedEntityForDialog.myQuantity
+  );
+  state.selectedEntityForDialog = null;
+};
+
+const updateQuantity = (entity: IProductionTaskPositionWithAction): void => {
+  state.selectedEntityForDialog = entity;
 };
 
 const init = (): void => {

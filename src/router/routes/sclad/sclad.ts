@@ -47,7 +47,16 @@ const scaldChildren: RouteRecordRaw[] = [
     component: ComingToSclad,
     meta: {
       title: 'Приход на склад от поставщиков и производства'
-    }
+    },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+      // Дата начала
+      rangeStart: route.query.rangeStart,
+      // Дата окончания
+      rangeEnd: route.query.rangeEnd
+    })
   },
 
   {
@@ -132,7 +141,21 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ordertoway',
     name: 'ordertoway',
     component: OrderToWay,
-    meta: { title: 'Заказано/в пути' }
+    meta: { title: 'Заказано/в пути' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Тип заказа
+      type: route.query.type,
+
+      // Дата начала
+      rangeStart: route.query.rangeStart,
+
+      // Дата окончания
+      rangeEnd: route.query.rangeEnd
+    })
   },
 
   {
@@ -160,7 +183,20 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'ordersuppliers',
     name: 'ordersuppliers',
     component: OrderSuppliers,
-    meta: { title: 'Заказаны у поставщиков' }
+    meta: { title: 'Заказаны у поставщиков' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+      // Дата начала
+      rangeStart: route.query.rangeStart,
+      // Дата окончания
+      rangeEnd: route.query.rangeEnd,
+      // Тип выборки
+      type: route.query.type,
+      // Фильтр по статусу
+      status: route.query.status
+    })
   },
 
   {

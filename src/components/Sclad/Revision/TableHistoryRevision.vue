@@ -18,7 +18,11 @@
             >№</YTableTh
           >
           <YTableTh
-            v-if="props.typeObject !== EntityTypes.material"
+            v-if="
+              state.revisionTableItems.header[1].include?.includes(
+                props.typeObject
+              ) || state.revisionTableItems.header[1].include?.length === 0
+            "
             class="revision-history-table__th-designation"
             :data-testid="`${props.dataTestid}-TableRevision-TableHead-Designation`"
           >
@@ -60,7 +64,11 @@
             {{ key + 1 }}
           </YTableTd>
           <YTableTd
-            v-if="props.typeObject !== EntityTypes.material"
+            v-if="
+              state.revisionTableItems.header[1].include?.includes(
+                props.typeObject
+              ) || state.revisionTableItems.header[1].include?.length === 0
+            "
             :data-testid="`${props.dataTestid}-TableRevision-TableData-Designation`"
           >
             {{ item.entity?.designation || '-' }}
@@ -93,18 +101,9 @@
             {{ item.new_count }}
           </YTableTd>
           <YTableTd
-            class="center"
             :data-testid="`${props.dataTestid}-TableRevision-TableData-DateTime`"
           >
-            {{ getTimer(item.createdAt) }}
-          </YTableTd>
-          <YTableTd
-            :data-testid="`${props.dataTestid}-TableRevision-TableData-EntityType`"
-            class="center table__revision-table-td__name"
-          >
-            {{
-              $tt(`entityNames.${state?.selectedObject || EntityTypes.product}`)
-            }}
+            {{ getLocalDate(item.createdAt, false, true) }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -117,14 +116,18 @@ import { reactive, onMounted, computed, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes, getReversDate } from '@sep-erp-server/zod-shared';
+import { RevisionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
 import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
-import { revisionHistoryTableItems } from './revision-items';
+import {
+  revisionHistoryTableItems,
+  revisionTableItems
+} from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
@@ -138,6 +141,7 @@ const state = reactive({
   isFirstLoad: true,
   loader: false,
   revisionHistoryTableItems,
+  revisionTableItems,
   getRevisions: computed(() => scladStore.getRevisions),
   getRevisionCount: computed(() => scladStore.getRevisionCount),
   getUsers: computed(() => usersStore.getUsers),
@@ -161,13 +165,8 @@ watch(
   }
 );
 
-const getTimer = (dateCreate: Date): string => {
-  const { date, time } = getReversDate(dateCreate);
-  return `${date}, ${time}`;
-};
-
-const currentObject = (): EntityTypes => {
-  return EntityTypes[props.typeObject];
+const currentObject = (): RevisionEntityTypes => {
+  return RevisionEntityTypes[props.typeObject];
 };
 
 const clearPaginationData = (): void => {
@@ -224,7 +223,7 @@ const getUserLogin = (userId: number): string => {
 onMounted(async () => {
   state.loader = true;
   await clearAllData();
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   state.loader = false;
 });
 

@@ -88,6 +88,8 @@ export const useMetalworkingStore = defineStore('metalworking', {
         shipmentPath: [['shipment']],
         entityPath: [['detal']]
       });
+
+      return res;
     },
     async fetchMetalloworkingDelete(id: number): Promise<ModelMetaloworking> {
       const res = await Req(`api/metaloworking/${id}`, {
