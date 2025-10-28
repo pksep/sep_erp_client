@@ -5,7 +5,7 @@
     :data-testid="props.dataTestid"
   >
     <MediaSlider
-      v-if="state.entity.documents.length"
+      v-if="state.entity?.documents?.length"
       class="attach-file-component__slider"
       :data="state.entity.documents.filter(d => !d.ban)"
       ref="mediaSliderRef"
@@ -15,7 +15,7 @@
     <div class="attach-file-component__functional">
       <div
         class="editor__table-document"
-        v-if="state.entity.documents.length"
+        v-if="state.entity?.documents?.length"
         :data-testid="`${props.dataTestid}-Document`"
       >
         <TableDocument

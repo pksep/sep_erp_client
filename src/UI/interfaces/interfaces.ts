@@ -30,8 +30,9 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
-export interface ITableProps<T extends string | number> {
+export interface ITableProps<T extends string | number = string> {
   selectedColumns?: Set<T>;
+  searchValue?: string;
 }
 
 export interface IModalActionEmit {
@@ -47,10 +48,6 @@ export interface ITableEmit {
 
 export interface ITableSelectEmit {
   (e: 'unmount-select', ids: number[]): void;
-}
-
-export interface ITableProps<T extends string | number> {
-  selectedColumns?: Set<T>;
 }
 
 export interface ITableItemSelected {
