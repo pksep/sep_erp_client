@@ -5,7 +5,7 @@
       data-testid="OperationTableProduction-table"
       @unmount-scroll="handlePaginate"
       :column-count="
-        (props.workingType === StockOrderType.ass ? 18 : 16) +
+        (props.workingType === StockOrderType.ass ? 19 : 16) +
         getMaxLengthOperation
       "
     >
@@ -23,6 +23,10 @@
           style="width: 50px"
         />
         <col style="width: 100px" />
+        <col
+          v-if="props.workingType === StockOrderType.ass"
+          style="width: 100px"
+        />
         <col style="width: 100px" />
         <col style="width: 90px" />
         <col style="width: 90px" />
@@ -113,6 +117,15 @@
             rowspan="2"
           >
             Дата по срочности
+          </YTableTh>
+
+          <YTableTh
+            data-testid="OperationTableProduction-startTime"
+            style="height: 30px"
+            rowspan="2"
+            v-if="props.workingType === StockOrderType.ass"
+          >
+            Начало работ
           </YTableTh>
 
           <YTableTh
@@ -375,6 +388,16 @@
               {{ returnUrgencyDate(productionItem) }}
             </YTableTd>
 
+            <!-- Начало работ -->
+            <YTableTd
+              :rowspan="1"
+              data-testid="OperationTableProduction-tdUrgencyDate"
+              class="center"
+              v-if="props.workingType === StockOrderType.ass"
+            >
+              {{ getLocalDate(productionItem.startTime) }}
+            </YTableTd>
+
             <!-- Дата плановой отгрузки -->
             <YTableTd
               :rowspan="1"
@@ -618,6 +641,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
@@ -630,7 +654,7 @@ const emit = defineEmits<IOperationTableProductionEmit>();
 
 const dynamicCountColumn = computed<number>(() => {
   let count = 13;
-  if (props.workingType === StockOrderType.ass) count += 2;
+  if (props.workingType === StockOrderType.ass) count += 3;
 
   let countOperation = 1;
 
@@ -725,7 +749,7 @@ const returnFirstDate = productionEntity => {
 };
 
 const returnUrgencyDate = productionEntity => {
-  return productionEntity?.entity?.actual_shipment?.id
+  return productionEntity?.entity?.actual_shipment?.date_by_urgency
     ? dateToFormat(
         convertUTCToLocal(
           productionEntity.entity.actual_shipment.date_by_urgency
