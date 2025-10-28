@@ -17,7 +17,7 @@
     "@pksep/reqi": "^0.0.20",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.14.1",
-    "@sep-erp-server/zod-shared": "0.0.480
+    "@sep-erp-server/zod-shared": "0.0.474",
     "@tiptap/core": "^3.8.0",
     "@tiptap/extension-image": "^3.8.0",
     "@tiptap/extension-link": "^3.8.0",
@@ -36,7 +36,7 @@
     "pinia": "^2.3.1",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.6.0",
-    "sep-yui": "^0.1.117",
+    "sep-yui": "^0.1.119",
     "socket.io-client": "^4.8.1",
     "typesense": "^2.1.0",
     "universal-cookie": "^7.2.2",
