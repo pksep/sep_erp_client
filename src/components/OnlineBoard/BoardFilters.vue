@@ -24,6 +24,7 @@
           @change="handleSelectUser"
         />
         <YBaseFilter
+          v-model="state.defaultSelectedOperations"
           title="Вид операции:"
           no-option-text="Все"
           default-option="Все"
@@ -115,7 +116,8 @@ const countProductionReandessToComplectation = computed(
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
-  defaultOption: undefined,
+  defaultOption: [],
+  defaultSelectedOperations: [],
   filterObject: {
     range: { start: null, end: null },
     productionWorkType: props.workingType,
@@ -268,7 +270,7 @@ onMounted(async () => {
   );
 
   if (initialUser) {
-    state.defaultOption = initialUser.login;
+    state.defaultOption = [initialUser.login];
   }
 
   emit('unmount', state.filterObject);
