@@ -713,7 +713,6 @@ const handlePaginate = () => {
     scrollElement: '.scroll-wrapper__slot'
   });
 };
-
 </script>
 
 <style scoped>
