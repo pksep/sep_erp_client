@@ -38,11 +38,11 @@
       />
     </div>
 
-    <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+    <div data-testid="OnlineBoard-btnControl" class="action-buttons no-print">
       <YButton
         data-testid="OnlineBoard-PrintButton"
-        @click="printPage"
         size="small"
+        @click="printPage"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
@@ -237,10 +237,12 @@ const printPage = () => {
         'result-row'
       ],
       style: `
+
       @media print {
         * {
           overflow: visible !important;
           height: auto !important;
+          position: static !important;
         }
         body {
           zoom: 0.7;

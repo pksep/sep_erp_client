@@ -217,7 +217,6 @@
       <template #search>
         <YSearch
           style="width: 590px"
-          class="no-print"
           placeholder="Поиск по обозначению и наименованию"
           show-history
           v-model="state.searchString"
@@ -507,6 +506,7 @@
         <YTableRow
           data-testid="OperationTable-tbodyRow"
           class="td-row operation-table__row operation-table__row_result result-row"
+          id="result-row"
         >
           <!-- Итого -->
           <YTableTd
