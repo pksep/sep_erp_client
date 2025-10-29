@@ -20,7 +20,15 @@ export const useFormatPosition = (
               full_name: operation.full_name,
               tOperationId: operation.tOperationId,
               employeeIds: el.selectedUsers,
-              equipmentIds: el.selectedEquipments
+              equipmentIds: el.selectedEquipments,
+              employeePositions: el.selectedUsers.map((userId: number) => ({
+                userId
+              })),
+              equipmentPositions: el.selectedEquipments.map(
+                (equipmentId: number) => ({
+                  equipmentId
+                })
+              )
             }));
           })
           .flat();

@@ -510,8 +510,7 @@ const unmountUserModal = async (user: ModelUser) => {
 
   await productionTaskStore.setResponsible({
     userId: user.id,
-    productionItemId: state.selectedPosition.task.id,
-    productionTaskId: state.selectedPosition.id
+    productionPosId: state.selectedPosition.operationPosId
   });
 
   state.selectedPosition.task.responsibleUser = user;

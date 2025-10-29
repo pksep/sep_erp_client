@@ -166,7 +166,6 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   };
 
   onUnmounted(() => {
-    productionTaskStore.cleanProductionTask();
     state.isCanWatch = false;
     state.status = StatusProductionTaskEnum.active;
     state.page = 0;

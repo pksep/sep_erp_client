@@ -29,4 +29,23 @@ const getLocalTime = (date?: string | Date): string => {
   });
 };
 
-export { getLocalDate, getLocalTime };
+const getLocalDateAndTime = (
+  date?: string | Date,
+  showSecconds = false
+): string => {
+  if (!date) return '';
+
+  const dateObj = typeof date === 'string' ? new Date(date) : date;
+
+  return (
+    dateObj.toLocaleDateString('ru-RU') +
+    ' ' +
+    dateObj.toLocaleTimeString('ru-RU', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: showSecconds ? '2-digit' : undefined
+    })
+  );
+};
+
+export { getLocalDate, getLocalTime, getLocalDateAndTime };
