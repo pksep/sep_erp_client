@@ -81,7 +81,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/companybase',
     name: 'companybase',
     component: BaseCompany,
-    meta: { title: 'Компаний' }
+    meta: { title: 'База компаний' }
   },
 
   {
