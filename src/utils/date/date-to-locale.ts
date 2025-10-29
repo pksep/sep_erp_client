@@ -1,6 +1,6 @@
 import i18n from '@/langs/config';
 
-const getLocalDate = (
+const getLocalDateAndTime = (
   date?: string | Date,
   hideSeconds = false,
   comma = false
@@ -33,23 +33,12 @@ const getLocalTime = (date?: string | Date): string => {
   });
 };
 
-const getLocalDateAndTime = (
-  date?: string | Date,
-  showSecconds = false
-): string => {
+const getLocalDate = (date?: string | Date): string => {
   if (!date) return '';
 
   const dateObj = typeof date === 'string' ? new Date(date) : date;
 
-  return (
-    dateObj.toLocaleDateString('ru-RU') +
-    ' ' +
-    dateObj.toLocaleTimeString('ru-RU', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: showSecconds ? '2-digit' : undefined
-    })
-  );
+  return dateObj.toLocaleDateString('ru-RU');
 };
 
-export { getLocalDate, getLocalTime, getLocalDateAndTime };
+export { getLocalDateAndTime, getLocalTime, getLocalDate };

@@ -395,7 +395,7 @@
               class="center"
               v-if="props.workingType === StockOrderType.ass"
             >
-              {{ getLocalDate(productionItem.startTime) }}
+              {{ getLocalDateAndTime(productionItem.startTime, true) }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
@@ -641,7 +641,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const productionTaskStore = useProductionTaskStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();

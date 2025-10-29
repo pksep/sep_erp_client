@@ -279,7 +279,7 @@
 
         <!-- Начало работ -->
         <YTableTd data-testid="OperationTable-tdStartDate" class="center">{{
-          getLocalDate(item.startTime)
+          getLocalDateAndTime(item.startTime, true)
         }}</YTableTd>
 
         <!-- Изображение -->
@@ -312,7 +312,12 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd data-testid="OperationTable-tdUrgencyDate" class="center">
-          {{ getLocalDate(calculateEndDate(item.startTime, item.totalTime)) }}
+          {{
+            getLocalDateAndTime(
+              calculateEndDate(item.startTime, item.totalTime),
+              true
+            )
+          }}
         </YTableTd>
 
         <!-- Расчетная дата изготовления -->
@@ -323,7 +328,12 @@
             new Date(item.startTime) < new Date() ? 'color_red' : 'color_green'
           ]"
         >
-          {{ getLocalDate(calculateEndDate(new Date(), item.totalTime)) }}
+          {{
+            getLocalDateAndTime(
+              calculateEndDate(new Date(), item.totalTime),
+              true
+            )
+          }}
         </YTableTd>
 
         <!-- Изменить ПЗ по МО -->
@@ -424,7 +434,7 @@
                   : 'color_green'
               ]"
             >
-              {{ getLocalDateAndTime(operation.endTime) }}
+              {{ getLocalDateAndTime(operation.endTime, true) }}
             </span>
           </div>
         </YTableTd>
