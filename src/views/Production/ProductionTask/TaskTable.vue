@@ -205,7 +205,7 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import { computed, onUnmounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
@@ -272,10 +272,6 @@ const handleSearch = (value: string): void => {
   click(null);
   emits('unmount-search', value);
 };
-
-onUnmounted(() => {
-  productionTaskStore.cleanProductionTask();
-});
 </script>
 
 <style scoped>

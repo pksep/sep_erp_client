@@ -137,7 +137,8 @@ export interface IProductionTaskPositionTableEmit {
   (e: 'unmount-delete', id: number): void;
   (
     e: 'unmount-change-order',
-    quantities: IProductionTaskPositionQueueItem[]
+    quantities: IProductionTaskPositionQueueItem[],
+    newIndex: number
   ): void;
   (e: 'unmount-change-quantity', id: number, quantity: number): void;
 }

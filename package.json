@@ -17,7 +17,7 @@
     "@pksep/reqi": "^0.0.20",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.14.1",
-    "@sep-erp-server/zod-shared": "0.0.479",
+    "@sep-erp-server/zod-shared": "^0.0.485",
     "@tiptap/core": "^3.9.0",
     "@tiptap/extension-image": "^3.9.0",
     "@tiptap/extension-link": "^3.9.0",
