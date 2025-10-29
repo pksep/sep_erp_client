@@ -386,6 +386,7 @@
                   </div>
                 </YTableTd>
                 <!-- Готовность к сборке -->
+
                 <YTableTd
                   v-if="assemble.timeComplete !== undefined"
                   class="center"
