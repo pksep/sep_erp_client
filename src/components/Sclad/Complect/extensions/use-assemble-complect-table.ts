@@ -321,7 +321,8 @@ const useAssembleComplectTable = (
       id: assemble.id,
       attention: assemble?.cbed?.attention || false,
       kits,
-      comment: assemble.comment
+      comment: assemble.comment,
+      startTime: assemble.actualOperationPos.start_time
     };
   };
 

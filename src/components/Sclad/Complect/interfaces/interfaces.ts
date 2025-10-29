@@ -64,6 +64,7 @@ export interface ITableComplectItem extends IComment {
   complited: number;
   remaining: number;
   kits: ITableCompletKit[] | null;
+  startTime?: string;
 }
 
 interface IPopoverOption {
