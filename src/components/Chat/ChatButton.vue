@@ -110,19 +110,19 @@
   </div>
   <Teleport to="body">
     <YModal position="center" :open="state.open" @close="closeModal">
-      <ChatContainer
+      <!-- eslint-disable-next-line vue/html-self-closing-->
+      <chat-container
         :user="getUser"
         :base-url="baseUrl"
         class="chat-button__container"
-      />
+      ></chat-container>
     </YModal>
   </Teleport>
 </template>
 
 <script lang="ts" setup>
 import { reactive, computed } from 'vue';
-import { ChatContainer } from '@pksep/chat-core';
-import '@pksep/chat-core/chat-container.css';
+import '@pksep/chat-core';
 import { useAuthStore } from '@/stores/auth';
 
 const authStore = useAuthStore();
@@ -163,7 +163,9 @@ button {
   z-index: 4;
 }
 
-:deep(.chat-container) {
+.chat-button__container {
+  --size-right-menu: 404px;
+  --size-left-menu: 345px;
   --default-width: 90dvw;
   --default-height: 90dvh;
 }
