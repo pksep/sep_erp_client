@@ -60,12 +60,8 @@ const activeMenu = computed<string>(() =>
 const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
   const routesWithBreadcrumbs = route.matched.filter(m => m.meta?.title);
 
-  const firstItem = {
-    title: 'Главная',
-    path: '/'
-  };
   if (route.path === '/') {
-    const defaultItem = [firstItem];
+    const defaultItem = [];
     return defaultItem;
   }
 
@@ -74,7 +70,7 @@ const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
     path: route.path
   }));
 
-  const result = [firstItem, ...items];
+  const result = [...items];
   navigationStore.setCacheBreadcrumbs(result);
 
   return result;

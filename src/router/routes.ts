@@ -42,96 +42,96 @@ export const routes: RouteRecordRaw[] = [
 
       getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
       getMultyRoute(operationMetallRoute, 'operation-metall'),
-      getMultyRoute(operationAssemblyRoute, 'operation-assemble')
-    ]
-  },
+      getMultyRoute(operationAssemblyRoute, 'operation-assemble'),
+      {
+        path: '/archive',
+        name: 'archive',
+        component: Archive,
+        meta: { title: 'Архив' }
+      },
 
-  {
-    path: '/archive',
-    name: 'archive',
-    component: Archive,
-    meta: { title: 'Архив' }
-  },
+      {
+        path: '/resultwork',
+        name: 'resultwork',
+        component: ResultWork,
+        props: route => ({
+          userId: route.query.userId,
+          startDate: route.query.startDate,
+          endDate: route.query.endDate
+        }),
+        meta: { title: 'Результаты работы' }
+      },
 
-  {
-    path: '/resultwork',
-    name: 'resultwork',
-    component: ResultWork,
-    props: route => ({
-      userId: route.query.userId,
-      startDate: route.query.startDate,
-      endDate: route.query.endDate
-    }),
-    meta: { title: 'Результаты работы' }
-  },
+      {
+        path: '/filebase',
+        name: 'filebase',
+        component: BaseFile,
+        meta: { title: 'База Файлов' }
+      },
+      {
+        path: '/contactbase',
+        name: 'contactbase',
+        component: BaseContacts,
+        meta: { title: 'База контактов' }
+      },
+      {
+        path: '/companybase',
+        name: 'companybase',
+        component: BaseCompany,
+        meta: { title: 'Компаний' }
+      },
 
-  {
-    path: '/filebase',
-    name: 'filebase',
-    component: BaseFile,
-    meta: { title: 'База Файлов' }
-  },
-  {
-    path: '/contactbase',
-    name: 'contactbase',
-    component: BaseContacts,
-    meta: { title: 'База контактов' }
-  },
-  {
-    path: '/companybase',
-    name: 'companybase',
-    component: BaseCompany,
-    meta: { title: 'Компаний' }
-  },
+      {
+        path: '/solidworks-oidc',
+        name: 'solidworks-oidc',
+        component: SuccessAuthorizationSolidWorks,
+        meta: { title: 'SolidWorks Синхронизация' }
+      },
+      {
+        path: '/actions',
+        name: 'actions',
+        component: Actions,
+        meta: {
+          title: 'История действий'
+        }
+      },
+      {
+        path: '/404',
+        name: 'not-found',
+        component: NotFound,
+        meta: {
+          title: 'Страница не найдена'
+        }
+      },
+      {
+        path: '/:catchAll(.*)',
+        component: NotFound,
+        meta: {
+          title: 'Страница не найдена'
+        }
+      },
 
-  {
-    path: '/solidworks-oidc',
-    name: 'solidworks-oidc',
-    component: SuccessAuthorizationSolidWorks,
-    meta: { title: 'SolidWorks Синхронизация' }
-  },
-  {
-    path: '/actions',
-    name: 'actions',
-    component: Actions,
-    meta: {
-      title: 'История действий'
-    }
-  },
-  {
-    path: '/404',
-    name: 'not-found',
-    component: NotFound,
-    meta: {
-      title: 'Страница не найдена'
-    }
-  },
-  {
-    path: '/:catchAll(.*)',
-    component: NotFound,
-    meta: {
-      title: 'Страница не найдена'
-    }
-  },
-
-  // Настройки
-  settingsRoute,
-  // Профиль
-  profileRoute,
-  // Производство
-  productionRoute,
-  // Задачи на отгрузку
-  issueshipmentRoute,
-  // Склад
-  scladRoute,
-  // База продукции
-  baseProductRoute,
-  // База оборудования
-  equipmentRoute,
-  // База инструмента и оснастки
-  instrumentRoute,
-  // База техники и инвентаря
-  inventaryRoute,
-  // База материалов
-  materialRoute
+      // Настройки
+      settingsRoute,
+      // Профиль
+      profileRoute,
+      // Производство
+      productionRoute,
+      // Задачи на отгрузку
+      issueshipmentRoute,
+      // Склад
+      scladRoute,
+      // База продукции
+      baseProductRoute,
+      // База оборудования
+      equipmentRoute,
+      // База инструмента и оснастки
+      instrumentRoute,
+      // База техники и инвентаря
+      inventaryRoute,
+      // База материалов
+      materialRoute
+    ],
+    meta: { title: 'Главная' }
+  }
 ];
