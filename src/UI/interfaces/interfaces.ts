@@ -62,7 +62,9 @@ export interface ITableItemPopover {
   }[];
 }
 
-export interface ITableItemState extends IAttentionState, IDiscontinuedState {}
+export interface ITableItemState extends IAttentionState, IDiscontinuedState {
+  isLink?: boolean;
+}
 
 export interface IAttentionState {
   attention?: boolean;

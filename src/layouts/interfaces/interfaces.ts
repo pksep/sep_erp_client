@@ -19,7 +19,9 @@ export interface IListType {
   availableUnits?: IOption<number>[];
   designation: string;
   quantity: number;
-  discontinued: boolean;
+  discontinued?: boolean;
+  description?: string;
+  attention?: boolean;
   measureId: number;
   characteristics?: any | null;
 }

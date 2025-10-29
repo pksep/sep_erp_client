@@ -62,6 +62,7 @@ export const useScladStore = defineStore('sclad', {
         },
         body: JSON.stringify(dto)
       });
+
       if (!result) return null;
       if (dto.page === 0) {
         this.setRemaimsPagination(result);

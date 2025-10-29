@@ -231,8 +231,6 @@ watch(
 
       state.shipmentList = data;
 
-      console.log(state.shipmentList);
-
       state.loader = false;
     }
   }
