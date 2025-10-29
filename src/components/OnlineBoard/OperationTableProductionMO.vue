@@ -370,7 +370,7 @@
           data-testid="OperationTable-tdOperations-count"
           class="center"
           :class="{ link: !!item.detalTechProcess?.operations?.length }"
-          @click="openOperationPath(item?.detalTechProcess)"
+          @click="openOperationPath(item)"
         >
           {{ item.detalTechProcess?.operations?.length || '-' }}
         </YTableTd>
@@ -513,14 +513,6 @@
     :type="state.entityTypeForShipment"
   />
 
-  <ModalOperationPath
-    :assemble-id="state.assembleId"
-    :open="state.showAssembleOperationPathModal"
-    :data-testid="`OperationTable-PrintControls-ModalOperation`"
-    @unmount-close="closeOperationModal"
-    @unmount-change-options="unmountChangeOperations"
-  />
-
   <ModalOperationPathMetaloworking
     :metaloworking-id="state.metaloworkingId"
     :open="state.showOperationPathModal"
@@ -559,7 +551,6 @@ import { handleScroll } from '@/utils/pagination';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { showMessage } from '@/utils';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
@@ -610,36 +601,25 @@ const state = reactive({
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
-  tdSelect: null,
-  openProduct: false,
   openDetal: false,
-  openCbed: false,
   shipmentKey: null,
   entityTypeForShipment: StockOrderType.metall,
   openPopover: {},
   entityIdForShipment: null,
   getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
   metaloworkingId: null,
-  assembleId: null,
   selectProductionTaskId: null,
-  keyOperationPathModal: random(1, 999),
-  showOperationPathModal: false,
-  showAssembleOperationPathModal: false
+  showOperationPathModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
   if (state.metaloworkingId)
     emit('unmount-ban-mark', mark, state.metaloworkingId);
-
-  if (state.assembleId) emit('unmount-ban-mark', mark, state.assembleId);
 };
 
 const unmountChangeOperations = (operations: ModelOperation[]): void => {
   if (state.metaloworkingId)
     emit('unmount-change-operations', operations, state.metaloworkingId);
-
-  if (state.assembleId)
-    emit('unmount-change-operations', operations, state.assembleId);
 };
 
 const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
@@ -683,15 +663,18 @@ const openPopover = (id: number): void => {
 
 const closeOperationModal = () => {
   state.metaloworkingId = null;
-  state.assembleId = null;
-  state.keyOperationPathModal = null;
   state.showOperationPathModal = false;
-  state.showAssembleOperationPathModal = false;
 };
 
-const openOperationPath = entity => {
-  if (!entity.operations || !entity.operations?.length)
+const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
+  if (
+    !entity.detalTechProcess?.operations?.length ||
+    !entity.metalloworkingDetalId
+  )
     return showMessage('', 'Нет Технологической операции!', 'w');
+
+  state.metaloworkingId = entity.metalloworkingDetalId;
+  state.showOperationPathModal = true;
 };
 
 const handleSearch = (val: string) => {
