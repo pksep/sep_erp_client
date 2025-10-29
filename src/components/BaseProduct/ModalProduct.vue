@@ -15,7 +15,7 @@
         class="short-information__headings"
         :data-testid="`${props.dataTestid}-Section-Title`"
       >
-        Краткая информация о изделии
+        Краткая информация об изделии
       </h3>
       <div
         class="short-information__information"
