@@ -77,9 +77,7 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
 };
 
 const checkedUpdate = async () => {
-  if (route.params.copy == 'false') {
-    state.entity.id = state.getOneNameEquipment.id;
-  }
+  state.entity.id = state.getOneNameEquipment.id;
 
   state.entity.name = state.getOneNameEquipment.name;
   state.entity.deliveryTime = state.getOneNameEquipment.deliveryTime;
@@ -100,6 +98,7 @@ const checkedUpdate = async () => {
 
 const getEquipment = async (id: number): Promise<void> => {
   const res = await equipmentStore.fetchOneEquipment(id);
+
   if (!res) {
     router.push({ name: 'not-found' });
     return;
@@ -116,6 +115,9 @@ onMounted(async () => {
 });
 
 onBeforeRouteUpdate(async to => {
+  state.loader = true;
+
   await getEquipment(Number(to.params?.id));
+  state.loader = false;
 });
 </script>

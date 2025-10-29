@@ -391,8 +391,6 @@ const save = async (): Promise<void> => {
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
   await checkNameUniq();
 
-  console.log('props.action', props.action, state.idWithThisName);
-
   if (
     state.idWithThisName &&
     (Number(state.entity.id) !== state.idWithThisName ||
