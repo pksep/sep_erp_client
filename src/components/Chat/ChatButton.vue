@@ -112,8 +112,8 @@
     <YModal position="center" :open="state.open" @close="closeModal">
       <!-- eslint-disable-next-line vue/html-self-closing-->
       <chat-container
-        :user="getUser"
-        :base-url="baseUrl"
+        :user.prop="getUser"
+        :base-url.prop="baseUrl"
         class="chat-button__container"
       ></chat-container>
     </YModal>
@@ -133,8 +133,8 @@ const state = reactive({
 });
 
 const getUser = computed(() => ({
-  nickname: state.getAuth ? state.getAuth.login : '',
-  name: state.getAuth?.name || '',
+  nickname: state.getAuth?.tabel || '',
+  name: state.getAuth?.login || '',
   avatarUrl: state.getAuth.avatar,
   avatarAlt: 'User GetAuthAlt'
 }));
