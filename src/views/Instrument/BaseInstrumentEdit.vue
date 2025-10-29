@@ -75,9 +75,7 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
 };
 
 const checkedUpdate = async (): Promise<void> => {
-  if (route.params.copy == 'false') {
-    state.entity.id = state.getOneNameInstrument.id;
-  }
+  state.entity.id = state.getOneNameInstrument.id;
 
   state.entity.name = state.getOneNameInstrument.name;
   state.entity.deliveryTime = state.getOneNameInstrument.deliveryTime;

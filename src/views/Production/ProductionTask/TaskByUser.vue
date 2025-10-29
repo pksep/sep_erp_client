@@ -178,7 +178,7 @@ const getOperation = (
 
 const getTimeToProduction = (item: any): string => {
   const operation = item.userOperations?.current;
-  if (!operation) return '0 / 0';
+  if (!operation) return getTimeFromMinute(0);
   const timeInMinute = worksHors(operation, item.myQuantity);
 
   return getTimeFromMinute(timeInMinute);
@@ -210,7 +210,8 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
       position.workingPosition.assembleTime,
     relativeTime: position.workingPosition.relativeTime,
     descripiton: position.description,
-    idxByCurrentUser: position.idxByCurrentUser
+    idxByCurrentUser: position.idxByCurrentUser,
+    operationPosId: position.workingPosition.operationPosId
   };
 };
 

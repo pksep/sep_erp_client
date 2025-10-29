@@ -15,7 +15,7 @@
       />
     </template>
     <template #bottom>
-      <div class="modal-operation__buttons">
+      <div class="modal-operation__buttons center_block">
         <YButton type="outline" @click="unmountCancel">Отменить</YButton>
         <YButton @click="unmountClose" :disabled="isDisableSave"
           >Добавить</YButton

@@ -1,0 +1,799 @@
+<template>
+  <YTable
+    data-testid="OperationTable-table"
+    class="operation-table"
+    @unmount-scroll="handlePaginate"
+    :column-count="20 + getMaxLengthOperation"
+  >
+    <template #colspan>
+      <col style="width: 28px" class="no-print" />
+      <col style="width: 60px" />
+      <col style="width: 70px" />
+      <col style="width: 100px" />
+      <col style="width: 140px" />
+      <col style="width: 100px" />
+      <col style="width: 145px" />
+      <col style="width: 110px" />
+      <col style="width: 185px" />
+      <col style="width: 100px" />
+      <col style="width: 120px" />
+      <col style="width: 90px" />
+      <col style="width: 110px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col v-for="i in getMaxLengthOperation" :key="i" style="width: 140px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col style="width: 90px" />
+      <col style="width: 105px" />
+    </template>
+    <template #head>
+      <YHeadTableRow data-testid="OperationTable-theadRow">
+        <YTableTh
+          class="no-print"
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-Popover"
+        />
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thNumber"
+          >№</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thProductionTaskNumber"
+          >Номер Пз сборки</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thProductionTaskFinishDate"
+          >Дата выполнения Пз</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thResponsible"
+          >Сотрудник сборки</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thStartDate"
+          >Начало работ</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thImage"
+          >Изображение</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thDesignation"
+          >Обозначение</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thName"
+          >Наименование</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thUrgencyDate"
+          >Требуемое время готовности</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thPlanDate"
+          >Расчетная дата изготовления</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thEditProductionTaskMO"
+          >Изменить ПЗ по МО</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thNeedDeficitCount"
+          >Требуемое дефицитное кол-во</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOrderedProductionTaskMO"
+          >Заказано по ПЗ МО</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOrdered"
+          >Заказано</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOperations-count"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOperations"
+          :colspan="getMaxLengthOperation"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thOperations-allProductionTaskCount"
+        >
+          Все по заказу склада
+        </YTableTh>
+
+        <YTableTh
+          style="height: 30px"
+          data-testid="OperationTable-thExecutionTime"
+          colspan="3"
+          class="operation-table__th operation-table__th_time"
+        >
+          Время выполнения, ч/мин
+        </YTableTh>
+      </YHeadTableRow>
+
+      <YHeadTableRow
+        data-testid="OperationTable-theadRow-2"
+        class="operation-table__head-row operation-table__head-row_time"
+      >
+        <YTableTh
+          style="
+            color: var(--text-blue);
+            height: 50px;
+            border-left: 1px solid var(--border-grey);
+          "
+          data-testid="OperationTable-thItemTime"
+          class="operation-table__th operation-table__cell_per-item"
+        >
+          1 шт
+        </YTableTh>
+
+        <YTableTh
+          style="
+            color: var(--text-blue);
+            height: 50px;
+            padding-inline: 22px !important;
+          "
+          data-testid="OperationTable-thAllTime"
+          class="operation-table__th operation-table__cell_total"
+        >
+          Все
+        </YTableTh>
+        <YTableTh
+          style="color: var(--text-blue); height: 50px"
+          data-testid="OperationTable-thLeftTime"
+          class="operation-table__th operation-table__cell_left"
+        >
+          Оставшиеся
+        </YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #search>
+      <YSearch
+        style="width: 590px"
+        class="no-print"
+        placeholder="Поиск по обозначению и наименованию"
+        show-history
+        v-model="state.searchString"
+        @enter="handleSearch"
+        @choosed="handleSearch"
+        data-testid="OperationTable-SearchInput"
+      />
+    </template>
+    <template v-if="items?.length" #body>
+      <YTableRow
+        v-for="(item, inx) of items"
+        :key="`${item.detalId}_${inx}`"
+        data-testid="OperationTable-tbodyRow"
+        class="td-row operation-table__row"
+      >
+        <!-- Действия -->
+        <YTableTd
+          data-testid="OperationTable-Popover"
+          class="center no-print"
+          @click="openPopover(item.detalId)"
+          @click.stop
+        >
+          <div class="center_block">
+            <YPopover
+              tooltip="Заказы и др."
+              :is-show="state.openPopover[item.detalId]"
+              @close="() => (state.openPopover[item.detalId] = false)"
+              :options="[
+                {
+                  value: 'Заказы',
+                  function: () => openShipments(item)
+                },
+                {
+                  value: 'Производственные задания',
+                  function: () =>
+                    (state.selectProductionTaskId = item.productionTaskId)
+                }
+              ]"
+            />
+          </div>
+        </YTableTd>
+
+        <!-- № -->
+        <YTableTd data-testid="OperationTable-tdNumber" class="center">
+          {{ inx + 1 }}
+        </YTableTd>
+
+        <!-- Номер Пз сборки -->
+        <YTableTd
+          data-testid="OperationTable-tdProductionTaskNumber"
+          class="center"
+          >{{ item.productionTaskId }}</YTableTd
+        >
+
+        <!-- Дата выполнения Пз -->
+        <YTableTd
+          data-testid="OperationTable-tdProductionTaskFinishDate"
+          class="center"
+          >{{ getLocalDate(item.productionTaskDueDate) }}</YTableTd
+        >
+
+        <!-- Сотрудник сборки Пз -->
+        <YTableTd data-testid="OperationTable-tdResponsible" class="center">{{
+          item.productionTaskResponsibleUser?.name || '-'
+        }}</YTableTd>
+
+        <!-- Начало работ -->
+        <YTableTd data-testid="OperationTable-tdStartDate" class="center">{{
+          getLocalDateAndTime(item.startTime, true)
+        }}</YTableTd>
+
+        <!-- Изображение -->
+        <YTableTd data-testid="OperationTable-tdImage" class="center">
+          <TableImage
+            class="operation-table__image"
+            :ava-path="item?.detalAva"
+            :ava-alt="item?.detalAva"
+          />
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd data-testid="OperationTable-tdDesignation">
+          {{ item.detalDesignation }}
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd
+          class="link"
+          data-testid="OperationTable-tdName"
+          @click="openModal(item.detalId)"
+        >
+          {{ item.detalName }}
+          <AlertTriangle
+            v-if="item?.entity?.attention"
+            :text="item?.entity?.description"
+          />
+          <DiscontinuedIcon v-if="item.entity?.discontinued" />
+        </YTableTd>
+
+        <!-- Требуемое время готовности -->
+        <YTableTd data-testid="OperationTable-tdUrgencyDate" class="center">
+          {{
+            getLocalDateAndTime(
+              calculateEndDate(item.startTime, item.totalTime),
+              true
+            )
+          }}
+        </YTableTd>
+
+        <!-- Расчетная дата изготовления -->
+        <YTableTd
+          data-testid="OperationTable-tdPlanDate"
+          :class="[
+            'center',
+            new Date(item.startTime) < new Date() ? 'color_red' : 'color_green'
+          ]"
+        >
+          {{
+            getLocalDateAndTime(
+              calculateEndDate(new Date(), item.totalTime),
+              true
+            )
+          }}
+        </YTableTd>
+
+        <!-- Изменить ПЗ по МО -->
+        <YTableTd
+          data-testid="OperationTable-tdEditProductionTaskMO"
+          class="center"
+        >
+          -
+        </YTableTd>
+
+        <!-- Требуемое дефицитное кол-во -->
+        <YTableTd
+          data-testid="OperationTable-tdNeedDeficitCount"
+          class="center"
+        >
+          {{ item.deficitByDetal }}
+        </YTableTd>
+
+        <!-- Заказано по ПЗ МО -->
+        <YTableTd
+          data-testid="OperationTable-tdOrderedProductionTaskMO"
+          class="center"
+        >
+          {{ item.actualCountByProduction?.quantity || 0 }}
+        </YTableTd>
+
+        <!-- Заказано -->
+        <YTableTd data-testid="OperationTable-tdOrdered" class="center">
+          {{ item.actualCount }}
+        </YTableTd>
+
+        <!-- Операции -->
+        <YTableTd
+          data-testid="OperationTable-tdOperations-count"
+          class="center"
+          :class="{ link: !!item.detalTechProcess?.operations?.length }"
+          @click="openOperationPath(item)"
+        >
+          {{ item.detalTechProcess?.operations?.length || '-' }}
+        </YTableTd>
+
+        <!-- Операции -->
+        <YTableTd
+          data-testid="OperationTable-tdOperations"
+          v-for="(operation, operInx) of drawOperations(item)"
+          :key="`oper_${operInx}`"
+          :class="{
+            center: true,
+            operation: true,
+            'founded-operation': props.typeOperationIds?.includes(
+              operation.name
+            ),
+            [calculateOperationStyle(operation.markCreated, item.actualCount)]:
+              true
+          }"
+          :style="{
+            hyphens: 'auto',
+            background: !operation && 'var(--grey1)',
+            borderColor: operation ? 'var(--grey13)' : 'var(--grey3)'
+          }"
+        >
+          <p v-if="!operation">-</p>
+          <div v-else>
+            <p>
+              {{ operation.full_name }}
+            </p>
+
+            <span
+              >({{ operation.markCreated }}/{{ operation.actualCount }})</span
+            >
+
+            <div class="center_block">
+              <YTooltip
+                position="bottom-left"
+                hint="Время выполнения 1 шт ч/мин"
+              >
+                <div class="center_block" style="margin-block: 0">
+                  <YIcon width="13" height="13" name="time" />
+                </div>
+              </YTooltip>
+
+              <span class="operation-duration-time">
+                ({{ getTimeFromMinute(operation.minutesToDo) }})
+              </span>
+            </div>
+
+            <span
+              :class="[
+                'operation-end-time',
+                new Date(operation.endTime) < new Date()
+                  ? 'color_red'
+                  : 'color_green'
+              ]"
+            >
+              {{ getLocalDateAndTime(operation.endTime, true) }}
+            </span>
+          </div>
+        </YTableTd>
+
+        <!-- Все по заказу склада -->
+        <YTableTd
+          data-testid="OperationTable-tdOperations-allProductionTaskCount"
+          class="center"
+        >
+          {{ item.deficitByStockOrder }}
+        </YTableTd>
+
+        <!-- 1 шт -->
+        <YTableTd
+          data-testid="OperationTable-tdItemTime"
+          class="center operation-table__cell_per-item"
+        >
+          {{ getTimeFromMinute(item.totalTimePerItem) }}
+        </YTableTd>
+
+        <!-- Все по ПЗ -->
+        <YTableTd
+          data-testid="OperationTable-tdAllTime"
+          class="center operation-table__cell_total"
+        >
+          {{ getTimeFromMinute(item.totalTime) }}
+        </YTableTd>
+
+        <!-- Осталось на ПЗ -->
+        <YTableTd
+          data-testid="OperationTable-tdLeftTime"
+          class="center operation-table__cell_left"
+        >
+          {{ getTimeFromMinute(item.totalRemainingTime) }}
+        </YTableTd>
+      </YTableRow>
+
+      <YTableRow
+        data-testid="OperationTable-tbodyRow"
+        class="td-row operation-table__row operation-table__row_result result-row"
+      >
+        <!-- Итого -->
+        <YTableTd
+          class="operation-table__td operation-table__td_result"
+          :colspan="dynamicCountColumn"
+        >
+          Итого:
+        </YTableTd>
+
+        <YTableTd
+          class="operation-table__td operation-table__cell operation-table__cell_per-item center"
+        >
+          {{ getTimeFromMinute(totalTimePerItem) }}
+        </YTableTd>
+
+        <YTableTd
+          class="operation-table__td operation-table__cell operation-table__cell_total center"
+        >
+          {{ getTimeFromMinute(totalTime) }}
+        </YTableTd>
+
+        <YTableTd
+          class="operation-table__td operation-table__cell operation-table__cell_left center"
+        >
+          {{ getTimeFromMinute(totalRemainingTime) }}
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
+
+  <ModalDetal
+    :open="state.openDetal"
+    :id="state.selectDetalId"
+    :data-testid="`OperationTable-ModalDetal${state.selectDetalId}`"
+    @unmount="state.openDetal = false"
+  />
+
+  <ModalShipmentsToIzed
+    v-if="state.shipmentKey"
+    :key="state.shipmentKey"
+    :id="state.entityIdForShipment"
+    :type="state.entityTypeForShipment"
+  />
+
+  <ModalOperationPathMetaloworking
+    :metaloworking-id="state.metaloworkingId"
+    :open="state.showOperationPathModal"
+    :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
+    @unmount-close="closeOperationModal"
+    @unmount-mark-ban="unmountBanMark"
+    @unmount-change-operations="unmountChangeOperations"
+  />
+
+  <ModalOneProductionTaskNew
+    :id="state.selectProductionTaskId"
+    :open="!!state.selectProductionTaskId"
+    @unmount-close="state.selectProductionTaskId = null"
+  />
+</template>
+
+<script setup lang="ts">
+import { random } from 'lodash';
+import { computed, reactive } from 'vue';
+import {
+  StockOrderType,
+  ModelOperation,
+  ModelMarks,
+  IGetDeficitsDetalByProductionTask,
+  calculateEndDate
+} from '@sep-erp-server/zod-shared';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import {
+  IOperationTabelProps,
+  IOperationTableEmit
+} from '@/components/OnlineBoard/interfaces/interface';
+import { handleScroll } from '@/utils/pagination';
+import { useProductionTaskStore } from '@/stores/production-task';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import { showMessage } from '@/utils';
+import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getTimeFromMinute } from '@/utils/time';
+import TableImage from '@/UI/TableImage.vue';
+import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+
+const props = defineProps<IOperationTabelProps>();
+
+const emit = defineEmits<IOperationTableEmit>();
+
+const productionTaskStore = useProductionTaskStore();
+
+const dynamicCountColumn = computed<number>(() => {
+  let count = 17;
+
+  let countOperation = 1;
+
+  for (const item of props.items) {
+    countOperation = Math.max(
+      countOperation,
+      item.detalTechProcess?.operations?.length || 0
+    );
+  }
+
+  count += countOperation;
+
+  return count;
+});
+
+const getMaxLengthOperation = computed(() => {
+  let maxSize = 1;
+  for (const item of props.items) {
+    const size = item.detalTechProcess?.operations?.length || 0;
+    if (maxSize < size) maxSize = size;
+  }
+
+  return maxSize;
+});
+
+const state = reactive({
+  page: props.page,
+  searchString: props.searchString,
+  selectCbed: null,
+  cbedModalKey: null,
+  selectProduct: null,
+  productModalKey: null,
+  selectDetalId: null,
+
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+
+  openDetal: false,
+  shipmentKey: null,
+  entityTypeForShipment: StockOrderType.metall,
+  openPopover: {},
+  entityIdForShipment: null,
+  getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
+  metaloworkingId: null,
+  selectProductionTaskId: null,
+  showOperationPathModal: false
+});
+
+const unmountBanMark = (mark: ModelMarks): void => {
+  if (state.metaloworkingId)
+    emit('unmount-ban-mark', mark, state.metaloworkingId);
+};
+
+const unmountChangeOperations = (operations: ModelOperation[]): void => {
+  if (state.metaloworkingId)
+    emit('unmount-change-operations', operations, state.metaloworkingId);
+};
+
+const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
+  const operations = item.detalTechProcess?.operations || [];
+  const differenseSize = getMaxLengthOperation.value - operations?.length;
+  if (differenseSize) {
+    const generateEmptyOperation = new Array(differenseSize).fill(0);
+    return operations.concat(generateEmptyOperation);
+  }
+
+  return operations;
+};
+
+const calculateOperationStyle = (
+  markCreated: number,
+  actualCount: number
+): string => {
+  return markCreated >= actualCount
+    ? 'success_operation'
+    : markCreated === 0
+      ? 'work_operation'
+      : 'process_operation';
+};
+
+const openModal = (detalId: number) => {
+  state.openDetal = true;
+  state.selectDetalId = detalId;
+};
+
+const openShipments = item => {
+  state.shipmentKey = random(1, 999);
+  state.entityIdForShipment = item.entity.id;
+};
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
+const closeOperationModal = () => {
+  state.metaloworkingId = null;
+  state.showOperationPathModal = false;
+};
+
+const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
+  if (
+    !entity.detalTechProcess?.operations?.length ||
+    !entity.metalloworkingDetalId
+  )
+    return showMessage('', 'Нет Технологической операции!', 'w');
+
+  state.metaloworkingId = entity.metalloworkingDetalId;
+  state.showOperationPathModal = true;
+};
+
+const handleSearch = (val: string) => {
+  emit('unmount-search', val);
+};
+const handlePaginate = () => {
+  const paginationFetch = async () => {
+    emit('unmount-pagination', ++state.page);
+  };
+
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    itemsCount: state.getAllCount,
+    itemsLength: props.items.length,
+    state: state,
+    scrollElement: '.scroll-wrapper__slot'
+  });
+};
+</script>
+
+<style scoped>
+.operation-table {
+  max-height: calc(100vh - 369px);
+  color: var(--black3);
+}
+
+.founded-operation {
+  border: 1.5px solid var(--black) !important;
+}
+
+.table-th {
+  line-height: 18px !important;
+}
+
+.operation {
+  padding: 6.5px 8px;
+
+  & p {
+    margin: 0;
+  }
+
+  & span {
+    font-weight: 700;
+  }
+
+  & .center_block {
+    margin-block: 5px;
+    gap: 5px;
+    font-weight: 700;
+  }
+
+  & .operation-duration-time {
+    font-size: 12px;
+  }
+
+  & .operation-end-time {
+    font-weight: 400;
+  }
+}
+
+td {
+  word-break: break-word;
+}
+
+th {
+  padding-inline: 5px !important;
+}
+
+.operation-table__th_time,
+.operation-table__cell_left,
+.operation-table__cell_per-item,
+.operation-table__cell_total,
+.operation-table__row_result > * {
+  position: sticky;
+}
+
+td.operation-table__cell_total,
+td.operation-table__cell_per-item,
+td.operation-table__cell_left,
+.operation-table__row_result > * {
+  background: var(--white);
+  transition: all 0.2s ease;
+}
+
+.operation-table__row:hover
+  :is(
+    td.operation-table__cell_total,
+    td.operation-table__cell_per-item,
+    td.operation-table__cell_left,
+    .operation-table__row_result > *
+  ) {
+  background-color: var(--blue21);
+}
+
+.operation-table__th_time,
+.operation-table__cell_left {
+  right: 0;
+}
+
+.operation-table__cell_per-item {
+  right: 195px;
+}
+
+.operation-table__cell_total {
+  right: 105px;
+}
+
+.operation-table__row_result > td.operation-table__td {
+  bottom: 0;
+}
+
+.operation-table__td_result {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.operation-table__image {
+  --width: 100px;
+  --height: 100px;
+}
+</style>

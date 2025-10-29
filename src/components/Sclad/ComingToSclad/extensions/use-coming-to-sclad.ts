@@ -10,57 +10,83 @@ import { handleScroll } from '@/utils/pagination';
 import {
   dateToFormat,
   ModelWaybill,
+  StockOrderType,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-tooltip';
+import { useRoute, useRouter } from 'vue-router';
+import useSwitch from '@/extensions/use-switch';
+import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { IRangeForDatePicker } from 'sep-yui';
+import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
 
-const useComingToSclad = (options?: IExtenstionOptions) => {
+const useComingToSclad = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      q?: string;
+      rangeStart?: Date | null;
+      rangeEnd?: Date | null;
+    };
+  }
+) => {
   const waybillsStore = useWaybillsStore();
   const { $tt } = useTransate();
-  const { range, handleChange: handleRange } = useCalendar({
+  const { range, handleChange } = useCalendar({
     defaultRange: {
-      start: new Date(),
-      end: new Date()
+      start:
+        options?.filters?.rangeStart !== undefined
+          ? options.filters.rangeStart
+          : new Date(),
+      end:
+        options?.filters?.rangeEnd !== undefined
+          ? options.filters.rangeEnd
+          : new Date()
     }
   });
 
+  const route = useRoute();
+  const router = useRouter();
+
+  const { getTooltipByWaybill, getTooltipTotalSumByWaybill } =
+    useOrderTooltip();
+
   const { getAllWaybills, getAllWaybillsCount } = storeToRefs(waybillsStore);
+
+  const {
+    types: switchType,
+    handleSwitch,
+    getLabelByValue
+  } = useSwitch([
+    {
+      label: 'Сборка',
+      value: WaybilTypeComingEnums.cbed
+    },
+    {
+      label: 'Металлообработка',
+      value: WaybilTypeComingEnums.metal
+    },
+    {
+      label: 'Компания',
+      value: WaybilTypeComingEnums.provider
+    }
+  ]);
 
   const state = reactive<{
     isScrolling: boolean;
     searchString: string;
     page: number;
-    typeComing: WaybilTypeComingEnums[];
-    optionsTypeComing: {
-      value: WaybilTypeComingEnums;
-      label: string;
-      type: 'blue' | 'violet' | 'green';
-    }[];
+    typeComing: WaybilTypeComingEnums;
   }>({
     isScrolling: false,
     page: 0,
-    searchString: '',
-    typeComing: [],
-    optionsTypeComing: [
-      {
-        value: WaybilTypeComingEnums.metal,
-        label: $tt('comingToSclad.table.providers.metalloworking'),
-        type: 'blue'
-      },
-      {
-        value: WaybilTypeComingEnums.cbed,
-        label: $tt('comingToSclad.table.providers.assembly'),
-        type: 'violet'
-      },
-      {
-        value: WaybilTypeComingEnums.provider,
-        label: $tt('comingToSclad.table.providers.company'),
-        type: 'green'
-      }
-    ]
+    searchString: options?.filters?.q || '',
+    typeComing: WaybilTypeComingEnums.cbed
   });
+
+  const selecteSwitchLabel = computed(() => getLabelByValue(state.typeComing));
 
   watch([() => state.searchString, () => state.typeComing], async () => {
     clearPagination();
@@ -141,12 +167,6 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     return func();
   };
 
-  const handleChangeTypeComing = (
-    type: WaybilTypeComingEnums[] | null
-  ): void => {
-    state.typeComing = type;
-  };
-
   // Получаем все накладные в форматированном виде
   const getWaybills = (waybills: ModelWaybill[]): IComingToScladWaybill[] => {
     const result: IComingToScladWaybill[] = waybills.map(waybill => {
@@ -160,13 +180,27 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
 
       const sum = getSum(waybill);
 
+      const tooltips = getTooltipByWaybill(waybill);
+      const tooltipTotalSum = getTooltipTotalSumByWaybill(waybill);
+
+      let tooltipType: TOrderTypeTooltip = 'dilivery';
+
+      if (waybill.type_сoming === WaybilTypeComingEnums.cbed) {
+        tooltipType = StockOrderType.ass;
+      } else if (waybill.type_сoming === WaybilTypeComingEnums.metal) {
+        tooltipType = StockOrderType.metall;
+      }
+
       return {
         ...waybill,
         arrivalDate,
         titleFile,
         providerName,
         providerType,
-        sum
+        sum,
+        tooltips,
+        tooltipTotalSum,
+        tooltipType
       };
     });
 
@@ -192,13 +226,15 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
         break;
 
       case WaybilTypeComingEnums.provider:
-        provider = $tt('comingToSclad.table.providers.company');
+        provider =
+          waybill?.company?.name ||
+          $tt('comingToSclad.table.providers.company');
         providerType = 'green';
         break;
 
       default:
-        provider = '';
-        providerType = 'default';
+        provider = $tt('comingToSclad.table.providers.company');
+        providerType = 'green';
         break;
     }
 
@@ -218,6 +254,44 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     return count.toString();
   };
 
+  const unmountSearch = (value: string): void => {
+    state.searchString = value;
+    setPath();
+  };
+
+  const unmountSwitch = (
+    choosed: ISwitchEmitItem<WaybilTypeComingEnums>
+  ): void => {
+    const type = handleSwitch(choosed);
+
+    if (type) state.typeComing = type;
+    setPath();
+  };
+
+  const handleRange = (range?: IRangeForDatePicker | null): void => {
+    handleChange(range);
+    setPath();
+  };
+
+  const setPath = (): void => {
+    const { name } = route;
+
+    const query = {
+      ...route.query,
+
+      q: state.searchString || undefined,
+
+      rangeStart: range.value?.start ? range.value?.start.toString() : null,
+
+      rangeEnd: range.value?.end ? range.value?.end.toString() : null
+    };
+
+    router.replace({
+      name,
+      query
+    });
+  };
+
   return {
     state,
     range,
@@ -226,8 +300,11 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     clearPagination,
     fetchWaybill,
     resetFilter,
-    handleChangeTypeComing,
-    getWaybills
+    getWaybills,
+    unmountSearch,
+    switchType,
+    unmountSwitch,
+    selecteSwitchLabel
   };
 };
 

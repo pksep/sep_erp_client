@@ -5,7 +5,7 @@
         <Avatar :src="state.comment.user.image" />
         <p class="comment-item-name">{{ state.comment.user.login }}</p>
         <p class="comment-item-time">
-          {{ getLocalDate(state.comment.created_at) }}
+          {{ getLocalDateAndTime(state.comment.created_at) }}
         </p>
       </template>
       <p v-else>Комментарий отсутствует</p>
@@ -39,7 +39,7 @@
 import { ICommentItemView } from '@/UI/interfaces/interfaces';
 import { reactive } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { ModelComment } from '@sep-erp-server/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 

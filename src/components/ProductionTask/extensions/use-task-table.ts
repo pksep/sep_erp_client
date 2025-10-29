@@ -111,6 +111,14 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     func();
   };
 
+  const reset = (): void => {
+    state.isCanWatch = false;
+    state.status = StatusProductionTaskEnum.active;
+    state.page = 0;
+    state.productionOperationType = null;
+    state.isCanWatch = true;
+  };
+
   /**
    * Подгружает ещё произодственные задания
    */
@@ -167,11 +175,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
 
   onUnmounted(() => {
     productionTaskStore.cleanProductionTask();
-    state.isCanWatch = false;
-    state.status = StatusProductionTaskEnum.active;
-    state.page = 0;
-    state.productionOperationType = null;
-    state.isCanWatch = true;
+    reset();
   });
 
   return {
@@ -182,7 +186,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     state,
     unmountSearchValue,
     unmountChangeStatus,
-    unmountPaginate
+    unmountPaginate,
+    reset
   };
 };
 

@@ -2,12 +2,15 @@
   <BasePage data-testid="OnlineBoardProduction-main" id="online-tablo">
     <template #title>Онлайн табло по ПЗ</template>
 
-    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
     <div>
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
-          tooltip-text-date="Дата выполнения"
+          :tooltip-text-date="
+            state.workingType === StockOrderType.ass
+              ? 'Начало работ'
+              : 'Дата выполнения'
+          "
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
@@ -42,7 +45,7 @@
         />
       </div>
 
-      <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+      <div data-testid="OnlineBoard-btnControl" class="action-buttons no-print">
         <YButton
           data-testid="OnlineBoard-PrintButton"
           @click="printPage"
@@ -56,6 +59,8 @@
       </div>
     </div>
   </BasePage>
+
+  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
 
   <ModalOneProductionTaskNew
     :id="state.selectProductionTaskId"
@@ -164,7 +169,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   state.loader = true;
   state.historySearch = null;
 
-  const range = getTimeForRequest(state.filters.range);
+  const range = getTimeForRequest(state.filters?.range);
 
   const parametrs = {
     page: state.page,
@@ -246,6 +251,7 @@ const printPage = () => {
         * {
           overflow: visible !important;
           height: auto !important;
+          position: static !important;
         }
         body {
           zoom: 0.7;

@@ -155,7 +155,7 @@ export interface IMetalloworkingTableItemWithActions
 }
 
 export interface IMetalloworkingTableProps
-  extends ITableProps<keyof IMetalloworkingTableItem>,
+  extends ITableProps<keyof (IMetalloworkingTableItem & { number: string })>,
     IDataTestidProp {
   items: IMetalloworkingExtensionTableItem[];
 }
