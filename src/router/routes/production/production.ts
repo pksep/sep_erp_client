@@ -6,6 +6,7 @@ import productionTaskRoute from '@/router/routes/production/production-task/prod
 import getMultyRoute from '@/router/utils/getMultyRoute';
 import Production from '@/views/Production/Production.vue';
 import { RouteRecordRaw } from 'vue-router';
+import boardProductionMORoute from '@/router/routes/multy-use/board-production-mo';
 
 const productionChildren: RouteRecordRaw[] = [
   {
@@ -19,6 +20,8 @@ const productionChildren: RouteRecordRaw[] = [
   assembleProductionRoute,
 
   getMultyRoute(boardProductionRoute, 'production-board-production'),
+
+  getMultyRoute(boardProductionMORoute, 'production-board-production-mo'),
 
   getMultyRoute(onlineBoardRoute, 'production-online-board')
 ];

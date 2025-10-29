@@ -4,7 +4,9 @@
       <div class="comment-item-header">
         <Avatar :src="comment.user.image" />
         <p class="comment-item-name">{{ comment.user.login }}</p>
-        <p class="comment-item-time">{{ getLocalDate(comment.created_at) }}</p>
+        <p class="comment-item-time">
+          {{ getLocalDateAndTime(comment.created_at) }}
+        </p>
 
         <template
           v-if="
@@ -114,7 +116,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { useCommentEntityStore } from '@/stores/comment-entity';
 import { ModelComment } from '@sep-erp-server/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';

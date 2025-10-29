@@ -103,7 +103,7 @@
           <YTableTd
             :data-testid="`${props.dataTestid}-TableRevision-TableData-DateTime`"
           >
-            {{ getLocalDate(item.createdAt, false, true) }}
+            {{ getLocalDateAndTime(item.createdAt, false, true) }}
           </YTableTd>
         </YTableRow>
       </template>
@@ -127,7 +127,7 @@ import {
 } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();

@@ -5,7 +5,7 @@ import {
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -240,8 +240,8 @@ const useOrderToWayTable = (
       ...order,
       idx: idx + 1,
       type: $tt(`orderToWay.table.body.providerType.${order.type}`),
-      date_order: getLocalDate(String(order.date_order)),
-      createdAt: getLocalDate(String(order.createdAt))
+      date_order: getLocalDateAndTime(String(order.date_order)),
+      createdAt: getLocalDateAndTime(String(order.createdAt))
     }));
 
     printJS({

@@ -27,14 +27,10 @@
         v-if="state.isParentFilterOpened"
         class="parent-filter__close-icon"
         name="chevron-up"
-        width="16px"
-        height="16px"
         :data-testid="`${props.dataTestid}-ArrowUp`"
       />
       <YIcon
         name="chevron-down"
-        width="16px"
-        height="16px"
         class="parent-filter__close-icon"
         v-if="!state.isParentFilterOpened"
         :data-testid="`${props.dataTestid}-ArrowDown`"
@@ -148,6 +144,7 @@ const deleteItem = (items: EntriesEntityType[] | IParentItems[]): void => {
 
     & .parent-filter__close-icon {
       margin-left: auto;
+      font-size: 16px;
     }
   }
 }

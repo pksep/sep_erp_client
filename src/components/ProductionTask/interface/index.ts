@@ -64,6 +64,7 @@ export interface IExecutiveBodyProps {
   relativeTime?: number;
   idxByCurrentUser?: number;
   fabricationTime?: number;
+  operationPosId?: number;
 }
 
 export interface IExecutiveContentProps {

@@ -7,7 +7,11 @@
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
-          tooltip-text-date="Дата выполнения"
+          :tooltip-text-date="
+            state.workingType === StockOrderType.ass
+              ? 'Начало работ'
+              : 'Дата выполнения'
+          "
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
@@ -164,7 +168,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   state.loader = true;
   state.historySearch = null;
 
-  const range = getTimeForRequest(state.filters.range);
+  const range = getTimeForRequest(state.filters?.range);
 
   const parametrs = {
     page: state.page,
