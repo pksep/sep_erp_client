@@ -370,7 +370,7 @@
           data-testid="OperationTable-tdOperations-count"
           class="center"
           :class="{ link: !!item.detalTechProcess?.operations?.length }"
-          @click="openOperationPath(item)"
+          @click="openOperationPath(item?.detalTechProcess)"
         >
           {{ item.detalTechProcess?.operations?.length || '-' }}
         </YTableTd>
@@ -416,13 +416,7 @@
               </YTooltip>
 
               <span class="operation-duration-time">
-                ({{
-                  getTimeFromMinute(
-                    operation.mainTime +
-                      operation.helperTime +
-                      operation.preTime
-                  )
-                }})
+                ({{ getTimeFromMinute(operation.minutesToDo) }})
               </span>
             </div>
 
