@@ -68,7 +68,7 @@ const {
   handleModalCbed,
   handleModalProduct,
   closeModal
-} = useDetalsSelection();
+} = useDetalsSelection([EntityTypes.cbed, EntityTypes.product]);
 
 const emits = defineEmits(['unmount', 'responsCbed']);
 
