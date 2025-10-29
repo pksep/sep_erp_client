@@ -3,9 +3,7 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   IFiltersByUserProductionTask,
   ITotalTimeForOnlineBoard,
-  ModelAssemble,
   ModelMarks,
-  ModelMetaloworking,
   ModelOperation,
   ModelProductionTask,
   ModelUser,
@@ -18,12 +16,12 @@ import { ComputedRef } from 'vue';
 export interface IOperationTabelProps {
   page: number;
   searchString: string;
-  workingType: StockOrderType;
-  items: ModelMetaloworking[] | ModelAssemble[];
+  workingType?: StockOrderType;
+  items: any[];
   totalTimePerItem: number;
   totalTime: number;
   totalRemainingTime: number;
-  typeOperationId?: number | null;
+  typeOperationIds?: number[] | null;
 }
 
 export interface IOperationTableEmit {
@@ -39,8 +37,7 @@ export interface IOperationTableEmit {
 
 export interface IFilterObject {
   productionWorkType: StockOrderType;
-  typeOperationId: number | null;
-  typeOperationIds?: number[] | null;
+  typeOperationIds: number[] | null;
   employeIds: number[];
   searchStr: string;
   byParents: {
@@ -62,7 +59,7 @@ export interface IFilterObject {
 export interface IBoardFilterProps {
   modelsInclude?: ModuleInclude[];
   type: OnlineBoardEnum;
-  workingType: StockOrderType;
+  workingType?: StockOrderType;
   tooltipTextDate: string | undefined | null;
 }
 
@@ -71,7 +68,7 @@ export interface IOperationTableProduction extends ITotalTimeForOnlineBoard {
   workingType: StockOrderType;
   searchString?: string;
   page: number;
-  typeOperationId?: number | null;
+  typeOperationIds?: number[] | null;
 }
 
 export interface IOperationTableProductionEmit {
@@ -87,7 +84,8 @@ export interface IOperationTableProductionEmit {
 }
 
 export interface IStateBoardFilter {
-  defaultOption?: string;
+  defaultOption?: string[];
+  defaultSelectedOperations: string[];
   operationModalKey?: string | null;
   productionTaskModalKey?: null | number;
   keyModalUser: string | null;

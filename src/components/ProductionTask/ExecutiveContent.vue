@@ -109,7 +109,7 @@
           handle=".drag-handle"
           class="table-yui-kit__body"
           style="display: contents"
-          item-key="id"
+          item-key="idxByCurrentUser"
           @change="handleChangeOrder"
         >
           <template #item="{ element: position, index: pIdx }">
@@ -208,7 +208,7 @@
                 getTimeFromMinute(position.fabricationTime)
               }}</YTableTd>
               <YTableTd class="executive-table__td center">{{
-                getLocalDate(position.timeForStart, true)
+                getLocalDateAndTime(position.timeForStart, true)
               }}</YTableTd>
               <YTableTd class="executive-table__td center">{{
                 getTimeFromMinute(position.relativeTime)
@@ -317,7 +317,7 @@
                     v-else
                     type="secondary"
                     size="small"
-                    class="select-button"
+                    class="select-button no-print"
                     @click.stop="selectUser(position)"
                   >
                     Выбрать
@@ -325,7 +325,7 @@
 
                   <YButton
                     size="small"
-                    class="reset-button"
+                    class="reset-button no-print"
                     type="secondary"
                     v-if="!!position.task.responsibleUser?.login"
                     @click.stop="selectUser(position)"
@@ -451,7 +451,7 @@ import {
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useRoute, useRouter } from 'vue-router';
@@ -510,8 +510,7 @@ const unmountUserModal = async (user: ModelUser) => {
 
   await productionTaskStore.setResponsible({
     userId: user.id,
-    productionItemId: state.selectedPosition.task.id,
-    productionTaskId: state.selectedPosition.id
+    productionPosId: state.selectedPosition.operationPosId
   });
 
   state.selectedPosition.task.responsibleUser = user;
@@ -582,6 +581,13 @@ const getOperationClass = (op: any) => ({
 });
 
 const handlePrint = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `
+    .executive-content * { color: black !important; }
+    .no-print { display: none !important; }
+  `;
+  document.head.appendChild(style);
+
   printJS({
     printable: 'task-by-user-content',
     type: 'html',
@@ -603,12 +609,12 @@ const handlePrint = (): void => {
         }
 
         .link {
-          color: black !important;
           text-decoration:none !important;
         }
       }
     `
   });
+  style.remove();
 };
 
 const handleOpenProfile = (id: number): void => {

@@ -1276,7 +1276,11 @@ div.content-modal-right-menu {
 }
 
 .color_red {
-  color: red;
+  color: var(--red6);
+}
+
+.color_green {
+  color: var(--green2);
 }
 
 .mini-modal {

@@ -1,5 +1,6 @@
 <template>
   <ModalRight
+    class="modal-operation__create"
     @unmount-close="unmountCancel"
     v-bind="props"
     :data-testid="props.dataTestid"
@@ -14,7 +15,7 @@
       />
     </template>
     <template #bottom>
-      <div class="center_block" style="gap: 20px">
+      <div class="modal-operation__buttons center_block">
         <YButton type="outline" @click="unmountCancel">Отменить</YButton>
         <YButton @click="unmountClose" :disabled="isDisableSave"
           >Добавить</YButton
@@ -73,4 +74,8 @@ watch(
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+.modal-operation__buttons {
+  gap: 20px;
+}
+</style>

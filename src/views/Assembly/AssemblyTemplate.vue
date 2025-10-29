@@ -99,6 +99,7 @@
                 <YTableTh
                   id="assembly-table-checkbox"
                   class="assembly__table-th assemble__table-th__checkbox"
+                  :data-testid="`${props.dataTestid}-TableHead-Checkbox`"
                 >
                   <YCheckbox
                     size="small"
@@ -115,6 +116,7 @@
                 <YTableTh
                   class="assembly__table-th assemble__table-th__popover"
                   id="assembly-table-popover"
+                  :data-testid="`${props.dataTestid}-TableHead-Popover`"
                 />
                 <YTableTh
                   v-for="(item, inx) in state.assemblyTableHeaderItems"
@@ -162,7 +164,10 @@
                 @mousedown="getCheck(assemble)"
                 :data-testid="`${props.dataTestid}-TableBody-Tr${assemble.id}`"
               >
-                <YTableTd class="center">
+                <YTableTd
+                  class="center"
+                  :data-testid="`${props.dataTestid}-TableHead-TableTd`"
+                >
                   <YCheckbox
                     size="small"
                     class="assembly-table__checkbox"
@@ -176,8 +181,12 @@
                   class="td-popover center"
                   @mousedown.stop
                   @click.stop="openPopover(assemble.id)"
+                  :data-testid="`${props.dataTestid}-TableHead-Popover`"
                 >
-                  <div class="td-popover__wrapper">
+                  <div
+                    class="td-popover__wrapper"
+                    :data-testid="`${props.dataTestid}-TableHead-PopoverWrapper`"
+                  >
                     <YPopover
                       :tooltip="$tt(`views.${props.type}.tooltipPopover`)"
                       :is-show="state.openPopover[assemble.id]"
@@ -363,6 +372,7 @@
                   v-if="assemble.completionToBuild !== undefined"
                   class="center"
                   id="th11"
+                  :data-testid="`${props.dataTestid}-TableBody-Collected`"
                 >
                   <div class="assemble__table-td-complete">
                     <YBadges
@@ -376,6 +386,7 @@
                   </div>
                 </YTableTd>
                 <!-- Готовность к сборке -->
+
                 <YTableTd
                   v-if="assemble.timeComplete !== undefined"
                   class="center"
@@ -1252,15 +1263,19 @@ onBeforeUnmount(async () => {
 .assembly-order:has(aside.export-table.assembly__print-choose) {
   grid-template-columns: auto 312px;
   overflow-x: hidden;
+
   .order-filter__section {
     --offset: 312px;
   }
+
   & :deep(.assembly__readines.filter-yui-kit) {
     grid-row: 1 / span 2;
   }
+
   & .assembly__filter-type {
     grid-row-start: 1;
   }
+
   & .assembly__select-margin {
     margin-left: calc(0px - var(--order-filter-size) - 10px);
   }
@@ -1333,44 +1348,57 @@ td.assembly__td-type {
 
 .assembly-table {
   font-size: 14px;
+
   th.assemble__table-th__checkbox {
     width: 50px;
   }
+
   th.assemble__table-th__popover {
     width: 28px;
   }
+
   th.assembly__table-number {
     width: 45px;
   }
+
   th.assembly__table-image {
     width: 140px;
   }
+
   th.assembly__table-type {
     width: 55px;
   }
+
   th.assembly__table-designation {
     width: 160px;
   }
+
   th.assembly__table-name {
     width: 200px;
   }
+
   th.assembly__table-datePlanOrdered,
   th.assembly__table-ordered,
   th.assembly__table-dateByUrgency {
     width: 100px;
   }
+
   th.assembly__table-operations {
     width: 95px;
   }
+
   th.assembly__table-completionPercent {
     width: 125px;
   }
+
   th.assembly__table-readinessToComplectation {
     width: 135px;
   }
+
   th.assembly__table-completionToBuild {
     width: 110px;
   }
+
   th.assembly__table-timeComplete {
     width: 95px;
   }
@@ -1379,6 +1407,7 @@ td.assembly__td-type {
     --th-vertical-padding: 7.5px;
     --th-horizontal-padding: 7px;
     line-height: 17px;
+
     & :deep(div.tooltip-yui-kit) {
       width: initial;
     }
@@ -1388,17 +1417,21 @@ td.assembly__td-type {
     overflow: hidden;
     word-wrap: break-word;
   }
+
   td.td-popover {
     vertical-align: middle;
     text-align: center;
+
     & .td-popover__wrapper {
       display: grid;
       justify-content: center;
       margin-left: 2px;
     }
   }
+
   td.assembly__td--long-names {
     word-wrap: break-word;
+
     & button {
       max-width: 100%;
     }
@@ -1428,14 +1461,16 @@ button.assembly__button {
   gap: 10px;
 }
 
-@media (width <= 1646px) {
+@media (width <=1646px) {
   .assembly-order {
     & :deep(.assembly__readines.filter-yui-kit) {
       grid-row: 1 / span 2;
     }
+
     & .assembly__filter-type {
       grid-row-start: 1;
     }
+
     & .assembly__select-margin {
       margin-left: calc(0px - var(--order-filter-size) - 10px);
     }

@@ -323,6 +323,7 @@
                   class="minor"
                   :min="item.maxAvailable ? 1 : 0"
                   :max="item.maxAvailable"
+                  is-integer
                 />
               </YTableTd>
               <!-- Свое кол-во -->

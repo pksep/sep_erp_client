@@ -2,12 +2,15 @@
   <BasePage data-testid="OnlineBoardProduction-main" id="online-tablo">
     <template #title>Онлайн табло по ПЗ</template>
 
-    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
     <div>
       <div class="header-block">
         <BoardFilters
           data-testid="OnlineBoard-boardFilters"
-          tooltip-text-date="Дата выполнения"
+          :tooltip-text-date="
+            state.workingType === StockOrderType.ass
+              ? 'Начало работ'
+              : 'Дата выполнения'
+          "
           :type="OnlineBoardEnum.onlineBoardProduction"
           :working-type="state.workingType"
           @unmount="unmountRefreshFilter"
@@ -31,7 +34,7 @@
           :working-type="state.workingType"
           :page="state.page"
           :search-string="state.searchString"
-          :type-operation-id="state.filters?.typeOperationId"
+          :type-operation-ids="state.filters?.typeOperationIds"
           :total-remaining-time="state.totalRemainingTime"
           :total-time-per-item="state.totalTimePerItem"
           :total-time="state.totalTime"
@@ -42,7 +45,7 @@
         />
       </div>
 
-      <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+      <div data-testid="OnlineBoard-btnControl" class="action-buttons no-print">
         <YButton
           data-testid="OnlineBoard-PrintButton"
           @click="printPage"
@@ -56,6 +59,8 @@
       </div>
     </div>
   </BasePage>
+
+  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
 
   <ModalOneProductionTaskNew
     :id="state.selectProductionTaskId"
@@ -164,12 +169,12 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   state.loader = true;
   state.historySearch = null;
 
-  const range = getTimeForRequest(state.filters.range);
+  const range = getTimeForRequest(state.filters?.range);
 
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
-    typeOperationId: state.filters.typeOperationId,
+    typeOperationIds: state.filters.typeOperationIds,
     employeIds: state.filters.employeIds,
     range: range,
     searchStr: state.searchString,
@@ -210,9 +215,11 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     if (!state.page) {
       state.itemReadyToComplectationIds = res.complect;
     }
-    state.totalTime = res.resultTime.totalTime;
-    state.totalTimePerItem = res.resultTime.totalTimePerItem;
-    state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    if (res.resultTime) {
+      state.totalTime = res.resultTime.totalTime;
+      state.totalTimePerItem = res.resultTime.totalTimePerItem;
+      state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    }
   }
 
   state.loader = false;
@@ -244,6 +251,7 @@ const printPage = () => {
         * {
           overflow: visible !important;
           height: auto !important;
+          position: static !important;
         }
         body {
           zoom: 0.7;

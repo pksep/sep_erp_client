@@ -28,7 +28,7 @@
         :working-type="state.workingType"
         :page="state.page"
         :search-string="state.searchString"
-        :type-operation-id="state.filters?.typeOperationId"
+        :type-operation-ids="state.filters?.typeOperationIds"
         :total-time-per-item="state.totalTimePerItem"
         :total-remaining-time="state.totalRemainingTime"
         :total-time="state.totalTime"
@@ -38,11 +38,11 @@
       />
     </div>
 
-    <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+    <div data-testid="OnlineBoard-btnControl" class="action-buttons no-print">
       <YButton
         data-testid="OnlineBoard-PrintButton"
-        @click="printPage"
         size="small"
+        @click="printPage"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
@@ -150,12 +150,16 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
     };
   }
 
-  const range = getTimeForRequest(state.filters.range);
+  let range = null;
+
+  if (state.filters.range?.start || state.filters.range?.end) {
+    range = getTimeForRequest(state.filters.range);
+  }
 
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
-    typeOperationId: state.filters.typeOperationId,
+    typeOperationIds: state.filters.typeOperationIds,
     employeIds: state.filters.employeIds,
     range: range,
     searchStr: state.searchString,
@@ -182,9 +186,11 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
-    state.totalTimePerItem = res.resultTime.totalTimePerItem;
-    state.totalTime = res.resultTime.totalTime;
-    state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    if (res.resultTime) {
+      state.totalTimePerItem = res.resultTime.totalTimePerItem;
+      state.totalTime = res.resultTime.totalTime;
+      state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    }
   }
 
   state.loader = false;
@@ -231,10 +237,12 @@ const printPage = () => {
         'result-row'
       ],
       style: `
+
       @media print {
         * {
           overflow: visible !important;
           height: auto !important;
+          position: static !important;
         }
         body {
           zoom: 0.7;

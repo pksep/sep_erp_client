@@ -1,24 +1,48 @@
 <template>
-  <BasePage class="order-to-way">
+  <BasePage class="order-to-way" data-testid="OrderToWay">
     <template #title>
       {{ $t('sclad.transit') }}
     </template>
 
     <template #default>
-      <main class="order-to-way__main">
-        <YCalendar
-          is-range
-          :range
-          @change="handleRange"
-          class="order-to-way__calendar"
-        />
+      <div class="order-to-way__main" data-testid="OrderToWay-Main">
+        <YTooltip
+          hint="Дата создания"
+          position="top-center"
+          data-testid="OrderToWay-Main-Tooltip"
+        >
+          <YCalendar
+            is-range
+            class="order-to-way__calendar"
+            data-testid="OrderToWay-Main-Tooltip-Calendar"
+            :range
+            @change="handleRange"
+          />
+        </YTooltip>
 
-        <div class="order-to-way__content">
-          <div class="order-to-way__table-wrapper">
+        <div
+          class="order-to-way__content"
+          data-testid="OrderToWay-Main-Content"
+        >
+          <div
+            class="order-to-way__table-wrapper"
+            data-testid="OrderToWay-Main-Content-TableWrapper"
+          >
+            <YSwitch
+              class="order-to-way__switch"
+              data-testid="OrderSuppliers-Main-Content-TableWrapper-Switch"
+              theme="contrast"
+              :items="switchType"
+              :default-value="selecteSwitchLabel"
+              @change="unmountSwitch"
+            />
+
             <OrderToWayTable
               ref="table"
               class="order-to-way__table"
-              :orders="getStockOrders"
+              data-testid="OrderToWay-Main-Content-TableWrapper-Table"
+              :items="stateTable.items"
+              :search-value="stateTable.searchString"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelect"
@@ -29,6 +53,7 @@
             :disabled="!isCanPrint"
             class="order-to-way__button"
             size="small"
+            data-testid="OrderToWay-Main-Content-Button"
             @click="handlePrint"
           >
             <template #default>Печать</template>
@@ -39,16 +64,14 @@
                 width="16"
                 heihgt="16"
                 name="printer"
+                data-testid="OrderToWay-Main-Content-Button-Icon"
               />
             </template>
           </YButton>
         </div>
-      </main>
+      </div>
 
-      <Loader
-        v-if="state.loader"
-        data-testid="OrderToWay-Loader-LoadingIndicator"
-      />
+      <Loader v-if="state.loader" data-testid="OrderToWay-Loader" />
     </template>
   </BasePage>
 </template>
@@ -70,14 +93,25 @@ import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
 
 const stockOrderStore = useStockOrderStore();
 
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  type?: string;
+}>();
+
 const {
   fetchOrderToWay,
   callPagination,
-  state: stateOrderToWayTable,
   range,
   handleRange,
   clearPagination,
-  printOrders
+  printOrders,
+  unmountSearch,
+  switchType,
+  unmountSwitch,
+  selecteSwitchLabel,
+  state: stateTable
 } = useOrderToWayTable({
   decorators: {
     fetch: calle => {
@@ -100,6 +134,20 @@ const {
         calle();
       };
     }
+  },
+  filters: {
+    q: props.q,
+    rangeStart: props.rangeStart
+      ? new Date(props.rangeStart)
+      : props.rangeStart === null
+        ? null
+        : undefined,
+    rangeEnd: props.rangeEnd
+      ? new Date(props.rangeEnd)
+      : props.rangeEnd === null
+        ? null
+        : undefined,
+    type: props.type ? Number(props.type) : undefined
   }
 });
 const getStockOrders = computed<ModelStockOrder[]>(
@@ -119,10 +167,6 @@ const state = reactive<{
 });
 
 const table = useTemplateRef<InstanceType<typeof OrderToWayTable>>('table');
-
-const unmountSearch = (value: string): void => {
-  stateOrderToWayTable.searchString = value;
-};
 
 const unmountSelect = (ids: number[]): void => {
   state.selectedIds = ids;
@@ -154,7 +198,8 @@ onUnmounted(() => {
 }
 
 .order-to-way__content,
-.order-to-way__main {
+.order-to-way__main,
+.order-to-way__table-wrapper {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -169,7 +214,7 @@ onUnmounted(() => {
   background-color: var(--white);
 }
 .order-to-way__table {
-  max-height: calc(100vh - 290px);
+  max-height: calc(100vh - 326px);
 
   border-radius: 10px;
 }
@@ -186,5 +231,9 @@ button.order-to-way__button {
 :deep(.order-to-way__calendar button.small) {
   padding: 0;
   min-height: auto;
+}
+
+.order-to-way__switch {
+  align-self: flex-start;
 }
 </style>

@@ -1,7 +1,8 @@
 <template>
   <div class="table-name-cell__wrapper" :date-testid="`${dataTestid}-Wrapper`">
     <div
-      class="table-name-cell__wrapper-name link"
+      class="table-name-cell__wrapper-name"
+      :class="nameClass"
       :data-testid="`${dataTestid}-Wrapper-Name`"
     >
       <slot></slot>
@@ -32,13 +33,21 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { ITableItemState } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import { computed } from 'vue';
 
 defineOptions({
   name: 'TableNameCell'
 });
-withDefaults(defineProps<IDataTestidProp & ITableItemState>(), {
-  dataTestid: 'TableNameCell'
+const props = withDefaults(defineProps<IDataTestidProp & ITableItemState>(), {
+  dataTestid: 'TableNameCell',
+  isLink: true
 });
+
+const nameClass = computed(() => [
+  {
+    link: props.isLink
+  }
+]);
 </script>
 
 <style scoped>

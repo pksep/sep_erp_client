@@ -1,3 +1,7 @@
+import {
+  IOrderTooltip,
+  TOrderTypeTooltip
+} from '@/components/Sclad/Order/interface';
 import { EnumOrderSuppliers } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IModalActionEmit,
@@ -9,7 +13,8 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import {
   EntityTypes,
   ModelDeliveries,
-  ModelStockOrder
+  ModelStockOrder,
+  StockOrderType
 } from '@sep-erp-server/zod-shared';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 export interface IModalAddOrderProps extends IDataTestidProp {
@@ -22,17 +27,13 @@ export interface ISelectTypeObjectProps extends IDataTestidProp {
   typeComing: string;
 }
 
-export interface IOrderSuppliersTootilip {
-  designation: string;
-  name: string;
-  quantity: number;
-  note: string;
-}
 export interface IOrderSuppliersTableEmit extends ITableEmit {
   (e: 'unmount-delete-stock-order', stockOrderId: number): void;
 }
 
 export type TOrderSuppliersBadges = 'yellow' | 'green' | 'red' | 'pink';
+
+export type TOrderSuppliersNameBadges = 'blue' | 'violet';
 
 export interface IOrderSuppliersItem {
   id: number;
@@ -40,13 +41,16 @@ export interface IOrderSuppliersItem {
   numberOrder: string;
   dateCreation: string;
   name: string;
+  nameBadgesStatus?: TOrderSuppliersNameBadges;
+  stockType?: StockOrderType;
   numberBill: string;
   sum: number;
   dateArrival: string;
   status: string;
   badgesStatus: TOrderSuppliersBadges;
   type: EnumOrderSuppliers;
-  tooltips: IOrderSuppliersTootilip[];
+  tooltips: IOrderTooltip[];
+  tooltipType: TOrderTypeTooltip;
 }
 
 export interface IModalCreateOrderSuppliersEmit extends IYModalEmit {

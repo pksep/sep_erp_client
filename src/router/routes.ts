@@ -43,8 +43,7 @@ export const routes: RouteRecordRaw[] = [
       getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
       getMultyRoute(operationMetallRoute, 'operation-metall'),
       getMultyRoute(operationAssemblyRoute, 'operation-assemble')
-    ],
-    meta: { title: 'Главная' }
+    ]
   },
 
   {

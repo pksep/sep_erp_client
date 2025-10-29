@@ -72,7 +72,7 @@
             <YTableTd
               :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
             >
-              {{ getLocalDate(hist.createdAt) }}
+              {{ getLocalDateAndTime(hist.createdAt) }}
             </YTableTd>
 
             <!-- Приход -->
@@ -227,7 +227,7 @@ import { useMovementObjectStore } from '@/stores/movement-object';
 import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
 
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
