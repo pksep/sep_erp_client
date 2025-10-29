@@ -2,7 +2,6 @@
   <BasePage data-testid="OnlineBoardProduction-main" id="online-tablo">
     <template #title>Онлайн табло по ПЗ</template>
 
-    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
     <div>
       <div class="header-block">
         <BoardFilters
@@ -46,7 +45,7 @@
         />
       </div>
 
-      <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+      <div data-testid="OnlineBoard-btnControl" class="action-buttons no-print">
         <YButton
           data-testid="OnlineBoard-PrintButton"
           @click="printPage"
@@ -60,6 +59,8 @@
       </div>
     </div>
   </BasePage>
+
+  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
 
   <ModalOneProductionTaskNew
     :id="state.selectProductionTaskId"
@@ -250,6 +251,7 @@ const printPage = () => {
         * {
           overflow: visible !important;
           height: auto !important;
+          position: static !important;
         }
         body {
           zoom: 0.7;
