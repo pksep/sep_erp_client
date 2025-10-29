@@ -59,11 +59,13 @@ const activeMenu = computed<string>(() =>
 
 const getBreadCrumbs = (route: RouteLocation): BreadcrumbsType => {
   const routesWithBreadcrumbs = route.matched.filter(m => m.meta?.title);
-
-  if (route.path === '/') {
-    const defaultItem = [];
-    return defaultItem;
-  }
+  if (!routesWithBreadcrumbs.length)
+    return [
+      {
+        title: 'Главная',
+        path: '/'
+      }
+    ];
 
   const items = routesWithBreadcrumbs.map(route => ({
     title: route.meta.title,
