@@ -457,8 +457,8 @@
         />
 
         <ModalAttachFileComponent
-          v-if="state.isShowDocument"
           v-model="state.selectedDocuments"
+          :open="state.isShowDocument"
           :data-testid="`${props.dataTestid}-ModalAttachFileComponent`"
           @close="unmountCloseModal"
         />
@@ -683,6 +683,7 @@ const getItemsWithActions = (
                 id: item.entityId,
                 modelsInclude: [ModuleInclude.document]
               });
+
               state.selectedDocuments = detal.documents;
               state.isShowDocument = true;
             } catch (error) {
