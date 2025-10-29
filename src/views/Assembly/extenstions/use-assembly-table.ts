@@ -16,7 +16,6 @@ import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 
 type ModifiedAssemble = ModelAssemble & {
   cbed: { orderedByPz: number };
-  quantityToComplect: number;
   timeComplite: number;
   precentCreated?: number;
   quantityToComplect?: number;
@@ -66,9 +65,7 @@ export const useAssembleTable = ({
         ...assemblyTablePartialItems,
         ...assemblyTableEndItems,
         { label: 'readinessToComplectation' },
-        {
-          label: 'quantityToComplect'
-        },
+
         {
           label: 'completionToBuild',
           labelTooltip: 'completionToBuildTooltip'
