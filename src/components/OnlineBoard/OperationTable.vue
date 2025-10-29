@@ -791,29 +791,6 @@ td.operation-table__cell_left,
   right: 105px;
 }
 
-@media print {
-  .operation-table__th_time,
-  .operation-table__cell_left,
-  .operation-table__cell_per-item,
-  .operation-table__cell_total,
-  .operation-table__row_result > * {
-    position: static;
-  }
-
-  .operation-table__th_time,
-  .operation-table__cell_left {
-    right: auto;
-  }
-
-  .operation-table__cell_per-item {
-    right: auto;
-  }
-
-  .operation-table__cell_total {
-    right: auto;
-  }
-}
-
 .operation-table__row_result > td.operation-table__td {
   bottom: 0;
 }
