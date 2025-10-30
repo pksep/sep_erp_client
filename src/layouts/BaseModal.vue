@@ -262,8 +262,8 @@ watch(
 
 watch(
   () => state.list,
-  (newList, oldList) => {
-    if (isEqual(newList, oldList)) {
+  () => {
+    if (isEqual(state.list, state.oldList)) {
       state.isDisabledAdd = true;
       return;
     }

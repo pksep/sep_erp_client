@@ -7,6 +7,7 @@
     width="1121px"
   >
     <div
+      id="company-content"
       class="company-modal"
       v-if="state.entity"
       :data-testid="`${props.dataTestid}-Company`"
@@ -49,7 +50,7 @@
               :data-testid="`${props.dataTestid}-ModalCompany-Heading`"
             >
               <YButton
-                class="company-modal-content__info__left__history-button"
+                class="company-modal-content__info__left__history-button no-print"
                 type="outline"
                 size="small"
                 :data-testid="`${props.dataTestid}-ModalCompany-Button`"
@@ -289,7 +290,7 @@
         </div>
       </div>
       <div
-        class="company-modal__buttons"
+        class="company-modal__buttons no-print"
         v-if="!state.isEdit"
         :data-testid="`${props.dataTestid}-Company-Buttons`"
       >
@@ -299,7 +300,10 @@
           :data-testid="`${props.dataTestid}-Buttons-Cancel`"
           >Отменить</YButton
         >
-        <YButton :data-testid="`${props.dataTestid}-Buttons-Print`">
+        <YButton
+          :data-testid="`${props.dataTestid}-Buttons-Print`"
+          @click="handlePrint"
+        >
           <template #left-icon>
             <YIcon width="16" height="16" name="printer" />
           </template>
@@ -397,6 +401,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import printJS from 'print-js';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false,
@@ -565,6 +570,22 @@ const toggleType = (type: EnumCompanyType): void => {
   } else {
     state.entity.type.splice(index, 1);
   }
+};
+
+const handlePrint = (): void => {
+  const style = document.createElement('style');
+  style.textContent = `
+    .no-print { display: none !important; }
+  `;
+  document.head.appendChild(style);
+
+  printJS({
+    printable: 'company-content',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Компания'
+  });
+  style.remove();
 };
 
 onUnmounted(() => {
