@@ -15,8 +15,8 @@ importers:
         specifier: ^5.2.8
         version: 5.2.8
       '@pksep/chat-core':
-        specifier: 25.10.2-path.1
-        version: 25.10.2-path.1(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.0)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3))(zod@4.1.12)
+        specifier: ^25.10.3
+        version: 25.10.3(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3))(zod@4.1.12)
       '@pksep/reqi':
         specifier: ^0.0.20
         version: 0.0.20
@@ -84,8 +84,8 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.22(typescript@5.6.3))
       sep-yui:
-        specifier: ^0.1.120
-        version: 0.1.120(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.0)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3))
+        specifier: ^0.1.122
+        version: 0.1.122(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -243,8 +243,8 @@ packages:
     resolution: {integrity: sha512-60vepv88RwcJtSHrD6MjIL6Ta3SOYbgfnkHb+ppAVK+o9mXprRtulx7VlRl3lN3bbvysAfCS7WMVfhUYemB0IQ==}
     engines: {node: '>= 16'}
 
-  '@awesome.me/webawesome@3.0.0-beta.6':
-    resolution: {integrity: sha512-u/HiUE71Lrp99cYycrinumH4QX9Hb3OxlOH0Y3jh+Yybz/uNfALm0GIhYXpOr0L9kTuS9Fdwy4XuLHaHV6m1Xw==}
+  '@awesome.me/webawesome@3.0.0':
+    resolution: {integrity: sha512-KLxAiSV9hH+bB8OkpaZUA9zNgBu6G1cXirsE0VWmdS/jtpup1Wf1aC7yGYjPSi/61BVUqk8geA4oylt4oLdmlQ==}
     engines: {node: '>=14.17.0'}
 
   '@babel/code-frame@7.27.1':
@@ -1211,8 +1211,8 @@ packages:
     resolution: {integrity: sha512-YLT9Zo3oNPJoBjBc4q8G2mjU4tqIbf5CEOORbUUr48dCD9q3umJ3IPlVqOqDakPfd2HuwccBaqlGhN4Gmr5OWg==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
-  '@pksep/chat-core@25.10.2-path.1':
-    resolution: {integrity: sha512-JvHeACUvaX0QGwBrDrViWvyONEvFHBFFnBvl8QGFO5MiYEn/t7xQNCGHINJ/AohN9mMy/cAwZgyhaZgKmSrJKA==}
+  '@pksep/chat-core@25.10.3':
+    resolution: {integrity: sha512-y+IOuqTRyrBML7GkHDHkT7b6q7RrSmmNiFKRDKfgXHc/d5LCoCcPRVR41Lgxv85/cuSUo1czUs2d/bsa2DvAtg==}
     peerDependencies:
       zod: '3'
 
@@ -1640,8 +1640,8 @@ packages:
   '@types/range-parser@1.2.7':
     resolution: {integrity: sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==}
 
-  '@types/react@19.2.0':
-    resolution: {integrity: sha512-1LOH8xovvsKsCBq1wnT4ntDUdCJKmnEakhsuoUSy6ExlHCkGP2hqnatagYTgFk6oeL0VU31u7SNjunPN+GchtA==}
+  '@types/react@19.2.2':
+    resolution: {integrity: sha512-6mDvHUFSjyT2B2yeNx2nUgMxh9LtOWvkhIU3uePn2I2oyNymUAX1NIsdgviM4CH+JSrp2D2hsMvJOkxY+0wNRA==}
 
   '@types/resize-observer-browser@0.1.11':
     resolution: {integrity: sha512-cNw5iH8JkMkb3QkCoe7DaZiawbDQEUX8t7iuQaRTyLOyQCR2h+ibBD4GJt7p5yhUHrlOeL7ZtbxNHeipqNsBzQ==}
@@ -4499,8 +4499,8 @@ packages:
     resolution: {integrity: sha512-dW41u5VfLXu8SJh5bwRmyYUbAoSB3c9uQh6L8h/KtsFREPWpbX1lrljJo186Jc4nmci/sGUZ9a0a0J2zgfq2hw==}
     engines: {node: '>= 0.8.0'}
 
-  sep-yui@0.1.120:
-    resolution: {integrity: sha512-LlegqUukxpDN0yEAM0thCpMUh3MHOy0WbLJ3OTU2MfAMupAvG3fArOaIexm65MkYfQP2I/hvpCPQS3k/PWKjXw==}
+  sep-yui@0.1.122:
+    resolution: {integrity: sha512-CMEUPJW6uGrsPy9wi00tTrWA9V8Idt4yWDJ+FYoc1ZPfFt/e/oZVkFr5+Yom1k4G1ynAb3R53pjz0IE+oWVR9A==}
     peerDependencies:
       vue: '>=3'
 
@@ -5303,11 +5303,11 @@ snapshots:
       '@types/json-schema': 7.0.15
       js-yaml: 4.1.0
 
-  '@awesome.me/webawesome@3.0.0-beta.6(@floating-ui/utils@0.2.10)(@types/react@19.2.0)':
+  '@awesome.me/webawesome@3.0.0(@floating-ui/utils@0.2.10)(@types/react@19.2.2)':
     dependencies:
       '@ctrl/tinycolor': 4.1.0
       '@floating-ui/dom': 1.7.4
-      '@lit/react': 1.0.8(@types/react@19.2.0)
+      '@lit/react': 1.0.8(@types/react@19.2.2)
       '@shoelace-style/animations': 1.2.0
       '@shoelace-style/localize': 3.2.1
       composed-offset-position: 0.0.6(@floating-ui/utils@0.2.10)
@@ -5770,9 +5770,9 @@ snapshots:
 
   '@lit-labs/ssr-dom-shim@1.4.0': {}
 
-  '@lit/react@1.0.8(@types/react@19.2.0)':
+  '@lit/react@1.0.8(@types/react@19.2.2)':
     dependencies:
-      '@types/react': 19.2.0
+      '@types/react': 19.2.2
 
   '@lit/reactive-element@2.1.1':
     dependencies:
@@ -6610,12 +6610,12 @@ snapshots:
 
   '@pkgr/core@0.2.7': {}
 
-  '@pksep/chat-core@25.10.2-path.1(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.0)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3))(zod@4.1.12)':
+  '@pksep/chat-core@25.10.3(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3))(zod@4.1.12)':
     dependencies:
       '@fontsource-variable/inter': 5.2.8
       '@mastra/client-js': 0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.1.12)
       '@openim/wasm-client-sdk': 3.8.3-patch.10
-      sep-yui: 0.1.120(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.0)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3))
+      sep-yui: 0.1.122(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3))
       zod: 4.1.12
     transitivePeerDependencies:
       - '@floating-ui/dom'
@@ -7053,7 +7053,7 @@ snapshots:
 
   '@types/range-parser@1.2.7': {}
 
-  '@types/react@19.2.0':
+  '@types/react@19.2.2':
     dependencies:
       csstype: 3.1.3
 
@@ -7859,9 +7859,9 @@ snapshots:
 
   codepage@1.15.0: {}
 
-  col-cal@2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.0):
+  col-cal@2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.2):
     dependencies:
-      '@awesome.me/webawesome': 3.0.0-beta.6(@floating-ui/utils@0.2.10)(@types/react@19.2.0)
+      '@awesome.me/webawesome': 3.0.0(@floating-ui/utils@0.2.10)(@types/react@19.2.2)
       date-fns: 4.1.0
       lit: 3.3.1
     transitivePeerDependencies:
@@ -10401,7 +10401,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  sep-yui@0.1.120(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.0)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3)):
+  sep-yui@0.1.122(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.9.0(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.22(typescript@5.6.3)):
     dependencies:
       '@floating-ui/vue': 1.1.9(vue@3.5.22(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8
@@ -10414,7 +10414,7 @@ snapshots:
       '@tiptap/vue-3': 3.9.0(@floating-ui/dom@1.7.4)(@tiptap/core@3.9.0(@tiptap/pm@3.9.0))(@tiptap/pm@3.9.0)(vue@3.5.22(typescript@5.6.3))
       '@vueuse/components': 11.3.0(vue@3.5.22(typescript@5.6.3))
       '@vueuse/core': 11.3.0(vue@3.5.22(typescript@5.6.3))
-      col-cal: 2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.0)
+      col-cal: 2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.2)
       vue: 3.5.22(typescript@5.6.3)
       vue3-emoji-picker: 1.1.8(typescript@5.6.3)
       vue3-perfect-scrollbar: 2.0.0(vue@3.5.22(typescript@5.6.3))

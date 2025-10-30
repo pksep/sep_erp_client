@@ -14,7 +14,7 @@
   "dependencies": {
     "@babel/eslint-parser": "^7.28.5",
     "@fontsource-variable/inter": "^5.2.8",
-    "@pksep/chat-core": "25.10.2-path.1",
+    "@pksep/chat-core": "^25.10.3",
     "@pksep/reqi": "^0.0.20",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.14.1",
@@ -37,7 +37,7 @@
     "pinia": "^2.3.1",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.6.0",
-    "sep-yui": "^0.1.120",
+    "sep-yui": "^0.1.122",
     "socket.io-client": "^4.8.1",
     "typesense": "^2.1.0",
     "universal-cookie": "^7.2.2",
