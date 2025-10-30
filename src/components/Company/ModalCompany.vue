@@ -7,7 +7,6 @@
     width="1121px"
   >
     <div
-      id="company-content"
       class="company-modal"
       v-if="state.entity"
       :data-testid="`${props.dataTestid}-Company`"
@@ -15,6 +14,7 @@
       <div
         class="company-modal-content"
         :data-testid="`${props.dataTestid}-ModalContent`"
+        id="company-content"
       >
         <div
           class="company-modal-content__heading"
