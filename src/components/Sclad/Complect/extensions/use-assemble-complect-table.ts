@@ -322,7 +322,7 @@ const useAssembleComplectTable = (
       attention: assemble?.cbed?.attention || false,
       kits,
       comment: assemble.comment,
-      startTime: assemble.actualOperationPos.start_time
+      startTime: assemble.actualOperationPos?.start_time || null
     };
   };
 

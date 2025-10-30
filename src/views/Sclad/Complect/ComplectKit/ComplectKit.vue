@@ -357,7 +357,7 @@
                   >
                     {{
                       getLocalDateAndTime(
-                        ass.actualOperationPos.start_time,
+                        ass.actualOperationPos?.start_time,
                         true
                       ) || '-'
                     }}
