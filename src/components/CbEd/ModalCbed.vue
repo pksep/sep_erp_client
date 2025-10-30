@@ -172,7 +172,7 @@
           :data-testid="`${props.dataTestid}-CategoryCharactestic-Border`"
         >
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -187,13 +187,13 @@
               ЕИ
             </span>
             <span
-              class="short-information__characteristic-items short-information__characteristic-title__blue"
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
               :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >Значение
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             v-for="har in state.selectedCbEd.characteristic"
             :key="har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
@@ -217,7 +217,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -243,7 +243,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -270,7 +270,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -551,28 +551,51 @@ const changeSlide = (id: number): void => {
   border-bottom: 0;
 }
 
-.short-information__characteristic__scoped {
-  display: grid;
-  grid-template-columns: 0.4fr 0.3fr 0.3fr;
+.short-information__characteristic-scoped {
+  display: flex;
   align-items: center;
+  height: 40px;
+}
 
-  & .short-information__characteristic-title {
-    padding: 11.5px 8px;
-    font-size: 14px;
-    border-right: 0.5px solid var(--grey3);
-    border-bottom: 0.5px solid var(--grey3);
-    color: #1d2433;
-    text-align: center;
-  }
+.short-information__characteristic-title__blue {
+  background: var(--blue9);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  font-weight: bold;
+  align-items: center;
+  justify-content: center;
+}
 
-  & .short-information__characteristic-title__blue {
-    background: var(--blue9);
-    width: 100%;
-    height: 100%;
-    display: flex;
-    font-weight: bold;
-    align-items: center;
-    justify-content: center;
-  }
+.short-information__characteristic-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  height: 100%;
+  color: #1d2433;
+  text-align: center;
+  border-left: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-grey);
+}
+
+.short-information__characteristic-title:first-child {
+  border-left: 0.5px solid transparent;
+}
+
+.short-information__characteristic-scoped > *:first-child {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped > *:nth-child(2) {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped > *:last-child {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped:last-child > * {
+  border-bottom: 0.5px solid transparent;
 }
 </style>

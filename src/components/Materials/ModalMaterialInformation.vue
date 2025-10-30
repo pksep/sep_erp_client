@@ -6,7 +6,7 @@
       v-else-if="state.getOneMaterial && state.getOneMaterial?.name"
     >
       <h3 class="short-information__headings">
-        Краткая информация об материале
+        Краткая информация о материале
       </h3>
       <div class="short-information__information">
         <span class="short-information__information-title">
