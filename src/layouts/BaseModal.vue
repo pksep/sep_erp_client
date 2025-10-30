@@ -275,11 +275,14 @@ watch(
   }
 );
 
+/**
+ * не надо использовать (newList, oldList) => {...}
+ * потому что ссылка идет на один объект и проверка будет не корректная
+ */
 watch(
   () => props.list,
   () => {
     state.list = JSON.parse(JSON.stringify(props.list));
-
     if (!props.isCustomTableUpdate) {
       state.oldList = JSON.parse(JSON.stringify(props.list));
     }
