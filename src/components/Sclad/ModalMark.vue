@@ -751,7 +751,7 @@ const save = async (): Promise<void> => {
     const res = await marksStore.fetchCreateMarks(data);
     emit('unmount', res);
   } catch (error) {
-    if (isHttpError) showMessage('', error.message, 'e');
+    if (isHttpError(error)) showMessage('', error.message, 'e');
   } finally {
     state.loader = false;
   }
