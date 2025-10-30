@@ -55,7 +55,9 @@ const scaldChildren: RouteRecordRaw[] = [
       // Дата начала
       rangeStart: route.query.rangeStart,
       // Дата окончания
-      rangeEnd: route.query.rangeEnd
+      rangeEnd: route.query.rangeEnd,
+      // Тип прихода
+      type: route.query.type
     })
   },
 
