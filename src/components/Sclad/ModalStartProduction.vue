@@ -250,6 +250,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const stockOrderStore = useStockOrderStore();
 const emit = defineEmits<IModalStartProductionEmit>();
@@ -257,7 +258,7 @@ const emit = defineEmits<IModalStartProductionEmit>();
 const props = withDefaults(defineProps<IModalStartProductionProps>(), {});
 
 const state = reactive({
-  date_order: new Date().toLocaleDateString('ru-RU'),
+  date_order: getLocalDate(new Date()),
   number_order: '',
   description: '',
 
