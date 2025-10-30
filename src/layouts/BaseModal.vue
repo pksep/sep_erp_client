@@ -207,7 +207,8 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
   list: () => [],
   openModal: false,
   enableDataCheck: true,
-  isDesignationPossibleToEdit: false
+  isDesignationPossibleToEdit: false,
+  isCustomTable: false
 });
 
 const { allTypeEdizm } = storeToRefs(edizmStore);
@@ -278,7 +279,10 @@ watch(
   () => props.list,
   () => {
     state.list = JSON.parse(JSON.stringify(props.list));
-    state.oldList = JSON.parse(JSON.stringify(props.list));
+
+    if (!props.isCustomTableUpdate) {
+      state.oldList = JSON.parse(JSON.stringify(props.list));
+    }
   },
   { immediate: true, deep: true }
 );
