@@ -5,6 +5,7 @@
     :list="state.list"
     :is-disabled="state.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
+    :is-custom-table-update="state.isCustomTableUpdate"
     :enable-data-check="false"
     :data-testid="props.dataTestid"
     v-model="state.selected"
@@ -78,7 +79,7 @@ import {
   ModelDetal,
   ModelCbed
 } from '@sep-erp-server/zod-shared';
-import { onMounted, reactive, watch } from 'vue';
+import { nextTick, onMounted, reactive, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -111,6 +112,7 @@ const state = reactive({
   selected: null,
   isDisabled: true,
   isDisabledAdd: true,
+  isCustomTableUpdate: false,
   list: [],
   status: {
     cbed: null,
@@ -327,11 +329,17 @@ const deleteList = (list: unknown[]): void => {
 };
 
 const responseAdd = (): void => {
+  state.isCustomTableUpdate = true;
   if (props.selectIsMany) {
     state.list = [...state.list, state.selected];
   } else {
     state.list = [state.selected];
   }
+  // Используем nextTick для сброса флага после выполнения watch внутри дочернего компонента
+  nextTick(() => {
+    state.isCustomTableUpdate = false;
+  });
+
   setIgnoreList();
   state.isDisabledAdd = false;
 };
