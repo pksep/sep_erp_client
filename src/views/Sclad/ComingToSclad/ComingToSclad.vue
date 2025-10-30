@@ -135,6 +135,7 @@ import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTa
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
+import { WaybilTypeComingEnums } from '@sep-erp-server/zod-shared';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
@@ -143,6 +144,7 @@ const props = defineProps<{
   q?: string;
   rangeStart?: string | null;
   rangeEnd?: string | null;
+  type?: WaybilTypeComingEnums;
 }>();
 
 const {
@@ -178,7 +180,8 @@ const {
       ? new Date(props.rangeEnd)
       : props.rangeEnd === null
         ? null
-        : undefined
+        : undefined,
+    type: props.type
   }
 });
 
