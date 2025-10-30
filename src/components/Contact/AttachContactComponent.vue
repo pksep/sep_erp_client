@@ -61,7 +61,7 @@
             class="attach-contact-component__td"
             :data-testid="`${props.dataTestid}-Tbody-PhoneNumber${i}`"
           >
-            {{ getPhoneNumbers(contact.requisites) }}
+            {{ contact.position || '-' }}
           </YTableTd>
 
           <YTableTd
