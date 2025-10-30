@@ -269,7 +269,7 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Designation`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.designation }}
+            {{ item.designation || '-' }}
           </YTableTd>
 
           <!-- Наименование -->

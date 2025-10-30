@@ -325,7 +325,7 @@
                     data-testid="ComplectKit-TableCell-Designation"
                     :rowspan="kitsLength(ass) + 1"
                   >
-                    {{ ass.cbed?.designation }}
+                    {{ ass.cbed?.designation || '-' }}
                   </YTableTd>
                   <!-- Designation -->
                   <YTableTd
