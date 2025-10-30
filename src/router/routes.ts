@@ -54,7 +54,7 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/resultwork',
+    path: '/resultworks',
     name: 'resultwork',
     component: ResultWork,
     props: route => ({
