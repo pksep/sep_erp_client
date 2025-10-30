@@ -146,7 +146,6 @@ import { onMounted, reactive, watch } from 'vue';
 import { IAttachContactComponent } from '@/components/Contact/interfaces/interface';
 import ModalContact from '@/components/Contact/ModalContact.vue';
 import ModalListContact from '@/components/Contact/ModalListContact.vue';
-import { getPhoneNumbers } from '@/utils/requisites';
 import { ModelContact } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IAttachContactComponent>(), {
