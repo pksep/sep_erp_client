@@ -113,7 +113,7 @@
       <!-- eslint-disable-next-line vue/html-self-closing-->
       <chat-container
         :user.prop="getUser"
-        :base-url.prop="baseUrl"
+        :baseUrl.prop="baseUrl"
         class="chat-button__container"
       ></chat-container>
     </YModal>
