@@ -11,7 +11,6 @@ import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import print from 'print-js';
 import numword from '@/utils/word/numword';
 import {
   dateToFormat,
@@ -28,7 +27,6 @@ import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';
 import printJS from 'print-js';
-import { $tt } from '@/utils/translate';
 
 const useMetalloworkinScladTable = (options?: {
   decorators: IExtensionDecorators & {
