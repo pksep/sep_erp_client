@@ -439,7 +439,7 @@ const useMetalloworkinScladTable = (options?: {
       printable: id || 'metalloworking-sclad-table',
       type: 'html',
       targetStyles: ['*'],
-      documentTitle: 'Онлайн табло',
+      documentTitle: 'Заказ склада на металлобработку',
 
       style: `
       ${styles}
