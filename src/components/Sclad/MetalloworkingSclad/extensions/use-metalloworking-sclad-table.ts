@@ -11,6 +11,7 @@ import useExportTable from '@/UI/ExportTable/extensions/use-export-table';
 import { showMessage } from '@/utils';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import print from 'print-js';
 import numword from '@/utils/word/numword';
 import {
   dateToFormat,
@@ -429,28 +430,70 @@ const useMetalloworkinScladTable = (options?: {
     await func();
   };
 
-  const handlePrint = (): void => {
-    let items: Partial<IMetalloworkingScladTableItem>[] = state.items;
-
-    if (state.selectColumns.has('number'))
-      items = items.map((item, idx) => ({
-        ...item,
-        number: idx + 1
-      }));
-
-    const availableColumn = state.optionsSelectColumn.filter(column => {
-      return state.selectColumns.has(column.field);
-    });
+  const handlePrint = (id: string): void => {
+    // Получаем все исппользуемые стили
+    const styles = Array.from(
+      document.querySelectorAll('link[rel="stylesheet"], style')
+    )
+      .map(node => node.outerHTML)
+      .join('\n');
     printJS({
-      printable: items,
-      properties: availableColumn.map(column => ({
-        field: column.field,
-        displayName: $tt(`metalloworkingTable.${column.label}`)
-      })),
-      type: 'json',
-      documentTitle: 'Заказ склада на металлобработку',
-      onPrintDialogClose: () => unmountCloseSelectTablePrint()
+      printable: id || 'metalloworking-sclad-table',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Онлайн табло',
+
+      style: `
+      ${styles}
+
+      @page {
+          size: A4 landscape !important;
+          margin: 10mm
+        }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+        
+        body .link {
+          color: black !important;
+          text-decoration:none !important;
+        }
+
+        .no-print{
+          display: none !important;
+        }
+
+      }
+    `
     });
+    // let items: Partial<IMetalloworkingScladTableItem>[] = state.items;
+
+    // if (state.selectColumns.has('number'))
+    //   items = items.map((item, idx) => ({
+    //     ...item,
+    //     number: idx + 1
+    //   }));
+
+    // const availableColumn = state.optionsSelectColumn.filter(column => {
+    //   return state.selectColumns.has(column.field);
+    // });
+    // printJS({
+    //   printable: items,
+    //   properties: availableColumn.map(column => ({
+    //     field: column.field,
+    //     displayName: $tt(`metalloworkingTable.${column.label}`)
+    //   })),
+    //   type: 'json',
+    //   documentTitle: 'Заказ склада на металлобработку',
+    //   onPrintDialogClose: () => unmountCloseSelectTablePrint()
+    // });
   };
 
   return {
