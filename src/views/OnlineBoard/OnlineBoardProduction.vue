@@ -168,8 +168,16 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   state.loader = true;
   state.historySearch = null;
+  let range;
 
-  const range = getTimeForRequest(state.filters?.range);
+  if (state.filters.range?.start || state.filters.range?.end) {
+    range = getTimeForRequest(state.filters.range);
+  } else {
+    range = {
+      start: null,
+      end: null
+    };
+  }
 
   const parametrs = {
     page: state.page,
