@@ -473,6 +473,8 @@ watch(
     setSelectedItems();
     setAllSelect();
 
+    console.log(state.products);
+
     emit('unmount-select', state.selectedItems);
   },
   {
