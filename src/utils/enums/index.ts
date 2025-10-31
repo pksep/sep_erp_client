@@ -24,7 +24,8 @@ export enum RecourcesEntityEnum {
 
 export enum OnlineBoardEnum {
   onlineBoard = 'onlineBoard',
-  onlineBoardProduction = 'onlineBoardProduction'
+  onlineBoardProduction = 'onlineBoardProduction',
+  onlineBoardProductionMO = 'onlineBoardProductionMO'
 }
 
 export enum ProductTypeEnum {

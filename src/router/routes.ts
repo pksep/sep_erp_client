@@ -43,8 +43,7 @@ export const routes: RouteRecordRaw[] = [
       getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
       getMultyRoute(operationMetallRoute, 'operation-metall'),
       getMultyRoute(operationAssemblyRoute, 'operation-assemble')
-    ],
-    meta: { title: 'Главная' }
+    ]
   },
 
   {
@@ -82,7 +81,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/companybase',
     name: 'companybase',
     component: BaseCompany,
-    meta: { title: 'Компаний' }
+    meta: { title: 'База компаний' }
   },
 
   {

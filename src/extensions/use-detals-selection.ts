@@ -10,7 +10,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 
-export const useDetalsSelection = () => {
+export const useDetalsSelection = (selectedType?: EntityTypes[]) => {
   const detalStore = useDetalStore();
   const cbedStore = useCbedStore();
   const productStore = useProductStore();
@@ -114,14 +114,24 @@ export const useDetalsSelection = () => {
       return;
     }
 
-    state.isDisabled = false;
-
     const res = await cbedStore.getOneCbEdById({ id: cbed.id });
     if (!res) return false;
 
     cbedStore.setOneCbed(res);
     state.oneProductListDetal = res.listDetal;
-    state.selected = { ...res, type: EntityTypes.cbed };
+
+    if (selectedType) {
+      if (selectedType.includes(EntityTypes.cbed)) {
+        state.isDisabled = false;
+        state.selected = { ...res, type: EntityTypes.cbed };
+      } else {
+        state.isDisabled = true;
+        state.selected = null;
+      }
+    } else {
+      state.isDisabled = false;
+      state.selected = { ...res, type: EntityTypes.cbed };
+    }
 
     if (state.status.product === 'active') {
       state.status.product = 'passive';
@@ -166,9 +176,20 @@ export const useDetalsSelection = () => {
     }
     state.status.product = 'active';
 
-    state.isDisabled = false;
+    if (selectedType) {
+      if (selectedType.includes(EntityTypes.product)) {
+        state.isDisabled = false;
 
-    state.selected = { ...res, type: EntityTypes.product };
+        state.selected = { ...res, type: EntityTypes.product };
+      } else {
+        state.isDisabled = true;
+        state.selected = null;
+      }
+    } else {
+      state.isDisabled = false;
+
+      state.selected = { ...res, type: EntityTypes.product };
+    }
   };
 
   const handleModalCbed = (cb: Pick<ModelCbed, 'id'>): false | void => {

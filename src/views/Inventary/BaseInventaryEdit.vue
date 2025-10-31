@@ -75,9 +75,7 @@ const saveInventary = async (formData: FormData): Promise<void> => {
 };
 
 const checkedUpdate = async () => {
-  if (route.params.copy == 'false') {
-    state.entity.id = state.getOneNameInventary.id;
-  }
+  state.entity.id = state.getOneNameInventary.id;
 
   state.entity.name = state.getOneNameInventary.name;
   state.entity.deliveryTime = state.getOneNameInventary.delivery_time;

@@ -354,7 +354,7 @@ const useMetalloworkingTableOperation = (
   };
 
   const getStandartTime = (item: ModelMetaloworkingByOperation): string => {
-    if (!item.current) return `0 / 0`;
+    if (!item.current) return getTimeFromMinute(0);
 
     const count = moreMinusNum(item.kolvo_shipments - item.kolvo_create);
 

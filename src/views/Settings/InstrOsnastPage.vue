@@ -219,7 +219,7 @@ const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
       await instrumentStore.updateTInstrument({
         id: state.typeId,
         name: res.name,
-        instance_type: res.instance_type
+        instanceType: res.instance_type
       });
 
       state.instrumentType = await instrumentStore.getOneInstrumentType(
@@ -330,7 +330,7 @@ const edit = (): void => {
       data: {
         name: state.instrumentType.name,
         id: state.typeId,
-        instance_type: state.instrumentType.instance_type
+        instanceType: state.instrumentType.instance_type
       }
     };
   }

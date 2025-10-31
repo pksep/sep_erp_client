@@ -208,7 +208,7 @@
                 getTimeFromMinute(position.fabricationTime)
               }}</YTableTd>
               <YTableTd class="executive-table__td center">{{
-                getLocalDate(position.timeForStart, true)
+                getLocalDateAndTime(position.timeForStart, true)
               }}</YTableTd>
               <YTableTd class="executive-table__td center">{{
                 getTimeFromMinute(position.relativeTime)
@@ -451,7 +451,7 @@ import {
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useRoute, useRouter } from 'vue-router';
@@ -510,8 +510,7 @@ const unmountUserModal = async (user: ModelUser) => {
 
   await productionTaskStore.setResponsible({
     userId: user.id,
-    productionItemId: state.selectedPosition.task.id,
-    productionTaskId: state.selectedPosition.id
+    productionPosId: state.selectedPosition.operationPosId
   });
 
   state.selectedPosition.task.responsibleUser = user;

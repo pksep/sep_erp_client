@@ -214,7 +214,7 @@
                   />
                 </YTableTd>
                 <YTableTd
-                  class="assembly__td-type center"
+                  class="assembly__td-type center p-0"
                   id="th3"
                   :data-testid="`${props.dataTestid}-TableBody-Type`"
                 >
@@ -386,6 +386,7 @@
                   </div>
                 </YTableTd>
                 <!-- Готовность к сборке -->
+
                 <YTableTd
                   v-if="assemble.timeComplete !== undefined"
                   class="center"
