@@ -6,12 +6,15 @@
         data-testid="ProductionTask-ButtonControl-Right"
         style="width: fit-content"
       >
-        <YSwitch
-          @change="switchProductionOperationType"
-          :items="['Все', 'Сборка', 'Металлообработка']"
-          :default-item="false"
-          data-testid="ProductionTask-FilterByProductTask"
-        />
+        <!--@todo нужно добавить :disabled пропс для YSwitch -->
+        <span v-show="!state.loader"
+          ><YSwitch
+            @change="switchProductionOperationType"
+            :items="['Все', 'Сборка', 'Металлообработка']"
+            :default-item="false"
+            data-testid="ProductionTask-FilterByProductTask"
+          />
+        </span>
       </div>
     </div>
 
@@ -298,6 +301,7 @@ const fetchTOpeartionList = async (
 const switchProductionOperationType = async (
   data: ISwitchEmitItem<number>
 ): Promise<void> => {
+  if (state.loader) return;
   // очищаем данные
   clearPagination();
   // в завивисимости от индекса меняем тип
@@ -308,7 +312,7 @@ const switchProductionOperationType = async (
   } else if (data.index === 2) {
     stateTaskTable.productionOperationType = StockOrderType.metall;
   }
-
+  state.loader = true;
   // устанавливаем блок на снятие лоадера при завершение подгрузки задач
   state.isFirstLoad = true;
   // подгружаем задачи

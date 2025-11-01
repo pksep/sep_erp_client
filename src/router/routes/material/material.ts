@@ -28,7 +28,7 @@ const materialChildren: RouteRecordRaw[] = [
 ];
 
 const materialRoute: RouteRecordRaw = {
-  path: '/basematerial',
+  path: '/basematerials',
   children: materialChildren,
   meta: { title: 'База Материалов' }
 };

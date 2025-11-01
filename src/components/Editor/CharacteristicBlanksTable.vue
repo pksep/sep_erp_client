@@ -95,7 +95,7 @@
                 size="small"
                 class="characteristic__button-choose-modal"
                 type="secondary"
-                @click="getClearMaterial"
+                @click="getClearMaterial('main')"
                 :disabled="!state.selectedMaterial"
                 :data-testid="`${props.dataTestid}-SelectedMaterialName-Reset`"
               >
@@ -151,7 +151,7 @@
                 class="characteristic__button-choose-modal"
                 type="secondary"
                 :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleButton`"
-                @click="state.showZamMaterialListModal = true"
+                @click="getClearMaterial('zam')"
                 :disabled="!state.selectedZamMaterial"
               >
                 <YIcon
@@ -254,7 +254,7 @@
 
     <template #default>
       Вы уверены, что хотите сбросить материал “{{
-        state.selectedMaterial?.name
+        state.selectedMaterial?.name || state.selectedZamMaterial?.name
       }}”?
     </template>
   </ModalConfirm>
@@ -291,6 +291,7 @@ const state = reactive({
   selectedMaterialIdForInfo: null,
   workpieceCharacterization: [],
   openBanDialog: false,
+  resetMaterial: null,
   getOneSelectalDetal: computed(() => detalStore.getOneSelectDetal)
 });
 
@@ -437,8 +438,9 @@ const unmountZamMaterial = (materials: ModelMaterial[]): void => {
   emits('change-mat-zag-zam', state.selectedZamMaterial);
 };
 
-const getClearMaterial = (): void => {
+const getClearMaterial = (type: 'main' | 'zam'): void => {
   state.openBanDialog = true;
+  state.resetMaterial = type;
 };
 
 const closeMaterialInformation = (): void => {
@@ -448,14 +450,21 @@ const closeMaterialInformation = (): void => {
 
 const clearMaterial = (): void => {
   state.openBanDialog = false;
-  state.selectedMaterial = null;
   detalStore.resetWorkpiceCharacterization();
-  state.workpieceCharacterization = useWorkpieceCharacterizationItems(
-    state.selectedMaterial,
-    state.getOneSelectalDetal?.workpiece_characterization
-  );
-  emits('change-mat-zag', null);
-  state.showMaterialListModal = true;
+
+  if (state.resetMaterial === 'main') {
+    state.selectedMaterial = null;
+    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+      state.selectedMaterial,
+      state.getOneSelectalDetal?.workpiece_characterization
+    );
+    emits('change-mat-zag', null);
+    state.showMaterialListModal = true;
+  } else if (state.resetMaterial === 'zam') {
+    state.selectedZamMaterial = null;
+    emits('change-mat-zag-zam', null);
+    state.showZamMaterialListModal = true;
+  }
 };
 
 onMounted(async () => {
