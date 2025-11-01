@@ -27,7 +27,7 @@ const equipmentChildren: RouteRecordRaw[] = [
 ];
 
 const equipmentRoute: RouteRecordRaw = {
-  path: '/baseequipment',
+  path: '/baseequipments',
   children: equipmentChildren,
   meta: { title: 'База оборудования' }
 };
