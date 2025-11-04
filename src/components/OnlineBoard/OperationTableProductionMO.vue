@@ -644,8 +644,6 @@ const openModal = (detalId: number) => {
 };
 
 const openShipments = (item: IGetDeficitsDetalByProductionTask): void => {
-  console.log(item);
-
   state.entityIdForShipment = item.detalId;
   state.isShowOrdersModal = true;
 };
