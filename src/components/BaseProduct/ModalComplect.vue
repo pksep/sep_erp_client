@@ -1246,6 +1246,7 @@ onMounted(async () => {
 
   & .print-button {
     height: 40px;
+    padding: 0;
   }
 }
 
