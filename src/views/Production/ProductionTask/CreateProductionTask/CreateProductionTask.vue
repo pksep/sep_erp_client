@@ -436,8 +436,8 @@ const saveProductionTask = async (isNew = true) => {
         operation_positions: pos.operationPositions,
         quantity: pos.quantity,
         idx: pos.idx,
-        ass_id: state.selectedPositionPO[0].id,
-        metall_id: state.selectedPositionPO[0].id
+        ass_id: pos.id,
+        metall_id: pos.id
       })
     );
 

@@ -12,6 +12,8 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { showMessage } from '@/utils';
+import serverApi from '@/utils/api/server-api';
+import { BadRequestError } from '@pksep/reqi';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
@@ -66,13 +68,8 @@ export const useMarkStore = defineStore('mark', {
     async fetchCreateMarks(
       data: CreateMarkDto & { dateBuild: Date }
     ): Promise<ModelMarks> {
-      const res = await Req(`api/marks/mark`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
+      const res = await serverApi.post('/marks/mark', data, {
+        parsed: true
       });
 
       if (!res) return null;
@@ -81,8 +78,11 @@ export const useMarkStore = defineStore('mark', {
         showMessage('', 'Отметка успешно создана', 's');
         return res?.data;
       } else {
-        showMessage('', 'Произошла ошибка при создании отметки', 'e');
-        return null;
+        const error = new BadRequestError(
+          res.message || 'Произошла ошибка при создании отметки'
+        );
+
+        throw error;
       }
     },
     async fetchOneMark(id: number, isIncludeBan = false) {

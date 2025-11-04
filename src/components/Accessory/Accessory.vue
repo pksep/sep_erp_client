@@ -125,7 +125,7 @@
   />
   <ModalCompany
     :open="state.show.company"
-    :id="state.parametrs.company?.id"
+    :id="state.parametrs.company"
     @close="closeModal(ActionEntityTypes.company)"
     :data-testid="`${props.dataTestid}-ModalProvider`"
   />

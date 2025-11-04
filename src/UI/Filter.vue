@@ -12,7 +12,7 @@
       "
       :data-testid="`${props.dataTestid}-SortByAttention`"
     >
-      Сортировать по отметке
+      Фильтровать по отметке
     </button>
     <button
       :class="[`filters__btn`, { active: state.isSortedByDate }]"

@@ -29,6 +29,7 @@ const useComingToSclad = (
       q?: string;
       rangeStart?: Date | null;
       rangeEnd?: Date | null;
+      type?: WaybilTypeComingEnums;
     };
   }
 ) => {
@@ -83,7 +84,7 @@ const useComingToSclad = (
     isScrolling: false,
     page: 0,
     searchString: options?.filters?.q || '',
-    typeComing: WaybilTypeComingEnums.cbed
+    typeComing: options?.filters?.type || WaybilTypeComingEnums.cbed
   });
 
   const selecteSwitchLabel = computed(() => getLabelByValue(state.typeComing));
@@ -280,6 +281,8 @@ const useComingToSclad = (
       ...route.query,
 
       q: state.searchString || undefined,
+
+      type: state.typeComing.toString(),
 
       rangeStart: range.value?.start ? range.value?.start.toString() : null,
 

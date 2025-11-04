@@ -282,7 +282,7 @@ export const useProductStore = defineStore('product', {
      */
     async fetchDeficit(
       data: GetDeficitDtoZodType
-    ): Promise<IPaginationReturnData<ModelProduct>> {
+    ): Promise<IResponseRowsPagination<ModelProductDeficit>> {
       try {
         const result: IResponseRowsPagination<ModelProductDeficit> = await Req(
           `api/product/deficits`,
