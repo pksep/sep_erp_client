@@ -35,7 +35,7 @@
                 'no-print':
                   !props.selected.has(item.label) ||
                   item.label === 'checkbox' ||
-                  item.label === ''
+                  item.label === 'createMark'
               }
             ]"
             :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}`"
