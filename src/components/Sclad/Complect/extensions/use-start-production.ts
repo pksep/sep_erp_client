@@ -43,7 +43,7 @@ const useStartProduction = () => {
     const workersData: StockOrderDataZodType = {
       description: data.description,
       type: data.type,
-      date_order: dateToTimestampFormat(dateOrder)
+      dateOrder: dateToTimestampFormat(dateOrder)
     };
 
     return workersData;
@@ -63,8 +63,8 @@ const useStartProduction = () => {
       if (complect.myQuantity < 1) continue;
 
       const item: StockOrderComplectZodType = {
-        my_kolvo: complect.myQuantity,
-        object_id: complect.id
+        myKolvo: complect.myQuantity,
+        objectId: complect.id
       };
 
       workersComplects.push(item);

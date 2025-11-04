@@ -582,18 +582,17 @@ const loadFile = async (): Promise<void> => {
 };
 
 const setState = async () => {
-  if (!props.parametrs) {
+  if (!props.parametrs || !props.parametrs.id) {
     closeModal();
     return;
   }
 
-  const id = props.parametrs?.id || props.parametrs;
   let file;
 
   if (props.parametrs.type_open_modal == 'edit') {
     file = props.parametrs;
   } else {
-    file = await filesStore.fetchFileById(id);
+    file = await filesStore.fetchFileById(props.parametrs?.id);
   }
   state.typeDocument = state.fileTypeMap[file.type];
   state.description = file.description;
