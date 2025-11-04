@@ -64,6 +64,7 @@
         class="task-table__search"
         show-history
         placeholder="Поиск по обозначению, наименованию и номеру ПЗ"
+        v-model="state.searchValue"
         @enter="handleSearch"
         @choosed="handleSearch"
       />
@@ -205,14 +206,15 @@ import {
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
 import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
 import Loader from '@/UI/Loader.vue';
 import { ITaskTableEmit } from '@/components/ProductionTask/interface';
+import { ITableProps } from '@/UI/interfaces/interfaces';
 
-interface ITaskTableProps {
+interface ITaskTableProps extends ITableProps {
   showStatus: boolean;
   status?: StatusProductionTaskEnum;
   style?: string;
@@ -240,7 +242,7 @@ const state = reactive({
   getProductTaskCount: computed(
     () => productionTaskStore.getProductionTaskCount
   ),
-  searchValue: ''
+  searchValue: props.searchValue || ''
 });
 
 const unmountPaginate = (isCanPaginate: boolean): void =>

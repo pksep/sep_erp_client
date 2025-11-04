@@ -41,12 +41,13 @@
             <TaskTable
               v-else
               data-testid="ProductionTask-TaskTable"
+              show-status
+              is-search
+              :search-value="stateTaskTable.searchValue"
               :status="stateTaskTable.status"
               :production-operation-type="
                 stateTaskTable.productionOperationType
               "
-              show-status
-              is-search
               :style="'width: 100%'"
               @change-status="changeStatus"
               @update-data="filterByProductionTask"

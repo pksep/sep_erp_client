@@ -116,6 +116,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     state.status = StatusProductionTaskEnum.active;
     state.page = 0;
     state.productionOperationType = null;
+    state.searchValue = '';
     state.isCanWatch = true;
   };
 
