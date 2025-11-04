@@ -71,7 +71,7 @@
         <ModalOpenFile
           :open="state.open"
           :parametrs="state.parameter"
-          @unmount="closeModal"
+          @unmount-close="closeModal"
         />
       </template>
     </Teleport>

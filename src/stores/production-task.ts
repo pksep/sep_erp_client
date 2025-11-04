@@ -506,7 +506,7 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      return result;
+      return result.data;
     },
     async updateProductionTaskPositions(
       data: CreateProductionOperationPosZodType
@@ -519,7 +519,7 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      return result;
+      return result.data;
     },
     async deleteProductionTaskPositions(id: number) {
       const result = await Reqi(`api/production-task/ban/operation/pos/${id}`, {

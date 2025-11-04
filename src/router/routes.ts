@@ -37,7 +37,8 @@ export const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'main',
-        component: WorkTable
+        component: WorkTable,
+        meta: { title: 'Главная' }
       },
 
       getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
@@ -54,7 +55,7 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/resultwork',
+    path: '/resultworks',
     name: 'resultwork',
     component: ResultWork,
     props: route => ({
