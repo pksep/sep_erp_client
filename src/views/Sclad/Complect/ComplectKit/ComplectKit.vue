@@ -81,7 +81,7 @@
           <YTable
             data-testid="ComplectKit-Table-Main"
             class="complect-table"
-            :column-count="19"
+            :column-count="21"
             @unmount-scroll="callPaginationAssmeble"
           >
             <template #colspan>
@@ -91,6 +91,7 @@
               <col style="width: 70px" />
               <col style="width: 140px" />
               <col style="width: 256px" />
+              <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
@@ -150,6 +151,13 @@
                   rowspan="3"
                 >
                   Заказано
+                </YTableTh>
+                <YTableTh
+                  data-testid="ComplectKit-TableHeader-StartTime"
+                  rowspan="3"
+                  class="p-5"
+                >
+                  Начало работ
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-DueDate"
@@ -317,7 +325,7 @@
                     data-testid="ComplectKit-TableCell-Designation"
                     :rowspan="kitsLength(ass) + 1"
                   >
-                    {{ ass.cbed?.designation }}
+                    {{ ass.cbed?.designation || '-' }}
                   </YTableTd>
                   <!-- Designation -->
                   <YTableTd
@@ -342,6 +350,19 @@
                     {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
                   </YTableTd>
                   <!-- Ordered -->
+                  <YTableTd
+                    data-testid="ComplectKit-TableCell-StartTime"
+                    :rowspan="kitsLength(ass) + 1"
+                    class="center"
+                  >
+                    {{
+                      getLocalDateAndTime(
+                        ass.actualOperationPos?.start_time,
+                        true
+                      ) || '-'
+                    }}
+                  </YTableTd>
+                  <!-- Начало работ -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-DueDate"
                     :rowspan="kitsLength(ass) + 1"
@@ -628,6 +649,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
