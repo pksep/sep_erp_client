@@ -95,7 +95,7 @@ watch(
 .header {
   width: 100vw;
   height: 68px;
-  padding: 10px 25px 10px 300px;
+  padding: 10px 25px 10px 250px;
   display: grid;
   grid-auto-flow: column;
   justify-content: space-between;
