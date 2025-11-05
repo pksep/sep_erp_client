@@ -174,7 +174,6 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   };
 
   onUnmounted(() => {
-    productionTaskStore.cleanProductionTask();
     reset();
   });
 
