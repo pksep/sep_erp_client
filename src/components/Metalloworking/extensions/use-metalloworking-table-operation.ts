@@ -473,27 +473,47 @@ const useMetalloworkingTableOperation = (
   };
 
   const unmountPrint = (): void => {
-    let items: Partial<IMetalloworkingTableOperationItem>[] = state.items;
-
-    if (state.selectedColumns.has('number'))
-      items = items.map((item, idx) => ({
-        ...item,
-        number: idx + 1
-      }));
-
-    const availableColumn = state.optionsSelectedColumns.filter(column =>
-      state.selectedColumns.has(column.field)
-    );
-
-    const properties = availableColumn.map(column => ({
-      field: column.field,
-      displayName: column.label
-    }));
+    // Получаем все исппользуемые стили
+    const styles = Array.from(
+      document.querySelectorAll('link[rel="stylesheet"], style')
+    )
+      .map(node => node.outerHTML)
+      .join('\n');
 
     printJS({
-      printable: items,
-      properties,
-      type: 'json'
+      printable: 'metalloworking-operation',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: 'Сборка',
+
+      style: `
+      ${styles}
+
+      @page {
+          size: A4 landscape !important;
+          margin: 10mm
+        }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.65;
+        }
+        
+        body .link {
+          color: black !important;
+          text-decoration:none !important;
+        }
+
+        .no-print{
+          display: none !important;
+        }
+      }
+    `
     });
   };
 

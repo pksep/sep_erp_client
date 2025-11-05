@@ -1,6 +1,7 @@
 <template>
   <div
     class="table-operation-body"
+    id="metalloworking-operation"
     :data-testid="`${props.dataTestid}-TableOperationBody`"
   >
     <div
@@ -52,7 +53,7 @@
       </div>
 
       <div
-        class="table-operation-body__buttons"
+        class="table-operation-body__buttons no-print"
         :data-testid="`${props.dataTestid}-Buttons`"
       >
         <YTooltip
@@ -106,7 +107,7 @@
         <ExportTable
           v-if="state.isShowColumnsSelect"
           translation-prefix="operation"
-          class="table-operation-body__select-сolumn"
+          class="table-operation-body__select-сolumn no-print"
           :data-testid="`${props.dataTestid}-ExportTable`"
           :columns="stateOperations.optionsSelectedColumns"
           @unmount-cancel="unmountCloseSelectColumn"

@@ -1,5 +1,9 @@
 <template>
-  <BasePage class="metalloworking-sclad" data-testid="MetalloworkingSclad">
+  <BasePage
+    class="metalloworking-sclad"
+    id="metalloworking-sclad"
+    data-testid="MetalloworkingSclad"
+  >
     <template #title>Заказ склада на металлообработку</template>
 
     <template #default>
@@ -8,7 +12,7 @@
         data-testid="MetalloworkingSclad-Content"
       >
         <div
-          class="metalloworking-sclad__row"
+          class="metalloworking-sclad__row no-print"
           data-testid="MetalloworkingSclad-Content-RowDetal"
         >
           <YButton
@@ -65,6 +69,7 @@
           >
             <MetalloworkingScladTable
               class="metalloworking-sclad__table"
+              id="metalloworking-sclad-table"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-Table"
               :selected-columns="stateMetalloworkinTable.selectColumns"
               :items="stateMetalloworkinTable.items"
@@ -79,7 +84,7 @@
           <ShiftTransition>
             <ExportTable
               v-if="isOpenSelectTablePrint"
-              class="metalloworking-sclad__select-print"
+              class="metalloworking-sclad__select-print no-print"
               data-testid="MetalloworkingSclad-Content-WithFilters-TableWrapper-SelectTablePrint"
               translation-prefix="metalloworkingTable"
               is-unmount-print
@@ -87,12 +92,12 @@
               :columns="stateMetalloworkinTable.optionsSelectColumn"
               @unmount-cancel="unmountCloseSelectTablePrint"
               @unmount-select="unmountSelectColumn"
-              @unmount-print="handlePrint"
+              @unmount-print="handlePrint('metalloworking-sclad')"
             />
           </ShiftTransition>
 
           <div
-            class="metalloworking-sclad__buttons"
+            class="metalloworking-sclad__buttons no-print"
             data-testid="MetalloworkingSclad-Content-WithFilters-Buttons"
           >
             <YTooltip
@@ -187,10 +192,6 @@
         data-testid="MetalloworkingSclad-PrintControls-Loader"
       />
     </template>
-
-    <!-- <template v-if="isOpenSelectTablePrint" #right-sidebar>
-
-    </template> -->
   </BasePage>
 </template>
 <script setup lang="ts">

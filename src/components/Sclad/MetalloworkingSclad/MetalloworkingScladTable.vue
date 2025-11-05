@@ -10,7 +10,7 @@
         :data-testid="`${props.dataTestid}-HeadRow`"
       >
         <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_checkbox"
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_checkbox no-print"
           :data-testid="`${props.dataTestid}-HeadRow-TotalCheckbox`"
         >
           <div
@@ -29,7 +29,7 @@
         </YTableTh>
 
         <YTableTh
-          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_popover"
+          class="metalloworking-sclad-table__th metalloworking-sclad-table__th_popover no-print"
           :data-testid="`${props.dataTestid}-HeadRow-Popover`"
         />
 
@@ -37,7 +37,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_number"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('number')
+              props.selectedColumns.has('number'),
+            'no-print': !props.selectedColumns.has('number')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Number`"
         >
@@ -48,7 +49,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_image"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('image')
+              props.selectedColumns.has('image'),
+            'no-print': !props.selectedColumns.has('image')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Image`"
         >
@@ -59,7 +61,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_designation"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('designation')
+              props.selectedColumns.has('designation'),
+            'no-print': !props.selectedColumns.has('designation')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Designation`"
         >
@@ -70,7 +73,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_name"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('name')
+              props.selectedColumns.has('name'),
+            'no-print': !props.selectedColumns.has('name')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Name`"
         >
@@ -81,7 +85,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_ordered-by-production"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('orderedByProduction')
+              props.selectedColumns.has('orderedByProduction'),
+            'no-print': !props.selectedColumns.has('orderedByProduction')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-OrderedByProduction`"
         >
@@ -92,7 +97,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_orderd"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('ordered')
+              props.selectedColumns.has('ordered'),
+            'no-print': !props.selectedColumns.has('ordered')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Ordered`"
         >
@@ -103,7 +109,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-urgency"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('dateByUrgency')
+              props.selectedColumns.has('dateByUrgency'),
+            'no-print': !props.selectedColumns.has('dateByUrgency')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateByUrgency`"
         >
@@ -114,7 +121,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_data-shipment"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('dateShipment')
+              props.selectedColumns.has('dateShipment'),
+            'no-print': !props.selectedColumns.has('dateShipment')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-DateShipment`"
         >
@@ -125,7 +133,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_demand"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('demand')
+              props.selectedColumns.has('demand'),
+            'no-print': !props.selectedColumns.has('demand')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Demand`"
         >
@@ -143,7 +152,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_remaining-deficit"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('minRemainingDeficit')
+              props.selectedColumns.has('minRemainingDeficit'),
+            'no-print': !props.selectedColumns.has('minRemainingDeficit')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-MinRemainingDeficit`"
         >
@@ -160,7 +170,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_count-on-warehouse"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('countOnWarehouse')
+              props.selectedColumns.has('countOnWarehouse'),
+            'no-print': !props.selectedColumns.has('countOnWarehouse')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-CountOnWarehouse`"
         >
@@ -171,7 +182,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_operations"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('operations')
+              props.selectedColumns.has('operations'),
+            'no-print': !props.selectedColumns.has('operations')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Operations`"
         >
@@ -182,7 +194,8 @@
           class="metalloworking-sclad-table__th metalloworking-sclad-table__th_readness"
           :class="{
             'metalloworking-sclad-table__th_selected':
-              props.selectedColumns.has('readness')
+              props.selectedColumns.has('readness'),
+            'no-print': !props.selectedColumns.has('readness')
           }"
           :data-testid="`${props.dataTestid}-HeadRow-Readness`"
         >
@@ -212,7 +225,7 @@
       >
         <!-- checkbox -->
         <YTableTd
-          class="metalloworking-sclad-table__td"
+          class="metalloworking-sclad-table__td no-print"
           :data-testid="`${props.dataTestid}-Row${idx}-Checkbox`"
         >
           <div
@@ -232,7 +245,7 @@
 
         <!-- Заказы, операции и др. -->
         <YTableTd
-          class="metalloworking-sclad-table__td"
+          class="metalloworking-sclad-table__td no-print"
           :data-testid="`${props.dataTestid}-Row${idx}-Popover`"
           @click.stop="togglePopover(item.id, $event)"
         >
@@ -255,6 +268,11 @@
         <!-- № -->
         <YTableTd
           class="metalloworking-sclad-table__td center"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('number'),
+            'no-print': !props.selectedColumns.has('number')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Number`"
         >
           {{ idx + 1 }}
@@ -263,6 +281,11 @@
         <!-- Изображения -->
         <YTableTd
           class="metalloworking-sclad-table__td center"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('image'),
+            'no-print': !props.selectedColumns.has('image')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Image`"
         >
           <TableImage
@@ -275,7 +298,12 @@
 
         <!-- Обозначение -->
         <YTableTd
-          class="metalloworking-sclad-table__td"
+          class="metalloworking-sclad-table__td metalloworking-sclad-table__td_designation"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('designation'),
+            'no-print': !props.selectedColumns.has('designation')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Designation`"
         >
           {{ item.designation }}
@@ -284,6 +312,11 @@
         <!-- Наименование -->
         <YTableTd
           class="metalloworking-sclad-table__td link"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('name'),
+            'no-print': !props.selectedColumns.has('name')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Name`"
           @click.stop="handleClickName(item.entityId)"
         >
@@ -321,6 +354,11 @@
         <!-- Заказано по ПЗ -->
         <YTableTd
           class="metalloworking-sclad-table__td center"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('orderedByProduction'),
+            'no-print': !props.selectedColumns.has('orderedByProduction')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-OrderedByProduction`"
         >
           {{ item.orderedByProduction }}
@@ -329,6 +367,11 @@
         <!-- Заказано -->
         <YTableTd
           class="metalloworking-sclad-table__td center"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('ordered'),
+            'no-print': !props.selectedColumns.has('ordered')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Ordered`"
         >
           {{ item.ordered }}
@@ -337,6 +380,11 @@
         <!-- Дата по срочности -->
         <YTableTd
           class="metalloworking-sclad-table__td"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('dateByUrgency'),
+            'no-print': !props.selectedColumns.has('dateByUrgency')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-DateByUrgency`"
         >
           {{ item.dateByUrgency }}
@@ -345,6 +393,11 @@
         <!-- Дата плановой отгрузки -->
         <YTableTd
           class="metalloworking-sclad-table__td"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('dateShipment'),
+            'no-print': !props.selectedColumns.has('dateShipment')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-DateShipment`"
         >
           {{ item.dateShipment }}
@@ -353,6 +406,11 @@
         <!-- Потребность по заказам склада -->
         <YTableTd
           class="metalloworking-sclad-table__td center link"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('demand'),
+            'no-print': !props.selectedColumns.has('demand')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Demand`"
           @click.stop="handleClickBelongin(item.entityId)"
         >
@@ -362,6 +420,11 @@
         <!-- Дефицит с учетом минимального остатка -->
         <YTableTd
           class="metalloworking-sclad-table__td center"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('minRemainingDeficit'),
+            'no-print': !props.selectedColumns.has('minRemainingDeficit')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-MinRemainingDeficit`"
         >
           {{ item.minRemainingDeficit }}
@@ -370,6 +433,11 @@
         <!-- Ков-во на складе -->
         <YTableTd
           class="metalloworking-sclad-table__td center"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('countOnWarehouse'),
+            'no-print': !props.selectedColumns.has('countOnWarehouse')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-CountOnWarehouse`"
         >
           {{ item.countOnWarehouse }}
@@ -378,6 +446,11 @@
         <!-- Операции -->
         <YTableTd
           class="metalloworking-sclad-table__td center link"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('operations'),
+            'no-print': !props.selectedColumns.has('operations')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Operations`"
           @click.stop="handleClickOperation(item)"
         >
@@ -387,6 +460,11 @@
         <!-- Готовность в % -->
         <YTableTd
           class="metalloworking-sclad-table__td"
+          :class="{
+            'metalloworking-sclad-table__td_selected':
+              props.selectedColumns.has('readness'),
+            'no-print': !props.selectedColumns.has('readness')
+          }"
           :data-testid="`${props.dataTestid}-Row${idx}-Readness`"
         >
           <div
@@ -708,7 +786,8 @@ th.metalloworking-sclad-table__th {
 }
 
 .metalloworking-sclad-table__th_image,
-.metalloworking-sclad-table__th_designation {
+.metalloworking-sclad-table__th_designation,
+.metalloworking-sclad-table__td_designation {
   width: 140px;
 }
 
