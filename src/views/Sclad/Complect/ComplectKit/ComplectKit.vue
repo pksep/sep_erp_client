@@ -561,11 +561,10 @@
         @unmount="unmountUncomplect"
       />
       <ModalListWaybillForStock
-        v-if="state.listWaybillKey && state.selectedAssembly?.id"
-        :key="state.listWaybillKey"
-        :stock_id="state.selectedAssembly.id"
-        :stock_type="'assembly'"
+        :open="state.listWaybillOpen"
+        :stock-id="state.selectedAssembly?.id"
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
+        @unmount-close="handleCloseListModal"
       />
       <ModalComments
         :entity-id="state.selectedEntityId"
@@ -680,7 +679,7 @@ const state = reactive({
   responsible_user: null,
   showModalUncomplect: false,
 
-  listWaybillKey: null,
+  listWaybillOpen: false,
   getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => usersStore.getUsers),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -815,6 +814,10 @@ const unmountComplect = async (haveChange: boolean): Promise<void> => {
   if (haveChange) {
     await clearAllKomplect();
   }
+};
+
+const handleCloseListModal = (): void => {
+  state.listWaybillOpen = false;
 };
 
 const returnOffsetInx = (inx: number): number => {
@@ -998,14 +1001,14 @@ const numShipmentsKit = ({ shipments }) => {
   return shipments.map(el => el.number_order).join(', ');
 };
 
-const openListWaybillForStock = assembly => {
+const openListWaybillForStock = (assembly: ModelAssemble) => {
   state.selectedAssembly = {
     ...assembly,
     assembly_kits: assembly.assembly_kits.filter(
       assembleKit => assembleKit.actual_spetificatoin
     )
   };
-  state.listWaybillKey = random(1, 999);
+  state.listWaybillOpen = true;
 };
 
 const paginationAssembleFetch = async () => {
