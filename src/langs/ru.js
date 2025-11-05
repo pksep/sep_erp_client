@@ -313,6 +313,8 @@ export default {
     name: 'Наименование',
     orderedByPz: 'Заказано по ПЗ',
     ordered: 'Заказано',
+    startTime: 'Начало работ',
+    estimateDate: 'Расчётная дата изготовления',
     dateByUrgency: 'Дата по срочности',
     datePlanOrdered: 'Дата плановой отгрузки',
     orderDemand: 'Потребность...',

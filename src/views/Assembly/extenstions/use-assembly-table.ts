@@ -49,6 +49,8 @@ export const useAssembleTable = ({
 
   const assemblyTablePartialItems = [
     { label: 'ordered' },
+    { label: 'startTime' },
+    { label: 'estimateDate' },
     { label: 'dateByUrgency' },
     { label: 'datePlanOrdered' }
   ];
@@ -114,6 +116,8 @@ export const useAssembleTable = ({
       description: item?.cbed?.description,
       name: item?.cbed?.name,
       ordered: item?.cbed?.production_ordered,
+      startTime: new Date(),
+      estimateDate: new Date(),
       dateByUrgency: item?.shipment?.date_by_urgency
         ? dateToFormat(item?.shipment.date_by_urgency)
         : '-',

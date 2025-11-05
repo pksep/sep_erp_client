@@ -308,6 +308,22 @@
                   {{ assemble.ordered }}
                 </YTableTd>
 
+                <!-- Начало работ -->
+                <YTableTd
+                  data-testid="OperationTable-tdStartTime"
+                  class="center"
+                >
+                  {{ getLocalDateAndTime(new Date(), true) }}
+                </YTableTd>
+
+                <!-- Расчётная дата изготовления -->
+                <YTableTd
+                  data-testid="OperationTable-tdEstimateDate"
+                  class="center"
+                >
+                  {{ getLocalDateAndTime(new Date(), true) }}
+                </YTableTd>
+
                 <YTableTd
                   id="th16"
                   class="center"
@@ -689,6 +705,7 @@ import {
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import printJS from 'print-js';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1510,8 +1527,13 @@ td.assembly__td-type {
 
   th.assembly__table-datePlanOrdered,
   th.assembly__table-ordered,
-  th.assembly__table-dateByUrgency {
+  th.assembly__table-dateByUrgency,
+  th.assembly__table-startTime {
     width: 100px;
+  }
+
+  th.assembly__table-estimateDate {
+    width: 120px;
   }
 
   th.assembly__table-operations {
