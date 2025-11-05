@@ -16,9 +16,10 @@ export interface IModalAddNewWaybillProps extends IDataTestidProp, IYModal {
   typeOpen?: 'see' | 'add';
 }
 
-export interface IModalListWaybillForStockProps extends IDataTestidProp {
-  stock_id: number;
-  stock_type: string;
+export interface IModalListWaybillForStockProps
+  extends IYModal,
+    IDataTestidProp {
+  stockId: number;
 }
 
 export interface IModalDeficitForObjectProps extends IDataTestidProp {
@@ -27,11 +28,6 @@ export interface IModalDeficitForObjectProps extends IDataTestidProp {
     id: number;
     type: string;
   }[];
-}
-
-export interface IModalListWaybillForStockProps extends IDataTestidProp {
-  stock_id: number;
-  stock_type: string;
 }
 
 export interface ITableCompletKit {
@@ -64,6 +60,7 @@ export interface ITableComplectItem extends IComment {
   complited: number;
   remaining: number;
   kits: ITableCompletKit[] | null;
+  startTime?: string;
 }
 
 interface IPopoverOption {
