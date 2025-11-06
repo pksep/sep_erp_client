@@ -50,11 +50,6 @@
           <template #default>{{ state.user.login }}</template>
         </UserRowInfo>
         <UserRowInfo :is-show-delete="false">
-          <template #title>День рождения</template>
-
-          <template #default>{{ state.user.birthday }}</template>
-        </UserRowInfo>
-        <UserRowInfo :is-show-delete="false">
           <template #title>Телефон</template>
 
           <template #default>{{ state.user.requisites[0].value }}</template>
