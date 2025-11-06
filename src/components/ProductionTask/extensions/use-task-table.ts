@@ -112,6 +112,7 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   };
 
   const reset = (): void => {
+    clearPagination();
     state.isCanWatch = false;
     state.status = StatusProductionTaskEnum.active;
     state.page = 0;
