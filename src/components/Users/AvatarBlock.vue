@@ -1,7 +1,7 @@
 <template>
   <div class="avatar-block" data-testid="AvatarBlock">
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
-      <Avatar :src="state.formatedUrl" editable :width="200" />
+      <Avatar :src="state.formatedUrl" editable :width="props.width" />
     </div>
 
     <div
@@ -39,7 +39,9 @@ defineOptions({
 
 const { getLoadFile } = useFile();
 
-const props = defineProps<IAvatarBlockProps>();
+const props = withDefaults(defineProps<IAvatarBlockProps>(), {
+  width: 200
+});
 const emit = defineEmits<IAvatarBlockEmit>();
 
 const state = reactive<{
@@ -90,7 +92,6 @@ const handleEdit = (event: Event) => {
 }
 
 .avatar-block {
-  --width: 201px;
   position: relative;
 }
 
