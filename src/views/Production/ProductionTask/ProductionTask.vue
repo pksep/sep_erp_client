@@ -445,6 +445,7 @@ const init = async (): Promise<void> => {
 };
 
 onMounted(async () => {
+  clearPagination();
   init();
 });
 </script>
