@@ -321,7 +321,12 @@
                   data-testid="OperationTable-tdEstimateDate"
                   class="center"
                 >
-                  {{ getLocalDateAndTime(new Date(), true) }}
+                  {{
+                    getLocalDateAndTime(
+                      calculateEndDate(new Date(), assemble.totalTime),
+                      true
+                    )
+                  }}
                 </YTableTd>
 
                 <YTableTd
@@ -692,7 +697,8 @@ import {
   IzdType,
   ProductionOperationType,
   precentWorksAsOperation,
-  ModelAssemble
+  ModelAssemble,
+  calculateEndDate
 } from '@sep-erp-server/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';

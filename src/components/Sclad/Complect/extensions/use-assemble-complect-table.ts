@@ -8,6 +8,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useUsersStore } from '@/stores/users';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
+import { calculateTotalProductionTime } from '@/utils/date/operation-time';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
@@ -322,7 +323,11 @@ const useAssembleComplectTable = (
       attention: assemble?.cbed?.attention || false,
       kits,
       comment: assemble.comment,
-      startTime: assemble.actualOperationPos?.start_time || null
+      startTime: assemble.actualOperationPos?.start_time || null,
+      totalTime: calculateTotalProductionTime(
+        assemble.tech_process?.operations,
+        assemble.kolvo_shipments
+      )
     };
   };
 

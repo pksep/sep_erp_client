@@ -290,7 +290,11 @@
 
         <!-- Расчётная дата изготовления -->
         <YTableTd data-testid="OperationTable-tdEstimateDate" class="center">
-          {{ getLocalDateAndTime(new Date(), true) }}
+          {{
+            getLocalDateAndTime(
+              calculateEndDate(new Date(), getExecutionTime(item, true))
+            )
+          }}
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -495,7 +499,8 @@ import {
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  calculateEndDate
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';

@@ -376,7 +376,9 @@
                     class="center"
                     :rowspan="kitsLength(ass) + 1"
                   >
-                    {{ getLocalDateAndTime(new Date(), true) || '-' }}
+                    {{
+                      getLocalDateAndTime(calculateEndDate(new Date(), 0), true)
+                    }}
                   </YTableTd>
                   <!-- Расчётная дата изготовления -->
                   <YTableTd
@@ -632,6 +634,7 @@ import { showMessage } from '@/utils/';
 import { random } from 'lodash';
 import {
   ActionEntityTypes,
+  calculateEndDate,
   dateToFormat,
   IzdType,
   ModelAssemble,

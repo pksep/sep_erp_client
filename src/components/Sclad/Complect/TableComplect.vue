@@ -329,7 +329,12 @@
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
           >
-            {{ getLocalDateAndTime(new Date()) || '-' }}
+            {{
+              getLocalDateAndTime(
+                calculateEndDate(new Date(), item.totalTime),
+                true
+              )
+            }}
           </YTableTd>
 
           <!-- Дата по срочности -->
@@ -632,6 +637,7 @@ import BaseImage from '@/UI/Files/BaseImage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import {
   ActionEntityTypes,
+  calculateEndDate,
   IzdType,
   ModelComment,
   PositionItemType
