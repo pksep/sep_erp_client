@@ -37,7 +37,7 @@
             @change="unmountChangeStatus"
           />
           <div style="margin-top: 15px">
-            <MiniLoader v-if="state.loader" />
+            <Loader v-if="state.loader" />
             <TaskTable
               v-else
               data-testid="ProductionTask-TaskTable"
@@ -146,7 +146,7 @@
 <script setup lang="ts">
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
-import { onMounted, reactive, computed, onUnmounted } from 'vue';
+import { onMounted, reactive, computed } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
@@ -167,7 +167,7 @@ import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductio
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-import MiniLoader from '@/UI/MiniLoader.vue';
+import { Loader } from 'sep-yui';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -188,9 +188,7 @@ const {
           state.loader = true;
           return await calle();
         } finally {
-          if (!state.isFirstLoad) {
-            state.loader = false;
-          }
+          state.loader = false;
         }
       };
     }
@@ -214,8 +212,7 @@ const state = reactive({
 
   metaloworkings: [],
   assembles: [],
-  loader: false,
-  isFirstLoad: true
+  loader: false
 });
 
 const unmountCloseModal = (): void => {
@@ -314,14 +311,10 @@ const switchProductionOperationType = async (
     stateTaskTable.productionOperationType = StockOrderType.metall;
   }
   state.loader = true;
-  // устанавливаем блок на снятие лоадера при завершение подгрузки задач
-  state.isFirstLoad = true;
   // подгружаем задачи
   await fetchProductionTask();
   //  подгружаем операции и пользователей
   await filterByProductionTask(stateTaskTable.productionOperationType);
-  // снимаем лоадеры
-  state.isFirstLoad = false;
   state.loader = false;
 };
 
@@ -329,7 +322,6 @@ const filterByProductionTask = async (
   onlyType?: StockOrderType
 ): Promise<void> => {
   if (state.modalProductionTaskKey) return;
-  state.userPositions = [];
   state.selectProductionTaskId = null;
 
   if (!onlyType) {
@@ -356,15 +348,19 @@ const filterByProductionTask = async (
       productionTaskIds: []
     });
   }
+};
 
+const setExecuters = (): void => {
   for (const item of state.getProductionTask) {
-    const { production_operation_pos } = item;
+    const productionOprationPositions = item?.production_operation_pos;
 
-    for (const productionOperation of production_operation_pos) {
-      const { operation_positions } = productionOperation;
-      const unicalsUsers = new Set<number>();
+    if (productionOprationPositions) {
+      for (const productionOperation of productionOprationPositions) {
+        const { operation_positions } = productionOperation;
+        const unicalsUsers = new Set<number>();
 
-      unicalUsersInPZ(operation_positions, unicalsUsers);
+        unicalUsersInPZ(operation_positions, unicalsUsers);
+      }
     }
   }
 };
@@ -418,9 +414,12 @@ const selectedProductionType = (type: StockOrderType) => {
     });
 };
 
-onMounted(async () => {
-  state.loader = true;
+const fetchUsers = async (): Promise<void> => {
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
+};
 
+const init = async (): Promise<void> => {
+  state.status = StatusProductionTaskEnum.active;
   const assembleFetchFunc = async (): Promise<void> => {
     state.assembles = await productionTaskStore.fetchGetTaskForAllUser(
       EnumSubdivision.Assemble
@@ -435,23 +434,19 @@ onMounted(async () => {
 
   // Вызываем функции одновременно, чтобы не блокировать поочередный вызов
   const promises = [
-    usersStore.getAllUsers({ light: true, checkedCache: false }),
+    fetchProductionTask(),
+    fetchUsers(),
     assembleFetchFunc(),
     metalloworkingFetchFunc(),
-    fetchProductionTask()
+    filterByProductionTask()
   ];
   await Promise.all(promises);
+  setExecuters();
+};
 
-  // вызываем после т.к. зависит от результатов предыдущих запросов
-  await filterByProductionTask();
-  state.status = StatusProductionTaskEnum.active;
-
-  state.loader = false;
-  state.isFirstLoad = false;
-});
-
-onUnmounted(() => {
-  state.isFirstLoad = true;
+onMounted(async () => {
+  clearPagination();
+  init();
 });
 </script>
 
