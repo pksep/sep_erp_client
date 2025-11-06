@@ -35,11 +35,14 @@ const useTableTaskByEquipment = (options?: IExtenstionOptions) => {
 
   const fetchTasks = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
-      const res = await productionTaskStore.fetchGetProductionTaskPagination({
-        page: state.page,
-        status: state.status,
-        responsibleEquipmentIds: state.responsibleEquipmentIds
-      });
+      const res =
+        await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
+          {
+            page: state.page,
+            status: state.status,
+            responsibleEquipmentIds: state.responsibleEquipmentIds
+          }
+        );
 
       if (!res) return;
 

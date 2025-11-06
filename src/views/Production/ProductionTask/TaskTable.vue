@@ -11,8 +11,6 @@
       <col :style="{ width: props.inModal ? '75px' : '70px' }" />
       <col :style="{ width: props.inModal ? '90px' : '100px' }" />
       <col :style="{ width: props.inModal ? '70px' : '80px' }" />
-      <col :style="{ width: props.inModal ? '110px' : '110px' }" />
-      <col :style="{ width: props.inModal ? '115px' : '110px' }" />
       <col :style="{ width: props.inModal ? '110px' : '182px' }" />
       <col :style="{ width: props.inModal ? '350px' : '150px' }" />
       <col
@@ -23,27 +21,22 @@
     <template #head>
       <YHeadTableRow data-testid="TaskTable-Tr">
         <YTableTh v-if="props.inModal" data-testid="TaskTable-Th-Checkbox" />
+
         <YTableTh v-if="props.inModal" data-testid="TaskTable-Th-Number"
           >№</YTableTh
         >
+
         <YTableTh
           data-testid="TaskTable-Th-NumberPZ"
           :style="{ 'padding-inline': props.inModal ? '10px' : 0 }"
           >Номер ПЗ</YTableTh
         >
+
         <YTableTh data-testid="TaskTable-Th-DateCreate">Дата создания</YTableTh>
+
         <YTableTh data-testid="TaskTable-Th-TypePZ" style="padding-inline: 10px"
           >ПЗ на Сборку/МО</YTableTh
         >
-        <YTableTh
-          data-testid="TaskTable-Th-TimeExecution"
-          style="padding-inline: 10px"
-        >
-          Время выполнения ч/мин
-        </YTableTh>
-        <YTableTh data-testid="TaskTable-Th-PrecentExecution">
-          Общий % выполнения
-        </YTableTh>
 
         <YTableTh
           data-testid="TaskTable-Th-DateDone"
@@ -121,24 +114,6 @@
               readonly
               disabled
             />
-          </div>
-        </YTableTd>
-
-        <YTableTd class="center" data-testid="TaskTable-Td-ExecutionTime">
-          {{ Number((item.commonTimeExecution / 60).toFixed(2)) }} /
-          {{ item.commonTimeExecution }}
-        </YTableTd>
-
-        <YTableTd
-          class="center"
-          data-testid="TaskTable-Td-CompletionPercentage"
-        >
-          <div class="center_block" style="gap: 10px">
-            <YCircularProgress
-              :percent="item.percentCreated || 0"
-              :data-testid="`TaskTable-Td-CompletionPercentage-CircleProgress`"
-            />
-            {{ (item.percentCreated || 0) + '%' }}
           </div>
         </YTableTd>
 
