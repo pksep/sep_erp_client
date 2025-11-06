@@ -27,7 +27,7 @@
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
-import HeadersNav from '@/UI/HeaderNav';
+import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive } from 'vue';

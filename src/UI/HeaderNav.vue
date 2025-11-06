@@ -1,13 +1,10 @@
 <template>
   <header class="header" data-testid="Header">
+    <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <YButton
-        v-if="false"
-        class="header__btn-pro"
-        data-testid="Header-UserMenu-ButtonPro"
-      >
-        Улучшить до PRO
+      <YButton type="ghost" data-testid="Header-UserMenu-Chat">
+        <YIcon name="chat" />
       </YButton>
       <div
         data-testid="Header-UserMenu-Notification"
@@ -32,7 +29,6 @@
           closeAfterClick: true
         }"
         @click="(val: any) => transitions(val)"
-        @languageSwitch="languageSwitch"
       />
     </div>
   </header>
@@ -70,10 +66,10 @@ const transitions = (options: string): void => {
   }
 };
 
-const languageSwitch = lang => {
-  i18n.global.locale.value = lang.value;
-  document.documentElement.lang = i18n.global.locale.value;
-};
+// const languageSwitch = lang => {
+//   i18n.global.locale.value = lang.value;
+//   document.documentElement.lang = i18n.global.locale.value;
+// };
 
 watch(
   () => authStore.getAuth,
@@ -95,11 +91,12 @@ watch(
 .header {
   width: 100vw;
   height: 68px;
-  padding: 10px 25px 10px 300px;
+  padding-block: 10px;
   display: grid;
-  grid-auto-flow: column;
-  justify-content: space-between;
+  gap: 20px;
+  grid-template-columns: 1fr repeat(2, 1.3fr);
   align-items: center;
+  align-content: center;
   position: fixed;
   top: 0;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
@@ -123,6 +120,7 @@ watch(
 
 .header__user-menu {
   display: flex;
+  justify-self: end;
   align-items: center;
   gap: 30px;
 }
@@ -139,10 +137,6 @@ button.button-yui-kit.header__btn-pro {
   border-radius: 10px;
 }
 
-.header__profile {
-  margin-left: -4px;
-}
-
 :deep(.switch-yui-kit-item) {
   text-transform: capitalize;
 }
@@ -150,5 +144,11 @@ button.button-yui-kit.header__btn-pro {
 :deep(.header__profile .menu-yui-kit__heading .menu-yui-kit__button-icon path) {
   stroke: black;
   stroke-width: 2px;
+}
+
+@media (max-width: 767px) {
+  .header {
+    grid-template-columns: 1fr 1.3fr;
+  }
 }
 </style>
