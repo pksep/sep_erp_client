@@ -36,11 +36,14 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
 
   const fetchTasks = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
-      const res = await productionTaskStore.fetchGetProductionTaskPagination({
-        page: state.page,
-        status: state.status,
-        responsibleUserIds: state.responsibleUserIds
-      });
+      const res =
+        await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
+          {
+            page: state.page,
+            status: state.status,
+            responsibleUserIds: state.responsibleUserIds
+          }
+        );
 
       if (!res) return;
 

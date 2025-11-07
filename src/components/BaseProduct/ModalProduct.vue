@@ -77,6 +77,7 @@
           </YTooltip>
         </div>
       </div>
+
       <div
         class="short-information__information"
         :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
@@ -87,6 +88,7 @@
         >
           Снято с производства:
         </span>
+
         <div
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
@@ -94,12 +96,14 @@
           <YCheckbox disabled v-model="state.selectedProduct.discontinued" />
         </div>
       </div>
+
       <h4
         class="short-information__category-title short-information__media"
         :data-testid="`${props.dataTestid}-MediaSlider-Information`"
       >
         Медиа файлы
       </h4>
+
       <div
         class="short-information__btns"
         :data-testid="`${props.dataTestid}-FullInfoButton`"
@@ -112,6 +116,7 @@
         >
           Полная информация
         </YButton>
+
         <YButton
           @click="showTechProcess"
           type="outline"
@@ -120,6 +125,7 @@
         >
           Технологический процесс ({{ countOperation }})
         </YButton>
+
         <YButton
           v-else
           type="outline"
@@ -128,26 +134,31 @@
         >
           Технологический процесс
         </YButton>
+
         <YButton
           type="outline"
           class="short-information__btns-icon"
+          disabled
           :data-testid="`${props.dataTestid}-ExternalLinkButton`"
         >
           <YIcon name="external-link" />
         </YButton>
       </div>
+
       <MediaSlider
         :data="state.selectedProduct.documents || []"
         :data-testid="`${props.dataTestid}-MediaSlider`"
         class="short-information__slider"
         ref="mediaSliderRef"
       />
+
       <TableDocument
         :data-testid="`${props.dataTestid}-TableDocument`"
         :documents="state.selectedProduct.documents"
         class="short-information__document"
         :change-slide="changeSlide"
       />
+
       <Specification
         title="Спецификация"
         class="short-information__specification"
@@ -159,6 +170,7 @@
         :izd="state.selectedProduct"
         :type="ActionEntityTypes.product"
       />
+
       <div
         class="short-information__category"
         :data-testid="`${props.dataTestid}-Category`"

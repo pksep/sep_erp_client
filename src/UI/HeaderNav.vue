@@ -127,9 +127,15 @@ watch(
 
 <style scoped>
 .header {
+<<<<<<< HEAD
   min-width: 100vw;
   height: 60px;
   padding-block: 10px;
+=======
+  width: 100vw;
+  height: 68px;
+  padding: 10px 25px 10px 250px;
+>>>>>>> canary
   display: grid;
   gap: 20px;
   grid-template-columns: 1fr repeat(2, 1.3fr);

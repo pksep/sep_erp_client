@@ -33,7 +33,7 @@ export interface IMetalloworkinScladTableItemWithActions
 }
 
 export interface IMetalloworkingScladTableProps
-  extends ITableProps<string>,
+  extends ITableProps<keyof IMetalloworkingScladTableItem>,
     IDataTestidProp {
   items: IMetalloworkingScladExtensionTableItem[];
 }
