@@ -3,8 +3,8 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <YButton type="ghost" data-testid="Header-UserMenu-Chat">
-        <YIcon name="chat" />
+      <YButton type="ghost" size="small" data-testid="Header-UserMenu-Chat">
+        <YIcon name="message" />
       </YButton>
       <div
         data-testid="Header-UserMenu-Notification"
@@ -16,30 +16,31 @@
       <YUserMenu
         class="header__profile"
         data-testid="Header-UserMenu-Block"
-        v-bind="{
-          user: {
-            name: state.getAuth ? state.getAuth.login : '',
-            role: state.getAuth?.role?.name || '',
-            avatar: state.avatar
-          },
-          languages: {
-            items: ['en', 'ru'],
-            defaultValue: i18n.global.locale.value
-          },
-          closeAfterClick: true
-        }"
+        v-bind="context"
         @click="(val: any) => transitions(val)"
+        @language-switch="languageSwitch"
+        @unmount-qr-auth="unmountQrAuth"
       />
     </div>
   </header>
+  <Teleport to="body">
+    <QrAuth
+      :open="state.authQrModalOpen"
+      @unmount-close="() => (state.authQrModalOpen = false)"
+      data-testid="Header-QrAuth"
+    />
+  </Teleport>
 </template>
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
+import { $tt } from '@/utils/translate';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
+import QrAuth from './QrAuth/QrAuth.vue';
+import { MenuTypeEnum } from 'sep-yui';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -48,8 +49,42 @@ const { getLoadFile } = useFile();
 const state = reactive({
   date: new Date(),
   avatar: null,
+  authQrModalOpen: false,
   getAuth: computed(() => authStore.getAuth)
 });
+
+const context = computed(() => ({
+  user: {
+    name: authStore.getAuth.login,
+    role: authStore.getAuth.role?.name,
+    avatar: state.avatar
+  },
+  categories: [
+    MenuTypeEnum.profile,
+
+    MenuTypeEnum.qrAuth,
+    MenuTypeEnum.theme,
+    MenuTypeEnum.options,
+    MenuTypeEnum.help,
+    MenuTypeEnum.exit
+  ],
+  texts: {
+    [MenuTypeEnum.profile]: $tt('userMenu.profile'),
+    [MenuTypeEnum.options]: $tt('userMenu.options'),
+    [MenuTypeEnum.exit]: $tt('userMenu.exit'),
+    [MenuTypeEnum.qrAuth]: $tt('userMenu.qrAuth'),
+    [MenuTypeEnum.theme]: $tt('userMenu.theme'),
+    [MenuTypeEnum.help]: $tt('userMenu.help')
+  },
+  languages: {
+    items: [
+      { label: 'En', value: 'en' },
+      { label: 'Ru', value: 'ru' }
+    ],
+    defaultValue: i18n.global.locale.value
+  },
+  closeAfterClick: true
+}));
 
 const emits = defineEmits(['exit']);
 const transitions = (options: string): void => {
@@ -66,10 +101,14 @@ const transitions = (options: string): void => {
   }
 };
 
-// const languageSwitch = lang => {
-//   i18n.global.locale.value = lang.value;
-//   document.documentElement.lang = i18n.global.locale.value;
-// };
+const languageSwitch = lang => {
+  i18n.global.locale.value = lang.value;
+  document.documentElement.lang = i18n.global.locale.value;
+};
+
+const unmountQrAuth = (): void => {
+  state.authQrModalOpen = true;
+};
 
 watch(
   () => authStore.getAuth,
@@ -89,8 +128,8 @@ watch(
 
 <style scoped>
 .header {
-  width: 100vw;
-  height: 68px;
+  min-width: 100vw;
+  height: 60px;
   padding-block: 10px;
   display: grid;
   gap: 20px;
@@ -122,6 +161,7 @@ watch(
   display: flex;
   justify-self: end;
   align-items: center;
+  padding-right: 10px;
   gap: 30px;
 }
 
