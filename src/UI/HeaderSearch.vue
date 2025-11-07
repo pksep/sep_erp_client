@@ -98,7 +98,7 @@ const search = async (value: string) => {
   }
 }
 
-@media (max-width: 768px) {
+@media screen and (width < 768px) {
   .header__search {
     display: none;
   }

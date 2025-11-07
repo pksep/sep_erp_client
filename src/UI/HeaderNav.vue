@@ -171,7 +171,7 @@ watch(
   }
 }
 
-@media (max-width: 768px) {
+@media screen and (width < 768px) {
   .header {
     grid-template-columns: 1fr 1.3fr;
   }

@@ -172,7 +172,7 @@ input[type='checkbox'] {
 @media (max-width: 801px) {
   #nav:not(.menu.menu__collapsed) {
     header.header {
-      margin-left: 20px;
+      padding-left: 60px;
     }
   }
 }
