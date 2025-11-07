@@ -582,12 +582,13 @@ const loadFile = async (): Promise<void> => {
 };
 
 const setState = async () => {
-  if (!props.parametrs) {
+  if (!props.parametrs || !props.parametrs?.id) {
     closeModal();
     return;
   }
 
   const id = props.parametrs?.id || props.parametrs;
+
   let file;
 
   if (props.parametrs.type_open_modal == 'edit') {
