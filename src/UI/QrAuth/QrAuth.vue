@@ -34,7 +34,7 @@ import type { IYModalEmit } from '../interfaces/interfaces';
 import type { IQrAuthProps } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<IQrAuthProps>(), {
-  value: crypto.randomUUID()
+  value: 'https://pksep.ru'
 });
 
 defineEmits<IYModalEmit>();
