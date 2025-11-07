@@ -108,7 +108,26 @@
         :items="state.getAccessoryFields"
         v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
       />
+
+      <YButton
+        class="w-full center_block"
+        size="small"
+        type="outline"
+        :data-testid="`${props.dataTestid}-HistoryButton`"
+        @click="state.historyShow = true"
+        >История изменений</YButton
+      >
     </section>
+
+    <ModalHistoryAction
+      v-if="!!state.getOneMaterial"
+      :open="state.historyShow"
+      :entity-id="state.getOneMaterial.id"
+      @close="state.historyShow = false"
+      :type="ActionEntityTypes.material"
+      :name="state.historyActionName"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -123,7 +142,7 @@ import { random } from 'lodash';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
-import { reactive, ref, watch, watchEffect } from 'vue';
+import { computed, reactive, ref, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import Accessory from '@/components/Accessory/Accessory.vue';
@@ -133,6 +152,8 @@ import type {
 } from '@/components/Materials/interfaces/interfaces';
 import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const materialStore = useMaterialStore();
 const router = useRouter();
@@ -147,7 +168,14 @@ const state = reactive({
   keyProvidersModalEq: random(1, 999),
   getOneMaterial: null,
   getAccessoryFields: null,
-  loader: false
+  loader: false,
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Материал'
+    }
+  ])
 });
 
 const mediaSliderRef = ref(null);

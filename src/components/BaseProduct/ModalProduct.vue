@@ -369,14 +369,25 @@
           v-model="state.selectedProduct.description"
         />
       </div>
-      <YButton
-        class="short-information__btn-last"
-        size="small"
-        :data-testid="`${props.dataTestid}-CostButton`"
-        type="outline"
-        disabled
-        >Себестоимость</YButton
-      >
+
+      <div class="center_block">
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          :data-testid="`${props.dataTestid}-CostButton`"
+          type="outline"
+          disabled
+          >Себестоимость</YButton
+        >
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-HistoryButton`"
+          @click="state.historyShow = true"
+          >История изменений</YButton
+        >
+      </div>
     </section>
   </YModal>
   <ModalTechProcess
@@ -388,6 +399,15 @@
     :documents="state.selectedProduct.documents"
     @unmount="unmountTechProcess"
     :tech-process-id="state.selectedProduct?.techProcesses?.id"
+  />
+  <ModalHistoryAction
+    v-if="!!state.selectedProduct"
+    :open="state.historyShow"
+    :entity-id="state.selectedProduct.id"
+    @close="state.historyShow = false"
+    :type="ActionEntityTypes.product"
+    :name="state.historyActionName"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">
@@ -418,6 +438,7 @@ import {
 
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { useRouter } from 'vue-router';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const productStore = useProductStore();
 const router = useRouter();
@@ -443,7 +464,14 @@ const state = reactive({
   tableSpecification: [],
 
   techProcessKey: null,
-  techProcessID: null
+  techProcessID: null,
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Продукт'
+    }
+  ])
 });
 
 const countOperation = computed(() => {
@@ -593,5 +621,9 @@ const changeSlide = (id: number): void => {
 
 .short-information__characteristic-scoped:last-child > * {
   border-bottom: 0.5px solid transparent;
+}
+
+.center_block {
+  gap: 15px;
 }
 </style>
