@@ -168,4 +168,12 @@ input[type='checkbox'] {
 .fullName-yui-kit {
   z-index: 10 !important;
 }
+
+@media (max-width: 801px) {
+  #nav:not(.menu.menu__collapsed) {
+    header.header {
+      margin-left: 20px;
+    }
+  }
+}
 </style>
