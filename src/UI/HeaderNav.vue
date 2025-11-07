@@ -3,13 +3,12 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <YButton type="ghost" size="small" data-testid="Header-UserMenu-Chat">
+      <div data-testid="Header-UserMenu-Message" class="header__icon">
         <YIcon name="message" />
-      </YButton>
+      </div>
       <div
         data-testid="Header-UserMenu-Notification"
-        v-if="false"
-        class="header__icon"
+        class="header__icon notification"
       >
         <YIcon name="notification" />
       </div>
@@ -162,28 +161,14 @@ watch(
   justify-self: end;
   align-items: center;
   padding-right: 10px;
-  gap: 30px;
+  gap: 15px;
 }
 
-button.button-yui-kit.header__btn-pro {
-  background: var(--gradient1);
-  font-weight: 700;
-  font-size: 12px;
-  color: #fff;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  height: 40px;
-  border-radius: 10px;
-}
-
-:deep(.switch-yui-kit-item) {
-  text-transform: capitalize;
-}
-
-:deep(.header__profile .menu-yui-kit__heading .menu-yui-kit__button-icon path) {
-  stroke: black;
-  stroke-width: 2px;
+.header__icon {
+  color: var(--grey4);
+  &.notification {
+    margin-right: 5px;
+  }
 }
 
 @media (max-width: 767px) {
