@@ -56,7 +56,7 @@ const context = computed(() => ({
   user: {
     name: authStore.getAuth.login,
     role: authStore.getAuth.role?.name,
-    avatar: state.avatar
+    avatar: '/img/avatar.svg'
   },
   categories: [
     MenuTypeEnum.profile,
@@ -114,11 +114,7 @@ watch(
   async () => {
     if (authStore.getAuth.image) {
       const res = await getLoadFile(authStore.getAuth.image);
-      state.avatar = res.url;
-    }
-
-    if (!state.avatar) {
-      state.avatar = '/img/avatar.svg';
+      context.value.user.avatar = res.url;
     }
   },
   { immediate: true }
