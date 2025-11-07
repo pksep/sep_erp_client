@@ -111,11 +111,28 @@ watch(
   () => authStore.getAuth,
   async () => {
     if (authStore.getAuth.image) {
-      const res = await getLoadFile(authStore.getAuth.image);
-      context.value.user.avatar = res.url;
-    }
-
-    if (!context.value.user.avatar) {
+      try {
+        const res = await getLoadFile(authStore.getAuth.image);
+        if (res && res.url) {
+          try {
+            const response = await fetch(res.url);
+            if (response.ok) {
+              context.value.user.avatar = res.url;
+            } else {
+              context.value.user.avatar = '/img/avatar.svg';
+            }
+          } catch (fetchError) {
+            console.error('Error fetching avatar:', fetchError);
+            context.value.user.avatar = '/img/avatar.svg';
+          }
+        } else {
+          context.value.user.avatar = '/img/avatar.svg';
+        }
+      } catch (error) {
+        console.error('Error loading avatar:', error);
+        context.value.user.avatar = '/img/avatar.svg';
+      }
+    } else {
       context.value.user.avatar = '/img/avatar.svg';
     }
   },
