@@ -98,7 +98,7 @@ const transitions = (options: string): void => {
   }
 };
 
-const languageSwitch = lang => {
+const languageSwitch = (lang: typeof i18n.global.locale): void => {
   i18n.global.locale.value = lang.value;
   document.documentElement.lang = i18n.global.locale.value;
 };
@@ -113,6 +113,10 @@ watch(
     if (authStore.getAuth.image) {
       const res = await getLoadFile(authStore.getAuth.image);
       context.value.user.avatar = res.url;
+    }
+
+    if (!context.value.user.avatar) {
+      context.value.user.avatar = '/img/avatar.svg';
     }
   },
   { immediate: true }
