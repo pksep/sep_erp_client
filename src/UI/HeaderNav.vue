@@ -46,8 +46,6 @@ const authStore = useAuthStore();
 const { getLoadFile } = useFile();
 
 const state = reactive({
-  date: new Date(),
-  avatar: null,
   authQrModalOpen: false,
   getAuth: computed(() => authStore.getAuth)
 });
