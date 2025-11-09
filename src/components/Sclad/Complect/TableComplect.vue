@@ -310,7 +310,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-StartWork`"
           >
             {{ getLocalDateAndTime(item.startTime, true) || '-' }}
           </YTableTd>
@@ -348,7 +348,7 @@
           <YTableTd
             class="table-complect__td center"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
-            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-QuantityToComplect`"
           >
             {{ item?.quantityToComplect }}
           </YTableTd>
