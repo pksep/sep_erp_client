@@ -80,7 +80,7 @@
               class="poduction__card"
               data-testid="Production-Container-Nav-OnlineBoardProductionMO-Card"
             >
-              Онлайн табло по для МО по ПЗ Сборки
+              Онлайн табло для МО по ПЗ Сборки
             </YCard>
           </RouterLink>
         </div>
@@ -105,7 +105,7 @@
 
             <Accordion
               class="production__accordion"
-              title="Оборудование по производственным заданиям"
+              title="Оборудование по производственным заданиям металлообработки"
               data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask"
               :type="AccordionTypeEnum.white"
               :open="state.isEquipmentsOpen"

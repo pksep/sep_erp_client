@@ -373,7 +373,7 @@
           <YIcon name="printer" width="16" height="16" />
         </template>
 
-        <template #default>Печатать</template>
+        <template #default>Печать</template>
       </YButton>
     </div>
 

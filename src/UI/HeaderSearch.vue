@@ -27,7 +27,7 @@ const state = reactive({
   query: ''
 });
 
-const chooseResult = async (value: ResultSearchType) => {
+const chooseResult = async (value: ResultSearchType): Promise<void> => {
   await router.push(`/`);
   if (value.banned) {
     await router.push({
@@ -58,17 +58,17 @@ const chooseResult = async (value: ResultSearchType) => {
   searchStore.setResults([]);
 };
 
-const handlePaginate = async () => {
+const handlePaginate = async (): Promise<void> => {
   state.page++;
   await search(state.query);
 };
 
-const handleSearch = async (value: string) => {
+const handleSearch = async (value: string): Promise<void> => {
   state.page = 1;
   await search(value);
 };
 
-const search = async (value: string) => {
+const search = async (value: string): Promise<void> => {
   state.query = value;
 
   if (!state.query) {
@@ -93,10 +93,14 @@ const search = async (value: string) => {
 
 <style scoped>
 .header__search {
-  width: 533px;
-  margin-left: calc(50vw - 533px);
   & div.search-yui-kit {
     height: 40px !important;
+  }
+}
+
+@media screen and (width < 768px) {
+  .header__search {
+    display: none;
   }
 }
 </style>

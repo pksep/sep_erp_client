@@ -58,11 +58,13 @@
         >
           Обозначение:
         </span>
+
         <div
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-Designation-Text`"
         >
           <span> {{ state.selectedCbEd.designation }}</span>
+
           <YTooltip
             hint="Копировать"
             size="small"
@@ -77,6 +79,7 @@
           </YTooltip>
         </div>
       </div>
+
       <div
         class="short-information__information"
         :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
@@ -87,6 +90,7 @@
         >
           Снято с производства:
         </span>
+
         <div
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
@@ -94,12 +98,14 @@
           <YCheckbox disabled v-model="state.selectedCbEd.discontinued" />
         </div>
       </div>
+
       <h4
         class="short-information__category-title short-information__media"
         :data-testid="`${props.dataTestid}-MediaTitle`"
       >
         Медиа файлы
       </h4>
+
       <div class="short-information__btns">
         <YButton
           :data-testid="`${props.dataTestid}-FullInfoButton`"
@@ -109,6 +115,7 @@
         >
           Полная информация
         </YButton>
+
         <YButton
           :data-testid="`${props.dataTestid}-TechProcessButton`"
           @click="showTechProcess"
@@ -117,6 +124,7 @@
         >
           Технологический процесс ({{ countOperation }})
         </YButton>
+
         <YButton
           v-else
           type="outline"
@@ -125,20 +133,24 @@
         >
           Технологический процесс
         </YButton>
+
         <YButton
           type="outline"
           class="short-information__btns-icon"
+          disabled
           @click="openDrafts"
         >
           <YIcon name="external-link" />
         </YButton>
       </div>
+
       <MediaSlider
         :data-testid="`${props.dataTestid}-MediaSlider`"
         :data="state.selectedCbEd.documents || []"
         class="short-information__slider"
         ref="mediaSliderRef"
       />
+
       <TableDocument
         :data-testid="`${props.dataTestid}-TableDocument`"
         :documents="state.selectedCbEd.documents"
@@ -146,6 +158,7 @@
         class="short-information__document"
         :change-slide="changeSlide"
       />
+
       <Specification
         :data-testid="`${props.dataTestid}-Specification`"
         title="Спецификация"
@@ -157,6 +170,7 @@
         :izd="state.selectedCbEd"
         :type="ActionEntityTypes.cbed"
       />
+
       <div
         class="short-information__category"
         :data-testid="`${props.dataTestid}-Category`"
@@ -172,7 +186,7 @@
           :data-testid="`${props.dataTestid}-CategoryCharactestic-Border`"
         >
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -187,13 +201,13 @@
               ЕИ
             </span>
             <span
-              class="short-information__characteristic-items short-information__characteristic-title__blue"
+              class="short-information__characteristic-title short-information__characteristic-title__blue"
               :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >Значение
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             v-for="har in state.selectedCbEd.characteristic"
             :key="har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
@@ -217,7 +231,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -243,7 +257,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -270,7 +284,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -360,14 +374,24 @@
         :items="state.getAccessoryFields"
         v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
       />
-      <YButton
-        :data-testid="`${props.dataTestid}-CostButton`"
-        class="short-information__btn-last"
-        size="small"
-        type="outline"
-        disabled
-        >Себестоимость</YButton
-      >
+      <div class="center_block">
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-CostButton`"
+          disabled
+          >Себестоимость</YButton
+        >
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-HistoryButton`"
+          @click="state.historyShow = true"
+          >История изменений</YButton
+        >
+      </div>
     </section>
   </YModal>
   <ModalTechProcess
@@ -379,6 +403,16 @@
     :documents="state.selectedCbEd.documents"
     @unmount="unmountTechProcess"
     :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
+  />
+
+  <ModalHistoryAction
+    v-if="!!state.selectedCbEd"
+    :open="state.historyShow"
+    :entity-id="state.selectedCbEd.id"
+    @close="state.historyShow = false"
+    :type="ActionEntityTypes.cbed"
+    :name="state.historyActionName"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">
@@ -410,6 +444,7 @@ import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useRouter } from 'vue-router';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const cbedStore = useCbedStore();
 const router = useRouter();
@@ -432,7 +467,14 @@ const state = reactive({
 
   techProcessIsShow: false,
   techProcessKey: random(10, 999),
-  tableSpecification: []
+  tableSpecification: [],
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Сборочная единица'
+    }
+  ])
 });
 
 const countOperation = computed(
@@ -551,28 +593,55 @@ const changeSlide = (id: number): void => {
   border-bottom: 0;
 }
 
-.short-information__characteristic__scoped {
-  display: grid;
-  grid-template-columns: 0.4fr 0.3fr 0.3fr;
+.short-information__characteristic-scoped {
+  display: flex;
   align-items: center;
+  height: 40px;
+}
 
-  & .short-information__characteristic-title {
-    padding: 11.5px 8px;
-    font-size: 14px;
-    border-right: 0.5px solid var(--grey3);
-    border-bottom: 0.5px solid var(--grey3);
-    color: #1d2433;
-    text-align: center;
-  }
+.short-information__characteristic-title__blue {
+  background: var(--blue9);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  font-weight: bold;
+  align-items: center;
+  justify-content: center;
+}
 
-  & .short-information__characteristic-title__blue {
-    background: var(--blue9);
-    width: 100%;
-    height: 100%;
-    display: flex;
-    font-weight: bold;
-    align-items: center;
-    justify-content: center;
-  }
+.short-information__characteristic-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  height: 100%;
+  color: #1d2433;
+  text-align: center;
+  border-left: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-grey);
+}
+
+.short-information__characteristic-title:first-child {
+  border-left: 0.5px solid transparent;
+}
+
+.short-information__characteristic-scoped > *:first-child {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped > *:nth-child(2) {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped > *:last-child {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped:last-child > * {
+  border-bottom: 0.5px solid transparent;
+}
+
+.center_block {
+  gap: 15px;
 }
 </style>

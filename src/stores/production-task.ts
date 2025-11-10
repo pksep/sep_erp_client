@@ -263,6 +263,24 @@ export const useProductionTaskStore = defineStore('production_task', {
       this.refreshProductionTask(result);
       return result;
     },
+
+    async fetchGetProductionTaskWithOperationsPagination(
+      data: GetProductionTaskDtoZodType
+    ): Promise<IPaginationReturnData<ModelProductionTask>> {
+      const result = await Reqi(`api/production-task/list-with-operations`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!result) return null;
+      this.refreshProductionTask(result);
+      return result;
+    },
+
     async fetchUpdateStatusProductionTask(
       data: UpdateStatusProductionTaskEnumDtoZodType
     ): Promise<void> {
@@ -506,7 +524,7 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      return result;
+      return result.data;
     },
     async updateProductionTaskPositions(
       data: CreateProductionOperationPosZodType
@@ -519,7 +537,7 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      return result;
+      return result.data;
     },
     async deleteProductionTaskPositions(id: number) {
       const result = await Reqi(`api/production-task/ban/operation/pos/${id}`, {

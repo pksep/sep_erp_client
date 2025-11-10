@@ -126,7 +126,11 @@
               {{ mark?.user?.tabel || '-' }}
             </YTableTd>
 
-            <YTableTd data-testid="ResultWork-TbodyRow-Login">
+            <YTableTd
+              data-testid="ResultWork-TbodyRow-Login"
+              class="link"
+              @click="handleOpenUserModal(mark?.user?.id)"
+            >
               {{ mark?.user?.login || '-' }}
             </YTableTd>
 
@@ -297,6 +301,11 @@
       :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
       @unmount="unmountEntityModal"
     />
+    <ModalUserInfo
+      :open="!!state.selectedUserId"
+      :id="state.selectedUserId"
+      @unmount-close="handleCloseUserModal"
+    />
 
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </section>
@@ -332,6 +341,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
+import ModalUserInfo from '../Users/ModalUserInfo.vue';
 
 const marksStore = useMarkStore();
 
@@ -354,7 +364,8 @@ const state = reactive({
   selectEntityId: null,
   showModal: {},
   resultWorkItems,
-  totalTime: 0
+  totalTime: 0,
+  selectedUserId: null
 });
 
 const entity = defineModel<IResultWorkModel>();
@@ -482,6 +493,14 @@ const unmountEntityModal = (): void => {
     [ActionEntityTypes.cbed]: false,
     [ActionEntityTypes.detal]: false
   };
+};
+
+const handleOpenUserModal = (id?: number): void => {
+  state.selectedUserId = id;
+};
+
+const handleCloseUserModal = (): void => {
+  state.selectedUserId = null;
 };
 
 onMounted(async () => {

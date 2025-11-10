@@ -207,7 +207,8 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
   list: () => [],
   openModal: false,
   enableDataCheck: true,
-  isDesignationPossibleToEdit: false
+  isDesignationPossibleToEdit: false,
+  isCustomTable: false
 });
 
 const { allTypeEdizm } = storeToRefs(edizmStore);
@@ -262,8 +263,8 @@ watch(
 
 watch(
   () => state.list,
-  (newList, oldList) => {
-    if (isEqual(newList, oldList)) {
+  () => {
+    if (isEqual(state.list, state.oldList)) {
       state.isDisabledAdd = true;
       return;
     }
@@ -274,11 +275,17 @@ watch(
   }
 );
 
+/**
+ * не надо использовать (newList, oldList) => {...}
+ * потому что ссылка идет на один объект и проверка будет не корректная
+ */
 watch(
   () => props.list,
   () => {
     state.list = JSON.parse(JSON.stringify(props.list));
-    state.oldList = JSON.parse(JSON.stringify(props.list));
+    if (!props.isCustomTableUpdate) {
+      state.oldList = JSON.parse(JSON.stringify(props.list));
+    }
   },
   { immediate: true, deep: true }
 );

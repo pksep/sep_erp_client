@@ -275,7 +275,7 @@
                       function: () => openDescription(shipments.description)
                     },
                     {
-                      value: 'Накладной на комплектацию',
+                      value: 'Накладная на комплектацию',
                       function: () => openWaybillModal(shipments)
                     }
                   ]"
@@ -870,15 +870,15 @@ const dateDifferenceHandle = (date1: string, date2: string) => {
 };
 
 const calculateProducitonTime = (operationTime: ProductionTimeType): string => {
-  if (!operationTime) return '0.00 / 0';
+  if (!operationTime) return getTimeFromMinute(0);
 
   const productionTime = new OperationTime(operationTime);
 
-  return `${Number((productionTime.count / 60).toFixed(2))} / ${Math.ceil(productionTime.count)}`;
+  return getTimeFromMinute(productionTime.count);
 };
 
 const calculateTotalProducitonTime = (entity: ModelProduct): string => {
-  if (!entity) return '0.00 / 0';
+  if (!entity) return getTimeFromMinute(0);
 
   const productionTimeAssemble = new OperationTime(
     entity.production_time_assemble
@@ -890,7 +890,7 @@ const calculateTotalProducitonTime = (entity: ModelProduct): string => {
   const totalProductionTime =
     productionTimeAssemble.count + productionTimeMetalloworking.count;
 
-  return `${Number((totalProductionTime / 60).toFixed(2))} / ${Math.ceil(totalProductionTime)}`;
+  return getTimeFromMinute(totalProductionTime);
 };
 
 const daysToGo = (isoDateString: string) => {

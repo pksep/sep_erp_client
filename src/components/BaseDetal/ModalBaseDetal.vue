@@ -85,7 +85,7 @@ const {
   handleModalDetal,
   handleModalProduct,
   closeModal
-} = useDetalsSelection();
+} = useDetalsSelection([EntityTypes.detal]);
 
 const state = reactive({
   isDisabledAdd: false,

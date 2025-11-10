@@ -37,4 +37,7 @@ export interface IBaseModalProps extends IDataTestidProp {
   boxFields?: string[];
   title: string;
   isDesignationPossibleToEdit?: boolean;
+  // isCustomTableUpdate нужен, если добавление и удаление элементов происходит в родительском компоненте
+  // и нам не нужно обновлять oldList в момент и добавления элементов
+  isCustomTableUpdate?: boolean;
 }

@@ -103,6 +103,8 @@ defineExpose({
   padding: 11.5px 8px;
   text-align: center;
   border: none;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .order-filter-tooltip__cell:last-child {

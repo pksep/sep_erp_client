@@ -451,7 +451,7 @@
               :class="{
                 center: true,
                 operation: true,
-                'founded-operation': props.typeOperationIds.includes(
+                'founded-operation': props.typeOperationIds?.includes(
                   productionItem.operations?.[operInx]?.name
                 ),
                 [calculateOperationStyle(

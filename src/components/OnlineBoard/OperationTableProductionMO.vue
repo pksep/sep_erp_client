@@ -247,6 +247,11 @@
                   value: 'Производственные задания',
                   function: () =>
                     (state.selectProductionTaskId = item.productionTaskId)
+                },
+                {
+                  value: 'Принадлежность',
+                  function: () =>
+                    (state.selectNeedShipmentDetalId = item.detalId)
                 }
               ]"
             />
@@ -507,17 +512,17 @@
   />
 
   <ModalShipmentsToIzed
-    v-if="state.shipmentKey"
-    :key="state.shipmentKey"
+    :open="state.isShowOrdersModal"
     :id="state.entityIdForShipment"
-    :type="state.entityTypeForShipment"
+    :type="EntityTypes.detal"
+    @unmount-close="unmountCloseModal"
   />
 
   <ModalOperationPathMetaloworking
     :metaloworking-id="state.metaloworkingId"
     :open="state.showOperationPathModal"
     :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
-    @unmount-close="closeOperationModal"
+    @unmount-close="unmountCloseModal"
     @unmount-mark-ban="unmountBanMark"
     @unmount-change-operations="unmountChangeOperations"
   />
@@ -527,21 +532,28 @@
     :open="!!state.selectProductionTaskId"
     @unmount-close="state.selectProductionTaskId = null"
   />
+
+  <ModalNeedShipmentsToSclad
+    :open="!!state.selectNeedShipmentDetalId"
+    :id="state.selectNeedShipmentDetalId"
+    :type="IzdType.detal"
+    @unmount-close="state.selectNeedShipmentDetalId = null"
+  />
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import {
   StockOrderType,
   ModelOperation,
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
-  calculateEndDate
+  calculateEndDate,
+  EntityTypes,
+  IzdType
 } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import {
   IOperationTabelProps,
@@ -556,6 +568,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import ModalNeedShipmentsToSclad from '../Sclad/ModalNeedShipmentsToSclad.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -593,23 +606,19 @@ const getMaxLengthOperation = computed(() => {
 const state = reactive({
   page: props.page,
   searchString: props.searchString,
-  selectCbed: null,
-  cbedModalKey: null,
   selectProduct: null,
-  productModalKey: null,
   selectDetalId: null,
-
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  selectNeedShipmentDetalId: null,
 
   openDetal: false,
-  shipmentKey: null,
   entityTypeForShipment: StockOrderType.metall,
   openPopover: {},
   entityIdForShipment: null,
   getAllCount: computed(() => productionTaskStore.getOnlineBoardCount),
   metaloworkingId: null,
   selectProductionTaskId: null,
-  showOperationPathModal: false
+  showOperationPathModal: false,
+  isShowOrdersModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -649,9 +658,9 @@ const openModal = (detalId: number) => {
   state.selectDetalId = detalId;
 };
 
-const openShipments = item => {
-  state.shipmentKey = random(1, 999);
-  state.entityIdForShipment = item.entity.id;
+const openShipments = (item: IGetDeficitsDetalByProductionTask): void => {
+  state.entityIdForShipment = item.detalId;
+  state.isShowOrdersModal = true;
 };
 
 const openPopover = (id: number): void => {
@@ -661,9 +670,10 @@ const openPopover = (id: number): void => {
   state.openPopover[id] = !state.openPopover[id];
 };
 
-const closeOperationModal = () => {
+const unmountCloseModal = (): void => {
   state.metaloworkingId = null;
   state.showOperationPathModal = false;
+  state.isShowOrdersModal = false;
 };
 
 const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {
