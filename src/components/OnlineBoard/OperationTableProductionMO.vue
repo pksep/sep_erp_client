@@ -279,7 +279,7 @@
 
         <!-- Начало работ -->
         <YTableTd data-testid="OperationTable-tdStartDate" class="center">{{
-          getLocalDateAndTime(item.startTime, true)
+          item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
         }}</YTableTd>
 
         <!-- Изображение -->

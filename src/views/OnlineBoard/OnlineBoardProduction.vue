@@ -99,7 +99,17 @@ const getOnlineBoardItems = computed(() => {
     item.production
       .sort((a, b) => a.idx - b.idx)
       .forEach(prod => {
-        tableData.push(prod);
+        const index = item.production_operation_pos.findIndex(
+          pop => pop.ass_id === prod.id
+        );
+
+        const startTime = item.production_operation_pos[
+          index
+        ].operation_positions.find(
+          op => op.user_id === state.filters.employeIds[0]
+        ).start_time;
+
+        tableData.push({ ...prod, startTime });
       });
   });
 
