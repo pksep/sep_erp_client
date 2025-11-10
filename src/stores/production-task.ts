@@ -26,7 +26,6 @@ import {
   ResultWorksData,
   StockOrderType,
   UpdateProductionTaskDtoZodType,
-  UpdateProductionTaskMarksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType,
   SetStartTimeDtoZodType,
   UpdateProductionTaskREsponsibleDtoZodType,
@@ -456,20 +455,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async fetchUpdateMarks(
-      data: UpdateProductionTaskMarksDtoZodType
-    ): Promise<ModelProductionTask> {
-      const result = await Reqi(`api/production-task/update-marks`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      return result;
-    },
     async fetchTOpeartionList(
       data: GetTOperationsListDtoZodType
     ): Promise<IGetOperarationListResponse[]> {
