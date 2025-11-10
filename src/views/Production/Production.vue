@@ -80,7 +80,7 @@
               class="poduction__card"
               data-testid="Production-Container-Nav-OnlineBoardProductionMO-Card"
             >
-              Онлайн табло по для МО по ПЗ Сборки
+              Онлайн табло для МО по ПЗ Сборки
             </YCard>
           </RouterLink>
         </div>
