@@ -6,7 +6,8 @@
     :list="state.equipmentList"
     v-model="state.equipmentList"
     :get-one="props.getOne"
-    :is-disabled-add="state.isDisabled"
+    :is-disabled="state.isDisabled"
+    :is-disabled-add="state.isDisabledAdd"
     :data-testid="props.dataTestid"
     :enable-data-check="false"
     @response="response"
@@ -43,20 +44,27 @@ const state = reactive({
   loader: false,
   openInformation: false,
   isDisabled: true,
+  isDisabledAdd: true,
   eqModalId: null,
   equipmentList: [],
   equipmentListId: []
 });
 
 const unmountSetAttachment = (eq: ModelEquipment): void => {
-  state.isDisabled = false;
+  if (props.getOne) {
+    state.isDisabledAdd = false;
+  } else {
+    state.isDisabled = false;
+  }
   state.equipmentList = [...state.equipmentList, eq];
 };
 
 const response = (list: unknown[]): void => {
   if (props.getOne) {
     emits('unmount-response', list[0]);
+    state.isDisabledAdd = true;
   } else {
+    state.isDisabled = true;
     emits('unmount-response', list);
   }
   closeModal();
@@ -64,7 +72,6 @@ const response = (list: unknown[]): void => {
 
 const closeModal = (): void => {
   state.eqModalId = null;
-  state.isDisabled = true;
   emits('unmount-close');
 };
 

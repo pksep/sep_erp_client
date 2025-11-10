@@ -171,7 +171,7 @@
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
-        :disabled="state.isDisabledAdd"
+        :disabled="props.getOne ? props.isDisabledAdd : state.isDisabledAdd"
       >
         {{ $tt('baseModal.add') }}
       </YButton>
