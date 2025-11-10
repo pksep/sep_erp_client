@@ -165,6 +165,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
+  CreateInventaryDtoType,
   ModelInventary,
   ModelPTInventary,
   ModelUser
@@ -191,7 +192,7 @@ const props = withDefaults(defineProps<ICreatorProps>(), {});
 const inventaryStore = useInventaryStore();
 
 const state = reactive({
-  formData: null,
+  formData: null as CreateInventaryDtoType,
   entity: {
     id: 0,
     name: '',
@@ -273,7 +274,7 @@ const serhPType = inv => {
 
 const filterUsers = (val: string): void => {
   state.entity.responsible =
-    state.getUsers.find(item => item.initial === val)?.id || 0;
+    state.getUsers.find(item => item.login === val)?.id || 0;
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>

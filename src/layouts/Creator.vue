@@ -655,7 +655,7 @@ const save = async (): Promise<void> => {
         .reduce((acc, entity) => ({ ...acc, ...entity }), {});
 
     state.formData.append(
-      'workpiece_characterization',
+      'workpieceCharacterization',
       JSON.stringify(workpieceCharacterizationValues)
     );
   }
@@ -673,9 +673,9 @@ const save = async (): Promise<void> => {
 
   if (props.is === ActionEntityTypes.detal) {
     state.entity.matZag &&
-      state.formData.append('mat_zag', state.entity.matZag.id);
+      state.formData.append('matZag', state.entity.matZag.id);
     state.entity.matZagZam &&
-      state.formData.append('mat_zag_zam', state.entity.matZagZam.id);
+      state.formData.append('matZagZam', state.entity.matZagZam.id);
   }
 
   const files = state.entity.documents.map(file => file.id);
