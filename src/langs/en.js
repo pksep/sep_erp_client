@@ -36,6 +36,14 @@ export default {
       actualStock: 'Actual Stock'
     }
   },
+  userMenu: {
+    profile: 'Profile',
+    qrAuth: 'QR Authorization',
+    theme: 'Dark Theme',
+    options: 'Settings',
+    help: 'Help',
+    exit: 'Exit'
+  },
   revision: {
     quantityShort: 'Quantity:',
     title: 'Warehouse revision',

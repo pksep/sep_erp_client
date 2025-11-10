@@ -582,7 +582,7 @@ const loadFile = async (): Promise<void> => {
 };
 
 const setState = async () => {
-  if (!props.parametrs || !props.parametrs.id) {
+  if (!props.parametrs || !props.parametrs?.id) {
     closeModal();
     return;
   }

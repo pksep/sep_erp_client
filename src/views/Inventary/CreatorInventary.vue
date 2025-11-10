@@ -234,7 +234,7 @@ const state = reactive({
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',
-      value: 'Инвентаря'
+      value: 'Инвентарь'
     },
     {
       key: 'Наименование:',

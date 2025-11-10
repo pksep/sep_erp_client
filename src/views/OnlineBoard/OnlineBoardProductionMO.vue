@@ -1,7 +1,6 @@
 <template>
-  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
   <BasePage data-testid="OnlineBoard-main" class="main" id="online-tablo">
-    <template #title>Онлайн табло по для МО по ПЗ Сборки</template>
+    <template #title>Онлайн табло для МО по ПЗ Сборки</template>
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
@@ -43,6 +42,8 @@
         Печать
       </YButton>
     </div>
+
+    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
   </BasePage>
 </template>
 
