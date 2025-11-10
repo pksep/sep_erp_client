@@ -102,7 +102,25 @@
           :value="state.inventary.description"
         />
       </div>
+      <YButton
+        class="w-full center_block"
+        size="small"
+        type="outline"
+        :data-testid="`${props.dataTestid}-HistoryButton`"
+        @click="state.historyShow = true"
+        >История изменений</YButton
+      >
     </section>
+
+    <ModalHistoryAction
+      v-if="!!state.inventary"
+      :open="state.historyShow"
+      :entity-id="state.inventary.id"
+      @close="state.historyShow = false"
+      :type="ActionEntityTypes.inventary"
+      :name="state.historyActionName"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -115,6 +133,8 @@ import { useInventaryStore } from '@/stores/inventary';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const emits = defineEmits<IYModalEmit>();
 
@@ -129,7 +149,14 @@ const state = reactive({
   showProviders: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  inventary: computed(() => inventaryStore.getOneInventary)
+  inventary: computed(() => inventaryStore.getOneInventary),
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Инвентарь'
+    }
+  ])
 });
 
 const mediaSliderRef = ref(null);

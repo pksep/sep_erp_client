@@ -1,6 +1,9 @@
 <template>
   <ModalRight
-    v-bind="props"
+    :open
+    :position
+    :height
+    :data-testid
     width="785px"
     class="modal-kits-list"
     @unmount-close="unmountClose"

@@ -8,7 +8,7 @@ const boardProductionMORoute: RouteRecordRaw = {
     userIdByProductionTask: route.query.userIdByProductionTask,
     orderType: route.query.orderType
   }),
-  meta: { title: 'Онлайн табло по для МО по ПЗ Сборки' }
+  meta: { title: 'Онлайн табло для МО по ПЗ Сборки' }
 };
 
 export default boardProductionMORoute;

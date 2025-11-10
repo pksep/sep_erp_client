@@ -75,6 +75,7 @@ export interface IAvatarBlockProps {
   url?: string;
   alt?: string;
   isEdit?: boolean;
+  width?: number;
 }
 
 export interface IAvatarBlockEmit {
@@ -186,4 +187,8 @@ export interface IRequisitsContactInfoEmit {
   ): void;
   (e: 'unmount-delete-additional-info', info: RequisiteUserZodType): void;
   (e: 'unmount-create-additional-info'): void;
+}
+
+export interface IModalUserInfo extends IYModal, IDataTestidProp {
+  id?: number;
 }

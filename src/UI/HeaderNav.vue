@@ -1,59 +1,87 @@
 <template>
   <header class="header" data-testid="Header">
+    <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <YButton
-        v-if="false"
-        class="header__btn-pro"
-        data-testid="Header-UserMenu-ButtonPro"
-      >
-        Улучшить до PRO
-      </YButton>
+      <div data-testid="Header-UserMenu-Message" class="header__icon">
+        <YIcon name="message" />
+      </div>
       <div
         data-testid="Header-UserMenu-Notification"
-        v-if="false"
-        class="header__icon"
+        class="header__icon notification"
       >
         <YIcon name="notification" />
       </div>
       <YUserMenu
         class="header__profile"
         data-testid="Header-UserMenu-Block"
-        v-bind="{
-          user: {
-            name: state.getAuth ? state.getAuth.login : '',
-            role: state.getAuth?.role?.name || '',
-            avatar: state.avatar
-          },
-          languages: {
-            items: ['en', 'ru'],
-            defaultValue: i18n.global.locale.value
-          },
-          closeAfterClick: true
-        }"
+        v-bind="context"
         @click="(val: any) => transitions(val)"
-        @languageSwitch="languageSwitch"
+        @language-switch="languageSwitch"
+        @unmount-qr-auth="unmountQrAuth"
       />
     </div>
   </header>
+  <Teleport to="body">
+    <QrAuth
+      :open="state.authQrModalOpen"
+      @unmount-close="() => (state.authQrModalOpen = false)"
+      data-testid="Header-QrAuth"
+    />
+  </Teleport>
 </template>
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
+import { $tt } from '@/utils/translate';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
+import QrAuth from './QrAuth/QrAuth.vue';
+import { MenuTypeEnum } from 'sep-yui';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const { getLoadFile } = useFile();
 
 const state = reactive({
-  date: new Date(),
-  avatar: null,
+  authQrModalOpen: false,
   getAuth: computed(() => authStore.getAuth)
 });
+
+const context = computed(() => ({
+  user: {
+    name: authStore.getAuth.login,
+    role: authStore.getAuth.role?.name,
+    avatar: '/img/avatar.svg'
+  },
+  categories: [
+    MenuTypeEnum.profile,
+
+    MenuTypeEnum.qrAuth,
+    MenuTypeEnum.theme,
+    MenuTypeEnum.options,
+    MenuTypeEnum.help,
+    MenuTypeEnum.exit
+  ],
+  texts: {
+    [MenuTypeEnum.profile]: $tt('userMenu.profile'),
+    [MenuTypeEnum.options]: $tt('userMenu.options'),
+    [MenuTypeEnum.exit]: $tt('userMenu.exit'),
+    [MenuTypeEnum.qrAuth]: $tt('userMenu.qrAuth'),
+    [MenuTypeEnum.theme]: $tt('userMenu.theme'),
+    [MenuTypeEnum.help]: $tt('userMenu.help')
+  },
+  languages: {
+    items: [
+      { label: 'En', value: 'en' },
+      { label: 'Ru', value: 'ru' }
+    ],
+    defaultValue: i18n.global.locale.value
+  },
+  closeAfterClick: true
+}));
 
 const emits = defineEmits(['exit']);
 const transitions = (options: string): void => {
@@ -70,21 +98,42 @@ const transitions = (options: string): void => {
   }
 };
 
-const languageSwitch = lang => {
+const languageSwitch = (lang: typeof i18n.global.locale): void => {
   i18n.global.locale.value = lang.value;
   document.documentElement.lang = i18n.global.locale.value;
+};
+
+const unmountQrAuth = (): void => {
+  state.authQrModalOpen = true;
 };
 
 watch(
   () => authStore.getAuth,
   async () => {
     if (authStore.getAuth.image) {
-      const res = await getLoadFile(authStore.getAuth.image);
-      state.avatar = res.url;
-    }
-
-    if (!state.avatar) {
-      state.avatar = '/img/avatar.svg';
+      try {
+        const res = await getLoadFile(authStore.getAuth.image);
+        if (res && res.url) {
+          try {
+            const response = await fetch(res.url);
+            if (response.ok) {
+              context.value.user.avatar = res.url;
+            } else {
+              context.value.user.avatar = '/img/avatar.svg';
+            }
+          } catch (fetchError) {
+            console.error('Error fetching avatar:', fetchError);
+            context.value.user.avatar = '/img/avatar.svg';
+          }
+        } else {
+          context.value.user.avatar = '/img/avatar.svg';
+        }
+      } catch (error) {
+        console.error('Error loading avatar:', error);
+        context.value.user.avatar = '/img/avatar.svg';
+      }
+    } else {
+      context.value.user.avatar = '/img/avatar.svg';
     }
   },
   { immediate: true }
@@ -93,13 +142,14 @@ watch(
 
 <style scoped>
 .header {
-  width: 100vw;
-  height: 68px;
-  padding: 10px 25px 10px 250px;
+  min-width: 100vw;
+  height: 60px;
+  padding-block: 10px;
   display: grid;
-  grid-auto-flow: column;
-  justify-content: space-between;
+  gap: 20px;
+  grid-template-columns: 1fr repeat(2, 1.3fr);
   align-items: center;
+  align-content: center;
   position: fixed;
   top: 0;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
@@ -123,32 +173,22 @@ watch(
 
 .header__user-menu {
   display: flex;
+  justify-self: end;
   align-items: center;
-  gap: 30px;
+  padding-right: 10px;
+  gap: 15px;
 }
 
-button.button-yui-kit.header__btn-pro {
-  background: var(--gradient1);
-  font-weight: 700;
-  font-size: 12px;
-  color: #fff;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  height: 40px;
-  border-radius: 10px;
+.header__icon {
+  color: var(--grey4);
+  &.notification {
+    margin-right: 5px;
+  }
 }
 
-.header__profile {
-  margin-left: -4px;
-}
-
-:deep(.switch-yui-kit-item) {
-  text-transform: capitalize;
-}
-
-:deep(.header__profile .menu-yui-kit__heading .menu-yui-kit__button-icon path) {
-  stroke: black;
-  stroke-width: 2px;
+@media screen and (width < 768px) {
+  .header {
+    grid-template-columns: 1fr 1.3fr;
+  }
 }
 </style>
