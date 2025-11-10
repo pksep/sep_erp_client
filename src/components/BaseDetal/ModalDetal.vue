@@ -103,6 +103,7 @@
       >
         Медиа файлы
       </h4>
+
       <div
         class="short-information__btns"
         :data-testid="`${props.dataTestid}-Buttons`"
@@ -115,6 +116,7 @@
         >
           Полная информация
         </YButton>
+
         <YButton
           @click="showTechProcess"
           type="outline"
@@ -123,6 +125,7 @@
         >
           Технологический процесс
         </YButton>
+
         <YButton
           v-else
           type="outline"
@@ -131,11 +134,13 @@
         >
           Технологический процесс ({{ countOperation }})
         </YButton>
+
         <YButton
           type="outline"
           class="short-information__btns-icon"
-          @click="open3dGNodes"
+          disabled
           :data-testid="`${props.dataTestid}-Buttons-Icon`"
+          @click="open3dGNodes"
         >
           <YIcon name="external-link" />
         </YButton>

@@ -58,11 +58,13 @@
         >
           Обозначение:
         </span>
+
         <div
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-Designation-Text`"
         >
           <span> {{ state.selectedCbEd.designation }}</span>
+
           <YTooltip
             hint="Копировать"
             size="small"
@@ -77,6 +79,7 @@
           </YTooltip>
         </div>
       </div>
+
       <div
         class="short-information__information"
         :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
@@ -87,6 +90,7 @@
         >
           Снято с производства:
         </span>
+
         <div
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
@@ -94,12 +98,14 @@
           <YCheckbox disabled v-model="state.selectedCbEd.discontinued" />
         </div>
       </div>
+
       <h4
         class="short-information__category-title short-information__media"
         :data-testid="`${props.dataTestid}-MediaTitle`"
       >
         Медиа файлы
       </h4>
+
       <div class="short-information__btns">
         <YButton
           :data-testid="`${props.dataTestid}-FullInfoButton`"
@@ -109,6 +115,7 @@
         >
           Полная информация
         </YButton>
+
         <YButton
           :data-testid="`${props.dataTestid}-TechProcessButton`"
           @click="showTechProcess"
@@ -117,6 +124,7 @@
         >
           Технологический процесс ({{ countOperation }})
         </YButton>
+
         <YButton
           v-else
           type="outline"
@@ -125,20 +133,24 @@
         >
           Технологический процесс
         </YButton>
+
         <YButton
           type="outline"
           class="short-information__btns-icon"
+          disabled
           @click="openDrafts"
         >
           <YIcon name="external-link" />
         </YButton>
       </div>
+
       <MediaSlider
         :data-testid="`${props.dataTestid}-MediaSlider`"
         :data="state.selectedCbEd.documents || []"
         class="short-information__slider"
         ref="mediaSliderRef"
       />
+
       <TableDocument
         :data-testid="`${props.dataTestid}-TableDocument`"
         :documents="state.selectedCbEd.documents"
@@ -146,6 +158,7 @@
         class="short-information__document"
         :change-slide="changeSlide"
       />
+
       <Specification
         :data-testid="`${props.dataTestid}-Specification`"
         title="Спецификация"
@@ -157,6 +170,7 @@
         :izd="state.selectedCbEd"
         :type="ActionEntityTypes.cbed"
       />
+
       <div
         class="short-information__category"
         :data-testid="`${props.dataTestid}-Category`"

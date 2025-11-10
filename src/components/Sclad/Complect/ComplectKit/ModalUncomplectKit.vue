@@ -1,6 +1,6 @@
 <template>
   <ModalRight
-    v-bind="props"
+    v-bind="filteredProps"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
     width="758px"
@@ -192,7 +192,11 @@ const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalUncomplectKitProps>(), {});
-
+const filteredProps = computed(() => {
+  const copyProps = { ...props };
+  delete copyProps.selectKit;
+  return copyProps;
+});
 const state = reactive({
   loader: false,
   assembly: null,

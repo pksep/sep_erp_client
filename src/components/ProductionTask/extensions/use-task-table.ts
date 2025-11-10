@@ -112,10 +112,12 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   };
 
   const reset = (): void => {
+    clearPagination();
     state.isCanWatch = false;
     state.status = StatusProductionTaskEnum.active;
     state.page = 0;
     state.productionOperationType = null;
+    state.searchValue = '';
     state.isCanWatch = true;
   };
 
@@ -174,7 +176,6 @@ const useTaskTable = (options?: IExtenstionOptions) => {
   };
 
   onUnmounted(() => {
-    productionTaskStore.cleanProductionTask();
     reset();
   });
 

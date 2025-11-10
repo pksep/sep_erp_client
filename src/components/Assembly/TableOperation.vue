@@ -8,7 +8,7 @@
       <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow`">
         <YTableTh
           :data-testid="`${props.dataTestid}-TableHeader-Checkbox`"
-          class="table-operation__th-checkbox"
+          class="table-operation__th-checkbox no-print"
           rowspan="2"
           v-if="false"
         >
@@ -23,6 +23,7 @@
             "
           />
         </YTableTh>
+
         <template v-for="item of props.tableHeader.header" :key="item.label">
           <YTableTh
             :colspan="item.colspan || 1"
@@ -30,18 +31,24 @@
             :class="[
               `table-operation__th-${item.label}`,
               {
-                'table-operation__th-checked': props.selected.has(item.label)
+                'table-operation__th-checked': props.selected.has(item.label),
+                'no-print':
+                  !props.selected.has(item.label) ||
+                  item.label === 'checkbox' ||
+                  item.label === 'createMark'
               }
             ]"
             :data-testid="`${props.dataTestid}-TableHeader-${toPascalCase(item.label)}`"
           >
             <template v-if="item.label.startsWith('popover')"></template>
+
             <template v-else>
               {{ $tt(`tableOperation.${item.label}`) }}
             </template>
           </YTableTh>
         </template>
       </YHeadTableRow>
+
       <YHeadTableRow :data-testid="`${props.dataTestid}-TableRow2`">
         <template v-for="item of props.tableHeader.subHeader" :key="item.label">
           <YTableTh
@@ -51,7 +58,8 @@
               {
                 'table-operation__th-checked': props.selected.has(
                   item.parentLabel
-                )
+                ),
+                'no-print': !props.selected.has(item.parentLabel)
               }
             ]"
           >
@@ -63,12 +71,14 @@
             >
               {{ $tt(`tableOperation.${item.label}`) }}
             </YTooltip>
+
             <template v-else>
               {{ $tt(`tableOperation.${item.label}`) }}
             </template>
           </YTableTh>
         </template>
       </YHeadTableRow>
+
       <YHeadTableRow :data-testid="`${props.dataTestid}-Search-Row`">
         <YTableTh
           class="search"
@@ -86,6 +96,7 @@
         </YTableTh>
       </YHeadTableRow>
     </template>
+
     <template #body>
       <template v-for="assemble of props.tableBody" :key="assemble.number">
         <YTableRow
@@ -94,7 +105,7 @@
         >
           <YTableTd
             :data-testid="`${props.dataTestid}-TableBody-Checkbox`"
-            class="center table-operation__td-checkbox"
+            class="center table-operation__td-checkbox no-print"
             v-if="false"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
@@ -106,41 +117,51 @@
               @mousedown.stop
             />
           </YTableTd>
+
           <YTableTd
-            class="table-operation__td-popover td-popover"
+            class="table-operation__td-popover no-print"
             :data-testid="`${props.dataTestid}-TableBody-Popover`"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             @click.stop="togglePopover(assemble.id + assemble.number, $event)"
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
           >
-            <YPopover
-              :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
-              :is-show="
-                statePopovers.popoverOpen[assemble.id + assemble.number]
-              "
-              tooltip="Заказы"
-              @close="closePopover"
-              @click.stop="togglePopover(assemble.id + assemble.number, $event)"
-              :options="[
-                {
-                  value: 'Заказ',
-                  function: () => openShipmentsModal(assemble)
-                }
-              ]"
-            />
+            <div class="table-operation__wrapper">
+              <YPopover
+                :data-testid="`${props.dataTestid}-MainPopover-${assemble.id}`"
+                :is-show="
+                  statePopovers.popoverOpen[assemble.id + assemble.number]
+                "
+                tooltip="Заказы"
+                :options="[
+                  {
+                    value: 'Заказ',
+                    function: () => openShipmentsModal(assemble)
+                  }
+                ]"
+                @close="closePopover"
+                @click.stop="
+                  togglePopover(assemble.id + assemble.number, $event)
+                "
+              />
+            </div>
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :class="{
+              'no-print': !props.selected.has('number')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Index`"
           >
             {{ assemble.number }}
           </YTableTd>
+
           <YTableTd
-            class="table-operation__td-create-mark center"
+            class="table-operation__td-create-mark center no-print"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-CreateMark`"
             @mousedown.stop
             @click.stop="openAddMark(assemble)"
-            :data-testid="`${props.dataTestid}-TableBody-CreateMark`"
           >
             <div class="table-operation__create-mark-wrapper">
               <YButton
@@ -153,8 +174,12 @@
               </YButton>
             </div>
           </YTableTd>
+
           <YTableTd
             class="center assembly__td--long-names"
+            :class="{
+              'no-print': !props.selected.has('image')
+            }"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Image`"
           >
@@ -164,8 +189,12 @@
               :ava-alt="assemble.name"
             />
           </YTableTd>
+
           <YTableTd
             class="assembly__td-type center"
+            :class="{
+              'no-print': !props.selected.has('type')
+            }"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Type`"
           >
@@ -177,7 +206,11 @@
               />
             </div>
           </YTableTd>
+
           <YTableTd
+            :class="{
+              'no-print': !props.selected.has('articl')
+            }"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Designation`"
           >
@@ -186,10 +219,13 @@
 
           <YTableTd
             class="assembly__td--long-names"
+            :class="{
+              'no-print': !props.selected.has('name')
+            }"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Name`"
             @mousedown.stop
             @click.stop="openObject(assemble.entityId, assemble.type)"
-            :data-testid="`${props.dataTestid}-TableBody-Name`"
           >
             <button
               class="none link"
@@ -203,33 +239,49 @@
             />
             <DiscontinuedIcon v-if="assemble.discontinued" />
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :class="{
+              'no-print': !props.selected.has('count')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Count`"
           >
             {{ assemble.count }}
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :class="{
+              'no-print': !props.selected.has('dateByUrgency')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-DateByUrgency`"
           >
             {{ assemble.dateByUrgency }}
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :class="{
+              'no-print': !props.selected.has('datePlanOrdered')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-DatePlanOrdered`"
           >
             {{ assemble.datePlanOrdered }}
           </YTableTd>
+
           <YTableTd
             class="center"
+            :class="{
+              'no-print': !props.selected.has('operation')
+            }"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableBody-Operations`"
             @click.stop="assemble.operations > 0 && openOperationPath(assemble)"
             @mousedown.stop
-            :data-testid="`${props.dataTestid}-TableBody-Operations`"
           >
             <button
               v-if="assemble.operations > 0"
@@ -238,12 +290,17 @@
             >
               {{ assemble.operations }}
             </button>
+
             <template v-else>
               {{ assemble.operations }}
             </template>
           </YTableTd>
+
           <YTableTd
             class="center table-operation__td-badges"
+            :class="{
+              'no-print': !props.selected.has('status')
+            }"
             :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Status`"
           >
@@ -255,42 +312,63 @@
               />
             </div>
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :class="{
+              'no-print': !props.selected.has('maked')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Maked`"
           >
             {{ assemble.maked }}
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center"
+            :class="{
+              'no-print': !props.selected.has('remainder')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-Remainder`"
           >
             {{ assemble.remainder }}
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center assembly__td--time"
+            :class="{
+              'no-print': !props.selected.has('timeNorm')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-PreTime`"
           >
             {{ assemble.preTime }}
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center assembly__td--time"
+            :class="{
+              'no-print': !props.selected.has('timeNorm')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-AuxTime`"
           >
             {{ assemble.auxTime }}
           </YTableTd>
+
           <YTableTd
-            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             class="center table-operation__td-main-time assembly__td--time"
+            :class="{
+              'no-print': !props.selected.has('timeNorm')
+            }"
+            :rowspan="assemble.marks?.length ? assemble.marks?.length + 1 : 2"
             :data-testid="`${props.dataTestid}-TableBody-MainTime`"
           >
             {{ assemble.mainTime }}
           </YTableTd>
         </YTableRow>
+
         <template v-if="assemble.marks.length">
           <YTableRow
             v-for="(mark, inx) of assemble.marks"
@@ -298,7 +376,8 @@
             :class="[
               'table-operation__row-marks',
               {
-                'table-operation__brak': mark.brak
+                'table-operation__brak': mark.brak,
+                'no-print': !props.selected.has('marks')
               }
             ]"
             :key="inx"
@@ -310,21 +389,24 @@
               @click.stop="toggleMarkPopover(mark.id, $event)"
               @dblclick.stop
             >
-              <YPopover
-                :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
-                :is-show="stateMarkPopovers.popoverOpen[mark.id]"
-                tooltip="Примечание"
-                position="top-right"
-                @close="closePopover"
-                @click.stop="toggleMarkPopover(mark.id, $event)"
-                :options="[
-                  {
-                    value: 'Примечание',
-                    function: () => openDescription(mark.description)
-                  }
-                ]"
-              />
+              <div class="table-operation__wrapper">
+                <YPopover
+                  :data-testid="`${props.dataTestid}-Popover2-${mark.id}`"
+                  :is-show="stateMarkPopovers.popoverOpen[mark.id]"
+                  tooltip="Примечание"
+                  position="top-right"
+                  @close="closePopover"
+                  @click.stop="toggleMarkPopover(mark.id, $event)"
+                  :options="[
+                    {
+                      value: 'Примечание',
+                      function: () => openDescription(mark.description)
+                    }
+                  ]"
+                />
+              </div>
             </YTableTd>
+
             <YTableTd
               class="center"
               :data-testid="`${props.dataTestid}-MarksBody-DateExecution`"
@@ -333,12 +415,14 @@
                 {{ mark.dateExecution }}
               </span>
             </YTableTd>
+
             <YTableTd
               class="center"
               :data-testid="`${props.dataTestid}-MarksBody-CountOfComplete`"
             >
               {{ mark.countOfComplete }}
             </YTableTd>
+
             <YTableTd
               class="center"
               :data-testid="`${props.dataTestid}-MarksBody-Executor`"
@@ -347,7 +431,14 @@
             </YTableTd>
           </YTableRow>
         </template>
-        <YTableRow v-else :data-testid="`${props.dataTestid}-Marks-Empty`">
+
+        <YTableRow
+          v-else
+          :data-testid="`${props.dataTestid}-Marks-Empty`"
+          :class="{
+            'no-print': !props.selected.has('marks')
+          }"
+        >
           <YTableTd
             colspan="4"
             :data-testid="`${props.dataTestid}-MarksBody-Empty`"
@@ -356,6 +447,7 @@
       </template>
     </template>
   </YTable>
+
   <Teleport to="body">
     <ModalOpenFile
       :open="state.isShowFileModal"
@@ -363,6 +455,7 @@
       @unmount="unmountCloseModal"
       :data-testid="`TableOperation-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
+
     <ModalDescription
       :open="state.showDescription"
       @unmount-close="state.showDescription = false"
@@ -399,18 +492,21 @@
       :data-testid="`TableOperation-ModalShipmentsToIzed${state.idForSchipment}`"
       @unmount-close="state.openShipment = false"
     />
+
     <ModalProduct
       :id="state.parametrsObj"
       :open="state.showProduct"
       @unmount="state.showProduct = false"
       :data-testid="`TableOperation-ModalProduct${state.parametrsObj}`"
     />
+
     <ModalCbed
       :id="state.parametrsObj"
       @unmount="state.showCbed = false"
       :open="state.showCbed"
       :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
     />
+
     <ModalOperationPath
       :open="state.isShowAssembleOperation"
       :assemble-id="state.assembleProps?.id"
@@ -670,7 +766,7 @@ onBeforeMount(async () => {
     width: 170px;
   }
   & th.table-operation__th-type {
-    width: 50px;
+    width: 60px;
   }
   & th.table-operation__th-count {
     width: 90px;
@@ -771,6 +867,11 @@ td.assembly__td-type {
     justify-content: center;
     display: grid;
   }
+}
+
+.table-operation__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 td.assembly__td--long-names {
