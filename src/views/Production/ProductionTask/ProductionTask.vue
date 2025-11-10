@@ -6,15 +6,13 @@
         data-testid="ProductionTask-ButtonControl-Right"
         style="width: fit-content"
       >
-        <!--@todo нужно добавить :disabled пропс для YSwitch -->
-        <span v-show="!state.loader"
-          ><YSwitch
-            @change="switchProductionOperationType"
-            :items="['Все', 'Сборка', 'Металлообработка']"
-            :default-item="false"
-            data-testid="ProductionTask-FilterByProductTask"
-          />
-        </span>
+        <YSwitch
+          @change="switchProductionOperationType"
+          data-testid="ProductionTask-FilterByProductTask"
+          :disabled="state.loader"
+          :items="['Все', 'Сборка', 'Металлообработка']"
+          :default-item="false"
+        />
       </div>
     </div>
 
