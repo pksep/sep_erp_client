@@ -551,7 +551,7 @@ import {
   calculateEndDate,
   EntityTypes,
   IzdType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

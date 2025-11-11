@@ -182,7 +182,7 @@ import {
   dateToFormat,
   ModelProductionTask,
   ModelUser
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({

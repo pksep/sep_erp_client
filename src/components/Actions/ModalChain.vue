@@ -56,7 +56,7 @@ import ModalLoader from '@/UI/ModalLoader.vue';
 import { useActionsStore } from '@/stores/actions';
 import { IModalChainProps } from './interfaces/interfaces';
 import BlockNumberNode from './BlockNumberNode.vue';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 
 const actionStore = useActionsStore();
 

@@ -33,7 +33,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import CommentsContent from '@/components/Comments/CommentsContent.vue';
 import { useCommentEntityStore } from '@/stores/comment-entity';
-import { ModelComment } from '@sep-erp-server/zod-shared';
+import { ModelComment } from '@pksep/zod-shared';
 
 const commentText = ref('');
 const commentEntityStore = useCommentEntityStore();

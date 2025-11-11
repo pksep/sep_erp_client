@@ -68,7 +68,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive } from 'vue';
-import { IzdType, OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import useAssembleComplectTable from '@/components/Sclad/Complect/extensions/use-assemble-complect-table';

@@ -1,4 +1,4 @@
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IOperationTableProps extends IDataTestidProp {

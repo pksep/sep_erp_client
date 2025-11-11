@@ -29,7 +29,7 @@ import { reactive } from 'vue';
 import { IModalBaseInventaryProps } from '@/components/Inventary/interfaces/interfaces';
 import BaseModal from '@/layouts/BaseModal.vue';
 import TableInventaryList from './TableInventaryList.vue';
-import { ModelInventary } from '@sep-erp-server/zod-shared';
+import { ModelInventary } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<IModalBaseInventaryProps>(), {
   getOne: true

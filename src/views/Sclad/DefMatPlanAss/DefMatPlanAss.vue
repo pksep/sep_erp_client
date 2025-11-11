@@ -69,7 +69,7 @@ import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 import { reactive, ref } from 'vue';
 
 const productStore = useProductStore();

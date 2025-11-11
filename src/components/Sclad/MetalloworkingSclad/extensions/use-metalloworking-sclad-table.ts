@@ -22,7 +22,7 @@ import {
   ParentTypeEnum,
   precentWorksAsOperation,
   returnDificit
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { IExportTableItems } from '@/UI/ExportTable/interface/interface';

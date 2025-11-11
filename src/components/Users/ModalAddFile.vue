@@ -138,7 +138,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/documents';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { FileType, photoPreloadUrl } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import { IModalAddFileEmit } from '@/components/FileBase/interfaces/interfaces';

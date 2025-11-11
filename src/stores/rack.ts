@@ -6,7 +6,7 @@ import {
   ModelRack,
   UpdateCellDto,
   UpdateRackDto
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 

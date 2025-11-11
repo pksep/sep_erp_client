@@ -1,4 +1,4 @@
-import { RevisionEntityTypes } from '@sep-erp-server/zod-shared';
+import { RevisionEntityTypes } from '@pksep/zod-shared';
 
 export const revisionTableItems = {
   header: [

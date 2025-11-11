@@ -130,7 +130,7 @@ import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useCompanyStore } from '@/stores/company';
-import { dateToFormat, EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 import { TableNew } from 'sep-yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';

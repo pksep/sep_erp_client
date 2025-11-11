@@ -1,7 +1,4 @@
-import {
-  ModelStockOrder,
-  ModelStockOrderItem
-} from '@sep-erp-server/zod-shared';
+import { ModelStockOrder, ModelStockOrderItem } from '@pksep/zod-shared';
 
 export interface IStockOrderWithItems extends ModelStockOrder {
   items: ModelStockOrderItem[];

@@ -120,7 +120,7 @@ import {
   type ModelMaterial,
   type ModelDocuments,
   ModuleIncludeForDocumentEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 
 const filesStore = useFilesStore();

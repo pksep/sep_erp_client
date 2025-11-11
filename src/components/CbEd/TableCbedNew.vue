@@ -65,7 +65,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import { ModelCbed } from '@sep-erp-server/zod-shared';
+import { ModelCbed } from '@pksep/zod-shared';
 import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import { useActiveElements } from '@/extensions/use-active-elements';
 import AlertTriangle from '@/UI/AlertTriangle.vue';

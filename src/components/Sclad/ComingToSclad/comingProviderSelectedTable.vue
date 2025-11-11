@@ -173,7 +173,7 @@ import {
   IComingProviderSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
-import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { UnitsEnum } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({

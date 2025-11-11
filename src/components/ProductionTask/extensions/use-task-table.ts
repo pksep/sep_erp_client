@@ -5,7 +5,7 @@ import {
   GetProductionTaskDtoZodType,
   StatusProductionTaskEnum,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onUnmounted, reactive, watch } from 'vue';
 

@@ -185,7 +185,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 import { defineAsyncComponent } from 'vue';
 import { ITableNodeProps } from '@/components/Materials/interfaces/interfaces';

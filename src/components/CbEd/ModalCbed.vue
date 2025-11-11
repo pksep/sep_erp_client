@@ -438,7 +438,7 @@ import {
   openInNewTab,
   ProductionTimeType,
   OperationTime
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';

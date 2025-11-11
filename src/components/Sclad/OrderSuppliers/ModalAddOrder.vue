@@ -117,7 +117,7 @@ import {
   EntityTypes,
   ModelDeliveries,
   ModelStockOrder
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({

@@ -4,7 +4,7 @@ import {
   IResponseRowsPagination,
   ModelExpenditure,
   ModelExpenditureConsumption
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useExpenditureStore = defineStore('expenditure', {

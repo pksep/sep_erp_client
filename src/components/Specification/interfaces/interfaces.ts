@@ -1,6 +1,6 @@
 import { specificationItemsType } from '@/extensions/interface/interface';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 interface ITableSpecification {
   entities: any[];

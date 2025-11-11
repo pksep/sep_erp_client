@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { client, IGlobalSearchSchema } from '@/services/typesense-client';
 import { SearchParams } from 'typesense/lib/Typesense/Documents';
 import Schemas from '@/services/schemas';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export const useSearchStore = defineStore('search', {
   state: () => ({

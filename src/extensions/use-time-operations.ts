@@ -1,7 +1,7 @@
 import {
   type ModelOperation,
   timeComplitedForOperations
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useNormTime = ({
   minutsTime,

@@ -4,7 +4,7 @@ import {
   dateToFormat,
   ModelAssemble,
   moreMinusNum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import {
   AssemblyTableTypeEnum,
   IAssemblyTemplateProps,

@@ -15,7 +15,7 @@ import { reactive, computed, onMounted, useTemplateRef } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
 import { showMessage } from '@/utils';

@@ -278,7 +278,7 @@ import {
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import TableImage from '@/UI/TableImage.vue';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes } from '@pksep/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 

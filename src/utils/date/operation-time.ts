@@ -1,4 +1,4 @@
-import { ModelOperation, OperationTime } from '@sep-erp-server/zod-shared';
+import { ModelOperation, OperationTime } from '@pksep/zod-shared';
 
 export const handleCalculateTime = (
   operation: ModelOperation,

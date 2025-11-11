@@ -82,7 +82,7 @@ import { useActiveElements } from '@/extensions/use-active-elements';
 import BasePaginationTable from '@/UI/BasePaginationTable.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
-import type { ModelProduct } from '@sep-erp-server/zod-shared';
+import type { ModelProduct } from '@pksep/zod-shared';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 import type { ITableProductNewProps } from '@/components/BaseProduct/interfaces/interfaces';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';

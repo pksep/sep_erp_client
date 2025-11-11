@@ -4,7 +4,7 @@ import {
   ModelInstrument,
   ModelInventary,
   ModelMaterial
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import type { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';

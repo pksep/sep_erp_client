@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue';
-import { StatusProductionTaskEnum } from '@sep-erp-server/zod-shared';
+import { StatusProductionTaskEnum } from '@pksep/zod-shared';
 
 const state = reactive({
   options: [

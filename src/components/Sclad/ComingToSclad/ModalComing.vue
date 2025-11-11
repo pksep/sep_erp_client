@@ -52,7 +52,7 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalAddNewWaybill from '@/components/Sclad/ComingToSclad/ModalAddNewWaybill.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
-import { WaybilTypeComingEnums } from '@sep-erp-server/zod-shared';
+import { WaybilTypeComingEnums } from '@pksep/zod-shared';
 import { reactive, watch } from 'vue';
 
 defineOptions({

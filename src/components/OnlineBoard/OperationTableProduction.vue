@@ -620,7 +620,7 @@ import {
   ModelOperation,
   ModelMarks,
   worksHors
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';

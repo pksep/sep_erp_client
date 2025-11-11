@@ -623,7 +623,7 @@ import {
   ModelUser,
   moreMinusNum,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';

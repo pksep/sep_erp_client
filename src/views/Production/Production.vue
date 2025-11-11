@@ -147,7 +147,7 @@
 import { computed, reactive, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { EnumSubdivision } from '@sep-erp-server/zod-shared';
+import { EnumSubdivision } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import BodyUserByProductionTask from '@/components/Production/BodyUserByProductionTask.vue';

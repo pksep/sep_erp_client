@@ -80,7 +80,7 @@
 
 <script setup lang="ts">
 import { reactive, watchEffect } from 'vue';
-import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { UnitsEnum } from '@pksep/zod-shared';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 import { defaultParametrsDetal } from '@/extensions/items/default-values';
 

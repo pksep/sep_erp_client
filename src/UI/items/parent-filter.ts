@@ -1,4 +1,4 @@
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { EntityMap, EntriesEntityType } from '../interfaces/parent-filter';
 
 export const parentTableBodyLabel = 'parentFilter.table.rowTitle';

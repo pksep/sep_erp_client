@@ -5,7 +5,7 @@ import {
   ModelDocuments,
   ModelMarks,
   ModelOperation
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ITableEmit,

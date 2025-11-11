@@ -1,6 +1,6 @@
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { ModelDocuments } from '@pksep/zod-shared';
 
 export interface IBaseModalEmit extends IYModalEmit {}
 

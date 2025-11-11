@@ -76,7 +76,7 @@ import {
   IOrderFilterTableItem
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTable from '@/UI/OrderFilter/OrderFilterTable.vue';
-import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { OrderTypeEnum } from '@pksep/zod-shared';
 import { useTemplateRef } from 'vue';
 import { computed, onMounted, reactive, watch } from 'vue';
 

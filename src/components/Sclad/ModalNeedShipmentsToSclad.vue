@@ -249,7 +249,7 @@ import {
   ModelCbed,
   ModelProduct,
   EntityTypes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 // import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';

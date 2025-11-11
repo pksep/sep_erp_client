@@ -72,7 +72,7 @@
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { computed, reactive, ref } from 'vue';
 import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
+import { ModelCompany, statusShipment } from '@pksep/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';

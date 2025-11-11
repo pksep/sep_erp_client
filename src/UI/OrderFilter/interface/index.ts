@@ -1,7 +1,7 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { IzdType, OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { IzdType, OrderTypeEnum } from '@pksep/zod-shared';
 
 export interface IOrderFilterTableItem {
   id: number;

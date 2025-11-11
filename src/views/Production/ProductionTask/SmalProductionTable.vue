@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { dateToFormat, ModelProductionTask } from '@sep-erp-server/zod-shared';
+import { dateToFormat, ModelProductionTask } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 interface ISmallTaskTableProps {

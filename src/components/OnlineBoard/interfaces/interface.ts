@@ -9,7 +9,7 @@ import {
   ModelUser,
   ModuleInclude,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IRangeForDatePicker } from 'sep-yui';
 import { ComputedRef } from 'vue';
 

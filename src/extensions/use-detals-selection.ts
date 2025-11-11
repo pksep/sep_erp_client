@@ -5,7 +5,7 @@ import {
   type ModelDetal,
   type ModelCbed,
   type ModelProduct
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';

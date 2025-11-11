@@ -33,7 +33,7 @@ import BaseModal from '@/layouts/BaseModal.vue';
 import { IModalBaseEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
 import TableEquipmentList from './TableEquipmentList.vue';
 import { watch } from 'vue';
-import { ModelEquipment } from '@sep-erp-server/zod-shared';
+import { ModelEquipment } from '@pksep/zod-shared';
 
 const emits = defineEmits(['unmount-close', 'unmount-response']);
 

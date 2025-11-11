@@ -173,7 +173,7 @@ import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
-import { ActionEntityTypes, compressJson } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, compressJson } from '@pksep/zod-shared';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import QRTableRack from '@/components/Sclad/Rack/QRTableRack.vue';

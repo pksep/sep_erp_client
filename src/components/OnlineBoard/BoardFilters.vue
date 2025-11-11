@@ -81,11 +81,7 @@ import {
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import {
-  EntityTypes,
-  ModelUser,
-  StockOrderType
-} from '@sep-erp-server/zod-shared';
+import { EntityTypes, ModelUser, StockOrderType } from '@pksep/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { unwrapTitle } from '@/utils';

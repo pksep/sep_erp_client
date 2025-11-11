@@ -113,7 +113,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import SelectContactTable from '@/components/Contact/SelectContactTable.vue';
-import { ModelContact } from '@sep-erp-server/zod-shared';
+import { ModelContact } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 type ModalListContact = {

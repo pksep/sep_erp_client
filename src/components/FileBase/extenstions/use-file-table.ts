@@ -1,4 +1,4 @@
-import { getReversDate, ModelDocuments } from '@sep-erp-server/zod-shared';
+import { getReversDate, ModelDocuments } from '@pksep/zod-shared';
 
 type ModelDocumentsWithDate = ModelDocuments & { updatedAt: Date };
 

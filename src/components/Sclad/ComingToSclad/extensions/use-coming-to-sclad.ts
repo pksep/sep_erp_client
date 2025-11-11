@@ -12,7 +12,7 @@ import {
   ModelWaybill,
   StockOrderType,
   WaybilTypeComingEnums
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';

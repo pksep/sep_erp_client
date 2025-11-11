@@ -1,7 +1,7 @@
 import { IWorkersForIzdTableItem } from '@/components/Sclad/WorkersForIzd/interface';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IExtensionDecorators } from '@/utils/extensions/interface';
-import { IzdType, ModelStockOrderItem } from '@sep-erp-server/zod-shared';
+import { IzdType, ModelStockOrderItem } from '@pksep/zod-shared';
 import { isEqual } from 'lodash';
 import { reactive } from 'vue';
 
