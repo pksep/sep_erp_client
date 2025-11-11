@@ -137,6 +137,8 @@ const state = reactive({
   selectTypeEntity: null,
   materialModalId: null,
 
+  controller: new AbortController(),
+
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
   getAllMaterials: computed(() =>
@@ -274,13 +276,24 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       PaginationTableTypes.subtype
     );
   }
+
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.materialId = parametrs.id;
     if (parametrs.id && state.selectEntities?.materialId) {
-      const materialData = await materialStore.fetchGetOneMaterial({
-        id: parametrs.id,
-        light: props.light
-      });
+      const materialData = await materialStore.fetchGetOneMaterial(
+        {
+          id: parametrs.id,
+          light: props.light
+        },
+        {
+          signal: state.controller.signal
+        }
+      );
+
+      if (!materialData) {
+        emits('unmount-set', null, PaginationTableTypes.item);
+        return;
+      }
 
       state.material = materialData;
 
@@ -309,12 +322,16 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
 
 const dbChange = (id: number): void => {
   state.materialModalId = id;
-  if (state.materialModalId) state.showModal = true;
+  if (state.materialModalId) {
+    if (state.controller) state.controller.abort();
+    state.showModal = true;
+  }
 };
 
 const closeMaterialInformation = (): void => {
   state.showModal = false;
   state.selectEntities.materialId = null;
+  state.controller = new AbortController();
 };
 
 onMounted(async () => {
