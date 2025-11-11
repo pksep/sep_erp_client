@@ -69,6 +69,10 @@
 <script setup lang="ts">
 import { onMounted, reactive } from 'vue';
 import useDeficitMaterialTable from '@/components/Sclad/DeficitMaterial/extension/use-deficit-material-table';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
+import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
 
 defineOptions({
   name: 'DeficitMaterial'
