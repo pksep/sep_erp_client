@@ -136,7 +136,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { ISelectCompanyTableProps } from '@/components/Company/interfaces/interface';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
-import { ModelCompany, EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { ModelCompany, EnumCompanyType } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companyStore = useCompanyStore();

@@ -154,7 +154,7 @@ import {
   ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import { useRouter } from 'vue-router';
 import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType.vue';

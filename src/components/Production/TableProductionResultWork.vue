@@ -135,7 +135,7 @@
 
 <script setup lang="ts">
 import { ITableProductionResultWorkProps } from '@/components/Production/interface';
-import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { openInNewTab } from '@pksep/zod-shared';
 import { Table } from 'sep-yui';
 import { computed, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';

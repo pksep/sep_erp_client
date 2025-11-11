@@ -408,7 +408,7 @@ import {
   EnumCompanyType,
   IzdType,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import { useUsersStore } from '@/stores/users';
 import ModalCompany from '@/components/Company/ModalCompany.vue';

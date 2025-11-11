@@ -1,4 +1,4 @@
-import { ModelRole } from '@sep-erp-server/zod-shared';
+import { ModelRole } from '@pksep/zod-shared';
 
 export type TDefaultAccessKey =
   | 'baseProduct'

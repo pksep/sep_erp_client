@@ -28,7 +28,7 @@
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
-import { moreMinusNum } from '@sep-erp-server/zod-shared';
+import { moreMinusNum } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

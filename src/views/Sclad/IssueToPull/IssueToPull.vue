@@ -69,7 +69,7 @@ import { useAuthStore } from '@/stores/auth';
 import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
-import { ModelShipments } from '@sep-erp-server/zod-shared';
+import { ModelShipments } from '@pksep/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import print from 'print-js';
 

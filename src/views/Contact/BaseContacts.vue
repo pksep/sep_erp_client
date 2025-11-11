@@ -95,7 +95,7 @@ import FilterByCompany from '@/components/Company/FilterByCompany.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { ModelCompany } from '@sep-erp-server/zod-shared';
+import { ModelCompany } from '@pksep/zod-shared';
 
 const authStore = useAuthStore();
 const state = reactive({

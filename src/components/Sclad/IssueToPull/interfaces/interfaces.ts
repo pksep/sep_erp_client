@@ -4,7 +4,7 @@ import {
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
-import { ModelShComplit, ModelUser } from '@sep-erp-server/zod-shared';
+import { ModelShComplit, ModelUser } from '@pksep/zod-shared';
 
 export interface IModalShComlitProps extends IDataTestidProp, IYModal {
   shipmentsId?: number | null;

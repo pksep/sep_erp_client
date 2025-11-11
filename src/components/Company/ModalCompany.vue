@@ -396,9 +396,9 @@ import {
   ModelDocuments,
   CreateCompanyDtoZodType,
   UpdateCompanyDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import printJS from 'print-js';

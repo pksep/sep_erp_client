@@ -36,8 +36,8 @@ import {
   ActionEntityTypes,
   IzdType,
   returnOnlyDifferentListData
-} from '@sep-erp-server/zod-shared';
-import { ModuleInclude } from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
+import { ModuleInclude } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import Creator from '@/layouts/Creator.vue';
 import { useAssembleStore } from '@/stores/assemble';

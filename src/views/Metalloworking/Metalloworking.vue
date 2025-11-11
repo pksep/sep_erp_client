@@ -192,7 +192,7 @@ import {
   ModelUser,
   OrderTypeEnum,
   ProductionOperationType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, onBeforeUnmount, onMounted, reactive } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations.vue';

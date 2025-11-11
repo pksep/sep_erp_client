@@ -5,7 +5,7 @@ import {
   ModelOperation,
   ModelTypeOperation,
   UpdateTypeOperationDto
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useOperationStore = defineStore('operation', {

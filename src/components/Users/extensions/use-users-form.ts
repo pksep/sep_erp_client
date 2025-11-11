@@ -2,7 +2,7 @@ import { IUserForm } from '@/components/Users/interfaces/interfaces';
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { useUsersStore } from '@/stores/users';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
-import { EnumRequisitesUserType } from '@sep-erp-server/zod-shared';
+import { EnumRequisitesUserType } from '@pksep/zod-shared';
 import { computed, ref, watch } from 'vue';
 
 const useUsersForm = () => {

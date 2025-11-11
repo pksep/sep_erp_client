@@ -4,7 +4,7 @@ import {
   ModelEdizm,
   ModelTypeEdizm,
   UpdateEdizmDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useEdizmStore = defineStore('edizm', {

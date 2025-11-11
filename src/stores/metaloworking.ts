@@ -11,7 +11,7 @@ import {
   IPaginationReturnData,
   sortProductionItems,
   ModelMetaloworkingByOperation
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useMetalworkingStore = defineStore('metalworking', {
   state: () => ({

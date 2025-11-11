@@ -46,10 +46,7 @@ import { useOperationStore } from '@/stores/operation';
 import { Card } from 'sep-yui';
 import ModalRight from '@/UI/ModalRight.vue';
 
-import {
-  ModelTypeOperation,
-  ProductionOperationType
-} from '@sep-erp-server/zod-shared';
+import { ModelTypeOperation, ProductionOperationType } from '@pksep/zod-shared';
 import {
   IModalWorkingsOperationsProps,
   IModalWorkingsOperationsEmits

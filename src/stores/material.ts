@@ -12,7 +12,7 @@ import {
   ModelSubtypeMaterial,
   ModelTypeMaterial,
   UpCreateTypeMaterialDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useMaterialStore = defineStore('material', {
   state: () => ({

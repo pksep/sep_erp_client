@@ -549,7 +549,7 @@ import {
   openInNewTab,
   ProductionOperationType,
   returnKolvoCreateWorking
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import Loader from '@/UI/Loader.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';

@@ -1,4 +1,4 @@
-import { moreMinusNum } from '@sep-erp-server/zod-shared';
+import { moreMinusNum } from '@pksep/zod-shared';
 import { StatusKitsEnum } from '@/extensions/interface/interface';
 
 export const statusKits = ['В работе', 'Выполняется', 'Готово'];

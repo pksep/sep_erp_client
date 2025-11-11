@@ -110,7 +110,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';

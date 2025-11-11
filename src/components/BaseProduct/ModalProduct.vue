@@ -434,7 +434,7 @@ import {
   openInNewTab,
   OperationTime,
   ProductionTimeType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { useRouter } from 'vue-router';

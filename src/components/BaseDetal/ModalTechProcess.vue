@@ -441,11 +441,7 @@
 
 import { showMessage } from '@/utils/';
 import { isEmpty } from 'lodash';
-import {
-  ActionEntityTypes,
-  IzdType,
-  ModelOperation
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, IzdType, ModelOperation } from '@pksep/zod-shared';
 import Draggable from 'vuedraggable';
 import { computed, onMounted, reactive, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';

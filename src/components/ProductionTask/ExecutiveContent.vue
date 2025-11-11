@@ -447,7 +447,7 @@ import {
   ModelUser,
   openInNewTab,
   ProductionOperationType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import printJS from 'print-js';
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import Draggable from 'vuedraggable';

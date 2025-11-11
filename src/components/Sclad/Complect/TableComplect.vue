@@ -618,7 +618,7 @@ import {
   IzdType,
   ModelComment,
   PositionItemType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';

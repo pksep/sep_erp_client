@@ -16,7 +16,7 @@ import {
   IPaginationReturnData,
   QueueStatusEnum,
   copyObject
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({

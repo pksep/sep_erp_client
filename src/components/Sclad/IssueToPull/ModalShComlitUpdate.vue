@@ -169,7 +169,7 @@ import {
   ModelShComplit,
   ModelShipments,
   ModelUser
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';

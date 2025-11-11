@@ -8,7 +8,7 @@ import {
   ModelStockOrder,
   StockOrderComplectZodType,
   StockOrderDataZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 const useStartProduction = () => {
   const stockOrderStore = useStockOrderStore();

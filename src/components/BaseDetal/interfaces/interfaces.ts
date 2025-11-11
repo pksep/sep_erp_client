@@ -1,4 +1,4 @@
-import { IzdType, ModelOperation } from '@sep-erp-server/zod-shared';
+import { IzdType, ModelOperation } from '@pksep/zod-shared';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';

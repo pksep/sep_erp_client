@@ -1,5 +1,5 @@
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes, ParentTypeEnum } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ParentTypeEnum } from '@pksep/zod-shared';
 
 export interface IOstatkiPCBDTableProps extends IDataTestidProp {
   type?: ActionEntityTypes;

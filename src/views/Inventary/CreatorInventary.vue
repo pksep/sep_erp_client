@@ -169,7 +169,7 @@ import {
   ModelInventary,
   ModelPTInventary,
   ModelUser
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';

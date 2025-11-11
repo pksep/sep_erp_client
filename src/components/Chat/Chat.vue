@@ -221,12 +221,12 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, nextTick } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSocketStore } from '@/stores/socket';
 import { useUsersStore } from '@/stores/users';
-import { wsPathsEmit } from '@sep-erp-server/zod-shared';
+import { wsPathsEmit } from '@pksep/zod-shared';
 import BaseImage from '@/UI/Files/BaseImage.vue';
 
 const usersStore = useUsersStore();

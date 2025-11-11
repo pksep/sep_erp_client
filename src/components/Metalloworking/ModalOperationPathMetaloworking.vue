@@ -117,7 +117,7 @@ import {
   ActionEntityTypes,
   ModelMarks,
   ModelOperation
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import MiniLoader from '@/UI/MiniLoader.vue';
 
 const metalworkingStore = useMetalworkingStore();

@@ -232,7 +232,7 @@
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/documents';
-import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { FileType, photoPreloadUrl } from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';

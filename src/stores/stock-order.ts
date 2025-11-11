@@ -11,7 +11,7 @@ import {
   ModelStockOrderItem,
   UpdateStockOrderItemDtoZodType,
   IPaginationReturnData
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 const defaultState = {

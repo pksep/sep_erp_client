@@ -1,7 +1,7 @@
 import { IRole } from '@/stores/interfaces/roles/interface';
 import { useRolesStore } from '@/stores/roles';
 import { showMessage } from '@/utils';
-import { CreateRoleDtoZodType } from '@sep-erp-server/zod-shared';
+import { CreateRoleDtoZodType } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
 

@@ -500,7 +500,7 @@ import {
   ModelDocuments,
   ModuleInclude,
   EntityTypes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({

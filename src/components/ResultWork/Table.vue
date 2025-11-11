@@ -328,7 +328,7 @@ import {
   dateToFormat,
   ModelMarks,
   OperationTime
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import type {
   IResultWorkModel,
   IResultWorkTableProps

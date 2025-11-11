@@ -65,7 +65,7 @@ import {
 import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ModelDocuments, ModelWaybill } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModelWaybill } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({

@@ -1,7 +1,7 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
-import { ModelDeficit } from '@sep-erp-server/zod-shared';
+import { ModelDeficit } from '@pksep/zod-shared';
 
 export const useDeficitStore = defineStore('deficit', {
   state: () => ({

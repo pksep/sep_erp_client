@@ -151,7 +151,7 @@ import {
   ITemplateItemModalProps
 } from '@/UI/Modal/interface';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ModelDocuments, ModelWaybill } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModelWaybill } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 defineOptions({
   name: 'WaybillTemplateModal'

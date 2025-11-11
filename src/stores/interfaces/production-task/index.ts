@@ -5,7 +5,7 @@ import {
   EnumSubdivision,
   StatusProductionTaskEnum,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface IUpdateStatusProductionTaskData {
   productionTaskId: number;

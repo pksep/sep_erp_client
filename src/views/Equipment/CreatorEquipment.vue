@@ -180,11 +180,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import {
-  ModelEquipment,
-  ModelUser,
-  ModelOperation
-} from '@sep-erp-server/zod-shared';
+import { ModelEquipment, ModelUser, ModelOperation } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';

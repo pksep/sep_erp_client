@@ -2,7 +2,7 @@ import { IFullUser } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
 import { isArrayFullUser } from '@/utils/guards/users/is-full-user';
 import { handleScroll } from '@/utils/pagination';
-import { IPaginationReturnData, ModelUser } from '@sep-erp-server/zod-shared';
+import { IPaginationReturnData, ModelUser } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted } from 'vue';
 import { ref, watch } from 'vue';

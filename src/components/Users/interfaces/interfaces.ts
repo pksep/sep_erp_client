@@ -9,7 +9,7 @@ import {
   EnumRequisitesUserType,
   ModelDocuments,
   RequisiteUserZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 
 export interface IModalListUserProps extends IDataTestidProp {

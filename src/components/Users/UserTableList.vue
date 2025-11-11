@@ -136,7 +136,7 @@ import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';
-import { ModelUser } from '@sep-erp-server/zod-shared';
+import { ModelUser } from '@pksep/zod-shared';
 
 const usersStore = useUsersStore();
 const props = withDefaults(defineProps<IUserTableListProps>(), {

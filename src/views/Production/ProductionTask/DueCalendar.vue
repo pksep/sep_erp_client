@@ -23,7 +23,7 @@
 </template>
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
-import { DateMethods, dateToFormat } from '@sep-erp-server/zod-shared';
+import { DateMethods, dateToFormat } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { useProductionTaskStore } from '@/stores/production-task';
 

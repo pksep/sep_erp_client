@@ -328,7 +328,7 @@ import {
 import {
   ActionEntityTypes,
   isThisExclusionDesignation
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';

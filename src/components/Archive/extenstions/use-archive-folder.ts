@@ -5,7 +5,7 @@ import type {
   TableBodyItem,
   ITable
 } from '@/components/Archive/interfaces/interfaces';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 interface IArchiveTableState extends ITable {

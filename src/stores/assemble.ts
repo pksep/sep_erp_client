@@ -22,7 +22,7 @@ import {
   returnKolvoCreateWorking,
   sortProductionItems,
   UpdateAssembleKitDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({

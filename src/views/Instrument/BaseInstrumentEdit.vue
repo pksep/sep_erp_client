@@ -16,7 +16,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
 import Loader from '@/UI/Loader.vue';

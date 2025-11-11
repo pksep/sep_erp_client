@@ -120,10 +120,7 @@ import TableObjects from '@/components/Sclad/MatEqInstrTechTable.vue';
 import { reactive, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
-import {
-  returnTypePosition,
-  TypeCategoryEnum
-} from '@sep-erp-server/zod-shared';
+import { returnTypePosition, TypeCategoryEnum } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount']);

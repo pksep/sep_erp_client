@@ -82,7 +82,7 @@
 </template>
 <script setup lang="ts">
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial } from '@sep-erp-server/zod-shared';
+import { InstansMaterial } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import Filter from '@/UI/Filter.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';

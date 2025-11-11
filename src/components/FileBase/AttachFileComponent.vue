@@ -67,7 +67,7 @@ import TableDocument from '@/components/FileBase/TableDocument.vue';
 import FileLoader from '@/UI/FileLoader.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { ModelDocuments } from '@pksep/zod-shared';
 import type { IAttachFileComponent } from '@/components/Contact/interfaces/interface';
 
 const props = withDefaults(defineProps<IAttachFileComponent>(), {

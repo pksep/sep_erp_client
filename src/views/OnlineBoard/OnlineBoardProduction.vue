@@ -74,7 +74,7 @@ import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, onMounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
+import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
 import { showMessage } from '@/utils';
 import { OnlineBoardEnum } from '@/utils/enums';

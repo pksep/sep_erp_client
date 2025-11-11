@@ -1,4 +1,4 @@
-import { EnumRequisitesType } from '@sep-erp-server/zod-shared';
+import { EnumRequisitesType } from '@pksep/zod-shared';
 
 type Requisites = {
   title: {

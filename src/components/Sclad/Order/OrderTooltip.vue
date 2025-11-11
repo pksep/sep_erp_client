@@ -175,7 +175,7 @@ import {
 } from '@/components/Sclad/Order/interface';
 import BaseTooltip from '@/UI/Tooltip/BaseTooltip.vue';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 import { computed } from 'vue';
 
 defineOptions({

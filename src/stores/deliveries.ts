@@ -5,7 +5,7 @@ import {
   CreateDeliveriesDtoZodType,
   IPaginationReturnData,
   ModelDeliveries
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useDeliveriesStore = defineStore('deliveries', {

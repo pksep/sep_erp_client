@@ -8,7 +8,7 @@ import {
   ModelProductDeficit,
   OrderTypeEnum,
   statusWorkingsDeficit
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 

@@ -3,7 +3,7 @@ import type {
   ModelInstrument,
   ModelInventary,
   ModelMaterial
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 const parentElement = (e: Event): HTMLElement =>
   (e.target as HTMLElement).parentElement;

@@ -37,7 +37,7 @@ import {
   IzdType,
   ModuleInclude,
   returnOnlyDifferentListData
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';

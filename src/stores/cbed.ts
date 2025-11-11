@@ -15,7 +15,7 @@ import {
   RecursiveGraphParentType,
   sortProductionItems,
   UpCreateCbedDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 import { myQuantityForDeficit } from '@/utils/deficits';
 

@@ -178,7 +178,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
 import { IModalInventoryActionDto } from '@/components/Inventary/interfaces/interfaces';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 
 const inventaryStore = useInventaryStore();

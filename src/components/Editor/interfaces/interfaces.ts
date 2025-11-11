@@ -1,8 +1,5 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import {
-  ActionEntityTypes,
-  type ModelMaterial
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, type ModelMaterial } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import { RouteRecordName } from 'vue-router';

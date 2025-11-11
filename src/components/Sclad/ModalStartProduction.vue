@@ -245,7 +245,7 @@ import {
   TModalStartProductionSave
 } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
-import { dateToTimestampFormat } from '@sep-erp-server/zod-shared';
+import { dateToTimestampFormat } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

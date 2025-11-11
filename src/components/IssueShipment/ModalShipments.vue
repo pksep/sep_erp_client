@@ -326,7 +326,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
-import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelShipments } from '@pksep/zod-shared';
 import { toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';

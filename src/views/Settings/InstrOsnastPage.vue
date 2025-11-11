@@ -167,7 +167,7 @@ import PaginationTableNew from '@/UI/PaginationTableNew.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/interfaces';
 import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';
-import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 
 const instrumentStore = useInstrumentStore();

@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { ModelNormHours } from '@sep-erp-server/zod-shared';
+import { ModelNormHours } from '@pksep/zod-shared';
 import { reactive, useId } from 'vue';
 
 defineOptions({

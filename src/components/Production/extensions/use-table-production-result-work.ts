@@ -6,7 +6,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import { EnumSubdivision, ResultWorksData } from '@sep-erp-server/zod-shared';
+import { EnumSubdivision, ResultWorksData } from '@pksep/zod-shared';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const useTableProductionResultWork = (options?: IExtenstionOptions) => {

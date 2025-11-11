@@ -18,7 +18,7 @@ import {
   ModelProduct,
   IPaginationReturnData,
   sortProductionItems
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { debounce } from 'lodash';
 
 const defaultState = {
