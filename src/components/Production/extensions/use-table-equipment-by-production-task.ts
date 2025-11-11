@@ -2,7 +2,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { getTimeMinutes } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive } from 'vue';
 

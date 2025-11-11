@@ -78,7 +78,7 @@ import {
   ModelProduct,
   ModelDetal,
   ModelCbed
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { nextTick, onMounted, reactive, watch } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';

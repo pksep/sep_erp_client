@@ -5,7 +5,7 @@ import {
   IPaginationReturnData,
   ModelComment,
   ThreadEntityPaginationDtoType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useCommentEntityStore = defineStore('comment-entity', {

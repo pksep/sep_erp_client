@@ -262,11 +262,7 @@
 
 <script setup lang="ts">
 import { reactive, watch, computed, onMounted } from 'vue';
-import {
-  type ModelMaterial,
-  moreMinusNum,
-  UnitsEnum
-} from '@sep-erp-server/zod-shared';
+import { type ModelMaterial, moreMinusNum, UnitsEnum } from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
 

@@ -265,7 +265,7 @@ import {
   ModelDocuments,
   ModelRole,
   RequisiteUserZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { debounce, isEqual } from 'lodash';
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { nextTick, reactive } from 'vue';
@@ -273,7 +273,7 @@ import { computed, onMounted, toRaw, watch } from 'vue';
 import StableContactInfo from '@/components/Users/StableContactInfo.vue';
 import RequisitsContactInfo from '@/components/Users/RequisitsContactInfo.vue';
 import { useAuthStore } from '@/stores/auth';
-import { EnumSubdivision } from '@sep-erp-server/zod-shared';
+import { EnumSubdivision } from '@pksep/zod-shared';
 import { $tt } from '@/utils/translate';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 

@@ -267,7 +267,7 @@
 </template>
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
-import { dateToFormat, ModelShipments } from '@sep-erp-server/zod-shared';
+import { dateToFormat, ModelShipments } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { handleScroll } from '@/utils/pagination';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';

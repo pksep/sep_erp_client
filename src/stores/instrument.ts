@@ -13,7 +13,7 @@ import {
   UpdateNameInstrumentDtoType,
   UpdatePTInstrumentDtoType,
   UpdateTInstrumentDtoType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 

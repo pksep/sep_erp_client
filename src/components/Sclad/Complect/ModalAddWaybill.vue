@@ -1892,7 +1892,7 @@ import {
   moreMinusNum,
   Neo4jEntityTypes,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';

@@ -1,4 +1,4 @@
-import { ModelRevision, RevisionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ModelRevision, RevisionEntityTypes } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface ITableRevisionProps extends IDataTestidProp {

@@ -13,7 +13,7 @@ import {
   ModelAssemble,
   ModelShipments,
   ModelStockOrderItem
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { onUnmounted, reactive } from 'vue';
 
 const useAssemblyOrders = () => {

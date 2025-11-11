@@ -1,4 +1,4 @@
-import { wsPathsOn } from '@sep-erp-server/zod-shared';
+import { wsPathsOn } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useSocketStore = defineStore('socket', {

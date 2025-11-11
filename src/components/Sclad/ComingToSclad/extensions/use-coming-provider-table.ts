@@ -6,7 +6,7 @@ import {
 import { RecourcesEntityEnum } from '@/utils/enums';
 
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { ModelCompany, UnitsEnum } from '@sep-erp-server/zod-shared';
+import { ModelCompany, UnitsEnum } from '@pksep/zod-shared';
 
 import { computed, nextTick, reactive, watch } from 'vue';
 

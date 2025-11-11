@@ -42,7 +42,7 @@
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useTechProcess } from '@/stores/techprocess';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

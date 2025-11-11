@@ -133,7 +133,7 @@ import { useInventaryStore } from '@/stores/inventary';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const emits = defineEmits<IYModalEmit>();

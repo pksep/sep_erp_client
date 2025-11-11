@@ -408,7 +408,7 @@ import type {
   ModelSubtypeMaterial,
   ModelEdizm,
   IUnitsMeasurement
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { IOption } from '@/components/interface';
 import { useEdizmStore } from '@/stores/edizm';

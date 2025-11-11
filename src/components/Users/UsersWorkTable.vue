@@ -78,7 +78,7 @@ import {
   IUsersWorkTableProps
 } from '@/components/Users/interfaces/interfaces';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 
 defineOptions({
   name: 'UsersWorkTable'

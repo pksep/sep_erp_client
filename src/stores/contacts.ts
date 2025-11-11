@@ -9,7 +9,7 @@ import {
   EnumCompanyType,
   CreateContactDtoZodType,
   UpdateContactDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useContactsStore = defineStore('contacts', {
   state: () => ({

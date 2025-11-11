@@ -32,7 +32,7 @@
 import { useShipmentStore } from '@/stores/shipments';
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

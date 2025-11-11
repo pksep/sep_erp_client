@@ -300,7 +300,7 @@ import {
   dateToFormat,
   IzdType,
   organiseListToFormat
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalDescription from '@/UI/ModalDescription';

@@ -17,7 +17,7 @@ import {
   ModelShComplit,
   ModelWaybill,
   PositionItemType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { nextTick, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';

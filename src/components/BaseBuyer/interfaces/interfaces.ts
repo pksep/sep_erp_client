@@ -1,5 +1,5 @@
 import type { IDataTestidProp } from '@/utils/types/types';
-import type { EnumCompanyType, ModelCompany } from '@sep-erp-server/zod-shared';
+import type { EnumCompanyType, ModelCompany } from '@pksep/zod-shared';
 
 export interface ITableBuyerProps extends IDataTestidProp {
   attention: boolean;

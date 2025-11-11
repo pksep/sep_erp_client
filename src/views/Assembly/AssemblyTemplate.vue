@@ -677,7 +677,7 @@ import {
   ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { TCroppedUser } from '@/stores/interfaces/users';

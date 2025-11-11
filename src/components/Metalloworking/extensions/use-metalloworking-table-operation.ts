@@ -25,7 +25,7 @@ import {
   ParentType,
   ParentTypeEnum,
   workingForMarks
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import printJS from 'print-js';
 import { onMounted, onUnmounted, reactive, toValue, watch } from 'vue';

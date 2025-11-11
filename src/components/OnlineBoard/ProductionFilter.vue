@@ -57,7 +57,7 @@ import {
   IOrderFilterEmit,
   IOrderFilterProps
 } from '@/UI/OrderFilter/interface';
-import { ModelProductionTask, OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { ModelProductionTask, OrderTypeEnum } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask.vue';
 import SmalProductionTable from '@/views/Production/ProductionTask/SmalProductionTable.vue';

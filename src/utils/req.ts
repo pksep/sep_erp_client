@@ -1,9 +1,6 @@
 import { showMessage } from '@/utils/';
 import PATH_TO_SERVER from '@/utils/path';
-import {
-  addFieldByCondition,
-  decompressJson
-} from '@sep-erp-server/zod-shared';
+import { addFieldByCondition, decompressJson } from '@pksep/zod-shared';
 import { parse } from 'content-type';
 
 export interface IReqOptions extends RequestInit {

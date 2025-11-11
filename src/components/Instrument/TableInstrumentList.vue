@@ -82,7 +82,7 @@ import {
   ParametrsType
 } from '@/UI/types/pagination-table';
 import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfaces';
-import { ModelInstrument } from '@sep-erp-server/zod-shared';
+import { ModelInstrument } from '@pksep/zod-shared';
 
 const instrumentStore = useInstrumentStore();
 

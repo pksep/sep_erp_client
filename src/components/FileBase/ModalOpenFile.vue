@@ -356,16 +356,12 @@ import { computed, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import {
-  ActionEntityTypes,
-  FileType,
-  ModelUser
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, FileType, ModelUser } from '@pksep/zod-shared';
 import {
   IModalOpenFileEmit,
   IModalOpenFileProps
 } from '@/components/FileBase/interfaces/interfaces';
-import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { photoPreloadUrl } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';

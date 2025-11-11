@@ -7,7 +7,7 @@ import {
   statusWorkingsDeficit,
   EnumSubdivision,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export default {
   views: {

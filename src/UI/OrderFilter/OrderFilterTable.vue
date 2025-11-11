@@ -134,7 +134,7 @@ import {
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTableRow from '@/UI/OrderFilter/OrderFilterTableRow.vue';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { OrderTypeEnum } from '@pksep/zod-shared';
 import { TableNew } from 'sep-yui';
 import {
   computed,

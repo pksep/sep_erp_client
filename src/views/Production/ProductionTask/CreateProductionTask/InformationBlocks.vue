@@ -58,7 +58,7 @@
 
 <script lang="ts" setup>
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 

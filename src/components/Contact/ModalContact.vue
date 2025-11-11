@@ -201,7 +201,7 @@ import ModalRight from '@/UI/ModalRight.vue';
 import {
   CreateContactDtoZodType,
   UpdateCompanyDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 

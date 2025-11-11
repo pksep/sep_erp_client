@@ -14,7 +14,7 @@ import {
   ModelDeliveries,
   ModelStockOrder,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import printJS from 'print-js';
 import { computed, nextTick, reactive, watch } from 'vue';

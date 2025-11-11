@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import {
   GetAttributesFromIdsDto,
   ModelSpecificationAttributes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useSpecificationStore = defineStore('specification', {
   actions: {

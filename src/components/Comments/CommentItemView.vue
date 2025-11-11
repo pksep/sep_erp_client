@@ -40,7 +40,7 @@ import { ICommentItemView } from '@/UI/interfaces/interfaces';
 import { reactive } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
-import { ModelComment } from '@sep-erp-server/zod-shared';
+import { ModelComment } from '@pksep/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 
 const props = withDefaults(defineProps<ICommentItemView>(), {});

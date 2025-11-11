@@ -1,4 +1,4 @@
-import { CellType, ShelfType } from '@sep-erp-server/zod-shared';
+import { CellType, ShelfType } from '@pksep/zod-shared';
 
 export const returnEmptyCell = (widthToSet?: number): CellType => {
   return {

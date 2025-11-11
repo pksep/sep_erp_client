@@ -331,7 +331,7 @@ import {
   IzdType,
   ModuleInclude,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';

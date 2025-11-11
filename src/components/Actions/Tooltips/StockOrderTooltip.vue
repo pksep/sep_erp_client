@@ -44,7 +44,7 @@ import {
   ActionEntityTypes,
   dateToFormat,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

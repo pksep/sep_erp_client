@@ -12,7 +12,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useRouter } from 'vue-router';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 const instrumentStore = useInstrumentStore();
 const router = useRouter();

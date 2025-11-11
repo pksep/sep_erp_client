@@ -5,7 +5,7 @@ import {
   ModelDetal,
   EntityTypes,
   ActionEntityTypes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface IParentFilterType extends IDataTestidProp {
   isPrint?: boolean;

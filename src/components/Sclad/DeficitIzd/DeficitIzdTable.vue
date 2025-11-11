@@ -417,7 +417,7 @@ import {
   dateToFormat,
   ModelProductDeficit,
   statusWorkingsDeficit
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

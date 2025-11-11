@@ -7,7 +7,7 @@ import {
   ModelTypeOperation,
   ProductionOperationType,
   StatusStockOrderEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';

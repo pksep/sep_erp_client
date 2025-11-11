@@ -5,7 +5,7 @@ import {
   ModelRole,
   UpdateAssetsDtoZodType,
   UpdateRoleDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useRolesStore = defineStore('roles', {

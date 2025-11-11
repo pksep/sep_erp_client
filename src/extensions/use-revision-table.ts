@@ -1,6 +1,6 @@
 import { isNaN } from 'lodash';
 import { showMessage } from '@/utils/';
-import { RevisionEntityTypes } from '@sep-erp-server/zod-shared';
+import { RevisionEntityTypes } from '@pksep/zod-shared';
 import { IRevisionEmits } from '@/components/Sclad/Revision/interfaces/interfaces';
 
 const revisionTable = <State>({

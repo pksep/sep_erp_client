@@ -217,7 +217,7 @@
 <script setup lang="ts">
 import { reactive, watchEffect } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
-import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { UnitsEnum } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ICharacteristicTableProps>(), {
   dataTestid: 'CharacteresticsTable'

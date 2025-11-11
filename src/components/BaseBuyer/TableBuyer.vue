@@ -64,7 +64,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { EnumCompanyType, eSelectSpan } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, eSelectSpan } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
 import { handleScroll } from '@/utils/pagination';

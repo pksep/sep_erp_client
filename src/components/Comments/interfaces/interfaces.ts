@@ -1,4 +1,4 @@
-import { ModelComment } from '@sep-erp-server/zod-shared';
+import { ModelComment } from '@pksep/zod-shared';
 
 export interface ICommentItemEmit {
   (

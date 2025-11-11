@@ -135,7 +135,7 @@ import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTa
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
-import { WaybilTypeComingEnums } from '@sep-erp-server/zod-shared';
+import { WaybilTypeComingEnums } from '@pksep/zod-shared';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();

@@ -12,7 +12,7 @@ import {
   DtoNeedsByParentZodType,
   GetRevisionHistoryDtoZodType,
   ModelRemain
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
