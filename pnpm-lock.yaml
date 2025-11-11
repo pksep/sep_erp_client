@@ -18,17 +18,14 @@ importers:
         specifier: ^0.0.21
         version: 0.0.21
       '@pksep/zod-shared':
-        specifier: 0.0.490
-        version: 0.0.490
+        specifier: ^0.0.491
+        version: 0.0.491
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
       '@rushstack/eslint-patch':
         specifier: ^1.14.1
         version: 1.14.1
-      '@pksep/zod-shared':
-        specifier: ^0.0.487
-        version: 0.0.487
       '@tiptap/core':
         specifier: ^3.10.2
         version: 3.10.2(@tiptap/pm@3.10.2)
@@ -585,8 +582,8 @@ packages:
   '@pksep/reqi@0.0.21':
     resolution: {integrity: sha512-SBvS7SshBF23GmDp6ZmLYCo/Gb1cMGod78VRSFflmar4VxnbgWcM1Q/re+HOehib4wyWVeN40OTwupWN4w4qZw==}
 
-  '@pksep/zod-shared@0.0.490':
-    resolution: {integrity: sha512-SA8ojQ0pWTCxjE//TLO01awgzFo71GSnm1U65xAV0mQVmUtv7e76x1QEuz78JuAednndwwYA4NOtNkW6pXv/fg==}
+  '@pksep/zod-shared@0.0.491':
+    resolution: {integrity: sha512-Za43LCpS+9oZ632XvTGr8/FIhDc/l+mzqLdgx6pgIdUpfqwbXg/GxwZK8Y4mpu1zXYZ/Syn5FzfMDjE59Ku7AQ==}
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
@@ -710,11 +707,8 @@ packages:
   '@rushstack/eslint-patch@1.14.1':
     resolution: {integrity: sha512-jGTk8UD/RdjsNZW8qq10r0RBvxL8OWtoT+kImlzPDFilmozzM+9QmIJsmze9UiSBrFU45ZxhTYBypn9q9z/VfQ==}
 
-  '@pksep/zod-shared@0.0.462':
+  '@sep-erp-server/zod-shared@0.0.462':
     resolution: {integrity: sha512-J/w0FxyGvl3s3BVGlCREmEJu22a9skM9i9bQ4U6heGlZ8SNz97hWQyc25MeJQmqivWqf/hWtrcyIHz6zxkBhEg==}
-
-  '@pksep/zod-shared@0.0.487':
-    resolution: {integrity: sha512-oPg6OK+8ic1WWBMTqRV8KZtCLyFBIFgkgwsCrFhUt9ZNe/3xhOfLlJrfdZ4qBh8XUfZEfwA0v1ox8/w8Ky/SkA==}
 
   '@shoelace-style/animations@1.2.0':
     resolution: {integrity: sha512-avvo1xxkLbv2dgtabdewBbqcJfV0e0zCwFqkPMnHFGbJbBHorRFfMAHh1NG9ymmXn0jW95ibUVH03E1NYXD6Gw==}
@@ -4325,10 +4319,10 @@ snapshots:
 
   '@pksep/reqi@0.0.21':
     dependencies:
-      '@pksep/zod-shared': 0.0.462
+      '@sep-erp-server/zod-shared': 0.0.462
       content-type: 1.0.5
 
-  '@pksep/zod-shared@0.0.490':
+  '@pksep/zod-shared@0.0.491':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21
@@ -4409,14 +4403,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.14.1': {}
 
-  '@pksep/zod-shared@0.0.462':
-    dependencies:
-      '@types/lodash': 4.17.20
-      lodash: 4.17.21
-      lz-string: 1.5.0
-      zod: 3.25.76
-
-  '@pksep/zod-shared@0.0.487':
+  '@sep-erp-server/zod-shared@0.0.462':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21
