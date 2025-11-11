@@ -61,7 +61,7 @@ import { reactive, ref } from 'vue';
 import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();

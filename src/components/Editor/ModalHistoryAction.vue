@@ -194,7 +194,7 @@ import {
   IActionText,
   ModelDocuments,
   parseDate
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';

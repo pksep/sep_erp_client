@@ -117,7 +117,7 @@
  */
 
 import { computed, nextTick, onMounted, reactive } from 'vue';
-import { ModelProduct, ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ModelProduct, ModuleInclude } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useProductStore } from '@/stores/product';
 import Filter from '@/UI/Filter.vue';

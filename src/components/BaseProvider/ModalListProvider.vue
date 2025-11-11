@@ -69,7 +69,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import SelectProviderTable from '@/components/BaseProvider/SelectProviderTable.vue';
-import { ModelProviders } from '@sep-erp-server/zod-shared';
+import { ModelProviders } from '@pksep/zod-shared';
 
 type ModalListProvider = {
   defaultProviders: ModelProviders[];

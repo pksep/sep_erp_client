@@ -1,6 +1,6 @@
 import { useNormHoursStore } from '@/stores/norm-hours';
 import { showMessage } from '@/utils';
-import { ModelNormHours } from '@sep-erp-server/zod-shared';
+import { ModelNormHours } from '@pksep/zod-shared';
 import { computed, onMounted, ref, toRaw } from 'vue';
 
 const usePriceHors = () => {

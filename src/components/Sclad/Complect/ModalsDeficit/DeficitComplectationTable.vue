@@ -571,7 +571,7 @@ import {
   IzdType,
   openInNewTab,
   SpetificationEntityKeys
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 

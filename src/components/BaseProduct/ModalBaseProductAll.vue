@@ -254,7 +254,7 @@
  */
 
 import { random } from 'lodash';
-import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, IzdType } from '@pksep/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -265,7 +265,7 @@ import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct.vue';
 import TableCbed from '@/components/CbEd/TableCbed.vue';
 import TableDetal from '@/components/BaseDetal/TableDetal.vue';
-import { ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ModuleInclude } from '@pksep/zod-shared';
 import { IModalBaseProductAllProps } from '@/components/BaseProduct/interfaces/interfaces';
 
 const productStore = useProductStore();

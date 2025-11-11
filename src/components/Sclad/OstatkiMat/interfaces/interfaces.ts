@@ -1,4 +1,4 @@
-import { TypeCategoryEnum } from '@sep-erp-server/zod-shared';
+import { TypeCategoryEnum } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface ISelectTypeObjectProps extends IDataTestidProp {

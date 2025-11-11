@@ -247,6 +247,11 @@
                   value: 'Производственные задания',
                   function: () =>
                     (state.selectProductionTaskId = item.productionTaskId)
+                },
+                {
+                  value: 'Принадлежность',
+                  function: () =>
+                    (state.selectNeedShipmentDetalId = item.detalId)
                 }
               ]"
             />
@@ -527,6 +532,13 @@
     :open="!!state.selectProductionTaskId"
     @unmount-close="state.selectProductionTaskId = null"
   />
+
+  <ModalNeedShipmentsToSclad
+    :open="!!state.selectNeedShipmentDetalId"
+    :id="state.selectNeedShipmentDetalId"
+    :type="IzdType.detal"
+    @unmount-close="state.selectNeedShipmentDetalId = null"
+  />
 </template>
 
 <script setup lang="ts">
@@ -537,8 +549,9 @@ import {
   ModelMarks,
   IGetDeficitsDetalByProductionTask,
   calculateEndDate,
-  EntityTypes
-} from '@sep-erp-server/zod-shared';
+  EntityTypes,
+  IzdType
+} from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -555,6 +568,7 @@ import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import ModalNeedShipmentsToSclad from '../Sclad/ModalNeedShipmentsToSclad.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -594,6 +608,7 @@ const state = reactive({
   searchString: props.searchString,
   selectProduct: null,
   selectDetalId: null,
+  selectNeedShipmentDetalId: null,
 
   openDetal: false,
   entityTypeForShipment: StockOrderType.metall,

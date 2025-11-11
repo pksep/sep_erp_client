@@ -249,7 +249,7 @@ import {
   ModelDetal,
   ModelTechProcess,
   returnKolvoCreateWorking
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { showMessage } from '@/utils';

@@ -71,7 +71,7 @@
 
 <script setup lang="ts">
 import usePopover from '@/extensions/popover/use-popover';
-import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { openInNewTab } from '@pksep/zod-shared';
 import { getTimeFromMinute } from '@/utils/time';
 import { useRouter } from 'vue-router';
 

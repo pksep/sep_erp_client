@@ -1,5 +1,5 @@
 import { specificationItemsType } from '@/extensions/interface/interface';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 const multiplyEntity = (entities: any[], kol: number): any[] => {
   return (

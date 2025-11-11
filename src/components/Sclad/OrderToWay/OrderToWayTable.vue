@@ -216,7 +216,7 @@ import {
   IOrderToWayTableOrder,
   IOrderToWayTableProps
 } from '@/components/Sclad/OrderToWay/interface';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({

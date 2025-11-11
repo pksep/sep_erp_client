@@ -5,7 +5,7 @@ import {
   IActionText,
   IPaginationReturnData,
   ModelActions
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useActionsStore = defineStore('actions', {

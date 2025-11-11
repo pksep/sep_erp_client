@@ -14,7 +14,7 @@ import {
   ModelDetal,
   UpCreateDetalDtoType,
   sortProductionItems
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
 

@@ -9,7 +9,7 @@ import {
   EnumSubdivision,
   IUnicalUsers,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive, watch } from 'vue';
 

@@ -1,6 +1,6 @@
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IDataTestidProp } from '@/utils/types/types';
-import type { ModelOperation } from '@sep-erp-server/zod-shared';
+import type { ModelOperation } from '@pksep/zod-shared';
 
 export interface IResultWorkModel {
   typeOperation?: ModelOperation;

@@ -222,7 +222,7 @@ import {
   dateToFormat,
   ModelShComplit,
   ModelShipments
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';

@@ -171,7 +171,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
-import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({

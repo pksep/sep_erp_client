@@ -4,7 +4,7 @@ import {
   EntityTypes,
   ModelAssemble,
   ModelOperation
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 import type { IDataTestidProp, TableHeaderConfig } from '@/utils/types/types';
 import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';

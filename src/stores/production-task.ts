@@ -34,7 +34,7 @@ import {
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
   IGetDeficitsDetalByProductionTask
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({

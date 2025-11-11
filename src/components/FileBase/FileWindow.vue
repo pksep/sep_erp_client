@@ -50,11 +50,7 @@
 import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useFilesStore } from '@/stores/documents';
-import {
-  FileType,
-  FileCategory,
-  ActionEntityTypes
-} from '@sep-erp-server/zod-shared';
+import { FileType, FileCategory, ActionEntityTypes } from '@pksep/zod-shared';
 import UniTable from '@/UI/UniTable.vue';
 import type { IPropsFileWindow } from './interfaces/interfaces';
 import { useFileTable } from './extenstions/use-file-table';

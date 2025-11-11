@@ -101,7 +101,25 @@
           :value="state.equipment.description"
         />
       </div>
+      <YButton
+        class="w-full center_block"
+        size="small"
+        type="outline"
+        :data-testid="`${props.dataTestid}-HistoryButton`"
+        @click="state.historyShow = true"
+        >История изменений</YButton
+      >
     </section>
+
+    <ModalHistoryAction
+      v-if="!!state.equipment"
+      :open="state.historyShow"
+      :entity-id="state.equipment.id"
+      @close="state.historyShow = false"
+      :type="ActionEntityTypes.equipment"
+      :name="state.historyActionName"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -120,6 +138,8 @@ import { useEquipmentStore } from '@/stores/equipment';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import { ActionEntityTypes } from '@pksep/zod-shared';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const equipmentStore = useEquipmentStore();
 
@@ -133,7 +153,14 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  equipment: computed(() => equipmentStore.equipment)
+  equipment: computed(() => equipmentStore.equipment),
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Оборудования'
+    }
+  ])
 });
 
 const mediaSliderRef = ref(null);

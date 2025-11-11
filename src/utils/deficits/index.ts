@@ -1,4 +1,4 @@
-import { IzdType, moreMinusNum } from '@sep-erp-server/zod-shared';
+import { IzdType, moreMinusNum } from '@pksep/zod-shared';
 
 /**
  * Добавляет Сущности поле "Мое количество"

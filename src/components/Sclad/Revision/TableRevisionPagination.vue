@@ -221,10 +221,7 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import {
-  RevisionEntityTypes,
-  GetRemainsDtoZodType
-} from '@sep-erp-server/zod-shared';
+import { RevisionEntityTypes, GetRemainsDtoZodType } from '@pksep/zod-shared';
 import type {
   ITableRevisionPaginationProps,
   IRevisionEmits

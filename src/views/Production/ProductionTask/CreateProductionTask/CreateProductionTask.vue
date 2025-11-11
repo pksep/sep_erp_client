@@ -223,11 +223,7 @@ import {
 } from './interfaces/interface';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import { showMessage } from '@/utils/';
-import {
-  StockOrderType,
-  copyObject,
-  EntityTypes
-} from '@sep-erp-server/zod-shared';
+import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import BasePage from '@/components/BasePage/BasePage.vue';

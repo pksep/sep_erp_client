@@ -12,7 +12,7 @@ import {
   ModelStockOrderItem,
   ModelWaybill,
   UnitsEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted } from 'vue';
 

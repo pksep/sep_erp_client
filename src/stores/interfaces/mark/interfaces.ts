@@ -6,8 +6,8 @@ import {
   ModelMetaloworking,
   ModelOperation,
   ModelUser
-} from '@sep-erp-server/zod-shared';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export interface IMarkResult extends IDataBaseEntity, ModelMarks {
   assemble?: Pick<ModelAssemble, 'id' | 'number_order'>;

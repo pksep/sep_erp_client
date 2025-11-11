@@ -71,7 +71,7 @@
 import { useRackStore } from '@/stores/rack';
 import PaginationTable from '@/UI/PaginationTable.vue';
 import { showMessage } from '@/utils';
-import { ModelRack, openInNewTab } from '@sep-erp-server/zod-shared';
+import { ModelRack, openInNewTab } from '@pksep/zod-shared';
 import { reactive, computed, ref } from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';

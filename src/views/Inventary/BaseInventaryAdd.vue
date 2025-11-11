@@ -7,7 +7,7 @@
   />
 </template>
 <script setup lang="ts">
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';

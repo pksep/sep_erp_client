@@ -8,7 +8,7 @@ import {
   QueryPaginationDtoType,
   UnpinDocumentDtoType,
   UpdateDocumentDtoType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 let debouncedFetch = null;
 

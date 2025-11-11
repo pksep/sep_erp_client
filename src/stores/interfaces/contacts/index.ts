@@ -1,5 +1,5 @@
 import { IShortCompany } from '@/stores/interfaces/company';
-import { EnumCompanyType, ModelContact } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, ModelContact } from '@pksep/zod-shared';
 
 export interface IContactWithCompany extends ModelContact {
   companies: IShortCompany[];

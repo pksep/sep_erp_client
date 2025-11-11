@@ -5,7 +5,7 @@ import {
   TYPESENSE_API_KEY,
   TYPESENSE_TIMEOUT_SECONDS
 } from '@/utils/path';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export interface IGlobalSearchSchema {
   id: string;

@@ -143,7 +143,7 @@ import {
 import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/documents';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import { ModelDocuments, ModelRole } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModelRole } from '@pksep/zod-shared';
 import { v4 } from 'uuid';
 import { useRolesStore } from '@/stores/roles';
 import { OptionsObject } from '@/utils/types/types';

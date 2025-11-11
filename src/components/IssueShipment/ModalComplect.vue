@@ -158,7 +158,7 @@ import { computed, reactive, watchEffect } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
-import { IzdType, organiseListToFormat } from '@sep-erp-server/zod-shared';
+import { IzdType, organiseListToFormat } from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import print from 'print-js';

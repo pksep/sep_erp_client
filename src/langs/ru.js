@@ -10,7 +10,7 @@ import {
   EnumSubdivision,
   ProductionOperationType,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export default {
   views: {
@@ -31,6 +31,7 @@ export default {
       archive: 'Архив'
     },
     profile: 'Мой профиль',
+
     deficits: {
       designation: 'Обозначение',
       name: 'Наименование',
@@ -71,6 +72,14 @@ export default {
     movement: {
       title: 'Движение продукции и компонентов'
     }
+  },
+  userMenu: {
+    profile: 'Профиль',
+    qrAuth: 'Авторизация по QR',
+    theme: 'Темная тема',
+    options: 'Настройки',
+    help: 'Помощь',
+    exit: 'Выход'
   },
   movementObject: {
     table: {

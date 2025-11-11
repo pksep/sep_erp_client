@@ -13,10 +13,7 @@ import { reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import {
-  ActionEntityTypes,
-  IUnitsMeasurement
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, IUnitsMeasurement } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
 import { showMessage } from '@/utils';

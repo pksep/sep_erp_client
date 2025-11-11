@@ -123,7 +123,7 @@ import {
   enumDeficit,
   moreMinusNum,
   statusWorkingsDeficit
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitIzdTable from '@/components/Sclad/DeficitIzd/DeficitIzdTable.vue';

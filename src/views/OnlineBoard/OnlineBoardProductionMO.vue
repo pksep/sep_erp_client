@@ -1,7 +1,6 @@
 <template>
-  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
   <BasePage data-testid="OnlineBoard-main" class="main" id="online-tablo">
-    <template #title>Онлайн табло по для МО по ПЗ Сборки</template>
+    <template #title>Онлайн табло для МО по ПЗ Сборки</template>
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
@@ -43,6 +42,8 @@
         Печать
       </YButton>
     </div>
+
+    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
   </BasePage>
 </template>
 
@@ -51,7 +52,7 @@ import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
+import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
