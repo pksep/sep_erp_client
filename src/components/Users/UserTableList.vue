@@ -3,6 +3,7 @@
     class="table-yui-kit"
     data-testid="UserTableList-Table"
     @unmount-scroll="callPagination"
+    @unmount-paginate="handlePaginate"
   >
     <template #colspan>
       <col style="width: 52px" />
@@ -27,18 +28,21 @@
             :model-value="state.checkUserList.size === state.getUsers.length"
           />
         </YTableTh>
+
         <YTableTh
           class="table-yui-kit__th colored user-table-list__table_number"
           data-testid="UserTableList-Thead-TabelNumber"
         >
           Табельный номер
         </YTableTh>
+
         <YTableTh
           class="table-yui-kit__th colored user-table-list__table_job-title"
           data-testid="UserTableList-Thead-JobTitle"
         >
           Должность
         </YTableTh>
+
         <YTableTh
           class="table-yui-kit__th colored user-table-list__table_job-full-name"
           data-testid="UserTableList-Thead-FullName"
@@ -78,18 +82,21 @@
             @click.stop
           />
         </YTableTd>
+
         <YTableTd
           class="table-yui-kit__td"
           data-testid="UserTableList-Tbody-TabelNumber"
         >
           {{ user.tabel }}
         </YTableTd>
+
         <YTableTd
           class="table-yui-kit__td"
           data-testid="UserTableList-Tbody-JobTitle"
         >
           {{ user.role ? user.role.name : '' }}
         </YTableTd>
+
         <YTableTd
           class="table-yui-kit__td"
           data-testid="UserTableList-Tbody-FullName"
@@ -126,17 +133,10 @@
  */
 
 import { handleScroll } from '@/utils/pagination';
-import {
-  computed,
-  nextTick,
-  onMounted,
-  reactive,
-  useTemplateRef,
-  watch
-} from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';
-import { ModelUser } from '@sep-erp-server/zod-shared';
+import { ModelUser } from '@pksep/zod-shared';
 
 const usersStore = useUsersStore();
 const props = withDefaults(defineProps<IUserTableListProps>(), {
@@ -152,6 +152,7 @@ const state = reactive({
   ids: [],
   //для пагинации
   isChecked: false,
+  isCanFetch: true,
   isScrolling: false,
   currentPage: 1,
   searchStr: '',
@@ -162,8 +163,6 @@ const state = reactive({
   checkUserList: new Set(),
   selectUsers: []
 });
-
-const tableScrollRef = useTemplateRef('tableScrollElement');
 
 const checkAll = (val: boolean | null): void => {
   if (val === null) return;
@@ -225,26 +224,24 @@ const fetchUsersWithPagination = async (): Promise<any> => {
 
   state.getUsers = [...state.getUsersPaginate];
 
+  state.isCanFetch = true;
+
   return res;
 };
 
 const paginationFetch = async (): Promise<any> => {
+  if (state.isCanFetch === false) return;
+
+  state.isCanFetch = false;
   state.currentPage++;
   const res = await fetchUsersWithPagination();
 
   return res;
 };
 
-const callPaginationInstance = async (): Promise<void> => {
-  if (tableScrollRef.value) {
-    nextTick(async () => {
-      if (
-        tableScrollRef.value.clientHeight >= tableScrollRef.value.scrollHeight
-      ) {
-        await paginationFetch();
-        filterUsers();
-      }
-    });
+const handlePaginate = (isCanPaginate: boolean): void => {
+  if (isCanPaginate) {
+    paginationFetch();
   }
 };
 
@@ -290,7 +287,6 @@ const filterUsers = (): void => {
 const returnUsers = (): void => {
   filterUsers();
   emits('unmountUserToShow', state.selectUsers);
-  callPaginationInstance();
 };
 
 onMounted(async () => {
@@ -304,7 +300,6 @@ onMounted(async () => {
     filterUsers();
   }
 
-  await callPaginationInstance();
   state.loader = false;
 });
 </script>

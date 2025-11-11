@@ -19,7 +19,7 @@ const baseProductChildren: RouteRecordRaw[] = [
 ];
 
 const baseProductRoute: RouteRecordRaw = {
-  path: '/baseproduct',
+  path: '/baseproducts',
   children: baseProductChildren,
   meta: { title: 'База продукции' }
 };

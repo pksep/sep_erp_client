@@ -180,11 +180,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import {
-  ModelEquipment,
-  ModelUser,
-  ModelOperation
-} from '@sep-erp-server/zod-shared';
+import { ModelEquipment, ModelUser, ModelOperation } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
@@ -386,15 +382,18 @@ const checkNameUniq = async () => {
 };
 const save = async (): Promise<void> => {
   if (!state.entity.parentId) return showMessage('', 'Выберите Подтип', 'w');
+
   if (state.entity.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
   await checkNameUniq();
+
   if (
     state.idWithThisName &&
     (Number(state.entity.id) !== state.idWithThisName ||
       props.action !== ActionsEnum.update)
   )
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+
   if (!state.formData) state.formData = new FormData();
 
   if (props.action === ActionsEnum.update) {

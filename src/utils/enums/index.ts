@@ -1,4 +1,4 @@
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export enum MonthEnum {
   january = 'january',
@@ -24,5 +24,19 @@ export enum RecourcesEntityEnum {
 
 export enum OnlineBoardEnum {
   onlineBoard = 'onlineBoard',
-  onlineBoardProduction = 'onlineBoardProduction'
+  onlineBoardProduction = 'onlineBoardProduction',
+  onlineBoardProductionMO = 'onlineBoardProductionMO'
+}
+
+export enum ProductTypeEnum {
+  product = 'ИЗД',
+  cbed = 'СБ',
+  detal = 'Д'
+}
+
+export enum ItemTypeEnum {
+  material = 'Материал',
+  instrument = 'Инструмент',
+  equipment = 'Оборудование',
+  inventary = 'Техника'
 }

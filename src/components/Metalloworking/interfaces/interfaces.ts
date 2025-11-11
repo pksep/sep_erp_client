@@ -5,7 +5,7 @@ import {
   ModelDocuments,
   ModelMarks,
   ModelOperation
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ITableEmit,
@@ -155,7 +155,7 @@ export interface IMetalloworkingTableItemWithActions
 }
 
 export interface IMetalloworkingTableProps
-  extends ITableProps<keyof IMetalloworkingTableItem>,
+  extends ITableProps<keyof (IMetalloworkingTableItem & { number: string })>,
     IDataTestidProp {
   items: IMetalloworkingExtensionTableItem[];
 }

@@ -1,5 +1,4 @@
 import { EnumOrderSuppliersItemStatus } from '@/components/Sclad/OrderSuppliers/enum';
-import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -9,8 +8,9 @@ import {
   StatusStockOrderEnum,
   statusWorkingsDeficit,
   EnumSubdivision,
-  ProductionOperationType
-} from '@sep-erp-server/zod-shared';
+  ProductionOperationType,
+  StockOrderType
+} from '@pksep/zod-shared';
 
 export default {
   views: {
@@ -31,6 +31,7 @@ export default {
       archive: 'Архив'
     },
     profile: 'Мой профиль',
+
     deficits: {
       designation: 'Обозначение',
       name: 'Наименование',
@@ -71,6 +72,14 @@ export default {
     movement: {
       title: 'Движение продукции и компонентов'
     }
+  },
+  userMenu: {
+    profile: 'Профиль',
+    qrAuth: 'Авторизация по QR',
+    theme: 'Темная тема',
+    options: 'Настройки',
+    help: 'Помощь',
+    exit: 'Выход'
   },
   movementObject: {
     table: {
@@ -452,6 +461,15 @@ export default {
     [EntityTypes.detal]: 'Детали',
     [EntityTypes.material]: 'Материалы'
   },
+  revisionEntityTypes: {
+    product: 'Изделие',
+    cbed: 'Сборки',
+    detal: 'Детали',
+    material: 'Материалы',
+    instrument: 'Инструмент',
+    equipment: 'Оборудование',
+    inventary: 'Техника и инвентарь'
+  },
   staff: {
     table: {
       headers: {
@@ -683,8 +701,7 @@ export default {
         sum: 'Сумма,руб'
       },
       search: {
-        placeholder:
-          'Поиск по номеру заказа, обозначению и наименованию сущности'
+        placeholder: 'Поиск по номеру заказа, обозначению и наименованию'
       },
       body: {
         names: {
@@ -692,9 +709,8 @@ export default {
           assembly: 'Сборка'
         },
         providerType: {
-          [OrderToWayProviderEnum.metallowirking]: 'Металлообработка',
-          [OrderToWayProviderEnum.assembly]: 'Сборка',
-          [OrderToWayProviderEnum.company]: 'Компания'
+          [StockOrderType.metall]: 'Металлообработка',
+          [StockOrderType.ass]: 'Сборка'
         }
       },
       tooltip: {

@@ -50,7 +50,7 @@
  * [DiscoveryConditions]:
  * Кликнул на селект "Добавить" - "Сборочную единицу (тип СБ)"
  */
-// import { ModuleInclude } from '@sep-erp-server/zod-shared';
+// import { ModuleInclude } from '@pksep/zod-shared';
 import BaseModal from '@/layouts/BaseModal.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
@@ -59,7 +59,7 @@ import TableProduct from '@/components/BaseProduct/TableProductNew.vue';
 import TableCbed from '@/components/CbEd/TableCbedNew.vue';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { useDetalsSelection } from '@/extensions/use-detals-selection';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes } from '@pksep/zod-shared';
 
 const {
   state: stateSelect,
@@ -68,7 +68,7 @@ const {
   handleModalCbed,
   handleModalProduct,
   closeModal
-} = useDetalsSelection();
+} = useDetalsSelection([EntityTypes.cbed]);
 
 const emits = defineEmits(['unmount', 'responsCbed']);
 

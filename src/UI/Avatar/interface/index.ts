@@ -1,5 +1,5 @@
 export interface IAvatarProps {
-  src: string;
+  src?: string;
   width?: number;
   editable?: boolean;
 }

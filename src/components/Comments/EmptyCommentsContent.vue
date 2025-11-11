@@ -26,5 +26,6 @@ const state = reactive({
   color: var(--grey6);
   height: 100%;
   padding-bottom: 100px;
+  align-items: start;
 }
 </style>

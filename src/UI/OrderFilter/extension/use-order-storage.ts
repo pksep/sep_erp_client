@@ -1,7 +1,7 @@
 import { IStockOrderWithItems } from '@/stores/interfaces/sclad';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, ref, watch } from 'vue';
 

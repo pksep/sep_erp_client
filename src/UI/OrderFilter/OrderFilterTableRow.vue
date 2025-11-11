@@ -67,7 +67,7 @@ import {
   IOrderFilterTableRowProps
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTooltip from '@/UI/OrderFilter/OrderFilterTooltip.vue';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 import { computed } from 'vue';
 
 defineOptions({

@@ -10,7 +10,9 @@
     <h3 class="dialog-change-urgency__title">Изменение даты</h3>
     <span class="dialog-change-urgency__text">
       Вы уверены, что хотите изменить дату по сроку выполнения на "{{
-        dateToFormat(state.changedValue)
+        dateToFormat(
+          new Date(new Date(state.changedValue).getTime() + 24 * 60 * 60 * 1000)
+        )
       }}"?
     </span>
     <div class="dialog-change-urgency__buttons">
@@ -21,7 +23,7 @@
 </template>
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
-import { DateMethods, dateToFormat } from '@sep-erp-server/zod-shared';
+import { DateMethods, dateToFormat } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { useProductionTaskStore } from '@/stores/production-task';
 
@@ -82,6 +84,7 @@ const change = async (): Promise<void> => {
   });
 
   if (result) {
+    state.date = new Date(state.changedValue);
     showMessage('Успешно', 'Задача на отгрузку изменена', 's');
   } else {
     showMessage('', 'Произошла ошибка при обновлении задачи на отгрузку', 'e');

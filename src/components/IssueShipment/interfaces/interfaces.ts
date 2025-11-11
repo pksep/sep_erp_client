@@ -4,7 +4,7 @@ import {
   ModelProduct,
   ModelShipments,
   statusShipment
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';

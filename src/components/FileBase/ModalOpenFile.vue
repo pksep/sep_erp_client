@@ -356,16 +356,12 @@ import { computed, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/documents';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import {
-  ActionEntityTypes,
-  FileType,
-  ModelUser
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, FileType, ModelUser } from '@pksep/zod-shared';
 import {
   IModalOpenFileEmit,
   IModalOpenFileProps
 } from '@/components/FileBase/interfaces/interfaces';
-import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { photoPreloadUrl } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
@@ -582,17 +578,19 @@ const loadFile = async (): Promise<void> => {
 };
 
 const setState = async () => {
-  if (!props.parametrs) {
+  if (!props.parametrs || !props.parametrs?.id) {
+    closeModal();
     return;
   }
-  let file;
 
-  if (props.parametrs.type == 'create') return 0;
+  const id = props.parametrs?.id || props.parametrs;
+
+  let file;
 
   if (props.parametrs.type_open_modal == 'edit') {
     file = props.parametrs;
   } else {
-    file = await filesStore.fetchFileById(props.parametrs.id);
+    file = await filesStore.fetchFileById(id);
   }
   state.typeDocument = state.fileTypeMap[file.type];
   state.description = file.description;

@@ -1,6 +1,6 @@
 import { isNaN } from 'lodash';
 import { showMessage } from '@/utils/';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { RevisionEntityTypes } from '@pksep/zod-shared';
 import { IRevisionEmits } from '@/components/Sclad/Revision/interfaces/interfaces';
 
 const revisionTable = <State>({
@@ -10,7 +10,7 @@ const revisionTable = <State>({
 }: {
   state: any | State;
   emit: IRevisionEmits;
-  typeObject: EntityTypes;
+  typeObject: RevisionEntityTypes;
 }) => {
   const unmountPrompt = (): void | false => {
     if (!typeObject) return false;

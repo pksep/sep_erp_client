@@ -15,7 +15,7 @@
         class="short-information__headings"
         :data-testid="`${props.dataTestid}-Section-Title`"
       >
-        Краткая информация о изделии
+        Краткая информация об изделии
       </h3>
       <div
         class="short-information__information"
@@ -77,6 +77,7 @@
           </YTooltip>
         </div>
       </div>
+
       <div
         class="short-information__information"
         :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
@@ -87,6 +88,7 @@
         >
           Снято с производства:
         </span>
+
         <div
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
@@ -94,12 +96,14 @@
           <YCheckbox disabled v-model="state.selectedProduct.discontinued" />
         </div>
       </div>
+
       <h4
         class="short-information__category-title short-information__media"
         :data-testid="`${props.dataTestid}-MediaSlider-Information`"
       >
         Медиа файлы
       </h4>
+
       <div
         class="short-information__btns"
         :data-testid="`${props.dataTestid}-FullInfoButton`"
@@ -112,6 +116,7 @@
         >
           Полная информация
         </YButton>
+
         <YButton
           @click="showTechProcess"
           type="outline"
@@ -120,6 +125,7 @@
         >
           Технологический процесс ({{ countOperation }})
         </YButton>
+
         <YButton
           v-else
           type="outline"
@@ -128,26 +134,31 @@
         >
           Технологический процесс
         </YButton>
+
         <YButton
           type="outline"
           class="short-information__btns-icon"
+          disabled
           :data-testid="`${props.dataTestid}-ExternalLinkButton`"
         >
           <YIcon name="external-link" />
         </YButton>
       </div>
+
       <MediaSlider
         :data="state.selectedProduct.documents || []"
         :data-testid="`${props.dataTestid}-MediaSlider`"
         class="short-information__slider"
         ref="mediaSliderRef"
       />
+
       <TableDocument
         :data-testid="`${props.dataTestid}-TableDocument`"
         :documents="state.selectedProduct.documents"
         class="short-information__document"
         :change-slide="changeSlide"
       />
+
       <Specification
         title="Спецификация"
         class="short-information__specification"
@@ -159,6 +170,7 @@
         :izd="state.selectedProduct"
         :type="ActionEntityTypes.product"
       />
+
       <div
         class="short-information__category"
         :data-testid="`${props.dataTestid}-Category`"
@@ -174,7 +186,7 @@
           :data-testid="`${props.dataTestid}-CategoryCharactestic-Border`"
         >
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -195,7 +207,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             v-for="har in state.selectedProduct.characteristic"
             :key="har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
@@ -219,7 +231,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -245,7 +257,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -272,7 +284,7 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic__scoped short-information__characteristic_har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -357,14 +369,25 @@
           v-model="state.selectedProduct.description"
         />
       </div>
-      <YButton
-        class="short-information__btn-last"
-        size="small"
-        :data-testid="`${props.dataTestid}-CostButton`"
-        type="outline"
-        disabled
-        >Себестоимость</YButton
-      >
+
+      <div class="center_block">
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          :data-testid="`${props.dataTestid}-CostButton`"
+          type="outline"
+          disabled
+          >Себестоимость</YButton
+        >
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-HistoryButton`"
+          @click="state.historyShow = true"
+          >История изменений</YButton
+        >
+      </div>
     </section>
   </YModal>
   <ModalTechProcess
@@ -376,6 +399,15 @@
     :documents="state.selectedProduct.documents"
     @unmount="unmountTechProcess"
     :tech-process-id="state.selectedProduct?.techProcesses?.id"
+  />
+  <ModalHistoryAction
+    v-if="!!state.selectedProduct"
+    :open="state.historyShow"
+    :entity-id="state.selectedProduct.id"
+    @close="state.historyShow = false"
+    :type="ActionEntityTypes.product"
+    :name="state.historyActionName"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">
@@ -402,10 +434,11 @@ import {
   openInNewTab,
   OperationTime,
   ProductionTimeType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { useRouter } from 'vue-router';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const productStore = useProductStore();
 const router = useRouter();
@@ -431,7 +464,14 @@ const state = reactive({
   tableSpecification: [],
 
   techProcessKey: null,
-  techProcessID: null
+  techProcessID: null,
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Продукт'
+    }
+  ])
 });
 
 const countOperation = computed(() => {
@@ -534,28 +574,56 @@ const changeSlide = (id: number): void => {
 <style scoped>
 @import url('@/assets/style/short-information.css');
 
-.short-information__characteristic__scoped {
-  display: grid;
-  grid-template-columns: 0.4fr 0.3fr 0.3fr;
+.short-information__characteristic-scoped {
+  display: flex;
   align-items: center;
+  height: 40px;
+}
 
-  & .short-information__characteristic-title {
-    padding: 11.5px 8px;
-    font-size: 14px;
-    border-right: 0.5px solid var(--grey3);
-    border-bottom: 0.5px solid var(--grey3);
-    color: #1d2433;
-    text-align: center;
-  }
+.short-information__characteristic-title__blue {
+  background: var(--blue9);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  font-weight: bold;
+  align-items: center;
+  justify-content: center;
+}
 
-  & .short-information__characteristic-title__blue {
-    background: var(--blue9);
-    width: 100%;
-    height: 100%;
-    display: flex;
-    font-weight: bold;
-    align-items: center;
-    justify-content: center;
-  }
+.short-information__characteristic-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  height: 100%;
+  color: #1d2433;
+  text-align: center;
+  border-left: 0.5px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-grey);
+  hyphens: auto;
+}
+
+.short-information__characteristic-title:first-child {
+  border-left: 0.5px solid transparent;
+}
+
+.short-information__characteristic-scoped > *:first-child {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped > *:nth-child(2) {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped > *:last-child {
+  flex: 1 1 40%;
+}
+
+.short-information__characteristic-scoped:last-child > * {
+  border-bottom: 0.5px solid transparent;
+}
+
+.center_block {
+  gap: 15px;
 }
 </style>

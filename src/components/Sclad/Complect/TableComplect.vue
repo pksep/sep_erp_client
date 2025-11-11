@@ -58,6 +58,14 @@
         <YTableTh
           class="table-complect__th table-complect__th_date-urgency"
           rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-StartTime`"
+        >
+          Начало работ
+        </YTableTh>
+
+        <YTableTh
+          class="table-complect__th table-complect__th_date-urgency"
+          rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-DateUrgency`"
         >
           Дата по срочности
@@ -261,7 +269,7 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Designation`"
             :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
           >
-            {{ item.designation }}
+            {{ item.designation || '-' }}
           </YTableTd>
 
           <!-- Наименование -->
@@ -296,6 +304,15 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-Ordred`"
           >
             {{ item.ordred }}
+          </YTableTd>
+
+          <!-- Начало работ -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
+          >
+            {{ getLocalDateAndTime(item.startTime, true) || '-' }}
           </YTableTd>
 
           <!-- Дата по срочности -->
@@ -569,7 +586,7 @@
           :entity-type="ActionEntityTypes.ass"
           :open="Boolean(state.selectedCommentEntity)"
           @unmount-close="unmountCloseModal"
-          @unmount-add="handleUpdateComment"
+          @unmount-change-first-comment="handleUpdateComment"
         />
       </Teleport>
     </template>
@@ -601,9 +618,10 @@ import {
   IzdType,
   ModelComment,
   PositionItemType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import ModalComments from '@/UI/ModalComments.vue';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'TableComplectNew'
@@ -628,7 +646,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 20 : 19));
+const countCol = computed(() => (props.type === IzdType.cbed ? 21 : 20));
 
 const state = reactive<{
   isShowCbed: boolean;

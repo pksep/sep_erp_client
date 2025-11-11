@@ -67,13 +67,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import BasePage from '@/components/BasePage/BasePage.vue';
-import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
-import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
-import useDeficitMaterialTable from '@/components/Sclad/DeficitMaterial/extension/use-deficit-material-table';
-import Loader from '@/UI/Loader.vue';
-import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { onMounted, reactive } from 'vue';
+import useDeficitMaterialTable from '@/components/Sclad/DeficitMaterial/extension/use-deficit-material-table';
 
 defineOptions({
   name: 'DeficitMaterial'

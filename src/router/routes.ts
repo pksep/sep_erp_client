@@ -37,14 +37,14 @@ export const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'main',
-        component: WorkTable
+        component: WorkTable,
+        meta: { title: 'Главная' }
       },
 
       getMultyRoute(taskByToperationRoute, 'task-by-toperation'),
       getMultyRoute(operationMetallRoute, 'operation-metall'),
       getMultyRoute(operationAssemblyRoute, 'operation-assemble')
-    ],
-    meta: { title: 'Главная' }
+    ]
   },
 
   {
@@ -55,7 +55,7 @@ export const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/resultwork',
+    path: '/resultworks',
     name: 'resultwork',
     component: ResultWork,
     props: route => ({
@@ -82,7 +82,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/companybase',
     name: 'companybase',
     component: BaseCompany,
-    meta: { title: 'Компаний' }
+    meta: { title: 'База компаний' }
   },
 
   {

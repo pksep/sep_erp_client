@@ -66,7 +66,7 @@ import TableDetal from '@/components/BaseDetal/TableDetalNew.vue';
 import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import { useDetalsSelection } from '@/extensions/use-detals-selection';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes } from '@pksep/zod-shared';
 
 const authStore = useAuthStore();
 
@@ -85,7 +85,7 @@ const {
   handleModalDetal,
   handleModalProduct,
   closeModal
-} = useDetalsSelection();
+} = useDetalsSelection([EntityTypes.detal]);
 
 const state = reactive({
   isDisabledAdd: false,

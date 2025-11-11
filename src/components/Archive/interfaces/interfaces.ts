@@ -1,5 +1,5 @@
 import { IDataTestidProp, TableHeaderItem } from '@/utils/types/types';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export interface TableBodyItem {
   [key: string]: string | number;

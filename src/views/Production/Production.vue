@@ -70,6 +70,19 @@
               Онлайн табло по пз
             </YCard>
           </RouterLink>
+
+          <RouterLink
+            class="poduction__link"
+            data-testid="Production-Container-Nav-OnlineBoardProductionMO"
+            :to="{ name: 'production-board-production-mo' }"
+          >
+            <YCard
+              class="poduction__card"
+              data-testid="Production-Container-Nav-OnlineBoardProductionMO-Card"
+            >
+              Онлайн табло для МО по ПЗ Сборки
+            </YCard>
+          </RouterLink>
         </div>
 
         <div class="production__row" data-testid="Production-Container-Row">
@@ -92,7 +105,7 @@
 
             <Accordion
               class="production__accordion"
-              title="Оборудование по производственным заданиям"
+              title="Оборудование по производственным заданиям металлообработки"
               data-testid="Production-Container-Row-Accordion-EquipmentByProductionTask"
               :type="AccordionTypeEnum.white"
               :open="state.isEquipmentsOpen"
@@ -134,7 +147,7 @@
 import { computed, reactive, onBeforeMount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { EnumSubdivision } from '@sep-erp-server/zod-shared';
+import { EnumSubdivision } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import BodyUserByProductionTask from '@/components/Production/BodyUserByProductionTask.vue';

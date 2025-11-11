@@ -1,7 +1,7 @@
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType, WorkingItemType } from '@sep-erp-server/zod-shared';
+import { StockOrderType, WorkingItemType } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from 'sep-yui';
 
 export interface ITableUserByProductionEmployee {
@@ -137,7 +137,8 @@ export interface IProductionTaskPositionTableEmit {
   (e: 'unmount-delete', id: number): void;
   (
     e: 'unmount-change-order',
-    quantities: IProductionTaskPositionQueueItem[]
+    quantities: IProductionTaskPositionQueueItem[],
+    newIndex: number
   ): void;
   (e: 'unmount-change-quantity', id: number, quantity: number): void;
 }

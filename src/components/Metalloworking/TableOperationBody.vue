@@ -1,6 +1,7 @@
 <template>
   <div
     class="table-operation-body"
+    id="metalloworking-operation"
     :data-testid="`${props.dataTestid}-TableOperationBody`"
   >
     <div
@@ -52,7 +53,7 @@
       </div>
 
       <div
-        class="table-operation-body__buttons"
+        class="table-operation-body__buttons no-print"
         :data-testid="`${props.dataTestid}-Buttons`"
       >
         <YTooltip
@@ -106,7 +107,7 @@
         <ExportTable
           v-if="state.isShowColumnsSelect"
           translation-prefix="operation"
-          class="table-operation-body__select-сolumn"
+          class="table-operation-body__select-сolumn no-print"
           :data-testid="`${props.dataTestid}-ExportTable`"
           :columns="stateOperations.optionsSelectedColumns"
           @unmount-cancel="unmountCloseSelectColumn"
@@ -130,7 +131,7 @@ import Loader from '@/UI/Loader.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({

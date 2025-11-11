@@ -12,7 +12,7 @@ import {
   DtoNeedsByParentZodType,
   GetRevisionHistoryDtoZodType,
   ModelRemain
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
@@ -62,6 +62,7 @@ export const useScladStore = defineStore('sclad', {
         },
         body: JSON.stringify(dto)
       });
+
       if (!result) return null;
       if (dto.page === 0) {
         this.setRemaimsPagination(result);

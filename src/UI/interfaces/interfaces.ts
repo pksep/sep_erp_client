@@ -5,7 +5,7 @@ import {
   ActionEntityTypes,
   EnumCompanyType,
   ModelComment
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 type listItem = {
@@ -30,8 +30,9 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
-export interface ITableProps<T extends string | number> {
+export interface ITableProps<T extends string | number = string> {
   selectedColumns?: Set<T>;
+  searchValue?: string;
 }
 
 export interface IModalActionEmit {
@@ -49,10 +50,6 @@ export interface ITableSelectEmit {
   (e: 'unmount-select', ids: number[]): void;
 }
 
-export interface ITableProps<T extends string | number> {
-  selectedColumns?: Set<T>;
-}
-
 export interface ITableItemSelected {
   isSelected: boolean;
 }
@@ -65,7 +62,9 @@ export interface ITableItemPopover {
   }[];
 }
 
-export interface ITableItemState extends IAttentionState, IDiscontinuedState {}
+export interface ITableItemState extends IAttentionState, IDiscontinuedState {
+  isLink?: boolean;
+}
 
 export interface IAttentionState {
   attention?: boolean;
@@ -150,7 +149,7 @@ export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalDescriptionEmit extends IYModalEmit {
-  (e: 'unmount-add', comment: ModelComment): void;
+  (e: 'unmount-change-first-comment', comment: ModelComment): void;
 }
 
 export interface IModalPromptMiniProps extends IDataTestidProp {

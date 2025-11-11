@@ -222,7 +222,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan } from '@pksep/zod-shared';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';

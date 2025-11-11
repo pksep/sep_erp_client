@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import useFile from '@/extensions/file/use-file';
 import { IBaseImageProps } from '@/UI/Files/interface';
-import { isImage } from '@sep-erp-server/zod-shared';
+import { isImage } from '@pksep/zod-shared';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const { getLoadFile } = useFile();

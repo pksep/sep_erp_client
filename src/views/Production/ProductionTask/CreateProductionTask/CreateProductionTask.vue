@@ -223,11 +223,7 @@ import {
 } from './interfaces/interface';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import { showMessage } from '@/utils/';
-import {
-  StockOrderType,
-  copyObject,
-  EntityTypes
-} from '@sep-erp-server/zod-shared';
+import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -418,18 +414,38 @@ const saveProductionTask = async (isNew = true) => {
     : { productionTaskId: props.productionTaskId, productionOperationPos };
 
   state.loader = true;
-  const result = await (isNew
-    ? productionTaskStore.fetchCreateProductionTask(data)
-    : productionTaskStore.addingProductionTask(data));
 
-  showMessage(
-    '',
-    result ? 'Производственное задание успешно создано' : 'Ошибка при создании',
-    result ? 's' : 'e'
-  );
+  if (isNew) {
+    const result = await productionTaskStore.fetchCreateProductionTask(data);
 
-  if (isNew && result) setTimeout(() => window.location.reload(), 1000);
-  if (!isNew) emits('unmount-add-position');
+    if (result) {
+      showMessage('', 'Производственное задание успешно создано', 's');
+      setTimeout(() => window.location.reload(), 1000);
+    } else {
+      showMessage('', 'Ошибка при создании', 'e');
+    }
+  } else {
+    const promises = data.productionOperationPos.map(pos =>
+      productionTaskStore.addingProductionTaskPositions({
+        type: state.productionOperationType,
+        production_task_id: data.productionTaskId,
+        operation_positions: pos.operationPositions,
+        quantity: pos.quantity,
+        idx: pos.idx,
+        ass_id: pos.id,
+        metall_id: pos.id
+      })
+    );
+
+    const results = await Promise.all(promises);
+    const result = results.every(Boolean);
+    if (result) {
+      showMessage('', 'Позиция успешно создано', 's');
+      emits('unmount-add-position');
+    } else {
+      showMessage('', 'Ошибка при создании', 'e');
+    }
+  }
 
   setTimeout(() => (state.loader = false), 1000);
 };

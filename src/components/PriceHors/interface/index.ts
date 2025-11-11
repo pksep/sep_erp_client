@@ -1,4 +1,4 @@
-import { ModelNormHours } from '@sep-erp-server/zod-shared';
+import { ModelNormHours } from '@pksep/zod-shared';
 
 export interface PriceHorsTable {
   hoursElements: ModelNormHours[];

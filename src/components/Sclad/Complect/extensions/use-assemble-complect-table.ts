@@ -20,7 +20,7 @@ import {
   ModelAssemble,
   moreMinusNum,
   OrderTypeEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import {
   nextTick,
@@ -321,7 +321,8 @@ const useAssembleComplectTable = (
       id: assemble.id,
       attention: assemble?.cbed?.attention || false,
       kits,
-      comment: assemble.comment
+      comment: assemble.comment,
+      startTime: assemble.actualOperationPos?.start_time || null
     };
   };
 

@@ -516,7 +516,7 @@ import {
   dateToTimestampFormat,
   ModelCompany,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IModalShComlitProps } from './interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';

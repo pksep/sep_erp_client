@@ -1,4 +1,4 @@
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export type ResultSearchType = {
   nameArea: string;

@@ -275,7 +275,7 @@
                       function: () => openDescription(shipments.description)
                     },
                     {
-                      value: 'Накладной на комплектацию',
+                      value: 'Накладная на комплектацию',
                       function: () => openWaybillModal(shipments)
                     }
                   ]"
@@ -645,7 +645,7 @@ import {
   ProductionTimeType,
   OperationTime,
   ModelProduct
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalDescription from '@/UI/ModalDescription';
@@ -653,7 +653,7 @@ import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { reactive, computed, watch, onMounted, nextTick } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { statusShipment } from '@sep-erp-server/zod-shared';
+import { statusShipment } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
@@ -870,15 +870,15 @@ const dateDifferenceHandle = (date1: string, date2: string) => {
 };
 
 const calculateProducitonTime = (operationTime: ProductionTimeType): string => {
-  if (!operationTime) return '0.00 / 0';
+  if (!operationTime) return getTimeFromMinute(0);
 
   const productionTime = new OperationTime(operationTime);
 
-  return `${Number((productionTime.count / 60).toFixed(2))} / ${Math.ceil(productionTime.count)}`;
+  return getTimeFromMinute(productionTime.count);
 };
 
 const calculateTotalProducitonTime = (entity: ModelProduct): string => {
-  if (!entity) return '0.00 / 0';
+  if (!entity) return getTimeFromMinute(0);
 
   const productionTimeAssemble = new OperationTime(
     entity.production_time_assemble
@@ -890,7 +890,7 @@ const calculateTotalProducitonTime = (entity: ModelProduct): string => {
   const totalProductionTime =
     productionTimeAssemble.count + productionTimeMetalloworking.count;
 
-  return `${Number((totalProductionTime / 60).toFixed(2))} / ${Math.ceil(totalProductionTime)}`;
+  return getTimeFromMinute(totalProductionTime);
 };
 
 const daysToGo = (isoDateString: string) => {

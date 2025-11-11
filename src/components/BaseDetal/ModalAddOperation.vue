@@ -373,7 +373,7 @@
           <YIcon name="printer" width="16" height="16" />
         </template>
 
-        <template #default>Печатать</template>
+        <template #default>Печать</template>
       </YButton>
     </div>
 
@@ -415,7 +415,7 @@ import {
   IModalAddOperationProps
 } from '@/components/BaseDetal/interfaces/interfaces';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import { IzdType, ModelOperation } from '@sep-erp-server/zod-shared';
+import { IzdType, ModelOperation } from '@pksep/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import printJS from 'print-js';
 import { showMessage } from '@/utils';

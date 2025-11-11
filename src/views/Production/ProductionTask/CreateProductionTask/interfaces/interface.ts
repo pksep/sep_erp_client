@@ -1,4 +1,4 @@
-import { SortReadinesEnum, StockOrderType } from '@sep-erp-server/zod-shared';
+import { SortReadinesEnum, StockOrderType } from '@pksep/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
 import { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';

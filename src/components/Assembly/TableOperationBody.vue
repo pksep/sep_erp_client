@@ -1,5 +1,9 @@
 <template>
-  <section :data-testid="props.dataTestid" class="assembly-operation">
+  <section
+    :data-testid="props.dataTestid"
+    class="assembly-operation"
+    id="assemble-operation"
+  >
     <div
       class="order-filter__with-filters"
       :data-testid="`${props.dataTestid}-WithFilters`"
@@ -11,6 +15,7 @@
         @unmount-select="orderFiltering"
         @unmount-type="typeOrderFiltering"
       />
+
       <div
         class="order-filter-wrapper__filters"
         :data-testid="`${props.dataTestid}-Filters`"
@@ -21,6 +26,7 @@
           :data-testid="`${props.dataTestid}-ParentFilter`"
           @unmount-select="unmountParentFilter"
         />
+
         <YFilterTag
           data-testid="DeficitCbed-Filters-Status"
           title="Статус: "
@@ -30,19 +36,21 @@
           @change="handleFilterTag"
         />
       </div>
+
       <div class="order-filter__section">
         <TableOperation
           class="order-filter__table"
+          is-assembly
+          data-testid="TableOperationBody-TableOperation-TableOperation"
           :table-header="operationTableHead"
           :table-body="state.assemblyOperationBodyItems"
           :selected="state.checkColumns"
           @unmount-search="handleSearch"
           @unmount-pagination="callPagination"
-          is-assembly
-          data-testid="TableOperationBody-TableOperation-TableOperation"
         />
       </div>
-      <div class="assembly-operation__buttons">
+
+      <div class="assembly-operation__buttons no-print">
         <YTooltip
           position="top-center"
           hint="Сначала закончите настройку столбцов"
@@ -59,6 +67,7 @@
             Столбцы для печати
           </YButton>
         </YTooltip>
+
         <YButton
           @click="uploadToExcel"
           size="small"
@@ -67,6 +76,7 @@
         >
           Экспорт в EXCEL
         </YButton>
+
         <YButton
           @click="shapeBid"
           disabled
@@ -77,19 +87,23 @@
         </YButton>
       </div>
     </div>
+
     <ShiftTransition>
       <ExportTable
         v-if="state.openPrint"
         translation-prefix="tableOperation"
-        class="assembly__print-choose"
+        class="assembly__print-choose no-print"
         :data-testid="`${props.dataTestid}`"
         :columns="assemblyOperationHeader"
         @unmount-cancel="state.openPrint = false"
         @unmount-select="unmountChooseColumns"
-        :elements="state.assemblyOperationBodyItems"
+        @unmount-print="unmountPrint"
       />
     </ShiftTransition>
   </section>
+
+  {{ state.checkColumns }}
+
   <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
 </template>
 
@@ -112,12 +126,9 @@ import { useShipmentStore } from '@/stores/shipments';
 import TableOperation from '@/components/Assembly/TableOperation.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import printJS from 'print-js';
 
-import {
-  AssembleStatus,
-  EntityTypes,
-  IzdType
-} from '@sep-erp-server/zod-shared';
+import { AssembleStatus, EntityTypes, IzdType } from '@pksep/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
@@ -200,6 +211,51 @@ watch([() => state.selectStatusOperation, () => state.parentData], async () => {
 
 const handlePrint = (): void => {
   state.openPrint = true;
+};
+
+const unmountPrint = (): void => {
+  // Получаем все исппользуемые стили
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map(node => node.outerHTML)
+    .join('\n');
+
+  printJS({
+    printable: 'assemble-operation',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Сборка',
+
+    style: `
+      ${styles}
+
+      @page {
+          size: A4 landscape !important;
+          margin: 10mm
+        }
+
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.65;
+        }
+        
+        body .link {
+          color: black !important;
+          text-decoration:none !important;
+        }
+
+        .no-print{
+          display: none !important;
+        }
+      }
+    `
+  });
 };
 
 const updateAssembleTypeOperation = async (): Promise<void> => {

@@ -8,7 +8,7 @@ import {
   ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onMounted, onUnmounted, reactive } from 'vue';
 
@@ -36,11 +36,14 @@ const useTableTaskByUser = (options?: IExtenstionOptions) => {
 
   const fetchTasks = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
-      const res = await productionTaskStore.fetchGetProductionTaskPagination({
-        page: state.page,
-        status: state.status,
-        responsibleUserIds: state.responsibleUserIds
-      });
+      const res =
+        await productionTaskStore.fetchGetProductionTaskWithOperationsPagination(
+          {
+            page: state.page,
+            status: state.status,
+            responsibleUserIds: state.responsibleUserIds
+          }
+        );
 
       if (!res) return;
 

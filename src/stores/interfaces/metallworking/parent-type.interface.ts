@@ -1,3 +1,3 @@
-import { IParentTypeInterface } from '@sep-erp-server/zod-shared';
+import { IParentTypeInterface } from '@pksep/zod-shared';
 
 export type ParentType = IParentTypeInterface[keyof IParentTypeInterface];

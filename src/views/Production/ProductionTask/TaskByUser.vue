@@ -12,7 +12,11 @@
           <div class="task-by-user__label-title">Дата:</div>
           <YCalendar is-small :set-date="date" @change="handleChangeDate" />
           <div class="task-by-user__label-title">Время:</div>
-          <YTimePicker v-model="date" hide-clear-button />
+          <YTimePicker
+            :model-value="date"
+            @update:model-value="newVal => (date = new Date(newVal))"
+            hide-clear-button
+          />
         </div>
         <Loader v-if="state.loader" data-testid="TaskByUser-Loader" />
 
@@ -50,7 +54,7 @@ import {
   StockOrderType,
   worksHors,
   calculateEndDate
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
@@ -59,7 +63,9 @@ const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
 const { date, handleChange: handleChangeDate } = useCalendar({
-  defaultDate: new Date()
+  defaultDate: await productionTaskStore
+    .getStartTime(+route.params.userId)
+    .then(res => new Date(res?.time || Date.now()))
 });
 
 const state = reactive<{
@@ -172,7 +178,7 @@ const getOperation = (
 
 const getTimeToProduction = (item: any): string => {
   const operation = item.userOperations?.current;
-  if (!operation) return '0 / 0';
+  if (!operation) return getTimeFromMinute(0);
   const timeInMinute = worksHors(operation, item.myQuantity);
 
   return getTimeFromMinute(timeInMinute);
@@ -204,7 +210,8 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
       position.workingPosition.assembleTime,
     relativeTime: position.workingPosition.relativeTime,
     descripiton: position.description,
-    idxByCurrentUser: position.idxByCurrentUser
+    idxByCurrentUser: position.idxByCurrentUser,
+    operationPosId: position.workingPosition.operationPosId
   };
 };
 
@@ -247,7 +254,20 @@ const init = async () => {
   state.loader = false;
 };
 
-watch(() => date.value, init, { immediate: true });
+watch(
+  () => date.value,
+  (newVal, oldVal) => {
+    if (oldVal && newVal.getDate() !== oldVal.getDate()) {
+      const updated = new Date(newVal);
+      updated.setHours(oldVal.getHours(), oldVal.getMinutes());
+
+      date.value = updated;
+    }
+
+    init();
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>
@@ -281,5 +301,9 @@ watch(() => date.value, init, { immediate: true });
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
   min-height: fit-content;
+}
+
+:deep(.date-picker-close-yui-kit) {
+  display: none !important;
 }
 </style>

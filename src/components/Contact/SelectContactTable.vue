@@ -129,7 +129,7 @@ import { handleScroll } from '@/utils/pagination';
 import { useContactsStore } from '@/stores/contacts';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ISelectContactTableProps } from '@/components/Contact/interfaces/interface';
-import { EnumCompanyType, ModelContact } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, ModelContact } from '@pksep/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
 import { Table } from 'sep-yui';

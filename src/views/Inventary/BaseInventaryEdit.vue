@@ -15,7 +15,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { showMessage } from '@/utils';
 import { useInventaryStore } from '@/stores/inventary';
@@ -75,9 +75,7 @@ const saveInventary = async (formData: FormData): Promise<void> => {
 };
 
 const checkedUpdate = async () => {
-  if (route.params.copy == 'false') {
-    state.entity.id = state.getOneNameInventary.id;
-  }
+  state.entity.id = state.getOneNameInventary.id;
 
   state.entity.name = state.getOneNameInventary.name;
   state.entity.deliveryTime = state.getOneNameInventary.delivery_time;

@@ -28,7 +28,7 @@
         :working-type="state.workingType"
         :page="state.page"
         :search-string="state.searchString"
-        :type-operation-id="state.filters?.typeOperationId"
+        :type-operation-ids="state.filters?.typeOperationIds"
         :total-time-per-item="state.totalTimePerItem"
         :total-remaining-time="state.totalRemainingTime"
         :total-time="state.totalTime"
@@ -38,11 +38,11 @@
       />
     </div>
 
-    <div data-testid="OnlineBoard-btnControl" class="action-buttons">
+    <div data-testid="OnlineBoard-btnControl" class="action-buttons no-print">
       <YButton
         data-testid="OnlineBoard-PrintButton"
-        @click="printPage"
         size="small"
+        @click="printPage"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
@@ -60,7 +60,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
+import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -159,7 +159,7 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
   const parametrs = {
     page: state.page,
     workingType: state.workingType,
-    typeOperationId: state.filters.typeOperationId,
+    typeOperationIds: state.filters.typeOperationIds,
     employeIds: state.filters.employeIds,
     range: range,
     searchStr: state.searchString,
@@ -186,9 +186,11 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
-    state.totalTimePerItem = res.resultTime.totalTimePerItem;
-    state.totalTime = res.resultTime.totalTime;
-    state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    if (res.resultTime) {
+      state.totalTimePerItem = res.resultTime.totalTimePerItem;
+      state.totalTime = res.resultTime.totalTime;
+      state.totalRemainingTime = res.resultTime.totalRemainingTime;
+    }
   }
 
   state.loader = false;
@@ -235,10 +237,12 @@ const printPage = () => {
         'result-row'
       ],
       style: `
+
       @media print {
         * {
           overflow: visible !important;
           height: auto !important;
+          position: static !important;
         }
         body {
           zoom: 0.7;

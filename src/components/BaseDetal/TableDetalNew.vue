@@ -68,7 +68,7 @@ import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 import type { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import type { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
-import type { ModelDetal } from '@sep-erp-server/zod-shared';
+import type { ModelDetal } from '@pksep/zod-shared';
 import type { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 

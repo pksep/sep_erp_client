@@ -66,7 +66,7 @@
 import { computed, nextTick, reactive, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 import { IModalProductionTaskProps } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import ModalRight from '@/UI/ModalRight.vue';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
@@ -81,7 +81,8 @@ const {
   paginationFetch,
   state: stateTaskTable,
   unmountSearchValue,
-  unmountChangeStatus
+  unmountChangeStatus,
+  reset
 } = useTaskTable({
   decorators: {
     fetch: calle => {
@@ -149,6 +150,8 @@ watch(
   async () => {
     if (props.open) {
       init();
+    } else {
+      reset();
     }
   }
 );

@@ -1,4 +1,3 @@
-import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -6,8 +5,9 @@ import {
   EnumRequisitesUserType,
   StatusStockOrderEnum,
   statusWorkingsDeficit,
-  EnumSubdivision
-} from '@sep-erp-server/zod-shared';
+  EnumSubdivision,
+  StockOrderType
+} from '@pksep/zod-shared';
 
 export default {
   views: {
@@ -35,6 +35,14 @@ export default {
       orderedForProduction: 'Ordered for Production',
       actualStock: 'Actual Stock'
     }
+  },
+  userMenu: {
+    profile: 'Profile',
+    qrAuth: 'QR Authorization',
+    theme: 'Dark Theme',
+    options: 'Settings',
+    help: 'Help',
+    exit: 'Exit'
   },
   revision: {
     quantityShort: 'Quantity:',
@@ -287,6 +295,15 @@ export default {
     [EntityTypes.detal]: 'Parts',
     [EntityTypes.material]: 'Materials'
   },
+  revisionEntityTypes: {
+    product: 'Products',
+    cbed: 'Assemblies',
+    detal: 'Details',
+    material: 'Materials',
+    instrument: 'Instruments',
+    equipment: 'Equipments',
+    inventary: 'Inventaries'
+  },
   staff: {
     table: {
       headers: {
@@ -450,9 +467,8 @@ export default {
           assembly: 'Assembly'
         },
         providerType: {
-          [OrderToWayProviderEnum.metallowirking]: 'Metalloworking',
-          [OrderToWayProviderEnum.assembly]: 'Assembly',
-          [OrderToWayProviderEnum.company]: 'Company'
+          [StockOrderType.metall]: 'Metalloworking',
+          [StockOrderType.ass]: 'Assembly'
         }
       },
       tooltip: {

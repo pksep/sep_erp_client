@@ -53,10 +53,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import {
-  moreMinusNum,
-  ProductionOperationType
-} from '@sep-erp-server/zod-shared';
+import { moreMinusNum, ProductionOperationType } from '@pksep/zod-shared';
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
 import { onMounted, reactive } from 'vue';

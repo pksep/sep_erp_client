@@ -24,6 +24,7 @@
           @change="handleSelectUser"
         />
         <YBaseFilter
+          v-model="state.defaultSelectedOperations"
           title="Вид операции:"
           no-option-text="Все"
           default-option="Все"
@@ -80,12 +81,7 @@ import {
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import {
-  EntityTypes,
-  ModelOperation,
-  ModelUser,
-  StockOrderType
-} from '@sep-erp-server/zod-shared';
+import { EntityTypes, ModelUser, StockOrderType } from '@pksep/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { unwrapTitle } from '@/utils';
@@ -116,11 +112,12 @@ const countProductionReandessToComplectation = computed(
 
 const state = reactive<IStateBoardFilter>({
   keyModalUser: null,
-  defaultOption: undefined,
+  defaultOption: [],
+  defaultSelectedOperations: [],
   filterObject: {
     range: { start: null, end: null },
     productionWorkType: props.workingType,
-    typeOperationId: null,
+    typeOperationIds: [],
     employeIds: Number(route.query.userIdByProductionTask)
       ? [Number(route.query.userIdByProductionTask)]
       : [],
@@ -177,9 +174,17 @@ watch(
   }
 );
 
-const unmountWorkingOperation = (oper: ModelOperation) => {
-  state.filterObject.typeOperationId =
-    state.operations.find(operation => operation.key === oper)?.id || null;
+const unmountWorkingOperation = (operationNames?: string) => {
+  if (typeof operationNames === 'string') {
+    const names = new Set(operationNames.split(','));
+
+    state.filterObject.typeOperationIds = state.operations
+      .filter(item => names.has(item.key))
+      .map(item => item?.id);
+  } else {
+    state.filterObject.typeOperationIds = [];
+  }
+
   emit('unmount', state.filterObject);
 };
 
@@ -261,7 +266,7 @@ onMounted(async () => {
   );
 
   if (initialUser) {
-    state.defaultOption = initialUser.login;
+    state.defaultOption = [initialUser.login];
   }
 
   emit('unmount', state.filterObject);

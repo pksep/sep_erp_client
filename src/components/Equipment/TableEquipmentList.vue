@@ -70,7 +70,7 @@ import {
   ParametrsType
 } from '@/UI/types/pagination-table';
 import { ITableEquipmentList } from '@/components/Equipment/interfaces/interfaces';
-import { ModelEquipment } from '@sep-erp-server/zod-shared';
+import { ModelEquipment } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<ITableEquipmentList>(), {
   hiddenIds: () => [],

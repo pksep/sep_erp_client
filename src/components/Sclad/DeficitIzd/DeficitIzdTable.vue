@@ -279,7 +279,7 @@
 
         <!-- Дата по срочности -->
         <YTableTd
-          class="deficit-izd-table__td"
+          class="deficit-izd-table__td center"
           data-testid="DeficitIzdTable-Row-DateUrgency"
         >
           {{ product.dateByUrgency }}
@@ -287,7 +287,7 @@
 
         <!-- Дата плановой отгрузки -->
         <YTableTd
-          class="deficit-izd-table__td"
+          class="deficit-izd-table__td center"
           data-testid="DeficitIzdTable-Row-DateShipments"
         >
           {{ product.datePlane }}
@@ -417,7 +417,7 @@ import {
   dateToFormat,
   ModelProductDeficit,
   statusWorkingsDeficit
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

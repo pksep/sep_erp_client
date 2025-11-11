@@ -5,7 +5,7 @@ import {
   ModelUser,
   ProductionOperationType,
   StatusProductionTaskEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
   id: number;
@@ -64,6 +64,7 @@ export interface IExecutiveBodyProps {
   relativeTime?: number;
   idxByCurrentUser?: number;
   fabricationTime?: number;
+  operationPosId?: number;
 }
 
 export interface IExecutiveContentProps {

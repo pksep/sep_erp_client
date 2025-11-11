@@ -323,6 +323,7 @@
                   class="minor"
                   :min="item.maxAvailable ? 1 : 0"
                   :max="item.maxAvailable"
+                  is-integer
                 />
               </YTableTd>
               <!-- Свое кол-во -->
@@ -412,7 +413,7 @@ import {
   moreMinusNum,
   movingPositionsInArray,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import AvaTable from '@/UI/AvaTable';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

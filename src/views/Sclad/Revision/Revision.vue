@@ -5,7 +5,7 @@
       <div class="revision__switch">
         <YSwitch
           :items="state.arrData"
-          :default-value="$tt('entityTypes', state.typeObject)"
+          :default-value="$tt('revisionEntityTypes', state.typeObject)"
           @change="({ index }) => changeTypeObject(index)"
           data-testid="Revision-Switch"
         />
@@ -19,10 +19,10 @@
       </p>
       <div class="revision__tables" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
-          v-if="state.typeObject === EntityTypes.product"
+          v-if="state.typeObject === RevisionEntityTypes.product"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="$tt('revision.table.search')"
-          :type-object="EntityTypes.product"
+          :type-object="RevisionEntityTypes.product"
           :total-count="state.allProductsCount"
           :items="state.allProduct"
           :title="$tt('entityNames.product')"
@@ -33,10 +33,10 @@
           @unmount-click="unmountClickTable"
         />
         <TableRevisionPagination
-          v-if="state.typeObject === EntityTypes.cbed"
+          v-if="state.typeObject === RevisionEntityTypes.cbed"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
-          :type-object="EntityTypes.cbed"
+          :type-object="RevisionEntityTypes.cbed"
           :total-count="state.totalCbedCount"
           :items="state.allCbed"
           :title="`${$tt('entityNames.cbed')} ${$tt('revision.cbedTableTitle')}`"
@@ -47,10 +47,10 @@
           @unmount-click="unmountClickTable"
         />
         <TableRevisionPagination
-          v-if="state.typeObject === EntityTypes.detal"
+          v-if="state.typeObject === RevisionEntityTypes.detal"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
           :is-type-changed="state.isTypeChanged"
-          :type-object="EntityTypes.detal"
+          :type-object="RevisionEntityTypes.detal"
           :total-count="state.allDetalCount"
           :items="state.allDetal"
           :title="`${$tt('entityNames.detal')} ${$tt('revision.detalTableTitle')}`"
@@ -61,10 +61,10 @@
           @unmount-dbl-click="unmountDetalTable"
         />
         <TableRevisionPagination
-          v-if="state.typeObject === EntityTypes.material"
+          v-if="state.typeObject === RevisionEntityTypes.material"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
-          :type-object="EntityTypes.material"
+          :type-object="RevisionEntityTypes.material"
           :total-count="state.getMaterialCount"
           :items="state.getAllMaterials"
           :title="$tt('entityNames.material')"
@@ -74,16 +74,51 @@
           @unmount-clear-data="materialStore.clearMaterial"
           @unmount-dbl-click="unmountMaterialTable"
         />
+        <TableRevisionPagination
+          v-if="state.typeObject === RevisionEntityTypes.instrument"
+          :is-type-changed="state.isTypeChanged"
+          :search-string-placeholder="$tt('revision.table.searchMaterial')"
+          :type-object="RevisionEntityTypes.instrument"
+          :total-count="state.getInstrumentCount"
+          :items="state.getAllInstruments"
+          :title="$tt('entityNames.instrument')"
+          data-testid="Revision-TableRevisionPagination-Instruments"
+          @unmount="unmountTable"
+          @unmount-click="unmountClickTable"
+          @unmount-clear-data="instrumentStore.clearInstrument"
+          @unmount-dbl-click="unmountInstrumentTable"
+        />
 
-        <TableHistoryRevision
-          v-if="state.typeObject != EntityTypes.material"
-          ref="tableRevisionRef"
-          :selected-item-name="state.selectedItemName"
-          :type-object="state.typeObject"
-          data-testid="Revision-HistoryTable"
+        <TableRevisionPagination
+          v-if="state.typeObject === RevisionEntityTypes.equipment"
+          :is-type-changed="state.isTypeChanged"
+          :search-string-placeholder="$tt('revision.table.searchMaterial')"
+          :type-object="RevisionEntityTypes.equipment"
+          :total-count="state.getEquipmentCount"
+          :items="state.getAllEquipment"
+          :title="$tt('entityNames.equipment')"
+          data-testid="Revision-TableRevisionPagination-equipments"
+          @unmount="unmountTable"
+          @unmount-click="unmountClickTable"
+          @unmount-clear-data="equipmentStore.clearEquipment"
+          @unmount-dbl-click="unmountEquipmentTable"
+        />
+
+        <TableRevisionPagination
+          v-if="state.typeObject === RevisionEntityTypes.inventary"
+          :is-type-changed="state.isTypeChanged"
+          :search-string-placeholder="$tt('revision.table.searchMaterial')"
+          :type-object="RevisionEntityTypes.inventary"
+          :total-count="state.getInventaryCount"
+          :items="state.getAllInventaries"
+          :title="$tt('entityNames.inventary')"
+          data-testid="Revision-TableRevisionPagination-inventaries"
+          @unmount="unmountTable"
+          @unmount-click="unmountClickTable"
+          @unmount-clear-data="inventaryStore.clearInventary"
+          @unmount-dbl-click="unmountInventaryTable"
         />
         <TableHistoryRevision
-          v-else
           ref="tableRevisionRef"
           :selected-item-name="state.selectedItemName"
           :type-object="state.typeObject"
@@ -117,11 +152,29 @@
       :id="state.parametrs.material"
       @unmount-close="state.openModal.material = false"
     />
+    <ModalInstrumentInformation
+      :open="state.openModal.instrument"
+      :id="state.parametrs.instrument"
+      @unmount-close="state.openModal.instrument = false"
+      :data-testid="`Revision-ModalInstrument`"
+    />
+    <ModalInventaryInformation
+      :open="state.openModal.inventary"
+      :id="state.parametrs.inventary"
+      @unmount-close="state.openModal.inventary = false"
+      :data-testid="`Revision-ModalInventary`"
+    />
+    <ModalEquipmentInformation
+      :open="state.openModal.equipment"
+      :id="state.parametrs.equipment"
+      @unmount-close="state.openModal.equipment = false"
+      :data-testid="`Revision-ModalEquipment`"
+    />
     <Loader v-if="state.loader" data-testid="Revision-Loader" />
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, ref, onBeforeMount, watchEffect } from 'vue';
+import { reactive, computed, ref, onBeforeMount } from 'vue';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
@@ -140,12 +193,21 @@ import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPa
 import TableHistoryRevision from '@/components/Sclad/Revision/TableHistoryRevision.vue';
 
 import {
-  EntityTypes,
   ModelCbed,
   ModelDetal,
+  ModelEquipment,
+  ModelInstrument,
   ModelMaterial,
-  ModelProduct
-} from '@sep-erp-server/zod-shared';
+  ModelNameInstrument,
+  ModelProduct,
+  RevisionEntityTypes
+} from '@pksep/zod-shared';
+import { useInstrumentStore } from '@/stores/instrument';
+import { useEquipmentStore } from '@/stores/equipment';
+import { useInventaryStore } from '@/stores/inventary';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
+import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';
 
 const route = useRoute();
 
@@ -154,14 +216,20 @@ const detalStore = useDetalStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const materialStore = useMaterialStore();
+const instrumentStore = useInstrumentStore();
+const equipmentStore = useEquipmentStore();
+const inventaryStore = useInventaryStore();
 
 const state = reactive({
   loader: false,
   arrData: [
-    $tt('entityTypes', EntityTypes.product),
-    $tt('entityTypes', EntityTypes.cbed),
-    $tt('entityTypes', EntityTypes.detal),
-    $tt('entityTypes', EntityTypes.material)
+    $tt('revisionEntityTypes', RevisionEntityTypes.product),
+    $tt('revisionEntityTypes', RevisionEntityTypes.cbed),
+    $tt('revisionEntityTypes', RevisionEntityTypes.detal),
+    $tt('revisionEntityTypes', RevisionEntityTypes.material),
+    $tt('revisionEntityTypes', RevisionEntityTypes.instrument),
+    $tt('revisionEntityTypes', RevisionEntityTypes.equipment),
+    $tt('revisionEntityTypes', RevisionEntityTypes.inventary)
   ],
   isTypeChanged: false,
   selectItem: 1,
@@ -170,16 +238,22 @@ const state = reactive({
     cbed: false,
     detal: false,
     product: false,
-    material: false
+    material: false,
+    instrument: false,
+    equipment: false,
+    inventary: false
   },
   parametrs: {
     product: null,
     cbed: null,
     detal: null,
-    material: null
+    material: null,
+    instrument: null,
+    equipment: null,
+    inventary: null
   },
   entity: null,
-  typeObject: '',
+  typeObject: RevisionEntityTypes.product,
   selectedItemName: '',
   selectedObjectId: null,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
@@ -189,7 +263,13 @@ const state = reactive({
   allProduct: computed(() => productStore.allProduct),
   allProductsCount: computed(() => productStore.allProductsCount),
   allDetal: computed(() => detalStore.allDetal),
-  allDetalCount: computed(() => detalStore.allDetalCount)
+  allDetalCount: computed(() => detalStore.allDetalCount),
+  getAllInstruments: computed(() => instrumentStore.allInstruments),
+  getInstrumentCount: computed(() => instrumentStore.allInstrumentCount),
+  getAllEquipment: computed(() => equipmentStore.allEquipment),
+  getEquipmentCount: computed(() => equipmentStore.allEquipmentCount),
+  getAllInventaries: computed(() => inventaryStore.getInventary),
+  getInventaryCount: computed(() => inventaryStore.getInventaryCount)
 });
 const tableRevisionRef = ref(null);
 
@@ -211,6 +291,23 @@ const unmountCbedTable = async (data: ModelCbed): Promise<void> => {
 const unmountMaterialTable = async (data: ModelMaterial): Promise<void> => {
   state.parametrs.material = data.id;
   state.openModal.material = true;
+};
+
+const unmountInstrumentTable = async (
+  data: ModelNameInstrument
+): Promise<void> => {
+  state.parametrs.instrument = data.id;
+  state.openModal.instrument = true;
+};
+
+const unmountEquipmentTable = async (data: ModelEquipment): Promise<void> => {
+  state.parametrs.equipment = data.id;
+  state.openModal.equipment = true;
+};
+
+const unmountInventaryTable = async (data: ModelInstrument): Promise<void> => {
+  state.parametrs.instrument = data.id;
+  state.openModal.instrument = true;
 };
 
 const unmountClickTable = async (data: any): Promise<void> => {
@@ -240,31 +337,31 @@ const unmountTable = async (data: any): Promise<void> => {
   showMessage('', 'Произошла ошибка при изменении количества', 'e');
 };
 
-watchEffect(() => {
-  state.arrData = [
-    $tt('entityTypes', EntityTypes.product),
-    $tt('entityTypes', EntityTypes.cbed),
-    $tt('entityTypes', EntityTypes.detal),
-    $tt('entityTypes', EntityTypes.material)
-  ];
-});
-
 const filterType = (inx: number): void | boolean => {
   state.selectItem = inx;
 
   state.loader = true;
   switch (state.selectItem) {
     case 0:
-      state.typeObject = EntityTypes.product;
+      state.typeObject = RevisionEntityTypes.product;
       break;
     case 1:
-      state.typeObject = EntityTypes.cbed;
+      state.typeObject = RevisionEntityTypes.cbed;
       break;
     case 2:
-      state.typeObject = EntityTypes.detal;
+      state.typeObject = RevisionEntityTypes.detal;
       break;
     case 3:
-      state.typeObject = EntityTypes.material;
+      state.typeObject = RevisionEntityTypes.material;
+      break;
+    case 4:
+      state.typeObject = RevisionEntityTypes.instrument;
+      break;
+    case 5:
+      state.typeObject = RevisionEntityTypes.equipment;
+      break;
+    case 6:
+      state.typeObject = RevisionEntityTypes.inventary;
       break;
     default:
       return false;
@@ -277,30 +374,45 @@ onBeforeMount(async () => {
   const entityId = Number(route.params.entityId);
 
   switch (route.params.entityType) {
-    case EntityTypes.product:
+    case RevisionEntityTypes.product:
       filterType(0);
       state.entity = await productStore.getAllProductById({
         id: entityId,
         modelsInclude: []
       });
       break;
-    case EntityTypes.cbed:
+    case RevisionEntityTypes.cbed:
       filterType(1);
       state.entity = await cbedStore.getOneCbEdById({
         id: entityId,
         modelsInclude: []
       });
       break;
-    case EntityTypes.detal:
+    case RevisionEntityTypes.detal:
+      filterType(2);
       state.entity = await detalStore.getOneDetal({
         id: entityId,
         modelsInclude: []
       });
-      filterType(2);
-
       break;
-    case EntityTypes.material:
+    case RevisionEntityTypes.material:
       filterType(3);
+      state.entity = await materialStore.fetchGetOneMaterial({
+        id: entityId,
+        light: true
+      });
+      break;
+    case RevisionEntityTypes.instrument:
+      filterType(4);
+      state.entity = await instrumentStore.fetchOneNameInstrument(entityId);
+      break;
+    case RevisionEntityTypes.equipment:
+      filterType(5);
+      state.entity = await equipmentStore.fetchOneEquipment(entityId);
+      break;
+    case RevisionEntityTypes.inventary:
+      filterType(6);
+      state.entity = await inventaryStore.fetchOneInventary(entityId);
       break;
     default:
       filterType(0);

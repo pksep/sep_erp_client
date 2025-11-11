@@ -14,34 +14,41 @@
           class="coming-to-sclad__filters"
           data-testid="ComingToSclad-Main-Filters"
         >
-          <YCalendar
-            class="coming-to-sclad__calendar"
-            is-range
-            data-testid="ComingToSclad-Main-Filters-Calendar"
-            :range
-            @change="handleRange"
-          />
-
-          <YFilterTag
-            class="coming-to-sclad__filter"
-            data-testid="ComingToSclad-Main-Filters-Type"
-            :options="stateComingToSclad.optionsTypeComing"
-            :title="`${$t('comingToSclad.filters.provider')}:`"
-            @change="unmountFilter"
-          />
+          <YTooltip
+            hint="Дата прихода"
+            position="top-center"
+            data-testid="ComingToSclad-Main-Filters-Tooltip"
+          >
+            <YCalendar
+              is-range
+              class="coming-to-sclad__calendar"
+              data-testid="ComingToSclad-Main-Filters-Tooltip-Calendar"
+              :range
+              @change="handleRange"
+            />
+          </YTooltip>
         </div>
 
         <div
           class="coming-to-sclad__content"
-          data-testid="ComingToSclad-Content"
+          data-testid="ComingToSclad-Main-Content"
         >
           <div
             class="coming-to-sclad__table-wrapper"
-            data-testid="ComingToSclad-Content-TableWrapper"
+            data-testid="ComingToSclad-Main-Content-TableWrapper"
           >
+            <YSwitch
+              class="coming-to-sclad__switch"
+              data-testid="ComingToSclad-Main-Content-TableWrapper-Switch"
+              theme="contrast"
+              :items="switchType"
+              :default-value="selecteSwitchLabel"
+              @change="unmountSwitch"
+            />
+
             <ComingToScladTable
               class="coming-to-sclad__table"
-              data-testid="ComingToSclad-Content-TableWrapper-Table"
+              data-testid="ComingToSclad-Main-Content-TableWrapper-Table"
               :waybills="state.getAllWaybills"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -50,12 +57,12 @@
 
           <div
             class="coming-to-sclad__buttons"
-            data-testid="ComingToSclad-Content-Buttons"
+            data-testid="ComingToSclad-Main-Content-Buttons"
           >
             <YButton
               class="coming-to-sclad__button"
               size="small"
-              data-testid="ComingToSclad-Content-Buttons-Print"
+              data-testid="ComingToSclad-Main-Content-Buttons-Print"
               @click="handlePrint"
             >
               <template #left-icon>
@@ -64,7 +71,7 @@
                   width="16"
                   height="16"
                   name="printer"
-                  data-testid="ComingToSclad-Content-Buttons-Print-Icon"
+                  data-testid="ComingToSclad-Main-Content-Buttons-Print-Icon"
                 />
               </template>
 
@@ -73,33 +80,41 @@
               </template>
             </YButton>
 
-            <YButton
-              class="coming-to-sclad__button"
-              size="small"
-              data-testid="ComingToSclad-Content-Buttons-Parish"
-              @click="handleComing"
+            <YTooltip
+              position="top-center"
+              data-testid="ComingToSclad-Main-Content-Tooltip"
+              :is-can-show="isShowTooltipCreateButton"
+              :hint="createButtonHint"
             >
-              {{ $t('comingToSclad.buttons.parish') }}
-            </YButton>
+              <YButton
+                class="coming-to-sclad__button"
+                size="small"
+                data-testid="ComingToSclad-Main-Content-Tooltip-Buttons-Parish"
+                :disabled="!hasAccess"
+                @click="handleComing"
+              >
+                {{ $t('comingToSclad.buttons.parish') }}
+              </YButton>
+            </YTooltip>
           </div>
         </div>
       </div>
 
       <ModalDescription
-        data-testid="ComingToSclad-Modal-Description"
+        data-testid="ComingToSclad-ModalDescription"
         :open="state.isShowdescription"
         @unmount-close="unmountDescription"
         :parametrs="state.description"
       />
       <ModalUpComing
-        data-testid="ComingToSclad-Modal-UpdateComing"
+        data-testid="ComingToSclad-ModalUpdateComing"
         :open="state.isShowWaybillModal"
         :order="state.order"
         @unmount-close="unmountCloseUpComing"
       />
 
       <ModalComing
-        data-testid="ComingToSclad-Modal-Coming"
+        data-testid="ComingToSclad-ModalComing"
         :open="state.isShowComingModal"
         :loader="true"
         @unmount-close="unmountCloseComing"
@@ -110,8 +125,6 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
-import { WaybilTypeComingEnums } from '@sep-erp-server/zod-shared';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { reactive, computed, onMounted, onUnmounted } from 'vue';
@@ -122,17 +135,27 @@ import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTa
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
+import { WaybilTypeComingEnums } from '@pksep/zod-shared';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
+
+const props = defineProps<{
+  q?: string;
+  rangeStart?: string | null;
+  rangeEnd?: string | null;
+  type?: WaybilTypeComingEnums;
+}>();
 
 const {
   range,
   handleRange,
   fetchWaybill,
   callPagination,
-  state: stateComingToSclad,
-  handleChangeTypeComing
+  switchType,
+  unmountSwitch,
+  selecteSwitchLabel,
+  unmountSearch
 } = useComingToSclad({
   decorators: {
     fetch: calle => {
@@ -145,60 +168,52 @@ const {
         }
       };
     }
+  },
+  filters: {
+    q: props.q,
+    rangeStart: props.rangeStart
+      ? new Date(props.rangeStart)
+      : props.rangeStart === null
+        ? null
+        : undefined,
+    rangeEnd: props.rangeEnd
+      ? new Date(props.rangeEnd)
+      : props.rangeEnd === null
+        ? null
+        : undefined,
+    type: props.type
   }
 });
 
 const state = reactive({
-  searchStr: '',
-  currentPage: 0,
-  range: null,
-  isScrolling: false,
-
-  top: '100%',
-  left: '-5%',
-  bottom: 'auto',
-
   isShowWaybillModal: false,
   isShowComingModal: false,
 
-  detals_order: [],
-  span: null,
   order: null,
   isShowFileModal: false,
 
   description: '',
   isShowdescription: false,
-  key_description: random(1, 999),
-
-  key_coming: random(1, 999),
-  show_coming: false,
 
   loader: false,
-  parametrs: 0,
-  key_up_coming: null,
   getAllWaybills: computed(() => waybillsStore.getAllWaybills),
-  getAllWaybillsCount: computed(() => waybillsStore.getAllWaybillsCount),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'sclad',
-      'changeEverything',
-      'receiptsWarehouseForSuppliersAndProduction',
-      true
-    )
-  )
+  getAllWaybillsCount: computed(() => waybillsStore.getAllWaybillsCount)
 });
 
-const unmountSearch = (value: string): void => {
-  stateComingToSclad.searchString = value;
-};
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess(
+    'sclad',
+    'changeEverything',
+    'receiptsWarehouseForSuppliersAndProduction',
+    true
+  )
+);
 
-const unmountFilter = (value: WaybilTypeComingEnums[]): void => {
-  if (value.length !== 0) {
-    handleChangeTypeComing(value);
-  } else {
-    handleChangeTypeComing([]);
-  }
-};
+const createButtonHint = computed(() => {
+  return !hasAccess.value ? 'Нет прав на создание' : '';
+});
+
+const isShowTooltipCreateButton = computed(() => !hasAccess.value);
 
 const unmountCloseUpComing = (): void => {
   state.isShowWaybillModal = false;
@@ -239,7 +254,8 @@ onUnmounted(() => {
 
 <style scoped>
 .coming-to-sclad__content,
-.coming-to-sclad__main {
+.coming-to-sclad__main,
+.coming-to-sclad__table-wrapper {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -259,10 +275,6 @@ onUnmounted(() => {
   min-height: auto;
 }
 
-.coming-to-sclad__filter {
-  width: 200px;
-}
-
 .coming-to-sclad__table-wrapper {
   padding: 10px;
   border-radius: 10px;
@@ -271,7 +283,7 @@ onUnmounted(() => {
 }
 
 .coming-to-sclad__table {
-  max-height: calc(100vh - 285px);
+  max-height: calc(100vh - 330px);
 }
 
 .coming-to-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
@@ -286,5 +298,9 @@ onUnmounted(() => {
 
 .coming-to-sclad__buttons button.coming-to-sclad__button {
   padding: 10.5px 13px;
+}
+
+.coming-to-sclad__switch {
+  align-self: flex-start;
 }
 </style>

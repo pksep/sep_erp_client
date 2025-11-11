@@ -81,7 +81,7 @@
           <YTable
             data-testid="ComplectKit-Table-Main"
             class="complect-table"
-            :column-count="19"
+            :column-count="21"
             @unmount-scroll="callPaginationAssmeble"
           >
             <template #colspan>
@@ -91,6 +91,7 @@
               <col style="width: 70px" />
               <col style="width: 140px" />
               <col style="width: 256px" />
+              <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
@@ -150,6 +151,13 @@
                   rowspan="3"
                 >
                   Заказано
+                </YTableTh>
+                <YTableTh
+                  data-testid="ComplectKit-TableHeader-StartTime"
+                  rowspan="3"
+                  class="p-5"
+                >
+                  Начало работ
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-DueDate"
@@ -317,7 +325,7 @@
                     data-testid="ComplectKit-TableCell-Designation"
                     :rowspan="kitsLength(ass) + 1"
                   >
-                    {{ ass.cbed?.designation }}
+                    {{ ass.cbed?.designation || '-' }}
                   </YTableTd>
                   <!-- Designation -->
                   <YTableTd
@@ -342,6 +350,19 @@
                     {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
                   </YTableTd>
                   <!-- Ordered -->
+                  <YTableTd
+                    data-testid="ComplectKit-TableCell-StartTime"
+                    :rowspan="kitsLength(ass) + 1"
+                    class="center"
+                  >
+                    {{
+                      getLocalDateAndTime(
+                        ass.actualOperationPos?.start_time,
+                        true
+                      ) || '-'
+                    }}
+                  </YTableTd>
+                  <!-- Начало работ -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-DueDate"
                     :rowspan="kitsLength(ass) + 1"
@@ -561,18 +582,17 @@
         @unmount="unmountUncomplect"
       />
       <ModalListWaybillForStock
-        v-if="state.listWaybillKey && state.selectedAssembly?.id"
-        :key="state.listWaybillKey"
-        :stock_id="state.selectedAssembly.id"
-        :stock_type="'assembly'"
+        :open="state.listWaybillOpen"
+        :stock-id="state.selectedAssembly?.id"
         :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
+        @unmount-close="handleCloseListModal"
       />
       <ModalComments
         :entity-id="state.selectedEntityId"
         :entity-type="ActionEntityTypes.ass"
         :open="Boolean(state.selectedEntityId)"
         @unmount-close="unmountCloseModal"
-        @unmount-add="handleUpdateComment"
+        @unmount-change-first-comment="handleUpdateComment"
       />
       <ModalConfirm
         v-if="!!state.banId"
@@ -603,7 +623,7 @@ import {
   ModelUser,
   moreMinusNum,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalComplectKit from '@/components/Sclad/Complect/ComplectKit/ModalComplectKit';
 import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUncomplectKit';
@@ -629,6 +649,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import ModalComments from '@/UI/ModalComments.vue';
 import TableImage from '@/UI/TableImage.vue';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -680,7 +701,7 @@ const state = reactive({
   responsible_user: null,
   showModalUncomplect: false,
 
-  listWaybillKey: null,
+  listWaybillOpen: false,
   getAssembles: computed(() => assembleStore.getAssembles),
   getUsers: computed(() => usersStore.getUsers),
   getAssemblesCount: computed(() => assembleStore.getAssemblesCount),
@@ -815,6 +836,10 @@ const unmountComplect = async (haveChange: boolean): Promise<void> => {
   if (haveChange) {
     await clearAllKomplect();
   }
+};
+
+const handleCloseListModal = (): void => {
+  state.listWaybillOpen = false;
 };
 
 const returnOffsetInx = (inx: number): number => {
@@ -998,14 +1023,14 @@ const numShipmentsKit = ({ shipments }) => {
   return shipments.map(el => el.number_order).join(', ');
 };
 
-const openListWaybillForStock = assembly => {
+const openListWaybillForStock = (assembly: ModelAssemble) => {
   state.selectedAssembly = {
     ...assembly,
     assembly_kits: assembly.assembly_kits.filter(
       assembleKit => assembleKit.actual_spetificatoin
     )
   };
-  state.listWaybillKey = random(1, 999);
+  state.listWaybillOpen = true;
 };
 
 const paginationAssembleFetch = async () => {

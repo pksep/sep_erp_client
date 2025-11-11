@@ -1,49 +1,71 @@
 <template>
-  <YTableNew class="order-to-way-table" @unmount-scroll="unmountScroll">
+  <YTableNew
+    class="order-to-way-table"
+    :data-testid="dataTestid"
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
-      <YHeadTableRowNew class="order-to-way-table__head-row">
+      <YHeadTableRowNew
+        class="order-to-way-table__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
         <YTableTh
           class="order-to-way-table__th order-to-way-table__th_checkbox"
+          :data-testid="`${dataTestid}-HeadRow-ThCheckbox`"
         >
-          <div class="order-to-way-table__wrapper">
+          <div
+            class="order-to-way-table__wrapper"
+            :data-testid="`${dataTestid}-HeadRow-ThCheckbox-Wrapper`"
+          >
             <YCheckbox
+              v-model="state.isAllSelected"
               class="order-to-way-table__checkbox"
               size="small"
-              v-model="state.isAllSelected"
+              :data-testid="`${dataTestid}-HeadRow-ThCheckbox-Wrapper-Checkbox`"
               @change="handleSelectAll"
             />
           </div>
         </YTableTh>
 
-        <YTableTh class="order-to-way-table__th order-to-way-table__th_count">
+        <YTableTh
+          class="order-to-way-table__th order-to-way-table__th_count"
+          :data-testid="`${dataTestid}-HeadRow-ThCount`"
+        >
           №
         </YTableTh>
 
-        <YTableTh class="order-to-way-table order-to-way-table__th_number">
+        <YTableTh
+          class="order-to-way-table order-to-way-table__th_number"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+        >
           {{ $t('orderToWay.table.headers.number') }}
         </YTableTh>
 
-        <YTableTh class="order-to-way-table order-to-way-table__th_date-create">
+        <YTableTh
+          class="order-to-way-table order-to-way-table__th_date-create"
+          :data-testid="`${dataTestid}-HeadRow-ThDateCreate`"
+        >
           {{ $t('orderToWay.table.headers.dataCreate') }}
         </YTableTh>
 
-        <YTableTh class="order-to-way-table order-to-way-table__th_provider">
+        <YTableTh
+          class="order-to-way-table order-to-way-table__th_provider"
+          :data-testid="`${dataTestid}-HeadRow-ThProvider`"
+        >
           {{ $t('orderToWay.table.headers.provider') }}
         </YTableTh>
 
         <YTableTh
-          class="order-to-way-table order-to-way-table__th_name-provider"
-        >
-          {{ $t('orderToWay.table.headers.nameProveder') }}
-        </YTableTh>
-
-        <YTableTh
           class="order-to-way-table order-to-way-table__th_number-waybill"
+          :data-testid="`${dataTestid}-HeadRow-ThNumberWaybill`"
         >
           {{ $t('orderToWay.table.headers.numberWaybillAndDate') }}
         </YTableTh>
 
-        <YTableTh class="order-to-way-table order-to-way-table__th_sum">
+        <YTableTh
+          class="order-to-way-table order-to-way-table__th_sum"
+          :data-testid="`${dataTestid}-HeadRow-ThSum`"
+        >
           {{ $t('orderToWay.table.headers.sum') }}
         </YTableTh>
       </YHeadTableRowNew>
@@ -51,10 +73,11 @@
 
     <template #search>
       <YSearch
-        show-history
         v-model="state.searchString"
-        :placeholder="$t('orderToWay.table.search.placeholder')"
+        show-history
         class="order-to-way-table__search"
+        :data-testid="`${dataTestid}-Search`"
+        :placeholder="$t('orderToWay.table.search.placeholder')"
         @enter="handleSearch"
         @choosed="handleSearch"
       />
@@ -62,20 +85,34 @@
 
     <template #body>
       <template v-for="(material, idx) in state.orders" :key="material.id">
-        <OrderToWayTooltip :items="material.items">
+        <OrderTooltip
+          :items="material.tooltips"
+          :type="material.tooltipType"
+          :total-sum="0"
+          :data-testid="`${dataTestid}-Tooltip${material.id}`"
+        >
           <template #default="{ handleMouseLeave, handleMouseEnter }">
             <YTableRowNew
               class="order-to-way-table__row"
+              :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row`"
               @mouseenter="handleMouseEnter"
               @mouseleave="handleMouseLeave"
               @click="handleCheckout(!material.isSelected, material)"
             >
-              <YTableTd class="order-to-way-table__td" @click.stop>
-                <div class="order-to-way-table__wrapper">
+              <YTableTd
+                class="order-to-way-table__td"
+                :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdCheckbox`"
+                @click.stop
+              >
+                <div
+                  class="order-to-way-table__wrapper"
+                  :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdCheckbox-Wrapper`"
+                >
                   <YCheckbox
                     v-model="material.isSelected"
                     size="small"
                     class="order-to-way-table__checkbox"
+                    :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdCheckbox-Wrapper-Checkbox`"
                     @change="isSelected => handleCheckout(isSelected, material)"
                   />
                 </div>
@@ -84,40 +121,50 @@
               <!-- Порядковый номер -->
               <YTableTd
                 class="order-to-way-table__td order-to-way-table__td_center"
+                :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdNumber`"
               >
                 {{ idx + 1 }}
               </YTableTd>
 
               <!-- Номер заказа -->
-              <YTableTd class="order-to-way-table__td">
+              <YTableTd
+                class="order-to-way-table__td"
+                :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdNumberOrder`"
+              >
                 {{ material.numberOrder }}
               </YTableTd>
 
               <!-- Дата создания -->
-              <YTableTd class="order-to-way-table__td">
+              <YTableTd
+                class="order-to-way-table__td center"
+                :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdDateCreate`"
+              >
                 {{
                   material.createdAt ? dateToFormat(material.createdAt) : '-'
                 }}
               </YTableTd>
 
               <!-- Тип поставщика -->
-              <YTableTd class="order-to-way-table__td">
+              <YTableTd
+                v-if="material.type !== 'delivery'"
+                class="order-to-way-table__td"
+                :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdProviderType`"
+              >
                 <YBadges
                   disabled
                   :text="
                     $t(`orderToWay.table.body.providerType.${material.type}`)
                   "
                   :type="material.typeColor"
+                  :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdProviderType-Badge`"
                 />
               </YTableTd>
 
-              <!-- Наименование поставщика -->
               <YTableTd
-                class="order-to-way-table__td"
-                :class="{
-                  'order-to-way-table__td_link':
-                    material.type === OrderToWayProviderEnum.company
-                }"
+                v-else
+                class="order-to-way-table__td link"
+                :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdProviderName`"
+                @click.stop="handleClickName(material)"
               >
                 {{ material.name }}
               </YTableTd>
@@ -125,43 +172,56 @@
               <!-- Номер счета и дата -->
               <YTableTd
                 class="order-to-way-table__td order-to-way-table__td_center"
+                :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdNumberBill`"
               >
                 {{
-                  material.createdAt ? dateToFormat(material.createdAt) : '-'
+                  material.numberBill
+                    ? material.numberBill
+                    : material.createdAt
+                      ? dateToFormat(material.createdAt)
+                      : '-'
                 }}
               </YTableTd>
 
               <!-- Сумма, руб -->
               <YTableTd
                 class="order-to-way-table__td order-to-way-table__td_center"
+                :data-testid="`${dataTestid}-Table-Tooltip${material.id}-Row-TdSum`"
               >
-                -
+                {{ material.sum }}
               </YTableTd>
             </YTableRowNew>
           </template>
-        </OrderToWayTooltip>
+        </OrderTooltip>
       </template>
+
+      <Teleport to="body">
+        <ModalCompany
+          view-only
+          :open="state.isShowCompanyModal"
+          :id="state.selectedId"
+          :data-testid="`${props.dataTestid}-ModalCompany`"
+          @close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
-import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
-import useOrderToWayTable from '@/components/Sclad/OrderToWay/extensions/use-order-to-way-table';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
+import OrderTooltip from '@/components/Sclad/Order/OrderTooltip.vue';
 import {
   IOrderToWayTableEmit,
   IOrderToWayTableOrder,
   IOrderToWayTableProps
 } from '@/components/Sclad/OrderToWay/interface';
-import OrderToWayTooltip from '@/components/Sclad/OrderToWay/OrderToWayTooltip.vue';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'OrderToWayTable'
 });
-
-const { getStockOrdersToWay } = useOrderToWayTable();
 
 const props = defineProps<IOrderToWayTableProps>();
 const emit = defineEmits<IOrderToWayTableEmit>();
@@ -174,18 +234,34 @@ const state = reactive<{
   orders: IOrderToWayTableOrder[];
   isAllSelected: boolean;
   searchString: string;
+  isShowCompanyModal: boolean;
+  selectedId: number | null;
 }>({
   orders: [],
   isAllSelected: false,
-  searchString: ''
+  searchString: props.searchValue || '',
+  isShowCompanyModal: false,
+  selectedId: null
 });
+
+const unmountCloseModal = (): void => {
+  state.isShowCompanyModal = false;
+  state.selectedId = null;
+};
+
+const handleClickName = (item: IOrderToWayTableOrder): void => {
+  if (item.type === 'delivery' && item.companyId) {
+    state.isShowCompanyModal = true;
+    state.selectedId = item.companyId;
+  }
+};
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
 };
 
 watch(
-  () => props.orders,
+  () => props.items,
   () => {
     setMaterial();
   }
@@ -226,7 +302,7 @@ const setMaterial = (): void => {
   let selected = [];
   if (selectedIds.value.length) selected = structuredClone(selectedIds.value);
 
-  state.orders = getStockOrdersToWay(props.orders);
+  state.orders = JSON.parse(JSON.stringify(props.items));
 
   state.orders = state.orders.map(order => ({
     ...order,
@@ -270,11 +346,7 @@ th.order-to-way-table__th {
 }
 
 .order-to-way-table__th_provider {
-  width: 146px;
-}
-
-.order-to-way-table__th_name-provider {
-  width: 348px;
+  width: 350px;
 }
 
 .order-to-way-table__th_number-waybill {

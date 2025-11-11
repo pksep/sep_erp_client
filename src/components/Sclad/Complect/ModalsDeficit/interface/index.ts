@@ -12,7 +12,7 @@ import {
   IzdType,
   ModelAssemble,
   SpetificationEntityKeys
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface IDeficitObjectItem extends ITableItemState {
   id: number;

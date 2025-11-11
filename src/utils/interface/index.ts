@@ -1,9 +1,10 @@
+import { ItemTypeEnum, ProductTypeEnum } from '@/utils/enums';
 import {
   ModelEquipment,
   ModelInstrument,
   ModelInventary,
   ModelMaterial
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export type TResource =
   | ModelInventary
@@ -21,3 +22,5 @@ export interface IDiscontinuedEntity {
 }
 
 export interface IStateEntity extends IAttentionEntity, IDiscontinuedEntity {}
+
+export type TEntityTypeName = ItemTypeEnum | ProductTypeEnum;

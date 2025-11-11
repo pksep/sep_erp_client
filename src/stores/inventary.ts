@@ -9,7 +9,7 @@ import {
   ModelPInventary,
   ModelPTInventary,
   UpdateInventaryDtoType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 
@@ -364,6 +364,7 @@ export const useInventaryStore = defineStore('inventary', {
     },
     pushAllInventaryPagination(data) {
       this._inventary = this._inventary.concat(data.rows);
+      this._inventaryCount = data.count;
     },
     pushAllInventaryTypePagination(data) {
       this._inventaryType = this._inventaryType.concat(data.rows);

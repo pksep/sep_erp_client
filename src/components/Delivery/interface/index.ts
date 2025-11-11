@@ -1,6 +1,6 @@
 import { IOption } from '@/components/interface';
 import { IDataTestidProp } from '@/utils/types/types';
-import { EnumEntityDeliveryItem, UnitsEnum } from '@sep-erp-server/zod-shared';
+import { EnumEntityDeliveryItem, UnitsEnum } from '@pksep/zod-shared';
 
 export interface IDeliveryItem {
   entityId: number;

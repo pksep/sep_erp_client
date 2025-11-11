@@ -4,7 +4,7 @@ import {
   IPaginationReturnData,
   ModelWaybill,
   UpdateWaybillDto
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useWaybillsStore = defineStore('waybills', {
@@ -84,7 +84,7 @@ export const useWaybillsStore = defineStore('waybills', {
       }
     },
 
-    async getWaybillByStockOrder({ stockOrderId, stockType }) {
+    async getWaybillByStockOrder({ stockOrderId, stockType = 'assembly' }) {
       const res = await Reqi(
         `api/waybill/getByStockOrder/${stockOrderId}/${stockType}`
       );

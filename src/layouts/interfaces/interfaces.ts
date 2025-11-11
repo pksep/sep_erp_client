@@ -1,5 +1,5 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { RouteRecordName } from 'vue-router';
 import { IOption } from '@/components/interface';
@@ -19,7 +19,9 @@ export interface IListType {
   availableUnits?: IOption<number>[];
   designation: string;
   quantity: number;
-  discontinued: boolean;
+  discontinued?: boolean;
+  description?: string;
+  attention?: boolean;
   measureId: number;
   characteristics?: any | null;
 }
@@ -35,4 +37,7 @@ export interface IBaseModalProps extends IDataTestidProp {
   boxFields?: string[];
   title: string;
   isDesignationPossibleToEdit?: boolean;
+  // isCustomTableUpdate нужен, если добавление и удаление элементов происходит в родительском компоненте
+  // и нам не нужно обновлять oldList в момент и добавления элементов
+  isCustomTableUpdate?: boolean;
 }

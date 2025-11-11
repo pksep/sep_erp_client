@@ -4,8 +4,8 @@ import {
 } from '@/components/Sclad/OrderSuppliers/enum';
 import {
   IOrderSuppliersItem,
-  IOrderSuppliersTootilip,
-  TOrderSuppliersBadges
+  TOrderSuppliersBadges,
+  TOrderSuppliersNameBadges
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import useCalendar from '@/extensions/use-calendar';
 import useSwitch from '@/extensions/use-switch';
@@ -19,38 +19,62 @@ import {
   AllDeliveryPaginationDtoZodType,
   AllStockOrderPaginationDtoZodType,
   dateToFormat,
-  EnumEntityDeliveryItem,
   EnumStatusDelivery,
+  EnumStatusOrder,
   ModelDeliveries,
   ModelStockOrder,
-  ModelStockOrderItem,
-  StockOrderType,
-  UnitsEnum
-} from '@sep-erp-server/zod-shared';
+  StockOrderType
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
-import { useEdizmStore } from '@/stores/edizm';
+import { useRoute, useRouter } from 'vue-router';
+import { IRangeForDatePicker } from 'sep-yui';
+import { ITagOption } from '@/components/interface';
+import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
+import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-tooltip';
 
-const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
+const useOrderSuppliersTable = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      type?: number;
+      rangeStart?: Date | null;
+      rangeEnd?: Date | null;
+      q?: string;
+      status?: EnumStatusOrder[];
+    };
+  }
+) => {
   const stockOrderStore = useStockOrderStore();
   const deliveriesStore = useDeliveriesStore();
-  const edizmStore = useEdizmStore();
-  const { allTypeEdizm } = storeToRefs(edizmStore);
 
   const { $tt } = useTransate();
-  const { range, handleChange: handleRange } = useCalendar();
-  const { types: switchType, handleSwitch } = useSwitch([
+  const { range, handleChange } = useCalendar({
+    defaultRange: {
+      start:
+        options?.filters?.rangeStart !== undefined
+          ? options.filters.rangeStart
+          : new Date(),
+      end:
+        options?.filters?.rangeEnd !== undefined
+          ? options.filters.rangeEnd
+          : new Date()
+    }
+  });
+
+  const { getTooltipByStockOrderItems, getTooltipItemsByDelivery } =
+    useOrderTooltip();
+
+  const route = useRoute();
+  const router = useRouter();
+
+  const {
+    types: switchType,
+    handleSwitch,
+    getLabelByValue
+  } = useSwitch([
     {
-      label: 'Все',
-      value: 1
-    },
-    {
-      label: 'От поставщика',
-      value: 2
-    },
-    {
-      label: 'Только сборки',
+      label: 'Сборка',
       value: 3
     },
     {
@@ -58,8 +82,8 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       value: 4
     },
     {
-      label: 'Архив',
-      value: 5
+      label: 'Компания',
+      value: 2
     }
   ]);
 
@@ -67,23 +91,52 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const { getAllDeliveries, getAllDeliveriesCount } =
     storeToRefs(deliveriesStore);
 
+  const overdueOptionStatus = {
+    label: 'Просрочено',
+    type: 'red',
+    value: EnumStatusOrder.overdue
+  };
+
   const state = reactive<{
     isScrolling: boolean;
     page: number;
     searchString: string;
-    // todo переделать потом на enum
     type: number;
     items: IOrderSuppliersItem[];
+    status?: EnumStatusOrder[];
+    optionStatus: ITagOption<EnumStatusOrder>[];
   }>({
     isScrolling: false,
     page: 0,
-    searchString: '',
-    type: 1,
-    items: []
+    searchString: options?.filters?.q || '',
+    type: options?.filters?.type || 3,
+    items: [],
+    status: options?.filters?.status || [],
+    optionStatus: [
+      {
+        label: 'В пути',
+        value: EnumStatusOrder.ordered,
+        type: 'yellow'
+      },
+
+      {
+        label: 'Отгружено',
+        type: 'green',
+        value: EnumStatusOrder.shipped
+      },
+
+      {
+        label: 'В архиве',
+        type: 'pink',
+        value: EnumStatusOrder.archive
+      }
+    ]
   });
 
+  const selecteSwitchLabel = computed(() => getLabelByValue(state.type));
+
   watch(
-    [() => state.type, () => state.searchString, range],
+    [() => state.type, () => state.searchString, range, () => state.status],
     async () => {
       clearPagination();
       await fetchOrderSuppliers();
@@ -103,42 +156,36 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       const date = getTimeForRequest(range.value);
       let stocks = [];
 
-      if (state.type !== 2)
+      if (state.type !== 2) {
         stocks = await fetchStockOrder({
           isArchive,
           page: state.page,
           typeFilter: state.type,
           dateRange: date,
           modelsInclude: '[]',
-          searchString: state.searchString
+          searchString: state.searchString,
+          status: state.status
         });
+      }
 
       let deliveries = [];
 
-      if (![3, 4].includes(state.type))
+      if (state.type === 2) {
         deliveries = await fetchDeliveries({
           page: state.page,
           dateRange: date,
-          searchString: state.searchString
+          searchString: state.searchString,
+          status: state.status
         });
+      }
 
-      let newOrders = [];
+      const newOrders = [];
 
-      if (stocks) newOrders.push(...getOrderSuppliersItemByStock(stocks));
-      if (stocks)
+      if (stocks.length)
+        newOrders.push(...getOrderSuppliersItemByStock(stocks));
+
+      if (deliveries.length)
         newOrders.push(...getOrderSuppliersItemsByDeliveries(deliveries));
-
-      newOrders = newOrders.sort((a, b) => {
-        if (!a.numberOrder || !b.numberOrder) return 0;
-
-        const aNumber = a.numberOrder.split('-')[1];
-        const bNumber = b.numberOrder.split('-')[1];
-
-        if (aNumber < bNumber) return 1;
-        if (aNumber > bNumber) return -1;
-
-        return 0;
-      });
 
       state.items.push(...newOrders);
     };
@@ -202,30 +249,66 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
   const getOneOrderSupplyItem = (
     stock: ModelStockOrder
   ): IOrderSuppliersItem => {
-    const badgesStatus = stock.ban ? 'pink' : 'yellow';
-    const status = stock.ban
+    let badgesStatus: TOrderSuppliersBadges = stock.ban ? 'pink' : 'yellow';
+    let status = stock.ban
       ? $tt(
           `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.archive}`
         )
       : $tt(
           `orderSuppliers.table.status.${EnumOrderSuppliersItemStatus.onTheWay}`
         );
-    const tooltips = getTooltipItems(stock.items);
+    const tooltips = getTooltipByStockOrderItems(stock.items);
 
     const name =
       stock.type === StockOrderType.ass ? 'Сборка' : 'Металлообработка';
+
+    // Устанавливаем цвет для наименования поставщика
+    let nameBadgesStatus: TOrderSuppliersNameBadges = 'blue';
+    if (stock.type === StockOrderType.ass) {
+      nameBadgesStatus = 'violet';
+    }
+
+    const tooltipType: TOrderTypeTooltip = stock.type;
+
+    // Проверяем каждый заказ на отгрузку
+    if (stock.items && !stock.ban) {
+      // Проходимся по каждому элементу в заказе и суммируем сколько сделано и сколько заказано
+      const sum = stock.items.reduce(
+        (acc, item) => {
+          if (item.ban) return acc;
+
+          acc.created += item.count_create;
+          acc.shipment += item.count_shipments;
+
+          return acc;
+        },
+        {
+          shipment: 0,
+          created: 0
+        }
+      );
+
+      // Если сделаного больше или равно заказаному, то заказ - отгружен
+      if (sum.created >= sum.shipment) {
+        badgesStatus = 'green';
+        status = 'Отгружено';
+      }
+    }
     return {
       badgesStatus,
       dateArrival: '-',
       dateCreation: dateToFormat(stock.createdAt),
       id: stock.id,
       name,
+      nameBadgesStatus,
+      stockType: stock.type,
       numberBill: dateToFormat(stock.date_order),
       numberOrder: stock.number_order,
       sum: 0,
       type: EnumOrderSuppliers.stock,
       status,
-      tooltips
+      tooltips,
+      tooltipType
     };
   };
 
@@ -295,102 +378,9 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
       status: status,
       sum: delivery.count,
       tooltips,
+      tooltipType: 'dilivery',
       type: EnumOrderSuppliers.provider
     };
-  };
-
-  /**
-   * Получаем список элементов для таблицы из подсказки
-   * @param items
-   * @returns
-   */
-  const getTooltipItems = (
-    items: ModelStockOrderItem[]
-  ): IOrderSuppliersTootilip[] => {
-    return items.map(item => {
-      const name =
-        item?.cbed?.name || item?.detal?.name || item?.product?.name || '';
-      const designation =
-        item?.cbed?.designation ||
-        item?.detal?.designation ||
-        item?.product?.designation ||
-        '';
-
-      return {
-        name,
-        designation,
-        note: item.description,
-        quantity: item.count_shipments
-      };
-    });
-  };
-
-  /**
-   * Получаем список для всплывающей подсказки по заказам от поставщиков
-   * @param delivery
-   * @returns
-   */
-  const getTooltipItemsByDelivery = (
-    delivery: ModelDeliveries
-  ): IOrderSuppliersTootilip[] => {
-    const results: IOrderSuppliersTootilip[] = [];
-    const items = delivery.delivery_position_list;
-    if (!items) return;
-
-    const edizm = allTypeEdizm.value.find(
-      type => type.name === 'Quantitative units'
-    );
-
-    for (const item of items) {
-      let entity;
-
-      switch (item.type) {
-        case EnumEntityDeliveryItem.material:
-          entity = delivery.materials.find(
-            material => item.entityId === material.id
-          );
-          break;
-
-        case EnumEntityDeliveryItem.equipment:
-          entity = delivery.equipments.find(
-            equipment => item.entityId === equipment.id
-          );
-          break;
-
-        case EnumEntityDeliveryItem.instrument:
-          entity = delivery.materials.find(
-            instrument => item.entityId === instrument.id
-          );
-          break;
-
-        case EnumEntityDeliveryItem.inventary:
-          entity = delivery.materials.find(
-            invetary => item.entityId === invetary.id
-          );
-          break;
-      }
-
-      if (!entity) continue;
-
-      let edShortName = UnitsEnum.pc.toString();
-
-      if (edizm) {
-        const unit = edizm.edizm.find(edizm => edizm.id === item.ezId);
-        edShortName = $tt('unitDefignation', unit.short_name);
-      }
-
-      const name = entity.name;
-
-      results.push({
-        name,
-        designation: '-',
-        note: item.description,
-        edShortName,
-        quantity: item.quantity
-      });
-    }
-
-    return results;
   };
 
   /**
@@ -479,15 +469,14 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
    * @param event
    */
   const callPagination = (event: Event): void => {
-    const itemsCount = Math.max(
-      getAllDeliveriesCount.value,
-      getStockOrdersCount.value
-    );
+    let itemsCount = getStockOrdersCount.value;
 
-    const itemsLength = Math.max(
-      getAllDeliveries.value.length,
-      getStockOrders.value.length
-    );
+    let itemsLength = getStockOrders.value.length;
+
+    if (state.type === 2) {
+      itemsCount = getAllDeliveriesCount.value;
+      itemsLength = getAllDeliveries.value.length;
+    }
 
     handleScroll({
       event,
@@ -507,6 +496,10 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     const type = handleSwitch(choosed);
 
     if (type) state.type = type;
+
+    setTypeOptions();
+
+    setPath();
   };
 
   /**
@@ -521,12 +514,80 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
 
   const unmountSearch = (value: string): void => {
     state.searchString = value;
+    setPath();
+  };
+
+  const unmountChangeStatus = (value: EnumStatusOrder[]): void => {
+    if (value.length) {
+      state.status = value;
+    } else {
+      state.status = [];
+    }
+    setPath();
+  };
+
+  const handleRange = (range?: IRangeForDatePicker | null): void => {
+    handleChange(range);
+    setPath();
+  };
+
+  /**
+   * Устанавливает в query путя значения фильтра
+   */
+  const setPath = (): void => {
+    const { name } = route;
+
+    const query = {
+      ...route.query,
+
+      q: state.searchString || undefined,
+
+      rangeStart: range.value?.start ? range.value?.start.toString() : null,
+
+      rangeEnd: range.value?.end ? range.value?.end.toString() : null,
+
+      type: state.type.toString(),
+
+      status: state.status || undefined
+    };
+
+    router.replace({
+      name,
+      query
+    });
+  };
+
+  const setTypeOptions = (): void => {
+    // Если выбрана сборка или металлообработка
+    if ([4, 3].includes(state.type)) {
+      state.optionStatus = state.optionStatus.filter(
+        value => value.value !== EnumStatusOrder.overdue
+      );
+      // Если есть статусы пришедшие из route
+      if (state.status) {
+        // Ищем статус с "Просрочено"
+        const overdue = state.status.find(
+          value => value === EnumStatusOrder.overdue
+        );
+
+        // Если есть "Просрочено" убираем его
+        if (overdue) {
+          state.status = state.status.filter(
+            value => value !== EnumStatusOrder.overdue
+          );
+
+          // Обновляем query с фильтрами
+          setPath();
+        }
+      }
+    } else {
+      if (!state.optionStatus.includes(overdueOptionStatus))
+        state.optionStatus = [...state.optionStatus, overdueOptionStatus];
+    }
   };
 
   onMounted(async () => {
-    if (allTypeEdizm.value.length === 0) {
-      await edizmStore.getAllTypeEdizm();
-    }
+    setTypeOptions();
   });
 
   return {
@@ -542,7 +603,9 @@ const useOrderSuppliersTable = (options?: IExtenstionOptions) => {
     switchType,
     unmountSwitch,
     unmountSearch,
-    unmountArchiveStockOrder
+    unmountArchiveStockOrder,
+    selecteSwitchLabel,
+    unmountChangeStatus
   };
 };
 

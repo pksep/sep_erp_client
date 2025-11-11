@@ -249,7 +249,7 @@ import {
   ModelDetal,
   ModelTechProcess,
   returnKolvoCreateWorking
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { showMessage } from '@/utils';
@@ -309,7 +309,6 @@ const unmountModalInfo = (): void => {
 const openModalInfo = (item: any): void => {
   if (!item?.id || !item.type) return;
 
-  console.log(item);
   state.entityId = item.id;
 
   switch (item.type) {

@@ -210,12 +210,12 @@
         v-for="(detal, idx) in state.detals"
         :key="detal.id"
         class="deficit-detal-table__row"
-        data-testid="DeficitIzdTable-Row"
+        :data-testid="`DeficitIzdTable-Row-${detal.id}`"
         @mousedown="handleChangeSelectProduct(!detal.isSelect, detal)"
       >
         <YTableTd
           class="deficit-detal-table__td"
-          data-testid="DeficitIzdTable-Row-Checkbox"
+          :data-testid="`DeficitIzdTable-Row-Checkbox-${detal.id}`"
         >
           <div
             class="deficit-detal-table__wrapper"
@@ -234,7 +234,7 @@
 
         <YTableTd
           class="deficit-detal-table__td"
-          data-testid="DeficitIzdTable-Row-Actions"
+          :data-testid="`DeficitIzdTable-Row-Actions-${detal.id}`"
           @mousedown.stop
           @click.stop="togglePopover(detal.id, $event)"
         >
@@ -253,7 +253,7 @@
 
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-Number"
+          :data-testid="`DeficitIzdTable-Row-Number-${detal.id}`"
         >
           {{ idx + 1 }}
         </YTableTd>
@@ -261,7 +261,7 @@
         <!-- Обозначение -->
         <YTableTd
           class="deficit-detal-table__td"
-          data-testid="DeficitIzdTable-Row-Designation"
+          :data-testid="`DeficitIzdTable-Row-Designation-${detal.id}`"
         >
           {{ detal.designation }}
         </YTableTd>
@@ -269,7 +269,7 @@
         <!-- Наименование -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_link"
-          data-testid="DeficitIzdTable-Row-Name"
+          :data-testid="`DeficitIzdTable-Row-Name-${detal.id}`"
           @click="handleClickOnName(detal.id)"
           @mousedown.stop
         >
@@ -289,7 +289,7 @@
         <!-- Дата по срочности -->
         <YTableTd
           class="deficit-detal-table__td"
-          data-testid="DeficitIzdTable-Row-DateUrgency"
+          :data-testid="`DeficitIzdTable-Row-DateUrgency-${detal.id}`"
         >
           {{ detal.dateUrgency }}
         </YTableTd>
@@ -297,7 +297,7 @@
         <!-- Дата плановой отгрузки -->
         <YTableTd
           class="deficit-detal-table__td"
-          data-testid="DeficitIzdTable-Row-DateShipments"
+          :data-testid="`DeficitIzdTable-Row-DateShipments-${detal.id}`"
         >
           {{ detal.datePlane }}
         </YTableTd>
@@ -306,7 +306,7 @@
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
           :class="{ 'deficit-detal-table__td_deficit': detal.isDeficit }"
-          data-testid="DeficitIzdTable-Row-Deficit"
+          :data-testid="`DeficitIzdTable-Row-Deficit-${detal.id}`"
         >
           {{ detal.deficit }}
         </YTableTd>
@@ -314,7 +314,7 @@
         <!-- Потребность по заказам покупателя -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center deficit-detal-table__td_link"
-          data-testid="DeficitIzdTable-Row-Demand"
+          :data-testid="`DeficitIzdTable-Row-Demand-${detal.id}`"
           @click="handleClickOnDemand(detal)"
           @mousedown.stop
         >
@@ -329,7 +329,7 @@
         <!-- Остаток -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-Quantity"
+          :data-testid="`DeficitIzdTable-Row-Quantity-${detal.id}`"
         >
           {{ detal.quantity }}
         </YTableTd>
@@ -337,7 +337,7 @@
         <!-- С учетом прихода Сб. и Изд. -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-Quantity"
+          :data-testid="`DeficitIzdTable-Row-Quantity-${detal.id}`"
         >
           {{ detal.remainder_after_coming - detal.min_remaining }}
         </YTableTd>
@@ -345,7 +345,7 @@
         <!-- Статус -->
         <YTableTd
           class="deficit-detal-table__td"
-          data-testid="DeficitIzdTable-Row-Status"
+          :data-testid="`DeficitIzdTable-Row-Status-${detal.id}`"
         >
           <YBadges
             v-if="detal.status"
@@ -353,14 +353,14 @@
             :type="detal.statusColor"
             :text="detal.status"
             disabled
-            data-testid="DeficitIzdTable-Row-Status-Badges"
+            :data-testid="`DeficitIzdTable-Row-Status-Badges-${detal.id}`"
           />
         </YTableTd>
 
         <!-- Мин. остаток -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-MinBalance"
+          :data-testid="`DeficitIzdTable-Row-MinBalance-${detal.id}`"
         >
           {{ detal.min_remaining }}
         </YTableTd>
@@ -368,7 +368,7 @@
         <!-- Рек. остаток -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-RecBalance"
+          :data-testid="`DeficitIzdTable-Row-RecBalance-${detal.id}`"
         >
           {{ detal.min_remaining * 3 }}
         </YTableTd>
@@ -376,7 +376,7 @@
         <!-- ЧПУ -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-RecBalance"
+          :data-testid="`DeficitIzdTable-Row-CNC-${detal.id}`"
         >
           {{ $t(`deficit.detal.table.cnc.${detal.cnc}`) }}
         </YTableTd>
@@ -384,7 +384,7 @@
         <!-- Норма времени на одну единицу -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-Norm"
+          :data-testid="`DeficitIzdTable-Row-Norm-${detal.id}`"
         >
           {{ getTimeFromHour(detal.normalTime) }}
         </YTableTd>
@@ -392,7 +392,7 @@
         <!-- СВОЕ -->
         <YTableTd
           class="deficit-detal-table__td"
-          data-testid="DeficitIzdTable-Row-MyQuantity"
+          :data-testid="`DeficitIzdTable-Row-MyQuantity-${detal.id}`"
         >
           <YInputNumber
             v-model="detal.myQuantity"
@@ -407,7 +407,7 @@
         <!-- Заказано на производстве -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-ProductionOrdered"
+          :data-testid="`DeficitIzdTable-Row-ProductionOrdered-${detal.id}`"
         >
           {{ detal.production_ordered }}
         </YTableTd>
@@ -415,7 +415,7 @@
         <!-- Дефицит с учетом произв. -->
         <YTableTd
           class="deficit-detal-table__td deficit-detal-table__td_center"
-          data-testid="DeficitIzdTable-Row-ProductionOrdered"
+          :data-testid="`DeficitIzdTable-Row-DeficitTakeIntoAccount-${detal.id}`"
         >
           {{ detal.deficitTakeIntoAccount }}
         </YTableTd>
@@ -426,7 +426,7 @@
           :class="{
             'deficit-detal-table__td_deficit': detal.isActualDeficit
           }"
-          data-testid="DeficitIzdTable-Row-RealBalance"
+          :data-testid="`DeficitIzdTable-Row-RealBalance-${detal.id}`"
         >
           {{
             detal.production_ordered + detal.quantity - detal.shipments_kolvo
@@ -504,7 +504,7 @@ import {
   ModelDetalDeficit,
   ModelDocuments,
   statusWorkingsDeficit
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { random } from 'lodash';
 
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';

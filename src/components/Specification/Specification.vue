@@ -124,7 +124,7 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { toPascalCase } from '@/utils';
 import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
@@ -229,6 +229,7 @@ const responsCbed = (res): void => {
 
 const responsDetal = (detal): void => {
   state.listDetal = detal;
+
   emits('unmountResponseList', {
     type: ActionEntityTypes.detal,
     data: detal
@@ -325,13 +326,14 @@ const initFetch = async () => {
                 attributesEntity => attributesEntity.id === entity.id
               );
             }
-            return { ...foundEntity, ...entity };
+            return { ...entity, ...foundEntity };
           })
         };
       }
     );
+
     state.listCbed = state.tableSpecification[0]?.entities;
-    state.listDetal = state.tableSpecification[1]?.entities;
+    state.listDetal = state.tableSpecification[1]?.entities?.map(item => item);
     state.listMaterial = [
       { entries: state.tableSpecification[2]?.entities, instan: 2 },
       { entries: state.tableSpecification[3]?.entities, instan: 3 }

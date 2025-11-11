@@ -1,62 +1,83 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalListWaybillForStock-DestroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalListWaybillForStock-DestroyModalRight"
-    >
-      <div :style="hiddens" data-testid="ModalListWaybillForStock-Hiddens">
-        <h3 data-testid="ModalListWaybillForStock-Heading">Список отгрузок</h3>
-
-        <table style="width: 100%" data-testid="ModalListWaybillForStock-Table">
-          <thead data-testid="ModalListWaybillForStock-TableHead">
-            <tr data-testid="ModalListWaybillForStock-TableHeadRow">
-              <th data-testid="ModalListWaybillForStock-TableHeadNumber">№</th>
-              <th data-testid="ModalListWaybillForStock-TableHeadDate">Дата</th>
-              <th data-testid="ModalListWaybillForStock-TableHeadQuantity">
-                Кол-во
-              </th>
-              <th data-testid="ModalListWaybillForStock-TableHeadFIO">ФИО</th>
-            </tr>
-          </thead>
-          <tbody data-testid="ModalListWaybillForStock-TableBody">
-            <tr
-              v-for="(wb, inx) of state.waybils"
-              :key="inx"
-              :data-testid="`ModalListWaybillForStock-TableBodyRow${wb.id}`"
-            >
-              <td data-testid="ModalListWaybillForStock-TableBodyRowNumber">
-                {{ inx + 1 }}
-              </td>
-              <td
-                class="center"
-                data-testid="ModalListWaybillForStock-TableBodyRowDate"
+  <ModalRight
+    v-bind="props"
+    width="758px"
+    :loader="state.loader"
+    @unmount-close="closeModal"
+  >
+    <template #title> Список отгрузок </template>
+    <template #default>
+      <div data-testid="ModalListWaybillForStock-DestroyModalRight">
+        <div data-testid="ModalListWaybillForStock-Hiddens">
+          <YTable
+            data-testid="ModalListWaybillForStock-Table"
+            class="list-waybill-table"
+          >
+            <template #colspan>
+              <col style="width: 60px" />
+              <col style="width: 255px" />
+              <col style="width: 110px" />
+              <col />
+            </template>
+            <template #head>
+              <YHeadTableRow
+                data-testid="ModalListWaybillForStock-TableHeadRow"
               >
-                {{ new Date(wb.createdAt).toLocaleString('ru-RU') }}
-              </td>
-              <td
-                class="center"
-                data-testid="ModalListWaybillForStock-TableBodyRowQuantity"
+                <YTableTh
+                  data-testid="ModalListWaybillForStock-TableHeadNumber"
+                >
+                  №
+                </YTableTh>
+                <YTableTh data-testid="ModalListWaybillForStock-TableHeadDate">
+                  Дата и время
+                </YTableTh>
+                <YTableTh
+                  data-testid="ModalListWaybillForStock-TableHeadQuantity"
+                >
+                  Кол-во
+                </YTableTh>
+                <YTableTh data-testid="ModalListWaybillForStock-TableHeadFIO"
+                  >ФИО</YTableTh
+                >
+              </YHeadTableRow>
+            </template>
+            <template #body>
+              <YTableRow
+                v-for="(wb, inx) of state.waybils"
+                :key="inx"
+                :data-testid="`ModalListWaybillForStock-TableBodyRow${wb.id}`"
               >
-                {{ wb.count }}
-              </td>
-              <td
-                class="center"
-                data-testid="ModalListWaybillForStock-TableBodyRowFIO"
-              >
-                -
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                <YTableTd
+                  class="center"
+                  data-testid="ModalListWaybillForStock-TableBodyRowNumber"
+                >
+                  {{ inx + 1 }}
+                </YTableTd>
+                <YTableTd
+                  class="center"
+                  data-testid="ModalListWaybillForStock-TableBodyRowDate"
+                >
+                  {{ new Date(wb.createdAt).toLocaleString('ru-RU') }}
+                </YTableTd>
+                <YTableTd
+                  class="center"
+                  data-testid="ModalListWaybillForStock-TableBodyRowQuantity"
+                >
+                  {{ wb.count }}
+                </YTableTd>
+                <YTableTd
+                  class="center"
+                  data-testid="ModalListWaybillForStock-TableBodyRowFIO"
+                >
+                  -
+                </YTableTd>
+              </YTableRow>
+            </template>
+          </YTable>
+        </div>
       </div>
-    </div>
-  </div>
-  <Loader v-if="state.loader" data-testid="ModalListWaybillForStock-Loader" />
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -66,16 +87,15 @@
  * Кликнул на иконку плюсик в графе  "Инфо об отгрузке"
  */
 
-import { reactive, onMounted } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import { reactive, watch } from 'vue';
 import { IModalListWaybillForStockProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { useWaybillsStore } from '@/stores/waybills';
+import ModalRight from '@/UI/ModalRight.vue';
+import { IYModalEmit } from '@/UI/interfaces/interfaces';
 
 const providerStore = useWaybillsStore();
 
-const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
+const emits = defineEmits<IYModalEmit>();
 const props = withDefaults(defineProps<IModalListWaybillForStockProps>(), {});
 
 const state = reactive({
@@ -83,37 +103,52 @@ const state = reactive({
   loader: false
 });
 
-onMounted(async () => {
-  state.loader = true;
-  const wbls = await providerStore.getWaybillByStockOrder({
-    stockOrderId: props.stock_id,
-    stockType: props.stock_type
-  });
-  state.loader = false;
-  try {
-    for (const wb of wbls) {
-      const products = wb.product ? wb.product : [];
-      wb.count = 0;
+const closeModal = (): void => {
+  emits('unmount-close');
+};
 
-      for (const pr of products) {
-        if (pr.worker_id == props.stock_id) {
-          wb.count = pr?.kol || 0;
-        }
-      }
-
-      state.waybils.push(wb);
+watch(
+  () => props.open,
+  async () => {
+    if (!props.open || !props.stockId) {
+      return;
     }
-  } catch (err) {
-    console.error(err);
+
+    state.loader = true;
+    const wbls = await providerStore.getWaybillByStockOrder({
+      stockOrderId: props.stockId
+    });
+    state.loader = false;
+    try {
+      for (const wb of wbls) {
+        const products = wb.product ? wb.product : [];
+        wb.count = 0;
+
+        for (const pr of products) {
+          if (pr.worker_id == props.stockId) {
+            wb.count = pr?.kol || 0;
+          }
+        }
+
+        state.waybils.push(wb);
+      }
+    } catch (err) {
+      console.error(err);
+    }
   }
-});
+);
 </script>
 
 <style scoped>
-textarea {
-  height: 130px;
-}
-table td:first-child {
-  text-align: center;
+.list-waybill-table {
+  max-height: calc(100vh - 100px);
+
+  & th {
+    height: 66px;
+  }
+
+  & td {
+    height: 40px;
+  }
 }
 </style>

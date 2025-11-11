@@ -5,7 +5,7 @@
     :data-testid="props.dataTestid"
   >
     <MediaSlider
-      v-if="state.entity.documents.length"
+      v-if="state.entity?.documents?.length"
       class="attach-file-component__slider"
       :data="state.entity.documents.filter(d => !d.ban)"
       ref="mediaSliderRef"
@@ -15,7 +15,7 @@
     <div class="attach-file-component__functional">
       <div
         class="editor__table-document"
-        v-if="state.entity.documents.length"
+        v-if="state.entity?.documents?.length"
         :data-testid="`${props.dataTestid}-Document`"
       >
         <TableDocument
@@ -67,7 +67,7 @@ import TableDocument from '@/components/FileBase/TableDocument.vue';
 import FileLoader from '@/UI/FileLoader.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { ModelDocuments } from '@pksep/zod-shared';
 import type { IAttachFileComponent } from '@/components/Contact/interfaces/interface';
 
 const props = withDefaults(defineProps<IAttachFileComponent>(), {

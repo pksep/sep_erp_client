@@ -82,7 +82,7 @@ import {
   IRecourcesTablesProps
 } from '@/components/Recources/interface/interface';
 import RecourcesTable from '@/components/Recources/RecourcesTable.vue';
-import { EnumEntityDeliveryItem } from '@sep-erp-server/zod-shared';
+import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({

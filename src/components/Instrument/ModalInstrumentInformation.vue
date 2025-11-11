@@ -110,7 +110,26 @@
           :value="state.getOneNameInstrument.description"
         />
       </div>
+
+      <YButton
+        class="w-full center_block"
+        size="small"
+        type="outline"
+        :data-testid="`${props.dataTestid}-HistoryButton`"
+        @click="state.historyShow = true"
+        >История изменений</YButton
+      >
     </section>
+
+    <ModalHistoryAction
+      v-if="!!state.getOneNameInstrument"
+      :open="state.historyShow"
+      :entity-id="state.getOneNameInstrument.id"
+      @close="state.historyShow = false"
+      :type="ActionEntityTypes.detal"
+      :name="state.historyActionName"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+    />
   </ModalRight>
 </template>
 <script setup lang="ts">
@@ -124,6 +143,8 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
+import { ActionEntityTypes } from '@pksep/zod-shared';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const emits = defineEmits<IYModalEmit>();
 
@@ -136,7 +157,14 @@ const state = reactive({
   showFile: false,
   keyProvidersModal: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
+  getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Интрумент'
+    }
+  ])
 });
 
 const mediaSliderRef = ref(null);

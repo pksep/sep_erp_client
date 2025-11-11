@@ -72,7 +72,7 @@
             <YTableTd
               :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
             >
-              {{ getLocalDate(hist.createdAt) }}
+              {{ getLocalDateAndTime(hist.createdAt) }}
             </YTableTd>
 
             <!-- Приход -->
@@ -227,7 +227,7 @@ import { useMovementObjectStore } from '@/stores/movement-object';
 import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { $tt } from '@/utils/translate';
 
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
@@ -239,7 +239,7 @@ import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import { useRouter } from 'vue-router';
-import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { openInNewTab } from '@pksep/zod-shared';
 import { useShipmentStore } from '@/stores/shipments';
 
 const router = useRouter();

@@ -1,4 +1,4 @@
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType } from '@pksep/zod-shared';
 
 export interface ITableCompanyProps {
   params: {

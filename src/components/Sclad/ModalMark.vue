@@ -549,12 +549,13 @@ import {
   openInNewTab,
   ProductionOperationType,
   returnKolvoCreateWorking
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import Loader from '@/UI/Loader.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
 import { getFirstTime } from 'sep-yui';
 import { useRouter } from 'vue-router';
+import { isHttpError } from '@pksep/reqi';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -746,9 +747,14 @@ const save = async (): Promise<void> => {
   };
 
   state.loader = true;
-  const res = await marksStore.fetchCreateMarks(data);
-  state.loader = false;
-  emit('unmount', res);
+  try {
+    const res = await marksStore.fetchCreateMarks(data);
+    emit('unmount', res);
+  } catch (error) {
+    if (isHttpError) showMessage('', error.message, 'e');
+  } finally {
+    state.loader = false;
+  }
   closeModal();
 };
 

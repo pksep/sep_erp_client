@@ -10,7 +10,7 @@ import {
   ModelEquipmentType,
   UpdateEquipmentDtoType,
   UpdateEquipmentTypeDtoType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 
@@ -346,6 +346,7 @@ export const useEquipmentStore = defineStore('equipment', {
     },
     pushAllEquipmentPagination(data) {
       this._equipments = this._equipments.concat(data.rows);
+      this._equipmentsCount = data.count;
     },
     pushAllEquipmentTypePagination(data) {
       this._equipmentType = this._equipmentType.concat(data.rows);

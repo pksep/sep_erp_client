@@ -125,7 +125,7 @@
   />
   <ModalCompany
     :open="state.show.company"
-    :id="state.parametrs.company?.id"
+    :id="state.parametrs.company"
     @close="closeModal(ActionEntityTypes.company)"
     :data-testid="`${props.dataTestid}-ModalProvider`"
   />
@@ -175,7 +175,7 @@ import {
   ModelMaterial,
   ModelProduct,
   type ModelCompany
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useSpecificationStore } from '@/stores/specification';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';

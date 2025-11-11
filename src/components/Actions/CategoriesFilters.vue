@@ -19,7 +19,7 @@ import {
   TChooseActionEntityTypes
 } from '@/components/Actions/interfaces/interfaces';
 import { IOption } from '@/components/interface';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import {
   ComponentInternalInstance,
   computed,

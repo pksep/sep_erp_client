@@ -65,7 +65,7 @@ import {
   ProductionOperationType,
   StockOrderType,
   worksHors
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
 
@@ -182,7 +182,7 @@ const getOperation = (
 
 const getTimeToProduction = (item: any): string => {
   const operation = item.equipmentOperations?.current;
-  if (!operation) return '0 / 0';
+  if (!operation) getTimeFromMinute(0);
   const timeInMinute = worksHors(operation, item.myQuantity);
 
   return getTimeFromMinute(timeInMinute);

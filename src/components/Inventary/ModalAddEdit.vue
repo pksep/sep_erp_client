@@ -90,7 +90,7 @@ import {
   IModalInventoryEmit
 } from '@/components/Inventary/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { useInventaryStore } from '@/stores/inventary';
 
 const authStore = useAuthStore();

@@ -56,7 +56,7 @@ import {
   EnumEntityDeliveryItem,
   InstansMaterial,
   InstansTypeInstrument
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, onMounted } from 'vue';
 
 defineOptions({

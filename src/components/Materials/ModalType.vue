@@ -228,7 +228,7 @@ import type {
   TCharacter,
   TItemCharacteristics
 } from '@/components/Materials/interfaces/interfaces';
-import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { useMaterialStore } from '@/stores/material';
 import { onUnmounted } from 'vue';
 import { defaultCharacteristic } from './default-values/default-values';

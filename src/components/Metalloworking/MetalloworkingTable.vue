@@ -457,10 +457,17 @@
         />
 
         <ModalAttachFileComponent
-          v-if="state.isShowDocument"
           v-model="state.selectedDocuments"
+          :open="state.isShowDocument"
           :data-testid="`${props.dataTestid}-ModalAttachFileComponent`"
           @close="unmountCloseModal"
+        />
+
+        <ModalNeedShipmentsToSclad
+          :open="!!state.selectNeedShipmentDetalId"
+          :id="state.selectNeedShipmentDetalId"
+          :type="IzdType.detal"
+          @unmount-close="state.selectNeedShipmentDetalId = null"
         />
       </Teleport>
     </template>
@@ -493,7 +500,7 @@ import {
   ModelDocuments,
   ModuleInclude,
   EntityTypes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -545,6 +552,7 @@ const state = reactive<{
   } | null;
   selectedMetalloworkingId: number | null;
   selectedDocuments: ModelDocuments[];
+  selectNeedShipmentDetalId: number | null;
 }>({
   items: [],
   isTotalSelect: false,
@@ -558,7 +566,8 @@ const state = reactive<{
   selectedDetal: null,
   selectDescription: '',
   selectedMetalloworkingId: null,
-  selectedDocuments: []
+  selectedDocuments: [],
+  selectNeedShipmentDetalId: null
 });
 
 const unmountSearch = (value: string): void => {
@@ -683,6 +692,7 @@ const getItemsWithActions = (
                 id: item.entityId,
                 modelsInclude: [ModuleInclude.document]
               });
+
               state.selectedDocuments = detal.documents;
               state.isShowDocument = true;
             } catch (error) {
@@ -697,6 +707,11 @@ const getItemsWithActions = (
             state.selectDescription = item.description;
             state.isShowDescription = true;
           }
+        },
+
+        {
+          value: 'Принадлежность',
+          function: () => (state.selectNeedShipmentDetalId = item.entityId)
         }
       ]
     };

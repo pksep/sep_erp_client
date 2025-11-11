@@ -74,7 +74,7 @@
             class="table-action__td table-action__cell"
             :data-testid="`TableAction-${state.id}-row-${idx}-cell-2`"
           >
-            {{ getLocalDate(action.createdAt) }}
+            {{ getLocalDateAndTime(action.createdAt) }}
           </YTableTd>
 
           <YTableTd
@@ -177,12 +177,12 @@ import {
 import { reactive, useId } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils';
-import { getLocalDate } from '@/utils/date/date-to-locale';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import {
   ActionEntityTypes,
   ModelActions,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalChain from './ModalChain.vue';
 import { random } from 'lodash';
 import ModalCbed from '../CbEd/ModalCbed.vue';

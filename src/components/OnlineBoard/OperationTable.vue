@@ -181,7 +181,6 @@
     <template #search>
       <YSearch
         style="width: 590px"
-        class="no-print"
         placeholder="Поиск по обозначению и наименованию"
         show-history
         v-model="state.searchString"
@@ -316,7 +315,9 @@
           :class="{
             center: true,
             operation: true,
-            'founded-operation': operation.name === props.typeOperationId,
+            'founded-operation': props.typeOperationIds?.includes(
+              operation.name
+            ),
             [calculateOperationStyle(operation.markCreated, item.actualCount)]:
               true
           }"
@@ -383,6 +384,7 @@
       <YTableRow
         data-testid="OperationTable-tbodyRow"
         class="td-row operation-table__row operation-table__row_result result-row"
+        id="result-row"
       >
         <!-- Итого -->
         <YTableTd
@@ -468,7 +470,7 @@ import {
   ModelMetaloworking,
   ModelOperation,
   ModelMarks
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';

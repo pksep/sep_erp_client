@@ -21,7 +21,7 @@ import { computed, onBeforeMount, reactive } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionEntityTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModuleInclude } from '@pksep/zod-shared';
 import Creator from '@/layouts/Creator.vue';
 import { useMaterialStore } from '@/stores/material';
 import Loader from '@/UI/Loader.vue';
