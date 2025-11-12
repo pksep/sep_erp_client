@@ -431,9 +431,7 @@ const setUsers = (): void => {
     const usersId = new Set();
 
     operationPositions.forEach(operation => {
-      operation.employeePositions.forEach(userPosition => {
-        usersId.add(userPosition.userId);
-      });
+      usersId.add(operation.user_id);
     });
 
     for (const userId of Array.from(usersId)) {
