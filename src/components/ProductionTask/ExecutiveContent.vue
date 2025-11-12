@@ -465,7 +465,7 @@ const productionTaskStore = useProductionTaskStore();
 const props = defineProps<IExecutiveContentProps>();
 
 const state = reactive({
-  positions: props.positions,
+  positions: JSON.parse(JSON.stringify(props.positions)),
   oldPositions: JSON.parse(JSON.stringify(props.positions)),
   selectedId: null,
   selectedType: null,
@@ -483,11 +483,10 @@ const state = reactive({
   selectedPosition: null
 });
 
-const handleChangeOrder = async val => {
-  const newIdx =
-    val.moved.oldIndex < val.moved.newIndex
-      ? state.oldPositions[val.moved.newIndex].idxByCurrentUser
-      : state.oldPositions[val.moved.newIndex].idxByCurrentUser;
+const handleChangeOrder = (val: {
+  moved: { oldIndex: number; newIndex: number; element: IExecutiveBodyProps };
+}): void => {
+  const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
   emit('unmount-changed-idx', val.moved.element.task.operationPosId, newIdx);
 };
@@ -524,12 +523,16 @@ const unmountCloseModal = () => {
   state.selectedType = null;
 };
 
+const init = (): void => {
+  state.positions = JSON.parse(JSON.stringify(props.positions));
+
+  state.oldPositions = JSON.parse(JSON.stringify(props.positions));
+};
+
 watch(
   () => props.positions,
   () => {
-    state.positions = props.positions;
-
-    state.oldPositions = JSON.parse(JSON.stringify(props.positions));
+    init();
   }
 );
 
@@ -625,6 +628,10 @@ const handleOpenProfile = (id: number): void => {
   });
   openInNewTab(route.fullPath);
 };
+
+defineExpose({
+  init
+});
 </script>
 
 <style scoped>

@@ -22,6 +22,7 @@
 
         <div class="task-by-user__list">
           <ExecutiveContent
+            ref="executiveContent"
             :positions="state.positions"
             @unmount-changed-idx="unmountChangeIndex"
           />
@@ -33,7 +34,7 @@
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import { reactive, watch } from 'vue';
+import { reactive, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -82,18 +83,21 @@ const state = reactive<{
   positions: []
 });
 
+const executiveContent = useTemplateRef('executiveContent');
+
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
   try {
     state.loader = true;
     await productionTaskStore.setOrderIndex(idx, id);
-
-    /**
-     * TODO убрать после отладки
-     */
-    await init();
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
+    }
+
+    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
+    // чтобы вернуть позиции ошибки
+    if (executiveContent) {
+      executiveContent.value.init();
     }
   } finally {
     state.loader = false;
@@ -252,8 +256,6 @@ const init = async () => {
     userId,
     taskId
   });
-
-  console.log('data', state.data);
 
   const timeForStart = await productionTaskStore.setStartTime({
     userId: +route.params.userId,
