@@ -23,7 +23,7 @@
         <div class="task-by-user__list">
           <ExecutiveContent
             :positions="state.positions"
-            @unmount-handle-change-idx="init"
+            @unmount-changed-idx="unmountChangeIndex"
           />
         </div>
       </div>
@@ -58,6 +58,7 @@ import {
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
+import { isClientError } from '@pksep/reqi';
 
 const route = useRoute();
 const router = useRouter();
@@ -81,6 +82,24 @@ const state = reactive<{
   positions: []
 });
 
+const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
+  try {
+    state.loader = true;
+    await productionTaskStore.setOrderIndex(idx, id);
+
+    /**
+     * TODO убрать после отладки
+     */
+    await init();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+  } finally {
+    state.loader = false;
+  }
+};
+
 const getTaskByUserItem = (
   item: any,
   productionTaskId: number,
@@ -92,6 +111,10 @@ const getTaskByUserItem = (
     [StockOrderType.ass]: ProductionOperationType.assembly,
     [StockOrderType.metall]: ProductionOperationType.metalworking
   };
+
+  const currentOperation = item.userOperations?.current
+    ? getOperation(item.userOperations.current, item.myQuantity)
+    : null;
 
   return {
     type,
@@ -109,9 +132,7 @@ const getTaskByUserItem = (
     countByProductionTask: item.myQuantity,
     operation: item.entity?.techProcesses?.operations?.length || 0,
     remaining: leftToDo(item, productionTaskId),
-    currentOperation: item.userOperations?.current
-      ? getOperation(item.userOperations.current, item.myQuantity)
-      : null,
+    currentOperation: currentOperation,
     prevOperation: item.userOperations?.before
       ? getOperation(item.userOperations.before, item.myQuantity)
       : null,
@@ -121,6 +142,7 @@ const getTaskByUserItem = (
     marks: item.userOperations?.current?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(item),
     productionTaskId,
+    operationPosId: item.operationPosId,
     productionOperationType: operationTypeAssign[stockOrderType],
     responsibleUser: item.responsibleUser
   };
@@ -230,6 +252,8 @@ const init = async () => {
     userId,
     taskId
   });
+
+  console.log('data', state.data);
 
   const timeForStart = await productionTaskStore.setStartTime({
     userId: +route.params.userId,

@@ -431,7 +431,7 @@ import {
   IExecutiveMark,
   IExecutiveTableItem
 } from '@/components/ProductionTask/interface';
-import { reactive, watchEffect } from 'vue';
+import { reactive, watch } from 'vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -454,12 +454,11 @@ import Draggable from 'vuedraggable';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
 
-const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
 
@@ -467,6 +466,7 @@ const props = defineProps<IExecutiveContentProps>();
 
 const state = reactive({
   positions: props.positions,
+  oldPositions: JSON.parse(JSON.stringify(props.positions)),
   selectedId: null,
   selectedType: null,
   selectedMarkItem: null,
@@ -486,18 +486,10 @@ const state = reactive({
 const handleChangeOrder = async val => {
   const newIdx =
     val.moved.oldIndex < val.moved.newIndex
-      ? props.positions[val.moved.newIndex - 1].idxByCurrentUser
-      : props.positions[val.moved.newIndex + 1].idxByCurrentUser;
+      ? state.oldPositions[val.moved.newIndex].idxByCurrentUser
+      : state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  await productionTaskStore.setOrder({
-    userId: +route.params.userId,
-    operationId: val.moved.element.task.currentOperation.id,
-    productionItemId: val.moved.element.task.id,
-    productionTaskId: val.moved.element.id,
-    newIdx
-  });
-
-  emit('unmount-handle-change-idx');
+  emit('unmount-changed-idx', val.moved.element.task.operationPosId, newIdx);
 };
 
 const selectUser = (position: IExecutiveBodyProps) => {
@@ -532,7 +524,14 @@ const unmountCloseModal = () => {
   state.selectedType = null;
 };
 
-watchEffect(() => (state.positions = props.positions), {});
+watch(
+  () => props.positions,
+  () => {
+    state.positions = props.positions;
+
+    state.oldPositions = JSON.parse(JSON.stringify(props.positions));
+  }
+);
 
 const handleClickName = (item: IExecutiveTableItem) => {
   state.selectedId = item.entityId;

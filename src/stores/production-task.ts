@@ -29,12 +29,12 @@ import {
   UpdateStatusProductionTaskEnumDtoZodType,
   SetStartTimeDtoZodType,
   UpdateProductionTaskREsponsibleDtoZodType,
-  updateOperationPosDtoZodType,
   IUnicalEquipments,
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
   IGetDeficitsDetalByProductionTask
 } from '@pksep/zod-shared';
+import serverApi from '@/utils/api/server-api';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -377,15 +377,12 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async setOrder(data: updateOperationPosDtoZodType) {
-      const result = await Reqi(`api/production-task/operation/pos`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
+    async setOrderIndex(idx: number, operationPosId: number) {
+      const result = await serverApi.put(
+        `/production-task/change/index/${idx}/${operationPosId}`,
+        undefined
+      );
+
       return result;
     },
 

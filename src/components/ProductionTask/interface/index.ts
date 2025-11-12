@@ -41,6 +41,7 @@ export interface IExecutiveTableItem {
   timeToPrepare: string;
   operation: number;
   productionTaskId: number;
+  operationPosId: number;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
@@ -85,5 +86,5 @@ export interface ITaskTableEmit extends ITableEmit {
 }
 
 export interface IExecutiveContentEmit {
-  (e: 'unmount-handle-change-idx'): void;
+  (e: 'unmount-changed-idx', id: number, idx: number): void;
 }
