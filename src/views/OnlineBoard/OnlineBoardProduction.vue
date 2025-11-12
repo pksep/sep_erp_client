@@ -103,11 +103,14 @@ const getOnlineBoardItems = computed(() => {
           pop => pop.ass_id === prod.id || pop.metall_id === prod.id
         );
 
-        const operation = item.production_operation_pos[
-          index
-        ].operation_positions.find(
-          op => op.user_id === state.filters.employeIds[0]
-        );
+        const operationPos = item.production_operation_pos[index];
+
+        let operation;
+
+        if (operationPos)
+          operation = operationPos.operation_positions.find(
+            op => op.user_id === state.filters.employeIds[0]
+          );
 
         let startTime;
         if (operation) startTime = operation.start_time;
