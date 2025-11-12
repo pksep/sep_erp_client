@@ -177,7 +177,8 @@ const {
   clearPagination,
   unmountChangeStatus,
   unmountSearchValue,
-  unmountPaginate
+  unmountPaginate,
+  assigneStatus
 } = useTaskTable({
   decorators: {
     fetch: calle => {

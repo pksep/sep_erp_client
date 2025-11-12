@@ -18,8 +18,8 @@ importers:
         specifier: ^0.0.22
         version: 0.0.22
       '@pksep/zod-shared':
-        specifier: ^0.0.491
-        version: 0.0.491
+        specifier: ^0.0.492
+        version: 0.0.492
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -582,8 +582,8 @@ packages:
   '@pksep/reqi@0.0.22':
     resolution: {integrity: sha512-nHXMJPhETl7vG0zFYAB5f94Ei3B1XS3EWvKVMPJkazsN0ekTCgvHmh48lE8J60cXQds40fAzHx+BayTo/1IhiA==}
 
-  '@pksep/zod-shared@0.0.491':
-    resolution: {integrity: sha512-Za43LCpS+9oZ632XvTGr8/FIhDc/l+mzqLdgx6pgIdUpfqwbXg/GxwZK8Y4mpu1zXYZ/Syn5FzfMDjE59Ku7AQ==}
+  '@pksep/zod-shared@0.0.492':
+    resolution: {integrity: sha512-tt0s91bJQFxt/WLNU4PrVKWL46Jh8tZWcRALYEc7BO0bQgqnVTmhakB8tTsDygrfVWDuiCiIFSJ99g+E4N+bKQ==}
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
@@ -4323,7 +4323,7 @@ snapshots:
       '@sep-erp-server/zod-shared': 0.0.462
       content-type: 1.0.5
 
-  '@pksep/zod-shared@0.0.491':
+  '@pksep/zod-shared@0.0.492':
     dependencies:
       '@types/lodash': 4.17.20
       lodash: 4.17.21
