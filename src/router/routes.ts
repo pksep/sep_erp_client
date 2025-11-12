@@ -1,12 +1,6 @@
 // Views
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
-import BaseFile from '@/views/File/BaseFile.vue';
-import ResultWork from '@/views/ResultWork/ResultWork.vue';
-import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
-import BaseContacts from '@/views/Contact/BaseContacts.vue';
-import BaseCompany from '@/views/Company/BaseCompany.vue';
 
-import Archive from '@/views/Archive/Archive.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import settingsRoute from '@/router/routes/settings/settings';
 import { RouteRecordRaw } from 'vue-router';
@@ -20,7 +14,6 @@ import baseProductRoute from '@/router/routes/base-product/base-product';
 import equipmentRoute from '@/router/routes/equipment/equipment';
 import instrumentRoute from '@/router/routes/instrument/instrument';
 import materialRoute from '@/router/routes/material/material';
-import Actions from '@/views/Settings/Actions.vue';
 import getMultyRoute from '@/router/utils/getMultyRoute';
 import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation';
 import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
@@ -50,14 +43,14 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/archive',
     name: 'archive',
-    component: Archive,
+    component: () => import('@/views/Archive/Archive.vue'),
     meta: { title: 'Архив' }
   },
 
   {
     path: '/resultworks',
     name: 'resultwork',
-    component: ResultWork,
+    component: () => import('@/views/ResultWork/ResultWork.vue'),
     props: route => ({
       userId: route.query.userId,
       startDate: route.query.startDate,
@@ -69,32 +62,32 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/filebase',
     name: 'filebase',
-    component: BaseFile,
+    component: () => import('@/views/File/BaseFile.vue'),
     meta: { title: 'База Файлов' }
   },
   {
     path: '/contactbase',
     name: 'contactbase',
-    component: BaseContacts,
+    component: () => import('@/views/Contact/BaseContacts.vue'),
     meta: { title: 'База контактов' }
   },
   {
     path: '/companybase',
     name: 'companybase',
-    component: BaseCompany,
+    component: () => import('@/views/Company/BaseCompany.vue'),
     meta: { title: 'База компаний' }
   },
 
   {
     path: '/solidworks-oidc',
     name: 'solidworks-oidc',
-    component: SuccessAuthorizationSolidWorks,
+    component: () => import('@/views/SolidWorks/SuccessAuthorization.vue'),
     meta: { title: 'SolidWorks Синхронизация' }
   },
   {
     path: '/actions',
     name: 'actions',
-    component: Actions,
+    component: () => import('@/views/Settings/Actions.vue'),
     meta: {
       title: 'История действий'
     }

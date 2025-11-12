@@ -1,14 +1,13 @@
 import cbedRoute from '@/router/routes/base-product/cbed/cbed';
 import detalRoute from '@/router/routes/base-product/detal/detal';
 import productRoute from '@/router/routes/base-product/product/product';
-import BaseProducts from '@/views/Product/BaseProducts.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const baseProductChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'baseproduct',
-    component: BaseProducts
+    component: () => import('@/views/Product/BaseProducts.vue')
   },
 
   productRoute,

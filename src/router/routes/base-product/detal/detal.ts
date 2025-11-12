@@ -1,12 +1,10 @@
-import AddDetal from '@/views/Detal/AddDetal.vue';
-import EditDetal from '@/views/Detal/EditDetal.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const detalChildren: RouteRecordRaw[] = [
   {
     path: 'edit/:copy/:id',
     name: 'detal-edit',
-    component: EditDetal,
+    component: () => import('@/views/Detal/EditDetal.vue'),
     props: true,
     meta: { title: 'Редактирование детали' }
   },
@@ -14,7 +12,7 @@ const detalChildren: RouteRecordRaw[] = [
   {
     path: 'add',
     name: 'detal-add',
-    component: AddDetal,
+    component: () => import('@/views/Detal/AddDetal.vue'),
     meta: { title: 'Создание детали' }
   }
 ];

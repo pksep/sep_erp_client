@@ -1,19 +1,17 @@
-import CreateProduct from '@/views/Product/CreateProduct.vue';
-import EditProduct from '@/views/Product/EditProduct.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const productChildren: RouteRecordRaw[] = [
   {
     path: 'edit/:copy/:id',
     name: 'product-edit',
-    component: EditProduct,
+    component: () => import('@/views/Product/EditProduct.vue'),
     meta: { title: 'Редактирование изделия' }
   },
 
   {
     path: 'add',
     name: 'product-add',
-    component: CreateProduct,
+    component: () => import('@/views/Product/CreateProduct.vue'),
     meta: { title: 'Создание изделия' }
   }
 ];

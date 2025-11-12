@@ -1,9 +1,9 @@
-import TaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const taskByToperationRoute: RouteRecordRaw = {
   path: 'task-by-toperation',
-  component: TaskByTOperation,
+  component: () =>
+    import('@/views/Production/ProductionTask/TaskByTOperation.vue'),
   meta: {
     title: 'Производственные задания по операции'
   },

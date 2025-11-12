@@ -1,13 +1,12 @@
 import operationMetallRoute from '@/router/routes/multy-use/operation-metall';
 import getMultyRoute from '@/router/utils/getMultyRoute';
-import Metalloworking from '@/views/Metalloworking/Metalloworking.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const metalloworkingChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'metalloworking',
-    component: Metalloworking
+    component: () => import('@/views/Metalloworking/Metalloworking.vue')
   },
   getMultyRoute(
     operationMetallRoute,
