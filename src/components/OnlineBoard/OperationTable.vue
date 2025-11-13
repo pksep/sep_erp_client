@@ -289,16 +289,16 @@
         </YTableTd>
 
         <!-- Начало работ -->
-        <YTableTd data-testid="OperationTable-tdStartTime" class="center">
-          {{ getLocalDateAndTime(new Date(), true) }}
+        <YTableTd
+          v-if="props.workingType === StockOrderType.ass"
+          data-testid="OperationTable-tdStartTime"
+          class="center"
+        >
+          {{ getLocalDateAndTime(item.startTime, true) }}
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
-        <YTableTd
-          v-if="props.workingType === StockOrderType.ass"
-          data-testid="OperationTable-tdEstimateDate"
-          class="center"
-        >
+        <YTableTd data-testid="OperationTable-tdEstimateDate" class="center">
           {{
             getLocalDateAndTime(
               calculateEndDate(new Date(), getExecutionTime(item, true))

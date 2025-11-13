@@ -184,8 +184,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   const res = await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
-  console.log('res', res);
-
   if (res) {
     state.itemReadyToComplectationIds = res.complect;
     if (res.resultTime) {

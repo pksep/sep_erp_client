@@ -275,7 +275,8 @@ const useAssembleComplectTable = (
   };
 
   const getTableComplectItem = (
-    assemble: ModelAssemble & IComment & { precentCreated: string }
+    assemble: ModelAssemble &
+      IComment & { precentCreated: string; startTime: string }
   ): ITableComplectItem => {
     let readness = 0;
 
@@ -323,7 +324,7 @@ const useAssembleComplectTable = (
       attention: assemble?.cbed?.attention || false,
       kits,
       comment: assemble.comment,
-      startTime: assemble.actualOperationPos?.start_time || null,
+      startTime: assemble.startTime || null,
       totalTime: calculateTotalProductionTime(
         assemble.tech_process?.operations,
         assemble.kolvo_shipments
