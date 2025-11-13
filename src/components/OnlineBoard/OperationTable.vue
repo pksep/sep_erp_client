@@ -4,7 +4,7 @@
     class="operation-table"
     @unmount-scroll="handlePaginate"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 17 : 15) +
+      (props.workingType === StockOrderType.ass ? 17 : 14) +
       getMaxLengthOperation
     "
   >
@@ -18,7 +18,10 @@
         v-if="props.workingType === StockOrderType.ass"
         style="width: 50px"
       />
-      <col style="width: 100px" />
+      <col
+        v-if="props.workingType === StockOrderType.ass"
+        style="width: 100px"
+      />
       <col style="width: 120px" />
       <col style="width: 100px" />
       <col style="width: 100px" />
@@ -34,6 +37,7 @@
       <col style="width: 90px" />
       <col style="width: 105px" />
     </template>
+
     <template #head>
       <YHeadTableRow data-testid="OperationTable-theadRow">
         <YTableTh
@@ -72,15 +76,16 @@
         >
 
         <YTableTh
+          v-if="props.workingType === StockOrderType.ass"
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thType"
-          v-if="props.workingType === StockOrderType.ass"
         >
           Тип
         </YTableTh>
 
         <YTableTh
+          v-if="props.workingType === StockOrderType.ass"
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thStartTime"
@@ -289,7 +294,11 @@
         </YTableTd>
 
         <!-- Расчётная дата изготовления -->
-        <YTableTd data-testid="OperationTable-tdEstimateDate" class="center">
+        <YTableTd
+          v-if="props.workingType === StockOrderType.ass"
+          data-testid="OperationTable-tdEstimateDate"
+          class="center"
+        >
           {{
             getLocalDateAndTime(
               calculateEndDate(new Date(), getExecutionTime(item, true))
@@ -530,7 +539,7 @@ const emit = defineEmits<IOperationTableEmit>();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 12;
+  let count = 11;
 
   if (props.workingType === StockOrderType.ass) count += 2;
 

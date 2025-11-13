@@ -131,23 +131,7 @@ const getOnlineBoardItems = computed(() => {
     item.production
       .sort((a, b) => a.idx - b.idx)
       .forEach(prod => {
-        const index = item.production_operation_pos.findIndex(
-          pop => pop.ass_id === prod.id || pop.metall_id === prod.id
-        );
-
-        const operationPos = item.production_operation_pos[index];
-
-        let operation;
-
-        if (operationPos)
-          operation = operationPos.operation_positions.find(
-            op => op.user_id === state.filters?.employeIds[0]
-          );
-
-        let startTime;
-        if (operation) startTime = operation.start_time;
-
-        tableData.push({ ...prod, startTime });
+        tableData.push({ ...prod });
       });
   });
 
@@ -234,6 +218,8 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   const res =
     await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+
+  console.log(res);
 
   if (res) {
     if (!state.page) {

@@ -313,7 +313,7 @@
                   data-testid="OperationTable-tdStartTime"
                   class="center"
                 >
-                  {{ getLocalDateAndTime(new Date(), true) }}
+                  {{ getLocalDateAndTime(assemble.startTime, true) }}
                 </YTableTd>
 
                 <!-- Расчётная дата изготовления -->
@@ -697,7 +697,8 @@ import {
   IzdType,
   ProductionOperationType,
   precentWorksAsOperation,
-  ModelAssemble
+  ModelAssemble,
+  calculateEndDate
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';

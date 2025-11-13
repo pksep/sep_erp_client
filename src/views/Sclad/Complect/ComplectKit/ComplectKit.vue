@@ -282,6 +282,7 @@
                   class="td-row"
                   @click="toProduction(ass)"
                 >
+                  <!-- checkbox -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Checkbox"
                     :rowspan="kitsLength(ass) + 1"
@@ -294,6 +295,8 @@
                       />
                     </div>
                   </YTableTd>
+
+                  <!-- № -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Number"
                     :rowspan="kitsLength(ass) + 1"
@@ -301,6 +304,8 @@
                   >
                     {{ returnOffsetInx(inx) }}
                   </YTableTd>
+
+                  <!-- Изображение -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Image"
                     :rowspan="kitsLength(ass) + 1"
@@ -313,6 +318,8 @@
                       :ava-path="ass?.cbed?.ava_path"
                     />
                   </YTableTd>
+
+                  <!-- Тип -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Type"
                     :rowspan="kitsLength(ass) + 1"
@@ -329,13 +336,16 @@
                       />
                     </div>
                   </YTableTd>
+
+                  <!-- Обозначение -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Designation"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ ass.cbed?.designation || '-' }}
                   </YTableTd>
-                  <!-- Designation -->
+
+                  <!-- Наименование -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Name"
                     :rowspan="kitsLength(ass) + 1"
@@ -349,7 +359,8 @@
                     />
                     <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
                   </YTableTd>
-                  <!-- Name -->
+
+                  <!-- Заказано -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Ordered"
                     :rowspan="kitsLength(ass) + 1"
@@ -357,20 +368,17 @@
                   >
                     {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
                   </YTableTd>
-                  <!-- Ordered -->
+
+                  <!-- Начало работ -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-StartTime"
                     :rowspan="kitsLength(ass) + 1"
                     class="center"
                   >
-                    {{
-                      getLocalDateAndTime(
-                        ass.actualOperationPos?.start_time,
-                        true
-                      ) || '-'
-                    }}
+                    {{ getLocalDateAndTime(ass.startTime, true) || '-' }}
                   </YTableTd>
-                  <!-- Начало работ -->
+
+                  <!-- Расчетная дата изготовления -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-DueDate"
                     class="center"
@@ -380,21 +388,24 @@
                       getLocalDateAndTime(calculateEndDate(new Date(), 0), true)
                     }}
                   </YTableTd>
-                  <!-- Расчётная дата изготовления -->
+
+                  <!-- Дата по срочности -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-DueDate"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ returnFirstDate(ass, 'date_by_urgency') }}
                   </YTableTd>
-                  <!-- Дата по срочности -->
+
+                  <!-- Дата плановой отгрузки -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-PlannedShipmentDate"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ returnFirstDate(ass, 'date_shipments') }}
                   </YTableTd>
-                  <!-- Planned Shipment Date -->
+
+                  <!-- Собрано -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Assembled"
                     :rowspan="kitsLength(ass) + 1"
@@ -402,7 +413,8 @@
                   >
                     {{ ass?.collected }}
                   </YTableTd>
-                  <!-- Assembled -->
+
+                  <!-- Комментарии -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Comment"
                     :rowspan="kitsLength(ass) + 1"
@@ -415,8 +427,8 @@
                       "
                     />
                   </YTableTd>
-                  <!-- Description Complect -->
                 </YTableRow>
+
                 <YTableRow
                   :class="{
                     red_back: !kit.actual_spetificatoin,
@@ -428,6 +440,7 @@
                   :data-testid="`ComplectKit-TableRow-Kit${kit.id}`"
                   @click="() => selectAssemblyKit(kit)"
                 >
+                  <!-- popover -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Popover"
                     @click.stop="openPopover(kit.id)"
@@ -460,24 +473,29 @@
                       />
                     </div>
                   </YTableTd>
+
+                  <!-- Кол-во -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Quantity"
                     class="center"
                   >
                     {{ kit?.kolvo_collected }}
                   </YTableTd>
-                  <!-- Quantity -->
+
+                  <!-- № заказа -->
                   <YTableTd data-testid="ComplectKit-TableCell-OrderNumber">
                     {{ numShipmentsKit(kit) }}
                   </YTableTd>
-                  <!-- Order Number -->
+
+                  <!-- № комплектации -->
                   <YTableTd data-testid="ComplectKit-TableCell-KitNumber">
                     {{
                       kit?.number_order ||
                       new Date(kit?.createdAt).toLocaleDateString('ru-RU')
                     }}
                   </YTableTd>
-                  <!-- Kit Number -->
+
+                  <!-- Сотрудники -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-Employee"
                     class="link"
@@ -485,7 +503,8 @@
                   >
                     {{ showUserInitial(kit?.responsible_id) }}
                   </YTableTd>
-                  <!-- Employee -->
+
+                  <!-- Осталось собрать -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-RemainingToAssemble"
                     class="center"
@@ -494,7 +513,8 @@
                   >
                     {{ needCollect(ass) }}
                   </YTableTd>
-                  <!-- Remaining To Assemble -->
+
+                  <!-- На складе -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-InStock"
                     class="center"
@@ -503,7 +523,8 @@
                   >
                     {{ collectedInSclad(ass) }}
                   </YTableTd>
-                  <!-- In Stock -->
+
+                  <!-- Передано на сборку -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-TransferredToAssembly"
                     class="center"
@@ -512,7 +533,8 @@
                   >
                     {{ ass.submitted }}
                   </YTableTd>
-                  <!-- Transferred To Assembly -->
+
+                  <!-- Осталось передать -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-RemainingToTransfer"
                     class="center"
@@ -1022,6 +1044,8 @@ const updateData = async () => {
     productIds: state.productIds,
     isShowDeactivate: state.isShowDeactivate
   });
+
+  console.log(state.getAssembles);
 
   state.loader = false;
 };

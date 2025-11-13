@@ -116,7 +116,7 @@ export const useAssembleTable = ({
       description: item?.cbed?.description,
       name: item?.cbed?.name,
       ordered: item?.cbed?.production_ordered,
-      startTime: new Date(),
+      startTime: item.startTime,
       estimateDate: new Date(),
       dateByUrgency: item?.shipment?.date_by_urgency
         ? dateToFormat(item?.shipment.date_by_urgency)
