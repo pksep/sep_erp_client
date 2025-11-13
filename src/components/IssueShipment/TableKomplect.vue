@@ -389,7 +389,7 @@ import {
   dateToFormat,
   organiseListToFormat,
   SPETIFICATION_FOR_OBJECT
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { reactive, computed, watch } from 'vue';

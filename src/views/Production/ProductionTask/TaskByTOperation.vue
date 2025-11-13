@@ -53,7 +53,7 @@ import {
   ProductionOperationType,
   ProductionTaskByTypeOperationDtoZodType,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ExecutiveBody from '@/components/ProductionTask/ExecutiveBody.vue';
 import {

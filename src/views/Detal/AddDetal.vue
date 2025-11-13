@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import { onBeforeMount, reactive } from 'vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useRouter } from 'vue-router';
 import Creator from '@/layouts/Creator.vue';

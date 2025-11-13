@@ -6,15 +6,13 @@
         data-testid="ProductionTask-ButtonControl-Right"
         style="width: fit-content"
       >
-        <!--@todo нужно добавить :disabled пропс для YSwitch -->
-        <span v-show="!state.loader"
-          ><YSwitch
-            @change="switchProductionOperationType"
-            :items="['Все', 'Сборка', 'Металлообработка']"
-            :default-item="false"
-            data-testid="ProductionTask-FilterByProductTask"
-          />
-        </span>
+        <YSwitch
+          @change="switchProductionOperationType"
+          data-testid="ProductionTask-FilterByProductTask"
+          :disabled="state.loader"
+          :items="['Все', 'Сборка', 'Металлообработка']"
+          :default-item="false"
+        />
       </div>
     </div>
 
@@ -156,7 +154,7 @@ import {
   ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import { useRouter } from 'vue-router';
 import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType.vue';

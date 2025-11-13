@@ -9,7 +9,7 @@ import {
   CheckTabelUniqueDto,
   IPaginationReturnData,
   ModelUser
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 

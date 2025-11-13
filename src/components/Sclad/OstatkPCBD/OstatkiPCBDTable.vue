@@ -106,7 +106,7 @@ import type {
 } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
-import { ActionEntityTypes, ParentTypeEnum } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ParentTypeEnum } from '@pksep/zod-shared';
 
 const searchParams = new URLSearchParams(window.location.search);
 

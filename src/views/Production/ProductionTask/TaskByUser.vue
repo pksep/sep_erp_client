@@ -54,7 +54,7 @@ import {
   StockOrderType,
   worksHors,
   calculateEndDate
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';

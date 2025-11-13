@@ -90,7 +90,7 @@ import type {
 } from './interfaces/parent-filter';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<IParentTableItems>(), {
   dataTestid: 'ParentFilter-Table',

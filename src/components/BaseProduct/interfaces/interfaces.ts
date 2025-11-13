@@ -1,6 +1,6 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 
 export interface IModalBaseProductAllProps extends IDataTestidProp {
   selectIsMany?: boolean;

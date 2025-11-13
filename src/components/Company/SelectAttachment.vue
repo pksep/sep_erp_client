@@ -133,7 +133,7 @@ import {
   ModelInstrument,
   ModelInventary,
   ModelMaterial
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IAttachmentList } from '@/components/Company/interfaces/interface';
 import { ISelectAttachmentComponent } from '@/components/Contact/interfaces/interface';
 import { RecourcesEntityEnum } from '@/utils/enums';

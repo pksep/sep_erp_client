@@ -239,7 +239,7 @@ import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import { useRouter } from 'vue-router';
-import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { openInNewTab } from '@pksep/zod-shared';
 import { useShipmentStore } from '@/stores/shipments';
 
 const router = useRouter();

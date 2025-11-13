@@ -1,6 +1,6 @@
 import { useSettingsStore } from '@/stores/settings';
 import { showMessage } from '@/utils';
-import { ModelInaction } from '@sep-erp-server/zod-shared';
+import { ModelInaction } from '@pksep/zod-shared';
 import { computed, ref } from 'vue';
 
 const useInaction = () => {

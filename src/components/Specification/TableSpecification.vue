@@ -195,7 +195,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useSpecificationStore } from '@/stores/specification';
 import { mergeAttributes } from '@/utils';
-import { ActionEntityTypes, ModelEdizm } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelEdizm } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { useEdizmStore } from '@/stores/edizm';
 import { storeToRefs } from 'pinia';

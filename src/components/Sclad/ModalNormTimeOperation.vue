@@ -69,7 +69,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useTechProcess } from '@/stores/techprocess';
 import { IModalNormTimeOperationProps } from '@/components/Sclad/interfaces/interfaces';
-import { IzdType, OperationTime } from '@sep-erp-server/zod-shared';
+import { IzdType, OperationTime } from '@pksep/zod-shared';
 
 const techProcessesStore = useTechProcess();
 const productStore = useProductStore();

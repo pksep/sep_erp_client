@@ -271,14 +271,24 @@
         :data-testid="`${props.dataTestid}-Accessory`"
         v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
       />
-      <YButton
-        class="short-information__btn-last"
-        size="small"
-        type="outline"
-        :data-testid="`${props.dataTestid}-CostPrice`"
-        disabled
-        >Себестоимость</YButton
-      >
+      <div class="center_block">
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-CostPrice`"
+          disabled
+          >Себестоимость</YButton
+        >
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-HistoryButton`"
+          @click="state.historyShow = true"
+          >История изменений</YButton
+        >
+      </div>
     </section>
   </YModal>
   <ModalTechProcess
@@ -290,6 +300,16 @@
     @unmount="unmountTechProcess"
     :tech-process-id="state.techProcess?.id"
     :data-testid="`${props.dataTestid}-ModalTechProcess${state.techProcessKey}`"
+  />
+
+  <ModalHistoryAction
+    v-if="!!state.getOneSelectDetal"
+    :open="state.historyShow"
+    :entity-id="state.getOneSelectDetal.id"
+    @close="state.historyShow = false"
+    :type="ActionEntityTypes.detal"
+    :name="state.historyActionName"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">
@@ -307,16 +327,18 @@ import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import {
+  ActionEntityTypes,
   IzdType,
   ModuleInclude,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';
 import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useRouter } from 'vue-router';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const detalStore = useDetalStore();
 const router = useRouter();
@@ -351,7 +373,14 @@ const state = reactive({
   getCharacteristics: computed(
     () => detalStore.getOneSelectDetal?.workpiece_characterization || null
   ),
-  selectedDetal: null
+  selectedDetal: null,
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Деталь'
+    }
+  ])
 });
 
 const countOperation = computed(
@@ -503,5 +532,9 @@ const changeSlide = (id: number): void => {
 
 .short-information__characteristic-table {
   padding: 8px 20px;
+}
+
+.center_block {
+  gap: 15px;
 }
 </style>

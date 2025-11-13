@@ -27,7 +27,7 @@
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
-import HeadersNav from '@/UI/HeaderNav';
+import HeadersNav from '@/UI/HeaderNav.vue';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive } from 'vue';
@@ -167,5 +167,13 @@ input[type='checkbox'] {
 
 .fullName-yui-kit {
   z-index: 10 !important;
+}
+
+@media (max-width: 801px) {
+  #nav:not(.menu.menu__collapsed) {
+    header.header {
+      padding-left: 60px;
+    }
+  }
 }
 </style>

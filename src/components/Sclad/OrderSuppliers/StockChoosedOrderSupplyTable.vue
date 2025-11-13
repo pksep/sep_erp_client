@@ -155,7 +155,7 @@ import {
   IStockChoosedOrderSupplyTableProps,
   IStockOrderSupplyChoosedItem
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({

@@ -67,7 +67,7 @@ import Filter from '@/UI/Filter.vue';
 import { ParametrsType } from '@/UI/types/pagination-table';
 import { IInventaryTableListProps } from '@/components/Inventary/interfaces/interfaces';
 import { IBasePaginationTableNewEmits } from '@/UI/types/pagination-table';
-import { ModelInventary } from '@sep-erp-server/zod-shared';
+import { ModelInventary } from '@pksep/zod-shared';
 
 const inventaryStore = useInventaryStore();
 

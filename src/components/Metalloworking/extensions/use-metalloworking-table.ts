@@ -22,7 +22,7 @@ import {
   ParentType,
   ParentTypeEnum,
   precentWorksAsOperation
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import printJS from 'print-js';

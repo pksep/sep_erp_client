@@ -1,7 +1,7 @@
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import { IStateEntity } from '@/utils/interface';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType, WorkingItemType } from '@sep-erp-server/zod-shared';
+import { StockOrderType, WorkingItemType } from '@pksep/zod-shared';
 import { IRangeForDatePicker } from 'sep-yui';
 
 export interface ITableUserByProductionEmployee {

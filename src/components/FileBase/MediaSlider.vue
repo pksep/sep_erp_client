@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watch } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
-import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { photoPreloadUrl } from '@pksep/zod-shared';
 import useFile from '@/extensions/file/use-file';
 
 const { getLoadFile } = useFile();

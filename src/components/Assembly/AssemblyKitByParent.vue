@@ -108,7 +108,7 @@ import {
   IzdType,
   ModelCbed,
   ModelProduct
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import TableAssemblyKits from '@/components/Assembly/TableAssemblyKits.vue';

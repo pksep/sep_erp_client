@@ -38,7 +38,7 @@ import BaseModal from '@/layouts/BaseModal.vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import type { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import { ModelMaterial } from '@sep-erp-server/zod-shared';
+import { ModelMaterial } from '@pksep/zod-shared';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();

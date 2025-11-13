@@ -1,7 +1,7 @@
 import { IAttrFile } from '@/stores/interfaces/settings';
 import loadFile from '@/utils/file/load-file';
 import Req from '@/utils/req';
-import { ModelInaction } from '@sep-erp-server/zod-shared';
+import { ModelInaction } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useSettingsStore = defineStore('settings', {

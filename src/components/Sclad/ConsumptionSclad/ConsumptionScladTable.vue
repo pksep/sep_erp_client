@@ -412,7 +412,7 @@ import {
   ExpenditureTypeEnum,
   ModelWaybill,
   PositionItemType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { random } from 'lodash';
 import { Table } from 'sep-yui';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';

@@ -58,7 +58,7 @@
  */
 
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { ModelProduct, ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ModelProduct, ModuleInclude } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';

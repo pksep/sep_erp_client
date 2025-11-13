@@ -163,7 +163,7 @@ import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { reactive, ref } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDeficitStore } from '@/stores/deficit';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 
 const deficitStore = useDeficitStore();
 const materialStore = useMaterialStore();

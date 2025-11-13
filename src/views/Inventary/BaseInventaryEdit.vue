@@ -15,7 +15,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { showMessage } from '@/utils';
 import { useInventaryStore } from '@/stores/inventary';

@@ -4,6 +4,7 @@
     width="1255px"
     class="modal-need-shipments-to-sclad"
     @unmount-close="unmountClose"
+    :loader="state.loader"
   >
     <template #title>Принадлежность</template>
 
@@ -15,7 +16,7 @@
           </div>
 
           <div class="modal-need-shipments-to-sclad__label-value">
-            {{ state.izd?.name }}
+            {{ state.izd?.name || '-' }}
           </div>
 
           <YTooltip
@@ -33,13 +34,16 @@
           </YTooltip>
         </div>
 
-        <div class="modal-need-shipments-to-sclad__label">
+        <div
+          class="modal-need-shipments-to-sclad__label"
+          v-if="props.type !== IzdType.product"
+        >
           <div class="modal-need-shipments-to-sclad__label-title">
             Обозначение:
           </div>
 
           <div class="modal-need-shipments-to-sclad__label-value">
-            {{ state.izd?.designation }}
+            {{ state.izd?.designation || '-' }}
           </div>
 
           <YTooltip
@@ -245,15 +249,17 @@ import {
   ModelCbed,
   ModelProduct,
   EntityTypes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 // import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import usePopover from '@/extensions/popover/use-popover';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import { useProductStore } from '@/stores/product';
 
 const scladStore = useScladStore();
+const productStore = useProductStore();
 const { closePopover, togglePopover, state: statePopover } = usePopover();
 
 const props = withDefaults(defineProps<IModalNeedShipmentsToScladProps>(), {});
@@ -263,6 +269,9 @@ const type = computed(() => {
   switch (props.type) {
     case IzdType.detal:
       return 'Деталь';
+
+    case IzdType.product:
+      return 'Изделие';
 
     default:
       return 'Сборка';
@@ -300,11 +309,17 @@ const unmountCloseModal = (): void => {
 };
 
 const getCountForIzd = izd => {
+  if (!izd.childrens?.length) {
+    return 0;
+  }
+
   for (const item of izd.childrens) {
     if (item.id === props.id) {
       return Number(item.quantity || 1);
     }
   }
+
+  return 0;
 };
 
 const init = async (): Promise<void> => {
@@ -320,7 +335,11 @@ const init = async (): Promise<void> => {
     return;
   }
 
-  state.izd = data.izd;
+  if (IzdType.product === props.type) {
+    state.izd = await productStore.getAllProductByIdLight(props.id);
+  } else {
+    state.izd = data.izd;
+  }
 
   for (const item of data.products) {
     if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;

@@ -2,7 +2,7 @@ import { IStockOrderSupplyItem } from '@/components/Sclad/OrderSuppliers/interfa
 import { useScladStore } from '@/stores/sclad';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { EntityTypes, ModelRemain } from '@sep-erp-server/zod-shared';
+import { EntityTypes, ModelRemain } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, toValue, watch } from 'vue';
 

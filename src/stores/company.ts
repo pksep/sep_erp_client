@@ -7,7 +7,7 @@ import {
   CreateCompanyDtoZodType,
   ModelCompany,
   UpdateCompanyDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useCompanyStore = defineStore('company', {
   state: () => ({

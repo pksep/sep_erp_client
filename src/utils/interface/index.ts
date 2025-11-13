@@ -4,7 +4,7 @@ import {
   ModelInstrument,
   ModelInventary,
   ModelMaterial
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export type TResource =
   | ModelInventary

@@ -1,8 +1,5 @@
 import { IRole } from '@/stores/interfaces/roles/interface';
-import {
-  ModelDocuments,
-  RequisiteUserZodType
-} from '@sep-erp-server/zod-shared';
+import { ModelDocuments, RequisiteUserZodType } from '@pksep/zod-shared';
 
 export interface IUser {
   id: number;

@@ -3,7 +3,7 @@ import { IOption } from '@/components/interface';
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import { useEdizmStore } from '@/stores/edizm';
 import { $tt } from '@/utils/translate';
-import { EnumEntityDeliveryItem, UnitsEnum } from '@sep-erp-server/zod-shared';
+import { EnumEntityDeliveryItem, UnitsEnum } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, onMounted, reactive } from 'vue';
 

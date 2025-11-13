@@ -5,7 +5,7 @@ import {
   ModelUser,
   ProductionOperationType,
   StatusProductionTaskEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
   id: number;

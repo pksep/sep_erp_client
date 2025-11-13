@@ -144,7 +144,7 @@ import {
   ModelDocuments,
   ModelWaybill,
   WaybilTypeComingEnums
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { isEqual } from 'lodash';
 import { showMessage } from '@/utils';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';

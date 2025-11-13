@@ -110,7 +110,7 @@ import {
   IzdType,
   ModelAssemble,
   moreMinusNum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import printJS from 'print-js';
 import { reactive, useTemplateRef, watch } from 'vue';
 

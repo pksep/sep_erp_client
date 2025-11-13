@@ -54,7 +54,7 @@
 import { onMounted, reactive } from 'vue';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import { EntityTypes, SortReadinesEnum } from '@sep-erp-server/zod-shared';
+import { EntityTypes, SortReadinesEnum } from '@pksep/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';

@@ -20,7 +20,7 @@ import {
   ModelAssemble,
   moreMinusNum,
   OrderTypeEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import {
   nextTick,

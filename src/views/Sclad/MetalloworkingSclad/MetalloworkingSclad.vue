@@ -202,11 +202,11 @@
  *
  */
 
-import { ModelUser, OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { ModelUser, OrderTypeEnum } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, onMounted, computed, onUnmounted } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import { IzdType, ProductionOperationType } from '@sep-erp-server/zod-shared';
+import { IzdType, ProductionOperationType } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import MetalloworkingScladTable from '@/components/Sclad/MetalloworkingSclad/MetalloworkingScladTable.vue';

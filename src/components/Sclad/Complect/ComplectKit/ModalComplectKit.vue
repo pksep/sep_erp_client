@@ -278,8 +278,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IModalComplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { ModelUser, openInNewTab } from '@sep-erp-server/zod-shared';
-import { ModelAssembleKit } from '@sep-erp-server/zod-shared';
+import { ModelUser, openInNewTab } from '@pksep/zod-shared';
+import { ModelAssembleKit } from '@pksep/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useRouter } from 'vue-router';
 

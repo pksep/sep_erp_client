@@ -30,7 +30,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "создать приход"
  */
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 
 interface IModalSelectProductProps {
   dataTestid: string;

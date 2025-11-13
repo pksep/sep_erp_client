@@ -88,7 +88,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderToWayTable from '@/components/Sclad/OrderToWay/OrderToWayTable.vue';
 import useOrderToWayTable from '@/components/Sclad/OrderToWay/extensions/use-order-to-way-table';
-import { ModelStockOrder } from '@sep-erp-server/zod-shared';
+import { ModelStockOrder } from '@pksep/zod-shared';
 import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
 
 const stockOrderStore = useStockOrderStore();

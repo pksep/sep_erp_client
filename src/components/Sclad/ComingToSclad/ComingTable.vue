@@ -373,7 +373,7 @@ import {
   EntityTypes,
   precentWorksAsOperation,
   WaybilTypeComingEnums
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 

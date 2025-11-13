@@ -409,7 +409,7 @@ import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted } from 'vue';
 import { useDeficitStore } from '@/stores/deficit';
 import { IModalMaterialParentProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@pksep/zod-shared';
 
 const emits = defineEmits(['unmount']);
 const deficitStore = useDeficitStore();

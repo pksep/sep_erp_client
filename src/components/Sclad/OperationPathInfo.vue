@@ -314,7 +314,7 @@ import {
   dateToFormat,
   ModelOperation,
   ModelMarks
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive } from 'vue';

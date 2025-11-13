@@ -374,14 +374,24 @@
         :items="state.getAccessoryFields"
         v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
       />
-      <YButton
-        :data-testid="`${props.dataTestid}-CostButton`"
-        class="short-information__btn-last"
-        size="small"
-        type="outline"
-        disabled
-        >Себестоимость</YButton
-      >
+      <div class="center_block">
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-CostButton`"
+          disabled
+          >Себестоимость</YButton
+        >
+        <YButton
+          class="short-information__btn-last w-full"
+          size="small"
+          type="outline"
+          :data-testid="`${props.dataTestid}-HistoryButton`"
+          @click="state.historyShow = true"
+          >История изменений</YButton
+        >
+      </div>
     </section>
   </YModal>
   <ModalTechProcess
@@ -393,6 +403,16 @@
     :documents="state.selectedCbEd.documents"
     @unmount="unmountTechProcess"
     :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
+  />
+
+  <ModalHistoryAction
+    v-if="!!state.selectedCbEd"
+    :open="state.historyShow"
+    :entity-id="state.selectedCbEd.id"
+    @close="state.historyShow = false"
+    :type="ActionEntityTypes.cbed"
+    :name="state.historyActionName"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">
@@ -418,12 +438,13 @@ import {
   openInNewTab,
   ProductionTimeType,
   OperationTime
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';
 import ModalLoader from '@/UI/ModalLoader.vue';
 import { useRouter } from 'vue-router';
+import ModalHistoryAction from '../Editor/ModalHistoryAction.vue';
 
 const cbedStore = useCbedStore();
 const router = useRouter();
@@ -446,7 +467,14 @@ const state = reactive({
 
   techProcessIsShow: false,
   techProcessKey: random(10, 999),
-  tableSpecification: []
+  tableSpecification: [],
+  historyShow: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Сборочная единица'
+    }
+  ])
 });
 
 const countOperation = computed(
@@ -611,5 +639,9 @@ const changeSlide = (id: number): void => {
 
 .short-information__characteristic-scoped:last-child > * {
   border-bottom: 0.5px solid transparent;
+}
+
+.center_block {
+  gap: 15px;
 }
 </style>

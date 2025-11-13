@@ -3,7 +3,7 @@ import {
   lessPlusNum,
   moreMinusNum,
   IUnitsMeasurement
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export function getMaterialDeficit() {
   // Получаем количество строк = кол-во единиц измерения у объекта

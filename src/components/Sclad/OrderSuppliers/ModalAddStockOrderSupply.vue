@@ -110,7 +110,7 @@ import StockOrderSupplyTable from '@/components/Sclad/OrderSuppliers/StockOrderS
 import TemplateModalOrderSuppliers from '@/components/Sclad/OrderSuppliers/TemplateModalOrderSuppliers.vue';
 import { useAuthStore } from '@/stores/auth';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
-import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import { EntityTypes, IzdType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({

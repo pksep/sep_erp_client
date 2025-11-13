@@ -1,4 +1,4 @@
-import { ModelMarks } from '@sep-erp-server/zod-shared';
+import { ModelMarks } from '@pksep/zod-shared';
 
 export class UpdateMetalloWorkingMarkDto {
   mark: ModelMarks;

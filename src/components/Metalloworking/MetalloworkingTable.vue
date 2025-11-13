@@ -462,6 +462,13 @@
           :data-testid="`${props.dataTestid}-ModalAttachFileComponent`"
           @close="unmountCloseModal"
         />
+
+        <ModalNeedShipmentsToSclad
+          :open="!!state.selectNeedShipmentDetalId"
+          :id="state.selectNeedShipmentDetalId"
+          :type="IzdType.detal"
+          @unmount-close="state.selectNeedShipmentDetalId = null"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -493,7 +500,7 @@ import {
   ModelDocuments,
   ModuleInclude,
   EntityTypes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -545,6 +552,7 @@ const state = reactive<{
   } | null;
   selectedMetalloworkingId: number | null;
   selectedDocuments: ModelDocuments[];
+  selectNeedShipmentDetalId: number | null;
 }>({
   items: [],
   isTotalSelect: false,
@@ -558,7 +566,8 @@ const state = reactive<{
   selectedDetal: null,
   selectDescription: '',
   selectedMetalloworkingId: null,
-  selectedDocuments: []
+  selectedDocuments: [],
+  selectNeedShipmentDetalId: null
 });
 
 const unmountSearch = (value: string): void => {
@@ -698,6 +707,11 @@ const getItemsWithActions = (
             state.selectDescription = item.description;
             state.isShowDescription = true;
           }
+        },
+
+        {
+          value: 'Принадлежность',
+          function: () => (state.selectNeedShipmentDetalId = item.entityId)
         }
       ]
     };

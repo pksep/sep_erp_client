@@ -89,7 +89,7 @@ import type {
   IArchiveTableProps,
   IArchiveTableEmits
 } from './interfaces/interfaces';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalEquipmentInformation from '@/components/Equipment/ModalInformation.vue';
 import ModalInventaryInformation from '@/components/Inventary/ModalInformation.vue';

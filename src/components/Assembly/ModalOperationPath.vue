@@ -109,7 +109,7 @@ import {
 } from '@/components/Assembly/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import Information from '@/components/Assembly/Information.vue';
-import { ActionEntityTypes, ModelOperation } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelOperation } from '@pksep/zod-shared';
 
 const assembleStore = useAssembleStore();
 

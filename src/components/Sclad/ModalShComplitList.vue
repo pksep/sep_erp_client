@@ -144,7 +144,7 @@ import {
   ITableShipmentsList
 } from '@/components/Sclad/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';

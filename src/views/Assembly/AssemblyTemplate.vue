@@ -595,7 +595,7 @@
     <ModalNeedShipmentsToSclad
       :open="state.modalShipmentsOpen"
       :acess="state.hasAcess"
-      :type="IzdType.cbed"
+      :type="state.selectAssembly?.type"
       :id="state.selectAssembly?.cbedId"
       :data-testid="`${props.dataTestid}-NeedShipmentsToScladModal${state.selectAssembly?.cbedId}`"
       @unmount-close="state.modalShipmentsOpen = false"
@@ -677,7 +677,7 @@ import {
   ProductionOperationType,
   precentWorksAsOperation,
   ModelAssemble
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { TCroppedUser } from '@/stores/interfaces/users';
@@ -990,6 +990,10 @@ const getOptionsPopover = computed(() => {
       {
         value: 'Примечание',
         function: () => openDescription(assembly.description)
+      },
+      {
+        value: 'Принадлежность',
+        function: () => openNeedShipmentsToSclad(assembly)
       }
     ];
   } else if (props.type === AssemblyTableTypeEnum.assemblySclad) {
@@ -1014,7 +1018,9 @@ const openWorkers = (assembly: AssembleTableBodyItem): void => {
 
 const openNeedShipmentsToSclad = (assembly: AssembleTableBodyItem): void => {
   state.selectAssembly = {
-    cbedId: assembly.cbedId
+    cbedId: assembly.cbedId,
+    type:
+      assembly.type === AssembleIzdEnum.cbed ? IzdType.cbed : IzdType.product
   };
   state.modalShipmentsOpen = true;
 };

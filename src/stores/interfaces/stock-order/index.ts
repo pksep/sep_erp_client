@@ -4,7 +4,7 @@ import {
   ModelProduct,
   ModelStockOrder,
   ModelStockOrderItem
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface IModelStockOrderItem extends ModelStockOrderItem {
   detal?: ModelDetal;

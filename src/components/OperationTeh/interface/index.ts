@@ -2,7 +2,7 @@ import { IUser } from '@/stores/interfaces/users';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import { OperationTehTypeEntity } from '@/views/Settings/enum';
 import { IOperationTehOption } from '@/views/Settings/interface';
-import { ModelTypeOperation } from '@sep-erp-server/zod-shared';
+import { ModelTypeOperation } from '@pksep/zod-shared';
 
 export interface IModalOperationTehProps extends IYModal {
   users: IUser[];
