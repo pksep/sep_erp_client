@@ -98,6 +98,9 @@ const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
       userId,
       taskId
     });
+
+    state.positions =
+      state.data.positions?.map(item => getProductionTaskProps(item)) || [];
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
