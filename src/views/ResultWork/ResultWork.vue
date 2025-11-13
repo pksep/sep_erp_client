@@ -25,17 +25,19 @@
         @change="clearUserFilter"
         @click="selectUser"
       />
+
       <YBaseFilter
-        v-model="state.selectTypeOperation"
+        v-model="stateTable.selectTypeOperation"
         title="Вид операции:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
         class="result-work__responsible-select-list"
         default-option="Все"
         is-posible-to-clear
         is-search
-        :options="state.allTypeOperations"
-        @change="selectOperation"
+        :options="stateTable.allTypeOperations"
+        @change="unmountOperation"
       />
+
       <YButton
         type="primary"
         size="small"
@@ -74,15 +76,10 @@ import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
 import { areDatesEqual } from '@/utils';
 
-import { useRoute } from 'vue-router';
-import { useUsersStore } from '@/stores/users';
-
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
 
 const operationStore = useOperationStore();
-const userStore = useUsersStore();
-const route = useRoute();
 
 const props = defineProps<{
   q?: string;
@@ -104,7 +101,9 @@ const {
   getMarks,
   initUsersFilter,
   unmountUser,
-  clearUserFilter
+  clearUserFilter,
+  unmountOperation,
+  initOperation
 } = useResultWorkTable({
   decorators: {
     fetch: calle => {
@@ -196,23 +195,6 @@ const clearResponsibleUser = (): void => {
   state.selectTypeOperation = null;
   state.entity.typeOperation = null;
   fetchMarks();
-};
-
-const selectOperation = (val: string): void => {
-  const operation = state.getTypeOperations.find(
-    operation => operation.id === +val
-  );
-
-  state.entity.typeOperation = operation?.id;
-  state.isClearFilter = true;
-};
-
-const initOperation = async (): Promise<void> => {
-  await operationStore.getAllTypeOperations(true);
-  state.allTypeOperations = state.getTypeOperations.map(operation => ({
-    key: String(operation.id),
-    value: operation.name
-  }));
 };
 
 const init = async (): Promise<void> => {

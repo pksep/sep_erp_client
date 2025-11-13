@@ -1,8 +1,9 @@
-import { IOptionWithHint } from '@/components/interface';
+import { IOption, IOptionWithHint } from '@/components/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import useCalendar from '@/extensions/use-calendar';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { useMarkStore } from '@/stores/marks';
+import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -25,6 +26,7 @@ const useResultWorkTable = (
 ) => {
   const markStore = useMarkStore();
   const userStore = useUsersStore();
+  const operationStore = useOperationStore();
 
   const { getMarks, getMarksCount } = storeToRefs(markStore);
 
@@ -53,6 +55,7 @@ const useResultWorkTable = (
     resultTime: number;
     userInitials: IOptionWithHint[];
     choosenUsers: string[];
+    allTypeOperations: IOption<string>[];
   }>({
     isScrolling: false,
     isCanFetch: true,
@@ -62,11 +65,17 @@ const useResultWorkTable = (
     selectTypeOperation: options?.filters?.selectTypeOperation || null,
     resultTime: 0,
     userInitials: [],
-    choosenUsers: []
+    choosenUsers: [],
+    allTypeOperations: []
   });
 
   watch(
-    [() => state.searchString, range, () => state.responsibleUserIds],
+    [
+      () => state.searchString,
+      range,
+      () => state.responsibleUserIds,
+      () => state.selectTypeOperation
+    ],
     () => {
       if (!state.isCanFetch) return;
       clearPaginationData();
@@ -141,11 +150,19 @@ const useResultWorkTable = (
     markStore.clearMarksData();
   };
 
+  /**
+   * Обновляет range и устанавливает новые query
+   * @param range
+   */
   const handleRange = (range?: IRangeForDatePicker | null): void => {
     handleChange(range);
     setPath();
   };
 
+  /**
+   * Устанавливает переданных пользователей в фильтр
+   * @param user
+   */
   const unmountUser = (user: TCroppedUser[]): void => {
     state.userInitials = user.map(value => ({
       key: String(value.id),
@@ -160,6 +177,12 @@ const useResultWorkTable = (
     setPath();
   };
 
+  /**
+   * Инициализация пользователей
+   *
+   * Получает из query id пользователей. Подгружает пользователей с сервера и устанавливает их в фильтер
+   * @returns
+   */
   const initUsersFilter = async (): Promise<void> => {
     if (state.responsibleUserIds.length === 0) return;
     const promises = [];
@@ -181,11 +204,40 @@ const useResultWorkTable = (
     unmountUser(users);
   };
 
+  /**
+   * Очищает значения в фильтре по пользователям
+   */
   const clearUserFilter = (): void => {
     state.responsibleUserIds = [];
     state.choosenUsers = [];
     state.userInitials = [];
     setPath();
+  };
+
+  /**
+   * Устанавливает операции в значение для запроса и обновляет query в путях
+   * @param val
+   */
+  const unmountOperation = (val: string): void => {
+    const operation = state.allTypeOperations.find(
+      operation => operation.key === val
+    );
+
+    state.selectTypeOperation = Number(operation?.key);
+
+    setPath();
+  };
+
+  /**
+   * Получает с сервера все типы операций и устанавливает их в фильтр по операция для выбора
+   */
+  const initOperation = async (): Promise<void> => {
+    const typeOperations = await operationStore.getAllTypeOperations(true);
+
+    state.allTypeOperations = typeOperations.map(operation => ({
+      key: String(operation.id),
+      value: operation.name
+    }));
   };
 
   /**
@@ -203,7 +255,7 @@ const useResultWorkTable = (
 
       endDate: range.value?.end ? range.value?.end.toString() : null,
 
-      selectTypeOperation: state.selectTypeOperation
+      typeOperation: state.selectTypeOperation
         ? state.selectTypeOperation.toString()
         : undefined,
 
@@ -255,7 +307,9 @@ const useResultWorkTable = (
     getMarksCount,
     unmountUser,
     initUsersFilter,
-    clearUserFilter
+    clearUserFilter,
+    initOperation,
+    unmountOperation
   };
 };
 

@@ -173,12 +173,13 @@
               @click.stop="openModalEntity(mark)"
               @dblclick.stop="openModalEntity(mark)"
             >
-              {{ mark?.entity?.name }} <br />
-              <AlertTriangle
-                v-if="mark.entity?.attention"
-                :text="mark.entity?.description"
-              />
-              <DiscontinuedIcon v-if="mark.entity?.discontinued" />
+              <TableNameCell
+                :attention="mark.entity?.attention"
+                :description="mark.entity?.description"
+                :discontinued="mark.entity?.discontinued"
+              >
+                {{ mark?.entity?.name }}
+              </TableNameCell>
             </YTableTd>
 
             <YTableTd
@@ -311,8 +312,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch, watchEffect } from 'vue';
-import print from 'print-js';
+import { reactive, watch } from 'vue';
 import { resultWorkItems } from './result-work-items';
 import { toPascalCase } from '@/utils';
 import { $tt } from '@/utils/translate';
@@ -333,17 +333,30 @@ import type {
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import ModalUserInfo from '../Users/ModalUserInfo.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import printJS from 'print-js';
 
 const props = defineProps<IResultWorkTableProps>();
 const emit = defineEmits<IResultWorkTableEmit>();
 
 const stateNew = reactive<{
-  items: ModelMarks[];
+  items: (ModelMarks & {
+    entity?: {
+      name: string;
+      designation: string;
+      articl: string;
+      attention: boolean;
+      description: string;
+      discontinued: boolean;
+      ava: {
+        path: string;
+      };
+    };
+    entityType?: string;
+  })[];
   searchValue: string;
 }>({
   items: JSON.parse(JSON.stringify(props.items)),
@@ -365,11 +378,12 @@ const unmountPaginate = (value: boolean): void => {
   emit('unmount-paginate', value);
 };
 
-watchEffect(() => {
-  if (props.searchValue) {
-    state.searchData = props.searchValue;
+watch(
+  () => props.searchValue,
+  () => {
+    stateNew.searchValue = props.searchValue;
   }
-});
+);
 
 watch(
   () => props.items,
@@ -411,13 +425,12 @@ const openPopover = (id: number): void => {
 };
 
 const printPage = (): void => {
-  print({
+  printJS({
     printable: 'result-work',
     type: 'html',
     targetStyles: ['*'],
     documentTitle: 'Результаты работы',
     font_size: '10pt',
-    maxWidth: '100%',
     style: `
       @media print {
         * {
