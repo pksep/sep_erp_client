@@ -10,11 +10,14 @@
         </div>
         <div class="task-by-user__label">
           <div class="task-by-user__label-title">Дата:</div>
+
           <YCalendar is-small :set-date="date" @change="handleChangeDate" />
+
           <div class="task-by-user__label-title">Время:</div>
+
           <YTimePicker
             :model-value="date"
-            @update:model-value="newVal => (date = new Date(newVal))"
+            @update:model-value="handleChangeTime"
             hide-clear-button
           />
         </div>
@@ -53,8 +56,7 @@ import {
   moreMinusNum,
   ProductionOperationType,
   StockOrderType,
-  worksHors,
-  calculateEndDate
+  worksHors
 } from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
@@ -64,7 +66,7 @@ import { isClientError } from '@pksep/reqi';
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
-const { date, handleChange: handleChangeDate } = useCalendar({
+const { date, handleChange } = useCalendar({
   defaultDate: await productionTaskStore
     .getStartTime(+route.params.userId)
     .then(res => new Date(res?.time || Date.now()))
@@ -155,7 +157,8 @@ const getTaskByUserItem = (
     productionTaskId,
     operationPosId: item.operationPosId,
     productionOperationType: operationTypeAssign[stockOrderType],
-    responsibleUser: item.responsibleUser
+    responsibleUser: item.responsibleUser,
+    startTime: item.startTime
   };
 };
 
@@ -248,6 +251,33 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
   };
 };
 
+const handleChangeTime = (newDate: Date): void => {
+  date.value = new Date(newDate);
+};
+
+const handleChangeDate = (newDate: Date): void => {
+  const hours = date.value.getHours();
+  const minuts = date.value.getMinutes();
+
+  const formatedDate = new Date(
+    newDate.getFullYear(),
+    newDate.getMonth(),
+    newDate.getDate(),
+    hours,
+    minuts
+  );
+  handleChange(formatedDate);
+};
+
+const setTime = async (): Promise<void> => {
+  const userId = Number(route.params.userId);
+
+  await productionTaskStore.setStartTime({
+    userId,
+    time: date.value.toString()
+  });
+};
+
 const init = async () => {
   const userId = Number(route.params.userId);
   const taskId = Number(route.params.taskId);
@@ -264,36 +294,17 @@ const init = async () => {
     taskId
   });
 
-  const timeForStart = await productionTaskStore.getStartTime(
-    Number(route.params.userId)
-  );
-
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
-
-  for (const _ of state.positions) {
-    const i = state.positions.indexOf(_);
-
-    state.positions[i].timeForStart =
-      i === 0
-        ? timeForStart.time
-        : calculateEndDate(
-            new Date(state.positions[i - 1].timeForStart),
-            state.positions[i - 1].relativeTime
-          );
-  }
 
   state.loader = false;
 };
 
 watch(
   () => date.value,
-  (newVal, oldVal) => {
-    if (oldVal && newVal.getDate() !== oldVal.getDate()) {
-      const updated = new Date(newVal);
-      updated.setHours(oldVal.getHours(), oldVal.getMinutes());
-
-      date.value = updated;
+  async (newVal, oldVal) => {
+    if (oldVal && newVal.toString() !== oldVal.toString()) {
+      await setTime();
     }
 
     init();

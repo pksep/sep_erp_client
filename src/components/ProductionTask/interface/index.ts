@@ -42,6 +42,7 @@ export interface IExecutiveTableItem {
   operation: number;
   productionTaskId: number;
   operationPosId: number;
+  startTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
