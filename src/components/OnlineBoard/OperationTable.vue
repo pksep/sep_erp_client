@@ -301,18 +301,19 @@
         <YTableTd data-testid="OperationTable-tdEstimateDate" class="center">
           {{
             getLocalDateAndTime(
-              calculateEndDate(new Date(), getExecutionTime(item, true))
+              calculateEndDate(new Date(), getExecutionTime(item, true)),
+              true
             )
           }}
         </YTableTd>
 
         <!-- Дата по срочности -->
-        <YTableTd data-testid="OperationTable-tdUrgencyDate">
+        <YTableTd data-testid="OperationTable-tdUrgencyDate" class="center">
           {{ returnUrgencyDate(item) }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
-        <YTableTd data-testid="OperationTable-tdPlanDate">
+        <YTableTd data-testid="OperationTable-tdPlanDate" class="center">
           {{ returnFirstDate(item) }}
         </YTableTd>
 
