@@ -3,7 +3,8 @@
     <div class="result-work__section" data-testid="ResultWork-Table-Section">
       <YTable
         class="result-work-table"
-        @unmount-scroll="callPagination"
+        @unmount-scroll="emit('unmount-scroll', $event)"
+        @unmount-paginate="unmountPaginate"
         data-testid="ResultWork-TableSection-ScrollTable"
       >
         <template #colspan>
@@ -83,7 +84,7 @@
               <YSearch
                 class="table-yui-kit__td-search__input"
                 placeholder="Поиск по детали, сборке и изделию"
-                v-model="state.searchData"
+                v-model="stateNew.searchValue"
                 show-history
                 @enter="handleSearch"
                 @choosed="handleSearch"
@@ -92,9 +93,9 @@
           </YHeadTableRow>
         </template>
 
-        <template v-if="state.getMarks?.length" #body>
+        <template v-if="stateNew.items?.length" #body>
           <YTableRow
-            v-for="(mark, idx) of state.getMarks"
+            v-for="(mark, idx) of stateNew.items"
             :key="mark.id"
             class="result-work__tr"
             data-testid="ResultWork-TbodyRow"
@@ -259,7 +260,7 @@
               class="result-work__td result-work__td_all-time center"
               data-testid="ResultWork-TbodyRowTotal-AllTime"
             >
-              {{ getTimeFromMinute(state.totalTime) }}
+              {{ getTimeFromMinute(props.totalTime) }}
             </YTableTd>
           </YTableRow>
         </template>
@@ -306,17 +307,13 @@
       :id="state.selectedUserId"
       @unmount-close="handleCloseUserModal"
     />
-
-    <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
+import { reactive, watch, watchEffect } from 'vue';
 import print from 'print-js';
-import { handleScroll } from '@/utils/pagination';
 import { resultWorkItems } from './result-work-items';
-import { useMarkStore } from '@/stores/marks';
 import { toPascalCase } from '@/utils';
 import { $tt } from '@/utils/translate';
 
@@ -330,7 +327,7 @@ import {
   OperationTime
 } from '@pksep/zod-shared';
 import type {
-  IResultWorkModel,
+  IResultWorkTableEmit,
   IResultWorkTableProps
 } from './interfaces/interfaces';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
@@ -340,55 +337,50 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
-import { getTimeForRequest } from '@/utils/date/default-date';
 import ModalUserInfo from '../Users/ModalUserInfo.vue';
 
-const marksStore = useMarkStore();
-
 const props = defineProps<IResultWorkTableProps>();
+const emit = defineEmits<IResultWorkTableEmit>();
+
+const stateNew = reactive<{
+  items: ModelMarks[];
+  searchValue: string;
+}>({
+  items: JSON.parse(JSON.stringify(props.items)),
+  searchValue: props.searchValue
+});
 
 const state = reactive({
-  loader: true,
-  page: 0,
-  isScrolling: false,
   description: '',
   searchData: '',
   openPopover: {},
-  dateRange: {
-    start: null,
-    end: null
-  },
   openModal: false,
-  getMarksCount: computed(() => marksStore.getMarksCount),
-  getMarks: computed(() => marksStore.getMarks),
   selectEntityId: null,
   showModal: {},
   resultWorkItems,
-  totalTime: 0,
   selectedUserId: null
 });
 
-const entity = defineModel<IResultWorkModel>();
+const unmountPaginate = (value: boolean): void => {
+  emit('unmount-paginate', value);
+};
+
+watchEffect(() => {
+  if (props.searchValue) {
+    state.searchData = props.searchValue;
+  }
+});
 
 watch(
-  [() => entity.value?.typeOperation, () => entity.value?.userIds],
-  async () => {
-    clearPaginationData();
-    state.loader = true;
-    await updateData(entity.value);
-    state.loader = false;
+  () => props.items,
+  () => {
+    stateNew.items = JSON.parse(JSON.stringify(props.items));
+    console.log('stateNew.items', stateNew.items, props.items);
   },
-  { deep: true }
+  {
+    deep: true
+  }
 );
-
-watch([() => props.range.start, () => props.range.end], async () => {
-  state.loader = true;
-  state.dateRange = getTimeForRequest(props.range);
-  clearPaginationData();
-  await updateData(entity.value);
-
-  state.loader = false;
-});
 
 const openDescription = (description: string): void => {
   state.openModal = true;
@@ -407,37 +399,8 @@ const calculateTotalTimeMinutes = (mark: ModelMarks): number => {
   return operationTime.count;
 };
 
-const clearPaginationData = () => {
-  state.page = 0;
-  marksStore.clearMarksData();
-};
-
 const handleSearch = async (newValue: string): Promise<void> => {
-  state.searchData = newValue;
-  entity.value.searchValue = state.searchData;
-  clearPaginationData();
-  await updateData(entity.value);
-};
-
-const updateData = async (dataObject?: any): Promise<void> => {
-  const res = await marksStore.fetchResultWorkMarks({
-    page: state.page,
-    searchString: state.searchData,
-    responsibleUserIds: dataObject?.userIds || [],
-    selectTypeOperation: dataObject?.typeOperation,
-    dateRange: getTimeForRequest(state.dateRange)
-  });
-
-  if (res) {
-    state.totalTime = res.resultTime;
-  }
-};
-
-const paginationFetch = async () => {
-  state.loader = true;
-  state.page += 1;
-  await updateData(entity.value);
-  state.loader = false;
+  emit('unmount-search', newValue);
 };
 
 const openPopover = (id: number): void => {
@@ -445,17 +408,6 @@ const openPopover = (id: number): void => {
     state.openPopover = {};
   }
   state.openPopover[id] = !state.openPopover[id];
-};
-
-const callPagination = (event: Event) => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.getMarksCount,
-    itemsLength: state.getMarks.length,
-    state: state,
-    scrollElement: '.scroll-wrapper__slot'
-  });
 };
 
 const printPage = (): void => {
@@ -502,25 +454,6 @@ const handleOpenUserModal = (id?: number): void => {
 const handleCloseUserModal = (): void => {
   state.selectedUserId = null;
 };
-
-onMounted(async () => {
-  marksStore.clearMarksData();
-  clearPaginationData();
-
-  state.dateRange = props.range;
-
-  if (entity.value?.searchValue) state.searchData = entity.value.searchValue;
-
-  state.loader = true;
-  await updateData(entity.value);
-
-  state.loader = false;
-});
-
-onDeactivated(() => {
-  marksStore.clearMarksData();
-  clearPaginationData();
-});
 </script>
 <style scoped>
 .result-work__section {

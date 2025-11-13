@@ -9,11 +9,11 @@
         is-range
         data-testid="ResultWork-ResponsibleBlock-Calendar"
         :range
-        @change="handleChange"
+        @change="handleRange"
       />
 
       <YBaseFilter
-        v-model="state.choosenUsers"
+        v-model="stateTable.choosenUsers"
         class="result-work__select"
         title="Сотрудники:"
         data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
@@ -21,8 +21,8 @@
         is-posible-to-clear
         default-option="Все"
         is-search
-        :options="state.userInitials"
-        @change="clearBaseFilter"
+        :options="stateTable.userInitials"
+        @change="clearUserFilter"
         @click="selectUser"
       />
       <YBaseFilter
@@ -39,33 +39,34 @@
       <YButton
         type="primary"
         size="small"
-        :disabled="state.isClearDisabled"
+        :disabled="isClearDisabled"
         @click="clearResponsibleUser"
         data-testid="ResultWork-ResponsibleBlock-Clear"
       >
         Сбросить
       </YButton>
     </div>
+
     <TableResultWorkers
-      v-if="!state.loader"
-      v-model="state.entity"
-      :range
-      :total-time="state.totalTime"
+      :items="getMarks"
+      :total-time="stateTable.resultTime"
+      :search-value="stateTable.searchString"
+      @unmount-search="handleSearch"
+      @unmount-scroll="callPagination"
     />
+
     <ModalUsersList
-      v-show="state.openModal"
       :open-modal="state.openModal"
-      :users-list="state.entity.userIds"
+      :users-list="stateTable.responsibleUserIds"
       @unmount="unmountUser"
-      :data-testid="`ResultWork-ModalUsersList${random(1, 999)}`"
+      :data-testid="`ResultWork-ModalUsersList`"
       @close="state.openModal = false"
     />
-    <YLoader data-testid="ResultWork-Loader" v-if="state.loader" />
+    <Loader data-testid="ResultWork-Loader" v-if="state.loader" />
   </BasePage>
 </template>
 
 <script setup lang="ts">
-import { random, isEqual } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 import TableResultWorkers from '@/components/ResultWork/Table.vue';
@@ -76,47 +77,77 @@ import { areDatesEqual } from '@/utils';
 import { useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
 
-import type { TCroppedUser } from '@/stores/interfaces/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import useCalendar from '@/extensions/use-calendar';
-import { getFirstTime } from 'sep-yui';
+import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
 const route = useRoute();
 
-const dateRange = route.query?.endDate
-  ? new Date(
-      Array.isArray(route.query.endDate)
-        ? route.query.endDate[0]
-        : route.query.endDate
-    )
-  : new Date();
-const startDate = getFirstTime(
-  route.query?.startDate
-    ? new Date(
-        Array.isArray(route.query.startDate)
-          ? route.query.startDate[0]
-          : route.query.startDate
-      )
-    : new Date()
-);
+const props = defineProps<{
+  q?: string;
+  userId?: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  responsibleUserIds: string[];
+  typeOperation: string;
+}>();
 
-const { range, handleChange } = useCalendar({
-  defaultRange: {
-    start: startDate,
-    end: dateRange
+const {
+  fetchMarks,
+  state: stateTable,
+  callPagination,
+  handleRange,
+  handleSearch,
+  range,
+  reset,
+  getMarks,
+  initUsersFilter,
+  unmountUser,
+  clearUserFilter
+} = useResultWorkTable({
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          const res = await calle();
+
+          return res;
+        } finally {
+          state.loader = false;
+        }
+      };
+    }
+  },
+  filters: {
+    q: props.q,
+    responsibleUserIds: props.responsibleUserIds
+      ? Array.isArray(props.responsibleUserIds)
+        ? props.responsibleUserIds.map(Number)
+        : [Number(props.responsibleUserIds)]
+      : [],
+    selectTypeOperation: props.typeOperation
+      ? Number(props.typeOperation)
+      : undefined,
+    rangeStart: props.startDate
+      ? new Date(props.startDate)
+      : props.startDate === null
+        ? null
+        : undefined,
+    rangeEnd: props.endDate
+      ? new Date(props.endDate)
+      : props.endDate === null
+        ? null
+        : undefined
   }
 });
 
 const state = reactive({
   entity: {
     typeOperation: null,
-    userIds: null,
     updateData: false
   },
-  userInitials: [],
-  choosenUsers: [],
   selectTypeOperation: null,
   noOpenModal: false,
   countUsers: 0,
@@ -130,14 +161,23 @@ const state = reactive({
   totalTime: 0
 });
 
+const isClearDisabled = computed(() => {
+  return (
+    state.selectTypeOperation === null &&
+    areDatesEqual(new Date(), range.value.start) &&
+    areDatesEqual(new Date(), range.value.end) &&
+    stateTable.userInitials.length === 0
+  );
+});
+
 watch(
-  () => [state.selectTypeOperation, state.userInitials, range.value],
+  () => [state.selectTypeOperation, range.value],
   () => {
     if (
       state.selectTypeOperation === 'Все' &&
       areDatesEqual(new Date(), range.value.start) &&
       areDatesEqual(new Date(), range.value.end) &&
-      state.userInitials.length === 0
+      stateTable.userInitials.length === 0
     ) {
       state.isClearDisabled = true;
       state.isClearFilter = false;
@@ -151,38 +191,11 @@ const selectUser = (): void => {
   state.openModal = true;
 };
 
-watch(
-  () => state.choosenUsers,
-  newValue => {
-    const valueNumbers = newValue.map(item => Number(item));
-    if (
-      valueNumbers.length > 0 &&
-      !isEqual(state.entity.userIds, valueNumbers)
-    ) {
-      state.entity.userIds = valueNumbers;
-    }
-  }
-);
-
 const clearResponsibleUser = (): void => {
-  state.userInitials = [];
-  state.selectTypeOperation = 'Все';
-  state.entity.userIds = null;
-  state.choosenUsers = [];
+  reset();
+  state.selectTypeOperation = null;
   state.entity.typeOperation = null;
-  range.value = {
-    start: new Date(),
-    end: new Date()
-  };
-  state.isClearDisabled = true;
-};
-
-const clearBaseFilter = (value: []): void => {
-  if (Array.isArray(value)) {
-    state.choosenUsers = [];
-    state.userInitials = [];
-    state.entity.userIds = null;
-  }
+  fetchMarks();
 };
 
 const selectOperation = (val: string): void => {
@@ -194,31 +207,21 @@ const selectOperation = (val: string): void => {
   state.isClearFilter = true;
 };
 
-const unmountUser = (user: TCroppedUser[]): void => {
-  state.userInitials = user.map(value => ({
-    key: String(value.id),
-    value: value.login,
-    hint: value.initial
-  }));
-  state.choosenUsers = user.map(item => String(item.id));
-  state.entity.userIds = user.map(item => item.id);
-};
-
-onMounted(async () => {
+const initOperation = async (): Promise<void> => {
   await operationStore.getAllTypeOperations(true);
   state.allTypeOperations = state.getTypeOperations.map(operation => ({
     key: String(operation.id),
     value: operation.name
   }));
+};
 
-  const responsibleUserId = Number(route.query?.userId);
-  if (responsibleUserId) {
-    const user = await userStore.getUserById(responsibleUserId);
-
-    user && unmountUser([user]);
-  }
-
+const init = async (): Promise<void> => {
+  await Promise.allSettled([initOperation(), initUsersFilter(), fetchMarks()]);
   state.loader = false;
+};
+
+onMounted(async () => {
+  init();
 });
 </script>
 

@@ -24,3 +24,8 @@ export interface IDiscontinuedEntity {
 export interface IStateEntity extends IAttentionEntity, IDiscontinuedEntity {}
 
 export type TEntityTypeName = ItemTypeEnum | ProductTypeEnum;
+
+export interface IRangeForDatePicker {
+  end: Date | null;
+  start: Date | null;
+}

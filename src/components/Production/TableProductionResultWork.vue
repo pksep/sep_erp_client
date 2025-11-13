@@ -178,7 +178,7 @@ const handleDoubleClickRow = (userId: number): void => {
   const route = router.resolve({
     name: 'resultwork',
     query: {
-      userId,
+      responsibleUserIds: [userId],
       startDate,
       endDate
     }
