@@ -81,7 +81,7 @@
           <YTable
             data-testid="ComplectKit-Table-Main"
             class="complect-table"
-            :column-count="21"
+            :column-count="22"
             @unmount-scroll="callPaginationAssmeble"
           >
             <template #colspan>
@@ -93,6 +93,7 @@
               <col style="width: 256px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
+              <col style="width: 120px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
               <col style="width: 100px" />
@@ -158,6 +159,13 @@
                   class="p-5"
                 >
                   Начало работ
+                </YTableTh>
+                <YTableTh
+                  data-testid="ComplectKit-TableHeader-EstimateDate"
+                  rowspan="3"
+                  class="p-5"
+                >
+                  Расчётная дата изготовления
                 </YTableTh>
                 <YTableTh
                   data-testid="ComplectKit-TableHeader-DueDate"
@@ -363,6 +371,16 @@
                     }}
                   </YTableTd>
                   <!-- Начало работ -->
+                  <YTableTd
+                    data-testid="ComplectKit-TableCell-DueDate"
+                    class="center"
+                    :rowspan="kitsLength(ass) + 1"
+                  >
+                    {{
+                      getLocalDateAndTime(calculateEndDate(new Date(), 0), true)
+                    }}
+                  </YTableTd>
+                  <!-- Расчётная дата изготовления -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-DueDate"
                     :rowspan="kitsLength(ass) + 1"
@@ -616,6 +634,7 @@ import { showMessage } from '@/utils/';
 import { random } from 'lodash';
 import {
   ActionEntityTypes,
+  calculateEndDate,
   dateToFormat,
   IzdType,
   ModelAssemble,

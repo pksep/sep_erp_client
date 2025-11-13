@@ -4,7 +4,7 @@
     class="operation-table"
     @unmount-scroll="handlePaginate"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 15 : 13) +
+      (props.workingType === StockOrderType.ass ? 17 : 15) +
       getMaxLengthOperation
     "
   >
@@ -18,6 +18,8 @@
         v-if="props.workingType === StockOrderType.ass"
         style="width: 50px"
       />
+      <col style="width: 100px" />
+      <col style="width: 120px" />
       <col style="width: 100px" />
       <col style="width: 100px" />
       <col style="width: 90px" />
@@ -77,6 +79,20 @@
         >
           Тип
         </YTableTh>
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thStartTime"
+          >Начало работ</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thEstimateDate"
+          >Расчётная дата изготовления</YTableTh
+        >
 
         <YTableTh
           style="height: 30px"
@@ -265,6 +281,20 @@
               disabled
             />
           </div>
+        </YTableTd>
+
+        <!-- Начало работ -->
+        <YTableTd data-testid="OperationTable-tdStartTime" class="center">
+          {{ getLocalDateAndTime(new Date(), true) }}
+        </YTableTd>
+
+        <!-- Расчётная дата изготовления -->
+        <YTableTd data-testid="OperationTable-tdEstimateDate" class="center">
+          {{
+            getLocalDateAndTime(
+              calculateEndDate(new Date(), getExecutionTime(item, true))
+            )
+          }}
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -469,7 +499,8 @@ import {
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
-  ModelMarks
+  ModelMarks,
+  calculateEndDate
 } from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -490,6 +521,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -498,7 +530,7 @@ const emit = defineEmits<IOperationTableEmit>();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 10;
+  let count = 12;
 
   if (props.workingType === StockOrderType.ass) count += 2;
 
