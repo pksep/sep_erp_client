@@ -310,6 +310,7 @@
 
                 <!-- Начало работ -->
                 <YTableTd
+                  v-if="type === AssemblyTableTypeEnum.assembly"
                   data-testid="OperationTable-tdStartTime"
                   class="center"
                 >
