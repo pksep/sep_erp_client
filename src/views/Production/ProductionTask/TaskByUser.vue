@@ -86,9 +86,16 @@ const state = reactive<{
 const executiveContent = useTemplateRef('executiveContent');
 
 const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
+  const userId = Number(route.params.userId);
+  const taskId = Number(route.params.taskId);
+
   try {
     state.loader = true;
     await productionTaskStore.setOrderIndex(idx, id);
+    state.data = await productionTaskStore.fetchGetTaskByUser({
+      userId,
+      taskId
+    });
   } catch (error) {
     if (isClientError(error)) {
       showMessage('', error.message, 'e');
@@ -257,10 +264,9 @@ const init = async () => {
     taskId
   });
 
-  const timeForStart = await productionTaskStore.setStartTime({
-    userId: +route.params.userId,
-    time: date.value
-  });
+  const timeForStart = await productionTaskStore.getStartTime(
+    Number(route.params.userId)
+  );
 
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];

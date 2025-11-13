@@ -207,9 +207,9 @@
               <YTableTd class="executive-table__td center">{{
                 getTimeFromMinute(position.fabricationTime)
               }}</YTableTd>
-              <YTableTd class="executive-table__td center">{{
-                getLocalDateAndTime(position.timeForStart, true)
-              }}</YTableTd>
+              <YTableTd class="executive-table__td center"
+                >{{ getLocalDateAndTime(position.timeForStart, true) }}
+              </YTableTd>
               <YTableTd class="executive-table__td center">{{
                 getTimeFromMinute(position.relativeTime)
               }}</YTableTd>
