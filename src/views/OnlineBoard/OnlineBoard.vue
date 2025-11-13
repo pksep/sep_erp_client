@@ -4,7 +4,7 @@
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
-        tooltip-text-date="Дата планируемой отгрузки"
+        :tooltip-text-date="tooltipForCalendar"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
         @unmount="unmountRefreshFilter"
@@ -125,6 +125,14 @@ const state = reactive<{
   totalTimePerItem: 0,
   totalTime: 0,
   totalRemainingTime: 0
+});
+
+const tooltipForCalendar = computed(() => {
+  if (state.workingType === StockOrderType.ass) {
+    return 'Начало работ';
+  } else {
+    return 'Дата планируемой отгрузки';
+  }
 });
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;
