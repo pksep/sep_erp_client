@@ -392,6 +392,7 @@
                   <!-- Дата по срочности -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-DueDate"
+                    class="center"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ returnFirstDate(ass, 'date_by_urgency') }}
@@ -400,6 +401,7 @@
                   <!-- Дата плановой отгрузки -->
                   <YTableTd
                     data-testid="ComplectKit-TableCell-PlannedShipmentDate"
+                    class="center"
                     :rowspan="kitsLength(ass) + 1"
                   >
                     {{ returnFirstDate(ass, 'date_shipments') }}
