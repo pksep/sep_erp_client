@@ -88,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 
 import TableResultWorkers from '@/components/ResultWork/ResultWorkTable.vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
@@ -239,7 +239,9 @@ const clearResponsibleUser = (): void => {
   reset();
   state.selectTypeOperation = null;
   state.entity.typeOperation = null;
-  fetchMarks();
+  nextTick(() => {
+    fetchMarks();
+  });
 };
 
 const init = async (): Promise<void> => {

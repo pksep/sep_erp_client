@@ -282,6 +282,7 @@ const useResultWorkTable = (
       start: new Date(),
       end: new Date()
     };
+    clearPaginationData();
 
     nextTick(() => {
       state.isCanFetch = true;
