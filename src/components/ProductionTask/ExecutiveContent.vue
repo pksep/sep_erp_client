@@ -59,8 +59,7 @@
             >Начало работ</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
-            >Расчётное <br />
-            время выполнения ч/мин</YTableTh
+            >Расчётная дата изготовления</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
             >Кол-во заказанное по ПЗ</YTableTh
@@ -212,9 +211,9 @@
                 >{{ getLocalDateAndTime(position.task.startTime, true) }}
               </YTableTd>
 
-              <YTableTd class="executive-table__td center">{{
-                getTimeFromMinute(position.createTime)
-              }}</YTableTd>
+              <YTableTd class="executive-table__td center">
+                {{ getLocalDateAndTime(position.endDate, true) }}
+              </YTableTd>
 
               <YTableTd class="executive-table__td center">
                 {{ position?.quantityMax || '-' }}
