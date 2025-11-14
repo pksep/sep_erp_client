@@ -62,6 +62,7 @@ import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
 import { isClientError } from '@pksep/reqi';
+import { getTimeMinutes } from '@/utils/date/default-date';
 
 const route = useRoute();
 const router = useRouter();
@@ -228,7 +229,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
     id: mark.id,
     countComplited: mark.kol,
     dateExecution: dateToFormat(mark.date_build),
-    timeExecution: getTimeFromHour(mark.execution_time)
+    timeExecution: getTimeMinutes(mark.execution_time)
   };
 };
 
