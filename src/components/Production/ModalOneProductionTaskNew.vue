@@ -247,6 +247,16 @@ const unmountAddPosition = async (): Promise<void> => {
   await init();
 };
 
+const calculateOperationPosition = (
+  operationPositions: any[]
+): { operationId: number; equipmentId: number; employeeId: number }[] => {
+  return operationPositions.map(operationPosition => ({
+    operationId: operationPosition.operation_id,
+    equipmentId: operationPosition.equipment_id,
+    employeeId: operationPosition.user_id
+  }));
+};
+
 /**
  * Обрабатывает смену позиций у производственной задачи
  * @param items
@@ -275,7 +285,7 @@ const unmountChangeQueue = (
     id: pos.id,
     type: pos.type,
     production_task_id: pos.production_task_id,
-    operation_positions: pos.operation_positions,
+    operation_positions: calculateOperationPosition(pos.operation_positions),
     quantity: +pos.quantity,
     idx: newIndex,
     ass_id: pos.ass_id,
@@ -295,7 +305,7 @@ const unmountChangeQuantity = (id: number, quantity: number): void => {
     id: pos.id,
     type: pos.type,
     production_task_id: pos.production_task_id,
-    operation_positions: pos.operation_positions,
+    operation_positions: calculateOperationPosition(pos.operation_positions),
     quantity: +pos.quantity,
     idx: pos.idx,
     ass_id: pos.ass_id,

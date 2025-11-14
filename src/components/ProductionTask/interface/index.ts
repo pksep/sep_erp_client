@@ -65,6 +65,7 @@ export interface IExecutiveBodyProps {
   descripiton?: string;
   relativeTime?: number;
   idxByCurrentUser?: number;
+  quantityMax?: number;
   fabricationTime?: number;
   operationPosId?: number;
 }

@@ -217,7 +217,7 @@
               }}</YTableTd>
 
               <YTableTd class="executive-table__td center">
-                {{ position.task.countByProductionTask }}
+                {{ position?.quantityMax || '-' }}
               </YTableTd>
               <YTableTd class="executive-table__td center">
                 {{ position.task.remaining }}
