@@ -68,6 +68,7 @@ export interface IExecutiveBodyProps {
   quantityMax?: number;
   createTimeMax?: number;
   endDate?: Date;
+  productionOperationpositionId?: number;
   fabricationTime?: number;
   operationPosId?: number;
 }
