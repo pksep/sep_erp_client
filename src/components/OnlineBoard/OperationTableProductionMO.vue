@@ -284,7 +284,7 @@
 
         <!-- Начало работ -->
         <YTableTd data-testid="OperationTable-tdStartDate" class="center">{{
-          getLocalDateAndTime(item.startTime, true)
+          item.startTime ? getLocalDateAndTime(item.startTime, true) : '-'
         }}</YTableTd>
 
         <!-- Изображение -->
@@ -317,12 +317,7 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd data-testid="OperationTable-tdUrgencyDate" class="center">
-          {{
-            getLocalDateAndTime(
-              calculateEndDate(item.startTime, item.totalTime),
-              true
-            )
-          }}
+          {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
         </YTableTd>
 
         <!-- Расчетная дата изготовления -->
