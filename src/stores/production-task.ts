@@ -34,7 +34,6 @@ import {
   GetDeficitsDetalByProductionTaskDtoZodType,
   IGetDeficitsDetalByProductionTask
 } from '@pksep/zod-shared';
-import serverApi from '@/utils/api/server-api';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
