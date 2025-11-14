@@ -40,18 +40,20 @@
           />
         </div>
 
-        <DeficitIzdTable
-          ref="table"
-          :products="state.allProduct"
-          class="deficit-izd__table"
-          data-testid="DeficitIzd-Main-Table"
-          @unmount-select="unmountSelect"
-          @unmount-scroll="unmountScroll"
-          @unmount-search="unmountSearch"
-          @unmount-open-description="unmountOpenDescription"
-          @unmount-open-order="unmountOpenOrder"
-          @unmount-open-product="unmountOpenProduct"
-        />
+        <div class="deficit-izd__table-wrapper">
+          <DeficitIzdTable
+            ref="table"
+            :products="state.allProduct"
+            class="deficit-izd__table"
+            data-testid="DeficitIzd-Main-Table"
+            @unmount-select="unmountSelect"
+            @unmount-scroll="unmountScroll"
+            @unmount-search="unmountSearch"
+            @unmount-open-description="unmountOpenDescription"
+            @unmount-open-order="unmountOpenOrder"
+            @unmount-open-product="unmountOpenProduct"
+          />
+        </div>
 
         <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
@@ -393,7 +395,7 @@ onBeforeUnmount(() => {
 
 .deficit-izd__order-filter {
   grid-area: order;
-  --order-filter-table-height: calc(100vh - 326px);
+  --order-filter-table-height: calc(100vh - 338px);
 }
 
 .deficit-izd__filters {
@@ -405,13 +407,24 @@ onBeforeUnmount(() => {
   grid-area: filter;
 }
 
+.deficit-izd__table-wrapper {
+  grid-area: table;
+  overflow: auto;
+  padding: 10px 1px 10px 10px;
+  background-color: var(--white);
+}
+
+.deficit-izd__table-wrapper:not(:has(.scroll-wrapper__track_vertical)) {
+  padding: 10px;
+}
+
+.deficit-izd:has(.order-filter_open) .deficit-izd__table-wrapper {
+  padding: 10px;
+}
+
 .deficit-izd__table {
   width: 100%;
-  height: calc(100vh - 285px);
-  padding: 10px;
-  overflow: auto;
-  grid-area: table;
-  background-color: var(--white);
+  height: calc(100vh - 305px);
 }
 
 .deficit-izd__footer {

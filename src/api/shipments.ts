@@ -6,6 +6,11 @@ import {
 } from '@pksep/zod-shared';
 
 const useShipments = () => {
+  /**
+   * Возвращает заказ по ID
+   * @param entity
+   * @returns
+   */
   const fetchAllShipmentsById = async (entity: {
     id: number;
     light: boolean;
@@ -20,6 +25,12 @@ const useShipments = () => {
     return res;
   };
 
+  /**
+   * Возвращает все заказы в сборке c пагинацией
+   * @param data
+   * @param isLight Получить полные модели заказа или не полные
+   * @returns
+   */
   const fetchAllShipmentsListPagination = async (
     data: ShipmentsListPaginationDto,
     isLight: boolean

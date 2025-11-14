@@ -265,17 +265,13 @@
           @click="handleClickOnName(product.id)"
           @mousedown.stop
         >
-          <span
-            class="deficit-izd-table__link"
-            data-testid="DeficitIzdTable-Row-Name-Link"
+          <TableNameCell
+            :attention="product?.attention"
+            :description="product?.description"
+            :discontinued="product?.discontinued"
           >
             {{ product.name }}
-            <AlertTriangle
-              v-if="product?.attention"
-              :text="product?.description"
-            />
-            <DiscontinuedIcon v-if="product.discontinued" />
-          </span>
+          </TableNameCell>
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -424,6 +420,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromHour } from '@/utils/time';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 defineOptions({
   name: 'DeficitIzdTable'
