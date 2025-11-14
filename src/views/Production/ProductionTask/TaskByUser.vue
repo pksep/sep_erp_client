@@ -251,6 +251,9 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
     descripiton: position.description,
     idxByCurrentUser: position.idxByCurrentUser,
     quantityMax: position.quantityMax,
+    createTime: position.createTime,
+    createTimeMax: position.createTimeMax,
+    endDate: position.endDate,
     operationPosId: position.workingPosition.operationPosId
   };
 };

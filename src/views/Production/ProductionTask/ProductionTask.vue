@@ -82,7 +82,7 @@
         >
           <TOperationList
             v-if="
-              state.tOperationMetallList.length &&
+              state.tOperationMetallList?.length &&
               stateTaskTable.productionOperationType !== StockOrderType.ass
             "
             :operations="state.tOperationMetallList"

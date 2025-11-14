@@ -66,6 +66,9 @@ export interface IExecutiveBodyProps {
   relativeTime?: number;
   idxByCurrentUser?: number;
   quantityMax?: number;
+  createTime?: number;
+  createTimeMax?: number;
+  endDate?: Date;
   fabricationTime?: number;
   operationPosId?: number;
 }

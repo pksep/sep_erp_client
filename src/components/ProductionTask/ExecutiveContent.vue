@@ -213,7 +213,7 @@
               </YTableTd>
 
               <YTableTd class="executive-table__td center">{{
-                getTimeFromMinute(position.relativeTime)
+                getTimeFromMinute(position.createTime)
               }}</YTableTd>
 
               <YTableTd class="executive-table__td center">
@@ -223,7 +223,7 @@
                 {{ position.task.remaining }}
               </YTableTd>
               <YTableTd class="executive-table__td center">
-                {{ position.task.timeToPrepare }}
+                {{ getTimeFromMinute(position.createTimeMax) }}
               </YTableTd>
 
               <YTableTd
