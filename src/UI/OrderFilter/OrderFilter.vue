@@ -135,7 +135,7 @@ watch(
 
   cursor: pointer;
 
-  transition: all 0.2s ease;
+  transition: all 0.4s ease;
 
   user-select: none;
 

@@ -17,6 +17,7 @@ import {
   QueueStatusEnum,
   copyObject
 } from '@pksep/zod-shared';
+import useShipments from '@/api/shipments';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -245,22 +246,10 @@ export const useShipmentStore = defineStore('shipments', {
       data: ShipmentsListPaginationDto,
       isLight: boolean
     ): Promise<ShipmentsListPaginationResponseDto | null> {
-      const res = (await Reqi(
-        `api/shipments/shipments-list/pagination/${isLight}`,
-        {
-          method: 'post',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            modelsInclude: data.modelsInclude,
-            page: data.page,
-            searchString: data.searchString,
-            attributes: data.attributes
-          })
-        }
-      )) as ShipmentsListPaginationResponseDto | null;
+      const res = await useShipments().fetchAllShipmentsListPagination(
+        data,
+        isLight
+      );
 
       this.allShipmentsPagination(res);
       return res;

@@ -212,7 +212,24 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'deficitizd',
     name: 'deficitizd',
     component: DeficitIzd,
-    meta: { title: 'Дефицит продукции' }
+    meta: { title: 'Дефицит продукции' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Фильтр дефицитов
+      statusDeficit: route.query.statusDeficit,
+
+      // Фильтр статуса
+      statusWorking: route.query.statusWorking,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType
+    })
   },
 
   {

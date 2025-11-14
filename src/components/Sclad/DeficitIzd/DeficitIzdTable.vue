@@ -14,10 +14,11 @@
             data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper"
           >
             <YCheckbox
-              size="small"
               v-model="state.isAllSelected"
+              size="small"
               class="deficit-izd-table__checkbox"
               data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
+              :disabled="isTotalSelectDiable"
               @change="handleChangeAllSelect"
             />
           </div>
@@ -206,8 +207,8 @@
             data-testid="DeficitIzdTable-Row-Checkbox-Wrapper"
           >
             <YCheckbox
-              size="small"
               v-model="product.isSelect"
+              size="small"
               class="deficit-izd-table__chekbox"
               data-testid="DeficitIzdTable-Row-Checkbox-Wrapper-Checkbox"
               @change="isSelect => handleChangeSelectProduct(isSelect, product)"
@@ -419,7 +420,7 @@ import {
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromHour } from '@/utils/time';
@@ -446,6 +447,9 @@ const state = reactive<{
   selectedItems: [],
   isAllSelected: false
 });
+
+const isTotalSelectDiable = computed(() => state.products.length === 0);
+
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
 };

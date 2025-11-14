@@ -7,6 +7,12 @@
         <OrderFilter
           class="deficit-izd__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          :selected-ids="
+            stateDeficitIzdTable.shipmentsIds.length
+              ? stateDeficitIzdTable.shipmentsIds
+              : stateDeficitIzdTable.stockIds
+          "
+          :type-entity="stateDeficitIzdTable.typeEntity"
           :subtype-entity="[IzdType.product]"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
@@ -133,6 +139,14 @@ import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfa
 const productStore = useProductStore();
 const authStore = useAuthStore();
 
+const props = defineProps<{
+  q?: string;
+  statusDeficit?: enumDeficit;
+  statusWorking?: statusWorkingsDeficit;
+  ordersIds?: string[];
+  orderType?: OrderTypeEnum;
+}>();
+
 const {
   fetchProductDeficit,
   callPagination,
@@ -157,6 +171,17 @@ const {
         state.toProductionArr = [];
       };
     }
+  },
+  filters: {
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType,
+    selectEnumDeficit: props.statusDeficit,
+    selectEnumStatus: props.statusWorking,
+    searchString: props.q
   }
 });
 
