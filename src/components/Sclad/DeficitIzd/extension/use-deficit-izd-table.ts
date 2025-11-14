@@ -1,7 +1,7 @@
+import useProduct from '@/api/product';
 import useShipments from '@/api/shipments';
 import useStockOrder from '@/api/stock-order';
 import useFilters from '@/extensions/filters/use-filter';
-import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
@@ -13,7 +13,6 @@ import {
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import { nextTick, reactive, watch } from 'vue';
 
 export const useDeficitIzdTable = (
@@ -27,7 +26,7 @@ export const useDeficitIzdTable = (
     };
   }
 ) => {
-  const productStore = useProductStore();
+  const { fetchDeficit } = useProduct();
   const shipmentStore = useShipmentStore();
   const { fetchAllShipmentsById } = useShipments();
   const stockStore = useStockOrderStore();
@@ -45,6 +44,8 @@ export const useDeficitIzdTable = (
     searchString: string;
     page: number;
     typeEntity: OrderTypeEnum;
+    items: ModelProductDeficit[];
+    itemsTotalCount: number;
   }>({
     isScrolling: false,
     isCanFetch: true,
@@ -61,10 +62,10 @@ export const useDeficitIzdTable = (
       options?.filters?.orderType === OrderTypeEnum.sclad
         ? options?.filters?.ordersIds || []
         : [],
-    typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer
+    typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
+    items: [],
+    itemsTotalCount: 0
   });
-
-  const { allProductsCount, allProduct } = storeToRefs(productStore);
 
   watch(
     [
@@ -186,7 +187,7 @@ export const useDeficitIzdTable = (
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
-          const res = await productStore.fetchDeficit({
+          const res = await fetchDeficit({
             statusWorking: state.selectEnumStatus,
             statusDeficit: state.selectEnumDeficit,
             shipmentIds: shipmentsIds,
@@ -194,6 +195,9 @@ export const useDeficitIzdTable = (
             searchString: state.searchString,
             page: state.page
           });
+
+          state.items = state.items.concat(res.rows);
+          state.itemsTotalCount = res.count;
 
           return res;
         };
@@ -221,8 +225,8 @@ export const useDeficitIzdTable = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: allProductsCount.value,
-      itemsLength: allProduct.value.length,
+      itemsCount: state.itemsTotalCount,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -231,7 +235,8 @@ export const useDeficitIzdTable = (
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
-      productStore.clearProduct();
+      state.items = [];
+      state.itemsTotalCount = 0;
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
@@ -275,11 +280,25 @@ export const useDeficitIzdTable = (
     });
   };
 
+  /**
+   * Заменяем дефецит продукта по id
+   * @param id
+   * @param product
+   */
+  const setProductById = (id: number, product: ModelProductDeficit): void => {
+    const item = state.items.find(item => item.id === id);
+
+    if (item) {
+      Object.assign(item, product);
+    }
+  };
+
   return {
     state,
     fetchProductDeficit,
     callPagination,
     clearPagination,
-    resetFilters
+    resetFilters,
+    setProductById
   };
 };

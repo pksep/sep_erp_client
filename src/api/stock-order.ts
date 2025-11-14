@@ -3,10 +3,16 @@ import {
   AllStockOrderPaginationDtoZodType,
   GetOneStockOrderDto,
   ModelStockOrder,
+  ModelStockOrderItem,
   ShipmentsListPaginationResponseDto
 } from '@pksep/zod-shared';
 
 const useStockOrder = () => {
+  /**
+   * Возвращает один заказ по id
+   * @param data
+   * @returns
+   */
   const fetchOneStockOrder = async (
     data: GetOneStockOrderDto
   ): Promise<ModelStockOrder> => {
@@ -17,6 +23,11 @@ const useStockOrder = () => {
     return res;
   };
 
+  /**
+   * Возвращает все Рабочие зоны с пагинацией
+   * @param data
+   * @returns
+   */
   const fetchAllStockOrdersPagination = async (
     data: AllStockOrderPaginationDtoZodType
   ): Promise<ShipmentsListPaginationResponseDto> => {
@@ -31,9 +42,36 @@ const useStockOrder = () => {
     return res;
   };
 
+  /**
+   * Переносит в архив заказ склада по id
+   * @param id
+   * @returns
+   */
+  const fetchBannedStockOrder = async (
+    id: number
+  ): Promise<ModelStockOrder> => {
+    const res = await serverApi.delete(`/stock-order/banned/${id}`, {
+      parsed: true
+    });
+
+    return res;
+  };
+
+  const fetchStockOrderItemDelete = async (
+    id: number
+  ): Promise<ModelStockOrderItem> => {
+    const res = await serverApi.delete(`/stock-order/items/${id}`, {
+      parsed: true
+    });
+
+    return res;
+  };
+
   return {
     fetchAllStockOrdersPagination,
-    fetchOneStockOrder
+    fetchOneStockOrder,
+    fetchBannedStockOrder,
+    fetchStockOrderItemDelete
   };
 };
 

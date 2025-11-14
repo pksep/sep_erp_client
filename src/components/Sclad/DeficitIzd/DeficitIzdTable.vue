@@ -330,9 +330,10 @@
           <YBadges
             v-if="product.shipment?.status"
             class="deficit-izd-table__badges"
+            data-testid="DeficitIzdTable-Row-Status-Badges"
+            disabled
             :type="product.statusColor"
             :text="product.status"
-            data-testid="DeficitIzdTable-Row-Status-Badges"
           />
         </YTableTd>
 

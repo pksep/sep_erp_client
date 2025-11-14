@@ -174,9 +174,9 @@ import {
 } from '@/components/Sclad/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { IStockOrderWithItems } from '@/stores/interfaces/stock-order';
 import {
   dateToFormat,
+  ModelStockOrder,
   ModelStockOrderItem,
   StockOrderType
 } from '@pksep/zod-shared';
@@ -184,8 +184,12 @@ import TableStockOrderItems from '@/components/Sclad/TableStockOrderItems.vue';
 import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
+import useStockOrder from '@/api/stock-order';
+import { isClientError } from '@pksep/reqi';
 
 const stockOrderStore = useStockOrderStore();
+const { fetchBannedStockOrder, fetchOneStockOrder, fetchStockOrderItemDelete } =
+  useStockOrder();
 
 const props = withDefaults(defineProps<IModalStockOrderProps>(), {
   width: '771px',
@@ -201,7 +205,7 @@ const isSelectedItems = computed(() => state.selectedItemIds.length !== 0);
 
 const state = reactive<{
   loader: boolean;
-  stockOrder: IStockOrderWithItems | null;
+  stockOrder: ModelStockOrder | null;
   dateOrder: string;
   numberOrder: string;
   description: string;
@@ -314,9 +318,12 @@ const archiveStockOrderItem = async (
   item: ModelStockOrderItem
 ): Promise<void> => {
   try {
-    await stockOrderStore.fetchStockOrderItemDelete(item.id);
+    await fetchStockOrderItemDelete(item.id);
+    emit('unmount-delete-stock-order-item', item);
   } catch (error) {
-    throw new Error('Произошла ошибка');
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
   }
 };
 
@@ -324,18 +331,24 @@ const handleArcheveStockOrder = async (): Promise<void> => {
   if (!state.stockOrder.id) return;
 
   state.loader = true;
-  const res = await stockOrderStore.fetchBannedStockOrder(state.stockOrder.id);
-  state.loader = false;
+  try {
+    await fetchBannedStockOrder(state.stockOrder.id);
 
-  if (!res) showMessage('', 'Произошла ошибка...', 'e');
-  if (!state.stockOrder.ban) {
-    stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
+    if (!state.stockOrder.ban) {
+      stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
+    }
+
+    showMessage('', 'Заказ склада перенесен в архив', 's');
+
+    emit('unmount-delete-stock-order', state.stockOrder);
+    hideConfirm();
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+  } finally {
+    state.loader = false;
   }
-
-  showMessage('', 'Заказ склада перенесен в архив', 's');
-
-  emit('unmount-delete-stock-order', state.stockOrder.id);
-  hideConfirm();
 };
 
 const arhciveStockOrderItems = async (): Promise<void> => {
@@ -365,10 +378,18 @@ const updateStockOrderItems = async (): Promise<void> => {
 
   state.changedItems.forEach(item => {
     promises.push(
-      stockOrderStore.fetchUpdateStockOrderItem({
-        id: item.id,
-        countShipments: item.count_shipments
-      })
+      (async () => {
+        const oldItem = JSON.parse(
+          JSON.stringify(state.komplect.find(i => i.id === item.id))
+        );
+
+        const res = await stockOrderStore.fetchUpdateStockOrderItem({
+          id: item.id,
+          countShipments: item.count_shipments
+        });
+
+        emit('unmount-change-stock-order-item', res, oldItem);
+      })()
     );
   });
 
@@ -395,8 +416,8 @@ const updateStockOrder = async (): Promise<void> => {
   }
 };
 
-const getStockOrder = async (): Promise<IStockOrderWithItems> => {
-  const stokOrder = await stockOrderStore.fetchOneStockOrder({
+const getStockOrder = async (): Promise<ModelStockOrder> => {
+  const stokOrder = await fetchOneStockOrder({
     id: props.stockOrderId,
     itemsSearchString: state.searchString,
     light: false
