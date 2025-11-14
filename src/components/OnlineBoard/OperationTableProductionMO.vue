@@ -317,12 +317,7 @@
 
         <!-- Требуемое время готовности -->
         <YTableTd data-testid="OperationTable-tdUrgencyDate" class="center">
-          {{
-            getLocalDateAndTime(
-              calculateEndDate(item.startTime, item.totalTime),
-              true
-            )
-          }}
+          {{ item.startTime ? getLocalDateAndTime(item.startTime, true) : '-' }}
         </YTableTd>
 
         <!-- Расчетная дата изготовления -->
