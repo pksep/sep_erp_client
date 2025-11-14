@@ -378,12 +378,15 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
 
     async setOrderIndex(idx: number, operationPosId: number) {
-      const result = await serverApi.put(
-        `/production-task/change/index/${idx}/${operationPosId}`,
-        undefined
+      const result: QueueResponseType<ModelProductionTask> = await Reqi(
+        `api/production-task/change/index/${idx}/${operationPosId}`,
+        {
+          method: 'Put'
+        }
       );
+      if (!result) return null;
 
-      return result;
+      return result.data;
     },
 
     async fetchGetTaskByEquipment(
