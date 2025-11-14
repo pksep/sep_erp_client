@@ -173,7 +173,6 @@ import {
   ITableStockOrderItem
 } from '@/components/Sclad/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { useStockOrderStore } from '@/stores/stock-order';
 import {
   dateToFormat,
   ModelStockOrder,
@@ -187,9 +186,13 @@ import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 import useStockOrder from '@/api/stock-order';
 import { isClientError } from '@pksep/reqi';
 
-const stockOrderStore = useStockOrderStore();
-const { fetchBannedStockOrder, fetchOneStockOrder, fetchStockOrderItemDelete } =
-  useStockOrder();
+const {
+  fetchBannedStockOrder,
+  fetchOneStockOrder,
+  fetchStockOrderItemDelete,
+  fetchUpdateStockOrderItem,
+  fetchUpdateStockOrder
+} = useStockOrder();
 
 const props = withDefaults(defineProps<IModalStockOrderProps>(), {
   width: '771px',
@@ -334,10 +337,6 @@ const handleArcheveStockOrder = async (): Promise<void> => {
   try {
     await fetchBannedStockOrder(state.stockOrder.id);
 
-    if (!state.stockOrder.ban) {
-      stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
-    }
-
     showMessage('', 'Заказ склада перенесен в архив', 's');
 
     emit('unmount-delete-stock-order', state.stockOrder);
@@ -383,7 +382,7 @@ const updateStockOrderItems = async (): Promise<void> => {
           JSON.stringify(state.komplect.find(i => i.id === item.id))
         );
 
-        const res = await stockOrderStore.fetchUpdateStockOrderItem({
+        const res = await fetchUpdateStockOrderItem({
           id: item.id,
           countShipments: item.count_shipments
         });
@@ -398,16 +397,12 @@ const updateStockOrderItems = async (): Promise<void> => {
 
     init();
   } catch (error) {
-    showMessage(
-      '',
-      'Произошла ошибка при переносе элементов сборки в архив',
-      'e'
-    );
+    showMessage('', 'Произошла ошибка при обновление элементов сборки', 'e');
   }
 };
 
 const updateStockOrder = async (): Promise<void> => {
-  const res = await stockOrderStore.fetchUpdateStockOrder(props.stockOrderId, {
+  const res = await fetchUpdateStockOrder(props.stockOrderId, {
     description: state.description
   });
 

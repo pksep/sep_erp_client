@@ -4,7 +4,8 @@ import {
   GetOneStockOrderDto,
   ModelStockOrder,
   ModelStockOrderItem,
-  ShipmentsListPaginationResponseDto
+  ShipmentsListPaginationResponseDto,
+  UpdateStockOrderItemDtoZodType
 } from '@pksep/zod-shared';
 
 const useStockOrder = () => {
@@ -17,6 +18,40 @@ const useStockOrder = () => {
     data: GetOneStockOrderDto
   ): Promise<ModelStockOrder> => {
     const res = await serverApi.post(`/stock-order/one`, data, {
+      parsed: true
+    });
+
+    return res;
+  };
+
+  /**
+   * Обновляет заказ склада и возвращает обновленный заказ
+   * @param id
+   * @param data
+   * @returns
+   */
+  const fetchUpdateStockOrder = async (
+    id: number,
+    data: {
+      description: string;
+    }
+  ): Promise<ModelStockOrder> => {
+    const res = await serverApi.put(`/stock-order/update/${id}`, data, {
+      parsed: true
+    });
+
+    return res;
+  };
+
+  /**
+   * Обноавляет элемент заказа склада и возвращает обновленный элемент
+   * @param data
+   * @returns
+   */
+  const fetchUpdateStockOrderItem = async (
+    data: UpdateStockOrderItemDtoZodType
+  ): Promise<ModelStockOrderItem> => {
+    const res = await serverApi.put(`/stock-order/items`, data, {
       parsed: true
     });
 
@@ -57,6 +92,11 @@ const useStockOrder = () => {
     return res;
   };
 
+  /**
+   * Переносит в архив элемент заказа склада по id
+   * @param id
+   * @returns
+   */
   const fetchStockOrderItemDelete = async (
     id: number
   ): Promise<ModelStockOrderItem> => {
@@ -71,7 +111,9 @@ const useStockOrder = () => {
     fetchAllStockOrdersPagination,
     fetchOneStockOrder,
     fetchBannedStockOrder,
-    fetchStockOrderItemDelete
+    fetchStockOrderItemDelete,
+    fetchUpdateStockOrderItem,
+    fetchUpdateStockOrder
   };
 };
 
