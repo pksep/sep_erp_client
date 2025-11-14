@@ -358,6 +358,7 @@ const unmountPaginate = (value: boolean): void => {
 };
 
 const initItems = (): void => {
+  if (!props.items || !Array.isArray(props.items)) return;
   const originItems = JSON.parse(JSON.stringify(props.items));
 
   stateNew.items = originItems.map(item => {
