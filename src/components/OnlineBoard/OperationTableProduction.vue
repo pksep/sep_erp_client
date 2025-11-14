@@ -394,7 +394,11 @@
               class="center"
               v-if="props.workingType === StockOrderType.ass"
             >
-              {{ getLocalDateAndTime(productionItem.startTime, true) }}
+              {{
+                productionItem.startTime
+                  ? getLocalDateAndTime(productionItem.startTime, true)
+                  : '-'
+              }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->

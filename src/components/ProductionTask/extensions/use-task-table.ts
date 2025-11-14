@@ -37,6 +37,12 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     isFetching: false
   });
 
+  const assigneStatus = {
+    [StatusProductionTaskEnum.active]: 'Действущий',
+    [StatusProductionTaskEnum.inactive]: 'Не действущий',
+    [StatusProductionTaskEnum.archive]: 'В архиве'
+  };
+
   watch(
     [() => state.status, () => state.searchValue],
     async () => {
@@ -188,7 +194,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     unmountSearchValue,
     unmountChangeStatus,
     unmountPaginate,
-    reset
+    reset,
+    assigneStatus
   };
 };
 
