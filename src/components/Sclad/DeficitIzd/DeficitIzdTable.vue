@@ -417,8 +417,6 @@ import {
 } from '@pksep/zod-shared';
 
 import { computed, onMounted, reactive, watch } from 'vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromHour } from '@/utils/time';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
@@ -707,10 +705,6 @@ div.deficit-izd-table__tooltip {
 div.deficit-izd-table__search {
   max-width: 590px;
   height: 40px !important;
-}
-
-.deficit-izd-table__row:nth-child(2n) {
-  background-color: var(--blue15);
 }
 
 .deficit-izd-table__row:hover {
