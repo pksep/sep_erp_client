@@ -1,8 +1,8 @@
+import useMarks from '@/api/marks';
 import { IOption, IOptionWithHint } from '@/components/interface';
 import useFilters from '@/extensions/filters/use-filter';
 import useCalendar from '@/extensions/use-calendar';
 import { TCroppedUser } from '@/stores/interfaces/users';
-import { useMarkStore } from '@/stores/marks';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import { getTimeForRequest } from '@/utils/date/default-date';
@@ -10,7 +10,6 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { IRangeForDatePicker } from '@/utils/interface';
 import { handleScroll } from '@/utils/pagination';
 import { ModelMarks } from '@pksep/zod-shared';
-import { storeToRefs } from 'pinia';
 import { nextTick, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const useResultWorkTable = (
@@ -24,11 +23,9 @@ const useResultWorkTable = (
     };
   }
 ) => {
-  const markStore = useMarkStore();
+  const { fetchResultWorkMarks } = useMarks();
   const userStore = useUsersStore();
   const operationStore = useOperationStore();
-
-  const { getMarks, getMarksCount } = storeToRefs(markStore);
 
   const { range, handleChange } = useCalendar({
     defaultRange: {
@@ -56,6 +53,8 @@ const useResultWorkTable = (
     userInitials: IOptionWithHint[];
     choosenUsers: string[];
     allTypeOperations: IOption<string>[];
+    items: ModelMarks[];
+    itemsTotalCount: number;
   }>({
     isScrolling: false,
     isCanFetch: true,
@@ -66,7 +65,9 @@ const useResultWorkTable = (
     resultTime: 0,
     userInitials: [],
     choosenUsers: [],
-    allTypeOperations: []
+    allTypeOperations: [],
+    items: [],
+    itemsTotalCount: 0
   });
 
   watch(
@@ -94,7 +95,7 @@ const useResultWorkTable = (
     const fetch = async (): Promise<ModelMarks[]> => {
       const date = getTimeForRequest(range.value);
 
-      const res = await markStore.fetchResultWorkMarks({
+      const res = await fetchResultWorkMarks({
         dateRange: date,
         page: state.page,
         responsibleUserIds: state.responsibleUserIds,
@@ -102,6 +103,8 @@ const useResultWorkTable = (
         selectTypeOperation: state.selectTypeOperation
       });
 
+      state.items = state.items.concat(res.rows);
+      state.itemsTotalCount = res.count;
       state.resultTime = res.resultTime;
 
       return res.rows;
@@ -127,8 +130,8 @@ const useResultWorkTable = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: getMarksCount.value,
-      itemsLength: getMarks.value.length,
+      itemsCount: state.itemsTotalCount,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -147,7 +150,8 @@ const useResultWorkTable = (
    */
   const clearPaginationData = () => {
     state.page = 0;
-    markStore.clearMarksData();
+    state.items = [];
+    state.itemsTotalCount = 0;
   };
 
   /**
@@ -303,8 +307,6 @@ const useResultWorkTable = (
     clearPaginationData,
     handleSearch,
     reset,
-    getMarks,
-    getMarksCount,
     unmountUser,
     initUsersFilter,
     clearUserFilter,

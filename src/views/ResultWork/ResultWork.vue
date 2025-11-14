@@ -1,83 +1,103 @@
 <template>
   <BasePage data-testid="ResultWork" class="result-work" id="result-work">
     <template #title> Результаты работы </template>
-    <div
-      class="result-work__responsible-block"
-      data-testid="ResultWork-ResponsibleBlock"
-    >
-      <YCalendar
-        is-range
-        data-testid="ResultWork-ResponsibleBlock-Calendar"
-        :range
-        @change="handleRange"
-      />
+    <template #default>
+      <div class="result-work__content">
+        <div
+          class="result-work__responsible-block"
+          data-testid="ResultWork-ResponsibleBlock"
+        >
+          <YCalendar
+            is-range
+            data-testid="ResultWork-ResponsibleBlock-Calendar"
+            :range
+            @change="handleRange"
+          />
 
-      <YBaseFilter
-        v-model="stateTable.choosenUsers"
-        class="result-work__select"
-        title="Сотрудники:"
-        data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
-        is-show-mini-options
-        is-posible-to-clear
-        default-option="Все"
-        is-search
-        :options="stateTable.userInitials"
-        @change="clearUserFilter"
-        @click="selectUser"
-      />
+          <YBaseFilter
+            v-model="stateTable.choosenUsers"
+            class="result-work__select"
+            title="Сотрудники:"
+            data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
+            is-show-mini-options
+            is-posible-to-clear
+            default-option="Все"
+            is-search
+            :options="stateTable.userInitials"
+            @change="clearUserFilter"
+            @click="selectUser"
+          />
 
-      <YBaseFilter
-        v-model="stateTable.selectTypeOperation"
-        title="Вид операции:"
-        data-testid="ResultWork-ResponsibleBlock-SelectOperation"
-        class="result-work__responsible-select-list"
-        default-option="Все"
-        is-posible-to-clear
-        is-search
-        :options="stateTable.allTypeOperations"
-        @change="unmountOperation"
-      />
+          <YBaseFilter
+            v-model="stateTable.selectTypeOperation"
+            title="Вид операции:"
+            data-testid="ResultWork-ResponsibleBlock-SelectOperation"
+            class="result-work__responsible-select-list"
+            default-option="Все"
+            is-posible-to-clear
+            is-search
+            :options="stateTable.allTypeOperations"
+            @change="unmountOperation"
+          />
 
-      <YButton
-        type="primary"
-        size="small"
-        :disabled="isClearDisabled"
-        @click="clearResponsibleUser"
-        data-testid="ResultWork-ResponsibleBlock-Clear"
-      >
-        Сбросить
-      </YButton>
-    </div>
+          <YButton
+            type="primary"
+            size="small"
+            :disabled="isClearDisabled"
+            @click="clearResponsibleUser"
+            data-testid="ResultWork-ResponsibleBlock-Clear"
+          >
+            Сбросить
+          </YButton>
+        </div>
 
-    <TableResultWorkers
-      :items="getMarks"
-      :total-time="stateTable.resultTime"
-      :search-value="stateTable.searchString"
-      @unmount-search="handleSearch"
-      @unmount-scroll="callPagination"
-    />
+        <div class="result-work__table-wrapper">
+          <TableResultWorkers
+            :items="stateTable.items"
+            :total-time="stateTable.resultTime"
+            :search-value="stateTable.searchString"
+            @unmount-search="handleSearch"
+            @unmount-scroll="callPagination"
+          />
+        </div>
 
-    <ModalUsersList
-      :open-modal="state.openModal"
-      :users-list="stateTable.responsibleUserIds"
-      @unmount="unmountUser"
-      :data-testid="`ResultWork-ModalUsersList`"
-      @close="state.openModal = false"
-    />
-    <Loader data-testid="ResultWork-Loader" v-if="state.loader" />
+        <YButton
+          class="result-work__print-button no-print"
+          size="small"
+          data-testid="ResultWork-Button-Print"
+          @click="printPage"
+        >
+          <template #left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
+
+        <ModalUsersList
+          :open-modal="state.openModal"
+          :users-list="stateTable.responsibleUserIds"
+          @unmount="unmountUser"
+          :data-testid="`ResultWork-ModalUsersList`"
+          @close="state.openModal = false"
+        />
+
+        <Loader data-testid="ResultWork-Loader" v-if="state.loader" />
+      </div>
+    </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch } from 'vue';
 
-import TableResultWorkers from '@/components/ResultWork/Table.vue';
+import TableResultWorkers from '@/components/ResultWork/ResultWorkTable.vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
 import { areDatesEqual } from '@/utils';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import useResultWorkTable from '@/components/ResultWork/extensions/use-result-work-table';
+import printJS from 'print-js';
 
 const operationStore = useOperationStore();
 
@@ -98,7 +118,6 @@ const {
   handleSearch,
   range,
   reset,
-  getMarks,
   initUsersFilter,
   unmountUser,
   clearUserFilter,
@@ -186,6 +205,32 @@ watch(
   }
 );
 
+const printPage = (): void => {
+  printJS({
+    printable: 'result-work',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Результаты работы',
+    font_size: '10pt',
+    style: `
+      @media print {
+        * {
+          overflow: visible !important;
+          height: auto !important;
+          position: static !important;
+        }
+        body {
+          zoom: 0.7;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+      }
+    `
+  });
+};
+
 const selectUser = (): void => {
   state.openModal = true;
 };
@@ -208,10 +253,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.result-work {
-  display: grid;
-  justify-content: start;
-  gap: 15px;
+.result-work__content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .result-work__responsible-block {
@@ -219,7 +264,6 @@ onMounted(async () => {
   grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
-  margin-bottom: 10px;
 }
 
 button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
@@ -251,6 +295,16 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   }
 }
 
+.result-work__table-wrapper {
+  padding: 15px 6px 15px 15px;
+  background-color: var(--white);
+  border-radius: 10px;
+}
+
+.result-work__table-wrapper:not(:has(.scroll-wrapper__track_vertical)) {
+  padding: 15px;
+}
+
 .result-work .result-work__select :deep(.filter__options) {
   display: none;
 }
@@ -273,5 +327,9 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
     margin: 0;
     min-height: 24px;
   }
+}
+
+.result-work__print-button {
+  align-self: flex-end;
 }
 </style>
