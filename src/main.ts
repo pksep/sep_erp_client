@@ -14,7 +14,7 @@ import MiniNavigation from '@/UI/MiniNavigation.vue';
 import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
 import Ylibrary from '@pksep/yui';
-import 'sep-yui/styles';
+import '@pksep/yui/styles';
 import '@fontsource-variable/inter';
 
 // @ts-ignore
