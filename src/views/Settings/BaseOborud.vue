@@ -171,7 +171,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
-import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IModalEquipmentActionDto } from '@/components/Equipment/interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';

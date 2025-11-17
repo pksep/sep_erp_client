@@ -116,7 +116,7 @@ import {
   ActionEntityTypes,
   EntityTypes,
   ParentTypeEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();

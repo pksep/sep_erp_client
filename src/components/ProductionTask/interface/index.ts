@@ -5,7 +5,7 @@ import {
   ModelUser,
   ProductionOperationType,
   StatusProductionTaskEnum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface IShortOperationItem {
   id: number;
@@ -41,6 +41,8 @@ export interface IExecutiveTableItem {
   timeToPrepare: string;
   operation: number;
   productionTaskId: number;
+  operationPosId: number;
+  startTime: string;
   prevOperation?: IShortOperationItem;
   currentOperation?: IShortOperationItem;
   nextOperation?: IShortOperationItem;
@@ -63,6 +65,10 @@ export interface IExecutiveBodyProps {
   descripiton?: string;
   relativeTime?: number;
   idxByCurrentUser?: number;
+  quantityMax?: number;
+  createTimeMax?: number;
+  endDate?: Date;
+  productionOperationpositionId?: number;
   fabricationTime?: number;
   operationPosId?: number;
 }
@@ -85,5 +91,5 @@ export interface ITaskTableEmit extends ITableEmit {
 }
 
 export interface IExecutiveContentEmit {
-  (e: 'unmount-handle-change-idx'): void;
+  (e: 'unmount-changed-idx', id: number, idx: number): void;
 }

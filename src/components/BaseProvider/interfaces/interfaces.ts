@@ -1,4 +1,4 @@
-import { ModelProviders } from '@sep-erp-server/zod-shared';
+import { ModelProviders } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalAddContactProps extends IDataTestidProp {

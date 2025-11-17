@@ -128,11 +128,7 @@ import ParentFilter from '@/UI/ParentFilter.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import printJS from 'print-js';
 
-import {
-  AssembleStatus,
-  EntityTypes,
-  IzdType
-} from '@sep-erp-server/zod-shared';
+import { AssembleStatus, EntityTypes, IzdType } from '@pksep/zod-shared';
 import { IParentItems } from '@/UI/interfaces/parent-filter';
 import type { ITableOperationBodyProps } from '@/components/Assembly/interfaces/interfaces';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';

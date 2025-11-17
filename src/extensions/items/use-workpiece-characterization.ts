@@ -1,7 +1,4 @@
-import {
-  ModelMaterial,
-  TypeMaterialCharZnachEnum
-} from '@sep-erp-server/zod-shared';
+import { ModelMaterial, TypeMaterialCharZnachEnum } from '@pksep/zod-shared';
 
 export const useWorkpieceCharacterizationItems = (
   material: ModelMaterial,

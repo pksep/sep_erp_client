@@ -59,7 +59,7 @@ import {
   IRecourcesTableEmit,
   IRecourcesTableProps
 } from '@/components/Recources/interface/interface';
-import { EnumEntityDeliveryItem } from '@sep-erp-server/zod-shared';
+import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({

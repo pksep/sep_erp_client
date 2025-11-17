@@ -41,7 +41,7 @@ import { useInventaryStore } from '@/stores/inventary';
 import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { ActionEntityTypes, FileCategory } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, FileCategory } from '@pksep/zod-shared';
 import { useFilesStore } from '@/stores/documents';
 import { $tt } from '@/utils/translate';
 import { usePagination } from '@/extensions/use-pagination';

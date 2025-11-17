@@ -527,7 +527,7 @@ import {
   EntityTypes,
   ProductionOperationType,
   moreMinusNum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import usePopover from '@/extensions/popover/use-popover';
 
 import TableImage from '@/UI/TableImage.vue';

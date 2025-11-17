@@ -4,7 +4,7 @@ import {
   dateToFormat,
   ModelAssemble,
   moreMinusNum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import {
   AssemblyTableTypeEnum,
   IAssemblyTemplateProps,
@@ -49,6 +49,8 @@ export const useAssembleTable = ({
 
   const assemblyTablePartialItems = [
     { label: 'ordered' },
+    { label: 'startTime' },
+    { label: 'estimateDate' },
     { label: 'dateByUrgency' },
     { label: 'datePlanOrdered' }
   ];
@@ -114,6 +116,8 @@ export const useAssembleTable = ({
       description: item?.cbed?.description,
       name: item?.cbed?.name,
       ordered: item?.cbed?.production_ordered,
+      startTime: item.startTime,
+      estimateDate: new Date(),
       dateByUrgency: item?.shipment?.date_by_urgency
         ? dateToFormat(item?.shipment.date_by_urgency)
         : '-',
@@ -127,7 +131,8 @@ export const useAssembleTable = ({
         ...defaultObject,
         collected: item?.collected,
         completionToBuild: `${item.collected}/${transmittedMinusAccepted(item)}`,
-        timeComplete: getTimeMinutes(totalTime)
+        timeComplete: getTimeMinutes(totalTime),
+        totalTime
       };
     } else if (type === AssemblyTableTypeEnum.assemblySclad) {
       const getNeeds =

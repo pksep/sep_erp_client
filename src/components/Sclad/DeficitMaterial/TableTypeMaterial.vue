@@ -77,10 +77,10 @@
 </template>
 
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan } from '@pksep/zod-shared';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
-import { InstansMaterial } from '@sep-erp-server/zod-shared';
+import { InstansMaterial } from '@pksep/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 const materialStore = useMaterialStore();

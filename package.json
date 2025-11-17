@@ -9,15 +9,15 @@
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "start": "vite preview",
-    "prepare": "echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js && lefthook install"
+    "prepare": "if [ -z \"$PNPM_SKIP_PREPARE\" ]; then echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js && lefthook install; fi"
   },
   "dependencies": {
     "@babel/eslint-parser": "^7.28.5",
     "@fontsource-variable/inter": "^5.2.8",
-    "@pksep/reqi": "^0.0.21",
+    "@pksep/reqi": "^0.0.22",
+    "@pksep/zod-shared": "^0.0.492",
     "@popperjs/core": "^2.11.8",
-    "@rushstack/eslint-patch": "^1.14.1",
-    "@sep-erp-server/zod-shared": "^0.0.487",
+    "@rushstack/eslint-patch": "^1.15.0",
     "@tiptap/core": "^3.10.5",
     "@tiptap/extension-image": "^3.10.5",
     "@tiptap/extension-link": "^3.10.5",

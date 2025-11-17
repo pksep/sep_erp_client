@@ -172,10 +172,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
-import {
-  ActionEntityTypes,
-  returnKolvoCreateWorking
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, returnKolvoCreateWorking } from '@pksep/zod-shared';
 import { random } from 'lodash';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';

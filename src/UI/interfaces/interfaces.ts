@@ -5,7 +5,7 @@ import {
   ActionEntityTypes,
   EnumCompanyType,
   ModelComment
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IComment } from '@/components/Sclad/Complect/interfaces/interfaces';
 
 type listItem = {

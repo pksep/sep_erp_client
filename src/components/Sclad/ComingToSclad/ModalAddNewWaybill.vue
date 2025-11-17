@@ -320,7 +320,7 @@ import {
   ModelDocuments,
   PositionItemType,
   WaybilTypeComingEnums
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 defineOptions({
   name: 'ModalAddNewWaybill'

@@ -1,4 +1,4 @@
-import { ShelfType } from '@sep-erp-server/zod-shared';
+import { ShelfType } from '@pksep/zod-shared';
 import { returnEmptyCell, returnEmptyShelf } from './defaultData';
 
 /**

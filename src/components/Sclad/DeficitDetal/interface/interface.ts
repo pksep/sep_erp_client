@@ -1,7 +1,4 @@
-import {
-  ModelDetalDeficit,
-  statusWorkingsDeficit
-} from '@sep-erp-server/zod-shared';
+import { ModelDetalDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
 
 export interface IDeficitDetalTableProps {
   detals: ModelDetalDeficit[];

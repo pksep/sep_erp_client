@@ -1,5 +1,5 @@
 import { IDataTestidProp } from '@/utils/types/types';
-import { AssembleIzdEnum } from '@sep-erp-server/zod-shared';
+import { AssembleIzdEnum } from '@pksep/zod-shared';
 
 export interface AssembleTableBodyItem {
   number?: number;

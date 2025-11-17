@@ -1,5 +1,5 @@
 import { Reqi } from '@/utils/req';
-import { ModelNormHours } from '@sep-erp-server/zod-shared';
+import { ModelNormHours } from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useNormHoursStore = defineStore('norm-hours', {

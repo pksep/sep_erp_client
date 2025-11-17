@@ -103,7 +103,7 @@ import {
   EnumStatusOrder,
   ModelDeliveries,
   ModelStockOrder
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, onMounted } from 'vue';
 import BasePage from '@/components/BasePage/BasePage.vue';

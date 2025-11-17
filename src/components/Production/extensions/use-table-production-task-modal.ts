@@ -13,7 +13,7 @@ import {
   moreMinusNum,
   StockOrderType,
   WorkingItemType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 const useTableProductionTaskModal = () => {
   const getTableItem = (

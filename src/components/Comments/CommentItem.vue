@@ -118,7 +118,7 @@
 import { ref } from 'vue';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { useCommentEntityStore } from '@/stores/comment-entity';
-import { ModelComment } from '@sep-erp-server/zod-shared';
+import { ModelComment } from '@pksep/zod-shared';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 import { ICommentItemEmit } from './interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';

@@ -52,7 +52,7 @@ import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
+import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';

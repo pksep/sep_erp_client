@@ -17,7 +17,7 @@ import {
   ModelPTInventary,
   ModelSubtypeMaterial,
   ModelTypeMaterial
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export type TRecourceType =
   | ModelEquipmentType

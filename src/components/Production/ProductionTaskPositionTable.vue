@@ -365,7 +365,7 @@ import {
   EntityTypes,
   StockOrderType,
   WorkingItemType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 import Draggable from 'vuedraggable';
 

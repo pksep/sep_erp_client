@@ -196,7 +196,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import { IDeficitObjectTableProps } from '@/components/Sclad/Complect/ModalsDeficit/interface';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableImage from '@/UI/TableImage.vue';
-import { IzdType, openInNewTab } from '@sep-erp-server/zod-shared';
+import { IzdType, openInNewTab } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import { RouteLocationResolvedGeneric, useRouter } from 'vue-router';
 

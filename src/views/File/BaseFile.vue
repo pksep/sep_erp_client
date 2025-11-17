@@ -125,7 +125,7 @@ import NodeTable from '@/components/FileBase/NodeTable.vue';
 import FileWindow from '@/components/FileBase/FileWindow.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 
-import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
+import { FileCategory, ModelDocuments } from '@pksep/zod-shared';
 import FileLoader from '@/UI/FileLoader.vue';
 
 const filesStore = useFilesStore();

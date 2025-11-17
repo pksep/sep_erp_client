@@ -269,19 +269,12 @@ import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import {
-  IzdType,
-  moreMinusNum,
-  StockOrderType
-} from '@sep-erp-server/zod-shared';
-import {
-  movingPositionsInArray,
-  dateToFormat
-} from '@sep-erp-server/zod-shared';
+import { IzdType, moreMinusNum, StockOrderType } from '@pksep/zod-shared';
+import { movingPositionsInArray, dateToFormat } from '@pksep/zod-shared';
 import AvaTable from '@/UI/AvaTable';
 import { random } from 'lodash';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { EntityTypes } from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 

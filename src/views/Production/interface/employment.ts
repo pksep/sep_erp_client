@@ -1,4 +1,4 @@
-import { IUnicalUsers } from '@sep-erp-server/zod-shared';
+import { IUnicalUsers } from '@pksep/zod-shared';
 
 export interface IEmploymentTableProps {
   readonly items: IUnicalUsers[];

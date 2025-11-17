@@ -131,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 import { ISelectTypeObjectProps } from '@/components/Sclad/OstatkiMat/interfaces/interfaces';
 

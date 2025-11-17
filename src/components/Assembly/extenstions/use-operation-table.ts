@@ -7,7 +7,7 @@ import {
   leftToDoByMarks,
   ModelUser,
   moreMinusNum
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 const returnStatus = (
   ass

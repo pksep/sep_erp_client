@@ -91,7 +91,7 @@ import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import type { ModelMaterial } from '@sep-erp-server/zod-shared';
+import type { ModelMaterial } from '@pksep/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const materialStore = useMaterialStore();

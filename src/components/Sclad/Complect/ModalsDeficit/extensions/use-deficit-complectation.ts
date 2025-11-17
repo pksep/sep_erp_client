@@ -25,7 +25,7 @@ import {
   moreMinusNum,
   returnEzName,
   SpetificationEntityKeys
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { isNumber } from 'lodash';
 import { reactive } from 'vue';
 

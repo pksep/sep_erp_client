@@ -26,16 +26,14 @@ import {
   ResultWorksData,
   StockOrderType,
   UpdateProductionTaskDtoZodType,
-  UpdateProductionTaskMarksDtoZodType,
   UpdateStatusProductionTaskEnumDtoZodType,
   SetStartTimeDtoZodType,
   UpdateProductionTaskREsponsibleDtoZodType,
-  updateOperationPosDtoZodType,
   IUnicalEquipments,
   CreateProductionOperationPosZodType,
   GetDeficitsDetalByProductionTaskDtoZodType,
   IGetDeficitsDetalByProductionTask
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useProductionTaskStore = defineStore('production_task', {
   state: () => ({
@@ -378,16 +376,16 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async setOrder(data: updateOperationPosDtoZodType) {
-      const result = await Reqi(`api/production-task/operation/pos`, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
+    async setOrderIndex(idx: number, operationPosId: number) {
+      const result: QueueResponseType<ModelProductionTask> = await Reqi(
+        `api/production-task/change/index/${idx}/${operationPosId}`,
+        {
+          method: 'Put'
         }
-      });
-      return result;
+      );
+      if (!result) return null;
+
+      return result.data;
     },
 
     async fetchGetTaskByEquipment(
@@ -456,20 +454,6 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
 
-    async fetchUpdateMarks(
-      data: UpdateProductionTaskMarksDtoZodType
-    ): Promise<ModelProductionTask> {
-      const result = await Reqi(`api/production-task/update-marks`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
-      });
-
-      return result;
-    },
     async fetchTOpeartionList(
       data: GetTOperationsListDtoZodType
     ): Promise<IGetOperarationListResponse[]> {

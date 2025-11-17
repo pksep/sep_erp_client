@@ -5,7 +5,7 @@ import {
   InstansTypeInstrument,
   ModelPInstrument,
   TypeSubTypeEntities
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface IModalAddEditInstrumentProps extends IDataTestidProp, IYModal {
   parametrs?: {

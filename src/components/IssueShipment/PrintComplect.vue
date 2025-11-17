@@ -222,7 +222,7 @@ import {
   shipmentsNullOne,
   dateToFormat,
   ActionEntityTypes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 
 const shipmentsStore = useShipmentStore();

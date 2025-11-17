@@ -82,7 +82,7 @@
         >
           <TOperationList
             v-if="
-              state.tOperationMetallList.length &&
+              state.tOperationMetallList?.length &&
               stateTaskTable.productionOperationType !== StockOrderType.ass
             "
             :operations="state.tOperationMetallList"
@@ -154,7 +154,7 @@ import {
   ModelProductionTask,
   StatusProductionTaskEnum,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
 import { useRouter } from 'vue-router';
 import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType.vue';
@@ -355,6 +355,7 @@ const setExecuters = (): void => {
     if (productionOprationPositions) {
       for (const productionOperation of productionOprationPositions) {
         const { operation_positions } = productionOperation;
+
         const unicalsUsers = new Set<number>();
 
         unicalUsersInPZ(operation_positions, unicalsUsers);
@@ -367,11 +368,7 @@ const unicalUsersInPZ = (
   operationPositions: any[],
   unicalsUsers: Set<number>
 ): void => {
-  operationPositions.forEach(operation =>
-    operation.employeePositions.forEach(userPosition =>
-      unicalsUsers.add(userPosition.userId)
-    )
-  );
+  operationPositions.forEach(operation => unicalsUsers.add(operation.user_id));
 
   for (const userId of Array.from(unicalsUsers)) {
     const findUser = state.userPositions.find(el => userId === el.id);

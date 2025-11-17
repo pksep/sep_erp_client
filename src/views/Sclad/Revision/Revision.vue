@@ -201,7 +201,7 @@ import {
   ModelNameInstrument,
   ModelProduct,
   RevisionEntityTypes
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useInventaryStore } from '@/stores/inventary';

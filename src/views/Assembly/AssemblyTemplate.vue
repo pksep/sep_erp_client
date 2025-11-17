@@ -308,6 +308,28 @@
                   {{ assemble.ordered }}
                 </YTableTd>
 
+                <!-- Начало работ -->
+                <YTableTd
+                  v-if="type === AssemblyTableTypeEnum.assembly"
+                  data-testid="OperationTable-tdStartTime"
+                  class="center"
+                >
+                  {{ getLocalDateAndTime(assemble.startTime, true) }}
+                </YTableTd>
+
+                <!-- Расчётная дата изготовления -->
+                <YTableTd
+                  data-testid="OperationTable-tdEstimateDate"
+                  class="center"
+                >
+                  {{
+                    getLocalDateAndTime(
+                      calculateEndDate(new Date(), assemble.totalTime),
+                      true
+                    )
+                  }}
+                </YTableTd>
+
                 <YTableTd
                   id="th16"
                   class="center"
@@ -676,8 +698,9 @@ import {
   IzdType,
   ProductionOperationType,
   precentWorksAsOperation,
-  ModelAssemble
-} from '@sep-erp-server/zod-shared';
+  ModelAssemble,
+  calculateEndDate
+} from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { TCroppedUser } from '@/stores/interfaces/users';
@@ -689,6 +712,7 @@ import {
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import printJS from 'print-js';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1516,8 +1540,13 @@ td.assembly__td-type {
 
   th.assembly__table-datePlanOrdered,
   th.assembly__table-ordered,
-  th.assembly__table-dateByUrgency {
+  th.assembly__table-dateByUrgency,
+  th.assembly__table-startTime {
     width: 100px;
+  }
+
+  th.assembly__table-estimateDate {
+    width: 120px;
   }
 
   th.assembly__table-operations {
