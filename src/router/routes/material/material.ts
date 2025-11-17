@@ -1,19 +1,16 @@
-import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
-import BaseMaterialAdd from '@/views/Materials/BaseMaterialAdd.vue';
-import BaseMaterialEdit from '@/views/Materials/BaseMaterialEdit.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const materialChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'basematerial',
-    component: BaseMaterial
+    component: () => import('@/views/Materials/BaseMaterial.vue')
   },
 
   {
     path: 'add',
     name: 'material-add',
-    component: BaseMaterialAdd,
+    component: () => import('@/views/Materials/BaseMaterialAdd.vue'),
     props: true,
     meta: { title: 'Создание материала' }
   },
@@ -21,7 +18,7 @@ const materialChildren: RouteRecordRaw[] = [
   {
     path: 'edit/:copy/:id',
     name: 'material-edit',
-    component: BaseMaterialEdit,
+    component: () => import('@/views/Materials/BaseMaterialEdit.vue'),
     props: true,
     meta: { title: 'Редактирование материала' }
   }

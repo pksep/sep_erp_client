@@ -1,9 +1,8 @@
-import OperationAssemble from '@/views/Assembly/OperationAssemble.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const operationAssemblyRoute: RouteRecordRaw = {
   path: 'assembly/operation-assemble/:operationId/:operationName',
-  component: OperationAssemble,
+  component: () => import('@/views/Assembly/OperationAssemble.vue'),
   props: true,
   meta: {
     title: 'Операции сборки'

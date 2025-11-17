@@ -4,7 +4,6 @@ import assembleProductionRoute from '@/router/routes/production/assemble/assembl
 import metalloworkingProductionRoute from '@/router/routes/production/metalloworking/metalloworking';
 import productionTaskRoute from '@/router/routes/production/production-task/production-task';
 import getMultyRoute from '@/router/utils/getMultyRoute';
-import Production from '@/views/Production/Production.vue';
 import { RouteRecordRaw } from 'vue-router';
 import boardProductionMORoute from '@/router/routes/multy-use/board-production-mo';
 
@@ -12,7 +11,7 @@ const productionChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'production',
-    component: Production
+    component: () => import('@/views/Production/Production.vue')
   },
 
   productionTaskRoute,
