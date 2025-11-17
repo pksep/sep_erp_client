@@ -10,7 +10,7 @@ import {
   ModelDocuments,
   RequisiteUserZodType
 } from '@pksep/zod-shared';
-import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
+import { IRangeForDatePicker, OptionsObject } from '@pksep/yui';
 
 export interface IModalListUserProps extends IDataTestidProp {
   usersList?: number[];

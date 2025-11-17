@@ -132,7 +132,7 @@ import { ISelectContactTableProps } from '@/components/Contact/interfaces/interf
 import { EnumCompanyType, ModelContact } from '@pksep/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
-import { Table } from 'sep-yui';
+import { Table } from '@pksep/yui';
 import { useTemplateRef } from 'vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 

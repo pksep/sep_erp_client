@@ -72,7 +72,7 @@ import useActionTable from '@/extensions/actions/use-action-table';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableAction from '@/components/Actions/TableAction.vue';
 import type { TCroppedUser } from '@/stores/interfaces/users';
-import type { OptionsObject } from 'sep-yui';
+import type { OptionsObject } from '@pksep/yui';
 import { areDatesEqual } from '@/utils';
 
 const { range, handleChange } = useCalendar({

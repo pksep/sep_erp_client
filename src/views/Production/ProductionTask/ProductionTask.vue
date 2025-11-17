@@ -165,7 +165,7 @@ import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductio
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-import { Loader } from 'sep-yui';
+import { Loader } from '@pksep/yui';
 
 const router = useRouter();
 const usersStore = useUsersStore();
