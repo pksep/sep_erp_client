@@ -117,7 +117,7 @@ import {
   IModalTypeEmit
 } from '@/components/Instrument/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { InstansTypeInstrument } from '@sep-erp-server/zod-shared';
+import { InstansTypeInstrument } from '@pksep/zod-shared';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useInstrumentStore } from '@/stores/instrument';

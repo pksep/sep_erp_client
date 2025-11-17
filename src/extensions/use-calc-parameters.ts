@@ -1,4 +1,4 @@
-import { ModelOperation } from '@sep-erp-server/zod-shared';
+import { ModelOperation } from '@pksep/zod-shared';
 
 const defaultParametrsNames = {
   preTime:

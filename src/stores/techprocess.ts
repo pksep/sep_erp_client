@@ -2,7 +2,7 @@ import Req from '@/utils/req';
 import {
   ModelTechProcess,
   UpCreateTechProcessDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useTechProcess = defineStore('techProcess', {

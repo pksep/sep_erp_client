@@ -147,7 +147,7 @@ import {
   IWorkersForIzdTableWithAction
 } from '@/components/Sclad/WorkersForIzd/interface';
 import { showMessage } from '@/utils';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({

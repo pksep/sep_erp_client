@@ -180,7 +180,7 @@ import changeStyleProperties from '@/utils/changeStyleProperties';
 import {
   EnumRequisitesUserType,
   RequisiteUserZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { OptionsObject } from 'sep-yui';
 import {
   ComponentInternalInstance,

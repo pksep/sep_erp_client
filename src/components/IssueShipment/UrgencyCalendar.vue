@@ -31,7 +31,7 @@
 <script setup lang="ts">
 import { IUrgencyCalendar } from '@/components/IssueShipment/interfaces/interfaces';
 import { reactive } from 'vue';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import { useShipmentStore } from '@/stores/shipments';
 

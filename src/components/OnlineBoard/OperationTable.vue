@@ -4,7 +4,7 @@
     class="operation-table"
     @unmount-scroll="handlePaginate"
     :column-count="
-      (props.workingType === StockOrderType.ass ? 15 : 13) +
+      (props.workingType === StockOrderType.ass ? 17 : 14) +
       getMaxLengthOperation
     "
   >
@@ -18,6 +18,11 @@
         v-if="props.workingType === StockOrderType.ass"
         style="width: 50px"
       />
+      <col
+        v-if="props.workingType === StockOrderType.ass"
+        style="width: 100px"
+      />
+      <col style="width: 120px" />
       <col style="width: 100px" />
       <col style="width: 100px" />
       <col style="width: 90px" />
@@ -32,6 +37,7 @@
       <col style="width: 90px" />
       <col style="width: 105px" />
     </template>
+
     <template #head>
       <YHeadTableRow data-testid="OperationTable-theadRow">
         <YTableTh
@@ -70,13 +76,28 @@
         >
 
         <YTableTh
+          v-if="props.workingType === StockOrderType.ass"
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thType"
-          v-if="props.workingType === StockOrderType.ass"
         >
           Тип
         </YTableTh>
+
+        <YTableTh
+          v-if="props.workingType === StockOrderType.ass"
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thStartTime"
+          >Начало работ</YTableTh
+        >
+
+        <YTableTh
+          style="height: 30px"
+          rowspan="2"
+          data-testid="OperationTable-thEstimateDate"
+          >Расчётная дата изготовления</YTableTh
+        >
 
         <YTableTh
           style="height: 30px"
@@ -267,13 +288,32 @@
           </div>
         </YTableTd>
 
+        <!-- Начало работ -->
+        <YTableTd
+          v-if="props.workingType === StockOrderType.ass"
+          data-testid="OperationTable-tdStartTime"
+          class="center"
+        >
+          {{ getLocalDateAndTime(item.startTime, true) }}
+        </YTableTd>
+
+        <!-- Расчётная дата изготовления -->
+        <YTableTd data-testid="OperationTable-tdEstimateDate" class="center">
+          {{
+            getLocalDateAndTime(
+              calculateEndDate(new Date(), getExecutionTime(item, true)),
+              true
+            )
+          }}
+        </YTableTd>
+
         <!-- Дата по срочности -->
-        <YTableTd data-testid="OperationTable-tdUrgencyDate">
+        <YTableTd data-testid="OperationTable-tdUrgencyDate" class="center">
           {{ returnUrgencyDate(item) }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
-        <YTableTd data-testid="OperationTable-tdPlanDate">
+        <YTableTd data-testid="OperationTable-tdPlanDate" class="center">
           {{ returnFirstDate(item) }}
         </YTableTd>
 
@@ -469,8 +509,9 @@ import {
   ModelAssemble,
   ModelMetaloworking,
   ModelOperation,
-  ModelMarks
-} from '@sep-erp-server/zod-shared';
+  ModelMarks,
+  calculateEndDate
+} from '@pksep/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
@@ -490,6 +531,7 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 import { getTimeFromMinute } from '@/utils/time';
 import TableImage from '@/UI/TableImage.vue';
 import { convertUTCToLocal } from '@/utils/date/get-utc-date';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -498,7 +540,7 @@ const emit = defineEmits<IOperationTableEmit>();
 const productionTaskStore = useProductionTaskStore();
 
 const dynamicCountColumn = computed<number>(() => {
-  let count = 10;
+  let count = 11;
 
   if (props.workingType === StockOrderType.ass) count += 2;
 

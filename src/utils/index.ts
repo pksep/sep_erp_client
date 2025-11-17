@@ -2,7 +2,7 @@ import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import { areDatesEqual } from './date/default-date';
 import { sha256 } from 'js-sha256';
-import type { ModelUser } from '@sep-erp-server/zod-shared';
+import type { ModelUser } from '@pksep/zod-shared';
 import type { OptionsObject } from 'sep-yui';
 
 const showMessage = (

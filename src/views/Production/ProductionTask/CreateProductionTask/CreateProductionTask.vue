@@ -223,11 +223,7 @@ import {
 } from './interfaces/interface';
 import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import { showMessage } from '@/utils/';
-import {
-  StockOrderType,
-  copyObject,
-  EntityTypes
-} from '@sep-erp-server/zod-shared';
+import { StockOrderType, copyObject, EntityTypes } from '@pksep/zod-shared';
 import { useRoute } from 'vue-router';
 import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -400,12 +396,24 @@ const saveProductionTask = async (isNew = true) => {
   const productionOperationPos = useFormatPosition(
     state.selectedPositionPO.map((el, idx) => ({ ...el, idx })),
     state.operations
-  ).map(({ id, idx, myQuantity, operationPositions }) => ({
-    id,
-    idx,
-    quantity: Number(myQuantity),
-    operationPositions
-  }));
+  ).map(({ id, idx, myQuantity, operationPositions }) => {
+    console.log(operationPositions);
+
+    const formatedOperations = operationPositions.map(operPos => {
+      return {
+        ...operPos,
+        operationId: operPos.id,
+        employeeId: operPos.employeeIds[0]
+      };
+    });
+
+    return {
+      id,
+      idx,
+      quantity: Number(myQuantity),
+      operationPositions: formatedOperations
+    };
+  });
 
   const data = isNew
     ? {

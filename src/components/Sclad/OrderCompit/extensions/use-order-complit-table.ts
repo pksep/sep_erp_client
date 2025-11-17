@@ -2,7 +2,7 @@ import useCalendar from '@/extensions/use-calendar';
 import { useShipmentStore } from '@/stores/shipments';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { dateToFormat, ModelShComplit } from '@sep-erp-server/zod-shared';
+import { dateToFormat, ModelShComplit } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';

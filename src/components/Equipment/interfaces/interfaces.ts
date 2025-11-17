@@ -1,7 +1,7 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@pksep/zod-shared';
 
 export interface IModalAddEditEquipmentProps extends IDataTestidProp, IYModal {
   parametrs?: {

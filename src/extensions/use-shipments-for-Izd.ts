@@ -1,4 +1,4 @@
-import { moreMinusNum, ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { moreMinusNum, ActionEntityTypes } from '@pksep/zod-shared';
 import { ReturnCountIzdTypeType } from '@/extensions/interface/interface';
 
 const shipmentForIzd = state => {

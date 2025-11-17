@@ -1,6 +1,6 @@
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetOneObjectHistorySchemaType } from '@sep-erp-server/zod-shared';
+import { GetOneObjectHistorySchemaType } from '@pksep/zod-shared';
 
 export const useMovementObjectStore = defineStore('movement_object', {
   state: () => ({

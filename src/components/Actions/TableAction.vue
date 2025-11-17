@@ -182,7 +182,7 @@ import {
   ActionEntityTypes,
   ModelActions,
   openInNewTab
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import ModalChain from './ModalChain.vue';
 import { random } from 'lodash';
 import ModalCbed from '../CbEd/ModalCbed.vue';

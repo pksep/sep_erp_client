@@ -124,7 +124,7 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import { toPascalCase } from '@/utils';
 import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';

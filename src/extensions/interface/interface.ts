@@ -2,7 +2,7 @@ import { IUserForm } from '@/components/Users/interfaces/interfaces';
 import {
   ActionEntityTypes,
   GetResultWorkingPaginationDto
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { Ref } from 'vue';
 
 export enum StatusKitsEnum {

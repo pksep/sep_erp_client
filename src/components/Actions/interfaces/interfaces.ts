@@ -4,7 +4,7 @@ import {
   ActionEntityTypes,
   ModelActions,
   ActionWithParsedTextType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export interface ITableActionProps extends IDataTestidProp {
   actions: ActionWithParsedTextType[];

@@ -67,7 +67,7 @@ import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@pksep/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';

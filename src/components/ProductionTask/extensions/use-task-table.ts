@@ -5,7 +5,7 @@ import {
   GetProductionTaskDtoZodType,
   StatusProductionTaskEnum,
   StockOrderType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
 import { onUnmounted, reactive, watch } from 'vue';
 
@@ -36,6 +36,12 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     isCanPaginate: false,
     isFetching: false
   });
+
+  const assigneStatus = {
+    [StatusProductionTaskEnum.active]: 'Действущий',
+    [StatusProductionTaskEnum.inactive]: 'Не действущий',
+    [StatusProductionTaskEnum.archive]: 'В архиве'
+  };
 
   watch(
     [() => state.status, () => state.searchValue],
@@ -188,7 +194,8 @@ const useTaskTable = (options?: IExtenstionOptions) => {
     unmountSearchValue,
     unmountChangeStatus,
     unmountPaginate,
-    reset
+    reset,
+    assigneStatus
   };
 };
 

@@ -32,7 +32,7 @@ jobs:
       - name: Upgrade zod-shared to canary
         id: upgrade
         run: |
-          pnpm add @sep-erp-server/zod-shared@canary
+          pnpm add @pksep/zod-shared@canary
 
           if git diff --exit-code package.json pnpm-lock.yaml; then
             echo "No changes detected." 
@@ -50,7 +50,7 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           # Bypass lefthook for this commit
-          git commit -m "chore: auto-update @sep-erp-server/zod-shared@canary" \
+          git commit -m "chore: auto-update @pksep/zod-shared@canary" \
             --no-verify \
             package.json pnpm-lock.yaml
 

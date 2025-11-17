@@ -22,7 +22,7 @@ import { watch, reactive } from 'vue';
 import BaseModal from '@/layouts/BaseModal.vue';
 import TableInstrumentList from './TableInstrumentList.vue';
 import type { IModalBaseToolProps } from '@/components/Instrument/interfaces/interfaces';
-import { ModelInstrument } from '@sep-erp-server/zod-shared';
+import { ModelInstrument } from '@pksep/zod-shared';
 
 const emits = defineEmits(['unmount-close', 'unmount-response']);
 

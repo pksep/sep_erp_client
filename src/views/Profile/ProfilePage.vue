@@ -29,7 +29,7 @@ import { IUserData } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
 import getFormData from '@/utils/formData/get-form-data';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { ModelDocuments } from '@pksep/zod-shared';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import { v4 } from 'uuid';

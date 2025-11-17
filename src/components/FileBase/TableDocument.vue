@@ -141,7 +141,7 @@
 </template>
 <script setup lang="ts">
 import print from 'print-js';
-import { ModelDocuments, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, photoPreloadUrl } from '@pksep/zod-shared';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 

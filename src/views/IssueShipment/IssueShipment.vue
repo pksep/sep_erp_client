@@ -117,7 +117,7 @@ import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import { ModelShipments } from '@sep-erp-server/zod-shared';
+import { ModelShipments } from '@pksep/zod-shared';
 import print from 'print-js';
 
 const router = useRouter();

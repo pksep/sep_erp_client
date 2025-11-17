@@ -84,7 +84,7 @@ import TableTaskByEntity from '@/components/Production/TableTaskByEntity.vue';
 import TableUserByProductionTask from '@/components/Production/TableUserByProductionTask.vue';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { IDataTestidProp } from '@/utils/types/types';
-import { EnumSubdivision } from '@sep-erp-server/zod-shared';
+import { EnumSubdivision } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({

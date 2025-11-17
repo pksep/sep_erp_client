@@ -82,12 +82,12 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan } from '@pksep/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
 import { useCompanyStore } from '@/stores/company';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const companyStore = useCompanyStore();

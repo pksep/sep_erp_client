@@ -1,4 +1,4 @@
-import type { ModelDocuments } from '@sep-erp-server/zod-shared';
+import type { ModelDocuments } from '@pksep/zod-shared';
 import type { ClassValue, IDataTestidProp } from '@/utils/types/types';
 import { IUniTableEmits, IUniTableProps } from '@/UI/interfaces/uni-table';
 import { IYModalEmit } from '@/UI/interfaces/interfaces';

@@ -58,7 +58,7 @@ import {
   IOrderFilterProps
 } from '@/UI/OrderFilter/interface';
 import OrderFilterSettings from '@/UI/OrderFilter/OrderFilterSettings.vue';
-import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { OrderTypeEnum } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({

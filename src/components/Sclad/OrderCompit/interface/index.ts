@@ -1,5 +1,5 @@
 import { IModalShComplitUpdateEmitTemplate } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { ModelShComplit, ModelShipments } from '@sep-erp-server/zod-shared';
+import { ModelShComplit, ModelShipments } from '@pksep/zod-shared';
 
 export interface IOrderComplitTableProps {
   shComplits: ModelShComplit[];

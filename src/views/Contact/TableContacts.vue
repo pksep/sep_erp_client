@@ -174,7 +174,7 @@ import ModalContact from '@/components/Contact/ModalContact.vue';
 import { ITableContactProps } from '@/views/Contact/interfaces/interface';
 import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import { dateToFormat, EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
 import { TableNew } from 'sep-yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';

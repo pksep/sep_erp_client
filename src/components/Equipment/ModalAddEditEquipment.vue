@@ -83,7 +83,7 @@
 
 import { computed, ComputedRef, reactive, watch } from 'vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
-import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@pksep/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import {
   IModalAddEditEquipmentEmit,

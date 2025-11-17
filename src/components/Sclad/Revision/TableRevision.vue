@@ -90,7 +90,7 @@ import { reactive, onMounted, computed, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { handleScroll } from '@/utils/pagination';
 import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes, getReversDate } from '@sep-erp-server/zod-shared';
+import { EntityTypes, getReversDate } from '@pksep/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';

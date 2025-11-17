@@ -4,7 +4,7 @@ import {
   ExpenditureTypeEnum,
   ModelWaybill,
   PositionItemType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 
 export interface IConsumptionItem {

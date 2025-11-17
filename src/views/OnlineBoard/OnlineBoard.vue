@@ -4,7 +4,7 @@
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
-        tooltip-text-date="Дата планируемой отгрузки"
+        :tooltip-text-date="tooltipForCalendar"
         :type="OnlineBoardEnum.onlineBoard"
         :working-type="state.workingType"
         @unmount="unmountRefreshFilter"
@@ -60,7 +60,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import OperationTable from '@/components/OnlineBoard/OperationTable.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { ModelOperation, StockOrderType } from '@sep-erp-server/zod-shared';
+import { ModelOperation, StockOrderType } from '@pksep/zod-shared';
 import { OnlineBoardEnum } from '@/utils/enums';
 import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -125,6 +125,14 @@ const state = reactive<{
   totalTimePerItem: 0,
   totalTime: 0,
   totalRemainingTime: 0
+});
+
+const tooltipForCalendar = computed(() => {
+  if (state.workingType === StockOrderType.ass) {
+    return 'Начало работ';
+  } else {
+    return 'Дата планируемой отгрузки';
+  }
 });
 const unmountOpenOrderFilter = (open: boolean): void => {
   state.openOrderFilter = open;

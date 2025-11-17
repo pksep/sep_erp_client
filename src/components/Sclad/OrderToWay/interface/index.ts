@@ -4,7 +4,7 @@ import {
 } from '@/components/Sclad/Order/interface';
 import { ITableProps } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType } from '@pksep/zod-shared';
 
 export interface IOrderToWayTableProps extends ITableProps, IDataTestidProp {
   items: IOrderToWayTableOrder[];

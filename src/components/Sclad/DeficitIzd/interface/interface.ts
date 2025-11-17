@@ -1,7 +1,4 @@
-import {
-  ModelProductDeficit,
-  statusWorkingsDeficit
-} from '@sep-erp-server/zod-shared';
+import { ModelProductDeficit, statusWorkingsDeficit } from '@pksep/zod-shared';
 
 export interface IDeficitIzdTableProps {
   products: ModelProductDeficit[];

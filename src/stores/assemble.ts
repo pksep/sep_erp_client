@@ -22,7 +22,7 @@ import {
   returnKolvoCreateWorking,
   sortProductionItems,
   UpdateAssembleKitDtoZodType
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({
@@ -106,11 +106,6 @@ export const useAssembleStore = defineStore('assemble', {
       } else {
         this.allAssemblePagination(res);
       }
-      this._assembles = sortProductionItems<ModelAssemble>({
-        itemToSort: this._assembles,
-        shipmentPath: [['shipment']],
-        entityPath: [['cbed'], ['product']]
-      });
     },
 
     async fetchAssembleScladPagination(
@@ -157,12 +152,6 @@ export const useAssembleStore = defineStore('assemble', {
       const result: Promise<IPaginationReturnData<ModelAssemble>> = res;
 
       this.allAssemble(result);
-
-      this._assembles = sortProductionItems<ModelAssemble>({
-        itemToSort: this._assembles,
-        shipmentPath: [['shipment']],
-        entityPath: [['cbed'], ['product']]
-      });
     },
 
     /**

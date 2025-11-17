@@ -179,7 +179,7 @@ import {
 import ModalListUser from '@/components/Users/ModalListUser.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
 import TableUserCell from '@/UI/Table/TableUserCell.vue';
-import { ModelUser } from '@sep-erp-server/zod-shared';
+import { ModelUser } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({

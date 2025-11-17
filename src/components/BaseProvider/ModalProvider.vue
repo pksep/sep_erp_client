@@ -246,7 +246,7 @@
 
 import { random } from 'lodash';
 import { useModal } from '@/extensions/use-modal';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan } from '@pksep/zod-shared';
 
 import { onMounted, reactive } from 'vue';
 import { IModalProviderProps } from '@/components/BaseProvider/interfaces/interfaces';

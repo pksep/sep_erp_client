@@ -1,5 +1,5 @@
 import { IDataTestidProp } from '@/utils/types/types';
-import { ModelStockOrder } from '@sep-erp-server/zod-shared';
+import { ModelStockOrder } from '@pksep/zod-shared';
 
 export interface IWorkersForIzdTableItem {
   id: number;

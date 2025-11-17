@@ -116,7 +116,7 @@ import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
 import type { IModalListCompanyProps } from './interfaces/interface.ts';
 import ModalRight from '@/UI/ModalRight.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
-import { ModelCompany } from '@sep-erp-server/zod-shared';
+import { ModelCompany } from '@pksep/zod-shared';
 
 const props = withDefaults(defineProps<IModalListCompanyProps>(), {
   defaultCompanies: () => [],

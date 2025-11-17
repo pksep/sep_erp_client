@@ -1,6 +1,6 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IzdType, ModelComment } from '@sep-erp-server/zod-shared';
+import { IzdType, ModelComment } from '@pksep/zod-shared';
 import { ITableEmit, IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalComplectKitProps extends IDataTestidProp, IYModal {
@@ -61,6 +61,7 @@ export interface ITableComplectItem extends IComment {
   remaining: number;
   kits: ITableCompletKit[] | null;
   startTime?: string;
+  totalTime?: number;
 }
 
 interface IPopoverOption {

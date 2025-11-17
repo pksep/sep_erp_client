@@ -9,7 +9,7 @@ import {
   ModelMarks,
   QueueStatusEnum,
   UpdateMarkDto
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { showMessage } from '@/utils';
 import serverApi from '@/utils/api/server-api';

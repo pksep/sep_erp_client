@@ -65,7 +65,7 @@ import {
   ProductionOperationType,
   StockOrderType,
   worksHors
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
 import printJS from 'print-js';
 

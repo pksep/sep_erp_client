@@ -168,7 +168,7 @@ import {
   compareShipmentWorkingDate,
   EntityTypes,
   WaybilTypeComingEnums
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 
 defineOptions({

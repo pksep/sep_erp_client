@@ -226,7 +226,7 @@ import {
   ITableStockOrderItem
 } from '@/components/Sclad/interfaces/interfaces';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
-import { StatusStockOrderEnum } from '@sep-erp-server/zod-shared';
+import { StatusStockOrderEnum } from '@pksep/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 

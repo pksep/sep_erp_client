@@ -907,11 +907,7 @@ import { reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
-import {
-  ActionEntityTypes,
-  IzdType,
-  copyObject
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, IzdType, copyObject } from '@pksep/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalLoader from '@/UI/ModalLoader.vue';
@@ -1218,6 +1214,7 @@ onMounted(async () => {
   state.materials.three = filterMaterials(state.deepSpetification, 3);
 
   state.loader = false;
+  console.log(state.detals);
 });
 </script>
 

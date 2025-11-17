@@ -234,7 +234,7 @@ import FilterType from '@/UI/FilterType.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
 import type { IModalListBuyerProps } from './interfaces/interfaces';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType } from '@pksep/zod-shared';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const props = withDefaults(defineProps<IModalListBuyerProps>(), {

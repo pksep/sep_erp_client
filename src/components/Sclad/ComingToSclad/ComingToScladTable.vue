@@ -241,7 +241,7 @@ import {
   ModelDocuments,
   ModelWaybill,
   WaybilTypeComingEnums
-} from '@sep-erp-server/zod-shared';
+} from '@pksep/zod-shared';
 
 import { onMounted, reactive, watch } from 'vue';
 

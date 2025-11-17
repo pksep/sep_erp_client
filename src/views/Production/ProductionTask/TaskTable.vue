@@ -159,7 +159,7 @@
                     ? 'red'
                     : 'pink'
               "
-              :text="item.status"
+              :text="assigneStatus[item.status]"
             />
           </div>
           <div v-else class="task-table__wrapper">
@@ -177,10 +177,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  StatusProductionTaskEnum,
-  StockOrderType
-} from '@sep-erp-server/zod-shared';
+import { StatusProductionTaskEnum, StockOrderType } from '@pksep/zod-shared';
 import { computed, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import DueCalendar from '@/views/Production/ProductionTask/DueCalendar.vue';
@@ -188,6 +185,7 @@ import SelectStatus from '@/views/Production/ProductionTask/SelectStatus.vue';
 import Loader from '@/UI/Loader.vue';
 import { ITaskTableEmit } from '@/components/ProductionTask/interface';
 import { ITableProps } from '@/UI/interfaces/interfaces';
+import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 
 interface ITaskTableProps extends ITableProps {
   showStatus: boolean;
@@ -199,6 +197,7 @@ interface ITaskTableProps extends ITableProps {
   isSearch?: boolean;
 }
 
+const { assigneStatus } = useTaskTable();
 const productionTaskStore = useProductionTaskStore();
 
 const props = withDefaults(defineProps<ITaskTableProps>(), {
