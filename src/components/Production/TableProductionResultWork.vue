@@ -172,13 +172,17 @@ watch(
 );
 
 const handleDoubleClickRow = (userId: number): void => {
-  const startDate = props?.range?.start?.toString();
-  const endDate = props?.range?.end?.toString();
+  console.log(props.range);
+
+  const startDate =
+    props?.range?.start === null ? null : props?.range?.start?.toString();
+  const endDate =
+    props?.range?.end === null ? null : props?.range?.end?.toString();
 
   const route = router.resolve({
     name: 'resultwork',
     query: {
-      userId,
+      responsibleUserIds: [userId],
       startDate,
       endDate
     }
