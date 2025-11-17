@@ -325,7 +325,10 @@
           data-testid="OperationTable-tdPlanDate"
           :class="[
             'center',
-            new Date(item.startTime) < new Date() ? 'color_red' : 'color_green'
+            calculateEndDate(new Date(), item.totalTime).getTime() >
+            new Date(item.startTime).getTime()
+              ? 'color_red'
+              : 'color_green'
           ]"
         >
           {{
