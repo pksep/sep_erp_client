@@ -111,7 +111,7 @@
                   size="small"
                   @click="
                     login({
-                      login: session.login,
+                      tabel: session.tabel,
                       password: state.loginData.password,
                       saveSession: true
                     })
@@ -218,16 +218,12 @@ const state = reactive({
 
 const unAuth = (): void => authStore.unAuth();
 
-const login = async ({
-  login,
-  password,
-  saveSession
+const login = async (data: {
+  tabel: string;
+  password: string;
+  saveSession: boolean;
 }): Promise<void | NavigationFailure> => {
-  const res = await authStore.loginAuth({
-    login,
-    password,
-    saveSession
-  });
+  const res = await authStore.loginAuth(data);
 
   if (res.status !== 201) {
     showMessage('', res.message, 'e');
