@@ -136,7 +136,7 @@
 <script setup lang="ts">
 import { ITableProductionResultWorkProps } from '@/components/Production/interface';
 import { openInNewTab } from '@pksep/zod-shared';
-import { Table } from 'sep-yui';
+import { Table } from '@pksep/yui';
 import { computed, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { getTimeFromMinute } from '@/utils/time';

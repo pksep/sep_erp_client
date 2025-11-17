@@ -31,7 +31,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
-import { Card } from 'sep-yui';
+import { Card } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();

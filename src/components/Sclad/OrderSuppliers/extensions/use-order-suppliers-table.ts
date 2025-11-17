@@ -29,7 +29,7 @@ import { storeToRefs } from 'pinia';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useRoute, useRouter } from 'vue-router';
-import { IRangeForDatePicker } from 'sep-yui';
+import { IRangeForDatePicker } from '@pksep/yui';
 import { ITagOption } from '@/components/interface';
 import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
 import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-tooltip';

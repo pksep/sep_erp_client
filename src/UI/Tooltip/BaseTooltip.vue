@@ -34,7 +34,7 @@ import {
   IBaseTooltipStyles
 } from '@/UI/Tooltip/interface';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import { ScrollWrapper } from 'sep-yui';
+import { ScrollWrapper } from '@pksep/yui';
 import { reactive, useTemplateRef } from 'vue';
 
 defineOptions({

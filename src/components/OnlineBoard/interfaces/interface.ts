@@ -10,7 +10,7 @@ import {
   ModuleInclude,
   StockOrderType
 } from '@pksep/zod-shared';
-import { IRangeForDatePicker } from 'sep-yui';
+import { IRangeForDatePicker } from '@pksep/yui';
 import { ComputedRef } from 'vue';
 
 export interface IOperationTabelProps {

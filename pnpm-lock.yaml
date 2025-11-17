@@ -20,6 +20,9 @@ importers:
       '@pksep/reqi':
         specifier: ^0.0.22
         version: 0.0.22
+      '@pksep/yui':
+        specifier: link:local-packages/sep-yui
+        version: link:local-packages/sep-yui
       '@pksep/zod-shared':
         specifier: ^0.0.492
         version: 0.0.492
@@ -83,9 +86,6 @@ importers:
       qrcode.vue:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.24(typescript@5.6.3))
-      sep-yui:
-        specifier: ^0.1.127
-        version: 0.1.127(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
