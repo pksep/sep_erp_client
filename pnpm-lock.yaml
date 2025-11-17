@@ -15,8 +15,8 @@ importers:
         specifier: ^5.2.8
         version: 5.2.8
       '@pksep/chat-core':
-        specifier: ^25.11.0
-        version: 25.11.0(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)
+        specifier: ^25.11.1
+        version: 25.11.1(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)
       '@pksep/reqi':
         specifier: ^0.0.22
         version: 0.0.22
@@ -1170,8 +1170,8 @@ packages:
     resolution: {integrity: sha512-QNqXyfVS2wm9hweSYD2O7F0G06uurj9kZ96TRQE5Y9hU7+tgdZwIkbAKc5Ocy1HxEY2kuDQa6cQ1WRs/O5LFKA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
-  '@pksep/chat-core@25.11.0':
-    resolution: {integrity: sha512-eof8H9CeYKGJTsBTbqMaczQyunc2IpMgDj8zCxfaLaKn334klE/zn/mmAjwZhNOD0IHopfch+RuRMnszeNgPWQ==}
+  '@pksep/chat-core@25.11.1':
+    resolution: {integrity: sha512-tjN7N8M3HkSXgebk36bFkp+dWGsjdg4LU72GcxitUJ5ENFo5/BeGOHJLF5oH4lPICbwLIRqeBTMT/U0rwJuNwA==}
     peerDependencies:
       zod: '3'
 
@@ -2365,6 +2365,9 @@ packages:
 
   csstype@3.2.2:
     resolution: {integrity: sha512-D80T+tiqkd/8B0xNlbstWDG4x6aqVfO52+OlSUNIdkTvmNw0uQpJLeos2J/2XvpyidAFuTPmpad+tUxLndwj6g==}
+
+  csstype@3.2.3:
+    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
   cypress@13.17.0:
     resolution: {integrity: sha512-5xWkaPurwkIljojFidhw8lFScyxhtiFHl/i/3zov+1Z5CmY4t9tjIdvSXfu82Y3w7wt0uR9KkucbhkVvJZLQSA==}
@@ -4431,11 +4434,6 @@ packages:
     resolution: {integrity: sha512-dW41u5VfLXu8SJh5bwRmyYUbAoSB3c9uQh6L8h/KtsFREPWpbX1lrljJo186Jc4nmci/sGUZ9a0a0J2zgfq2hw==}
     engines: {node: '>= 0.8.0'}
 
-  sep-yui@0.1.127:
-    resolution: {integrity: sha512-oDKnH3ujj/IABzWUTw1PWDSrHaTQONc/Q058HWjVHJ3cbIb7h04w4Ine27EnUaLqVxERgj1DWh7aTqPyNbiqcA==}
-    peerDependencies:
-      vue: '>=3'
-
   serialize-svg-path@0.1.0:
     resolution: {integrity: sha512-LMZ0YVyo1xZrBGOf2PTMDYqIl5j5YhROr9jLUXROowaKdGZGmSw1mvVojiTes6Uula26MQEq18RyioiaGNRswA==}
 
@@ -6483,12 +6481,12 @@ snapshots:
 
   '@pkgr/core@0.2.9': {}
 
-  '@pksep/chat-core@25.11.0(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)':
+  '@pksep/chat-core@25.11.1(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)':
     dependencies:
       '@fontsource-variable/inter': 5.2.8
       '@mastra/client-js': 0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.1.12)
       '@openim/wasm-client-sdk': 3.8.3-patch.10
-      sep-yui: 0.1.127(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
+      '@pksep/yui': 0.1.129(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
       zod: 4.1.12
     transitivePeerDependencies:
       - '@floating-ui/dom'
@@ -6952,7 +6950,7 @@ snapshots:
 
   '@types/react@19.2.2':
     dependencies:
-      csstype: 3.2.2
+      csstype: 3.2.3
 
   '@types/resize-observer-browser@0.1.11': {}
 
@@ -7880,6 +7878,8 @@ snapshots:
       css-tree: 1.0.0-alpha.29
 
   csstype@3.2.2: {}
+
+  csstype@3.2.3: {}
 
   cypress@13.17.0:
     dependencies:
@@ -10252,32 +10252,6 @@ snapshots:
       statuses: 2.0.1
     transitivePeerDependencies:
       - supports-color
-
-  sep-yui@0.1.127(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3)):
-    dependencies:
-      '@floating-ui/vue': 1.1.9(vue@3.5.24(typescript@5.6.3))
-      '@fontsource-variable/inter': 5.2.8
-      '@fontsource/source-sans-pro': 5.2.5
-      '@tiptap/core': 3.10.7(@tiptap/pm@3.10.7)
-      '@tiptap/extension-image': 3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))
-      '@tiptap/extension-link': 3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)
-      '@tiptap/extension-placeholder': 3.10.7(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))
-      '@tiptap/starter-kit': 3.10.7
-      '@tiptap/vue-3': 3.10.7(@floating-ui/dom@1.7.4)(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(vue@3.5.24(typescript@5.6.3))
-      '@vueuse/components': 11.3.0(vue@3.5.24(typescript@5.6.3))
-      '@vueuse/core': 11.3.0(vue@3.5.24(typescript@5.6.3))
-      col-cal: 2.0.0-alpha.1(@floating-ui/utils@0.2.10)(@types/react@19.2.2)
-      vue: 3.5.24(typescript@5.6.3)
-      vue3-emoji-picker: 1.1.8(typescript@5.6.3)
-      vue3-perfect-scrollbar: 2.0.0(vue@3.5.24(typescript@5.6.3))
-    transitivePeerDependencies:
-      - '@floating-ui/dom'
-      - '@floating-ui/utils'
-      - '@tiptap/extensions'
-      - '@tiptap/pm'
-      - '@types/react'
-      - '@vue/composition-api'
-      - typescript
 
   serialize-svg-path@0.1.0: {}
 
