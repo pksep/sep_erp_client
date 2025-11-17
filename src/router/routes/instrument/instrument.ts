@@ -1,19 +1,16 @@
-import BaseInstrumentAdd from '@/views/Instrument/BaseInstrumentAdd.vue';
-import BaseInstrumentEdit from '@/views/Instrument/BaseInstrumentEdit.vue';
-import BaseTools from '@/views/Instrument/BaseTools.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const instrumentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'basetools',
-    component: BaseTools
+    component: () => import('@/views/Instrument/BaseTools.vue')
   },
 
   {
     path: 'edit/:copy/:id',
     name: 'instrument-edit',
-    component: BaseInstrumentEdit,
+    component: () => import('@/views/Instrument/BaseInstrumentEdit.vue'),
     props: true,
     meta: { title: 'Редактирование инструмента и оснастки' }
   },
@@ -21,7 +18,7 @@ const instrumentChildren: RouteRecordRaw[] = [
   {
     path: 'add',
     name: 'instrument-add',
-    component: BaseInstrumentAdd,
+    component: () => import('@/views/Instrument/BaseInstrumentAdd.vue'),
     props: true,
     meta: { title: 'Создание инструмента и оснастки' }
   }
