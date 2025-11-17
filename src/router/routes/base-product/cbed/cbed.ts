@@ -1,19 +1,17 @@
-import CreateCbed from '@/views/Cbed/CreateCbed.vue';
-import EditCbed from '@/views/Cbed/EditCbed.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const cbedChildren: RouteRecordRaw[] = [
   {
     path: '/cbed/edit/:copy/:id',
     name: 'cbed-edit',
-    component: EditCbed,
+    component: () => import('@/views/Cbed/EditCbed.vue'),
     meta: { parent: '/baseproduct', title: 'Редактирование сборочной единицы' }
   },
 
   {
     path: 'add',
     name: 'cbed-add',
-    component: CreateCbed,
+    component: () => import('@/views/Cbed/CreateCbed.vue'),
     meta: { parent: '/baseproduct', title: 'Создание сборочной единицы' }
   }
 ];

@@ -1,6 +1,6 @@
-import type { IRangeForDatePicker } from 'sep-yui';
 import type { IDataTestidProp } from '@/utils/types/types';
-import type { ModelOperation } from '@pksep/zod-shared';
+import type { ModelMarks, ModelOperation } from '@pksep/zod-shared';
+import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
 
 export interface IResultWorkModel {
   typeOperation?: ModelOperation;
@@ -9,18 +9,15 @@ export interface IResultWorkModel {
   searchValue?: string;
 }
 
-export interface IResultWorkTableProps {
-  modelValue: IResultWorkModel;
-  range: IRangeForDatePicker;
+export interface IResultWorkTableProps extends ITableProps {
+  items: ModelMarks[];
+  totalTime: number | undefined;
 }
+
+export interface IResultWorkTableEmit extends ITableEmit {}
 
 export interface IAbbrevitedTextProps extends IDataTestidProp {
   short: string;
   full: string;
   position?: string;
-}
-
-export interface ITableProps extends IDataTestidProp {
-  responsibleUserId: number | null;
-  selectTypeOperation: number | null;
 }

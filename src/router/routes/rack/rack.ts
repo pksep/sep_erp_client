@@ -1,27 +1,24 @@
 import { $tt } from '@/utils/translate';
-import CreateRack from '@/views/Sclad/Racks/CreateRack.vue';
-import EditRack from '@/views/Sclad/Racks/EditRack.vue';
-import Rack from '@/views/Sclad/Racks/Rack.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const rackChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'racks',
-    component: Rack
+    component: () => import('@/views/Sclad/Racks/Rack.vue')
   },
 
   {
     path: 'create',
     name: 'rack-create',
-    component: CreateRack,
+    component: () => import('@/views/Sclad/Racks/CreateRack.vue'),
     meta: { title: $tt('views.racks.createTitle') }
   },
 
   {
     path: 'edit/:id',
     name: 'rack-edit',
-    component: EditRack,
+    component: () => import('@/views/Sclad/Racks/EditRack.vue'),
     meta: { title: $tt('views.racks.editTitle') }
   }
 ];
