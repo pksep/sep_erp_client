@@ -16,6 +16,11 @@ console.debug('PATH_TO_SERVER: ', PATH_TO_SERVER);
 console.debug('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 console.debug('PATH_TO_FILE_CDN: ', PATH_TO_FILE_CDN);
 console.debug('PATH_TO_SOLIDWORKS', PATH_TO_SOLIDWORKS);
+console.debug('TYPESENSE_API_KEY', TYPESENSE_API_KEY);
+console.debug('TYPESENSE_TIMEOUT_SECONDS', TYPESENSE_TIMEOUT_SECONDS);
+console.debug('TYPESENSE_URL', TYPESENSE_URL);
+console.debug('import.meta.env.VITE_IS_SERVER', import.meta.env.VITE_IS_SERVER);
+
 
 export {
   PATH_TO_SOCKET,
