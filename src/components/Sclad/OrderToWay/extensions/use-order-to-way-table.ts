@@ -20,7 +20,7 @@ import printJS from 'print-js';
 import { computed, nextTick, reactive, watch } from 'vue';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import { useRoute, useRouter } from 'vue-router';
-import { IRangeForDatePicker } from 'sep-yui';
+import { IRangeForDatePicker } from '@pksep/yui';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { useDeliveriesStore } from '@/stores/deliveries';

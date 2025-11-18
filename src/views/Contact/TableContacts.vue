@@ -1,7 +1,7 @@
 <template>
   <YTable ref="table" class="table-contacts" @unmount-scroll="callPagination">
     <template #colspan>
-      <col class="table-contacts__checkbox" />
+      <col class="table-contacts__th_checkbox" />
       <col class="table-contacts__initials" />
       <col class="table-contacts__company" />
       <col class="table-contacts__mail" />
@@ -176,7 +176,7 @@ import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
-import { TableNew } from 'sep-yui';
+import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const contactStore = useContactsStore();
@@ -403,7 +403,7 @@ watch(
   --td-vertical-padding: 10px;
 }
 
-.table-contacts__checkbox {
+.table-contacts__th_checkbox {
   width: 52px;
 }
 

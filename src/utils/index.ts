@@ -3,7 +3,7 @@ import { useNotificationsStore } from '@/stores/notifications';
 import { areDatesEqual } from './date/default-date';
 import { sha256 } from 'js-sha256';
 import type { ModelUser } from '@pksep/zod-shared';
-import type { OptionsObject } from 'sep-yui';
+import type { OptionsObject } from '@pksep/yui';
 
 const showMessage = (
   title: string,

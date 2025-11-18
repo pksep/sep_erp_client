@@ -77,7 +77,7 @@ import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import { isEqual } from 'lodash';
-import { type IRangeForDatePicker } from 'sep-yui';
+import { type IRangeForDatePicker } from '@pksep/yui';
 
 const emit = defineEmits(['unmount-select-shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {

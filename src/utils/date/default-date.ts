@@ -1,4 +1,4 @@
-import type { IRangeForDatePicker } from 'sep-yui';
+import type { IRangeForDatePicker } from '@pksep/yui';
 import { getUTCDate } from '@/utils/date/get-utc-date';
 
 export const areDatesEqual = (date1: Date, date2: Date): boolean => {

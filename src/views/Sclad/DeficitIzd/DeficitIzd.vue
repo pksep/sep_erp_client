@@ -7,6 +7,12 @@
         <OrderFilter
           class="deficit-izd__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          :selected-ids="
+            stateDeficitIzdTable.shipmentsIds.length
+              ? stateDeficitIzdTable.shipmentsIds
+              : stateDeficitIzdTable.stockIds
+          "
+          :type-entity="stateDeficitIzdTable.typeEntity"
           :subtype-entity="[IzdType.product]"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
@@ -34,18 +40,20 @@
           />
         </div>
 
-        <DeficitIzdTable
-          ref="table"
-          :products="state.allProduct"
-          class="deficit-izd__table"
-          data-testid="DeficitIzd-Main-Table"
-          @unmount-select="unmountSelect"
-          @unmount-scroll="unmountScroll"
-          @unmount-search="unmountSearch"
-          @unmount-open-description="unmountOpenDescription"
-          @unmount-open-order="unmountOpenOrder"
-          @unmount-open-product="unmountOpenProduct"
-        />
+        <div class="deficit-izd__table-wrapper">
+          <DeficitIzdTable
+            ref="table"
+            :products="stateDeficitIzdTable.items"
+            class="deficit-izd__table"
+            data-testid="DeficitIzd-Main-Table"
+            @unmount-select="unmountSelect"
+            @unmount-scroll="unmountScroll"
+            @unmount-search="unmountSearch"
+            @unmount-open-description="unmountOpenDescription"
+            @unmount-open-order="unmountOpenOrder"
+            @unmount-open-product="unmountOpenProduct"
+          />
+        </div>
 
         <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
@@ -80,6 +88,9 @@
         :key="state.shipmentKey"
         :acess="state.hasAcess"
         :data-testid="`DeficitIzd-ModalShipmentsToIzed${state.idForSchipment}`"
+        @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+        @unmount-change-stock-order-item="unmountChangeStockOrderItem"
+        @unmount-delete-stock-order="unmountDeleteStockOrder"
       />
       <ModalProduct
         :id="state.parametrsProduct"
@@ -114,11 +125,12 @@ import {
   useTemplateRef
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useProductStore } from '@/stores/product';
 import {
   EntityTypes,
   IzdType,
   ModelProductDeficit,
+  ModelStockOrder,
+  ModelStockOrderItem,
   OrderTypeEnum,
   enumDeficit,
   moreMinusNum,
@@ -130,13 +142,22 @@ import DeficitIzdTable from '@/components/Sclad/DeficitIzd/DeficitIzdTable.vue';
 import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-deficit-izd-table';
 import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 
-const productStore = useProductStore();
 const authStore = useAuthStore();
+
+const props = defineProps<{
+  q?: string;
+  statusDeficit?: enumDeficit;
+  statusWorking?: statusWorkingsDeficit;
+  ordersIds?: string[];
+  orderType?: OrderTypeEnum;
+}>();
 
 const {
   fetchProductDeficit,
   callPagination,
-  state: stateDeficitIzdTable
+  state: stateDeficitIzdTable,
+  clearPagination,
+  setProductById
 } = useDeficitIzdTable({
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {
@@ -157,6 +178,17 @@ const {
         state.toProductionArr = [];
       };
     }
+  },
+  filters: {
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType,
+    selectEnumDeficit: props.statusDeficit,
+    selectEnumStatus: props.statusWorking,
+    searchString: props.q
   }
 });
 
@@ -210,7 +242,6 @@ const state = reactive({
   ],
   parametrsProduct: null,
   isShowProductModal: false,
-  allProduct: computed<ModelProductDeficit[]>(() => productStore.allProduct),
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -308,6 +339,43 @@ const unmountSelectFilter = (
   }
 };
 
+/**
+ * Обрабатывает перенос заказа склада в архив
+ * @param item
+ */
+const unmountDeleteStockOrder = (item: ModelStockOrder): void => {
+  const unfinishedStockOrderItems = item.items.filter(item => !item.ban);
+
+  unfinishedStockOrderItems.forEach(orderItem => {
+    unmountDeleteStockOrderItem(orderItem);
+  });
+};
+
+/**
+ * Обрабатывает перенос в архив элемента заказа склада
+ * @param stockOrderItem
+ */
+const unmountDeleteStockOrderItem = (
+  stockOrderItem: ModelStockOrderItem
+): void => {
+  const value = -stockOrderItem.count_shipments;
+
+  changeMyQuantity(stockOrderItem.product_id, value);
+};
+
+/**
+ * Обрабатывает изменения элемента заказа склада
+ * @param newItem
+ * @param oldItem
+ */
+const unmountChangeStockOrderItem = (
+  newItem: ModelStockOrderItem,
+  oldItem: ModelStockOrderItem
+): void => {
+  const value = newItem.count_shipments - oldItem.count_shipments;
+  changeMyQuantity(newItem.product_id, value);
+};
+
 const handlePutIntoProduction = () => {
   if (!state.toProductionArr.length)
     return showMessage('', 'Для начала выберите Изделие', 'w');
@@ -319,13 +387,17 @@ const handlePutIntoProduction = () => {
   state.isShowStartModal = true;
 };
 
+/**
+ * Изменяем количество "реального остатка" и "заказано на приозводстве"
+ * @param id
+ * @param minusValue
+ */
 const changeMyQuantity = (id: number, minusValue: number): void => {
-  const item = state.allProduct.find(item => item.id === id);
+  const item = stateDeficitIzdTable.items.find(item => item.id === id);
 
   item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
   item.production_ordered = item.production_ordered + minusValue;
-
-  productStore.setProductById(item.id, item);
+  setProductById(item.id, item);
 };
 
 const resetSelected = (): void => {
@@ -335,12 +407,12 @@ const resetSelected = (): void => {
 };
 
 onBeforeMount(async () => {
-  productStore.clearProduct();
+  clearPagination();
   await fetchProductDeficit();
 });
 
 onBeforeUnmount(() => {
-  productStore.clearProduct();
+  clearPagination();
 });
 </script>
 <style scoped>
@@ -368,7 +440,7 @@ onBeforeUnmount(() => {
 
 .deficit-izd__order-filter {
   grid-area: order;
-  --order-filter-table-height: calc(100vh - 326px);
+  --order-filter-table-height: calc(100vh - 338px);
 }
 
 .deficit-izd__filters {
@@ -380,13 +452,25 @@ onBeforeUnmount(() => {
   grid-area: filter;
 }
 
+.deficit-izd__table-wrapper {
+  grid-area: table;
+  overflow: auto;
+  padding: 10px 10px 10px 10px;
+  background-color: var(--white);
+  border-radius: 10px;
+}
+
+.deficit-izd__table-wrapper:not(:has(.scroll-wrapper__track_vertical)) {
+  padding: 10px;
+}
+
+.deficit-izd:has(.order-filter_open) .deficit-izd__table-wrapper {
+  padding: 10px;
+}
+
 .deficit-izd__table {
   width: 100%;
-  height: calc(100vh - 285px);
-  padding: 10px;
-  overflow: auto;
-  grid-area: table;
-  background-color: var(--white);
+  height: calc(100vh - 305px);
 }
 
 .deficit-izd__footer {

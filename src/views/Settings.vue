@@ -180,7 +180,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { Card } from 'sep-yui';
+import { Card } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();

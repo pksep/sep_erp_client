@@ -4,6 +4,8 @@ import {
   ModelMarks,
   ModelOperation,
   ModelProductDeficit,
+  ModelStockOrder,
+  ModelStockOrderItem,
   ModelTypeOperation,
   ProductionOperationType,
   StatusStockOrderEnum
@@ -84,6 +86,10 @@ export interface IModalShipmentsToIzedProps extends IDataTestidProp {
   acess?: boolean;
 }
 
+export interface IModalShipmentsToIzedEmit
+  extends IYModalEmit,
+    IModalStockOrderSubEmit {}
+
 export interface IModalStartProductionProps extends IDataTestidProp, IYModal {
   parametrs: {
     izd: any | ModelProductDeficit;
@@ -103,9 +109,21 @@ export interface IModalStockOrderProps extends IDataTestidProp, IYModal {
   stockOrderId: number | null;
 }
 
-export interface IModalStockOrderEmit {
+export interface IModalStockOrderSubEmit {
+  (e: 'unmount-delete-stock-order', stockOrder: ModelStockOrder): void;
+  (
+    e: 'unmount-delete-stock-order-item',
+    stockOrderItem: ModelStockOrderItem
+  ): void;
+  (
+    e: 'unmount-change-stock-order-item',
+    newStockOrder: ModelStockOrderItem,
+    oldStockOrder: ModelStockOrderItem
+  ): void;
+}
+
+export interface IModalStockOrderEmit extends IModalStockOrderSubEmit {
   (e: 'unmount-close'): void;
-  (e: 'unmount-delete-stock-order', id: number): void;
 }
 
 export interface IModalWorkersForIzdProps extends IDataTestidProp, IYModal {

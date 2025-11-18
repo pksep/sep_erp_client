@@ -63,7 +63,7 @@ import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import '@pksep/chat-core';
-import { MenuTypeEnum } from 'sep-yui';
+import { MenuTypeEnum } from '@pksep/yui';
 
 const router = useRouter();
 const authStore = useAuthStore();
