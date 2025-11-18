@@ -5,7 +5,6 @@ node_modules
 /local-packages
 
 # local env files
-.env.*
 .npmrc
 
 # Log files

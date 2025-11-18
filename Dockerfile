@@ -12,7 +12,7 @@ ENV PNPM_SKIP_PREPARE=1
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
-COPY .env ./.env.production
+COPY .env.production ./
 COPY . .
 
 RUN pnpm run build
