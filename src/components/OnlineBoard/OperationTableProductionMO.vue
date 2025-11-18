@@ -426,7 +426,7 @@
             <span
               :class="[
                 'operation-end-time',
-                new Date(operation.endTime) < new Date()
+                new Date(operation.endTime) > new Date(item.startTime)
                   ? 'color_red'
                   : 'color_green'
               ]"
