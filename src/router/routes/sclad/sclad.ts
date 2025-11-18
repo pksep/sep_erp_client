@@ -1,34 +1,8 @@
 import boardProductionRoute from '@/router/routes/multy-use/board-production';
 import onlineBoardRoute from '@/router/routes/multy-use/online-board';
 import getMultyRoute from '@/router/utils/getMultyRoute';
-import ComingToSclad from '@/views/Sclad/ComingToSclad/ComingToSclad.vue';
-import ComplectKit from '@/views/Sclad/Complect/ComplectKit/ComplectKit.vue';
-import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall.vue';
-import ConsumptionAll from '@/views/Sclad/ConsumptionAll/ConsumptionAll.vue';
-import ConsumptionSclad from '@/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue';
-import CuttingCircle from '@/views/Sclad/CuttingCircle/CuttingCircle.vue';
-import CuttingList from '@/views/Sclad/CuttingList/CuttingList.vue';
-import DefMatPlanAssembly from '@/views/Sclad/DefMatPlanAss/DefMatPlanAss.vue';
-import ScladTrash from '@/views/Sclad/ScladTrash/ScladTrash.vue';
 import { RouteRecordRaw } from 'vue-router';
-import DefMatPlan from '@/views/Sclad/DefMatPlan/DefMatPlan.vue';
 import { $tt } from '@/utils/translate';
-import MovingOrder from '@/views/Sclad/MovingOrder/MovingOrder.vue';
-import OrderToWay from '@/views/Sclad/OrderToWay/OrderToWay.vue';
-import IssueToPull from '@/views/Sclad/IssueToPull/IssueToPull.vue';
-import CompletCbed from '@/views/Sclad/Complect/CompletCbed/CompletCbed.vue';
-import ComplectIzd from '@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue';
-import OrderSuppliers from '@/views/Sclad/OrderSuppliers/OrderSuppliers.vue';
-import DeficitCbed from '@/views/Sclad/DeficitCbed/DeficitCbed.vue';
-import DeficitIzd from '@/views/Sclad/DeficitIzd/DeficitIzd.vue';
-import DeficitMaterial from '@/views/Sclad/DeficitMaterial/DeficitMaterial.vue';
-import DeficitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal.vue';
-import Revision from '@/views/Sclad/Revision/Revision.vue';
-import MovementObject from '@/views/Sclad/MovementObject/MovementObject.vue';
-import Sclad from '@/views/Sclad/Sclad.vue';
-import OstatolMat from '@/views/Sclad/OstatkiMat/OstatkiMat.vue';
-import OstatolProdCbDet from '@/views/Sclad/OstatkPCBD/OstatkPCBD.vue';
-import OrderComplit from '@/views/Sclad/OrderComplit/OrderComplit.vue';
 import rackRoute from '@/router/routes/rack/rack';
 import metalloworkingscladRoute from '@/router/routes/sclad/metalloworkingsclad/metalloworkingsclad';
 import assemblescladRoute from '@/router/routes/sclad/assemblesclad/assemblesclad';
@@ -37,14 +11,14 @@ const scaldChildren: RouteRecordRaw[] = [
   {
     path: 'scladtrash',
     name: 'scladtrash',
-    component: ScladTrash,
+    component: () => import('@/views/Sclad/ScladTrash/ScladTrash.vue'),
     meta: { title: 'Склад отходов' }
   },
 
   {
     path: 'comingsclad',
     name: 'comingsclad',
-    component: ComingToSclad,
+    component: () => import('@/views/Sclad/ComingToSclad/ComingToSclad.vue'),
     meta: {
       title: 'Приход на склад от поставщиков и производства'
     },
@@ -64,35 +38,37 @@ const scaldChildren: RouteRecordRaw[] = [
   {
     path: 'consumptionsclad',
     name: 'consumptionsclad',
-    component: ConsumptionSclad,
+    component: () =>
+      import('@/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue'),
     meta: { title: 'Расход со склада' }
   },
 
   {
     path: 'consumptionall',
     name: 'consumptionall',
-    component: ConsumptionAll,
+    component: () => import('@/views/Sclad/ConsumptionAll/ConsumptionAll.vue'),
     meta: { title: 'Расход всего' }
   },
 
   {
     path: 'cuttinglist',
     name: 'cuttinglist',
-    component: CuttingList,
+    component: () => import('@/views/Sclad/CuttingList/CuttingList.vue'),
     meta: { title: 'Резка листа' }
   },
 
   {
     path: 'complectmetall',
     name: 'complectmetall',
-    component: ComplectMetall,
+    component: () => import('@/views/Sclad/ComplectMetall/ComplectMetall.vue'),
     meta: { title: 'Комплектация металлообработки' }
   },
 
   {
     path: 'complect-kit/:assembly_id/:childId/:childType',
     name: 'complect-kit',
-    component: ComplectKit,
+    component: () =>
+      import('@/views/Sclad/Complect/ComplectKit/ComplectKit.vue'),
     props: true,
     meta: { title: 'Скомплектованные наборы' }
   },
@@ -100,49 +76,49 @@ const scaldChildren: RouteRecordRaw[] = [
   {
     path: 'cuttingcircle',
     name: 'cuttingcircle',
-    component: CuttingCircle,
+    component: () => import('@/views/Sclad/CuttingCircle/CuttingCircle.vue'),
     meta: { title: 'Резка круга профиля' }
   },
 
   {
     path: 'defmatplanass',
     name: 'defmatplanass',
-    component: DefMatPlanAssembly,
+    component: () => import('@/views/Sclad/DefMatPlanAss/DefMatPlanAss.vue'),
     meta: { title: 'Дефицит на сборку' }
   },
 
   {
     path: 'defmatplan',
     name: 'defmatplan',
-    component: DefMatPlan,
+    component: () => import('@/views/Sclad/DefMatPlan/DefMatPlan.vue'),
     meta: { title: 'Дефицит на металлообработку' }
   },
 
   {
     path: 'ostatokprod',
     name: 'ostatokprod',
-    component: OstatolProdCbDet,
+    component: () => import('@/views/Sclad/OstatkPCBD/OstatkPCBD.vue'),
     meta: { title: $tt('views.ostatkiPCBD.title') }
   },
 
   {
     path: 'ostatolmat',
     name: 'ostatolmat',
-    component: OstatolMat,
+    component: () => import('@/views/Sclad/OstatkiMat/OstatkiMat.vue'),
     meta: { title: 'Остаток материалов' }
   },
 
   {
     path: 'movingorder',
     name: 'movingorder',
-    component: MovingOrder,
+    component: () => import('@/views/Sclad/MovingOrder/MovingOrder.vue'),
     meta: { title: 'Перемещение' }
   },
 
   {
     path: 'ordertoway',
     name: 'ordertoway',
-    component: OrderToWay,
+    component: () => import('@/views/Sclad/OrderToWay/OrderToWay.vue'),
     meta: { title: 'Заказано/в пути' },
     props: route => ({
       // Фильтры
@@ -163,28 +139,30 @@ const scaldChildren: RouteRecordRaw[] = [
   {
     path: 'issuetopull',
     name: 'issuetopull',
-    component: IssueToPull,
+    component: () => import('@/views/Sclad/IssueToPull/IssueToPull.vue'),
     meta: { title: 'Склад: Задачи на отгрузку' }
   },
 
   {
     path: 'completcbed',
     name: 'completcbed',
-    component: CompletCbed,
+    component: () =>
+      import('@/views/Sclad/Complect/CompletCbed/CompletCbed.vue'),
     meta: { title: 'Комплектация сборок на план' }
   },
 
   {
     path: 'complectizd',
     name: 'complectizd',
-    component: ComplectIzd,
+    component: () =>
+      import('@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue'),
     meta: { title: 'Комплектация изделий на план' }
   },
 
   {
     path: 'ordersuppliers',
     name: 'ordersuppliers',
-    component: OrderSuppliers,
+    component: () => import('@/views/Sclad/OrderSuppliers/OrderSuppliers.vue'),
     meta: { title: 'Заказаны у поставщиков' },
     props: route => ({
       // Фильтры
@@ -204,56 +182,57 @@ const scaldChildren: RouteRecordRaw[] = [
   {
     path: 'deficitcbed',
     name: 'deficitcbed',
-    component: DeficitCbed,
+    component: () => import('@/views/Sclad/DeficitCbed/DeficitCbed.vue'),
     meta: { title: 'Дефицит сборочных единиц' }
   },
 
   {
     path: 'deficitizd',
     name: 'deficitizd',
-    component: DeficitIzd,
+    component: () => import('@/views/Sclad/DeficitIzd/DeficitIzd.vue'),
     meta: { title: 'Дефицит продукции' }
   },
 
   {
     path: 'deficitmaterial',
     name: 'deficitmaterial',
-    component: DeficitMaterial,
+    component: () =>
+      import('@/views/Sclad/DeficitMaterial/DeficitMaterial.vue'),
     meta: { title: 'Дефицит материалов' }
   },
 
   {
     path: 'deficitdetal',
     name: 'deficitdetal',
-    component: DeficitDetal,
+    component: () => import('@/views/Sclad/DeficitDetal/DeficitDetal.vue'),
     meta: { title: 'Дефицит деталей' }
   },
 
   {
     path: 'ordercomplit',
     name: 'ordercomplit',
-    component: OrderComplit,
+    component: () => import('@/views/Sclad/OrderComplit/OrderComplit.vue'),
     meta: { title: 'Отгруженные заказы' }
   },
 
   {
     path: 'revision/:entityType/:entityId',
     name: 'revision',
-    component: Revision,
+    component: () => import('@/views/Sclad/Revision/Revision.vue'),
     meta: { title: 'Ревизия' }
   },
 
   {
     path: 'movement-object',
     name: 'movement-object',
-    component: MovementObject,
+    component: () => import('@/views/Sclad/MovementObject/MovementObject.vue'),
     meta: { parent: '/sclad', title: $tt('views.movement.title') }
   },
 
   {
     path: '',
     name: 'sclad',
-    component: Sclad
+    component: () => import('@/views/Sclad/Sclad.vue')
   },
 
   rackRoute,

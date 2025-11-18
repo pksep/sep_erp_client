@@ -84,7 +84,7 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import MaterialTableList from '@/components/Materials/MaterialTableList';
+import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';

@@ -10,11 +10,14 @@
         </div>
         <div class="task-by-user__label">
           <div class="task-by-user__label-title">Дата:</div>
+
           <YCalendar is-small :set-date="date" @change="handleChangeDate" />
+
           <div class="task-by-user__label-title">Время:</div>
+
           <YTimePicker
             :model-value="date"
-            @update:model-value="newVal => (date = new Date(newVal))"
+            @update:model-value="handleChangeTime"
             hide-clear-button
           />
         </div>
@@ -22,8 +25,9 @@
 
         <div class="task-by-user__list">
           <ExecutiveContent
+            ref="executiveContent"
             :positions="state.positions"
-            @unmount-handle-change-idx="init"
+            @unmount-changed-idx="unmountChangeIndex"
           />
         </div>
       </div>
@@ -33,7 +37,7 @@
 
 <script setup lang="ts">
 import { useProductionTaskStore } from '@/stores/production-task';
-import { reactive, watch } from 'vue';
+import { reactive, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -52,17 +56,18 @@ import {
   moreMinusNum,
   ProductionOperationType,
   StockOrderType,
-  worksHors,
-  calculateEndDate
+  worksHors
 } from '@pksep/zod-shared';
-import { getTimeFromHour, getTimeFromMinute } from '@/utils/time';
+import { getTimeFromMinute } from '@/utils/time';
 import useCalendar from '@/extensions/use-calendar';
 import Loader from '@/UI/Loader.vue';
+import { isClientError } from '@pksep/reqi';
+import { getTimeMinutes } from '@/utils/date/default-date';
 
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
-const { date, handleChange: handleChangeDate } = useCalendar({
+const { date, handleChange } = useCalendar({
   defaultDate: await productionTaskStore
     .getStartTime(+route.params.userId)
     .then(res => new Date(res?.time || Date.now()))
@@ -81,6 +86,37 @@ const state = reactive<{
   positions: []
 });
 
+const executiveContent = useTemplateRef('executiveContent');
+
+const unmountChangeIndex = async (id: number, idx: number): Promise<void> => {
+  const userId = Number(route.params.userId);
+  const taskId = Number(route.params.taskId);
+
+  try {
+    state.loader = true;
+    await productionTaskStore.setOrderIndex(idx, id);
+    state.data = await productionTaskStore.fetchGetTaskByUser({
+      userId,
+      taskId
+    });
+
+    state.positions =
+      state.data.positions?.map(item => getProductionTaskProps(item)) || [];
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+    }
+
+    // Если произошла ошибка изменения индекса, то устанавливаем уже переданные данные в компонент
+    // чтобы вернуть позиции ошибки
+    if (executiveContent) {
+      executiveContent.value.init();
+    }
+  } finally {
+    state.loader = false;
+  }
+};
+
 const getTaskByUserItem = (
   item: any,
   productionTaskId: number,
@@ -92,6 +128,10 @@ const getTaskByUserItem = (
     [StockOrderType.ass]: ProductionOperationType.assembly,
     [StockOrderType.metall]: ProductionOperationType.metalworking
   };
+
+  const currentOperation = item.userOperations?.current
+    ? getOperation(item.userOperations.current, item.myQuantity)
+    : null;
 
   return {
     type,
@@ -109,9 +149,7 @@ const getTaskByUserItem = (
     countByProductionTask: item.myQuantity,
     operation: item.entity?.techProcesses?.operations?.length || 0,
     remaining: leftToDo(item, productionTaskId),
-    currentOperation: item.userOperations?.current
-      ? getOperation(item.userOperations.current, item.myQuantity)
-      : null,
+    currentOperation: currentOperation,
     prevOperation: item.userOperations?.before
       ? getOperation(item.userOperations.before, item.myQuantity)
       : null,
@@ -121,8 +159,10 @@ const getTaskByUserItem = (
     marks: item.userOperations?.current?.marks?.map(getMark) || [],
     timeToPrepare: getTimeToProduction(item),
     productionTaskId,
+    operationPosId: item.operationPosId,
     productionOperationType: operationTypeAssign[stockOrderType],
-    responsibleUser: item.responsibleUser
+    responsibleUser: item.responsibleUser,
+    startTime: item.startTime
   };
 };
 
@@ -189,7 +229,7 @@ const getMark = (mark: ModelMarks): IExecutiveMark => {
     id: mark.id,
     countComplited: mark.kol,
     dateExecution: dateToFormat(mark.date_build),
-    timeExecution: getTimeFromHour(mark.execution_time)
+    timeExecution: getTimeMinutes(mark.execution_time)
   };
 };
 
@@ -211,8 +251,40 @@ const getProductionTaskProps = (position: any): IExecutiveBodyProps => {
     relativeTime: position.workingPosition.relativeTime,
     descripiton: position.description,
     idxByCurrentUser: position.idxByCurrentUser,
-    operationPosId: position.workingPosition.operationPosId
+    quantityMax: position.quantityMax,
+    createTimeMax: position.createTimeMax,
+    endDate: position.endDate,
+    operationPosId: position.workingPosition.operationPosId,
+    productionOperationpositionId:
+      position.workingPosition.productionOperationpositionId
   };
+};
+
+const handleChangeTime = (newDate: Date): void => {
+  date.value = new Date(newDate);
+};
+
+const handleChangeDate = (newDate: Date): void => {
+  const hours = date.value.getHours();
+  const minuts = date.value.getMinutes();
+
+  const formatedDate = new Date(
+    newDate.getFullYear(),
+    newDate.getMonth(),
+    newDate.getDate(),
+    hours,
+    minuts
+  );
+  handleChange(formatedDate);
+};
+
+const setTime = async (): Promise<void> => {
+  const userId = Number(route.params.userId);
+
+  await productionTaskStore.setStartTime({
+    userId,
+    time: date.value.toString()
+  });
 };
 
 const init = async () => {
@@ -231,37 +303,17 @@ const init = async () => {
     taskId
   });
 
-  const timeForStart = await productionTaskStore.setStartTime({
-    userId: +route.params.userId,
-    time: date.value
-  });
-
   state.positions =
     state.data.positions?.map(item => getProductionTaskProps(item)) || [];
-
-  for (const _ of state.positions) {
-    const i = state.positions.indexOf(_);
-
-    state.positions[i].timeForStart =
-      i === 0
-        ? timeForStart.time
-        : calculateEndDate(
-            new Date(state.positions[i - 1].timeForStart),
-            state.positions[i - 1].relativeTime
-          );
-  }
 
   state.loader = false;
 };
 
 watch(
   () => date.value,
-  (newVal, oldVal) => {
-    if (oldVal && newVal.getDate() !== oldVal.getDate()) {
-      const updated = new Date(newVal);
-      updated.setHours(oldVal.getHours(), oldVal.getMinutes());
-
-      date.value = updated;
+  async (newVal, oldVal) => {
+    if (oldVal && newVal.toString() !== oldVal.toString()) {
+      await setTime();
     }
 
     init();

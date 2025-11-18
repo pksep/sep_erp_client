@@ -87,25 +87,6 @@ import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { getTimeForRequest } from '@/utils/date/default-date';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
-const getOnlineBoardItems = computed(() => {
-  const tableData = [];
-  productionTaskStore.getOnlineBoardProductionItems.forEach((item, inx) => {
-    tableData.push({
-      productionCount: item.production.length || 1,
-      dueData: item.due_data,
-      id: item.id,
-      number: inx + 1
-    });
-    item.production
-      .sort((a, b) => a.idx - b.idx)
-      .forEach(prod => {
-        tableData.push(prod);
-      });
-  });
-
-  return tableData;
-});
-
 const { types, handleSwitch } = useSwitch([
   {
     label: 'Металлобработка',
@@ -136,6 +117,25 @@ const state = reactive({
   totalTime: 0,
   totalTimePerItem: 0,
   totalRemainingTime: 0
+});
+
+const getOnlineBoardItems = computed(() => {
+  const tableData = [];
+  productionTaskStore.getOnlineBoardProductionItems.forEach((item, inx) => {
+    tableData.push({
+      productionCount: item.production.length || 1,
+      dueData: item.due_data,
+      id: item.id,
+      number: inx + 1
+    });
+    item.production
+      .sort((a, b) => a.idx - b.idx)
+      .forEach(prod => {
+        tableData.push({ ...prod });
+      });
+  });
+
+  return tableData;
 });
 
 const unmountChangeOperations = (
@@ -218,6 +218,8 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   const res =
     await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
+
+  console.log(res);
 
   if (res) {
     if (!state.page) {

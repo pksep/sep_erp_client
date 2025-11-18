@@ -176,7 +176,7 @@ import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { dateToFormat, EnumCompanyType } from '@pksep/zod-shared';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
-import { TableNew } from 'sep-yui';
+import { TableNew } from '@pksep/yui';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 const contactStore = useContactsStore();

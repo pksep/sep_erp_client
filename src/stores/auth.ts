@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import Cookies from 'universal-cookie';
 
 interface ILoginAuthData {
-  login: string;
+  tabel: string;
   password: string;
   saveSession?: boolean;
 }

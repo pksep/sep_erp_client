@@ -267,7 +267,7 @@ import {
   RequisiteUserZodType
 } from '@pksep/zod-shared';
 import { debounce, isEqual } from 'lodash';
-import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
+import { IRangeForDatePicker, OptionsObject } from '@pksep/yui';
 import { nextTick, reactive } from 'vue';
 import { computed, onMounted, toRaw, watch } from 'vue';
 import StableContactInfo from '@/components/Users/StableContactInfo.vue';

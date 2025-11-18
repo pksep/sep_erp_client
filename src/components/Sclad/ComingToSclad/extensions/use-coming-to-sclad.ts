@@ -20,7 +20,7 @@ import useOrderTooltip from '@/components/Sclad/Order/extension/use-order-toolti
 import { useRoute, useRouter } from 'vue-router';
 import useSwitch from '@/extensions/use-switch';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
-import { IRangeForDatePicker } from 'sep-yui';
+import { IRangeForDatePicker } from '@pksep/yui';
 import { TOrderTypeTooltip } from '@/components/Sclad/Order/interface';
 
 const useComingToSclad = (

@@ -233,7 +233,7 @@ import { $tt } from '@/utils/translate';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
-import type { IRangeForDatePicker } from 'sep-yui';
+import type { IRangeForDatePicker } from '@pksep/yui';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { handleScroll } from '@/utils/pagination';
 import { printFromHtml } from '@/utils/print/print-from-html';

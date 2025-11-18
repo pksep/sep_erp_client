@@ -64,6 +64,14 @@
         </YTableTh>
 
         <YTableTh
+          class="table-complect__th table-complect__th_estimate-date"
+          rowspan="2"
+          :data-testid="`${props.dataTestid}-Thead-EstimateDate`"
+        >
+          Расчётная дата изготовления
+        </YTableTh>
+
+        <YTableTh
           class="table-complect__th table-complect__th_date-urgency"
           rowspan="2"
           :data-testid="`${props.dataTestid}-Thead-DateUrgency`"
@@ -313,6 +321,20 @@
             :data-testid="`${props.dataTestid}-TableRow${item.id}-DateUrgency`"
           >
             {{ getLocalDateAndTime(item.startTime, true) || '-' }}
+          </YTableTd>
+
+          <!-- Расчётная дата изготовления -->
+          <YTableTd
+            class="table-complect__td center"
+            :rowspan="item.kits?.length ? item?.kits?.length + 1 : 2"
+            :data-testid="`${props.dataTestid}-TableRow${item.id}-EstimateDate`"
+          >
+            {{
+              getLocalDateAndTime(
+                calculateEndDate(new Date(), item.totalTime),
+                true
+              )
+            }}
           </YTableTd>
 
           <!-- Дата по срочности -->
@@ -615,6 +637,7 @@ import BaseImage from '@/UI/Files/BaseImage.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import {
   ActionEntityTypes,
+  calculateEndDate,
   IzdType,
   ModelComment,
   PositionItemType
@@ -646,7 +669,7 @@ const selectedIds = computed(() =>
   state.items.filter(item => item.isSelecte).map(item => item.id)
 );
 
-const countCol = computed(() => (props.type === IzdType.cbed ? 21 : 20));
+const countCol = computed(() => (props.type === IzdType.cbed ? 22 : 21));
 
 const state = reactive<{
   isShowCbed: boolean;
@@ -847,6 +870,10 @@ th.table-complect__th {
 .table-complect__th_date-urgency,
 .table-complect__th_date-shipment {
   width: 100px;
+}
+
+.table-complect__th_estimate-date {
+  width: 120px;
 }
 
 .table-complect__th_operation {

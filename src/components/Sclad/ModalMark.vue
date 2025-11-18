@@ -553,7 +553,7 @@ import {
 import Loader from '@/UI/Loader.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import Accordion from '@/UI/Accordion/Accordion.vue';
-import { getFirstTime } from 'sep-yui';
+import { getFirstTime } from '@pksep/yui';
 import { useRouter } from 'vue-router';
 import { isHttpError } from '@pksep/reqi';
 

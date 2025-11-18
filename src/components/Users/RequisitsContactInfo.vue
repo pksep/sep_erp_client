@@ -181,7 +181,7 @@ import {
   EnumRequisitesUserType,
   RequisiteUserZodType
 } from '@pksep/zod-shared';
-import { OptionsObject } from 'sep-yui';
+import { OptionsObject } from '@pksep/yui';
 import {
   ComponentInternalInstance,
   computed,

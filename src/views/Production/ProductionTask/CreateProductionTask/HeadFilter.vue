@@ -61,7 +61,7 @@ import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
 import ParentFilter from '@/UI/ParentFilter.vue';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import { IProdTaskState } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
-import type { IRangeForDatePicker } from 'sep-yui';
+import type { IRangeForDatePicker } from '@pksep/yui';
 
 const userStore = useUsersStore();
 const operationStore = useOperationStore();

@@ -82,7 +82,7 @@
         >
           <TOperationList
             v-if="
-              state.tOperationMetallList.length &&
+              state.tOperationMetallList?.length &&
               stateTaskTable.productionOperationType !== StockOrderType.ass
             "
             :operations="state.tOperationMetallList"
@@ -165,7 +165,7 @@ import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductio
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
 import { ISwitchEmitItem } from '@/extensions/interface/interface';
 import { AccordionTypeEnum } from '@/UI/Accordion/enum';
-import { Loader } from 'sep-yui';
+import { Loader } from '@pksep/yui';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -355,6 +355,7 @@ const setExecuters = (): void => {
     if (productionOprationPositions) {
       for (const productionOperation of productionOprationPositions) {
         const { operation_positions } = productionOperation;
+
         const unicalsUsers = new Set<number>();
 
         unicalUsersInPZ(operation_positions, unicalsUsers);
@@ -367,11 +368,7 @@ const unicalUsersInPZ = (
   operationPositions: any[],
   unicalsUsers: Set<number>
 ): void => {
-  operationPositions.forEach(operation =>
-    operation.employeePositions.forEach(userPosition =>
-      unicalsUsers.add(userPosition.userId)
-    )
-  );
+  operationPositions.forEach(operation => unicalsUsers.add(operation.user_id));
 
   for (const userId of Array.from(unicalsUsers)) {
     const findUser = state.userPositions.find(el => userId === el.id);
