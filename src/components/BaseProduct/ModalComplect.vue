@@ -1214,6 +1214,7 @@ onMounted(async () => {
   state.materials.three = filterMaterials(state.deepSpetification, 3);
 
   state.loader = false;
+  console.log(state.detals);
 });
 </script>
 

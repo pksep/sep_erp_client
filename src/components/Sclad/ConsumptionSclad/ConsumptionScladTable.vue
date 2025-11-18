@@ -414,7 +414,7 @@ import {
   PositionItemType
 } from '@pksep/zod-shared';
 import { random } from 'lodash';
-import { Table } from 'sep-yui';
+import { Table } from '@pksep/yui';
 import { onMounted, reactive, useTemplateRef, watch } from 'vue';
 
 defineOptions({

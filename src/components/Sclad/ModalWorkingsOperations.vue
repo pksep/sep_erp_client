@@ -43,7 +43,7 @@
 import { reactive, onMounted, computed, ComputedRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
-import { Card } from 'sep-yui';
+import { Card } from '@pksep/yui';
 import ModalRight from '@/UI/ModalRight.vue';
 
 import { ModelTypeOperation, ProductionOperationType } from '@pksep/zod-shared';

@@ -181,7 +181,7 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import UserContactInfo from '@/components/Users/UserContactInfo.vue';
 import UserRowInfo from '@/components/Users/UserRowInfo.vue';
-import { IRangeForDatePicker } from 'sep-yui';
+import { IRangeForDatePicker } from '@pksep/yui';
 import { reactive, useId } from 'vue';
 
 defineOptions({

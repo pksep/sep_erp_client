@@ -10,14 +10,13 @@ import {
   QueueStatusEnum,
   UpdateMarkDto
 } from '@pksep/zod-shared';
-import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { showMessage } from '@/utils';
 import serverApi from '@/utils/api/server-api';
 import { BadRequestError } from '@pksep/reqi';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
-    _marks: [] as IMarkResult[],
+    _marks: [] as ModelMarks[],
     _marksCount: 0
   }),
   getters: {

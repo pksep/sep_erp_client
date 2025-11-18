@@ -59,8 +59,7 @@
             >Начало работ</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
-            >Расчётное <br />
-            время выполнения ч/мин</YTableTh
+            >Расчётная дата изготовления</YTableTh
           >
           <YTableTh class="executive-table__th" rowspan="2"
             >Кол-во заказанное по ПЗ</YTableTh
@@ -207,21 +206,23 @@
               <YTableTd class="executive-table__td center">{{
                 getTimeFromMinute(position.fabricationTime)
               }}</YTableTd>
-              <YTableTd class="executive-table__td center">{{
-                getLocalDateAndTime(position.timeForStart, true)
-              }}</YTableTd>
-              <YTableTd class="executive-table__td center">{{
-                getTimeFromMinute(position.relativeTime)
-              }}</YTableTd>
+
+              <YTableTd class="executive-table__td center"
+                >{{ getLocalDateAndTime(position.task.startTime, true) }}
+              </YTableTd>
 
               <YTableTd class="executive-table__td center">
-                {{ position.task.countByProductionTask }}
+                {{ getLocalDateAndTime(position.endDate, true) }}
+              </YTableTd>
+
+              <YTableTd class="executive-table__td center">
+                {{ position?.quantityMax || '-' }}
               </YTableTd>
               <YTableTd class="executive-table__td center">
                 {{ position.task.remaining }}
               </YTableTd>
               <YTableTd class="executive-table__td center">
-                {{ position.task.timeToPrepare }}
+                {{ getTimeFromMinute(position.createTimeMax) }}
               </YTableTd>
 
               <YTableTd
@@ -431,7 +432,7 @@ import {
   IExecutiveMark,
   IExecutiveTableItem
 } from '@/components/ProductionTask/interface';
-import { reactive, watchEffect } from 'vue';
+import { reactive, watch } from 'vue';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
@@ -454,19 +455,19 @@ import Draggable from 'vuedraggable';
 import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import { getTimeFromMinute } from '@/utils/time';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 defineOptions({ name: 'ExecutiveContent' });
 const emit = defineEmits<IExecutiveContentEmit>();
 
-const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
 
 const props = defineProps<IExecutiveContentProps>();
 
 const state = reactive({
-  positions: props.positions,
+  positions: JSON.parse(JSON.stringify(props.positions)),
+  oldPositions: JSON.parse(JSON.stringify(props.positions)),
   selectedId: null,
   selectedType: null,
   selectedMarkItem: null,
@@ -483,21 +484,12 @@ const state = reactive({
   selectedPosition: null
 });
 
-const handleChangeOrder = async val => {
-  const newIdx =
-    val.moved.oldIndex < val.moved.newIndex
-      ? props.positions[val.moved.newIndex - 1].idxByCurrentUser
-      : props.positions[val.moved.newIndex + 1].idxByCurrentUser;
+const handleChangeOrder = (val: {
+  moved: { oldIndex: number; newIndex: number; element: IExecutiveBodyProps };
+}): void => {
+  const newIdx = state.oldPositions[val.moved.newIndex].idxByCurrentUser;
 
-  await productionTaskStore.setOrder({
-    userId: +route.params.userId,
-    operationId: val.moved.element.task.currentOperation.id,
-    productionItemId: val.moved.element.task.id,
-    productionTaskId: val.moved.element.id,
-    newIdx
-  });
-
-  emit('unmount-handle-change-idx');
+  emit('unmount-changed-idx', val.moved.element.task.operationPosId, newIdx);
 };
 
 const selectUser = (position: IExecutiveBodyProps) => {
@@ -510,7 +502,7 @@ const unmountUserModal = async (user: ModelUser) => {
 
   await productionTaskStore.setResponsible({
     userId: user.id,
-    productionPosId: state.selectedPosition.operationPosId
+    productionPosId: state.selectedPosition.productionOperationpositionId
   });
 
   state.selectedPosition.task.responsibleUser = user;
@@ -532,7 +524,18 @@ const unmountCloseModal = () => {
   state.selectedType = null;
 };
 
-watchEffect(() => (state.positions = props.positions), {});
+const init = (): void => {
+  state.positions = JSON.parse(JSON.stringify(props.positions));
+
+  state.oldPositions = JSON.parse(JSON.stringify(props.positions));
+};
+
+watch(
+  () => props.positions,
+  () => {
+    init();
+  }
+);
 
 const handleClickName = (item: IExecutiveTableItem) => {
   state.selectedId = item.entityId;
@@ -626,6 +629,10 @@ const handleOpenProfile = (id: number): void => {
   });
   openInNewTab(route.fullPath);
 };
+
+defineExpose({
+  init
+});
 </script>
 
 <style scoped>

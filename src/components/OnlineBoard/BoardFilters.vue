@@ -91,7 +91,7 @@ import type { IParentItems } from '@/UI/interfaces/parent-filter';
 import Chip from '@/UI/Chips/Chip.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { OnlineBoardEnum } from '@/utils/enums';
-import type { IRangeForDatePicker } from 'sep-yui';
+import type { IRangeForDatePicker } from '@pksep/yui';
 
 const route = useRoute();
 const userStore = useUsersStore();

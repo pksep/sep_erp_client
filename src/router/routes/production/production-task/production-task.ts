@@ -1,29 +1,29 @@
 import taskByToperationRoute from '@/router/routes/multy-use/task-by-toperation';
 import getMultyRoute from '@/router/utils/getMultyRoute';
-import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
-import ProductionTask from '@/views/Production/ProductionTask/ProductionTask.vue';
-import TaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
-import TaskByEquipment from '@/views/Production/ProductionTask/TaskByEquipment.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const productionTaskChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'production-task',
-    component: ProductionTask
+    component: () =>
+      import('@/views/Production/ProductionTask/ProductionTask.vue')
   },
 
   {
     path: 'create-production-task/:productionType',
     name: 'create-production-task',
-    component: CreateProductionTask,
+    component: () =>
+      import(
+        '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue'
+      ),
     meta: { title: 'Создание производственного задания' }
   },
 
   {
     path: 'task-by-user/:taskId/:userId',
     name: 'task-by-user',
-    component: TaskByUser,
+    component: () => import('@/views/Production/ProductionTask/TaskByUser.vue'),
     props: true,
     meta: { title: 'Производственное задание для пользователя' }
   },
@@ -31,7 +31,8 @@ const productionTaskChildren: RouteRecordRaw[] = [
   {
     path: 'task-by-equipment/:taskId/:equipmentId',
     name: 'task-by-equipment',
-    component: TaskByEquipment,
+    component: () =>
+      import('@/views/Production/ProductionTask/TaskByEquipment.vue'),
     props: true,
     meta: { title: 'Производственное задание для оборудованию' }
   },
