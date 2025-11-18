@@ -1,4 +1,4 @@
-import { IStockOrderWithItems } from '@/stores/interfaces/stock-order';
+import useStockOrder from '@/api/stock-order';
 import Req, { Reqi } from '@/utils/req';
 import {
   differencesShipments,
@@ -73,23 +73,19 @@ export const useStockOrderStore = defineStore('stock-order', {
 
       return res;
     },
+
+    // Необходим в store для orderFilters и таблиц связанных с этим фильтром
     async fetchAllStockOrdersPagination({
       archive = false,
       currentPage,
       searchString,
       modelsInclude
     }): Promise<void> {
-      const res = await Req(`api/stock-order/pagination/${archive}`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          modelsInclude,
-          page: currentPage,
-          searchString
-        })
+      const res = await useStockOrder().fetchAllStockOrdersPagination({
+        page: currentPage,
+        searchString,
+        isArchive: archive,
+        modelsInclude
       });
       if (!res) return null;
 
@@ -142,15 +138,8 @@ export const useStockOrderStore = defineStore('stock-order', {
     },
     async fetchOneStockOrder(
       dto: GetOneStockOrderDto
-    ): Promise<IStockOrderWithItems | null> {
-      return await Reqi(`api/stock-order/one/`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'post',
-        body: JSON.stringify(dto)
-      });
+    ): Promise<ModelStockOrder | null> {
+      return await useStockOrder().fetchOneStockOrder(dto);
     },
     /**
      *
