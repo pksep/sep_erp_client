@@ -455,7 +455,7 @@ onBeforeUnmount(() => {
 .deficit-izd__table-wrapper {
   grid-area: table;
   overflow: auto;
-  padding: 10px 1px 10px 10px;
+  padding: 10px 10px 10px 10px;
   background-color: var(--white);
   border-radius: 10px;
 }
