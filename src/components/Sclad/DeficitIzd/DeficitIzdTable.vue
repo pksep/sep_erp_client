@@ -14,10 +14,11 @@
             data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper"
           >
             <YCheckbox
-              size="small"
               v-model="state.isAllSelected"
+              size="small"
               class="deficit-izd-table__checkbox"
               data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
+              :disabled="isTotalSelectDiable"
               @change="handleChangeAllSelect"
             />
           </div>
@@ -206,8 +207,8 @@
             data-testid="DeficitIzdTable-Row-Checkbox-Wrapper"
           >
             <YCheckbox
-              size="small"
               v-model="product.isSelect"
+              size="small"
               class="deficit-izd-table__chekbox"
               data-testid="DeficitIzdTable-Row-Checkbox-Wrapper-Checkbox"
               @change="isSelect => handleChangeSelectProduct(isSelect, product)"
@@ -264,17 +265,13 @@
           @click="handleClickOnName(product.id)"
           @mousedown.stop
         >
-          <span
-            class="deficit-izd-table__link"
-            data-testid="DeficitIzdTable-Row-Name-Link"
+          <TableNameCell
+            :attention="product?.attention"
+            :description="product?.description"
+            :discontinued="product?.discontinued"
           >
             {{ product.name }}
-            <AlertTriangle
-              v-if="product?.attention"
-              :text="product?.description"
-            />
-            <DiscontinuedIcon v-if="product.discontinued" />
-          </span>
+          </TableNameCell>
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -333,9 +330,10 @@
           <YBadges
             v-if="product.shipment?.status"
             class="deficit-izd-table__badges"
+            data-testid="DeficitIzdTable-Row-Status-Badges"
+            disabled
             :type="product.statusColor"
             :text="product.status"
-            data-testid="DeficitIzdTable-Row-Status-Badges"
           />
         </YTableTd>
 
@@ -419,10 +417,9 @@ import {
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 
-import { onMounted, reactive, watch } from 'vue';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { getTimeFromHour } from '@/utils/time';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -446,6 +443,9 @@ const state = reactive<{
   selectedItems: [],
   isAllSelected: false
 });
+
+const isTotalSelectDiable = computed(() => state.products.length === 0);
+
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
 };
@@ -706,10 +706,6 @@ div.deficit-izd-table__tooltip {
 div.deficit-izd-table__search {
   max-width: 590px;
   height: 40px !important;
-}
-
-.deficit-izd-table__row:nth-child(2n) {
-  background-color: var(--blue15);
 }
 
 .deficit-izd-table__row:hover {

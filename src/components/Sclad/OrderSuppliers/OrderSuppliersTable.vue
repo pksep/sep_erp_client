@@ -198,6 +198,7 @@ import {
   IOrderSuppliersTableEmit
 } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import { ModelStockOrder } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
 defineOptions({
@@ -249,8 +250,8 @@ const unmountScroll = (event: Event): void => emit('unmount-scroll', event);
  * Обрабатывает событие архивирования заказа
  * @param id
  */
-const unmountDeleteStockOrder = (id: number): void => {
-  emit('unmount-delete-stock-order', id);
+const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {
+  emit('unmount-delete-stock-order', stockOrder.id);
   unmountCloseModal();
 };
 

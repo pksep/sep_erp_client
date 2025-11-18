@@ -1,7 +1,7 @@
 <template>
   <YTable ref="table" class="table-contacts" @unmount-scroll="callPagination">
     <template #colspan>
-      <col class="table-contacts__checkbox" />
+      <col class="table-contacts__th_checkbox" />
       <col class="table-contacts__initials" />
       <col class="table-contacts__company" />
       <col class="table-contacts__mail" />
@@ -403,7 +403,7 @@ watch(
   --td-vertical-padding: 10px;
 }
 
-.table-contacts__checkbox {
+.table-contacts__th_checkbox {
   width: 52px;
 }
 
