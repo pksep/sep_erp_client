@@ -3,7 +3,7 @@
     ref="table"
     data-testid="DeficitCbed-Table"
     class="deficit-cbed__table"
-    @unmount-scroll="callPagination"
+    @unmount-scroll="$emit('unmount-scroll', $event)"
   >
     <template #head>
       <YHeadTableRow>
@@ -12,13 +12,10 @@
           class="deficit-cbed__th-checkbox"
         >
           <YCheckbox
+            v-model="state.isAllSelected"
             size="small"
-            @change="checkAll"
-            :modelValue="
-              state.checkDeficits.size === state.allCbed.length &&
-              state.checkDeficits.size !== 0
-            "
             data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
+            :disabled="isDisabledAllSelected"
           />
         </YTableTh>
 
@@ -36,6 +33,10 @@
 
         <YTableTh class="deficit-cbed__th deficit-cbed__th_designation">
           Обозначение
+        </YTableTh>
+
+        <YTableTh class="deficit-cbed__th deficit-cbed__th_articule">
+          Артикул
         </YTableTh>
 
         <YTableTh class="deficit-cbed__th deficit-cbed__th_name">
@@ -96,12 +97,12 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="large-table__search"
-        :placeholder="$tt(state.deficitItems.searchPlaceholder)"
+        placeholder="Поиск по артикулу и наименованию"
         show-history
-        v-model="state.searchString"
-        @enter="searchStr"
-        @choosed="searchStr"
+        @enter="unmountSearch"
+        @choosed="unmountSearch"
         data-testid="DeficitCbed-SearchInput"
       />
     </template>
@@ -262,18 +263,45 @@
 </template>
 
 <script setup lang="ts">
-import { ModelCbed } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import {
+  IDeficitCbedTableEmit,
+  IDeficitCbedTableItem,
+  IDeficitCbedTableProps
+} from '@/components/Sclad/DeficitCbed/interface/interface';
+import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'DeficitCbedTable'
 });
 
+const props = defineProps<IDeficitCbedTableProps>();
+
+const emit = defineEmits<IDeficitCbedTableEmit>();
+
 const state = reactive<{
-  items: ModelCbed[];
+  items: IDeficitCbedTableItem[];
+  isAllSelected: boolean;
+  searchValue: string;
 }>({
-  items: []
+  items: [],
+  isAllSelected: false,
+  searchValue: props.searchValue || ''
 });
+
+const isDisabledAllSelected = computed(() => {
+  return state.items.length === 0;
+});
+
+const unmountSearch = (value: string): void => {
+  emit('unmount-search', value);
+};
+
+watch(
+  () => props.searchValue,
+  () => {
+    state.searchValue = props.searchValue;
+  }
+);
 </script>
 
 <style scoped></style>
