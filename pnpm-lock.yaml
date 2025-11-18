@@ -15,14 +15,14 @@ importers:
         specifier: ^5.2.8
         version: 5.2.8
       '@pksep/chat-core':
-        specifier: ^25.11.1
-        version: 25.11.1(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)
+        specifier: ^25.11.2
+        version: 25.11.2(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)
       '@pksep/reqi':
         specifier: ^0.0.22
         version: 0.0.22
       '@pksep/yui':
-        specifier: ^0.1.129
-        version: 0.1.129(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
+        specifier: ^0.1.134
+        version: 0.1.134(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.492
         version: 0.0.492
@@ -1170,16 +1170,16 @@ packages:
     resolution: {integrity: sha512-QNqXyfVS2wm9hweSYD2O7F0G06uurj9kZ96TRQE5Y9hU7+tgdZwIkbAKc5Ocy1HxEY2kuDQa6cQ1WRs/O5LFKA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
-  '@pksep/chat-core@25.11.1':
-    resolution: {integrity: sha512-tjN7N8M3HkSXgebk36bFkp+dWGsjdg4LU72GcxitUJ5ENFo5/BeGOHJLF5oH4lPICbwLIRqeBTMT/U0rwJuNwA==}
+  '@pksep/chat-core@25.11.2':
+    resolution: {integrity: sha512-wngL4TXgAQvraDiqfCyLIrt6sH6mnYPA04RQRTeOk/x5k//tztMhiMdNjI6HHg6XQOsuRX/Ru2gMd6ban6LPbg==}
     peerDependencies:
       zod: '3'
 
   '@pksep/reqi@0.0.22':
     resolution: {integrity: sha512-nHXMJPhETl7vG0zFYAB5f94Ei3B1XS3EWvKVMPJkazsN0ekTCgvHmh48lE8J60cXQds40fAzHx+BayTo/1IhiA==}
 
-  '@pksep/yui@0.1.129':
-    resolution: {integrity: sha512-Dqyk4PRv8gqOxBTK/P/uiU4PALeMiktwOc1f7ju5jEX7R2KXT/jl+DJhKufWo2PaLOyC4hnl2WIM2TOmwK44sg==}
+  '@pksep/yui@0.1.134':
+    resolution: {integrity: sha512-AFHwNtsAWe0SRW5Lr6yW8LPwIV5SxBnmrIZeJ0G8nef4OsTW8P4Iyaltd04Pq8rKe19naMKS/ZbHX58pCmDeQw==}
     peerDependencies:
       vue: '>=3'
 
@@ -2018,8 +2018,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.8.28:
-    resolution: {integrity: sha512-gYjt7OIqdM0PcttNYP2aVrr2G0bMALkBaoehD4BuRGjAOtipg0b6wHg1yNL+s5zSnLZZrGHOw4IrND8CD+3oIQ==}
+  baseline-browser-mapping@2.8.29:
+    resolution: {integrity: sha512-sXdt2elaVnhpDNRDz+1BDx1JQoJRuNk7oVlAlbGiFkLikHCAQiccexF/9e91zVi6RCgqspl04aP+6Cnl9zRLrA==}
     hasBin: true
 
   bcrypt-pbkdf@1.0.2:
@@ -2363,9 +2363,6 @@ packages:
     resolution: {integrity: sha512-vrqULLffYU1Q2tLdJvaCYbONStnfkfimRxXNaGjxMldI0C7JPBC4rB1RyjhfdZ4m1frm8pM9uRPKH3d2knZ8gg==}
     engines: {node: '>=0.10.0'}
 
-  csstype@3.2.2:
-    resolution: {integrity: sha512-D80T+tiqkd/8B0xNlbstWDG4x6aqVfO52+OlSUNIdkTvmNw0uQpJLeos2J/2XvpyidAFuTPmpad+tUxLndwj6g==}
-
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
@@ -2583,8 +2580,8 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
-  electron-to-chromium@1.5.254:
-    resolution: {integrity: sha512-DcUsWpVhv9svsKRxnSCZ86SjD+sp32SGidNB37KpqXJncp1mfUgKbHvBomE89WJDbfVKw1mdv5+ikrvd43r+Bg==}
+  electron-to-chromium@1.5.255:
+    resolution: {integrity: sha512-Z9oIp4HrFF/cZkDPMpz2XSuVpc1THDpT4dlmATFlJUIBVCy9Vap5/rIXsASP1CscBacBqhabwh8vLctqBwEerQ==}
 
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
@@ -6481,12 +6478,12 @@ snapshots:
 
   '@pkgr/core@0.2.9': {}
 
-  '@pksep/chat-core@25.11.1(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)':
+  '@pksep/chat-core@25.11.2(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)':
     dependencies:
       '@fontsource-variable/inter': 5.2.8
       '@mastra/client-js': 0.12.3(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(zod@4.1.12)
       '@openim/wasm-client-sdk': 3.8.3-patch.10
-      '@pksep/yui': 0.1.129(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
+      '@pksep/yui': 0.1.134(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
       zod: 4.1.12
     transitivePeerDependencies:
       - '@floating-ui/dom'
@@ -6518,7 +6515,7 @@ snapshots:
       '@sep-erp-server/zod-shared': 0.0.462
       content-type: 1.0.5
 
-  '@pksep/yui@0.1.129(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))':
+  '@pksep/yui@0.1.134(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))':
     dependencies:
       '@floating-ui/vue': 1.1.9(vue@3.5.24(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8
@@ -7187,7 +7184,7 @@ snapshots:
       '@vue/reactivity': 3.5.24
       '@vue/runtime-core': 3.5.24
       '@vue/shared': 3.5.24
-      csstype: 3.2.2
+      csstype: 3.2.3
 
   '@vue/server-renderer@3.5.24(vue@3.5.24(typescript@5.6.3))':
     dependencies:
@@ -7488,7 +7485,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.8.28: {}
+  baseline-browser-mapping@2.8.29: {}
 
   bcrypt-pbkdf@1.0.2:
     dependencies:
@@ -7561,9 +7558,9 @@ snapshots:
 
   browserslist@4.28.0:
     dependencies:
-      baseline-browser-mapping: 2.8.28
+      baseline-browser-mapping: 2.8.29
       caniuse-lite: 1.0.30001755
-      electron-to-chromium: 1.5.254
+      electron-to-chromium: 1.5.255
       node-releases: 2.0.27
       update-browserslist-db: 1.1.4(browserslist@4.28.0)
 
@@ -7877,8 +7874,6 @@ snapshots:
     dependencies:
       css-tree: 1.0.0-alpha.29
 
-  csstype@3.2.2: {}
-
   csstype@3.2.3: {}
 
   cypress@13.17.0:
@@ -8128,7 +8123,7 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  electron-to-chromium@1.5.254: {}
+  electron-to-chromium@1.5.255: {}
 
   emoji-regex@10.6.0: {}
 
@@ -10887,7 +10882,7 @@ snapshots:
   vue@2.7.16:
     dependencies:
       '@vue/compiler-sfc': 2.7.16
-      csstype: 3.2.2
+      csstype: 3.2.3
 
   vue@3.5.24(typescript@5.6.3):
     dependencies:
