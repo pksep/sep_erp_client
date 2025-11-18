@@ -124,35 +124,46 @@
                   id="assembly-table-popover"
                   :data-testid="`${props.dataTestid}-TableHead-Popover`"
                 />
-                <YTableTh
+
+                <template
                   v-for="(item, inx) in state.assemblyTableHeaderItems"
                   :key="inx"
-                  :id="`assembly-table-${item.label}`"
-                  class="assembly__table-th"
-                  :class="[
-                    `assembly__table-${item.label}`,
-                    {
-                      'assembly__table-checked': state.checkColumns.has(
-                        item.label
-                      ),
-                      'no-print': !state.checkColumns.has(item.label)
-                    }
-                  ]"
-                  :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
                 >
-                  <YTooltip
-                    v-if="item.labelTooltip"
-                    size="small"
-                    type="black"
-                    position="top-right"
-                    :hint="$tt(`assembleTable.${item.labelTooltip}`)"
+                  <YTableTh
+                    v-if="
+                      type === AssemblyTableTypeEnum.assemblySclad
+                        ? item.label !== 'startTime'
+                          ? true
+                          : false
+                        : true
+                    "
+                    :id="`assembly-table-${item.label}`"
+                    class="assembly__table-th"
+                    :class="[
+                      `assembly__table-${item.label}`,
+                      {
+                        'assembly__table-checked': state.checkColumns.has(
+                          item.label
+                        ),
+                        'no-print': !state.checkColumns.has(item.label)
+                      }
+                    ]"
+                    :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
                   >
-                    {{ $tt(`assembleTable.${item.label}`) }}
-                  </YTooltip>
-                  <template v-else>
-                    {{ $tt(`assembleTable.${item.label}`) }}
-                  </template>
-                </YTableTh>
+                    <YTooltip
+                      v-if="item.labelTooltip"
+                      size="small"
+                      type="black"
+                      position="top-right"
+                      :hint="$tt(`assembleTable.${item.labelTooltip}`)"
+                    >
+                      {{ $tt(`assembleTable.${item.label}`) }}
+                    </YTooltip>
+                    <template v-else>
+                      {{ $tt(`assembleTable.${item.label}`) }}
+                    </template>
+                  </YTableTh>
+                </template>
               </YHeadTableRow>
             </template>
 
