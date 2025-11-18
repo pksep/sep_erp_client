@@ -9,7 +9,7 @@
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
     "start": "vite preview",
-    "prepare": "if [ -z \"$PNPM_SKIP_PREPARE\" ]; then echo 'Running preinstall script' && node src/scripts/pnpm/check-pnpm.js && lefthook install; fi"
+    "prepare": "echo 'Running preinstall script' && lefthook install"
   },
   "dependencies": {
     "@babel/eslint-parser": "^7.28.5",
