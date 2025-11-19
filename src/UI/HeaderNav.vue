@@ -71,8 +71,8 @@ const state = reactive({
 
 const getUser = computed(() => ({
   id: String(state.getAuth?.id),
-  nickname: state.getAuth?.tabel || '',
-  name: state.getAuth?.login || '',
+  nickname: state.getAuth?.login || '',
+  ex: state.getAuth?.tabel || '',
   avatarUrl: state.getAuth.avatar,
   avatarAlt: 'User GetAuthAlt'
 }));
