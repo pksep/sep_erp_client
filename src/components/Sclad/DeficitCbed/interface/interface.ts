@@ -9,10 +9,12 @@ import {
 import { IDataTestidProp } from '@/utils/types/types';
 
 export interface IDeficitCbedTableProps extends ITableProps, IDataTestidProp {
-  items: IDeficitCbedTableItem[];
+  items: IDeficitCbedItem[];
 }
 
-export interface IDeficitCbedTableEmit extends ITableEmit {}
+export interface IDeficitCbedTableEmit extends ITableEmit {
+  (e: 'unmount-select', items: IDeficitCbedTableItem[]): void;
+}
 
 export interface IDeficitCbedItem extends IAttentionState, IDiscontinuedState {
   id: number;

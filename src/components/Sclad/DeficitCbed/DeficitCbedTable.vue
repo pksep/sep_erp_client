@@ -16,6 +16,7 @@
             size="small"
             data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
             :disabled="isDisabledAllSelected"
+            @change="handleChangeAllSelected"
           />
         </YTableTh>
 
@@ -101,9 +102,9 @@
         class="large-table__search"
         placeholder="Поиск по артикулу и наименованию"
         show-history
+        data-testid="DeficitCbed-SearchInput"
         @enter="unmountSearch"
         @choosed="unmountSearch"
-        data-testid="DeficitCbed-SearchInput"
       />
     </template>
 
@@ -111,34 +112,37 @@
       <YTableRow
         v-for="(cbed, inx) of state.items"
         :key="cbed.id"
-        class="deficit-cbed__body-tr"
-        @mousedown="getCheck(cbed)"
         :data-testid="`DeficitCbed-TableRow${cbed.id}`"
+        @mousedown="handleChangeSelectCbed(!cbed.isSelected, cbed)"
       >
         <YTableTd
-          class="deficit-cbed__checkbox"
+          class="deficit-cbed__td"
           data-testid="DeficitCbed-TableBody-Select"
+          @mousedown.stop
         >
-          <YCheckbox
-            size="small"
-            :model-value="state.checkDeficits.has(cbed.id)"
-            @update:modelValue="() => getCheck(cbed)"
-            @mousedown.stop
-          />
+          <div class="deficit-cbed__wrapper">
+            <YCheckbox
+              v-model="cbed.isSelected"
+              size="small"
+              @change="handleChangeSelectCbed"
+            />
+          </div>
         </YTableTd>
+
         <YTableTd
-          class="td-popover"
+          class="deficit-cbed__td"
           data-testid="DeficitCbed-TableBody-More"
-          @click.stop="openPopover(cbed.id)"
+          @click.stop="togglePopover(cbed.id, $event)"
           @mousedown.stop
         >
           <YPopover
             tooltip="Заказы, Примечание"
-            :is-show="state.openPopover[cbed.id]"
+            :is-show="statePopover[cbed.id]"
             @close="closePopover(cbed.id)"
-            :options="getOptionsPopover(cbed)"
+            :options="cbed.popover"
           />
         </YTableTd>
+
         <YTableTd
           class="deficit-cbed__td center"
           data-testid="DeficitCbed-TableBody-Number"
@@ -152,140 +156,194 @@
         >
           {{ cbed.designation }}
         </YTableTd>
+
         <YTableTd
-          class="deficit-cbed__td deficit-cbed__td-clickable"
+          class="deficit-cbed__td"
           data-testid="DeficitCbed-TableBody-Name"
-          @click.stop="showInformIzdel(cbed.id)"
           @mousedown.stop
         >
-          {{ cbed.name
-          }}<AlertTriangle v-if="cbed?.attention" :text="cbed?.description" />
-          <DiscontinuedIcon v-if="cbed.discontinued" />
+          <TableNameCell
+            :attention="cbed.attention"
+            :description="cbed.description"
+            :discontinued="cbed.discontinued"
+          >
+            {{ cbed.name }}
+          </TableNameCell>
         </YTableTd>
+
         <YTableTd
           class="deficit-cbed__td"
           data-testid="DeficitCbed-TableBody-UrgencyDate"
         >
-          {{ returnFirstDate(cbed?.actual_shipment, 'date_by_urgency') }}
+          {{ cbed.dateByUrgency }}
         </YTableTd>
+
         <YTableTd
           class="deficit-cbed__td"
           data-testid="DeficitCbed-TableBody-PlanDate"
         >
-          {{ returnFirstDate(cbed?.actual_shipment, 'date_shipments') }}
+          {{ cbed.dateByShipment }}
         </YTableTd>
+
         <YTableTd
-          class="deficit-cbed__td deficit-cbed__td-deficit"
+          class="deficit-cbed__td"
           data-testid="DeficitCbed-TableBody-Deficit"
         >
           {{ cbed.deficit }}
         </YTableTd>
+
         <YTableTd
-          class="deficit-cbed__td deficit-cbed__td-clickable deficit-cbed__td-clickable_blue"
-          @click.stop="openNeedsShipmentsToSclad(cbed)"
-          @mousedown.stop
+          class="deficit-cbed__td link"
           data-testid="DeficitCbed-TableBody-NeedSclad"
+          @mousedown.stop
         >
-          {{ cbed.deficit_by_sclad }}
+          {{ cbed.demand }}
         </YTableTd>
+
         <YTableTd
+          class="deficit-cbed__td center"
           data-testid="DeficitCbed-TableBody-Stock"
-          class="deficit-cbed__td deficit-cbed__td-center"
         >
-          {{ cbed.quantity }}
+          {{ cbed.remaining }}
         </YTableTd>
+
         <YTableTd
-          class="deficit-cbed__td deficit-cbed__td-center deficit-cbed__status"
+          class="deficit-cbed__td"
           data-testid="DeficitCbed-TableBody-OrderedStatus"
         >
-          <YBadges
-            v-if="formulaOfOrdered(cbed)"
-            disabled
-            text="Заказано"
-            type="green"
-          />
-          <YBadges v-else text="Не заказано" type="red" disabled />
+          <!-- <YBadges disabled text="Заказано" type="green" /> -->
         </YTableTd>
+
         <YTableTd
+          class="deficit-cbed__td center"
           data-testid="DeficitCbed-TableBody-MinStock"
-          class="deficit-cbed__td deficit-cbed__td-center"
         >
-          {{ cbed.min_remaining }}
+          {{ cbed.minRemaining }}
         </YTableTd>
+
         <YTableTd
           data-testid="DeficitCbed-TableBody-RecStock"
-          class="deficit-cbed__td deficit-cbed__td-center"
+          class="deficit-cbed__td center"
         >
-          {{ cbed?.min_remaining * 3 }}
+          {{ cbed?.recommendedRemaining }}
         </YTableTd>
+
         <YTableTd
           data-testid="DeficitCbed-TableBody-NormTime"
-          class="deficit-cbed__td deficit-cbed__td-center"
+          class="deficit-cbed__td center"
         >
-          {{ cbed.parametrs[0].znach || 0 }}
+          {{ cbed.timeNorm }}
         </YTableTd>
+
         <YTableTd
-          class="deficit-cbed__td deficit-cbed__td-qwnty"
+          class="deficit-cbed__td"
           data-testid="DeficitCbed-TableBody-OwnQty"
         >
           <YInputNumber
             :min="0"
-            v-model="cbed.myQuantity"
+            v-model="cbed.qunatity"
             is-integer
+            size="small"
+            class="deficit-cbed__input"
             @mousedown.stop
             @click.stop
-            @update:modelValue="(value: string) => changeQwQ(cbed, value)"
-            size="small"
-            class="table-input active"
           />
         </YTableTd>
+
         <YTableTd
           data-testid="DeficitCbed-TableBody-Ordered"
-          class="deficit-cbed__td deficit-cbed__td-center"
+          class="deficit-cbed__td center"
         >
-          {{ cbed.production_ordered }}
+          {{ cbed.orderedByProduction }}
         </YTableTd>
+
         <YTableTd
-          :class="[
-            'deficit-cbed__td-center',
-            'deficit-cbed__td',
-            {
-              'deficit-cbed__td-deficit': calcRealStock(cbed) < 0
-            }
-          ]"
+          class="deficit-cbed__td center"
           data-testid="DeficitCbed-TableBody-RealStock"
         >
-          {{ calcRealStock(cbed) }}
+          {{ cbed.realRemaining }}
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalCbed
+          :open="state.isShowCbedModal"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalDescription
+          :parametrs="state.description"
+          :open="state.isShowDescriptionModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalShipmentsToIzed
+          :type="EntityTypes.cbed"
+          :id="state.selectedId"
+          :open="state.isShowOrderModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalNeedShipmentsToSclad
+          :type="IzdType.cbed"
+          :id="state.selectedId"
+          :open="state.isShowBelongModal"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
+  IDeficitCbedItem,
   IDeficitCbedTableEmit,
   IDeficitCbedTableItem,
   IDeficitCbedTableProps
 } from '@/components/Sclad/DeficitCbed/interface/interface';
-import { computed, reactive, watch } from 'vue';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import usePopover from '@/extensions/popover/use-popover';
+import { ITableItemPopover } from '@/UI/interfaces/interfaces';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { EntityTypes, IzdType } from '@pksep/zod-shared';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'DeficitCbedTable'
 });
 
 const props = defineProps<IDeficitCbedTableProps>();
-
 const emit = defineEmits<IDeficitCbedTableEmit>();
+
+const { closePopover, state: statePopover, togglePopover } = usePopover();
 
 const state = reactive<{
   items: IDeficitCbedTableItem[];
+  selectedItems: IDeficitCbedTableItem[];
   isAllSelected: boolean;
   searchValue: string;
+  selectedId: number | null;
+  isShowCbedModal: boolean;
+  isShowDescriptionModal: boolean;
+  isShowOrderModal: boolean;
+  isShowBelongModal: boolean;
+  description: string;
 }>({
   items: [],
+  selectedItems: [],
   isAllSelected: false,
-  searchValue: props.searchValue || ''
+  searchValue: props.searchValue || '',
+  selectedId: null,
+  isShowCbedModal: false,
+  isShowDescriptionModal: false,
+  isShowOrderModal: false,
+  isShowBelongModal: false,
+  description: ''
 });
 
 const isDisabledAllSelected = computed(() => {
@@ -296,12 +354,126 @@ const unmountSearch = (value: string): void => {
   emit('unmount-search', value);
 };
 
+const unmountCloseModal = (): void => {
+  state.selectedId = null;
+  state.isShowCbedModal = false;
+  state.isShowOrderModal = false;
+  state.isShowBelongModal = false;
+  state.isShowBelongModal = false;
+  state.description = '';
+  state.isShowDescriptionModal = false;
+};
+
 watch(
   () => props.searchValue,
   () => {
     state.searchValue = props.searchValue;
   }
 );
+
+watch(
+  () => props.items,
+  () => {
+    initItems();
+  },
+  {
+    deep: true
+  }
+);
+
+/**
+ * Иницилизирует items для использования их в таблице
+ */
+const initItems = (): void => {
+  const oldItems: IDeficitCbedTableItem[] = JSON.parse(
+    JSON.stringify(state.items)
+  );
+
+  // формируем необходимые дополнительные поля
+  state.items = props.items.map(item => ({
+    ...item,
+    ...getPopoverOptions(item),
+    // устанавливаем выбор, если он уже был сделан у старых элементов
+    isSelected: oldItems.find(i => i.id === item.id)?.isSelected || false
+  }));
+};
+
+/**
+ * Возвращает опции для поповера по сборке
+ * @param cbed
+ */
+const getPopoverOptions = (cbed: IDeficitCbedItem): ITableItemPopover => {
+  return {
+    popover: [
+      {
+        value: 'Заказы',
+        function: () => {
+          console.log('opened ordered', cbed);
+        }
+      },
+
+      {
+        value: 'Примечание',
+        function: () => {
+          console.log('opened description');
+        }
+      }
+    ]
+  };
+};
+
+/**
+ * Обрабатывает событие нажатия на глобальные checkbox
+ * @param isSelected
+ */
+const handleChangeAllSelected = (isSelected: boolean): void => {
+  state.items.forEach(item => {
+    item.isSelected = isSelected;
+  });
+
+  setSelectedItems();
+
+  emit('unmount-select', JSON.parse(JSON.stringify(state.selectedItems)));
+};
+
+/**
+ * Обрабатывает изменение чекбокса у конкретного элемента
+ * @param isSelected
+ * @param cbed
+ */
+const handleChangeSelectCbed = (
+  isSelected: boolean,
+  cbed: IDeficitCbedTableItem
+): void => {
+  cbed.isSelected = isSelected;
+
+  setSelectedItems();
+
+  emit('unmount-select', JSON.parse(JSON.stringify(state.selectedItems)));
+  setAllSelect();
+};
+
+/**
+ * Устанавливает выбор глобального чекбокса в зависимости от выбора всех остальных элементов в таблицы
+ */
+const setAllSelect = (): void => {
+  if (state.items.length === 0) {
+    state.isAllSelected = false;
+    return;
+  }
+  state.isAllSelected = state.items.every(product => product.isSelected);
+};
+
+/**
+ * Устанавливаем выбранные элементы в поле selectedItems
+ */
+const setSelectedItems = (): void => {
+  state.selectedItems = state.items.filter(product => product.isSelected);
+};
+
+onMounted(() => {
+  initItems();
+});
 </script>
 
 <style scoped></style>

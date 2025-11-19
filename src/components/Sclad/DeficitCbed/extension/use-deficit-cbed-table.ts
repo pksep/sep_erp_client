@@ -1,6 +1,7 @@
 import useCbed from '@/api/cbed';
-import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
+import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/interface';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
+import { handleScroll } from '@/utils/pagination';
 import {
   enumDeficit,
   IResponseRowsPagination,
@@ -19,7 +20,9 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
     statudDeficit: enumDeficit;
     cbedIds: number[];
     shipmentIds: number[];
-    items: IDeficitCbedTableItem[];
+    items: IDeficitCbedItem[];
+    originItems: ModelCbed[];
+    itemsTotalCount: number;
   }>({
     searchValue: '',
     page: 0,
@@ -27,7 +30,9 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
     statudDeficit: enumDeficit.all,
     cbedIds: [],
     shipmentIds: [],
-    items: []
+    items: [],
+    originItems: [],
+    itemsTotalCount: 0
   });
 
   const fetchCbedDeficit = async (): Promise<
@@ -43,6 +48,9 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
         page: state.page
       });
 
+      state.originItems = state.originItems.concat(res.rows);
+      state.itemsTotalCount = res.count;
+
       return res;
     };
 
@@ -54,9 +62,44 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
     return await func();
   };
 
+  const paginationFetch = async (): Promise<void> => {
+    state.page = state.page + 1;
+
+    await fetchCbedDeficit();
+  };
+
+  const clearPagination = (): void => {
+    const func = (): void => {
+      state.page = 0;
+      state.originItems = [];
+      state.items = [];
+      state.itemsTotalCount = 0;
+    };
+
+    if (options?.decorators?.clearPagination) {
+      options.decorators.clearPagination(func)();
+      return;
+    }
+
+    func();
+  };
+
+  const callPagination = (event: Event) => {
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      itemsCount: state.itemsTotalCount,
+      itemsLength: state.items.length,
+      state: state,
+      scrollElement: '.scroll-wrapper__slot'
+    });
+  };
+
   return {
     state,
-    fetchCbedDeficit
+    fetchCbedDeficit,
+    clearPagination,
+    callPagination
   };
 };
 
