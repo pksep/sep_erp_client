@@ -261,6 +261,7 @@
             </template>
           </YTableNew>
         </section>
+
         <YButton
           class="deficit-cbed__start-button"
           size="small"
@@ -271,6 +272,9 @@
           Запустить в производство
         </YButton>
       </div>
+
+      <DeficitCbedTable :items="stateTable.items" />
+
       <ModalStartProduction
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
@@ -360,9 +364,13 @@ import { transformToClasses } from '@/utils/translate';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
+import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-deficit-cbed-table';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
+
+const { fetchCbedDeficit, state: stateTable } = useDeficitCbedTable();
 
 const shipmentsStore = useShipmentStore();
 const stockStore = useStockOrderStore();
@@ -665,6 +673,7 @@ const fetchDeficit = async (
     deficit: state.selectEnumDeficit
   }
 ) => {
+  fetchCbedDeficit();
   return await cbedStore.fetchPaginateDeficit({
     page: state.currentPage,
     statusWorking: status.working,

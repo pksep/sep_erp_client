@@ -3,6 +3,7 @@ import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/inter
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  dateToFormat,
   enumDeficit,
   IResponseRowsPagination,
   ModelCbed,
@@ -21,7 +22,6 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
     cbedIds: number[];
     shipmentIds: number[];
     items: IDeficitCbedItem[];
-    originItems: ModelCbed[];
     itemsTotalCount: number;
   }>({
     searchValue: '',
@@ -31,7 +31,6 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
     cbedIds: [],
     shipmentIds: [],
     items: [],
-    originItems: [],
     itemsTotalCount: 0
   });
 
@@ -48,13 +47,15 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
         page: state.page
       });
 
-      state.originItems = state.originItems.concat(res.rows);
+      console.log('res', res);
+
+      state.items = state.items.concat(res.rows.map(getDeficiCbedItem));
       state.itemsTotalCount = res.count;
 
       return res;
     };
 
-    if (options.decorators.fetch) {
+    if (options?.decorators?.fetch) {
       const res = await options.decorators.fetch(func)();
       return res;
     }
@@ -71,7 +72,6 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
   const clearPagination = (): void => {
     const func = (): void => {
       state.page = 0;
-      state.originItems = [];
       state.items = [];
       state.itemsTotalCount = 0;
     };
@@ -93,6 +93,48 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
+  };
+
+  const getDeficiCbedItem = (
+    cbed: ModelCbed & { myQuantity: number }
+  ): IDeficitCbedItem => {
+    const statusType: 'green' | 'red' =
+      cbed.production_ordered > 0 &&
+      cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad >=
+        cbed.min_remaining
+        ? 'green'
+        : 'red';
+
+    let status: 'Заказано' | 'Не заказано' = 'Не заказано';
+    if (statusType === 'green') {
+      status = 'Заказано';
+    }
+    return {
+      id: cbed.id,
+      name: cbed.name,
+      designation: cbed.designation,
+      dateByShipment: cbed.actual_shipment.date_shipments
+        ? dateToFormat(cbed.actual_shipment.date_shipments)
+        : '-',
+      dateByUrgency: cbed?.actual_shipment?.date_by_urgency
+        ? dateToFormat(cbed.actual_shipment.date_by_urgency)
+        : '-',
+      attention: cbed.attention,
+      discontinued: cbed.discontinued,
+      description: cbed.description,
+      deficit: cbed.deficit,
+      demand: cbed.deficit_by_sclad,
+      remaining: cbed.quantity,
+      minRemaining: cbed.min_remaining,
+      recommendedRemaining: cbed.min_remaining * 3,
+      timeNorm: cbed.parametrs[0]?.znach?.toString() || '0',
+      qunatity: cbed.myQuantity,
+      orderedByProduction: cbed.production_ordered,
+      realRemaining:
+        cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad,
+      status,
+      statusType
+    };
   };
 
   return {

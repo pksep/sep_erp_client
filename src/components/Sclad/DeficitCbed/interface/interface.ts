@@ -19,7 +19,6 @@ export interface IDeficitCbedTableEmit extends ITableEmit {
 export interface IDeficitCbedItem extends IAttentionState, IDiscontinuedState {
   id: number;
   designation: string;
-  articule: string;
   name: string;
   dateByUrgency: string;
   dateByShipment: string;
