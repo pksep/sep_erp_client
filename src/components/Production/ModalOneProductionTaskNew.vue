@@ -181,7 +181,8 @@ import {
   DateMethods,
   dateToFormat,
   ModelProductionTask,
-  ModelUser
+  ModelUser,
+  StockOrderType
 } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -417,13 +418,23 @@ const setItems = (): void => {
 
   state.items = state.task.workingPosition
     .sort((a, b) => a.idx - b.idx)
-    .map(item =>
-      getTableItem(
-        item,
-        state.task.working_type,
-        state.task.production_operation_pos.find(el => el.id === item.id)
-      )
-    )
+    .map(item => {
+      let operationPos;
+
+      if (state.task.working_type === StockOrderType.ass) {
+        operationPos = state.task.production_operation_pos.find(
+          el => el.ass_id === item.id
+        );
+      }
+
+      if (state.task.working_type === StockOrderType.metall) {
+        operationPos = state.task.production_operation_pos.find(
+          el => el.metall_id === item.id
+        );
+      }
+
+      return getTableItem(item, state.task.working_type, operationPos);
+    })
     .filter(item =>
       state.task.production_operation_pos.find(
         operation => operation[`${operation.type}_id`] === item.id

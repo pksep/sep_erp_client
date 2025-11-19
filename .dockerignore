@@ -19,7 +19,6 @@ build
 
 # Env files — если хочешь передавать их через ARG / CI
 .env
-.env.*
 !.env.example
 
 # Git

@@ -8,8 +8,7 @@
     "build": "vite build",
     "lint": "eslint --fix --ext .js,.ts,.vue src",
     "prettier": "prettier -w src/**/*.js -w src/**/*.vue",
-    "start": "vite preview",
-    "prepare": "echo 'Running preinstall script' && lefthook install"
+    "start": "vite preview"
   },
   "dependencies": {
     "@babel/eslint-parser": "^7.28.5",
