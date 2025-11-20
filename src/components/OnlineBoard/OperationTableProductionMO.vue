@@ -118,7 +118,7 @@
           style="height: 30px"
           rowspan="2"
           data-testid="OperationTable-thNeedDeficitCount"
-          >Требуемое дефицитное кол-во</YTableTh
+          >Дефицит по ПЗ</YTableTh
         >
 
         <YTableTh
