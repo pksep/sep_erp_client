@@ -128,7 +128,7 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
       minRemaining: cbed.min_remaining,
       recommendedRemaining: cbed.min_remaining * 3,
       timeNorm: cbed.parametrs[0]?.znach?.toString() || '0',
-      qunatity: cbed.myQuantity,
+      qunatity: Number(cbed.myQuantity),
       orderedByProduction: cbed.production_ordered,
       realRemaining:
         cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad,

@@ -190,6 +190,7 @@
           class="deficit-cbed-table__td"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox`"
           @mousedown.stop
+          @click.stop="handleChangeSelectCbed(!cbed.isSelected, cbed)"
         >
           <div
             class="deficit-cbed-table__wrapper"
@@ -200,6 +201,7 @@
               size="small"
               :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox-Wrapper-Checkbox`"
               @change="handleChangeSelectCbed"
+              @click.stop
             />
           </div>
         </YTableTd>
@@ -241,6 +243,7 @@
           class="deficit-cbed-table__td"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdName`"
           @mousedown.stop
+          @click.stop="handleClickOnName(cbed)"
         >
           <TableNameCell
             :attention="cbed.attention"
@@ -281,6 +284,7 @@
           class="deficit-cbed-table__td center link"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdDemand`"
           @mousedown.stop
+          @click.stop="handleClickOnDemand(cbed)"
         >
           {{ cbed.demand }}
         </YTableTd>
@@ -339,6 +343,7 @@
             :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty-Input`"
             @mousedown.stop
             @click.stop
+            @update:model-value="value => handleInputCount(cbed, value)"
           />
         </YTableTd>
 
@@ -480,6 +485,62 @@ watch(
 );
 
 /**
+ * Обрабатывает клик по ячейки "Наименование"
+ *
+ * Открывает модальное окно сборки
+ * @param cbed
+ */
+const handleClickOnName = (cbed: IDeficitCbedTableItem): void => {
+  state.selectedId = cbed.id;
+  state.isShowCbedModal = true;
+};
+
+/**
+ * Обрабатывает клик по ячейки "Потребность по заказам"
+ *
+ * Открывает модальное окно принадлежности
+ * @param cbed
+ */
+const handleClickOnDemand = (cbed: IDeficitCbedTableItem): void => {
+  state.selectedId = cbed.id;
+  state.isShowBelongModal = true;
+};
+
+/**
+ * Обрабатывает клик по строке "Заказы"
+ *
+ * Открывает модальное окно с заказами
+ * @param cbed
+ */
+const handleClickOnOrder = (cbed: IDeficitCbedItem): void => {
+  state.selectedId = cbed.id;
+  state.isShowOrderModal = true;
+};
+
+/**
+ * Обрабатывает клик по строчке "Примечание"
+ *
+ * Открывает модальное окно с примечанием
+ * @param cbed
+ */
+const handleClickOnDescription = (cbed: IDeficitCbedItem): void => {
+  state.description = cbed.description;
+  state.isShowDescriptionModal = true;
+};
+
+/**
+ * Обрабатывает изменения в колонке "СВОЕ"
+ * @param cbed
+ * @param value
+ */
+const handleInputCount = (cbed: IDeficitCbedTableItem, value: string): void => {
+  cbed.qunatity = Number(value);
+
+  if (cbed.isSelected)
+    emit('unmount-select', JSON.parse(JSON.stringify(state.selectedItems)));
+};
+
+/**
  * Иницилизирует items для использования их в таблице
  */
 const initItems = (): void => {
@@ -506,14 +567,14 @@ const getPopoverOptions = (cbed: IDeficitCbedItem): ITableItemPopover => {
       {
         value: 'Заказы',
         function: () => {
-          console.log('opened ordered', cbed);
+          handleClickOnOrder(cbed);
         }
       },
 
       {
         value: 'Примечание',
         function: () => {
-          console.log('opened description');
+          handleClickOnDescription(cbed);
         }
       }
     ]
@@ -559,6 +620,7 @@ const setAllSelect = (): void => {
     state.isAllSelected = false;
     return;
   }
+
   state.isAllSelected = state.items.every(product => product.isSelected);
 };
 
