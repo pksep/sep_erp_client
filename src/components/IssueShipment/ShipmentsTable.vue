@@ -644,7 +644,8 @@ import {
   ModelShipments,
   ProductionTimeType,
   OperationTime,
-  ModelProduct
+  ModelProduct,
+  intersect
 } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
@@ -669,7 +670,7 @@ import { getTimeFromMinute } from '@/utils/time';
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
-const emit = defineEmits(['unmount', 'select', 'delete']);
+const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
@@ -754,7 +755,8 @@ watch(
   ],
   async ([newStart, newEnd, newStatus], [oldStart, oldEnd, oldStatus]) => {
     const rangeChanged = newStart !== oldStart || newEnd !== oldEnd;
-    const statusChanged = newStatus !== oldStatus || newStatus?.length === 2;
+    const statusChanged =
+      JSON.stringify(oldStatus) !== JSON.stringify(newStatus);
 
     if (rangeChanged || statusChanged) {
       state.loader = true;
@@ -940,13 +942,19 @@ const updateData = async () => {
     state.activedShipment = null;
     emit('unmount', null);
   }
+
   const res = await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
+    parentId: props?.parentId || null,
     status: props.shipmentStatus,
     dateRange: getTimeForRequest(state.range),
     companyId: state.buyerIdFromProps,
     searchStr: state.searchString
   });
+
+  if (Array.isArray(props.shipments)) {
+    emit('setProps', shipmentsStore.getShipments.slice(0));
+  }
 
   const { assembleTime, metaloworkingTime, totalTime } =
     res.resultProductionTime;
