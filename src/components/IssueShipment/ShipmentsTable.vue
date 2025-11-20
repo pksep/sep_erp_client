@@ -644,8 +644,7 @@ import {
   ModelShipments,
   ProductionTimeType,
   OperationTime,
-  ModelProduct,
-  intersect
+  ModelProduct
 } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
