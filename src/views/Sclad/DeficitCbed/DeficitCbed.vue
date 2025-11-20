@@ -85,18 +85,13 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
-import { useShipmentStore } from '@/stores/shipments';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import { useStockOrderStore } from '@/stores/stock-order';
 import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
 import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-deficit-cbed-table';
 import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
-
-const shipmentsStore = useShipmentStore();
-const stockStore = useStockOrderStore();
 
 const props = defineProps<{
   q?: string;
@@ -199,69 +194,6 @@ const checkAll = (val: boolean | null): void => {
   else state.checkDeficits.clear();
 };
 
-const typeOrderFiltering = (filter: OrderTypeEnum): void => {
-  state.filteringType = filter;
-};
-
-const getShipments = async (shipmentsId: number) => {
-  let entityIds = [];
-
-  if (state.filteringType === OrderTypeEnum.buyer) {
-    state.loader = true;
-    const res = await shipmentsStore.fetchAllIzdToShipments(shipmentsId);
-    state.loader = false;
-
-    res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
-
-    entityIds = res.cbedIds;
-  } else if (state.filteringType === OrderTypeEnum.sclad) {
-    entityIds = stockStore.getStockOrders
-      .filter(
-        stock =>
-          state.stockIds.includes(stock.id) &&
-          stock.items.some(item => item.cbed_id)
-      )
-      .flatMap(stock =>
-        stock.items.map(item => item.cbed_id !== null && item.cbed_id)
-      );
-
-    entityIds = entityIds.flat();
-
-    if (state.stockIds.length && !entityIds.length) {
-      clearData();
-      return [];
-    }
-  }
-  return entityIds;
-};
-
-const orderFiltering = async (ids: number[]): Promise<void> => {
-  state.cbedIds = [];
-  state.loader = true;
-  switch (state.filteringType) {
-    case OrderTypeEnum.buyer:
-      state.shipmentIds = ids;
-      for (const id of state.shipmentIds) {
-        const ids = await getShipments(id);
-        state.cbedIds = [...state.cbedIds, ...ids];
-      }
-      break;
-
-    case OrderTypeEnum.sclad:
-      state.stockIds = ids;
-      for (const id of state.stockIds) {
-        const ids = await getShipments(id);
-        state.cbedIds = [...state.cbedIds, ...ids];
-      }
-      break;
-  }
-  clearData();
-  if (state.cbedIds.length > 0 || ids.length === 0) {
-    await fetchDeficit();
-  }
-  state.loader = false;
-};
-
 const clearData = (): void => {
   state.currentPage = 0;
   checkAll(false);
@@ -288,27 +220,6 @@ const handlePutIntoProduction = (): void => {
   };
 
   stateNew.isShowStartModal = true;
-};
-
-const fetchDeficit = async (
-  status: {
-    working: statusWorkingsDeficit;
-    deficit: enumDeficit;
-  } = {
-    working: state.selectEnumStatus,
-    deficit: state.selectEnumDeficit
-  }
-) => {
-  fetchCbedDeficit();
-  return await cbedStore.fetchPaginateDeficit({
-    page: state.currentPage,
-    statusWorking: status.working,
-    statusDeficit: status.deficit,
-    cbedIds: state.cbedIds,
-    shipmentIds:
-      state.filteringType === OrderTypeEnum.buyer ? state.shipmentIds : [],
-    searchString: state.searchString
-  });
 };
 
 onMounted(async () => {
