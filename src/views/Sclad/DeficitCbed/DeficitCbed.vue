@@ -11,6 +11,13 @@
         <OrderFilter
           class="deficit-cbed__order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
+          :subtype-entity="[IzdType.cbed]"
+          :type-entity="stateTable.typeEntity"
+          :selected-ids="
+            stateTable.shipmentsIds.length
+              ? stateTable.shipmentsIds
+              : stateTable.stockIds
+          "
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
         />
@@ -97,6 +104,8 @@ const props = defineProps<{
   q?: string;
   statusWorking?: statusWorkingsDeficit;
   statusDeficit?: enumDeficit;
+  ordersIds?: string | string[];
+  orderType?: OrderTypeEnum;
 }>();
 
 const {
@@ -118,7 +127,13 @@ const {
   filters: {
     searchValue: props.q,
     statusWorking: props.statusWorking,
-    statusDeficit: props.statusDeficit
+    statusDeficit: props.statusDeficit,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType
   }
 });
 

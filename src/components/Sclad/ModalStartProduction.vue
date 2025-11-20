@@ -277,8 +277,6 @@ watch(
   async () => {
     if (!props.parametrs) return unmountCloseModal();
 
-    console.log(props.parametrs.izd);
-
     state.komplect = props.parametrs.izd.map(parametr => ({
       /**
        * @todo Упразднить my_kolvo как будет переработана последняя сущность использующая my_kolvo

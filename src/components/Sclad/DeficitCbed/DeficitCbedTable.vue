@@ -15,13 +15,15 @@
           class="deficit-cbed-table__th_checkbox"
           :data-testid="`${dataTestid}-HeadRow-ThCheckbox`"
         >
-          <YCheckbox
-            v-model="state.isAllSelected"
-            size="small"
-            :data-testid="`${dataTestid}-HeadRow-ThCheckbox-Checkbox`"
-            :disabled="isDisabledAllSelected"
-            @change="handleChangeAllSelected"
-          />
+          <div class="deficit-cbed-table__wrapper">
+            <YCheckbox
+              v-model="state.isAllSelected"
+              size="small"
+              :data-testid="`${dataTestid}-HeadRow-ThCheckbox-Checkbox`"
+              :disabled="isDisabledAllSelected"
+              @change="handleChangeAllSelected"
+            />
+          </div>
         </YTableTh>
 
         <YTableTh
@@ -206,8 +208,9 @@
               v-model="cbed.isSelected"
               size="small"
               :data-testid="`${dataTestid}-Row${cbed.id}-TdCheckbox-Wrapper-Checkbox`"
-              @change="handleChangeSelectCbed"
+              @change="value => handleChangeSelectCbed(value, cbed)"
               @click.stop
+              @mousedown.stop
             />
           </div>
         </YTableTd>

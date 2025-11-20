@@ -28,6 +28,8 @@ const useDeficitCbedTable = (
       searchValue?: string;
       statusWorking?: statusWorkingsDeficit;
       statusDeficit?: enumDeficit;
+      ordersIds?: number[];
+      orderType?: OrderTypeEnum;
     };
   }
 ) => {
@@ -57,9 +59,15 @@ const useDeficitCbedTable = (
     page: 0,
     statusWorking: options?.filters?.statusWorking || statusWorkingsDeficit.all,
     statusDeficit: options?.filters?.statusDeficit || enumDeficit.all,
-    stockIds: [],
-    shipmentsIds: [],
-    typeEntity: OrderTypeEnum.buyer,
+    stockIds:
+      options?.filters?.orderType === OrderTypeEnum.sclad
+        ? options?.filters?.ordersIds || []
+        : [],
+    shipmentsIds:
+      options?.filters?.orderType === OrderTypeEnum.buyer
+        ? options?.filters?.ordersIds || []
+        : [],
+    typeEntity: options?.filters?.orderType || OrderTypeEnum.buyer,
     items: [],
     itemsTotalCount: 0,
     isCanFetch: false,
@@ -129,6 +137,7 @@ const useDeficitCbedTable = (
     if (!state.isCanFetch || !value) return;
     if (state.items.length >= state.itemsTotalCount) return;
     state.isCanFetch = false;
+
     await paginationFetch();
   };
 
@@ -174,9 +183,10 @@ const useDeficitCbedTable = (
 
       cbedIds = shipmentsList
         .filter(
-          shipment => state.shipmentsIds.includes(shipment.id) && shipment.cbed
+          shipment =>
+            state.shipmentsIds.includes(shipment.id) && shipment.product
         )
-        .map(shipment => shipment.cbed.id);
+        .map(shipment => shipment.product.id);
 
       shipmentsIds = state.shipmentsIds;
 
@@ -427,8 +437,6 @@ const useDeficitCbedTable = (
     newItem: ModelStockOrderItem,
     oldItem: ModelStockOrderItem
   ): void => {
-    console.log('unmountChangeStockOrderItem', newItem, oldItem);
-
     const value = newItem.count_shipments - oldItem.count_shipments;
     changeMyQuantity(newItem.cbed_id, value);
   };
@@ -452,10 +460,17 @@ const useDeficitCbedTable = (
   };
 
   const setPath = (): void => {
+    const ordersIds =
+      state.typeEntity === OrderTypeEnum.buyer
+        ? state.shipmentsIds
+        : state.stockIds;
+
     setQueries({
       q: state.searchValue,
       statusDeficit: state.statusDeficit,
-      statusWorking: state.statusWorking
+      statusWorking: state.statusWorking,
+      ordersIds: ordersIds.map(order => order.toString()),
+      orderType: state.typeEntity
     });
   };
 

@@ -193,7 +193,13 @@ const scaldChildren: RouteRecordRaw[] = [
       statusDeficit: route.query.statusDeficit,
 
       // Фильтр статуса
-      statusWorking: route.query.statusWorking
+      statusWorking: route.query.statusWorking,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType
     })
   },
 
