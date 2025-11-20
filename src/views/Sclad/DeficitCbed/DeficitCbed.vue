@@ -265,6 +265,9 @@ const clearData = (): void => {
 
 const unmountStartProduction = (data: IDeficitCbedTableItem[]) => {
   if (!data?.length) return;
+
+  console.log(data);
+
   data.forEach(item => {
     changeMyQuantity(item.id, Number(item.myQuantity));
   });

@@ -8,6 +8,7 @@ import {
   ITableProps
 } from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
+import { EntityCommonSpecificationArray } from '@pksep/zod-shared';
 
 export interface IDeficitCbedTableProps extends ITableProps, IDataTestidProp {
   items: IDeficitCbedItem[];
@@ -37,6 +38,7 @@ export interface IDeficitCbedItem extends IAttentionState, IDiscontinuedState {
   orderedByProduction: number;
   realRemaining: number;
   shipmentsCount: number;
+  listCbed: EntityCommonSpecificationArray | null;
 }
 
 export interface IDeficitCbedTableItem

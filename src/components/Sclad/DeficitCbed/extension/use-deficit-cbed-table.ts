@@ -174,7 +174,8 @@ const useDeficitCbedTable = (
         cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad,
       status,
       statusType,
-      shipmentsCount: cbed.shipments_kolvo
+      shipmentsCount: cbed.shipments_kolvo,
+      listCbed: cbed.listCbed
     };
   };
 
@@ -191,13 +192,21 @@ const useDeficitCbedTable = (
    * @param id
    * @param minusValue
    */
-  const changeMyQuantity = (id: number, minusValue: number): void => {
-    console.log('changeMyQuantity', id, minusValue);
-
+  const changeMyQuantity = (
+    id: number,
+    minusValue: number,
+    isChild: boolean = false
+  ): void => {
     const item = state.items.find(item => item.id === id);
 
-    item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
-    item.orderedByProduction = item.orderedByProduction + minusValue;
+    if (!isChild) {
+      item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
+      item.orderedByProduction = item.orderedByProduction + minusValue;
+    } else {
+      item.deficit = item.deficit - minusValue;
+      item.demand = item.demand + minusValue;
+    }
+
     item.realRemaining =
       item.orderedByProduction + item.remaining - item.demand;
 
@@ -215,6 +224,20 @@ const useDeficitCbedTable = (
 
     item.status = status;
     item.statusType = statusType;
+
+    for (const childrenCbed of item.listCbed) {
+      const childrenItem = state.items.find(
+        item => item.id === childrenCbed.id
+      );
+
+      if (!childrenItem) {
+        continue;
+      }
+
+      const value = minusValue * childrenCbed.quantity;
+
+      changeMyQuantity(childrenItem.id, value, true);
+    }
 
     setCbedById(item);
   };
