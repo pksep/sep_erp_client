@@ -58,6 +58,7 @@ import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import '@pksep/chat-core';
 import { MenuTypeEnum } from '@pksep/yui';
+import { initial } from 'lodash';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -72,7 +73,10 @@ const state = reactive({
 const getUser = computed(() => ({
   id: String(state.getAuth?.id),
   nickname: state.getAuth?.login || '',
-  ex: state.getAuth?.tabel || '',
+  ex: JSON.stringify({
+    tabel: state.getAuth?.tabel || '',
+    initial: state.getAuth?.initial || ''
+  }),
   avatarUrl: state.getAuth.avatar,
   avatarAlt: 'User GetAuthAlt'
 }));
