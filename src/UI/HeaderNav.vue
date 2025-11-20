@@ -58,7 +58,6 @@ import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
 import '@pksep/chat-core';
 import { MenuTypeEnum } from '@pksep/yui';
-import { initial } from 'lodash';
 
 const router = useRouter();
 const authStore = useAuthStore();
