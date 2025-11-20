@@ -77,8 +77,7 @@ const getUser = computed(() => ({
     tabel: state.getAuth?.tabel || '',
     initial: state.getAuth?.initial || ''
   }),
-  avatarUrl: state.getAuth.avatar,
-  avatarAlt: 'User GetAuthAlt'
+  faceURL: state.getAuth.avatar
 }));
 
 const baseUrl = computed(
