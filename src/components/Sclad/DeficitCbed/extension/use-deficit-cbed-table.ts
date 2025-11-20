@@ -1,18 +1,32 @@
 import useCbed from '@/api/cbed';
 import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/interface';
+import useFilters from '@/extensions/filters/use-filter';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import { getTimeFromHour } from '@/utils/time';
 import {
   dateToFormat,
   enumDeficit,
   IResponseRowsPagination,
   ModelCbed,
+  ModelStockOrder,
+  ModelStockOrderItem,
+  moreMinusNum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import { reactive } from 'vue';
+import { nextTick, reactive, watch } from 'vue';
 
-const useDeficitCbedTable = (options?: IExtenstionOptions) => {
+const useDeficitCbedTable = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      searchValue?: string;
+      statusWorking?: statusWorkingsDeficit;
+      statusDeficit?: enumDeficit;
+    };
+  }
+) => {
   const { fetchPaginateDeficit } = useCbed();
+  const { setQueries } = useFilters();
 
   const state = reactive<{
     searchValue: string;
@@ -23,16 +37,38 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
     shipmentIds: number[];
     items: IDeficitCbedItem[];
     itemsTotalCount: number;
+    isCanFetch: boolean;
   }>({
-    searchValue: '',
+    searchValue: options?.filters?.searchValue || '',
     page: 0,
-    statusWorking: statusWorkingsDeficit.all,
-    statudDeficit: enumDeficit.all,
+    statusWorking: options?.filters?.statusWorking || statusWorkingsDeficit.all,
+    statudDeficit: options?.filters?.statusDeficit || enumDeficit.all,
     cbedIds: [],
     shipmentIds: [],
     items: [],
-    itemsTotalCount: 0
+    itemsTotalCount: 0,
+    isCanFetch: false
   });
+
+  const unmountSearch = (value: string): void => {
+    state.searchValue = value;
+  };
+
+  const unmountPaginate = async (value: boolean): Promise<void> => {
+    if (!state.isCanFetch || !value) return;
+    state.isCanFetch = false;
+    await paginationFetch();
+  };
+
+  watch(
+    () => state.searchValue,
+    async () => {
+      setPath();
+      if (!state.isCanFetch) return;
+      clearPagination();
+      await fetchCbedDeficit();
+    }
+  );
 
   const fetchCbedDeficit = async (): Promise<
     IResponseRowsPagination<ModelCbed>
@@ -47,10 +83,12 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
         page: state.page
       });
 
-      console.log('res', res);
-
       state.items = state.items.concat(res.rows.map(getDeficiCbedItem));
       state.itemsTotalCount = res.count;
+
+      nextTick(() => {
+        state.isCanFetch = true;
+      });
 
       return res;
     };
@@ -84,7 +122,7 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
     func();
   };
 
-  const callPagination = (event: Event) => {
+  const callPagination = (event: Event): void => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
@@ -113,7 +151,7 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
       id: cbed.id,
       name: cbed.name,
       designation: cbed.designation,
-      dateByShipment: cbed.actual_shipment.date_shipments
+      dateByShipment: cbed.actual_shipment?.date_shipments
         ? dateToFormat(cbed.actual_shipment.date_shipments)
         : '-',
       dateByUrgency: cbed?.actual_shipment?.date_by_urgency
@@ -127,21 +165,118 @@ const useDeficitCbedTable = (options?: IExtenstionOptions) => {
       remaining: cbed.quantity,
       minRemaining: cbed.min_remaining,
       recommendedRemaining: cbed.min_remaining * 3,
-      timeNorm: cbed.parametrs[0]?.znach?.toString() || '0',
-      qunatity: Number(cbed.myQuantity),
+      timeNorm: cbed.parametrs[0]?.znach
+        ? getTimeFromHour(+cbed.parametrs[0]?.znach)
+        : '0 / 0',
+      myQuantity: Number(cbed.myQuantity),
       orderedByProduction: cbed.production_ordered,
       realRemaining:
         cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad,
       status,
-      statusType
+      statusType,
+      shipmentsCount: cbed.shipments_kolvo
     };
+  };
+
+  const setCbedById = (cbed: IDeficitCbedItem): void => {
+    const item = state.items.find(item => item.id === cbed.id);
+
+    if (item) {
+      Object.assign(item, cbed);
+    }
+  };
+
+  /**
+   * Изменяем количество "реального остатка" и "заказано на приозводстве"
+   * @param id
+   * @param minusValue
+   */
+  const changeMyQuantity = (id: number, minusValue: number): void => {
+    console.log('changeMyQuantity', id, minusValue);
+
+    const item = state.items.find(item => item.id === id);
+
+    item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
+    item.orderedByProduction = item.orderedByProduction + minusValue;
+    item.realRemaining =
+      item.orderedByProduction + item.remaining - item.demand;
+
+    const statusType: 'green' | 'red' =
+      item.orderedByProduction > 0 &&
+      item.orderedByProduction + item.remaining - item.demand >=
+        item.minRemaining
+        ? 'green'
+        : 'red';
+
+    let status: 'Заказано' | 'Не заказано' = 'Не заказано';
+    if (statusType === 'green') {
+      status = 'Заказано';
+    }
+
+    item.status = status;
+    item.statusType = statusType;
+
+    setCbedById(item);
+  };
+
+  /**
+   * Обрабатывает перенос заказа склада в архив
+   * @param item
+   */
+  const unmountDeleteStockOrder = (item: ModelStockOrder): void => {
+    const unfinishedStockOrderItems = item.items.filter(item => !item.ban);
+
+    unfinishedStockOrderItems.forEach(orderItem => {
+      unmountDeleteStockOrderItem(orderItem);
+    });
+  };
+
+  /**
+   * Обрабатывает перенос в архив элемента заказа склада
+   * @param stockOrderItem
+   */
+  const unmountDeleteStockOrderItem = (
+    stockOrderItem: ModelStockOrderItem
+  ): void => {
+    const value = -stockOrderItem.count_shipments;
+
+    changeMyQuantity(stockOrderItem.cbed_id, value);
+  };
+
+  /**
+   * Обрабатывает изменения элемента заказа склада
+   * @param newItem
+   * @param oldItem
+   */
+  const unmountChangeStockOrderItem = (
+    newItem: ModelStockOrderItem,
+    oldItem: ModelStockOrderItem
+  ): void => {
+    console.log('unmountChangeStockOrderItem', newItem, oldItem);
+
+    const value = newItem.count_shipments - oldItem.count_shipments;
+    changeMyQuantity(newItem.cbed_id, value);
+  };
+
+  const setPath = (): void => {
+    setQueries({
+      q: state.searchValue,
+      statusDeficit: state.statudDeficit,
+      statusWorking: state.statusWorking
+    });
   };
 
   return {
     state,
     fetchCbedDeficit,
     clearPagination,
-    callPagination
+    callPagination,
+    unmountSearch,
+    unmountPaginate,
+    changeMyQuantity,
+    unmountChangeStockOrderItem,
+    unmountDeleteStockOrderItem,
+    unmountDeleteStockOrder
   };
 };
 

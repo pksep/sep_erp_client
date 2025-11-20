@@ -4,6 +4,7 @@
     :data-testid
     class="deficit-cbed-table__table"
     @unmount-scroll="$emit('unmount-scroll', $event)"
+    @unmount-paginate="unmountPaginate"
   >
     <template #head>
       <YHeadTableRow
@@ -101,13 +102,14 @@
           class="deficit-cbed-table__th deficit-cbed-table__th_min-remaining"
           :data-testid="`${dataTestid}-HeadRow-ThMinRemaining`"
         >
-          <YTootlip
+          <YTooltip
             class="deficit-cbed-table__tooltip"
             hint="Минимальный остаток"
+            position="top-left"
             :data-testid="`${dataTestid}-HeadRow-ThMinRemaining-Tooltip`"
           >
             Мин. остаток
-          </YTootlip>
+          </YTooltip>
         </YTableTh>
 
         <YTableTh
@@ -117,6 +119,7 @@
           <YTooltip
             class="deficit-cbed-table__tooltip"
             hint="Рекомендуемый остаток"
+            position="top-left"
             :data-testid="`${dataTestid}-HeadRow-ThRecommendRemaining-Tooltip`"
           >
             Рек. остаток
@@ -127,7 +130,7 @@
           class="deficit-cbed-table__th deficit-cbed-table__th_time-norm"
           :data-testid="`${dataTestid}-HeadRow-ThTimeNorm`"
         >
-          Норма времени на одну единицу
+          Норма времени на одну единицу ч/мин
         </YTableTh>
 
         <YTableTh
@@ -137,6 +140,7 @@
           <YTooltip
             class="deficit-cbed-table__tooltip"
             hint="Кол-во (по ум.=рекомендуемому кол-ву)"
+            position="top-left"
             :data-testid="`${dataTestid}-HeadRow-ThQuantity-Tooltip`"
           >
             СВОЕ
@@ -157,6 +161,8 @@
           <YTooltip
             class="deficit-cbed-table__tooltip"
             hint="Реальный остаток с учетом планируемых отгрузок и планируемого производтсва"
+            hint-class="deficit-cbed-table__hint deficit-cbed-table__hint_real-remaining"
+            position="top-right"
             :data-testid="`${dataTestid}-HeadRow-ThRealRemaining-Tooltip`"
           >
             Реальный остаток...
@@ -213,13 +219,15 @@
           @click.stop="togglePopover(cbed.id, $event)"
           @mousedown.stop
         >
-          <YPopover
-            tooltip="Заказы, Примечание"
-            :is-show="statePopover[cbed.id]"
-            :options="cbed.popover"
-            :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
-            @close="closePopover(cbed.id)"
-          />
+          <div class="deficit-cbed-table__wrapper">
+            <YPopover
+              tooltip="Заказы, Примечание"
+              :is-show="statePopover.popoverOpen[cbed.id]"
+              :options="cbed.popover"
+              :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
+              @close="closePopover(cbed.id)"
+            />
+          </div>
         </YTableTd>
 
         <!-- № -->
@@ -302,7 +310,7 @@
           class="deficit-cbed-table__td"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdOrderedStatus`"
         >
-          <!-- <YBadges disabled text="Заказано" type="green" /> -->
+          <YBadges disabled :text="cbed.status" :type="cbed.statusType" />
         </YTableTd>
 
         <!-- Минимальный остаток -->
@@ -335,7 +343,7 @@
           :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty`"
         >
           <YInputNumber
-            v-model="cbed.qunatity"
+            v-model="cbed.myQuantity"
             is-integer
             size="small"
             class="deficit-cbed-table__input minor"
@@ -358,6 +366,10 @@
         <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
         <YTableTd
           class="deficit-cbed-table__td center"
+          :class="{
+            'deficit-cbed-table__td_normal': cbed.realRemaining >= 0,
+            'deficit-cbed-table__td_red': cbed.realRemaining < 0
+          }"
           :data-testid="`${dataTestid}-Row${cbed.id}-TdRealStock`"
         >
           {{ cbed.realRemaining }}
@@ -385,6 +397,9 @@
           :open="state.isShowOrderModal"
           :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
           @unmount-close="unmountCloseModal"
+          @unmount-delete-stock-order="unmountDeleteStockOrder"
+          @unmount-change-stock-order-item="unmountChangeStockOrderItem"
+          @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
         />
 
         <ModalNeedShipmentsToSclad
@@ -413,7 +428,12 @@ import usePopover from '@/extensions/popover/use-popover';
 import { ITableItemPopover } from '@/UI/interfaces/interfaces';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { EntityTypes, IzdType } from '@pksep/zod-shared';
+import {
+  EntityTypes,
+  IzdType,
+  ModelStockOrder,
+  ModelStockOrderItem
+} from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -457,6 +477,29 @@ const unmountSearch = (value: string): void => {
   emit('unmount-search', value);
 };
 
+const unmountPaginate = (value: boolean): void => {
+  emit('unmount-paginate', value);
+};
+
+const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {
+  emit('unmount-delete-stock-order', stockOrder);
+};
+
+const unmountDeleteStockOrderItem = (
+  stockOrderItem: ModelStockOrderItem
+): void => {
+  emit('unmount-delete-stock-order-item', stockOrderItem);
+};
+
+const unmountChangeStockOrderItem = (
+  newItem: ModelStockOrderItem,
+  oldItem: ModelStockOrderItem
+): void => {
+  console.log(newItem, oldItem);
+
+  emit('unmount-change-stock-order-item', newItem, oldItem);
+};
+
 const unmountCloseModal = (): void => {
   state.selectedId = null;
   state.isShowCbedModal = false;
@@ -478,6 +521,7 @@ watch(
   () => props.items,
   () => {
     initItems();
+    setAllSelect();
   },
   {
     deep: true
@@ -534,7 +578,7 @@ const handleClickOnDescription = (cbed: IDeficitCbedItem): void => {
  * @param value
  */
 const handleInputCount = (cbed: IDeficitCbedTableItem, value: string): void => {
-  cbed.qunatity = Number(value);
+  cbed.myQuantity = Number(value);
 
   if (cbed.isSelected)
     emit('unmount-select', JSON.parse(JSON.stringify(state.selectedItems)));
@@ -644,7 +688,7 @@ onMounted(() => {
 }
 
 th.deficit-cbed-table__th {
-  --th-horizontal-padding: 2px;
+  --th-horizontal-padding: 6px;
   line-height: 100%;
   height: 66px;
 }
@@ -717,6 +761,14 @@ th.deficit-cbed-table__th {
   --td-vertical-padding: 4px;
 }
 
+.deficit-cbed-table__td_normal {
+  color: var(--black3);
+}
+
+.deficit-cbed-table__td_red {
+  color: var(--red6);
+}
+
 .deficit-cbed-table__wrapper {
   display: flex;
   justify-content: center;
@@ -724,5 +776,9 @@ th.deficit-cbed-table__th {
 
 .deficit-cbed-table__input {
   width: 100%;
+}
+
+:global(.tooltip-yui-kit__hint.deficit-cbed-table__hint_real-remaining) {
+  width: 324px;
 }
 </style>
