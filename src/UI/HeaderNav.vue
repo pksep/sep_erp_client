@@ -27,30 +27,24 @@
     </div>
   </header>
   <Teleport to="body">
-    <Transition name="modal">
-      <YModal
-        class="header__chat-modal"
-        v-if="state.open"
-        position="center"
-        :open="state.open"
-        @close="closeModal"
-      >
-        <!-- eslint-disable-next-line vue/html-self-closing-->
-        <chat-container
-          :user.prop="getUser"
-          :baseUrl.prop="baseUrl"
-          class="chat-button__container"
-        ></chat-container>
-      </YModal>
-    </Transition>
-    <Transition name="modal">
-      <QrAuth
-        v-if="state.authQrModalOpen"
-        :open="state.authQrModalOpen"
-        @unmount-close="() => (state.authQrModalOpen = false)"
-        data-testid="Header-QrAuth"
-      />
-    </Transition>
+    <YModal
+      class="header__chat-modal"
+      position="center"
+      :open="state.open"
+      @close="closeModal"
+    >
+      <!-- eslint-disable-next-line vue/html-self-closing-->
+      <chat-container
+        :user.prop="getUser"
+        :baseUrl.prop="baseUrl"
+        class="chat-button__container"
+      ></chat-container>
+    </YModal>
+    <QrAuth
+      :open="state.authQrModalOpen"
+      @unmount-close="() => (state.authQrModalOpen = false)"
+      data-testid="Header-QrAuth"
+    />
   </Teleport>
 </template>
 <script setup lang="ts">
@@ -257,24 +251,5 @@ button {
   .header {
     grid-template-columns: 1fr 1.3fr;
   }
-}
-
-.modal-enter-active,
-.modal-leave-active {
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-  transform: scale(0.95);
-}
-
-.modal-enter-to,
-.modal-leave-from {
-  opacity: 1;
-  transform: scale(1);
 }
 </style>

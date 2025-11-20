@@ -11,11 +11,15 @@ const TYPESENSE_TIMEOUT_SECONDS = import.meta.env
   .VITE_TYPESENSE_TIMEOUT_SECONDS;
 const TYPESENSE_URL = import.meta.env.VITE_TYPESENSE_URL;
 
-console.debug('import.meta.env.PROD: ', import.meta.env.PROD);
-console.debug('PATH_TO_SERVER: ', PATH_TO_SERVER);
-console.debug('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
-console.debug('PATH_TO_FILE_CDN: ', PATH_TO_FILE_CDN);
-console.debug('PATH_TO_SOLIDWORKS', PATH_TO_SOLIDWORKS);
+console.log('import.meta.env.PROD: ', import.meta.env.PROD);
+console.log('PATH_TO_SERVER: ', PATH_TO_SERVER);
+console.log('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
+console.log('PATH_TO_FILE_CDN: ', PATH_TO_FILE_CDN);
+console.log('PATH_TO_SOLIDWORKS', PATH_TO_SOLIDWORKS);
+console.log('TYPESENSE_API_KEY', TYPESENSE_API_KEY);
+console.log('TYPESENSE_TIMEOUT_SECONDS', TYPESENSE_TIMEOUT_SECONDS);
+console.log('TYPESENSE_URL', TYPESENSE_URL);
+console.log('import.meta.env.VITE_IS_SERVER', import.meta.env.VITE_IS_SERVER);
 
 export {
   PATH_TO_SOCKET,
