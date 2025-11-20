@@ -11,25 +11,25 @@
         <OrderFilter
           class="deficit-cbed__order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
-          @unmount-select="orderFiltering"
-          @unmount-type="typeOrderFiltering"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="unmountChangeTypeOrderFilter"
         />
         <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
           <YFilterTag
             data-testid="DeficitCbed-Filters-Status"
             title="Статус: "
             :multiply="false"
-            :options="state.statusWorkings"
-            :selected-values="[state.selectEnumStatus]"
-            @change="value => selectFilter('selectEnumStatus', value)"
+            :options="stateTable.optionsWorking"
+            :selected-values="[stateTable.statusWorking]"
+            @change="unmountChangeStatusWorking"
           />
           <YFilterTag
             data-testid="DeficitCbed-Filters-Deficits"
             title="Дефициты: "
-            :options="state.deficits"
+            :options="stateTable.optionsDeficit"
             :multiply="false"
-            :selected-values="[state.selectEnumDeficit]"
-            @change="value => selectFilter('selectEnumDeficit', value)"
+            :selected-values="[stateTable.statusDeficit]"
+            @change="unmountChangeStatusDeficit"
           />
         </div>
         <section class="deficit-cbed__section">
@@ -78,7 +78,7 @@ import {
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import { computed, onBeforeMount, onBeforeUnmount, reactive } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive } from 'vue';
 import { deficitTableItems } from './deficit-table-items';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -111,9 +111,14 @@ const {
   unmountPaginate,
   callPagination,
   changeMyQuantity,
+  clearPagination,
   unmountChangeStockOrderItem,
   unmountDeleteStockOrder,
-  unmountDeleteStockOrderItem
+  unmountDeleteStockOrderItem,
+  unmountChangeStatusDeficit,
+  unmountChangeStatusWorking,
+  unmountChangeTypeOrderFilter,
+  unmountSelectOrderFilter
 } = useDeficitCbedTable({
   filters: {
     searchValue: props.q,
@@ -285,25 +290,6 @@ const handlePutIntoProduction = (): void => {
   stateNew.isShowStartModal = true;
 };
 
-const selectFilter = (
-  select: string,
-  value: statusWorkingsDeficit | enumDeficit
-): void => {
-  if (value.length > 0) {
-    state[select] = value[0];
-  } else {
-    if (Object.values(enumDeficit).some(val => val === value)) {
-      state[select] = enumDeficit.all;
-    } else {
-      state[select] = statusWorkingsDeficit.all;
-    }
-  }
-  clearData();
-  updateData().catch(error => {
-    console.error(error);
-  });
-};
-
 const fetchDeficit = async (
   status: {
     working: statusWorkingsDeficit;
@@ -325,49 +311,9 @@ const fetchDeficit = async (
   });
 };
 
-const updateData = async () => {
-  state.loader = true;
-  const res = await fetchDeficit({
-    working: state.selectEnumStatus,
-    deficit: state.selectEnumDeficit
-  });
-  state.loader = false;
-  return res;
-};
-
-onBeforeMount(async () => {
-  state.loader = true;
-  clearData();
-  state.currentPage = 0;
-
-  await updateData();
-  state.loader = false;
-
-  state.statusWorkings = [
-    {
-      label: 'Заказано',
-      value: statusWorkingsDeficit.order,
-      type: 'green'
-    },
-    {
-      label: 'Не заказано',
-      value: statusWorkingsDeficit.notOrder,
-      type: 'red'
-    }
-  ];
-
-  state.deficits = [
-    {
-      label: 'Общие',
-      value: enumDeficit.common,
-      type: 'blue'
-    },
-    {
-      label: 'Заказы склада',
-      value: enumDeficit.customerOrders,
-      type: 'green'
-    }
-  ];
+onMounted(async () => {
+  clearPagination();
+  fetchCbedDeficit();
 });
 
 onBeforeUnmount(() => {
@@ -392,7 +338,7 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__with-filters {
-  --order-filter-size: 450px;
+  --order-filter-size: 382px;
   display: grid;
   grid-template-columns: var(--order-filter-size) auto;
   gap: 10px;

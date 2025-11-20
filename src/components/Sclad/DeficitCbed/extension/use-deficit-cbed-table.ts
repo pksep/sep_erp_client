@@ -1,6 +1,11 @@
 import useCbed from '@/api/cbed';
+import useShipments from '@/api/shipments';
+import useStockOrder from '@/api/stock-order';
+import { ITagOption } from '@/components/interface';
 import { IDeficitCbedItem } from '@/components/Sclad/DeficitCbed/interface/interface';
 import useFilters from '@/extensions/filters/use-filter';
+import { useShipmentStore } from '@/stores/shipments';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { getTimeFromHour } from '@/utils/time';
@@ -12,6 +17,7 @@ import {
   ModelStockOrder,
   ModelStockOrderItem,
   moreMinusNum,
+  OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { nextTick, reactive, watch } from 'vue';
@@ -25,6 +31,11 @@ const useDeficitCbedTable = (
     };
   }
 ) => {
+  const shipmentStore = useShipmentStore();
+  const { fetchAllShipmentsById } = useShipments();
+  const stockStore = useStockOrderStore();
+  const { fetchOneStockOrder } = useStockOrder();
+
   const { fetchPaginateDeficit } = useCbed();
   const { setQueries } = useFilters();
 
@@ -32,9 +43,12 @@ const useDeficitCbedTable = (
     searchValue: string;
     page: number;
     statusWorking: statusWorkingsDeficit;
-    statudDeficit: enumDeficit;
-    cbedIds: number[];
-    shipmentIds: number[];
+    optionsWorking: ITagOption<statusWorkingsDeficit>[];
+    statusDeficit: enumDeficit;
+    optionsDeficit: ITagOption<enumDeficit>[];
+    stockIds: number[];
+    shipmentsIds: number[];
+    typeEntity: OrderTypeEnum;
     items: IDeficitCbedItem[];
     itemsTotalCount: number;
     isCanFetch: boolean;
@@ -42,26 +56,47 @@ const useDeficitCbedTable = (
     searchValue: options?.filters?.searchValue || '',
     page: 0,
     statusWorking: options?.filters?.statusWorking || statusWorkingsDeficit.all,
-    statudDeficit: options?.filters?.statusDeficit || enumDeficit.all,
-    cbedIds: [],
-    shipmentIds: [],
+    statusDeficit: options?.filters?.statusDeficit || enumDeficit.all,
+    stockIds: [],
+    shipmentsIds: [],
+    typeEntity: OrderTypeEnum.buyer,
     items: [],
     itemsTotalCount: 0,
-    isCanFetch: false
+    isCanFetch: false,
+    optionsWorking: [
+      {
+        label: 'Заказано',
+        value: statusWorkingsDeficit.order,
+        type: 'green'
+      },
+      {
+        label: 'Не заказано',
+        value: statusWorkingsDeficit.notOrder,
+        type: 'red'
+      }
+    ],
+    optionsDeficit: [
+      {
+        label: 'Общие',
+        value: enumDeficit.common,
+        type: 'blue'
+      },
+      {
+        label: 'Заказы покупателя',
+        value: enumDeficit.customerOrders,
+        type: 'green'
+      }
+    ]
   });
 
-  const unmountSearch = (value: string): void => {
-    state.searchValue = value;
-  };
-
-  const unmountPaginate = async (value: boolean): Promise<void> => {
-    if (!state.isCanFetch || !value) return;
-    state.isCanFetch = false;
-    await paginationFetch();
-  };
-
   watch(
-    () => state.searchValue,
+    [
+      () => state.searchValue,
+      () => state.statusDeficit,
+      () => state.statusWorking,
+      () => state.stockIds,
+      () => state.shipmentsIds
+    ],
     async () => {
       setPath();
       if (!state.isCanFetch) return;
@@ -70,15 +105,132 @@ const useDeficitCbedTable = (
     }
   );
 
+  watch(
+    () => state.typeEntity,
+    () => {
+      // Если не были выбраны фильтро до, то ставим флаг на то, чтобы не грузить новый набор дефицитов
+      if (!state.shipmentsIds.length && !state.stockIds.length) {
+        state.isCanFetch = false;
+        nextTick(() => {
+          state.isCanFetch = true;
+        });
+      }
+
+      state.shipmentsIds = [];
+      state.stockIds = [];
+    }
+  );
+
+  const unmountSearch = (value: string): void => {
+    state.searchValue = value;
+  };
+
+  const unmountPaginate = async (value: boolean): Promise<void> => {
+    if (!state.isCanFetch || !value) return;
+    if (state.items.length >= state.itemsTotalCount) return;
+    state.isCanFetch = false;
+    await paginationFetch();
+  };
+
+  const unmountChangeStatusWorking = (value: statusWorkingsDeficit[]): void => {
+    state.statusWorking = value[0] || statusWorkingsDeficit.all;
+  };
+
+  const unmountChangeStatusDeficit = (value: enumDeficit[]): void => {
+    state.statusDeficit = value[0] || enumDeficit.all;
+  };
+
   const fetchCbedDeficit = async (): Promise<
     IResponseRowsPagination<ModelCbed>
   > => {
+    let cbedIds = [];
+    let shipmentsIds = null;
+
+    if (state.typeEntity === OrderTypeEnum.buyer) {
+      const shipmentsList = shipmentStore.getShipments;
+
+      // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
+      // Для ситуаций с сохраненными фильтрами
+      if (!shipmentsList.length && state.shipmentsIds.length) {
+        const promises = [];
+
+        state.shipmentsIds.forEach(id => {
+          promises.push(
+            (async () => {
+              const shipments = await fetchAllShipmentsById({
+                id,
+                light: true
+              });
+
+              if (shipments) {
+                shipmentsList.push(shipments);
+              }
+            })()
+          );
+        });
+
+        await Promise.all(promises);
+      }
+
+      cbedIds = shipmentsList
+        .filter(
+          shipment => state.shipmentsIds.includes(shipment.id) && shipment.cbed
+        )
+        .map(shipment => shipment.cbed.id);
+
+      shipmentsIds = state.shipmentsIds;
+
+      if (state.shipmentsIds.length && !cbedIds.length) {
+        clearPagination();
+        return null;
+      }
+    } else if (state.typeEntity === OrderTypeEnum.sclad) {
+      const stockOrderList = stockStore.getStockOrders;
+      // Если данные не подгружены, но фильтры переданы, то подгружаем значения для фильтров отдельно
+      // Для ситуаций с сохраненными фильтрами
+      if (!stockOrderList.length && state.stockIds.length) {
+        const promises = [];
+
+        state.stockIds.forEach(id => {
+          promises.push(
+            (async () => {
+              const stockOrder = await fetchOneStockOrder({
+                id,
+                light: true
+              });
+
+              if (stockOrder) {
+                stockOrderList.push(stockOrder);
+              }
+            })()
+          );
+        });
+
+        await Promise.all(promises);
+      }
+
+      cbedIds = stockOrderList
+        .filter(
+          stock =>
+            state.stockIds.includes(stock.id) &&
+            stock.items.some(item => item.cbed_id)
+        )
+        .flatMap(stock => stock.items.map(item => item.cbed_id));
+
+      cbedIds = cbedIds.flat();
+
+      if (state.stockIds.length && !cbedIds.length) {
+        clearPagination();
+        return null;
+      }
+    }
+
     const func = async (): Promise<IResponseRowsPagination<ModelCbed>> => {
       const res = await fetchPaginateDeficit({
         statusWorking: state.statusWorking,
-        statusDeficit: state.statudDeficit,
-        cbedIds: state.cbedIds,
-        shipmentIds: state.shipmentIds,
+        statusDeficit: state.statusDeficit,
+        cbedIds: cbedIds || [],
+        shipmentIds: shipmentsIds || [],
         searchString: state.searchValue,
         page: state.page
       });
@@ -281,10 +433,28 @@ const useDeficitCbedTable = (
     changeMyQuantity(newItem.cbed_id, value);
   };
 
+  // Получение id выбранных заказов в фильтре заказа
+  const unmountSelectOrderFilter = (ids: number[]): void => {
+    switch (state.typeEntity) {
+      case OrderTypeEnum.buyer:
+        state.shipmentsIds = ids;
+        break;
+
+      case OrderTypeEnum.sclad:
+        state.stockIds = ids;
+        break;
+    }
+  };
+
+  // Смена типа в фильтре заказов
+  const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
+    state.typeEntity = type;
+  };
+
   const setPath = (): void => {
     setQueries({
       q: state.searchValue,
-      statusDeficit: state.statudDeficit,
+      statusDeficit: state.statusDeficit,
       statusWorking: state.statusWorking
     });
   };
@@ -299,7 +469,11 @@ const useDeficitCbedTable = (
     changeMyQuantity,
     unmountChangeStockOrderItem,
     unmountDeleteStockOrderItem,
-    unmountDeleteStockOrder
+    unmountDeleteStockOrder,
+    unmountChangeStatusWorking,
+    unmountChangeStatusDeficit,
+    unmountSelectOrderFilter,
+    unmountChangeTypeOrderFilter
   };
 };
 
