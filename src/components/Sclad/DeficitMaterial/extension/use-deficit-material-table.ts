@@ -190,8 +190,6 @@ const useDeficitMaterialTable = (
           item => item.value === state.selectedEntitySubType
         )?.label;
 
-        console.log(label);
-
         return label;
       }
 
@@ -217,10 +215,8 @@ const useDeficitMaterialTable = (
     ],
     async () => {
       setPath();
-      if (!state.isCanFetch) return;
 
-      clearPagination();
-      await fetchMaterials();
+      resetAndFetch();
     }
   );
 
@@ -228,6 +224,12 @@ const useDeficitMaterialTable = (
     [() => state.selectedEntityType, () => state.selectedEntitySubType],
     () => {
       setPath();
+
+      if (state.entitySubtypeId || state.entityTypeId) {
+        state.entitySubtypeId = undefined;
+        state.entityTypeId = undefined;
+        resetAndFetch();
+      }
     }
   );
 
@@ -246,6 +248,13 @@ const useDeficitMaterialTable = (
       state.stockIds = [];
     }
   );
+
+  const resetAndFetch = async (): Promise<void> => {
+    if (!state.isCanFetch) return;
+
+    clearPagination();
+    await fetchMaterials();
+  };
 
   const fetchMaterials = async (): Promise<
     IResponseRowsPagination<ModelMaterial>
