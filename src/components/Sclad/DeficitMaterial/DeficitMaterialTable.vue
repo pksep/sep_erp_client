@@ -188,8 +188,9 @@
     <template #body>
       <YTableRow
         v-for="(item, idx) in state.items"
-        :key="item.id"
         class="deficit-material-table__row"
+        :key="item.id"
+        @click="handleChangeSelectItem(!item.isSelected, item)"
       >
         <!-- checkbox -->
         <YTableTd class="deficit-material-table__td">
@@ -206,11 +207,16 @@
         </YTableTd>
 
         <!-- popover -->
-        <YTableTd class="deficit-material-table__td">
+        <YTableTd
+          class="deficit-material-table__td"
+          @click.stop="togglePopover(item.id, $event)"
+        >
           <div class="deficit-material-table__wrapper">
             <YPopover
-              :options="item.popover"
               class="deficit-material-table__popover"
+              :is-show="statePopover.popoverOpen[item.id]"
+              :options="item.popover"
+              @close="closePopover(item.id)"
             />
           </div>
         </YTableTd>
@@ -225,7 +231,14 @@
           class="deficit-material-table__td link"
           @click.stop="handleClickOnName(item)"
         >
-          {{ item.name }}
+          <TableNameCell
+            class="deficit-material-table__name-cell"
+            :attention="item.attention"
+            :description="item.description"
+            :discontinued="item.discontinued"
+          >
+            {{ item.name }}
+          </TableNameCell>
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -249,7 +262,10 @@
         </YTableTd>
 
         <!-- Потребность по заказам склада -->
-        <YTableTd class="deficit-material-table__td center link">
+        <YTableTd
+          class="deficit-material-table__td center link"
+          @click.stop="handleClickOnDemand(item)"
+        >
           {{ item.demand }}
         </YTableTd>
 
@@ -314,6 +330,26 @@
           :open="state.isShowMaterialModal"
           @unmount-close="unmountCloseModal"
         />
+
+        <ModalNeedShipmentsToSclad
+          :id="state.selectedId"
+          :open="state.isShowBelonginModal"
+          :type="IzdType.material"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalShipmentsToIzed
+          :id="state.selectedId"
+          :type="EntityTypes.material"
+          :open="state.isShowOrderModal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalDescription
+          :open="state.isShowDescriptionModal"
+          :parametrs="state.description"
+          @unmount-close="unmountCloseModal"
+        />
       </Teleport>
     </template>
   </YTable>
@@ -327,12 +363,19 @@ import {
   IDeficitMaterialItemWithActions,
   IDeficitMaterialTableProps
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import usePopover from '@/extensions/popover/use-popover';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { EntityTypes, IzdType } from '@pksep/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'DeficitMaterialTable'
 });
 
+const { closePopover, togglePopover, state: statePopover } = usePopover();
 const props = withDefaults(defineProps<IDeficitMaterialTableProps>(), {
   dataTestid: 'DeficitMaterialTable'
 });
@@ -345,14 +388,22 @@ const state = reactive<{
   selectedItems: number[];
   selectedId: number | number;
   isShowMaterialModal: boolean;
+  isShowBelonginModal: boolean;
+  isShowOrderModal: boolean;
+  isShowDescriptionModal: boolean;
   searchValue: string;
+  description: string;
 }>({
   items: [],
   isAllSelected: false,
   selectedItems: [],
   selectedId: null,
   isShowMaterialModal: false,
-  searchValue: props.searchValue || ''
+  isShowBelonginModal: false,
+  isShowOrderModal: false,
+  isShowDescriptionModal: false,
+  searchValue: props.searchValue || '',
+  description: ''
 });
 
 const isAllSelectDiabled = computed(() => {
@@ -371,7 +422,11 @@ watch(
 
 const unmountCloseModal = (): void => {
   state.selectedId = null;
+  state.description = '';
   state.isShowMaterialModal = false;
+  state.isShowBelonginModal = false;
+  state.isShowOrderModal = false;
+  state.isShowDescriptionModal = false;
 };
 
 const unmountSearch = (value: string): void => {
@@ -381,6 +436,13 @@ const unmountSearch = (value: string): void => {
 const handleClickOnName = (material: IDeficitMaterialItemWithActions): void => {
   state.selectedId = material.id;
   state.isShowMaterialModal = true;
+};
+
+const handleClickOnDemand = (
+  meterial: IDeficitMaterialItemWithActions
+): void => {
+  state.selectedId = meterial.id;
+  state.isShowBelonginModal = true;
 };
 
 /**
@@ -452,13 +514,15 @@ const init = (): void => {
       {
         value: 'Заказы',
         function: () => {
-          console.log('Заказы');
+          state.selectedId = item.id;
+          state.isShowOrderModal = true;
         }
       },
       {
         value: 'Примечание',
         function: () => {
-          console.log('Примечание');
+          state.description = item.description;
+          state.isShowDescriptionModal = true;
         }
       }
     ]
@@ -530,7 +594,7 @@ th.deficit-material-table__th {
 }
 
 .deficit-material-table__th_status {
-  width: 101px;
+  width: 110px;
 }
 
 .deficit-material-table__th_deficit-with-production,

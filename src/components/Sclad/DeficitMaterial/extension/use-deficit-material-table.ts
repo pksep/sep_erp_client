@@ -319,8 +319,8 @@ const useDeficitMaterialTable = (
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      itemsCount: 0,
-      itemsLength: 10,
+      itemsCount: state.itemsTotalCount,
+      itemsLength: state.items.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -338,6 +338,19 @@ const useDeficitMaterialTable = (
     const measurementLabel = measurement
       ? $tt('unitDefignation', measurement.short_name)
       : 'шт';
+
+    let statusType: 'green' | 'red' = 'red';
+    let status = 'Не заказано';
+
+    if (
+      material.delivery_ordered +
+        material.quantity -
+        material.deficit_by_sclad >=
+      material.min_remaining
+    ) {
+      statusType = 'green';
+      status = 'Заказано';
+    }
 
     return {
       deficit: material.deficit,
@@ -365,8 +378,8 @@ const useDeficitMaterialTable = (
         material.quantity -
         material.shipments_kolvo,
       remaining: material.quantity,
-      status: 'тест',
-      statusType: 'green',
+      status,
+      statusType,
       takingAccountEntity: 0
     };
   };
@@ -395,8 +408,6 @@ const useDeficitMaterialTable = (
   const unmountChangeEntitySubType = (
     value: InstansMaterial | InstansTypeInstrument
   ): void => {
-    console.log('un', value);
-
     state.selectedEntitySubType = value;
   };
 

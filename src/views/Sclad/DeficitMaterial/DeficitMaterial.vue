@@ -96,8 +96,6 @@ import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMate
 import {
   enumDeficit,
   EnumEntityDeliveryItem,
-  InstansMaterial,
-  InstansTypeInstrument,
   IzdType,
   OrderTypeEnum,
   statusWorkingsDeficit
@@ -110,7 +108,7 @@ defineOptions({
 const props = defineProps<{
   q?: string;
   sTypeEntity?: EnumEntityDeliveryItem;
-  sSubtypeEntity?: InstansMaterial | InstansTypeInstrument;
+  sSubtypeEntity?: string;
   statusWorking?: statusWorkingsDeficit;
   statusDeficit?: enumDeficit;
   ordersIds?: string[];
