@@ -220,7 +220,10 @@
         </YTableTd>
 
         <!-- Наименование -->
-        <YTableTd class="deficit-material-table__td link">
+        <YTableTd
+          class="deficit-material-table__td link"
+          @click.stop="handleClickOnName(item)"
+        >
           {{ item.name }}
         </YTableTd>
 
@@ -284,7 +287,7 @@
           <YInputNumber
             class="deficit-material-table__input minor"
             size="small"
-            v-model="item.qunatity"
+            v-model="item.myQunatity"
           />
         </YTableTd>
 
@@ -303,15 +306,24 @@
           {{ item.realReamining }}
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalMaterialInformation
+          :id="state.selectedId"
+          :open="state.isShowMaterialModal"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import {
   IDeficitMaterialTableEmit,
-  IDeficitMaterialTableItem,
-  IDeficitMaterialTableItemWithActions,
+  IDeficitMaterialItem,
+  IDeficitMaterialItemWithActions,
   IDeficitMaterialTableProps
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -327,13 +339,17 @@ const props = withDefaults(defineProps<IDeficitMaterialTableProps>(), {
 const emits = defineEmits<IDeficitMaterialTableEmit>();
 
 const state = reactive<{
-  items: IDeficitMaterialTableItemWithActions[];
+  items: IDeficitMaterialItemWithActions[];
   isAllSelected: boolean;
   selectedItems: number[];
+  selectedId: number | number;
+  isShowMaterialModal: boolean;
 }>({
   items: [],
   isAllSelected: false,
-  selectedItems: []
+  selectedItems: [],
+  selectedId: null,
+  isShowMaterialModal: false
 });
 
 const isAllSelectDiabled = computed(() => {
@@ -350,8 +366,18 @@ watch(
   }
 );
 
+const unmountCloseModal = (): void => {
+  state.selectedId = null;
+  state.isShowMaterialModal = false;
+};
+
 const unmountSearch = (value: string): void => {
   emits('unmount-search', value);
+};
+
+const handleClickOnName = (material: IDeficitMaterialItemWithActions): void => {
+  state.selectedId = material.id;
+  state.isShowMaterialModal = true;
 };
 
 /**
@@ -361,7 +387,7 @@ const unmountSearch = (value: string): void => {
  */
 const handleChangeSelectItem = (
   isSelected: boolean,
-  item: IDeficitMaterialTableItemWithActions
+  item: IDeficitMaterialItemWithActions
 ): void => {
   item.isSelected = isSelected;
 
@@ -408,11 +434,11 @@ const setSelectedItems = (): void => {
 };
 
 const init = (): void => {
-  const oldItems: IDeficitMaterialTableItemWithActions[] = JSON.parse(
+  const oldItems: IDeficitMaterialItemWithActions[] = JSON.parse(
     JSON.stringify(state.items)
   );
 
-  const originItems: IDeficitMaterialTableItem[] = JSON.parse(
+  const originItems: IDeficitMaterialItem[] = JSON.parse(
     JSON.stringify(props.items)
   );
 

@@ -31,8 +31,9 @@
             <div class="deficit-material__type-filter">
               <RecourcesRepresintation
                 class="deficit-material__recources"
-                :is-show-entity="false"
                 type="contrast"
+                :is-show-entity="false"
+                :switches-type="[EnumEntityDeliveryItem.material]"
                 @unmount-change-entity-type="unmountChangeEntityType"
               />
             </div>
@@ -73,6 +74,7 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
+import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
 
 defineOptions({
   name: 'DeficitMaterial'
@@ -166,6 +168,7 @@ onMounted(() => {
 }
 
 .deficit-material__main {
+  --max-height-table: calc(100vh - 385px);
   grid-area: table;
 
   width: 100%;
@@ -176,7 +179,6 @@ onMounted(() => {
 }
 
 .deficit-material__type-filter {
-  --max-height-table: calc(100vh - 385px);
   width: 602px;
 
   padding: 10px 1px 10px 10px;
@@ -195,6 +197,7 @@ onMounted(() => {
 }
 
 .deficit-material__table {
+  height: calc(100vh - 293px);
 }
 
 .deficit-material__button {

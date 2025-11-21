@@ -102,7 +102,7 @@ const {
   unmountSearchSubtype,
   unmountSearchType,
   unmountSearchEntity
-} = useRecourcesTables({}, props.isShowEntity);
+} = useRecourcesTables({ switches: props.switchesType }, props.isShowEntity);
 
 const unmountScroll = (type: EnumRecourceTable, event: Event): void => {
   switch (type) {

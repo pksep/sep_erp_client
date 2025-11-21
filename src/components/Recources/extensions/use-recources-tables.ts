@@ -1,7 +1,7 @@
 import useRecourcesEntityTable from '@/components/Recources/extensions/use-recources-entity-table';
 import useRecourcesSubtypeTable from '@/components/Recources/extensions/use-recources-subtype-table';
 import useRecourcesTypeTable from '@/components/Recources/extensions/use-recources-type-table';
-import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
@@ -18,28 +18,42 @@ import { reactive } from 'vue';
  * @returns
  */
 const useRecourcesTables = (
-  options?: IExtenstionOptions,
+  options?: IExtenstionOptions & {
+    switches?: EnumEntityDeliveryItem[];
+  },
   isLoadEntity: boolean = true
 ) => {
+  let optionsSwitches: ISwtichItem<EnumEntityDeliveryItem>[] = [
+    {
+      label: 'Материалы',
+      value: EnumEntityDeliveryItem.material
+    },
+    {
+      label: 'Инструмент',
+      value: EnumEntityDeliveryItem.instrument
+    },
+    {
+      label: 'Оборудование',
+      value: EnumEntityDeliveryItem.equipment
+    },
+    {
+      label: 'Техника и инвентарь',
+      value: EnumEntityDeliveryItem.inventary
+    }
+  ];
+
+  if (options?.switches) {
+    optionsSwitches = options?.switches.map(switchItem => {
+      const switchOrigin = optionsSwitches.find(
+        item => item.value === switchItem
+      );
+
+      return switchOrigin;
+    });
+  }
+
   const { types: switchTypesEntity, handleSwitch: handleSwitchEntity } =
-    useSwitch([
-      {
-        label: 'Материалы',
-        value: EnumEntityDeliveryItem.material
-      },
-      {
-        label: 'Инструмент',
-        value: EnumEntityDeliveryItem.instrument
-      },
-      {
-        label: 'Оборудование',
-        value: EnumEntityDeliveryItem.equipment
-      },
-      {
-        label: 'Техника и инвентарь',
-        value: EnumEntityDeliveryItem.inventary
-      }
-    ]);
+    useSwitch(optionsSwitches);
 
   const state = reactive<{
     type: EnumEntityDeliveryItem;

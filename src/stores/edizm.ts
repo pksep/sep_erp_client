@@ -1,3 +1,4 @@
+import useMesaruments from '@/api/measurments';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateEdizmDtoZodType,
@@ -18,7 +19,7 @@ export const useEdizmStore = defineStore('edizm', {
   },
   actions: {
     async getAllEdizm(): Promise<ModelEdizm[]> {
-      const edizm = await Reqi(`api/settings/edizm`);
+      const edizm = await useMesaruments().getAllMesaruments();
 
       this.updateEdizm(edizm);
 

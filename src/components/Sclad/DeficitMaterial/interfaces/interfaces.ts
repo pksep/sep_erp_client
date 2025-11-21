@@ -20,7 +20,7 @@ export interface ITableMaterialProps extends IDataTestidProp {
   sortByWorkings: string;
 }
 
-export interface IDeficitMaterialTableItem extends ITableItemState {
+export interface IDeficitMaterialItem extends ITableItemState {
   id: number;
   name: string;
   dateUrgency: string;
@@ -34,19 +34,19 @@ export interface IDeficitMaterialTableItem extends ITableItemState {
   statusType: 'red' | 'green';
   minRemaining: number;
   recommendedRemaining: number;
-  qunatity: number;
+  myQunatity: number;
   ordered: number;
   deficitWithProduction: number;
   realReamining: number;
 }
 
-export interface IDeficitMaterialTableItemWithActions
-  extends IDeficitMaterialTableItem,
+export interface IDeficitMaterialItemWithActions
+  extends IDeficitMaterialItem,
     ITableItemPopover,
     ITableItemSelected {}
 
 export interface IDeficitMaterialTableProps extends IDataTestidProp {
-  items: IDeficitMaterialTableItem[];
+  items: IDeficitMaterialItem[];
 }
 
 export interface IDeficitMaterialTableEmit extends ITableEmit {

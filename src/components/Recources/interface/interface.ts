@@ -57,6 +57,7 @@ export interface IRecourcesRepresintationProps extends IDataTestidProp {
   // Показывать ли таблицу сущностей
   isShowEntity?: boolean;
   type?: 'default' | 'contrast';
+  switchesType?: EnumEntityDeliveryItem[];
 }
 
 export interface IRecourcesRepresintationEmit {
