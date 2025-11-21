@@ -308,7 +308,10 @@
           </h4>
           <div class="add-order__table-wrapper">
             <ShipmentsTable
-              :shipments="state.childrens"
+              @setProps="setShipments"
+              :shipments="state.childrensToShow"
+              :shipment-status="[statusShipment.all]"
+              :parent-id="state.shipIdForChildren"
               in-modal
               :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
             />
@@ -407,7 +410,8 @@ import {
   ActionEntityTypes,
   EnumCompanyType,
   IzdType,
-  openInNewTab
+  openInNewTab,
+  statusShipment
 } from '@pksep/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import { useUsersStore } from '@/stores/users';
@@ -466,6 +470,7 @@ const state = reactive({
   isCustomProduct: false,
   numberOrder: null,
   childrens: [],
+  childrensToShow: [],
   tablebody: false,
   historyActionName: computed(() => [
     {
@@ -531,6 +536,10 @@ watch(
     state.base = state.documentsData.find(doc => doc.ava)?.name || '';
   }
 );
+
+const setShipments = data => {
+  state.childrensToShow = data ? data.slice() : [];
+};
 
 const organiseListCbedDetal = (entity: any, type: IzdType) => {
   return {
@@ -682,6 +691,8 @@ const updateData = async (id = Number(route.params.id)) => {
   } else {
     state.childrens = [shipments];
   }
+
+  state.childrensToShow = state.childrens.slice();
 };
 
 const changeDatePicter = date => {
@@ -908,6 +919,7 @@ onMounted(async () => {
     } else {
       state.childrens = [parentShipment];
     }
+    state.childrensToShow = state.childrens.slice();
     if (parentShipment) {
       state.parentShipment = parentShipment;
       state.date_order = parentShipment.date_order;

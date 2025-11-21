@@ -189,6 +189,11 @@
           </h4>
           <ShipmentsTable
             :shipments="state.childrens"
+            :parent-id="
+              state.getOneShipments?.parent_id ||
+              state.getOneShipments?.id ||
+              null
+            "
             in-modal
             :enable-selecting="props.shipmentSclad"
             @select="shipments => (state.selectedShipments = shipments)"
@@ -220,7 +225,13 @@
           <h4 :data-testid="`${props.dataTestid}-SelectFromOrder-Title`">
             Выбранные на отгрузку
           </h4>
+
           <ShipmentsTable
+            :parent-id="
+              state.getOneShipments?.parent_id ||
+              state.getOneShipments?.id ||
+              null
+            "
             :shipments="state.addedShipments"
             :data-testid="`${props.dataTestid}-ShipmentsTable`"
             in-modal
