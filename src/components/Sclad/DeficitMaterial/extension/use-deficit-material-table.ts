@@ -2,6 +2,7 @@ import useMaterials from '@/api/materials';
 import { ITagOption } from '@/components/interface';
 import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import useFilters from '@/extensions/filters/use-filter';
+import { ISwtichItem } from '@/extensions/interface/interface';
 import { useEdizmStore } from '@/stores/edizm';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -22,7 +23,7 @@ import {
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 
 const useDeficitMaterialTable = (
   options?: IExtenstionOptions & {
@@ -46,7 +47,7 @@ const useDeficitMaterialTable = (
 
   const { allEdizm } = storeToRefs(storeMeasurements);
 
-  const instrumentSwitch = [
+  const instrumentSwitch: ISwtichItem<InstansTypeInstrument>[] = [
     {
       label: 'Все',
       value: InstansTypeInstrument.all
@@ -65,7 +66,7 @@ const useDeficitMaterialTable = (
     }
   ];
 
-  const materialsSwitch = [
+  const materialsSwitch: ISwtichItem<InstansMaterial>[] = [
     {
       label: 'Все',
       value: InstansMaterial.all
@@ -123,7 +124,7 @@ const useDeficitMaterialTable = (
     itemsTotalCount: 0,
     page: 0,
     isCanFetch: true,
-    searchValue: '',
+    searchValue: options?.filters?.searchValue || '',
     shipmentsIds:
       options?.filters?.selectedTypeOrder === OrderTypeEnum.buyer
         ? options?.filters?.selectedOrderIds || []
@@ -193,7 +194,9 @@ const useDeficitMaterialTable = (
     [
       () => state.searchValue,
       () => state.selectedStatusWorking,
-      () => state.selectedEnumDeficit
+      () => state.selectedEnumDeficit,
+      () => state.shipmentsIds,
+      () => state.stockIds
     ],
     async () => {
       setPath();
@@ -208,6 +211,22 @@ const useDeficitMaterialTable = (
     [() => state.selectedEntityType, () => state.selectedEntitySubType],
     () => {
       setPath();
+    }
+  );
+
+  watch(
+    () => state.selectedTypeOrder,
+    () => {
+      // Если не были выбраны фильтро до, то ставим флаг на то, чтобы не грузить новый набор дефицитов
+      if (!state.shipmentsIds.length && !state.stockIds.length) {
+        state.isCanFetch = false;
+        nextTick(() => {
+          state.isCanFetch = true;
+        });
+      }
+
+      state.shipmentsIds = [];
+      state.stockIds = [];
     }
   );
 

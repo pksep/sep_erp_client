@@ -14,6 +14,8 @@
             "
             :type-entity="stateTable.selectedTypeOrder"
             :subtype-entity="[IzdType.material]"
+            @unmount-select="unmountSelectOrderFilter"
+            @unmount-type="unmountChangeTypeOrderFilter"
           />
 
           <div class="deficit-material__filters">
@@ -54,6 +56,7 @@
               <DeficitMaterialTable
                 class="deficit-material__table"
                 :items="stateTable.items"
+                :search-value="stateTable.searchValue"
                 @unmount-search="unmountSearch"
                 @unmount-scroll="callPagination"
               />
@@ -120,7 +123,9 @@ const {
   unmountChangeStatusWorking,
   unmountChangeEnumDeficit,
   unmountChangeEntityType,
-  unmountChangeEntitySubType
+  unmountChangeEntitySubType,
+  unmountSelectOrderFilter,
+  unmountChangeTypeOrderFilter
 } = useDeficitMaterialTable({
   decorators: {
     fetch: calle => {

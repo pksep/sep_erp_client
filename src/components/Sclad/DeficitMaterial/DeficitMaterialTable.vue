@@ -176,6 +176,7 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchValue"
         class="deficit-material-table__search"
         show-history
         :data-testid="`${dataTestid}-Search`"
@@ -344,12 +345,14 @@ const state = reactive<{
   selectedItems: number[];
   selectedId: number | number;
   isShowMaterialModal: boolean;
+  searchValue: string;
 }>({
   items: [],
   isAllSelected: false,
   selectedItems: [],
   selectedId: null,
-  isShowMaterialModal: false
+  isShowMaterialModal: false,
+  searchValue: props.searchValue || ''
 });
 
 const isAllSelectDiabled = computed(() => {

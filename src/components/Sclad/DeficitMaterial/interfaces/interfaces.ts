@@ -2,7 +2,8 @@ import {
   ITableEmit,
   ITableItemPopover,
   ITableItemSelected,
-  ITableItemState
+  ITableItemState,
+  ITableProps
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
@@ -45,7 +46,9 @@ export interface IDeficitMaterialItemWithActions
     ITableItemPopover,
     ITableItemSelected {}
 
-export interface IDeficitMaterialTableProps extends IDataTestidProp {
+export interface IDeficitMaterialTableProps
+  extends IDataTestidProp,
+    ITableProps {
   items: IDeficitMaterialItem[];
 }
 
