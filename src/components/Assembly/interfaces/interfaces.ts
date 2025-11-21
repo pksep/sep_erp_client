@@ -11,6 +11,7 @@ import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IComplectationTableProps extends IDataTestidProp {
   entity: any;
+  collected?: number;
   techProcessId?: number;
   entityType?: ActionEntityTypes;
 }
