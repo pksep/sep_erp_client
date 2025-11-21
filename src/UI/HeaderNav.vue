@@ -5,9 +5,16 @@
     <div class="header__user-menu" data-testid="Header-UserMenu">
       <button
         data-testid="Header-UserMenu-Message"
-        :class="[`header__icon`, { 'header__icon--active': state.open }]"
+        :class="[
+          `header__icon relative`,
+          { 'header__icon--active': state.open }
+        ]"
         @click="openModal"
       >
+        <div class="badge-count" v-if="state.notificationCount > 0">
+          {{ state.notificationCount > 9 ? '9+' : state.notificationCount }}
+        </div>
+
         <YIcon name="message" />
       </button>
       <div
@@ -27,7 +34,7 @@
     </div>
   </header>
   <Teleport to="body">
-    <YModal
+    <YDialog
       class="header__chat-modal"
       position="center"
       :open="state.open"
@@ -38,8 +45,9 @@
         :user.prop="getUser"
         :baseUrl.prop="baseUrl"
         class="chat-button__container"
+        @unmount-notification-count="updateNotificationCount"
       ></chat-container>
-    </YModal>
+    </YDialog>
     <QrAuth
       :open="state.authQrModalOpen"
       @unmount-close="() => (state.authQrModalOpen = false)"
@@ -66,7 +74,8 @@ const { getLoadFile } = useFile();
 const state = reactive({
   open: false,
   authQrModalOpen: false,
-  getAuth: computed(() => authStore.getAuth)
+  getAuth: computed(() => authStore.getAuth),
+  notificationCount: null
 });
 
 const getUser = computed(() => ({
@@ -89,6 +98,20 @@ const openModal = () => {
 
 const closeModal = () => {
   state.open = false;
+};
+
+const audio = new Audio('/audio/new-message.mp3');
+
+const updateNotificationCount = (ev: CustomEvent<unknown>) => {
+  state.notificationCount = ev.detail[0] || 0;
+
+  if (!state.open) {
+    audio.currentTime = 0;
+
+    audio.play().catch(err => console.warn(err));
+  } else {
+    console.log('Audio not unlocked yet, wait for user interaction.');
+  }
 };
 
 const context = computed(() => ({
@@ -221,9 +244,25 @@ watch(
 }
 
 .header__icon {
+  position: relative;
   color: var(--grey4);
   &.notification {
     margin-right: 5px;
+  }
+
+  & .badge-count {
+    position: absolute;
+    font-size: 12px;
+    color: var(--white);
+    height: 18px;
+    min-width: 18px;
+    text-align: center;
+    border-radius: 100px;
+    line-height: 19px;
+    background-color: var(--blue4);
+    padding-inline: 5px;
+    right: -7px;
+    top: -4px;
   }
 }
 
@@ -233,14 +272,18 @@ watch(
 }
 
 .chat-button__container {
+  width: 100%;
   --size-right-menu: 404px;
   --size-left-menu: 345px;
-  --default-width: 90dvw;
   --default-height: 90dvh;
 }
 
-.header__chat-modal > :deep(.modal-yui-kit__modal-content) {
-  width: 90vw;
+.header__chat-modal {
+  width: 90dvw;
+
+  & > :deep(.dialog-yui-kit__dialog-content) {
+    padding: 0 !important;
+  }
 }
 
 button {
