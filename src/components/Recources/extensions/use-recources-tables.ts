@@ -160,8 +160,11 @@ const useRecourcesTables = (
    */
   const unmountSwitchMaterial = (
     item: ISwitchEmitItem<InstansMaterial>
-  ): void => {
-    state.materialType = handleSwitchMaterial(item);
+  ): InstansMaterial => {
+    const newInstance = handleSwitchMaterial(item);
+    state.materialType = newInstance;
+
+    return newInstance;
   };
 
   /**
@@ -170,8 +173,11 @@ const useRecourcesTables = (
    */
   const unmountSwitchInstrument = (
     item: ISwitchEmitItem<InstansTypeInstrument>
-  ): void => {
+  ): InstansTypeInstrument => {
+    const newInstance = handleSwitchInstrument(item);
     state.instumentType = handleSwitchInstrument(item);
+
+    return newInstance;
   };
 
   return {

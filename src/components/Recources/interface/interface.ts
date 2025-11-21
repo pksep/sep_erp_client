@@ -58,6 +58,8 @@ export interface IRecourcesRepresintationProps extends IDataTestidProp {
   isShowEntity?: boolean;
   type?: 'default' | 'contrast';
   switchesType?: EnumEntityDeliveryItem[];
+  selectedType?: string;
+  selectedSubtype?: string;
 }
 
 export interface IRecourcesRepresintationEmit {
@@ -65,6 +67,10 @@ export interface IRecourcesRepresintationEmit {
   (e: 'unmount-select-subtype', item: TRecourceSubype | null): void;
   (e: 'unmount-select-type', item: TRecourceType | null): void;
   (e: 'unmount-change-entity-type', type: EnumEntityDeliveryItem): void;
+  (
+    e: 'unmount-change-entity-subtype',
+    subtype: InstansMaterial | InstansTypeInstrument
+  ): void;
 }
 
 export interface IRecourcesTablesProps extends IDataTestidProp {

@@ -5,7 +5,16 @@
     <template #default>
       <div class="deficit-material__content">
         <div class="deficit-material__body">
-          <OrderFilter class="deficit-material__order" />
+          <OrderFilter
+            class="deficit-material__order"
+            :selected-ids="
+              stateTable.shipmentsIds.length
+                ? stateTable.shipmentsIds
+                : stateTable.stockIds
+            "
+            :type-entity="stateTable.selectedTypeOrder"
+            :subtype-entity="[IzdType.material]"
+          />
 
           <div class="deficit-material__filters">
             <YFilterTag
@@ -34,7 +43,10 @@
                 type="contrast"
                 :is-show-entity="false"
                 :switches-type="[EnumEntityDeliveryItem.material]"
+                :selected-type="typeEntityLabel"
+                :selected-subtype="subtypeEntityLabel"
                 @unmount-change-entity-type="unmountChangeEntityType"
+                @unmount-change-entity-subtype="unmountChangeEntitySubType"
               />
             </div>
 
@@ -74,20 +86,41 @@ import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
-import { EnumEntityDeliveryItem } from '@pksep/zod-shared';
+import {
+  enumDeficit,
+  EnumEntityDeliveryItem,
+  InstansMaterial,
+  InstansTypeInstrument,
+  IzdType,
+  OrderTypeEnum,
+  statusWorkingsDeficit
+} from '@pksep/zod-shared';
 
 defineOptions({
   name: 'DeficitMaterial'
 });
+
+const props = defineProps<{
+  q?: string;
+  typeEntity?: EnumEntityDeliveryItem;
+  subtypeEntity?: InstansMaterial | InstansTypeInstrument;
+  statusWorking?: statusWorkingsDeficit;
+  statusDeficit?: enumDeficit;
+  ordersIds?: string[];
+  orderType?: OrderTypeEnum;
+}>();
 
 const {
   unmountSearch,
   callPagination,
   state: stateTable,
   fetchMaterials,
+  subtypeEntityLabel,
+  typeEntityLabel,
   unmountChangeStatusWorking,
   unmountChangeEnumDeficit,
-  unmountChangeEntityType
+  unmountChangeEntityType,
+  unmountChangeEntitySubType
 } = useDeficitMaterialTable({
   decorators: {
     fetch: calle => {
@@ -101,6 +134,19 @@ const {
         }
       };
     }
+  },
+  filters: {
+    searchValue: props.q,
+    selectedEntityType: props.typeEntity,
+    selectedEntitySubType: +props.subtypeEntity,
+    selectedStatusWorking: props.statusWorking,
+    selectedEnumDeficit: props.statusDeficit,
+    selectedOrderIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    selectedTypeOrder: props.orderType
   }
 });
 

@@ -506,6 +506,10 @@ th.deficit-material-table__th {
   width: 80px;
 }
 
+.deficit-material-table__th_quantity {
+  width: 100px;
+}
+
 .deficit-material-table__th_deficit {
   width: 90px;
 }

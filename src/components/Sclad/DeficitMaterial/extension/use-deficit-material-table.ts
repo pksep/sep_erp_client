@@ -1,6 +1,7 @@
 import useMaterials from '@/api/materials';
 import { ITagOption } from '@/components/interface';
 import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import useFilters from '@/extensions/filters/use-filter';
 import { useEdizmStore } from '@/stores/edizm';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
@@ -9,21 +10,98 @@ import {
   dateToFormat,
   enumDeficit,
   EnumEntityDeliveryItem,
+  InstansMaterial,
+  InstansTypeInstrument,
   IResponseRowsPagination,
   IUnitsMeasurement,
+  lessPlusNum,
   ModelEdizm,
   ModelMaterial,
+  ModelShipments,
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import { storeToRefs } from 'pinia';
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
-const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
+const useDeficitMaterialTable = (
+  options?: IExtenstionOptions & {
+    filters?: {
+      searchValue?: string;
+      selectedStatusWorking?: statusWorkingsDeficit;
+      selectedEnumDeficit?: enumDeficit;
+      selectedEntityType?: EnumEntityDeliveryItem;
+      selectedEntitySubType?:
+        | InstansMaterial
+        | InstansTypeInstrument
+        | undefined;
+      selectedTypeOrder?: OrderTypeEnum;
+      selectedOrderIds?: number[];
+    };
+  }
+) => {
   const { fetchDeficitMaterial } = useMaterials();
   const storeMeasurements = useEdizmStore();
+  const { setQueries } = useFilters();
 
   const { allEdizm } = storeToRefs(storeMeasurements);
+
+  const instrumentSwitch = [
+    {
+      label: 'Все',
+      value: InstansTypeInstrument.all
+    },
+    {
+      label: 'Инструмент',
+      value: InstansTypeInstrument.tools
+    },
+    {
+      label: 'Оснастка',
+      value: InstansTypeInstrument.accessories
+    },
+    {
+      label: 'Материальный инструмент',
+      value: InstansTypeInstrument.measuringTools
+    }
+  ];
+
+  const materialsSwitch = [
+    {
+      label: 'Все',
+      value: InstansMaterial.all
+    },
+    {
+      label: 'Материалы для деталей',
+      value: InstansMaterial.parts
+    },
+    {
+      label: 'Покупные детали',
+      value: InstansMaterial.purchased
+    },
+    {
+      label: 'Расходные материалы',
+      value: InstansMaterial.consumable
+    }
+  ];
+
+  const optionsSwitches: ISwtichItem<EnumEntityDeliveryItem>[] = [
+    {
+      label: 'Материалы',
+      value: EnumEntityDeliveryItem.material
+    },
+    {
+      label: 'Инструмент',
+      value: EnumEntityDeliveryItem.instrument
+    },
+    {
+      label: 'Оборудование',
+      value: EnumEntityDeliveryItem.equipment
+    },
+    {
+      label: 'Техника и инвентарь',
+      value: EnumEntityDeliveryItem.inventary
+    }
+  ];
 
   const state = reactive<{
     items: IDeficitMaterialItem[];
@@ -35,19 +113,33 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
     enumDeficit: ITagOption<enumDeficit>[];
     selectedEnumDeficit: enumDeficit;
     isCanFetch: boolean;
+    shipmentsIds: number[];
+    stockIds: number[];
     selectedEntityType: EnumEntityDeliveryItem;
+    selectedEntitySubType: InstansMaterial | InstansTypeInstrument | undefined;
     selectedTypeOrder: OrderTypeEnum;
-    selectedOrderIds: number[];
   }>({
     items: [],
     itemsTotalCount: 0,
     page: 0,
     isCanFetch: true,
     searchValue: '',
-    selectedStatusWorking: statusWorkingsDeficit.all,
-    selectedEnumDeficit: enumDeficit.all,
-    selectedEntityType: EnumEntityDeliveryItem.material,
-    selectedOrderIds: [],
+    shipmentsIds:
+      options?.filters?.selectedTypeOrder === OrderTypeEnum.buyer
+        ? options?.filters?.selectedOrderIds || []
+        : [],
+    stockIds:
+      options?.filters?.selectedTypeOrder === OrderTypeEnum.sclad
+        ? options?.filters?.selectedOrderIds || []
+        : [],
+    selectedStatusWorking:
+      options?.filters?.selectedStatusWorking || statusWorkingsDeficit.all,
+    selectedEnumDeficit:
+      options?.filters?.selectedEnumDeficit || enumDeficit.all,
+    selectedEntityType:
+      options?.filters?.selectedEntityType || EnumEntityDeliveryItem.material,
+    selectedEntitySubType:
+      options?.filters?.selectedEntitySubType || InstansMaterial.all,
     selectedTypeOrder: OrderTypeEnum.buyer,
     statusWorkings: [
       {
@@ -75,6 +167,28 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
     ]
   });
 
+  const typeEntityLabel = computed(() => {
+    return optionsSwitches.find(item => item.value === state.selectedEntityType)
+      ?.label;
+  });
+
+  const subtypeEntityLabel = computed(() => {
+    switch (state.selectedEntityType) {
+      case EnumEntityDeliveryItem.material:
+        return materialsSwitch.find(
+          item => item.value === state.selectedEntitySubType
+        )?.label;
+
+      case EnumEntityDeliveryItem.instrument:
+        return instrumentSwitch.find(
+          item => item.value === state.selectedEntitySubType
+        )?.label;
+
+      default:
+        return '';
+    }
+  });
+
   watch(
     [
       () => state.searchValue,
@@ -82,10 +196,18 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
       () => state.selectedEnumDeficit
     ],
     async () => {
-      if (state.isCanFetch) {
-        clearPagination();
-        await fetchMaterials();
-      }
+      setPath();
+      if (!state.isCanFetch) return;
+
+      clearPagination();
+      await fetchMaterials();
+    }
+  );
+
+  watch(
+    [() => state.selectedEntityType, () => state.selectedEntitySubType],
+    () => {
+      setPath();
     }
   );
 
@@ -155,7 +277,7 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
   };
 
   const getTableMaterialDeficitItem = (
-    material: ModelMaterial & { myQuantity?: number }
+    material: ModelMaterial & { myQuantity?: number; shipment?: ModelShipments }
   ): IDeficitMaterialItem => {
     const unit = getBaseUnit(material);
 
@@ -172,22 +294,27 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
       id: material.id,
       name: material.name,
       attention: material.attention,
-      dateShipment: material?.shipments?.date_shipments
-        ? dateToFormat(material?.shipments?.date_shipments)
+      dateShipment: material?.shipment?.date_shipments
+        ? dateToFormat(material?.shipment?.date_shipments)
         : '-',
-      dateUrgency: material?.shipments?.date_urgency
-        ? dateToFormat(material?.shipments?.date_urgency)
+      dateUrgency: material?.shipment?.date_by_urgency
+        ? dateToFormat(material?.shipment?.date_by_urgency)
         : '-',
       demand: material.deficit_by_sclad,
       myQunatity: material.myQuantity,
       minRemaining: material.min_remaining,
       description: material.description,
       recommendedRemaining: material.min_remaining * 3,
-      ordered: 0,
+      ordered: material.delivery_ordered,
       measurement: measurementLabel,
-      deficitWithProduction: 0,
-      realReamining: 0,
-      remaining: 0,
+      deficitWithProduction: lessPlusNum(
+        material.deficit + material.delivery_ordered
+      ),
+      realReamining:
+        material.delivery_ordered +
+        material.quantity -
+        material.shipments_kolvo,
+      remaining: material.quantity,
       status: 'тест',
       statusType: 'green',
       takingAccountEntity: 0
@@ -206,6 +333,21 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
 
   const unmountChangeEntityType = (value: EnumEntityDeliveryItem): void => {
     state.selectedEntityType = value;
+
+    if (
+      value !== EnumEntityDeliveryItem.material &&
+      value !== EnumEntityDeliveryItem.instrument
+    ) {
+      state.selectedEntitySubType = undefined;
+    }
+  };
+
+  const unmountChangeEntitySubType = (
+    value: InstansMaterial | InstansTypeInstrument
+  ): void => {
+    console.log('un', value);
+
+    state.selectedEntitySubType = value;
   };
 
   const unmountChangeStatusWorking = (value: statusWorkingsDeficit[]): void => {
@@ -221,11 +363,11 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
   const unmountSelectOrderFilter = (ids: number[]): void => {
     switch (state.selectedTypeOrder) {
       case OrderTypeEnum.buyer:
-        state.selectedOrderIds = ids;
+        state.shipmentsIds = ids;
         break;
 
       case OrderTypeEnum.sclad:
-        state.selectedOrderIds = ids;
+        state.stockIds = ids;
         break;
     }
   };
@@ -236,10 +378,30 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
     state.selectedTypeOrder = type;
   };
 
+  /**
+   * Подгружает все единицы измерения
+   */
   const loadMeasurements = async () => {
     if (allEdizm.value.length === 0) {
       await storeMeasurements.getAllEdizm();
     }
+  };
+
+  const setPath = (): void => {
+    const ordersIds =
+      state.selectedTypeOrder === OrderTypeEnum.buyer
+        ? state.shipmentsIds
+        : state.stockIds;
+
+    setQueries({
+      q: state.searchValue,
+      typeEntity: state.selectedEntityType,
+      subtypeEntity: state.selectedEntitySubType.toString(),
+      statusWorking: state.selectedStatusWorking,
+      statusDeficit: state.selectedEnumDeficit,
+      ordersIds: ordersIds.map(String),
+      orderType: state.selectedTypeOrder
+    });
   };
 
   onMounted(async () => {
@@ -256,10 +418,13 @@ const useDeficitMaterialTable = (options?: IExtenstionOptions) => {
     callPagination,
     state,
     unmountChangeEntityType,
+    unmountChangeEntitySubType,
     unmountChangeStatusWorking,
     unmountChangeEnumDeficit,
     unmountSelectOrderFilter,
-    unmountChangeTypeOrderFilter
+    unmountChangeTypeOrderFilter,
+    subtypeEntityLabel,
+    typeEntityLabel
   };
 };
 

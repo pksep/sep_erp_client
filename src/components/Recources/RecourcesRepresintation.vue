@@ -5,6 +5,7 @@
       :items="switchTypesEntity"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
       :theme="type"
+      :default-value="selectedType"
       @change="unmountSwitchEntityType"
     />
 
@@ -14,6 +15,7 @@
       :items="switchMaterialTypes"
       :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
       :theme="type"
+      :default-value="selectedSubtype"
       @change="unmountSwitchMaterialWithReset"
     />
 
@@ -23,9 +25,9 @@
       :items="switchInstrumentTypes"
       :data-testid="`${props.dataTestid}-SwitchInstrumentTypes`"
       :theme="type"
+      :default-value="selectedSubtype"
       @change="unmountSwitchInstrumentWithReset"
     />
-
     <RecourcesTables
       class="recources-represintation__table"
       :type="stateRecourcesTable.type"
@@ -188,14 +190,18 @@ const unmountSwitchMaterialWithReset = (
   filter: ISwitchEmitItem<InstansMaterial>
 ): void => {
   emit('unmount-select', null);
-  unmountSwitchMaterial(filter);
+  const key = unmountSwitchMaterial(filter);
+
+  emit('unmount-change-entity-subtype', key);
 };
 
 const unmountSwitchInstrumentWithReset = (
   filter: ISwitchEmitItem<InstansTypeInstrument>
 ): void => {
   emit('unmount-select', null);
-  unmountSwitchInstrument(filter);
+  const key = unmountSwitchInstrument(filter);
+
+  emit('unmount-change-entity-subtype', key);
 };
 
 /**
