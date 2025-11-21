@@ -38,6 +38,7 @@
       <ComplectationTable
         style="margin-bottom: 100px"
         v-if="state.fetchedAssemble?.cbed"
+        :collected="state.fetchedAssemble?.collected"
         :entity="state.fetchedAssemble?.cbed"
         :entity-type="state.fetchedAssemble?.type_izd"
         data-testid="ModalOperationPath-ComplectationTable"
