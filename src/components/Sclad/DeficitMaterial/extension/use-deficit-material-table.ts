@@ -422,6 +422,8 @@ const useDeficitMaterialTable = (
   /* Получение id выбранных заказов в фильтре заказа
    */
   const unmountSelectOrderFilter = (ids: number[]): void => {
+    console.log(ids);
+
     switch (state.selectedTypeOrder) {
       case OrderTypeEnum.buyer:
         state.shipmentsIds = ids;
@@ -472,20 +474,22 @@ const useDeficitMaterialTable = (
         ? state.shipmentsIds
         : state.stockIds;
 
-    setQueries({
-      q: state.searchValue,
-      sTypeEntity: state.selectedEntityType,
-      sSubtypeEntity: state.selectedEntitySubType.toString(),
-      statusWorking: state.selectedStatusWorking,
-      statusDeficit: state.selectedEnumDeficit,
-      ordersIds: ordersIds.map(String),
-      orderType: state.selectedTypeOrder,
-      entityTypeId: state.entityTypeId
-        ? state.entityTypeId.toString()
-        : undefined,
-      entitySubtypeId: state.entitySubtypeId
-        ? state.entitySubtypeId.toString()
-        : undefined
+    nextTick(() => {
+      setQueries({
+        q: state.searchValue,
+        sTypeEntity: state.selectedEntityType,
+        sSubtypeEntity: state.selectedEntitySubType.toString(),
+        statusWorking: state.selectedStatusWorking,
+        statusDeficit: state.selectedEnumDeficit,
+        ordersIds: ordersIds.map(String),
+        orderType: state.selectedTypeOrder,
+        entityTypeId: state.entityTypeId
+          ? state.entityTypeId.toString()
+          : undefined,
+        entitySubtypeId: state.entitySubtypeId
+          ? state.entitySubtypeId.toString()
+          : undefined
+      });
     });
   };
 

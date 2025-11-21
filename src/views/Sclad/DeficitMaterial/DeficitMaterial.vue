@@ -13,7 +13,6 @@
                 : stateTable.stockIds
             "
             :type-entity="stateTable.selectedTypeOrder"
-            :subtype-entity="[IzdType.material]"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
           />
