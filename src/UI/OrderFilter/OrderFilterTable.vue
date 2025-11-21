@@ -135,7 +135,7 @@ import {
 import OrderFilterTableRow from '@/UI/OrderFilter/OrderFilterTableRow.vue';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { OrderTypeEnum } from '@pksep/zod-shared';
-import { TableNew } from 'sep-yui';
+import { TableNew } from '@pksep/yui';
 import {
   computed,
   onMounted,

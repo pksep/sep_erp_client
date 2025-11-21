@@ -181,7 +181,8 @@ import {
   DateMethods,
   dateToFormat,
   ModelProductionTask,
-  ModelUser
+  ModelUser,
+  StockOrderType
 } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -247,6 +248,16 @@ const unmountAddPosition = async (): Promise<void> => {
   await init();
 };
 
+const calculateOperationPosition = (
+  operationPositions: any[]
+): { operationId: number; equipmentId: number; employeeId: number }[] => {
+  return operationPositions.map(operationPosition => ({
+    operationId: operationPosition.operation_id,
+    equipmentId: operationPosition.equipment_id,
+    employeeId: operationPosition.user_id
+  }));
+};
+
 /**
  * Обрабатывает смену позиций у производственной задачи
  * @param items
@@ -275,7 +286,7 @@ const unmountChangeQueue = (
     id: pos.id,
     type: pos.type,
     production_task_id: pos.production_task_id,
-    operation_positions: pos.operation_positions,
+    operation_positions: calculateOperationPosition(pos.operation_positions),
     quantity: +pos.quantity,
     idx: newIndex,
     ass_id: pos.ass_id,
@@ -295,7 +306,7 @@ const unmountChangeQuantity = (id: number, quantity: number): void => {
     id: pos.id,
     type: pos.type,
     production_task_id: pos.production_task_id,
-    operation_positions: pos.operation_positions,
+    operation_positions: calculateOperationPosition(pos.operation_positions),
     quantity: +pos.quantity,
     idx: pos.idx,
     ass_id: pos.ass_id,
@@ -407,13 +418,23 @@ const setItems = (): void => {
 
   state.items = state.task.workingPosition
     .sort((a, b) => a.idx - b.idx)
-    .map(item =>
-      getTableItem(
-        item,
-        state.task.working_type,
-        state.task.production_operation_pos.find(el => el.id === item.id)
-      )
-    )
+    .map(item => {
+      let operationPos;
+
+      if (state.task.working_type === StockOrderType.ass) {
+        operationPos = state.task.production_operation_pos.find(
+          el => el.ass_id === item.id
+        );
+      }
+
+      if (state.task.working_type === StockOrderType.metall) {
+        operationPos = state.task.production_operation_pos.find(
+          el => el.metall_id === item.id
+        );
+      }
+
+      return getTableItem(item, state.task.working_type, operationPos);
+    })
     .filter(item =>
       state.task.production_operation_pos.find(
         operation => operation[`${operation.type}_id`] === item.id
@@ -431,9 +452,7 @@ const setUsers = (): void => {
     const usersId = new Set();
 
     operationPositions.forEach(operation => {
-      operation.employeePositions.forEach(userPosition => {
-        usersId.add(userPosition.userId);
-      });
+      usersId.add(operation.user_id);
     });
 
     for (const userId of Array.from(usersId)) {

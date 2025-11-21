@@ -242,7 +242,7 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { ModelInstrument, ModelUser } from '@pksep/zod-shared';
 import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
-import type { OptionsObject } from 'sep-yui';
+import type { OptionsObject } from '@pksep/yui';
 import BasePage from '@/components/BasePage/BasePage.vue';
 
 const usersStore = useUsersStore();

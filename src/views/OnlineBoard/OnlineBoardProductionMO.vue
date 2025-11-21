@@ -43,7 +43,11 @@
       </YButton>
     </div>
 
-    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
+    <Loader
+      class="no-print"
+      data-testid="OnlineBoard-Loader"
+      v-if="state.loader"
+    />
   </BasePage>
 </template>
 
@@ -184,13 +188,19 @@ const printPage = () => {
         * {
           overflow: visible !important;
           height: auto !important;
+          position: static !important;
         }
         body {
-          zoom: 0.7;
+          zoom: 0.6;
         }
         .no-print{
           display: none !important;
         }
+
+        .filter > div {
+        flex-wrap: nowrap !important;
+        }
+
       }
     `
     });

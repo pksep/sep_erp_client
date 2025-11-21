@@ -458,6 +458,8 @@
         data-testid="ModalShipmentsToIzed-ModalWorker"
         @unmount-close="unmountCloseScladShipments"
         @unmount-delete-stock-order="unmountDeleteStockOrder"
+        @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+        @unmount-change-stock-order-item="unnmountChangeStockOrderItem"
       />
       <ModalNeedShipmentsToSclad
         :open="state.isShowBelongin"
@@ -494,13 +496,21 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
-import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
-import { EntityTypes, IzdType, dateToFormat } from '@pksep/zod-shared';
+import {
+  IModalShipmentsToIzedEmit,
+  IModalShipmentsToIzedProps
+} from '@/components/Sclad/interfaces/interfaces';
+import {
+  EntityTypes,
+  IzdType,
+  ModelStockOrder,
+  ModelStockOrderItem,
+  dateToFormat
+} from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useAuthStore } from '@/stores/auth';
-import { IYModalEmit } from '@/UI/interfaces/interfaces';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 
 const productStore = useProductStore();
@@ -511,7 +521,7 @@ const authStore = useAuthStore();
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
   open: undefined
 });
-const emit = defineEmits<IYModalEmit>();
+const emit = defineEmits<IModalShipmentsToIzedEmit>();
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -548,13 +558,28 @@ const destroyModalF = (): void => {
   emit('unmount-close');
 };
 
-const unmountDeleteStockOrder = (stockOrderId: number): void => {
+const unmountDeleteStockOrder = (stockOrder: ModelStockOrder): void => {
   state.stockOrders = state.stockOrders.filter(
-    item => item.stock_order_id !== stockOrderId
+    item => item.stock_order_id !== stockOrder.id
   );
 
   recalculateScladOrders(state.stockOrders);
   unmountCloseScladShipments();
+
+  emit('unmount-delete-stock-order', stockOrder);
+};
+
+const unmountDeleteStockOrderItem = (
+  stockOrderItem: ModelStockOrderItem
+): void => {
+  emit('unmount-delete-stock-order-item', stockOrderItem);
+};
+
+const unnmountChangeStockOrderItem = (
+  newItem: ModelStockOrderItem,
+  oldItem: ModelStockOrderItem
+): void => {
+  emit('unmount-change-stock-order-item', newItem, oldItem);
 };
 
 const openNeedsShipmentsToSclad = (): void => {

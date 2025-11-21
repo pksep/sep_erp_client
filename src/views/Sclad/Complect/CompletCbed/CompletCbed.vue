@@ -177,7 +177,7 @@ onMounted(async () => {
   overflow-y: hidden;
   grid-area: table;
   height: calc(100vh - 230px);
-  padding: 10px;
+  padding: 10px 10px 10px 10px;
   gap: 10px;
 
   border-radius: 10px;
@@ -191,6 +191,8 @@ onMounted(async () => {
 }
 
 .complect-cbed__table {
+  overflow: auto;
+  overflow-x: hidden;
   max-height: calc(100vh - 250px);
 }
 

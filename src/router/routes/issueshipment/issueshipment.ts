@@ -1,18 +1,16 @@
-import AddOrder from '@/views/IssueShipment/AddOrder.vue';
-import IssueShipment from '@/views/IssueShipment/IssueShipment.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const issueshipmentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'issueshipment',
-    component: IssueShipment
+    component: () => import('@/views/IssueShipment/IssueShipment.vue')
   },
 
   {
     path: 'add/:edit/:parent/:id/',
     name: 'issueshipment-add-order',
-    component: AddOrder,
+    component: () => import('@/views/IssueShipment/AddOrder.vue'),
     props: true,
     meta: { parent: '/issueshipment', title: 'Создание заказа' }
   },
@@ -20,7 +18,7 @@ const issueshipmentChildren: RouteRecordRaw[] = [
   {
     path: 'edit/:edit/:parent/:id/',
     name: 'issueshipment-edit-order',
-    component: AddOrder,
+    component: () => import('@/views/IssueShipment/AddOrder.vue'),
     props: true,
     meta: { title: 'Редактирование заказа' }
   }

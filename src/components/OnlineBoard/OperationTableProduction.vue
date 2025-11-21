@@ -252,14 +252,17 @@
               data-testid="OperationTable-Popover"
               :rowspan="productionItem.productionCount + 1"
               class="center no-print"
-              @click="openPopover(productionItem.id)"
+              @click="openPopover(`${productionItem.id}-${inx}`)"
               @click.stop
             >
               <div class="center_block">
                 <YPopover
                   tooltip="Производственные задания"
-                  :is-show="state.openPopover[productionItem.id]"
-                  @close="() => (state.openPopover[productionItem.id] = false)"
+                  :is-show="state.openPopover[`${productionItem.id}-${inx}`]"
+                  @close="
+                    () =>
+                      (state.openPopover[`${productionItem.id}-${inx}`] = false)
+                  "
                   :options="[
                     {
                       value: 'Производственные задания',
@@ -394,7 +397,11 @@
               class="center"
               v-if="props.workingType === StockOrderType.ass"
             >
-              {{ getLocalDateAndTime(productionItem.startTime, true) }}
+              {{
+                productionItem.startTime
+                  ? getLocalDateAndTime(productionItem.startTime, true)
+                  : '-'
+              }}
             </YTableTd>
 
             <!-- Дата плановой отгрузки -->
@@ -719,7 +726,7 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
     emit('unmount-change-operations', operations, state.assembleId);
 };
 
-const openPopover = (id: number): void => {
+const openPopover = (id: string): void => {
   if (!state.openPopover[id]) {
     state.openPopover = {};
   }

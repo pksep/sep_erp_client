@@ -1,4 +1,4 @@
-import { getFirstTime } from 'sep-yui';
+import { getFirstTime } from '@pksep/yui';
 
 export const getUTCDate = getFirstTime;
 

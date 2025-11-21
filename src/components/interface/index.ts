@@ -1,4 +1,4 @@
-import { OptionsObject } from 'sep-yui';
+import { OptionsObject } from '@pksep/yui';
 
 export interface IOption<T> {
   key: T;

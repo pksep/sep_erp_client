@@ -1,19 +1,16 @@
-import BaseEquipment from '@/views/Equipment/BaseEquipment.vue';
-import BaseEquipmentAdd from '@/views/Equipment/BaseEquipmentAdd.vue';
-import BaseEquipmentEdit from '@/views/Equipment/BaseEquipmentEdit.vue';
 import { RouteRecordRaw } from 'vue-router';
 
 const equipmentChildren: RouteRecordRaw[] = [
   {
     path: '',
     name: 'baseequipment',
-    component: BaseEquipment
+    component: () => import('@/views/Equipment/BaseEquipment.vue')
   },
 
   {
     path: 'edit/:copy/:id',
     name: 'equipment-edit',
-    component: BaseEquipmentEdit,
+    component: () => import('@/views/Equipment/BaseEquipmentEdit.vue'),
     props: true,
     meta: { title: 'Редактирование оборудования' }
   },
@@ -21,7 +18,7 @@ const equipmentChildren: RouteRecordRaw[] = [
   {
     path: 'add',
     name: 'equipment-add',
-    component: BaseEquipmentAdd,
+    component: () => import('@/views/Equipment/BaseEquipmentAdd.vue'),
     meta: { title: 'Создание оборудования' }
   }
 ];

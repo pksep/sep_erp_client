@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { isDate } from 'lodash';
-import type { IRangeForDatePicker } from 'sep-yui';
+import type { IRangeForDatePicker } from '@pksep/yui';
 
 const useCalendar = (
   options: {

@@ -136,7 +136,7 @@
 <script setup lang="ts">
 import { ITableProductionResultWorkProps } from '@/components/Production/interface';
 import { openInNewTab } from '@pksep/zod-shared';
-import { Table } from 'sep-yui';
+import { Table } from '@pksep/yui';
 import { computed, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { getTimeFromMinute } from '@/utils/time';
@@ -172,13 +172,17 @@ watch(
 );
 
 const handleDoubleClickRow = (userId: number): void => {
-  const startDate = props?.range?.start?.toString();
-  const endDate = props?.range?.end?.toString();
+  console.log(props.range);
+
+  const startDate =
+    props?.range?.start === null ? null : props?.range?.start?.toString();
+  const endDate =
+    props?.range?.end === null ? null : props?.range?.end?.toString();
 
   const route = router.resolve({
     name: 'resultwork',
     query: {
-      userId,
+      responsibleUserIds: [userId],
       startDate,
       endDate
     }

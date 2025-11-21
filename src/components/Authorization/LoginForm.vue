@@ -194,6 +194,7 @@ const login = (): void => {
 
   emits('unmount', {
     id: profile?.id,
+    tabel: state.data.tabel,
     login: state.data.login,
     password: state.data.password,
     saveSession: state.isSaveSession

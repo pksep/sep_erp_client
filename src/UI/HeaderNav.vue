@@ -3,9 +3,13 @@
     <div></div>
     <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
-      <div data-testid="Header-UserMenu-Message" class="header__icon">
+      <button
+        data-testid="Header-UserMenu-Message"
+        :class="[`header__icon`, { 'header__icon--active': state.open }]"
+        @click="openModal"
+      >
         <YIcon name="message" />
-      </div>
+      </button>
       <div
         data-testid="Header-UserMenu-Notification"
         class="header__icon notification"
@@ -23,6 +27,19 @@
     </div>
   </header>
   <Teleport to="body">
+    <YModal
+      class="header__chat-modal"
+      position="center"
+      :open="state.open"
+      @close="closeModal"
+    >
+      <!-- eslint-disable-next-line vue/html-self-closing-->
+      <chat-container
+        :user.prop="getUser"
+        :baseUrl.prop="baseUrl"
+        class="chat-button__container"
+      ></chat-container>
+    </YModal>
     <QrAuth
       :open="state.authQrModalOpen"
       @unmount-close="() => (state.authQrModalOpen = false)"
@@ -39,16 +56,38 @@ import { $tt } from '@/utils/translate';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
-import { MenuTypeEnum } from 'sep-yui';
+import '@pksep/chat-core';
+import { MenuTypeEnum } from '@pksep/yui';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const { getLoadFile } = useFile();
 
 const state = reactive({
+  open: false,
   authQrModalOpen: false,
   getAuth: computed(() => authStore.getAuth)
 });
+
+const getUser = computed(() => ({
+  id: String(state.getAuth?.id),
+  nickname: state.getAuth?.tabel || '',
+  name: state.getAuth?.login || '',
+  avatarUrl: state.getAuth.avatar,
+  avatarAlt: 'User GetAuthAlt'
+}));
+
+const baseUrl = computed(
+  () => import.meta.env.VITE_CHAT_MASTRA_URL ?? 'http://localhost:4111'
+);
+
+const openModal = () => {
+  state.open = true;
+};
+
+const closeModal = () => {
+  state.open = false;
+};
 
 const context = computed(() => ({
   user: {
@@ -184,6 +223,28 @@ watch(
   &.notification {
     margin-right: 5px;
   }
+}
+
+.header__icon:hover,
+.header__icon--active {
+  color: var(--text-blue);
+}
+
+.chat-button__container {
+  --size-right-menu: 404px;
+  --size-left-menu: 345px;
+  --default-width: 90dvw;
+  --default-height: 90dvh;
+}
+
+.header__chat-modal > :deep(.modal-yui-kit__modal-content) {
+  width: 90vw;
+}
+
+button {
+  all: unset;
+  cursor: pointer;
+  z-index: 4;
 }
 
 @media screen and (width < 768px) {

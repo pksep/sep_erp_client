@@ -1,5 +1,10 @@
 <template>
-  <ModalRight v-bind="props" @close="closeModal" class="modal-description">
+  <ModalRight
+    v-bind="props"
+    width="587px"
+    @close="closeModal"
+    class="modal-description"
+  >
     <template #title>Примечание</template>
     <YTextarea
       readonly

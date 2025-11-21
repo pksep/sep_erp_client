@@ -124,35 +124,46 @@
                   id="assembly-table-popover"
                   :data-testid="`${props.dataTestid}-TableHead-Popover`"
                 />
-                <YTableTh
+
+                <template
                   v-for="(item, inx) in state.assemblyTableHeaderItems"
                   :key="inx"
-                  :id="`assembly-table-${item.label}`"
-                  class="assembly__table-th"
-                  :class="[
-                    `assembly__table-${item.label}`,
-                    {
-                      'assembly__table-checked': state.checkColumns.has(
-                        item.label
-                      ),
-                      'no-print': !state.checkColumns.has(item.label)
-                    }
-                  ]"
-                  :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
                 >
-                  <YTooltip
-                    v-if="item.labelTooltip"
-                    size="small"
-                    type="black"
-                    position="top-right"
-                    :hint="$tt(`assembleTable.${item.labelTooltip}`)"
+                  <YTableTh
+                    v-if="
+                      type === AssemblyTableTypeEnum.assemblySclad
+                        ? item.label !== 'startTime'
+                          ? true
+                          : false
+                        : true
+                    "
+                    :id="`assembly-table-${item.label}`"
+                    class="assembly__table-th"
+                    :class="[
+                      `assembly__table-${item.label}`,
+                      {
+                        'assembly__table-checked': state.checkColumns.has(
+                          item.label
+                        ),
+                        'no-print': !state.checkColumns.has(item.label)
+                      }
+                    ]"
+                    :data-testid="`${props.dataTestid}-TableHead-${toPascalCase(item.label)}`"
                   >
-                    {{ $tt(`assembleTable.${item.label}`) }}
-                  </YTooltip>
-                  <template v-else>
-                    {{ $tt(`assembleTable.${item.label}`) }}
-                  </template>
-                </YTableTh>
+                    <YTooltip
+                      v-if="item.labelTooltip"
+                      size="small"
+                      type="black"
+                      position="top-right"
+                      :hint="$tt(`assembleTable.${item.labelTooltip}`)"
+                    >
+                      {{ $tt(`assembleTable.${item.label}`) }}
+                    </YTooltip>
+                    <template v-else>
+                      {{ $tt(`assembleTable.${item.label}`) }}
+                    </template>
+                  </YTableTh>
+                </template>
               </YHeadTableRow>
             </template>
 
@@ -306,6 +317,28 @@
                   :data-testid="`${props.dataTestid}-TableBody-TdKolvo`"
                 >
                   {{ assemble.ordered }}
+                </YTableTd>
+
+                <!-- Начало работ -->
+                <YTableTd
+                  v-if="type === AssemblyTableTypeEnum.assembly"
+                  data-testid="OperationTable-tdStartTime"
+                  class="center"
+                >
+                  {{ getLocalDateAndTime(assemble.startTime, true) }}
+                </YTableTd>
+
+                <!-- Расчётная дата изготовления -->
+                <YTableTd
+                  data-testid="OperationTable-tdEstimateDate"
+                  class="center"
+                >
+                  {{
+                    getLocalDateAndTime(
+                      calculateEndDate(new Date(), assemble.totalTime),
+                      true
+                    )
+                  }}
                 </YTableTd>
 
                 <YTableTd
@@ -676,7 +709,8 @@ import {
   IzdType,
   ProductionOperationType,
   precentWorksAsOperation,
-  ModelAssemble
+  ModelAssemble,
+  calculateEndDate
 } from '@pksep/zod-shared';
 import { ExportTypesEnum } from '@/UI/ExportTable/interface/interface';
 import type { IParentItems } from '@/UI/interfaces/parent-filter';
@@ -689,6 +723,7 @@ import {
 import ShiftTransition from '@/UI/Transitions/ShiftTransition.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import printJS from 'print-js';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1516,8 +1551,13 @@ td.assembly__td-type {
 
   th.assembly__table-datePlanOrdered,
   th.assembly__table-ordered,
-  th.assembly__table-dateByUrgency {
+  th.assembly__table-dateByUrgency,
+  th.assembly__table-startTime {
     width: 100px;
+  }
+
+  th.assembly__table-estimateDate {
+    width: 120px;
   }
 
   th.assembly__table-operations {
