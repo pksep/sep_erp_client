@@ -20,6 +20,7 @@ const useRecourcesSubtypeTable = (
   filters: {
     type: () => EnumEntityDeliveryItem;
     instance?: () => InstansMaterial | InstansTypeInstrument;
+    selectedTypeId?: number;
   },
   options?: IExtenstionOptions
 ) => {
@@ -48,7 +49,7 @@ const useRecourcesSubtypeTable = (
     page: 0,
     searchString: '',
     items: [],
-    selectedTypeId: null
+    selectedTypeId: filters.selectedTypeId || null
   });
 
   watch(

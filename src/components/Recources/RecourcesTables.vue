@@ -7,6 +7,7 @@
       :type
       :instance
       :items="typeItems"
+      :selected-id="selectedTypeId"
       :data-testid="`${props.dataTestid}-Table-Type`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.type, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.type, value)"
@@ -20,6 +21,7 @@
       :type
       :instance
       :items="subtypeItems"
+      :selected-id="selectedSubtypeId"
       :data-testid="`${props.dataTestid}-Table-Subtype`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.subtype, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.subtype, value)"

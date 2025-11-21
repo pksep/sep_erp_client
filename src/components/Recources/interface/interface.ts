@@ -60,6 +60,8 @@ export interface IRecourcesRepresintationProps extends IDataTestidProp {
   switchesType?: EnumEntityDeliveryItem[];
   selectedType?: string;
   selectedSubtype?: string;
+  selectedTypeId?: number;
+  selectedSubtypeId?: number;
 }
 
 export interface IRecourcesRepresintationEmit {
@@ -80,6 +82,8 @@ export interface IRecourcesTablesProps extends IDataTestidProp {
   subtypeItems: IRecourceSubtypeItem[];
   entityItems: IRecourceItem[];
   hidenIds?: number[];
+  selectedTypeId?: number;
+  selectedSubtypeId?: number;
   // Показывать ли таблицу сущностей
   isShowEntity?: boolean;
 }
@@ -99,6 +103,7 @@ export interface IRecourcesTableProps<T extends { id: number; name: string }>
   hidenIds?: number[];
   searchString?: string;
   searchPlaceholder?: string;
+  selectedId?: number;
 }
 
 export interface IRecourcesTableEmit<T extends { id: number }>

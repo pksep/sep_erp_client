@@ -47,8 +47,12 @@
                 :switches-type="[EnumEntityDeliveryItem.material]"
                 :selected-type="typeEntityLabel"
                 :selected-subtype="subtypeEntityLabel"
+                :selected-type-id="stateTable.entityTypeId"
+                :selected-subtype-id="stateTable.entitySubtypeId"
                 @unmount-change-entity-type="unmountChangeEntityType"
                 @unmount-change-entity-subtype="unmountChangeEntitySubType"
+                @unmount-select-subtype="unmountSelectEntitySubtype"
+                @unmount-select-type="unmountSelectEntityType"
               />
             </div>
 
@@ -105,12 +109,14 @@ defineOptions({
 
 const props = defineProps<{
   q?: string;
-  typeEntity?: EnumEntityDeliveryItem;
-  subtypeEntity?: InstansMaterial | InstansTypeInstrument;
+  sTypeEntity?: EnumEntityDeliveryItem;
+  sSubtypeEntity?: InstansMaterial | InstansTypeInstrument;
   statusWorking?: statusWorkingsDeficit;
   statusDeficit?: enumDeficit;
   ordersIds?: string[];
   orderType?: OrderTypeEnum;
+  entityTypeId?: string;
+  entitySubtypeId?: string;
 }>();
 
 const {
@@ -125,7 +131,9 @@ const {
   unmountChangeEntityType,
   unmountChangeEntitySubType,
   unmountSelectOrderFilter,
-  unmountChangeTypeOrderFilter
+  unmountChangeTypeOrderFilter,
+  unmountSelectEntitySubtype,
+  unmountSelectEntityType
 } = useDeficitMaterialTable({
   decorators: {
     fetch: calle => {
@@ -142,8 +150,10 @@ const {
   },
   filters: {
     searchValue: props.q,
-    selectedEntityType: props.typeEntity,
-    selectedEntitySubType: +props.subtypeEntity,
+    selectedEntityType: props.sTypeEntity,
+    selectedEntitySubType: props.sSubtypeEntity
+      ? +props.sSubtypeEntity
+      : undefined,
     selectedStatusWorking: props.statusWorking,
     selectedEnumDeficit: props.statusDeficit,
     selectedOrderIds: props.ordersIds
@@ -151,7 +161,9 @@ const {
         ? props.ordersIds.map(order => Number(order))
         : [Number(props.ordersIds)]
       : undefined,
-    selectedTypeOrder: props.orderType
+    selectedTypeOrder: props.orderType,
+    entityTypeId: +props.entityTypeId,
+    entitySubtypeId: +props.entitySubtypeId
   }
 });
 

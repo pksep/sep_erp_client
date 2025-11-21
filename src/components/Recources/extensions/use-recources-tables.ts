@@ -20,6 +20,9 @@ import { reactive } from 'vue';
 const useRecourcesTables = (
   options?: IExtenstionOptions & {
     switches?: EnumEntityDeliveryItem[];
+    filters?: {
+      selectedTypeId?: number;
+    };
   },
   isLoadEntity: boolean = true
 ) => {
@@ -102,7 +105,8 @@ const useRecourcesTables = (
         } else {
           return state.instumentType;
         }
-      }
+      },
+      selectedTypeId: options?.filters?.selectedTypeId
     },
     options
   );

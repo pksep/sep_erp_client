@@ -1,5 +1,9 @@
 import useMaterials from '@/api/materials';
 import { ITagOption } from '@/components/interface';
+import {
+  TRecourceSubype,
+  TRecourceType
+} from '@/components/Recources/interface/interface';
 import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import useFilters from '@/extensions/filters/use-filter';
 import { ISwtichItem } from '@/extensions/interface/interface';
@@ -38,6 +42,8 @@ const useDeficitMaterialTable = (
         | undefined;
       selectedTypeOrder?: OrderTypeEnum;
       selectedOrderIds?: number[];
+      entityTypeId?: number;
+      entitySubtypeId?: number;
     };
   }
 ) => {
@@ -119,6 +125,8 @@ const useDeficitMaterialTable = (
     selectedEntityType: EnumEntityDeliveryItem;
     selectedEntitySubType: InstansMaterial | InstansTypeInstrument | undefined;
     selectedTypeOrder: OrderTypeEnum;
+    entityTypeId: number | undefined;
+    entitySubtypeId: number | undefined;
   }>({
     items: [],
     itemsTotalCount: 0,
@@ -142,6 +150,8 @@ const useDeficitMaterialTable = (
     selectedEntitySubType:
       options?.filters?.selectedEntitySubType || InstansMaterial.all,
     selectedTypeOrder: OrderTypeEnum.buyer,
+    entitySubtypeId: options?.filters?.entitySubtypeId || undefined,
+    entityTypeId: options?.filters?.entityTypeId || undefined,
     statusWorkings: [
       {
         label: 'Заказано',
@@ -175,10 +185,15 @@ const useDeficitMaterialTable = (
 
   const subtypeEntityLabel = computed(() => {
     switch (state.selectedEntityType) {
-      case EnumEntityDeliveryItem.material:
-        return materialsSwitch.find(
+      case EnumEntityDeliveryItem.material: {
+        const label = materialsSwitch.find(
           item => item.value === state.selectedEntitySubType
         )?.label;
+
+        console.log(label);
+
+        return label;
+      }
 
       case EnumEntityDeliveryItem.instrument:
         return instrumentSwitch.find(
@@ -196,7 +211,9 @@ const useDeficitMaterialTable = (
       () => state.selectedStatusWorking,
       () => state.selectedEnumDeficit,
       () => state.shipmentsIds,
-      () => state.stockIds
+      () => state.stockIds,
+      () => state.entityTypeId,
+      () => state.entitySubtypeId
     ],
     async () => {
       setPath();
@@ -234,13 +251,18 @@ const useDeficitMaterialTable = (
     IResponseRowsPagination<ModelMaterial>
   > => {
     const fetch = async (): Promise<IResponseRowsPagination<ModelMaterial>> => {
+      const typeMaterialIds = state.entityTypeId ? [state.entityTypeId] : [];
+      const subTypeMaterialIds = state.entitySubtypeId
+        ? [state.entitySubtypeId]
+        : [];
+
       const result = await fetchDeficitMaterial({
         statusWorking: state.selectedStatusWorking,
         statusDeficit: state.selectedEnumDeficit,
         shipmentIds: [],
         materialIds: [],
-        typeMaterialIds: [],
-        subTypeMaterialIds: [],
+        typeMaterialIds,
+        subTypeMaterialIds,
         searchString: state.searchValue,
         page: state.page
       });
@@ -398,6 +420,24 @@ const useDeficitMaterialTable = (
   };
 
   /**
+   * Обрабатывает выбор типа сущности
+   * @param type
+   */
+  const unmountSelectEntityType = (type: TRecourceType | null): void => {
+    state.entityTypeId = type?.id;
+  };
+
+  /**
+   * Обрабатывает выбор подтипа сущности
+   * @param subtype
+   */
+  const unmountSelectEntitySubtype = (
+    subtype: TRecourceSubype | null
+  ): void => {
+    state.entitySubtypeId = subtype?.id;
+  };
+
+  /**
    * Подгружает все единицы измерения
    */
   const loadMeasurements = async () => {
@@ -414,19 +454,23 @@ const useDeficitMaterialTable = (
 
     setQueries({
       q: state.searchValue,
-      typeEntity: state.selectedEntityType,
-      subtypeEntity: state.selectedEntitySubType.toString(),
+      sTypeEntity: state.selectedEntityType,
+      sSubtypeEntity: state.selectedEntitySubType.toString(),
       statusWorking: state.selectedStatusWorking,
       statusDeficit: state.selectedEnumDeficit,
       ordersIds: ordersIds.map(String),
-      orderType: state.selectedTypeOrder
+      orderType: state.selectedTypeOrder,
+      entityTypeId: state.entityTypeId
+        ? state.entityTypeId.toString()
+        : undefined,
+      entitySubtypeId: state.entitySubtypeId
+        ? state.entitySubtypeId.toString()
+        : undefined
     });
   };
 
   onMounted(async () => {
     await loadMeasurements();
-
-    console.log(allEdizm.value);
   });
 
   return {
@@ -442,6 +486,8 @@ const useDeficitMaterialTable = (
     unmountChangeEnumDeficit,
     unmountSelectOrderFilter,
     unmountChangeTypeOrderFilter,
+    unmountSelectEntityType,
+    unmountSelectEntitySubtype,
     subtypeEntityLabel,
     typeEntityLabel
   };

@@ -233,11 +233,17 @@ const scaldChildren: RouteRecordRaw[] = [
       // Тип заказов
       orderType: route.query.orderType,
 
-      // Тип материала
-      typeEntity: route.query.typeEntity,
+      // Тип свитчера сущности
+      sTypeEntity: route.query.sTypeEntity,
 
-      // Подтип материала
-      subtypeEntity: route.query.subtypeEntity
+      // Подтип свитчера сущности
+      sSubtypeEntity: route.query.sSubtypeEntity,
+
+      // id выбранного типа
+      entityTypeId: route.query.entityTypeId,
+
+      // id выбранного подтипа
+      entitySubtypeId: route.query.entitySubtypeId
     })
   },
 

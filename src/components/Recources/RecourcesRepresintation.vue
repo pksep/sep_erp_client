@@ -30,13 +30,15 @@
     />
     <RecourcesTables
       class="recources-represintation__table"
-      :type="stateRecourcesTable.type"
       :instance
+      :hiden-ids
+      :is-show-entity
+      :type="stateRecourcesTable.type"
       :type-items="stateType.items"
       :subtype-items="stateSubtype.items"
       :entity-items="stateEntity.items"
-      :hiden-ids
-      :is-show-entity
+      :selected-type-id="selectedTypeId"
+      :selected-subtype-id="selectedSubtypeId"
       :data-testid="`${props.dataTestid}-RecourcesTables`"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
@@ -104,7 +106,13 @@ const {
   unmountSearchSubtype,
   unmountSearchType,
   unmountSearchEntity
-} = useRecourcesTables({ switches: props.switchesType }, props.isShowEntity);
+} = useRecourcesTables(
+  {
+    switches: props.switchesType,
+    filters: { selectedTypeId: props.selectedTypeId }
+  },
+  props.isShowEntity
+);
 
 const unmountScroll = (type: EnumRecourceTable, event: Event): void => {
   switch (type) {
