@@ -177,7 +177,7 @@
       <YSearch
         v-model="state.searchValue"
         class="deficit-cbed-table__search"
-        placeholder="Поиск по артикулу и наименованию"
+        placeholder="Поиск по обозначению и наименованию"
         show-history
         :data-testid="`${dataTestid}-Search`"
         @enter="unmountSearch"
