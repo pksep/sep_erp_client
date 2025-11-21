@@ -95,7 +95,6 @@ import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMate
 import {
   enumDeficit,
   EnumEntityDeliveryItem,
-  IzdType,
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
