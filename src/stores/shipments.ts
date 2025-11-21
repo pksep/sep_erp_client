@@ -174,7 +174,7 @@ export const useShipmentStore = defineStore('shipments', {
       });
       if (!res) return null;
 
-      this.allShipmentsPagination(res);
+      // this.allShipmentsPagination(res);
       return res;
     },
 
