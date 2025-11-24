@@ -1,4 +1,5 @@
-import { ITableEmit } from '@/UI/interfaces/interfaces';
+import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
+import { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
   ModelProductionTask,
@@ -92,4 +93,24 @@ export interface ITaskTableEmit extends ITableEmit {
 
 export interface IExecutiveContentEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
+}
+
+export interface ITablePTByEntityItem {
+  id: number;
+  type: IzdType;
+  name: string;
+  designation: string;
+  demand: number;
+  deficit: number;
+}
+
+export interface ITablePTByEntityTask {
+  id: number;
+  startTime: string;
+  dateExecution: string;
+  items: ITablePTByEntityItem[];
+}
+
+export interface ITablePTByEntityProps extends ITableProps, IDataTestidProp {
+  tasks: ITablePTByEntityTask[];
 }
