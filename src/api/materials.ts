@@ -21,8 +21,24 @@ const useMaterials = () => {
     return result;
   };
 
+  /**
+   * Возвращает родительские ПЗ по id материала
+   * @param id
+   * @returns
+   */
+  const fetchGetRelativesProductionTask = async (id: number) => {
+    const res = await serverApi.get(
+      `/material/relatives/production/task/${id}`,
+      {
+        parsed: true
+      }
+    );
+    return res;
+  };
+
   return {
-    fetchDeficitMaterial
+    fetchDeficitMaterial,
+    fetchGetRelativesProductionTask
   };
 };
 

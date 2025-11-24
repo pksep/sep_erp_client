@@ -1,4 +1,9 @@
-import { ITableEmit, ITableProps } from '@/UI/interfaces/interfaces';
+import {
+  IAttentionState,
+  IDiscontinuedState,
+  ITableEmit,
+  ITableProps
+} from '@/UI/interfaces/interfaces';
 import { IDataTestidProp } from '@/utils/types/types';
 import {
   IzdType,
@@ -95,9 +100,12 @@ export interface IExecutiveContentEmit {
   (e: 'unmount-changed-idx', id: number, idx: number): void;
 }
 
-export interface ITablePTByEntityItem {
+export interface ITablePTByEntityItem
+  extends IAttentionState,
+    IDiscontinuedState {
   id: number;
   type: IzdType;
+  typeLabel: string;
   name: string;
   designation: string;
   demand: number;

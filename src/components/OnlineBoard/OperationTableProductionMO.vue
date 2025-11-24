@@ -257,7 +257,7 @@
                 {
                   value: 'ПЗ по родителям',
                   function: () => {
-                    state.isShowProductionTaskByParentsModal = true;
+                    handleClickOnParentPT(item.detalId);
                   }
                 }
               ]"
@@ -547,7 +547,7 @@
         <ModalProductionTaskByParents
           :open="state.isShowProductionTaskByParentsModal"
           :type="IzdType.detal"
-          :id="4962"
+          :id="state.selectDetalId"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>
@@ -647,6 +647,17 @@ const unmountChangeOperations = (operations: ModelOperation[]): void => {
     emit('unmount-change-operations', operations, state.metaloworkingId);
 };
 
+/**
+ * Обрабатывает клик по дейсвтию "ПЗ по родителям"
+ *
+ * Открывает модальное окно со список пз родителей
+ * @param id
+ */
+const handleClickOnParentPT = (id: number): void => {
+  state.selectDetalId = id;
+  state.isShowProductionTaskByParentsModal = true;
+};
+
 const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
   const operations = item.detalTechProcess?.operations || [];
   const differenseSize = getMaxLengthOperation.value - operations?.length;
@@ -691,6 +702,7 @@ const unmountCloseModal = (): void => {
   state.showOperationPathModal = false;
   state.isShowOrdersModal = false;
   state.isShowProductionTaskByParentsModal = false;
+  state.selectDetalId = null;
 };
 
 const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {

@@ -1,72 +1,70 @@
 <template>
-  <YTable class="table-pt-by-entity">
-    <!-- <template #colspan>
-      <col class="table-pt-by-entity__col table-pt-by-entity__col_number" />
-
-      <col class="table-pt-by-entity__col table-pt-by-entity__col_pt-number" />
-
-      <col class="table-pt-by-entity__col table-pt-by-entity__col_start-time" />
-
-      <col
-        class="table-pt-by-entity__col table-pt-by-entity__col_execution-date"
-      />
-
-      <col class="table-pt-by-entity__col table-pt-by-entity__col_type" />
-
-      <col class="table-pt-by-entity__col table-pt-by-entity__col_name" />
-
-      <col
-        class="table-pt-by-entity__col table-pt-by-entity__col_designation"
-      />
-
-      <col class="table-pt-by-entity__col table-pt-by-entity__col_demand" />
-
-      <col class="table-pt-by-entity__col table-pt-by-entity__col_deficit" />
-    </template> -->
-
+  <YTable class="table-pt-by-entity" :data-testid>
     <template #head>
-      <YHeadTableRow class="table-pt-by-entity__head-row">
-        <YTableTh class="table-pt-by-entity__th table-pt-by-entity__th_number">
+      <YHeadTableRow
+        class="table-pt-by-entity__head-row"
+        :data-testid="`${dataTestid}-HeadRow`"
+      >
+        <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_number"
+          :data-testid="`${dataTestid}-HeadRow-ThNumber`"
+        >
           №
         </YTableTh>
 
         <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_pt-number"
+          :data-testid="`${dataTestid}-HeadRow-ThPTNumber`"
         >
           Номер ПЗ
         </YTableTh>
 
         <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_start-time"
+          :data-testid="`${dataTestid}-HeadRow-ThStartTime`"
         >
           Начало работ
         </YTableTh>
 
         <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_execution-date"
+          :data-testid="`${dataTestid}-HeadRow-ThExecutionDate`"
         >
           Дата выполнения
         </YTableTh>
 
-        <YTableTh class="table-pt-by-entity__th table-pt-by-entity__th_type">
+        <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_type"
+          :data-testid="`${dataTestid}-HeadRow-ThType`"
+        >
           Тип
         </YTableTh>
 
-        <YTableTh class="table-pt-by-entity__th table-pt-by-entity__th_name">
+        <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_name"
+          :data-testid="`${dataTestid}-HeadRow-ThName`"
+        >
           Наименование
         </YTableTh>
 
         <YTableTh
           class="table-pt-by-entity__th table-pt-by-entity__th_designation"
+          :data-testid="`${dataTestid}-HeadRow-ThDesignation`"
         >
           Обозначение
         </YTableTh>
 
-        <YTableTh class="table-pt-by-entity__th table-pt-by-entity__th_demand">
+        <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_demand"
+          :data-testid="`${dataTestid}-HeadRow-ThDemand`"
+        >
           Потребность по ПЗ
         </YTableTh>
 
-        <YTableTh class="table-pt-by-entity__th table-pt-by-entity__th_deficit">
+        <YTableTh
+          class="table-pt-by-entity__th table-pt-by-entity__th_deficit"
+          :data-testid="`${dataTestid}-HeadRow-ThDeficit`"
+        >
           Дефицит по ПЗ
         </YTableTh>
       </YHeadTableRow>
@@ -74,11 +72,15 @@
 
     <template #body>
       <template v-for="(task, idx) of tasks" :key="task.id">
-        <YTableRow class="table-pt-by-entity__row table-pt-by-entity__row_pt">
+        <YTableRow
+          class="table-pt-by-entity__row table-pt-by-entity__row_pt"
+          :data-testid="`${dataTestid}-Row${task.id}`"
+        >
           <!-- № -->
           <YTableTd
             class="table-pt-by-entity__td center"
             :rowspan="task.items.length + 1 || 2"
+            :data-testid="`${dataTestid}-Row${task.id}-Number`"
           >
             {{ idx + 1 }}
           </YTableTd>
@@ -87,6 +89,7 @@
           <YTableTd
             class="table-pt-by-entity__td center"
             :rowspan="task.items.length + 1 || 2"
+            :data-testid="`${dataTestid}-Row${task.id}-PTNumber`"
           >
             {{ task.id }}
           </YTableTd>
@@ -95,14 +98,16 @@
           <YTableTd
             class="table-pt-by-entity__td center"
             :rowspan="task.items.length + 1 || 2"
+            :data-testid="`${dataTestid}-Row${task.id}-StartTime`"
           >
-            {{ dateToFormat(task.startTime) }}
+            {{ getLocalDateAndTime(task.startTime) }}
           </YTableTd>
 
           <!-- Дата выполнения -->
           <YTableTd
             class="table-pt-by-entity__td center"
             :rowspan="task.items.length + 1 || 2"
+            :data-testid="`${dataTestid}-Row${task.id}-ExecutionDate`"
           >
             {{ dateToFormat(task.dateExecution) }}
           </YTableTd>
@@ -112,26 +117,57 @@
           v-for="item in task.items"
           class="table-pt-by-entity__row table-pt-by-entity__row_entity"
           :key="`${task.id}-${item.id}`"
+          :data-testid="`${dataTestid}-Row${task.id}+${item.id}`"
         >
           <!-- Тип -->
-          <YTableTd class="table-pt-by-entity__td">
-            {{ item.type }}
+          <YTableTd
+            class="table-pt-by-entity__td"
+            :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Type`"
+          >
+            <div
+              class="table-pt-by-entity__wrapper"
+              :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Type-Wrapper`"
+            >
+              <YBadges
+                disabled
+                class="table-pt-by-entity__badges"
+                type="contrast-blue"
+                :text="item.typeLabel"
+                :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Type-Wrapper-Badges`"
+              />
+            </div>
           </YTableTd>
 
           <!-- Наименование -->
-          <YTableTd class="table-pt-by-entity__td">
-            <TableNameCell class="table-pt-by-entity__name-cell">
+          <YTableTd
+            class="table-pt-by-entity__td"
+            :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Name`"
+            @click="handleClickOnName(item)"
+          >
+            <TableNameCell
+              class="table-pt-by-entity__name-cell"
+              :attention="item.attention"
+              :discontinued="item.discontinued"
+              :description="item.description"
+              :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Name-Cell`"
+            >
               {{ item.name }}
             </TableNameCell>
           </YTableTd>
 
           <!-- Обозначение -->
-          <YTableTd class="table-pt-by-entity__td">
+          <YTableTd
+            class="table-pt-by-entity__td"
+            :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Designation`"
+          >
             {{ item.designation }}
           </YTableTd>
 
           <!-- Потребность по ПЗ -->
-          <YTableTd class="table-pt-by-entity__td center">
+          <YTableTd
+            class="table-pt-by-entity__td center"
+            :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Demand`"
+          >
             {{ item.demand }}
           </YTableTd>
 
@@ -141,19 +177,43 @@
             :class="{
               'table-pt-by-entity__td_deficit': item.deficit < 0
             }"
+            :data-testid="`${dataTestid}-Row${task.id}+${item.id}-Deficit`"
           >
             {{ item.deficit }}
           </YTableTd>
         </YTableRow>
       </template>
+
+      <Teleport to="body">
+        <ModalCbed
+          :open="state.isShowCbedModal"
+          :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalCbed`"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalProduct
+          :open="state.isShowProductModal"
+          :id="state.selectedId"
+          :data-testid="`${dataTestid}-ModalProduct`"
+          @unmount="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
-import { ITablePTByEntityProps } from '@/components/ProductionTask/interface';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import {
+  ITablePTByEntityItem,
+  ITablePTByEntityProps
+} from '@/components/ProductionTask/interface';
 import TableNameCell from '@/UI/Table/TableNameCell.vue';
-import { dateToFormat } from '@pksep/zod-shared';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
+import { dateToFormat, IzdType } from '@pksep/zod-shared';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'TablePTByEntity'
@@ -162,6 +222,36 @@ defineOptions({
 withDefaults(defineProps<ITablePTByEntityProps>(), {
   dataTestid: 'TablePTByEntity'
 });
+
+const state = reactive<{
+  selectedId: number | null;
+  isShowCbedModal: boolean;
+  isShowProductModal: boolean;
+}>({
+  selectedId: null,
+  isShowCbedModal: false,
+  isShowProductModal: false
+});
+
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowProductModal = false;
+  state.selectedId = null;
+};
+
+const handleClickOnName = (item: ITablePTByEntityItem): void => {
+  state.selectedId = item.id;
+
+  switch (item.type) {
+    case IzdType.product:
+      state.isShowProductModal = true;
+      break;
+
+    case IzdType.cbed:
+      state.isShowCbedModal = true;
+      break;
+  }
+};
 </script>
 
 <style scoped>
@@ -224,5 +314,10 @@ th.table-pt-by-entity__th {
 
 .table-pt-by-entity__td_deficit {
   color: var(--red6);
+}
+
+.table-pt-by-entity__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>
