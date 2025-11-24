@@ -13,11 +13,7 @@
           data-testid="DeficitCbed-Filters-OrderFilter"
           :subtype-entity="[IzdType.cbed]"
           :type-entity="stateTable.typeEntity"
-          :selected-ids="
-            stateTable.shipmentsIds.length
-              ? stateTable.shipmentsIds
-              : stateTable.stockIds
-          "
+          :selected-ids="staticOrderIds"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
         />
@@ -111,6 +107,7 @@ const props = defineProps<{
 const {
   fetchCbedDeficit,
   state: stateTable,
+  staticOrderIds,
   unmountSearch,
   unmountPaginate,
   callPagination,

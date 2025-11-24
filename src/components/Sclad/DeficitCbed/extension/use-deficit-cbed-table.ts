@@ -97,6 +97,9 @@ const useDeficitCbedTable = (
     ]
   });
 
+  // используется для первой иницилизации фильтра по заказам, при переходе на страницу с сохраненными query параметрами
+  const staticOrderIds = options?.filters?.ordersIds || [];
+
   watch(
     [
       () => state.searchValue,
@@ -186,7 +189,8 @@ const useDeficitCbedTable = (
           shipment =>
             state.shipmentsIds.includes(shipment.id) && shipment.product
         )
-        .map(shipment => shipment.product.id);
+        .flatMap(shipment => shipment.cbeds)
+        .map(cbed => cbed.id);
 
       shipmentsIds = state.shipmentsIds;
 
@@ -476,6 +480,7 @@ const useDeficitCbedTable = (
 
   return {
     state,
+    staticOrderIds,
     fetchCbedDeficit,
     clearPagination,
     callPagination,
