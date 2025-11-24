@@ -16,7 +16,7 @@
     "@openim/wasm-client-sdk": "3.8.3-patch.10",
     "@pksep/chat-core": "link:local-packages/chat-core",
     "@pksep/reqi": "^0.0.22",
-    "@pksep/yui": "^0.1.134",
+    "@pksep/yui": "^0.1.138",
     "@pksep/zod-shared": "^0.0.492",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.15.0",

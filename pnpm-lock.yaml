@@ -24,8 +24,8 @@ importers:
         specifier: ^0.0.22
         version: 0.0.22
       '@pksep/yui':
-        specifier: ^0.1.134
-        version: 0.1.134(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
+        specifier: ^0.1.138
+        version: 0.1.138(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
       '@pksep/zod-shared':
         specifier: ^0.0.492
         version: 0.0.492
@@ -592,8 +592,8 @@ packages:
   '@pksep/reqi@0.0.22':
     resolution: {integrity: sha512-nHXMJPhETl7vG0zFYAB5f94Ei3B1XS3EWvKVMPJkazsN0ekTCgvHmh48lE8J60cXQds40fAzHx+BayTo/1IhiA==}
 
-  '@pksep/yui@0.1.134':
-    resolution: {integrity: sha512-AFHwNtsAWe0SRW5Lr6yW8LPwIV5SxBnmrIZeJ0G8nef4OsTW8P4Iyaltd04Pq8rKe19naMKS/ZbHX58pCmDeQw==}
+  '@pksep/yui@0.1.138':
+    resolution: {integrity: sha512-rhVvNGcZmfMl7HMgSeG2nWED5xXup80zjPftX1/BxPu5hfYvmGNjuU4jrn3kOuWqYOK8tMb0UVvzLjQO55VaFw==}
     peerDependencies:
       vue: '>=3'
 
@@ -4335,7 +4335,7 @@ snapshots:
       '@sep-erp-server/zod-shared': 0.0.462
       content-type: 1.0.5
 
-  '@pksep/yui@0.1.134(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))':
+  '@pksep/yui@0.1.138(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))':
     dependencies:
       '@floating-ui/vue': 1.1.9(vue@3.5.24(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.8

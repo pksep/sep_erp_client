@@ -100,18 +100,8 @@ const closeModal = () => {
   state.open = false;
 };
 
-const audio = new Audio('/audio/new-message.mp3');
-
 const updateNotificationCount = (ev: CustomEvent<unknown>) => {
   state.notificationCount = ev.detail[0] || 0;
-
-  if (!state.open) {
-    audio.currentTime = 0;
-
-    audio.play().catch(err => console.warn(err));
-  } else {
-    console.log('Audio not unlocked yet, wait for user interaction.');
-  }
 };
 
 const context = computed(() => ({
