@@ -7,11 +7,7 @@
         <div class="deficit-material__body">
           <OrderFilter
             class="deficit-material__order"
-            :selected-ids="
-              stateTable.shipmentsIds.length
-                ? stateTable.shipmentsIds
-                : stateTable.stockIds
-            "
+            :selected-ids="staticOrderIds"
             :type-entity="stateTable.selectedTypeOrder"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
@@ -119,6 +115,7 @@ const {
   unmountSearch,
   callPagination,
   state: stateTable,
+  staticOrderIds,
   fetchMaterials,
   subtypeEntityLabel,
   typeEntityLabel,

@@ -178,6 +178,9 @@ const useDeficitMaterialTable = (
     ]
   });
 
+  // Используется для первой инициализации ids в фильтре по заказам, при сохраненных id в query
+  const staticOrderIds = options?.filters?.selectedOrderIds || [];
+
   const typeEntityLabel = computed(() => {
     return optionsSwitches.find(item => item.value === state.selectedEntityType)
       ?.label;
@@ -504,6 +507,7 @@ const useDeficitMaterialTable = (
     unmountSearch,
     callPagination,
     state,
+    staticOrderIds,
     unmountChangeEntityType,
     unmountChangeEntitySubType,
     unmountChangeStatusWorking,
