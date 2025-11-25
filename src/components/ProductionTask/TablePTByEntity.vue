@@ -100,7 +100,7 @@
             :rowspan="task.items.length + 1 || 2"
             :data-testid="`${dataTestid}-Row${task.id}-StartTime`"
           >
-            {{ getLocalDateAndTime(task.startTime) }}
+            {{ getLocalDateAndTime(task.startTime, true) }}
           </YTableTd>
 
           <!-- Дата выполнения -->

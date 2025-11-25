@@ -78,7 +78,7 @@
               class="modal-production-task-by-parents__label-title"
               :data-testid="`${dataTestid}-Content-BlockInfo-LabelDemandByPTParents-LabelTitle`"
             >
-              Потребность по ПЗ родителям:
+              Потребность по ПЗ родителей:
             </div>
 
             <div
@@ -97,7 +97,7 @@
               class="modal-production-task-by-parents__label-title"
               :data-testid="`${dataTestid}-Content-BlockInfo-LabelDeficitByPTParents-LabelTitle`"
             >
-              Дефицит по ПЗ родителям:
+              Дефицит по ПЗ родителей:
             </div>
 
             <div
