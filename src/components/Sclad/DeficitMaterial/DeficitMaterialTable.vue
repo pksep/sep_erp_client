@@ -204,6 +204,7 @@
                 @change="
                   (isSelect: boolean) => handleChangeSelectItem(isSelect, item)
                 "
+                @click.stop
               />
             </div>
           </YTableTd>
