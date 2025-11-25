@@ -186,143 +186,180 @@
     </template>
 
     <template #body>
-      <YTableRow
-        v-for="(item, idx) in state.items"
-        class="deficit-material-table__row"
-        :key="item.id"
-        @click="handleChangeSelectItem(!item.isSelected, item)"
-      >
-        <!-- checkbox -->
-        <YTableTd class="deficit-material-table__td">
-          <div class="deficit-material-table__wrapper">
-            <YCheckbox
-              v-model="item.isSelected"
-              class="deficit-material-table__checkbox"
-              size="small"
-              @change="
-                (isSelect: boolean) => handleChangeSelectItem(isSelect, item)
-              "
-            />
-          </div>
-        </YTableTd>
-
-        <!-- popover -->
-        <YTableTd
-          class="deficit-material-table__td"
-          @click.stop="togglePopover(item.id, $event)"
+      <template v-for="(item, idx) in state.items" :key="item.id">
+        <YTableRow
+          class="deficit-material-table__row deficit-material-table__row_item"
+          @click="handleChangeSelectItem(!item.isSelected, item)"
         >
-          <div class="deficit-material-table__wrapper">
-            <YPopover
-              class="deficit-material-table__popover"
-              :is-show="statePopover.popoverOpen[item.id]"
-              :options="item.popover"
-              @close="closePopover(item.id)"
-            />
-          </div>
-        </YTableTd>
-
-        <!-- № -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ idx + 1 }}
-        </YTableTd>
-
-        <!-- Наименование -->
-        <YTableTd
-          class="deficit-material-table__td link"
-          @click.stop="handleClickOnName(item)"
-        >
-          <TableNameCell
-            class="deficit-material-table__name-cell"
-            :attention="item.attention"
-            :description="item.description"
-            :discontinued="item.discontinued"
+          <!-- checkbox -->
+          <YTableTd
+            class="deficit-material-table__td"
+            :rowspan="item.unitItems?.length + 1"
           >
-            {{ item.name }}
-          </TableNameCell>
-        </YTableTd>
+            <div class="deficit-material-table__wrapper">
+              <YCheckbox
+                v-model="item.isSelected"
+                class="deficit-material-table__checkbox"
+                size="small"
+                @change="
+                  (isSelect: boolean) => handleChangeSelectItem(isSelect, item)
+                "
+              />
+            </div>
+          </YTableTd>
 
-        <!-- Дата по срочности -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.dateUrgency }}
-        </YTableTd>
+          <!-- popover -->
+          <YTableTd
+            class="deficit-material-table__td"
+            :rowspan="item.unitItems?.length + 1"
+            @click.stop="togglePopover(item.id, $event)"
+          >
+            <div class="deficit-material-table__wrapper">
+              <YPopover
+                class="deficit-material-table__popover"
+                tooltip="Заказы и др."
+                :is-show="statePopover.popoverOpen[item.id]"
+                :options="item.popover"
+                @close="closePopover(item.id)"
+              />
+            </div>
+          </YTableTd>
 
-        <!-- Дата плановой отгрузки -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.dateShipment }}
-        </YTableTd>
+          <!-- № -->
+          <YTableTd
+            class="deficit-material-table__td center"
+            :rowspan="item.unitItems?.length + 1"
+          >
+            {{ idx + 1 }}
+          </YTableTd>
 
-        <!-- ЕИ -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.measurement }}
-        </YTableTd>
+          <!-- Наименование -->
+          <YTableTd
+            class="deficit-material-table__td link"
+            :rowspan="item.unitItems?.length + 1"
+            @click.stop="handleClickOnName(item)"
+          >
+            <TableNameCell
+              class="deficit-material-table__name-cell"
+              :attention="item.attention"
+              :description="item.description"
+              :discontinued="item.discontinued"
+            >
+              {{ item.name }}
+            </TableNameCell>
+          </YTableTd>
 
-        <!-- Дефицит -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.deficit }}
-        </YTableTd>
+          <!-- Дата по срочности -->
+          <YTableTd
+            class="deficit-material-table__td center"
+            :rowspan="item.unitItems?.length + 1"
+          >
+            {{ item.dateUrgency }}
+          </YTableTd>
 
-        <!-- Потребность по заказам склада -->
-        <YTableTd
-          class="deficit-material-table__td center link"
-          @click.stop="handleClickOnDemand(item)"
+          <!-- Дата плановой отгрузки -->
+          <YTableTd
+            class="deficit-material-table__td center"
+            :rowspan="item.unitItems?.length + 1"
+          >
+            {{ item.dateShipment }}
+          </YTableTd>
+        </YTableRow>
+
+        <YTableRow
+          v-for="unit of item.unitItems"
+          class="deficit-material-table__row deficit-material-table__row_unit"
+          :key="`${item.id}-${unit.measurement}`"
         >
-          {{ item.demand }}
-        </YTableTd>
+          <!-- ЕИ -->
+          <YTableTd class="deficit-material-table__td center">
+            {{ unit.measurement }}
+          </YTableTd>
 
-        <!-- Остаток -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.remaining }}
-        </YTableTd>
+          <!-- Дефицит -->
+          <YTableTd
+            class="deficit-material-table__td center"
+            :class="{
+              'deficit-material-table__td_deficit': unit.deficit < 0
+            }"
+          >
+            {{ unit.deficit }}
+          </YTableTd>
 
-        <!-- С учетом прихода сб, изд, д -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.takingAccountEntity }}
-        </YTableTd>
+          <!-- Потребность по заказам склада -->
+          <YTableTd
+            class="deficit-material-table__td center link"
+            @click.stop="handleClickOnDemand(item)"
+          >
+            {{ unit.demand }}
+          </YTableTd>
 
-        <!-- Статус -->
-        <YTableTd class="deficit-material-table__td">
-          <YBadges
-            class="deficit-material-table__badges"
-            disabled
-            :text="item.status"
-            :type="item.statusType"
-          />
-        </YTableTd>
+          <!-- Остаток -->
+          <YTableTd class="deficit-material-table__td center">
+            {{ unit.remaining }}
+          </YTableTd>
 
-        <!-- Минимальный остаток -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.minRemaining }}
-        </YTableTd>
+          <!-- С учетом прихода сб, изд, д -->
+          <YTableTd class="deficit-material-table__td center">
+            {{ unit.takingAccountEntity }}
+          </YTableTd>
 
-        <!-- Рекомендуемый остаток -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.recommendedRemaining }}
-        </YTableTd>
+          <!-- Статус -->
+          <YTableTd class="deficit-material-table__td">
+            <YBadges
+              class="deficit-material-table__badges"
+              disabled
+              :text="unit.status"
+              :type="unit.statusType"
+            />
+          </YTableTd>
 
-        <!-- СВОЕ -->
-        <YTableTd class="deficit-material-table__td">
-          <YInputNumber
-            class="deficit-material-table__input minor"
-            size="small"
-            v-model="item.myQunatity"
-          />
-        </YTableTd>
+          <!-- Минимальный остаток -->
+          <YTableTd class="deficit-material-table__td center">
+            {{ unit.minRemaining }}
+          </YTableTd>
 
-        <!-- Заказано -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.ordered }}
-        </YTableTd>
+          <!-- Рекомендуемый остаток -->
+          <YTableTd class="deficit-material-table__td center">
+            {{ unit.recommendedRemaining }}
+          </YTableTd>
 
-        <!-- Дефицит с учетоим производства -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.deficitWithProduction }}
-        </YTableTd>
+          <!-- СВОЕ -->
+          <YTableTd class="deficit-material-table__td">
+            <YInputNumber
+              class="deficit-material-table__input minor"
+              size="small"
+              v-model="unit.myQuantity"
+            />
+          </YTableTd>
 
-        <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
-        <YTableTd class="deficit-material-table__td center">
-          {{ item.realReamining }}
-        </YTableTd>
-      </YTableRow>
+          <!-- Заказано -->
+          <YTableTd class="deficit-material-table__td center">
+            {{ unit.ordered }}
+          </YTableTd>
+
+          <!-- Дефицит с учетоим производства -->
+          <YTableTd
+            class="deficit-material-table__td center"
+            :class="{
+              'deficit-material-table__td_deficit':
+                unit.deficitWithProduction < 0
+            }"
+          >
+            {{ unit.deficitWithProduction }}
+          </YTableTd>
+
+          <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
+          <YTableTd
+            class="deficit-material-table__td center"
+            :class="{
+              'deficit-material-table__td_deficit': unit.realReamining < 0
+            }"
+          >
+            {{ unit.realReamining }}
+          </YTableTd>
+        </YTableRow>
+      </template>
 
       <Teleport to="body">
         <ModalMaterialInformation
@@ -608,7 +645,34 @@ th.deficit-material-table__th {
 .deficit-material-table__row {
 }
 
+.deficit-material-table__row_item:first-child:has(
+    + .deficit-material-table__row_unit
+  )
+  + .deficit-material-table__row_unit
+  .deficit-material-table__td {
+  border-top: 0.5px transparent solid;
+}
+
+.deficit-material-table__row_unit .deficit-material-table__td {
+  border-left: 0.5px var(--border-grey) solid;
+}
+
+:is(
+    .deficit-material-table__row_item:has(+ .deficit-material-table__row_unit),
+    .deficit-material-table__row_item:has(
+        + .deficit-material-table__row_unit
+          + .deficit-material-table__row_unit:last-child
+      )
+  )
+  .deficit-material-table__td {
+  border-bottom: 0.5px var(--border-grey) solid;
+}
+
 .deficit-material-table__td {
+}
+
+.deficit-material-table__td_deficit {
+  color: var(--red6);
 }
 
 .deficit-material-table__wrapper {

@@ -21,11 +21,11 @@ export interface ITableMaterialProps extends IDataTestidProp {
   sortByWorkings: string;
 }
 
-export interface IDeficitMaterialItem extends ITableItemState {
-  id: number;
-  name: string;
-  dateUrgency: string;
-  dateShipment: string;
+export interface IDeficitMaterialUnitItem {
+  myQuantity: number;
+  deficitWithProduction: number;
+  realReamining: number;
+  ordered: number;
   measurement: string;
   deficit: number;
   demand: number;
@@ -35,10 +35,14 @@ export interface IDeficitMaterialItem extends ITableItemState {
   statusType: 'red' | 'green';
   minRemaining: number;
   recommendedRemaining: number;
-  myQunatity: number;
-  ordered: number;
-  deficitWithProduction: number;
-  realReamining: number;
+}
+
+export interface IDeficitMaterialItem extends ITableItemState {
+  id: number;
+  name: string;
+  dateUrgency: string;
+  dateShipment: string;
+  unitItems: IDeficitMaterialUnitItem[];
 }
 
 export interface IDeficitMaterialItemWithActions

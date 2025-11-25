@@ -4,7 +4,10 @@ import {
   TRecourceSubype,
   TRecourceType
 } from '@/components/Recources/interface/interface';
-import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import {
+  IDeficitMaterialItem,
+  IDeficitMaterialUnitItem
+} from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import useFilters from '@/extensions/filters/use-filter';
 import { ISwtichItem } from '@/extensions/interface/interface';
 import { useEdizmStore } from '@/stores/edizm';
@@ -332,12 +335,60 @@ const useDeficitMaterialTable = (
   const getTableMaterialDeficitItem = (
     material: ModelMaterial & { myQuantity?: number; shipment?: ModelShipments }
   ): IDeficitMaterialItem => {
+    const units: IDeficitMaterialUnitItem[] = [];
     const unit = getBaseUnit(material);
+
+    if (unit.unitTypeId !== 1) {
+      const psc = material.units_measurement.find(
+        unit => unit.unitTypeId === 1
+      );
+
+      if (psc) {
+        units.push(getUnitItem(material, psc));
+      }
+    }
+    units.push(getUnitItem(material, unit));
+
+    return {
+      id: material.id,
+      name: material.name,
+      attention: material.attention,
+      dateShipment: material?.shipment?.date_shipments
+        ? dateToFormat(material?.shipment?.date_shipments)
+        : '-',
+      dateUrgency: material?.shipment?.date_by_urgency
+        ? dateToFormat(material?.shipment?.date_by_urgency)
+        : '-',
+      description: material.description,
+      unitItems: units
+    };
+  };
+
+  const getBaseUnit = (material: ModelMaterial): IUnitsMeasurement | null => {
+    const baseUnit = material.units_measurement.find(unit => unit.isBase);
+
+    return baseUnit || null;
+  };
+
+  const getUnitItem = (
+    material: ModelMaterial & {
+      myQuantity?: number;
+      shipment?: ModelShipments;
+    },
+    unit: IUnitsMeasurement
+  ): IDeficitMaterialUnitItem => {
+    const deficit = material.deficit * unit.convertRate;
+    const quantity = material.quantity * unit.convertRate;
+    const shipmentsKolvo = material.shipments_kolvo * unit.convertRate;
+    const deliveryOrdered = material.delivery_ordered * unit.convertRate;
+    const deficitBySclad = material.deficit_by_sclad * unit.convertRate;
+    const minRemaining = material.min_remaining * unit.convertRate;
+    const myQuantity = material.myQuantity * unit.convertRate;
+    const realRemaining = deliveryOrdered + quantity - shipmentsKolvo;
 
     const measurement: ModelEdizm = unit
       ? allEdizm.value.find(ed => ed.id === unit.unitTypeId)
       : null;
-
     const measurementLabel = measurement
       ? $tt('unitDefignation', measurement.short_name)
       : 'шт';
@@ -356,41 +407,20 @@ const useDeficitMaterialTable = (
     }
 
     return {
-      deficit: material.deficit,
-      id: material.id,
-      name: material.name,
-      attention: material.attention,
-      dateShipment: material?.shipment?.date_shipments
-        ? dateToFormat(material?.shipment?.date_shipments)
-        : '-',
-      dateUrgency: material?.shipment?.date_by_urgency
-        ? dateToFormat(material?.shipment?.date_by_urgency)
-        : '-',
-      demand: material.deficit_by_sclad,
-      myQunatity: material.myQuantity,
-      minRemaining: material.min_remaining,
-      description: material.description,
-      recommendedRemaining: material.min_remaining * 3,
-      ordered: material.delivery_ordered,
+      deficit: deficit,
+      deficitWithProduction: lessPlusNum(deliveryOrdered + deficit),
+      demand: deficitBySclad,
       measurement: measurementLabel,
-      deficitWithProduction: lessPlusNum(
-        material.deficit + material.delivery_ordered
-      ),
-      realReamining:
-        material.delivery_ordered +
-        material.quantity -
-        material.shipments_kolvo,
-      remaining: material.quantity,
+      minRemaining,
+      myQuantity,
+      ordered: deliveryOrdered,
+      realReamining: realRemaining,
+      recommendedRemaining: minRemaining * 3,
+      remaining: quantity,
       status,
       statusType,
       takingAccountEntity: 0
     };
-  };
-
-  const getBaseUnit = (material: ModelMaterial): IUnitsMeasurement | null => {
-    const baseUnit = material.units_measurement.find(unit => unit.isBase);
-
-    return baseUnit || null;
   };
 
   const unmountSearch = (value: string): void => {
