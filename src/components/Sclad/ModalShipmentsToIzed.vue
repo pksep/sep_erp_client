@@ -502,7 +502,6 @@ import {
 } from '@pksep/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalRight from '@/UI/ModalRight.vue';
-import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import useMaterials from '@/api/materials';
