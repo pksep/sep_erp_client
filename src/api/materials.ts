@@ -21,8 +21,21 @@ const useMaterials = () => {
     return result;
   };
 
+  /**
+   * Возвращает материал с заказами покупателей и заказами склада
+   * @param id
+   * @returns
+   */
+  const fetchShipmentAndOrders = async (id: number): Promise<ModelMaterial> => {
+    const result = await serverApi.get(`/material/shipments/${id}`, {
+      parsed: true
+    });
+    return result;
+  };
+
   return {
-    fetchDeficitMaterial
+    fetchDeficitMaterial,
+    fetchShipmentAndOrders
   };
 };
 

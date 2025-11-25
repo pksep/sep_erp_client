@@ -2,15 +2,14 @@
   <ModalRight
     class="modal-shipments-to-ized"
     width="758px"
-    :open="state.openModal"
     data-testid="ModalShipmentsToIzed-RightMenu-Modal"
+    :open="state.openModal"
+    :loader="state.loader"
     @close="destroyModalF"
   >
     <template #title> {{ $t('orderList.title') }} </template>
 
     <template #default>
-      <Loader v-if="state.loader" data-testid="ModalShipmentsToIzed-Loader" />
-
       <section
         class="modal-shipments-to-ized__section"
         :data-testid="props.dataTestid"
@@ -32,18 +31,13 @@
               {{ state.izdels?.name }}
             </span>
 
-            <YTooltip hint="Копировать" position="top-right">
-              <YIcon
-                class="modal-shipments-to-ized__copy"
-                name="copy"
-                width="24"
-                height="24"
-                @click="copyToClipboard(state.izdels?.name)"
-              />
-            </YTooltip>
+            <CopyIcon :content="state.izdels.name" />
           </div>
 
-          <p class="modal-shipments-to-ized__info">
+          <p
+            v-if="type !== EntityTypes.material"
+            class="modal-shipments-to-ized__info"
+          >
             <span class="modal-shipments-to-ized__info-designation">
               {{ $t('orderList.info.designation') }}:
             </span>
@@ -55,16 +49,7 @@
               {{ state.izdels?.designation }}
             </span>
 
-            <YTooltip hint="Копировать" position="top-right">
-              <YIcon
-                v-if="state.izdels?.designation"
-                class="modal-shipments-to-ized__copy"
-                name="copy"
-                width="24"
-                height="24"
-                @click="copyToClipboard(state.izdels?.designation)"
-              />
-            </YTooltip>
+            <CopyIcon :content="state.izdels?.designation" />
           </p>
 
           <div
@@ -109,9 +94,9 @@
           </span>
 
           <template v-if="state.shipmentsList.length">
-            <YTableNew data-testid="ModalShipmentsToIzed-Table-Buyers">
+            <YTable data-testid="ModalShipmentsToIzed-Table-Buyers">
               <template #head>
-                <YHeadTableRowNew
+                <YHeadTableRow
                   data-testid="ModalShipmentsToIzed-Thead-RowBuyers"
                 >
                   <YTableTh
@@ -155,11 +140,11 @@
                   >
                     {{ $t('orderList.table.headers.deficit') }}
                   </YTableTh>
-                </YHeadTableRowNew>
+                </YHeadTableRow>
               </template>
 
               <template #body>
-                <YTableRowNew
+                <YTableRow
                   v-for="shipment of state.shipmentsList"
                   :key="shipment?.id"
                   class="modal-shipments-to-ized__row"
@@ -208,12 +193,16 @@
                   <YTableTd
                     class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DeficitByShipments"
+                    :class="{
+                      'modal-shipments-to-ized__td_deficit':
+                        shipment?.deficitByShipments < 0
+                    }"
                   >
                     {{ shipment?.deficitByShipments }}
                   </YTableTd>
-                </YTableRowNew>
+                </YTableRow>
               </template>
-            </YTableNew>
+            </YTable>
 
             <p
               class="modal-shipments-to-ized__count"
@@ -233,7 +222,7 @@
         </div>
 
         <div
-          v-if="!props.onlyByerOrder"
+          v-if="!props.onlyByerOrder && type !== EntityTypes.material"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ScladOrders"
         >
@@ -245,9 +234,9 @@
           </p>
 
           <template v-if="state.stockOrders.length">
-            <YTableNew data-testid="ModalShipmentsToIzed-Table-Sclad">
+            <YTable data-testid="ModalShipmentsToIzed-Table-Sclad">
               <template #head>
-                <YHeadTableRowNew
+                <YHeadTableRow
                   data-testid="ModalShipmentsToIzed-Thead-RowSclad"
                 >
                   <YTableTh
@@ -256,28 +245,32 @@
                   >
                     {{ $t('orderList.table.headers.number') }}
                   </YTableTh>
+
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Date"
                   >
                     {{ $t('orderList.table.headers.dateOrder') }}
                   </YTableTh>
+
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"
                   >
                     {{ $t('orderList.table.headers.countProduct') }}
                   </YTableTh>
+
                   <YTableTh
                     class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Capitalized"
                   >
                     {{ $t('orderList.table.headers.arrivedOnOrder') }}
                   </YTableTh>
-                </YHeadTableRowNew>
+                </YHeadTableRow>
               </template>
+
               <template #body>
-                <YTableRowNew
+                <YTableRow
                   v-for="work of state.stockOrders"
                   :key="work.id"
                   class="modal-shipments-to-ized__row"
@@ -315,9 +308,9 @@
                   >
                     {{ work.count_create }}
                   </YTableTd>
-                </YTableRowNew>
+                </YTableRow>
               </template>
-            </YTableNew>
+            </YTable>
 
             <div
               class="modal-shipments-to-ized__counts"
@@ -351,7 +344,7 @@
         </div>
 
         <div
-          v-if="!props.onlyByerOrder"
+          v-if="!props.onlyByerOrder && type !== EntityTypes.material"
           class="modal-shipments-to-ized__block"
           data-testid="ModalShipmentsToIzed-ProductionTask"
         >
@@ -362,12 +355,12 @@
             {{ $t('orderList.blockTitle.productionTasks') }}
           </p>
 
-          <YTableNew
+          <YTable
             v-if="state.productionTasks.length"
             data-testid="ModalShipmentsToIzed-ProductionTask-Table"
           >
             <template #head>
-              <YHeadTableRowNew
+              <YHeadTableRow
                 data-testid="ModalShipmentsToIzed-ProductionTask-Row"
               >
                 <YTableTh
@@ -397,10 +390,10 @@
                 >
                   {{ $t('orderList.table.headers.pz') }}
                 </YTableTh>
-              </YHeadTableRowNew>
+              </YHeadTableRow>
             </template>
             <template #body>
-              <YTableRowNew
+              <YTableRow
                 v-for="task of state.productionTasks"
                 :key="task.id"
                 class="modal-shipments-to-ized__row"
@@ -417,7 +410,7 @@
                   class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
                 >
-                  {{ new Date(task.due_data).toLocaleDateString('ru-RU') }}
+                  {{ dateToFormat(task.due_data) }}
                 </YTableTd>
 
                 <YTableTd
@@ -432,9 +425,9 @@
                 >
                   {{ 0 }}
                 </YTableTd>
-              </YTableRowNew>
+              </YTableRow>
             </template>
-          </YTableNew>
+          </YTable>
 
           <span
             v-else
@@ -512,11 +505,16 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import { useAuthStore } from '@/stores/auth';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
+import useMaterials from '@/api/materials';
+import { isClientError } from '@pksep/reqi';
+import { showMessage } from '@/utils';
+import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
+const { fetchShipmentAndOrders } = useMaterials();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {
   open: undefined
@@ -613,61 +611,86 @@ const unmountCloseModal = (): void => {
 
 const computedShipments = async (): Promise<void> => {
   state.loader = true;
-  let WI = [];
-  switch (props.type) {
-    case EntityTypes.detal:
-      {
-        state.izdels = await detalStore.getOneDetal({ id: props.id });
-        const { shipments, stock_orders_items } =
-          await detalStore.fetchGetShipmentsAndOrders(props.id);
-        WI = stock_orders_items || [];
-        state.shipmentsList = shipments || [];
-      }
-      break;
-    case EntityTypes.cbed:
-      {
-        state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
-        const { shipments, stock_orders_items } =
-          await cbedStore.fetchGetShipmentsAndOrders(props.id);
-        WI = stock_orders_items || [];
-        state.shipmentsList = shipments || [];
-      }
-      break;
-    case EntityTypes.product:
-      {
-        state.izdels = await productStore.getAllProductById({
-          id: props.id
-        });
-        const { shipments, stock_orders_items } =
-          await productStore.fetchIncludesProduct({
-            id: state.izdels?.id,
-            includes: ['shipments', 'stock_orders_items']
+
+  try {
+    let WI = [];
+    switch (props.type) {
+      case EntityTypes.detal:
+        {
+          state.izdels = await detalStore.getOneDetal({ id: props.id });
+          const { shipments, stock_orders_items } =
+            await detalStore.fetchGetShipmentsAndOrders(props.id);
+          WI = stock_orders_items || [];
+          state.shipmentsList = shipments || [];
+        }
+        break;
+      case EntityTypes.cbed:
+        {
+          state.izdels = await cbedStore.getOneCbEdById({ id: props.id });
+          const { shipments, stock_orders_items } =
+            await cbedStore.fetchGetShipmentsAndOrders(props.id);
+          WI = stock_orders_items || [];
+          state.shipmentsList = shipments || [];
+        }
+        break;
+      case EntityTypes.product:
+        {
+          state.izdels = await productStore.getAllProductById({
+            id: props.id
           });
-        WI = stock_orders_items || [];
-        state.shipmentsList = shipments || [];
-      }
-      break;
-    default:
-      state.loader = false;
-    // return destroyModalF();
+          const { shipments, stock_orders_items } =
+            await productStore.fetchIncludesProduct({
+              id: state.izdels?.id,
+              includes: ['shipments', 'stock_orders_items']
+            });
+          WI = stock_orders_items || [];
+          state.shipmentsList = shipments || [];
+        }
+        break;
+
+      case EntityTypes.material:
+        {
+          const material = await fetchShipmentAndOrders(props.id);
+          state.izdels = material;
+
+          state.shipmentsList = material.shipments || [];
+        }
+        break;
+    }
+
+    counAllKolvoIzd({ izd: state.izdels, type: props.type });
+    sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type }, WI);
+
+    if (props.type !== EntityTypes.material) {
+      const resultProductionTask = await productionTaskStore.fetchByEntity({
+        entityId: props.id,
+        entityType: props.type
+      });
+
+      if (resultProductionTask) state.productionTasks = resultProductionTask;
+    }
+  } catch (error) {
+    if (isClientError(error)) {
+      showMessage('', error.message, 'e');
+      return;
+    }
+
+    console.error(error);
+  } finally {
+    state.loader = false;
   }
-
-  counAllKolvoIzd({ izd: state.izdels, type: props.type });
-  sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type }, WI);
-
-  const resultProductionTask = await productionTaskStore.fetchByEntity({
-    entityId: props.id,
-    entityType: props.type
-  });
-
-  if (resultProductionTask) state.productionTasks = resultProductionTask;
-
-  state.loader = false;
 };
 
 const openProductionTask = (taskId: number): void => {
   state.selectProductionTaskId = taskId;
   state.isShowProductionModal = true;
+};
+
+const reset = (): void => {
+  state.shipmentsList = [];
+  state.productionTasks = [];
+  state.stockOrders = [];
+  state.izdels = null;
 };
 
 watch(
@@ -678,6 +701,8 @@ watch(
       state.loader = true;
       await computedShipments();
       state.loader = false;
+    } else {
+      reset();
     }
   }
 );
@@ -831,5 +856,9 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__row_not-deficit {
   background-color: var(--grey1);
+}
+
+.modal-shipments-to-ized__td_deficit {
+  color: var(--red6);
 }
 </style>
