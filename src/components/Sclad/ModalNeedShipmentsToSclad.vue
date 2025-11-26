@@ -274,6 +274,9 @@ const type = computed(() => {
     case IzdType.product:
       return 'Изделие';
 
+    case IzdType.material:
+      return 'Материал';
+
     default:
       return 'Сборка';
   }
