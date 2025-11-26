@@ -1,6 +1,7 @@
 import useMaterials from '@/api/materials';
 import { ITagOption } from '@/components/interface';
 import {
+  TRecourceEntity,
   TRecourceSubype,
   TRecourceType
 } from '@/components/Recources/interface/interface';
@@ -114,6 +115,7 @@ const useDeficitMaterialTable = (
   ];
 
   const state = reactive<{
+    originItems: TRecourceEntity[];
     items: IDeficitMaterialItem[];
     itemsTotalCount: number;
     page: number;
@@ -131,6 +133,7 @@ const useDeficitMaterialTable = (
     entityTypeId: number | undefined;
     entitySubtypeId: number | undefined;
   }>({
+    originItems: [],
     items: [],
     itemsTotalCount: 0,
     page: 0,
@@ -282,6 +285,10 @@ const useDeficitMaterialTable = (
         page: state.page
       });
 
+      state.originItems = state.originItems.concat(
+        JSON.parse(JSON.stringify(result.rows))
+      );
+
       state.items = state.items.concat(
         result.rows.map(getTableMaterialDeficitItem)
       );
@@ -360,6 +367,7 @@ const useDeficitMaterialTable = (
         ? dateToFormat(material?.shipment?.date_by_urgency)
         : '-',
       description: material.description,
+      primaryUnitId: unit.unitTypeId,
       unitItems: units,
       originUnits: material.units_measurement
     };
@@ -411,6 +419,7 @@ const useDeficitMaterialTable = (
       deficit: deficit,
       deficitWithProduction: lessPlusNum(deliveryOrdered + deficit),
       demand: deficitBySclad,
+      measurementId: unit.unitTypeId,
       measurement: measurementLabel,
       minRemaining,
       myQuantity,
@@ -539,6 +548,7 @@ const useDeficitMaterialTable = (
     callPagination,
     state,
     staticOrderIds,
+    getTableMaterialDeficitItem,
     unmountChangeEntityType,
     unmountChangeEntitySubType,
     unmountChangeStatusWorking,

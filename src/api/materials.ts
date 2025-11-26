@@ -33,9 +33,29 @@ const useMaterials = () => {
     return result;
   };
 
+  /**
+   * Возвращает материал по id
+   * @param id id материала
+   * @param light флаг на указание получения со всеми моделями
+   * @returns
+   */
+  const fetchMaterialById = async (
+    id: number,
+    light: boolean = true
+  ): Promise<ModelMaterial> => {
+    const result = await serverApi.get(
+      `/material/material/get/${id}/${light}`,
+      {
+        parsed: true
+      }
+    );
+    return result;
+  };
+
   return {
     fetchDeficitMaterial,
-    fetchShipmentAndOrders
+    fetchShipmentAndOrders,
+    fetchMaterialById
   };
 };
 

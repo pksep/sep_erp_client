@@ -27,6 +27,7 @@ export interface IDeficitMaterialUnitItem {
   deficitWithProduction: number;
   realReamining: number;
   ordered: number;
+  measurementId: number;
   measurement: string;
   deficit: number;
   demand: number;
@@ -43,6 +44,7 @@ export interface IDeficitMaterialItem extends ITableItemState {
   name: string;
   dateUrgency: string;
   dateShipment: string;
+  primaryUnitId: number;
   unitItems: IDeficitMaterialUnitItem[];
   originUnits: IUnitsMeasurement[];
 }

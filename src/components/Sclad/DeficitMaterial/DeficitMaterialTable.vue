@@ -332,6 +332,7 @@
               class="deficit-material-table__input minor"
               size="small"
               v-model="unit.myQuantity"
+              @update:modelValue="value => handleInputCount(unit, value)"
             />
           </YTableTd>
 
@@ -400,7 +401,8 @@ import {
   IDeficitMaterialTableEmit,
   IDeficitMaterialItem,
   IDeficitMaterialItemWithActions,
-  IDeficitMaterialTableProps
+  IDeficitMaterialTableProps,
+  IDeficitMaterialUnitItem
 } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
@@ -526,6 +528,20 @@ const setAllSelect = (): void => {
   }
 
   state.isAllSelected = state.items.every(item => item.isSelected);
+};
+
+/**
+ * Обрабатывает изменения input
+ * @param item
+ * @param value
+ */
+const handleInputCount = (
+  item: IDeficitMaterialUnitItem,
+  value: number
+): void => {
+  item.myQuantity = value;
+
+  emits('unmount-select', state.selectedItems);
 };
 
 /**

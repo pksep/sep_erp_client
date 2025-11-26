@@ -271,6 +271,14 @@ const unmountSelectItem = (item: TRecourceEntity): void => {
   state.selectedItem = item;
 };
 
+watch(
+  () => props.selectedItems,
+  () => {
+    initParentSelectedItems();
+  },
+  { deep: true }
+);
+
 const handleChoose = (): void => {
   if (state.selectedItem) addDeliveryItem(state.selectedItem);
   state.selectedItem = null;
@@ -296,12 +304,30 @@ const handleCreateSupply = async (): Promise<void> => {
   }
 };
 
+/**
+ * Инициализирует выбранные позиции в родительском компоненте
+ *
+ * Стирает уже выбранные позиции и добавляет новый из родителя
+ */
+const initParentSelectedItems = (): void => {
+  if (props?.selectedItems?.length) {
+    stateDilveryTable.items = [];
+    props.selectedItems.forEach(item => addDeliveryItem(item));
+  }
+};
+
 watch(
   () => props.open,
   () => {
     state.isShowProvidersModal = false;
     state.selectedItem = null;
     resetForm();
+
+    if (props?.selectedItems?.length) {
+      stateDilveryTable.items = stateDilveryTable.items.filter(item =>
+        props.selectedItems.find(i => i.id === item.entityId)
+      );
+    }
   },
   {
     immediate: true

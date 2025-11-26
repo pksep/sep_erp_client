@@ -22,7 +22,9 @@ const useDeliverChoosedTable = () => {
     items: []
   });
 
-  const getDeliveryItem = (item: TRecourceEntity): IDeliveryItem => {
+  const getDeliveryItem = (
+    item: TRecourceEntity & { myQuantity?: number }
+  ): IDeliveryItem => {
     let type: EnumEntityDeliveryItem = EnumEntityDeliveryItem.material;
 
     const edizm = allTypeEdizm.value.find(
@@ -36,6 +38,9 @@ const useDeliverChoosedTable = () => {
       }
     ];
 
+    let ezType: string = UnitsEnum.pc;
+    let unitId = 1;
+
     if ('pInstrumentId' in item) type = EnumEntityDeliveryItem.instrument;
     if ('equipmentPTypeId' in item) type = EnumEntityDeliveryItem.equipment;
     if ('parent_pt_id' in item) type = EnumEntityDeliveryItem.inventary;
@@ -48,14 +53,21 @@ const useDeliverChoosedTable = () => {
           value: $tt('unitDefignation', unitEd.short_name)
         };
       });
+
+      item.units_measurement.forEach(unit => {
+        if (unit.isBase) unitId = unit.unitTypeId;
+      });
+
+      ezType =
+        availableUnits.find(unit => unit.key === unitId)?.value || UnitsEnum.pc;
     }
 
     return {
       entityId: item.id,
       name: item.name,
-      ezType: UnitsEnum.pc,
-      unitId: 1,
-      quantity: 0,
+      ezType,
+      unitId,
+      quantity: item.myQuantity || 0,
       sum: 0,
       type,
       description: '',

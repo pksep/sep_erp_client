@@ -85,7 +85,9 @@
 
       <ModalAddProviderOrderSupply
         :open="state.isShowOrderSupply"
+        :selected-items="state.selectedOriginItems"
         @unmount-close="unmountCloseModal"
+        @unmount-create="unmountCreateDelivery"
       />
 
       <Loader v-if="state.loader" />
@@ -102,15 +104,21 @@ import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMate
 import {
   enumDeficit,
   EnumEntityDeliveryItem,
+  ModelDeliveries,
   OrderTypeEnum,
+  PromisePoolService,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
 import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
 import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import { TRecourceEntity } from '@/components/Recources/interface/interface';
+import useMaterials from '@/api/materials';
 
 defineOptions({
   name: 'DeficitMaterial'
 });
+
+const { fetchMaterialById } = useMaterials();
 
 const props = defineProps<{
   q?: string;
@@ -132,6 +140,7 @@ const {
   fetchMaterials,
   subtypeEntityLabel,
   typeEntityLabel,
+  getTableMaterialDeficitItem,
   unmountChangeStatusWorking,
   unmountChangeEnumDeficit,
   unmountChangeEntityType,
@@ -177,10 +186,12 @@ const state = reactive<{
   loader: boolean;
   isShowOrderSupply: boolean;
   selectedItems: IDeficitMaterialItem[];
+  selectedOriginItems: (TRecourceEntity & { myQuantity?: number })[];
 }>({
   loader: false,
   isShowOrderSupply: false,
-  selectedItems: []
+  selectedItems: [],
+  selectedOriginItems: []
 });
 
 const isDisabledToCreateOrder = computed(
@@ -194,8 +205,94 @@ const unmountCloseModal = (): void => {
   state.isShowOrderSupply = false;
 };
 
+/**
+ * Обрабатывает выбор элементов из таблицы
+ *
+ * Записывает форматированные данные в массив,
+ * записывает оригинальные данные с сервера в массим, добавляя количество
+ * @param items
+ */
 const unmountSelectItems = (items: IDeficitMaterialItem[]): void => {
+  const ids = items.map(item => item.id);
+
   state.selectedItems = items;
+  state.selectedOriginItems = stateTable.originItems.filter(item =>
+    ids.includes(item.id)
+  );
+
+  // Выбираем оригинальные данные из TRecourceEntity и добавляем к нему myQyuantity
+  state.selectedOriginItems = state.selectedOriginItems.map(item => {
+    const formatedItem = state.selectedItems.find(i => i.id === item.id);
+
+    if (formatedItem) {
+      const baseMeasurementId =
+        formatedItem.originUnits.find(unit => unit.isBase)?.unitTypeId || 1;
+
+      const unitItem = formatedItem.unitItems.find(
+        unit => unit.measurementId === baseMeasurementId
+      );
+
+      return {
+        ...item,
+        myQuantity: unitItem ? unitItem.myQuantity : 0
+      };
+    }
+  });
+};
+
+/**
+ * Обрабатывает создание заказа
+ *
+ * Получает оригинальные данные элементов из таблицы и делает перерасчет значений
+ * @param deliver
+ */
+const unmountCreateDelivery = (deliver: ModelDeliveries): void => {
+  // Очередь в 10 одновременных выполнений
+  const pool = new PromisePoolService(10);
+  const promises = [];
+
+  const deliveryPositionList = deliver.delivery_position_list;
+
+  for (const deliveryPosition of deliveryPositionList) {
+    // Находим ModelMaterial
+    const loadedOriginItem = stateTable.originItems.find(
+      item => item.id === deliveryPosition.entityId
+    );
+
+    // Находим форматированные данные для таблицы
+    const loadedItem = stateTable.items.find(
+      item => item.id === deliveryPosition.entityId
+    );
+
+    // Проверка на пустоту
+    if (!loadedOriginItem || !loadedItem) continue;
+
+    const promiseFunc = async (): Promise<void> => {
+      // Для каждой позиции подгружаем новый ModelMaterial
+      const material = await fetchMaterialById(loadedOriginItem.id);
+
+      if (!material) return;
+
+      // Совмещаем данные из запроса на получения материала с данными из запроса на пагинацию
+      // т.к. в пагинации есть доп поля
+      const mergedMaterial = {
+        ...loadedOriginItem,
+        ...material
+      };
+
+      // Форматируем данные на основе новых значений
+      const formatedItem = getTableMaterialDeficitItem(mergedMaterial);
+
+      // Заменяем старый элемент новым
+      Object.assign(loadedItem, formatedItem);
+    };
+
+    // Добавляем функция в очередь
+    promises.push(promiseFunc);
+  }
+
+  // Запускаем выполнение функций из очереди
+  pool.runTasks(promises);
 };
 
 /**
@@ -209,6 +306,7 @@ const handleClickOnCreateOrder = (): void => {
 
 const reset = (): void => {
   state.selectedItems = [];
+  state.selectedOriginItems = [];
 };
 
 onMounted(() => {
