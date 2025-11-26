@@ -271,6 +271,7 @@
           v-for="unit of item.unitItems"
           class="deficit-material-table__row deficit-material-table__row_unit"
           :key="`${item.id}-${unit.measurement}`"
+          @click="handleChangeSelectItem(!item.isSelected, item)"
         >
           <!-- ЕИ -->
           <YTableTd class="deficit-material-table__td center">
@@ -326,7 +327,7 @@
           </YTableTd>
 
           <!-- СВОЕ -->
-          <YTableTd class="deficit-material-table__td">
+          <YTableTd class="deficit-material-table__td" @click.stop>
             <YInputNumber
               class="deficit-material-table__input minor"
               size="small"
@@ -423,7 +424,7 @@ const emits = defineEmits<IDeficitMaterialTableEmit>();
 const state = reactive<{
   items: IDeficitMaterialItemWithActions[];
   isAllSelected: boolean;
-  selectedItems: number[];
+  selectedItems: IDeficitMaterialItem[];
   selectedId: number | number;
   isShowMaterialModal: boolean;
   isShowBelonginModal: boolean;
@@ -531,9 +532,7 @@ const setAllSelect = (): void => {
  * Устанавливает выбранные  id в переменную
  */
 const setSelectedItems = (): void => {
-  state.selectedItems = state.items
-    .filter(item => item.isSelected)
-    .map(item => item.id);
+  state.selectedItems = state.items.filter(item => item.isSelected);
 };
 
 const init = (): void => {

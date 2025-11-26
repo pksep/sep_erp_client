@@ -6,6 +6,7 @@ import {
   ITableProps
 } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IUnitsMeasurement } from '@pksep/zod-shared';
 
 export interface IModalMaterialParentProps extends IDataTestidProp {
   mat_id: number;
@@ -43,6 +44,7 @@ export interface IDeficitMaterialItem extends ITableItemState {
   dateUrgency: string;
   dateShipment: string;
   unitItems: IDeficitMaterialUnitItem[];
+  originUnits: IUnitsMeasurement[];
 }
 
 export interface IDeficitMaterialItemWithActions
@@ -57,5 +59,5 @@ export interface IDeficitMaterialTableProps
 }
 
 export interface IDeficitMaterialTableEmit extends ITableEmit {
-  (e: 'unmount-select', ids: number[]): void;
+  (e: 'unmount-select', ids: IDeficitMaterialItem[]): void;
 }

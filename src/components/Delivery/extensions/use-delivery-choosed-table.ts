@@ -32,7 +32,7 @@ const useDeliverChoosedTable = () => {
     let availableUnits: IOption<number>[] = [
       {
         key: 1,
-        value: $tt('unitDefignation', UnitsEnum.pc)
+        value: $tt('unitDefignation', 'pcs')
       }
     ];
 

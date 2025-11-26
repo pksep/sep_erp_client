@@ -58,12 +58,18 @@
                 :search-value="stateTable.searchValue"
                 @unmount-search="unmountSearch"
                 @unmount-scroll="callPagination"
+                @unmount-select="unmountSelectItems"
               />
             </div>
           </div>
         </div>
 
-        <YButton class="deficit-material__button" size="small" disabled>
+        <YButton
+          class="deficit-material__button"
+          size="small"
+          :disabled="isDisabledToCreateOrder"
+          @click="handleClickOnCreateOrder"
+        >
           <template #left-icon>
             <YIcon
               class="deficit-material__icon"
@@ -77,12 +83,17 @@
         </YButton>
       </div>
 
+      <ModalAddProviderOrderSupply
+        :open="state.isShowOrderSupply"
+        @unmount-close="unmountCloseModal"
+      />
+
       <Loader v-if="state.loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue';
+import { computed, onMounted, onUnmounted, reactive } from 'vue';
 import useDeficitMaterialTable from '@/components/Sclad/DeficitMaterial/extension/use-deficit-material-table';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -94,6 +105,8 @@ import {
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
+import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
+import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 
 defineOptions({
   name: 'DeficitMaterial'
@@ -162,12 +175,48 @@ const {
 
 const state = reactive<{
   loader: boolean;
+  isShowOrderSupply: boolean;
+  selectedItems: IDeficitMaterialItem[];
 }>({
-  loader: false
+  loader: false,
+  isShowOrderSupply: false,
+  selectedItems: []
 });
+
+const isDisabledToCreateOrder = computed(
+  () => state.selectedItems.length === 0
+);
+
+/**
+ * Обрабатывает закрытие модальных окон
+ */
+const unmountCloseModal = (): void => {
+  state.isShowOrderSupply = false;
+};
+
+const unmountSelectItems = (items: IDeficitMaterialItem[]): void => {
+  state.selectedItems = items;
+};
+
+/**
+ * Обрабатывает клик на кнопку "Создать заказ"
+ *
+ * Открывает модальное окно заказа у поставщика
+ */
+const handleClickOnCreateOrder = (): void => {
+  state.isShowOrderSupply = true;
+};
+
+const reset = (): void => {
+  state.selectedItems = [];
+};
 
 onMounted(() => {
   fetchMaterials();
+});
+
+onUnmounted(() => {
+  reset();
 });
 </script>
 

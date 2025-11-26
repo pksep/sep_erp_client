@@ -360,7 +360,8 @@ const useDeficitMaterialTable = (
         ? dateToFormat(material?.shipment?.date_by_urgency)
         : '-',
       description: material.description,
-      unitItems: units
+      unitItems: units,
+      originUnits: material.units_measurement
     };
   };
 

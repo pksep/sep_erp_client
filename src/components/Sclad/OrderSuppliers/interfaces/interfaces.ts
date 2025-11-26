@@ -12,6 +12,7 @@ import {
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
   EntityTypes,
+  EnumEntityDeliveryItem,
   ModelDeliveries,
   ModelStockOrder,
   StockOrderType
@@ -123,4 +124,10 @@ export interface IStockChoosedOrderSupplyTableEmit {
 
 export interface IModelAddProviderOrderSupplyEmit extends IYModalEmit {
   (e: 'unmount-create', delivery: ModelDeliveries): void;
+}
+
+export interface IModalAddProviderOrderSupplyProps
+  extends IYModal,
+    IDataTestidProp {
+  switchesType?: EnumEntityDeliveryItem[];
 }
