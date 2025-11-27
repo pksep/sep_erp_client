@@ -1,4 +1,5 @@
 import { ITablePTByEntityTask } from '@/components/ProductionTask/interface';
+import { ProductTypeEnum } from '@/utils/enums';
 import { RelativesProductionTasksType } from '@pksep/zod-shared';
 
 const usePTByEntity = () => {
@@ -31,19 +32,19 @@ const usePTByEntity = () => {
             : mapItem.startTime;
       }
 
-      let typeLabel: string = 'СБ';
+      let typeLabel: string = ProductTypeEnum.cbed;
 
       switch (task.relativeType) {
         case 'product':
-          typeLabel = 'ИЗД';
+          typeLabel = ProductTypeEnum.product;
           break;
 
         case 'detal':
-          typeLabel = 'Деталь';
+          typeLabel = ProductTypeEnum.detal;
           break;
 
         default:
-          typeLabel = 'СБ';
+          typeLabel = ProductTypeEnum.cbed;
           break;
       }
 

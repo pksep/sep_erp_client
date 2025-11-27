@@ -223,9 +223,9 @@ const state = reactive<{
 });
 
 const typeLabel = computed(() => {
-  if (props.type === 'material') return 'материала';
-  if (props.type === 'cbed') return 'сборки';
-  if (props.type === 'detal') return 'детали';
+  if (props.type === IzdType.material) return 'материала';
+  if (props.type === IzdType.cbed) return 'сборки';
+  if (props.type === IzdType.detal) return 'детали';
   return '';
 });
 
