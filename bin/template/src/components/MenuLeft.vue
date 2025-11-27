@@ -84,6 +84,7 @@ import { useAuthStore } from '@/stores/auth';
 import { computed, reactive } from 'vue';
 import { useMenuItems } from '@/extensions/items/use-menu-items';
 import { useGlobalStore } from '@/stores/global';
+import { $tt } from '@/utils/translate';
 
 const storeAuth = useAuthStore();
 

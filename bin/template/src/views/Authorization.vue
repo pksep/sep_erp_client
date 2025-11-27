@@ -257,7 +257,7 @@ const addAccount = (): void => {
 onMounted(async () => {
   state.loading = true;
   try {
-    const userList = await usersStore.getAllUsersList();
+    const userList = (await usersStore.getAllUsersList()) || [];
 
     state.loginData = {
       tabels: userList

@@ -2,9 +2,10 @@ import prompts from 'prompts';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execSync } from 'child_process';
 
 const main = async () => {
-  const packageName = await prompts({
+  const { pm: packageName } = await prompts({
     type: 'select',
     name: 'pm',
     message: 'Which package manager do you want to use?',
@@ -16,11 +17,21 @@ const main = async () => {
     ]
   });
 
+  if (!packageName) {
+    console.log('Package manager is required');
+    return;
+  }
+
   const { name: nameProject } = await prompts({
     type: 'text',
     name: 'name',
     message: 'Enter the name of the project'
   });
+
+  if (!nameProject) {
+    console.log('Project name is required');
+    return;
+  }
 
   // Путь до шаблона внутри пакета
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -36,16 +47,21 @@ const main = async () => {
   fs.mkdirSync(nameProject);
 
   targetDir = path.join(process.cwd(), nameProject);
-
-  console.log(__dirname);
-  console.log(templateDir);
-  console.log(targetDir);
-  console.log(packageName);
-  console.log(nameProject, typeof nameProject);
+  // Переходим в созданную директорию
+  process.chdir(targetDir);
 
   copyRecursive(templateDir, targetDir);
 
   console.log('Project created');
+
+  try {
+    execSync(`${packageName} install`, { stdio: 'inherit' });
+    console.log('✔ Dependencies installed!');
+  } catch (e) {
+    console.log(
+      '⚠ Failed to install dependencies. You can run the command manually.'
+    );
+  }
 };
 
 // Копирование файлов

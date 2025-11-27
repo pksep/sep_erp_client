@@ -1,4 +1,3 @@
-import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import Cookies from 'universal-cookie';
 import { useAuthStore } from '@/stores/auth';
@@ -131,7 +130,9 @@ export const useUsersStore = defineStore('users', {
      * @returns {Promise<IUser[] | null>}
      */
     async getAllUsersList(): Promise<IUser[] | null> {
-      const res = await Req(`api/users/list`);
+      const res = await serverApi.get(`/users/list`, {
+        parsed: true
+      });
 
       return res;
     },
@@ -166,16 +167,15 @@ export const useUsersStore = defineStore('users', {
       return res;
     },
     async banUserById(id: number) {
-      const res = await Req(`api/users/ban`, {
-        method: 'delete',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
+      const res = await serverApi.sendRequest(`/users/ban`, {
+        request: {
+          body: JSON.stringify({
+            userId: id,
+            banReason: '...'
+          }),
+          method: 'DELETE'
         },
-        body: JSON.stringify({
-          userId: id,
-          banReason: '...'
-        })
+        parsed: true
       });
 
       if (!res)
