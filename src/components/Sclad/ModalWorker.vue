@@ -299,14 +299,18 @@ const handleConfirmArchiveItems = async (): Promise<void> => {
 };
 
 const handleSave = async (): Promise<void> => {
-  state.loader = true;
-  await Promise.allSettled([updateStockOrder(), updateStockOrderItems()]);
+  try {
+    state.loader = true;
+    await Promise.allSettled([updateStockOrder(), updateStockOrderItems()]);
 
-  state.stockOrder = await getStockOrder();
-  state.loader = false;
+    state.stockOrder = await getStockOrder();
+    state.loader = false;
 
-  unmountClose();
-  reset();
+    unmountClose();
+    reset();
+  } catch (error) {
+    console.log('error', error);
+  }
 };
 
 const showConfirm = (): void => {
@@ -397,6 +401,8 @@ const updateStockOrderItems = async (): Promise<void> => {
 
     init();
   } catch (error) {
+    console.log(error);
+
     showMessage('', 'Произошла ошибка при обновление элементов сборки', 'e');
   }
 };

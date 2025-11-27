@@ -7,11 +7,7 @@
         <OrderFilter
           class="deficit-izd__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
-          :selected-ids="
-            stateDeficitIzdTable.shipmentsIds.length
-              ? stateDeficitIzdTable.shipmentsIds
-              : stateDeficitIzdTable.stockIds
-          "
+          :selected-ids="staticOrderIds"
           :type-entity="stateDeficitIzdTable.typeEntity"
           :subtype-entity="[IzdType.product]"
           @unmount-select="unmountSelectOrderFilter"
@@ -157,7 +153,8 @@ const {
   callPagination,
   state: stateDeficitIzdTable,
   clearPagination,
-  setProductById
+  setProductById,
+  staticOrderIds
 } = useDeficitIzdTable({
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {

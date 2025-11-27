@@ -109,9 +109,9 @@
           </span>
 
           <template v-if="state.shipmentsList.length">
-            <YTableNew data-testid="ModalShipmentsToIzed-Table-Buyers">
+            <YTable data-testid="ModalShipmentsToIzed-Table-Buyers">
               <template #head>
-                <YHeadTableRowNew
+                <YHeadTableRow
                   data-testid="ModalShipmentsToIzed-Thead-RowBuyers"
                 >
                   <YTableTh
@@ -155,11 +155,11 @@
                   >
                     {{ $t('orderList.table.headers.deficit') }}
                   </YTableTh>
-                </YHeadTableRowNew>
+                </YHeadTableRow>
               </template>
 
               <template #body>
-                <YTableRowNew
+                <YTableRow
                   v-for="shipment of state.shipmentsList"
                   :key="shipment?.id"
                   class="modal-shipments-to-ized__row"
@@ -211,9 +211,9 @@
                   >
                     {{ shipment?.deficitByShipments }}
                   </YTableTd>
-                </YTableRowNew>
+                </YTableRow>
               </template>
-            </YTableNew>
+            </YTable>
 
             <p
               class="modal-shipments-to-ized__count"
