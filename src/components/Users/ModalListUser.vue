@@ -231,16 +231,11 @@ onMounted(async () => {
   align-content: space-between;
   height: 100%;
   gap: 30px;
-  padding: 30px;
 }
 
 .modal-list-user__section {
   display: grid;
   gap: 15px;
-}
-
-:deep(.modal-yui-kit__modal-content) {
-  height: 100vh;
 }
 
 .modal-list-user__section-title {
