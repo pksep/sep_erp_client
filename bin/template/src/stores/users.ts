@@ -1,4 +1,4 @@
-import Req, { Reqi } from '@/utils/req';
+import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import Cookies from 'universal-cookie';
 import { useAuthStore } from '@/stores/auth';

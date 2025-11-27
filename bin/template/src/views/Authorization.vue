@@ -191,8 +191,6 @@ import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 import Avatar from '@/UI/Avatar/Avatar.vue';
 
-console.log('test');
-
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const solidworksStore = useSolidworksStore();
