@@ -12,6 +12,7 @@ import {
 } from '@pksep/zod-shared';
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
+import serverApi from '@/utils/api/server-api';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -35,10 +36,8 @@ export const useUsersStore = defineStore('users', {
       message: string;
       result?: IUserData;
     }> {
-      const res = await Req(`api/users`, {
-        method: 'post',
-
-        body: data
+      const res = await serverApi.post(`/users`, data, {
+        parsed: true
       });
 
       if (!res) return { type: 'error', message: res.message };
@@ -56,9 +55,8 @@ export const useUsersStore = defineStore('users', {
       };
     },
     async updateUser(data: FormData): Promise<IUserData> {
-      const res = await Req(`api/users/update`, {
-        method: 'post',
-        body: data
+      const res = await serverApi.post(`users/update`, data, {
+        parsed: true
       });
 
       if (res && typeof res.id === 'number') {
@@ -117,7 +115,12 @@ export const useUsersStore = defineStore('users', {
 
       if (checkedCache && this._users.length) return this._users;
 
-      const result = await Reqi(`api/users/list/${light}/${includeRole}`);
+      const result = await serverApi.get(
+        `/users/list/${light}/${includeRole}`,
+        {
+          parsed: true
+        }
+      );
       if (!result) return null;
 
       this.updateUsers(result);
@@ -146,13 +149,8 @@ export const useUsersStore = defineStore('users', {
     async getAllUsersPagination(
       data: GetUsersDto
     ): Promise<IPaginationReturnData<ModelUser> | null> {
-      const res = await Req(`api/users/pagination/all`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
+      const res = await serverApi.post(`/users/pagination/all`, data, {
+        parsed: true
       });
       if (!res) return null;
 
@@ -160,13 +158,8 @@ export const useUsersStore = defineStore('users', {
       return res;
     },
     async getAllUsersArchive(data: IGetArchiveEntities) {
-      const res = await Req(`api/users/archive/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
+      const res = await serverApi.post(`/users/archive/`, data, {
+        parsed: true
       });
 
       this.updateUsersBan(res);
@@ -195,13 +188,18 @@ export const useUsersStore = defineStore('users', {
     },
 
     async getUserById(id: number): Promise<IUserData> {
-      const res = await Req(`api/users/${id}`);
+      const res = await serverApi.get(`/users/${id}`, {
+        parsed: true
+      });
 
       return res;
     },
     async getUsersByTypeOperation(typeOperationId: number) {
-      const result = await Reqi(
-        `api/users/by-type-operation/${typeOperationId}`
+      const result = await serverApi.get(
+        `api/users/by-type-operation/${typeOperationId}`,
+        {
+          parsed: true
+        }
       );
       return result;
     },
@@ -214,13 +212,8 @@ export const useUsersStore = defineStore('users', {
      */
     async getUnicUserTabel(data: CheckTabelUniqueDto): Promise<number> {
       try {
-        const res = await Req('api/users/tabel/unique', {
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          method: 'post',
-          body: JSON.stringify(data)
+        const res = await serverApi.post('/users/tabel/unique', data, {
+          parsed: true
         });
 
         return Number(res);
