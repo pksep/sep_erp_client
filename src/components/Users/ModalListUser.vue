@@ -155,7 +155,6 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import type { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { template } from 'lodash';
 
 const usersStore = useUsersStore();
 
