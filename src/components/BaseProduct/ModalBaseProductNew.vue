@@ -1,11 +1,11 @@
 <template>
   <BaseModal
+    v-model="state.selected"
     title="База продукции"
+    :data-testid="props.dataTestid"
     :enable-data-check="false"
     :is-custom-table-update="state.isCustomTableUpdate"
-    :data-testid="props.dataTestid"
     :is-disabled="state.isDisabled"
-    v-model="state.selected"
     :is-disabled-add="state.isDisabledAdd"
     :list="state.list"
     :openModal="props.open"

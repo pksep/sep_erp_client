@@ -14,12 +14,12 @@
   </div>
   <div class="tables">
     <PaginationTable
+      title="Тип (Инструмента или оснастки)"
       :count="state.allTypeInstrumentCount"
+      :filter-params="state.filterParams"
       :instans="state.instanceType"
       :item-id="state.selectEntities.itemId"
-      :filter-params="state.filterParams"
       :items="state.allTypeInstrument"
-      title="Тип (Инструмента или оснастки)"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.type"
@@ -30,12 +30,12 @@
     />
 
     <PaginationTable
+      title="Подтип"
       :count="state.allSubtypeInstrumentCount"
+      :filter-params="state.filterParams"
       :instans="state.instanceType"
       :item-id="state.selectEntities.itemId"
-      :filter-params="state.filterParams"
       :items="state.allSubtypeInstrument"
-      title="Подтип"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.subtype"
@@ -46,12 +46,12 @@
     />
 
     <PaginationTable
+      title="Наименование (Марка/Типоразмер)"
       :count="state.allInstrumentCount"
+      :filter-params="state.filterParams"
       :instans="state.instanceType"
       :item-id="state.selectEntities.itemId"
-      :filter-params="state.filterParams"
       :items="state.allInstruments"
-      title="Наименование (Марка/Типоразмер)"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"
       :type="PaginationTableTypes.item"

@@ -29,8 +29,8 @@
     </div>
     <YInput
       id="password"
-      autocomplete="off"
       v-model="password"
+      autocomplete="off"
       class="authorization__input"
       data-testid="Password-Inputs-Input"
       name="password"

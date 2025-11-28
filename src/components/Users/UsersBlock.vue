@@ -82,19 +82,19 @@
 
     <div class="users-block__block" data-testid="UsersBlock-Block-2">
       <StableContactInfo
-        :error-class
         :birthday
-        :is-created
-        :has-access
-        :is-edit
+        :current-role="currentRole"
         :date-work-up
+        :current-subdivision="currentSubdivision"
+        :error-class
+        :has-access
+        :is-created
+        :is-edit
         :is-show
         :options-role
-        :password-name
-        :current-role="currentRole"
-        :user
         :options-subdivision="optionsSubdivision"
-        :current-subdivision="currentSubdivision"
+        :password-name
+        :user
         @unmount-change-role="unmountsChangeRole"
         @unmount-change-birthday="handleChangeBirthday"
         @unmount-change-date-work-up="handleChangedateWorkUp"

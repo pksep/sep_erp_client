@@ -5,13 +5,13 @@
   >
     <PaginationTable
       ref="typeMaterialRef"
+      data-testid="TableMaterialFilter-TypeMaterialPaginationTable-Component"
       :count="state.getMaterialTypesProviderCount"
-      :items="state.allTypeMaterialsProvider"
       :isTypeTable="true"
+      :items="state.allTypeMaterialsProvider"
       :subTypeId="state.subTypeId"
       :title="'Тип'"
       :type="'material_type_provider'"
-      data-testid="TableMaterialFilter-TypeMaterialPaginationTable-Component"
       :typeId="state.typeId"
       :width="props.width"
       @paginationfunction="unmount_pagination_fetch_material_type"
@@ -20,11 +20,11 @@
     />
     <PaginationTable
       ref="subtypeMaterialRef"
+      data-testid="TableMaterialFilter-SubtypeMaterialPaginationTable-Component"
       :count="state.getSubtypeMaterialsProviderCount"
       :items="state.allSubTypeMaterialProvider"
       :subTypeId="state.subTypeId"
       :title="'Подтип'"
-      data-testid="TableMaterialFilter-SubtypeMaterialPaginationTable-Component"
       :type="'subtype_material_provider'"
       :typeId="state.typeId"
       :width="props.width"
@@ -35,12 +35,12 @@
 
     <PaginationTable
       ref="materialRef"
+      data-testid="TableMaterialFilter-MaterialPaginationTable-Component"
       :count="state.getMaterialProviderCount"
       :isMainTable="true"
       :items="state.getAllMaterialsProvider"
       :subTypeId="state.subTypeId"
       :title="'Наименование'"
-      data-testid="TableMaterialFilter-MaterialPaginationTable-Component"
       :type="'material_provider'"
       :typeId="state.typeId"
       :width="props.width"

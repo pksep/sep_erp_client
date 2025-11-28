@@ -1,7 +1,7 @@
 <template>
   <BaseModal
-    title="База деталей"
     v-model="stateSelect.selected"
+    title="База деталей"
     :data-testid="props.dataTestid"
     :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"

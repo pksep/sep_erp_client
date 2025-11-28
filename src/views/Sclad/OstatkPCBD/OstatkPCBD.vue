@@ -7,10 +7,10 @@
     <template #default>
       <section class="ostatki-pcbd__section" data-testid="OstatkPCBD-Section">
         <OstatkiPCBDTable
+          data-testid="OstatkPCBD-Product"
           :entity="state.activeEntity['product']"
           :is-show-in-kit="false"
           :items="state.allProduct"
-          data-testid="OstatkPCBD-Product"
           :items-count="state.allProductsCount"
           :key-search-text="$tt('tables.product.placeholder')"
           :title="$tt('tables.product.title')"
@@ -31,12 +31,12 @@
           "
         />
         <OstatkiPCBDTable
+          data-testid="OstatkPCBD-Cbed"
           :entity="state.activeEntity['cbed']"
           :is-show-in-kit="true"
           :items="state.allCbed"
           :items-count="state.totalCbedCount"
           :key-search-text="$tt('tables.cbed.placeholder')"
-          data-testid="OstatkPCBD-Cbed"
           :relative-data="state.relative"
           :title="$tt('tables.cbed.title')"
           :type="ActionEntityTypes.cbed"
@@ -54,12 +54,12 @@
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.cbed)"
         />
         <OstatkiPCBDTable
+          data-testid="OstatkPCBD-Detal"
           :entity="state.activeEntity['detal']"
           :is-show-in-kit="true"
           :items="state.allDetal"
           :items-count="state.allDetalCount"
           :key-search-text="$tt('tables.cbed.placeholder')"
-          data-testid="OstatkPCBD-Detal"
           :relative-data="state.relative"
           :title="$tt('tables.detal.title')"
           :type="ActionEntityTypes.detal"

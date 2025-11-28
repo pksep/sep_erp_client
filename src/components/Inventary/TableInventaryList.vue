@@ -6,8 +6,8 @@
   />
   <div class="tables">
     <PaginationTable
-      :count="state.getTypeInventaryCount"
       title="Тип"
+      :count="state.getTypeInventaryCount"
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
       :items="state.getTypeInventary"
@@ -20,8 +20,8 @@
       @change="clickItem"
     />
     <PaginationTable
-      :count="state.getSubtypeInventaryCount"
       title="Подтип"
+      :count="state.getSubtypeInventaryCount"
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
       :items="state.getSubtypeInventary"
@@ -34,10 +34,10 @@
       @change="clickItem"
     />
     <PaginationTable
+      title="Наименование (Марка/Типоразмер)"
       :count="state.getInventaryCount"
       :filter-params="state.filterParams"
       :item-id="state.selectEntities.itemId"
-      title="Наименование (Марка/Типоразмер)"
       :items="state.getInventary"
       :show-search="true"
       :sub-type-id="state.selectEntities.subTypeId"

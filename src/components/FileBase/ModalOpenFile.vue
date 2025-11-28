@@ -150,9 +150,9 @@
             </label>
             <YTextarea
               id="description"
+              v-model="state.description"
               class="initial"
               cols="30"
-              v-model="state.description"
               maxlength="250"
               rows="10"
               :data-testid="`${props.dataTestid}-Note-Textarea`"

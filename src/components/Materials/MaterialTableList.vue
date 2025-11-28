@@ -20,11 +20,11 @@
   >
     <PaginationTable
       :count="state.getMaterialTypesCount"
+      :data-testid="`${props.dataTestid}-Table-Type`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
       :item-id="state.selectEntities.materialId"
       :items="state.allTypeMaterials"
-      :data-testid="`${props.dataTestid}-Table-Type`"
       :sub-type-id="state.selectEntities.subTypeId"
       :title="
         state.instansLet != 0 && state.instansLet != 1
@@ -39,11 +39,11 @@
     />
     <PaginationTable
       :count="state.getSubtypeMaterialsCount"
+      :data-testid="`${props.dataTestid}-Table-SubType`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
       :item-id="state.selectEntities.materialId"
       :items="state.allSubTypeMaterial"
-      :data-testid="`${props.dataTestid}-Table-SubType`"
       :sub-type-id="state.selectEntities.subTypeId"
       :title="
         state.instansLet != 0 && state.instansLet != 1
@@ -59,9 +59,9 @@
     <PaginationTable
       title="Наименование (Марка / типоразмер)"
       :count="state.getAllMaterialsCount"
+      :data-testid="`${props.dataTestid}-Table-Item`"
       :filter-params="state.filterParams"
       :instans="state.instansLet"
-      :data-testid="`${props.dataTestid}-Table-Item`"
       :item-id="state.selectEntities.materialId"
       :items="state.getAllMaterials"
       :sub-type-id="state.selectEntities.subTypeId"

@@ -2,13 +2,13 @@
   <div class="main_content" data-testid="TableMaterila-MainContent-Container">
     <PaginationTable
       ref="typeMaterialRef"
+      data-testid="TableMaterila-TypeMaterialPaginationTable-Component"
       :count="state.getMaterialTypesCount"
-      :items="state.allTypeMaterials"
       :isTypeTable="true"
+      :items="state.allTypeMaterials"
       :subTypeId="state.subTypeId"
       :title="'Тип'"
       :type="'material_type'"
-      data-testid="TableMaterila-TypeMaterialPaginationTable-Component"
       :typeId="state.typeId"
       :width="props.width"
       @paginationfunction="unmount_pagination_fetch_material_type"
@@ -17,11 +17,11 @@
     />
     <PaginationTable
       ref="subtypeMaterialRef"
+      data-testid="TableMaterila-SubtypeMaterialPaginationTable-Component"
       :count="state.getSubtypeMaterialsCount"
       :items="state.allSubTypeMaterial"
       :subTypeId="state.subTypeId"
       :title="'Подтип'"
-      data-testid="TableMaterila-SubtypeMaterialPaginationTable-Component"
       :type="'subtype_material'"
       :typeId="state.typeId"
       :width="props.width"
@@ -32,12 +32,12 @@
 
     <PaginationTable
       ref="materialRef"
+      data-testid="TableMaterila-MaterialPaginationTable-Component"
       :count="state.getMaterialCount"
       :isMainTable="true"
       :items="state.getAllMaterials"
       :subTypeId="state.subTypeId"
       :title="'Наименование'"
-      data-testid="TableMaterila-MaterialPaginationTable-Component"
       :type="'material'"
       :typeId="state.typeId"
       :width="props.width"
