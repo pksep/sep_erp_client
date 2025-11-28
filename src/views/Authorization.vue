@@ -181,11 +181,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeMount, reactive } from 'vue';
 import { showMessage } from '@/utils';
-import { type NavigationFailure, useRoute, useRouter } from 'vue-router';
+import { type NavigationFailure, useRouter } from 'vue-router';
 
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { useSolidworksStore } from '@/stores/solidworks';
 
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
@@ -193,10 +192,8 @@ import Avatar from '@/UI/Avatar/Avatar.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
-const solidworksStore = useSolidworksStore();
 
 const router = useRouter();
-const route = useRoute();
 
 const emits = defineEmits(['exit']);
 
@@ -234,11 +231,6 @@ const login = async (data: {
     unAuth();
     emits('exit');
     return router.push('/');
-  }
-
-  if (route.redirectedFrom?.path === '/solidworks-oidc') {
-    solidworksStore.redirectToSolidWorks(state.getAuth.token);
-    return router.push({ name: 'solidworks-oidc' });
   }
 
   setTimeout(() => {

@@ -11,9 +11,6 @@
     "start": "vite preview"
   },
   "type": "module",
-  "bin": {
-    "create-sep-erp-app": "./bin/create-app.js"
-  },
   "dependencies": {
     "@babel/eslint-parser": "^7.28.5",
     "@fontsource-variable/inter": "^5.2.8",
