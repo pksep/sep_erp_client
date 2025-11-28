@@ -3,9 +3,9 @@
     <div class="filter">
       <div>
         <YTooltip
-          hint="По требуемой дате готовности"
           position="top-center"
           style="z-index: 999"
+          :hint="dateTooltip"
         >
           <YCalendar
             :range="state.filterObject.range"
@@ -51,10 +51,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import { EntityTypes, SortReadinesEnum } from '@pksep/zod-shared';
+import {
+  EntityTypes,
+  SortReadinesEnum,
+  StockOrderType
+} from '@pksep/zod-shared';
 import { useOperationStore } from '@/stores/operation';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ProductionFilter from '@/components/OnlineBoard/ProductionFilter.vue';
@@ -65,6 +69,9 @@ import type { IRangeForDatePicker } from '@pksep/yui';
 
 const userStore = useUsersStore();
 const operationStore = useOperationStore();
+const props = defineProps<{
+  type: StockOrderType;
+}>();
 
 const emit = defineEmits(['unmount', 'unmount-open-order-filter']);
 
@@ -86,6 +93,16 @@ const state = reactive<IProdTaskState>({
     sortReadiness: SortReadinesEnum.any
   },
   operations: []
+});
+
+const dateTooltip = computed(() => {
+  switch (props.type) {
+    case StockOrderType.ass:
+      return 'Дата по срочности';
+
+    default:
+      return 'По требуемой дате готовности';
+  }
 });
 
 const fetchOperations = async (): Promise<void> => {

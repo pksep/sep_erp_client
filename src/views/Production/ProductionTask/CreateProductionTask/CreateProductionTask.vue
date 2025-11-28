@@ -29,6 +29,7 @@
             </h3>
             <div class="header-block">
               <HeadFilter
+                :type="state.productionOperationType"
                 @unmount="unmountRefreshFilter"
                 data-testid="CreateProductionTask-HeadFilter"
                 @unmount-open-order-filter="unmountOpenOrderFilter"
@@ -330,6 +331,13 @@ const unmountRefreshFilter = async (
   }
 
   state.loader = true;
+
+  if (
+    state.productionOperationType === StockOrderType.metall &&
+    filters?.range?.end
+  ) {
+    filters.range.end = new Date(filters.range.end.setHours(23, 59, 59));
+  }
 
   state.filterObject = {
     byParents: filters?.byParents,
