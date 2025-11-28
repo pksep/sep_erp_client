@@ -3,7 +3,7 @@
     <div class="filter">
       <div>
         <YTooltip
-          hint="Дата по срочности"
+          hint="По требуемой дате готовности"
           position="top-center"
           style="z-index: 999"
         >

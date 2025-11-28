@@ -213,7 +213,7 @@
 <script setup lang="ts">
 import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
 import { computed, reactive, ref } from 'vue';
-import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter';
+import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter.vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
 import {
