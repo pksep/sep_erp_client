@@ -84,8 +84,8 @@
       <StableContactInfo
         :birthday
         :current-role="currentRole"
-        :date-work-up
         :current-subdivision="currentSubdivision"
+        :date-work-up
         :error-class
         :has-access
         :is-created
