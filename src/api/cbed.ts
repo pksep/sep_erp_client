@@ -16,8 +16,21 @@ const useCbed = () => {
     return result;
   };
 
+  /**
+   * Возвращает родительские ПЗ по id сборки
+   * @param id
+   * @returns
+   */
+  const fetchGetRelativesProductionTask = async (id: number) => {
+    const res = await serverApi.get(`/cbed/relatives/production/task/${id}`, {
+      parsed: true
+    });
+    return res;
+  };
+
   return {
-    fetchPaginateDeficit
+    fetchPaginateDeficit,
+    fetchGetRelativesProductionTask
   };
 };
 
