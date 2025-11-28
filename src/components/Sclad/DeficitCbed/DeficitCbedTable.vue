@@ -1,8 +1,8 @@
 <template>
   <YTable
     ref="table"
-    :data-testid
     class="deficit-cbed-table__table"
+    :data-testid
     @unmount-scroll="$emit('unmount-scroll', $event)"
     @unmount-paginate="unmountPaginate"
   >
@@ -188,8 +188,8 @@
     <template #body>
       <YTableRow
         v-for="(cbed, inx) of state.items"
-        class="deficit-cbed-table__row"
         :key="cbed.id"
+        class="deficit-cbed-table__row"
         :data-testid="`${dataTestid}-Row${cbed.id}`"
         @mousedown="handleChangeSelectCbed(!cbed.isSelected, cbed)"
       >
@@ -225,9 +225,9 @@
           <div class="deficit-cbed-table__wrapper">
             <YPopover
               tooltip="Заказы, Примечание"
+              :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
               :is-show="statePopover.popoverOpen[cbed.id]"
               :options="cbed.popover"
-              :data-testid="`${dataTestid}-Row${cbed.id}-TdPopover-Popover`"
               @close="closePopover(cbed.id)"
             />
           </div>
@@ -258,9 +258,9 @@
         >
           <TableNameCell
             :attention="cbed.attention"
+            :data-testid="`${dataTestid}-Row${cbed.id}-TdName-TableNameCell`"
             :description="cbed.description"
             :discontinued="cbed.discontinued"
-            :data-testid="`${dataTestid}-Row${cbed.id}-TdName-TableNameCell`"
           >
             {{ cbed.name }}
           </TableNameCell>
@@ -347,11 +347,11 @@
         >
           <YInputNumber
             v-model="cbed.myQuantity"
-            is-integer
-            size="small"
             class="deficit-cbed-table__input minor"
-            :min="0"
+            size="small"
+            is-integer
             :data-testid="`${dataTestid}-Row${cbed.id}-TdOwnQty-Input`"
+            :min="0"
             @mousedown.stop
             @click.stop
             @update:model-value="value => handleInputCount(cbed, value)"
@@ -381,24 +381,24 @@
 
       <Teleport to="body">
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="state.selectedId"
           :data-testid="`${dataTestid}-ModalCbed`"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalDescription
-          :parametrs="state.description"
-          :open="state.isShowDescriptionModal"
           :data-testid="`${dataTestid}-Modal-Description`"
+          :open="state.isShowDescriptionModal"
+          :parametrs="state.description"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
-          :type="EntityTypes.cbed"
           :id="state.selectedId"
-          :open="state.isShowOrderModal"
           :data-testid="`${dataTestid}-ModalShipmentsToIzed`"
+          :open="state.isShowOrderModal"
+          :type="EntityTypes.cbed"
           @unmount-close="unmountCloseModal"
           @unmount-delete-stock-order="unmountDeleteStockOrder"
           @unmount-change-stock-order-item="unmountChangeStockOrderItem"
@@ -406,10 +406,10 @@
         />
 
         <ModalNeedShipmentsToSclad
-          :type="IzdType.cbed"
           :id="state.selectedId"
-          :open="state.isShowBelongModal"
           :data-testid="`${dataTestid}-ModalNeedShipmentsToSclad`"
+          :open="state.isShowBelongModal"
+          :type="IzdType.cbed"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>

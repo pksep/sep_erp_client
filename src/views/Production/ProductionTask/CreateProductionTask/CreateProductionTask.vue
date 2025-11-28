@@ -29,9 +29,9 @@
             </h3>
             <div class="header-block">
               <HeadFilter
+                data-testid="CreateProductionTask-HeadFilter"
                 :type="state.productionOperationType"
                 @unmount="unmountRefreshFilter"
-                data-testid="CreateProductionTask-HeadFilter"
                 @unmount-open-order-filter="unmountOpenOrderFilter"
               />
             </div>
