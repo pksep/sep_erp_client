@@ -1,21 +1,32 @@
 <template>
-  <BasePage class="deficit-material">
+  <BasePage class="deficit-material" data-testid="DeficitMaterial">
     <template #title> Дефицит материалов </template>
 
     <template #default>
-      <div class="deficit-material__content">
-        <div class="deficit-material__body">
+      <div
+        class="deficit-material__content"
+        data-testid="DeficitMaterial-Content"
+      >
+        <div
+          class="deficit-material__body"
+          data-testid="DeficitMaterial-Content-Body"
+        >
           <OrderFilter
             class="deficit-material__order"
+            data-testid="DeficitMaterial-Content-Body-OrderFilter"
             :selected-ids="staticOrderIds"
             :type-entity="stateTable.selectedTypeOrder"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
           />
 
-          <div class="deficit-material__filters">
+          <div
+            class="deficit-material__filters"
+            data-testid="DeficitMaterial-Content-Body-Filters"
+          >
             <YFilterTag
               class="deficit-material__filter deficit-material__filter_status"
+              data-testid="DeficitMaterial-Content-Body-Filters-Status"
               :multiply="false"
               :options="stateTable.statusWorkings"
               :selected-values="[stateTable.selectedStatusWorking]"
@@ -25,6 +36,7 @@
 
             <YFilterTag
               class="deficit-material__filter deficit-material__filter_deficit"
+              data-testid="DeficitMaterial-Content-Body-Filters-Deficit"
               :multiply="false"
               :options="stateTable.enumDeficit"
               :selected-values="[stateTable.selectedEnumDeficit]"
@@ -33,11 +45,25 @@
             />
           </div>
 
-          <div class="deficit-material__main">
-            <div class="deficit-material__type-filter">
+          <div
+            class="deficit-material__main"
+            data-testid="DeficitMaterial-Content-Body-Main"
+          >
+            <div
+              class="deficit-material__type-filter"
+              data-testid="DeficitMaterial-Content-Body-Main-TypeFilter"
+            >
+              <div
+                class="deficit-material__recources-label"
+                data-testid="DeficitMaterial-Content-Body-Main-TypeFilter-Label"
+              >
+                Выбор типа и подтипа
+              </div>
+
               <RecourcesRepresintation
                 class="deficit-material__recources"
                 type="contrast"
+                data-testid="DeficitMaterial-Content-Body-Main-TypeFilter-Recources"
                 :is-show-entity="false"
                 :switches-type="[EnumEntityDeliveryItem.material]"
                 :selected-type="typeEntityLabel"
@@ -51,9 +77,13 @@
               />
             </div>
 
-            <div class="deficit-material__table-wrapper">
+            <div
+              class="deficit-material__table-wrapper"
+              data-testid="DeficitMaterial-Content-Body-Main-TableWrapper"
+            >
               <DeficitMaterialTable
                 class="deficit-material__table"
+                data-testid="DeficitMaterial-Content-Body-Main-TableWrapper-Table"
                 :items="stateTable.items"
                 :search-value="stateTable.searchValue"
                 @unmount-search="unmountSearch"
@@ -67,6 +97,7 @@
         <YButton
           class="deficit-material__button"
           size="small"
+          data-testid="DeficitMaterial-Content-Button-IntoProduction"
           :disabled="isDisabledToCreateOrder"
           @click="handleClickOnCreateOrder"
         >
@@ -76,6 +107,7 @@
               name="plus"
               width="16"
               height="16"
+              data-testid="DeficitMaterial-Content-Button-IntoProduction-Icon"
             />
           </template>
 
@@ -84,6 +116,7 @@
       </div>
 
       <ModalAddProviderOrderSupply
+        data-testid="DeficitMaterial-ModalAddProviderOrderSupply"
         :open="state.isShowOrderSupply"
         :selected-items="state.selectedOriginItems"
         @unmount-close="unmountCloseModal"
@@ -319,8 +352,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.deficit-material {
-}
 .deficit-material__content {
   --horizontal-gap: 10px;
 
@@ -359,19 +390,13 @@ onUnmounted(() => {
   gap: var(--horizontal-gap, 10px);
 }
 
-.deficit-material__filter {
-}
-.deficit-material__filter_status {
-}
-
-.deficit-material__filter_deficit {
-}
-
-.deficit-material__fulter {
+.deficit-material__recources-label {
+  font-size: 14px;
+  color: var(--black3);
 }
 
 .deficit-material__main {
-  --max-height-table: calc(100vh - 385px);
+  --max-height-table: calc(100vh - 412px);
   grid-area: table;
 
   width: 100%;
@@ -383,6 +408,10 @@ onUnmounted(() => {
 
 .deficit-material__type-filter {
   width: 602px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 
   padding: 10px 1px 10px 10px;
 
@@ -405,8 +434,5 @@ onUnmounted(() => {
 
 .deficit-material__button {
   align-self: flex-end;
-}
-
-.deficit-material__icon {
 }
 </style>

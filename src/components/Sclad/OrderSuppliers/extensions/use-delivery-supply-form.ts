@@ -179,7 +179,7 @@ const useDeliverySupplyForm = () => {
 
   const checkAccounts = (): boolean => {
     if (!state.numberAccount) {
-      stateErrors.numberAccount = 'Необходимо ввести норме счета';
+      stateErrors.numberAccount = 'Необходимо ввести номер счета';
     }
 
     return Boolean(state.numberAccount);

@@ -289,6 +289,8 @@ const useDeficitMaterialTable = (
         JSON.parse(JSON.stringify(result.rows))
       );
 
+      await loadMeasurements();
+
       state.items = state.items.concat(
         result.rows.map(getTableMaterialDeficitItem)
       );
