@@ -252,6 +252,13 @@
                   value: 'Принадлежность',
                   function: () =>
                     (state.selectNeedShipmentDetalId = item.detalId)
+                },
+
+                {
+                  value: 'ПЗ по родителям',
+                  function: () => {
+                    handleClickOnParentPT(item.detalId);
+                  }
                 }
               ]"
             />
@@ -499,44 +506,53 @@
           {{ getTimeFromMinute(totalRemainingTime) }}
         </YTableTd>
       </YTableRow>
+
+      <Teleport to="body">
+        <ModalDetal
+          :id="state.selectDetalId"
+          :data-testid="`OperationTable-ModalDetal${state.selectDetalId}`"
+          :open="state.openDetal"
+          @unmount="state.openDetal = false"
+        />
+
+        <ModalShipmentsToIzed
+          :id="state.entityIdForShipment"
+          :open="state.isShowOrdersModal"
+          :type="EntityTypes.detal"
+          @unmount-close="unmountCloseModal"
+        />
+
+        <ModalOperationPathMetaloworking
+          :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
+          :metaloworking-id="state.metaloworkingId"
+          :open="state.showOperationPathModal"
+          @unmount-close="unmountCloseModal"
+          @unmount-mark-ban="unmountBanMark"
+          @unmount-change-operations="unmountChangeOperations"
+        />
+
+        <ModalOneProductionTaskNew
+          :id="state.selectProductionTaskId"
+          :open="!!state.selectProductionTaskId"
+          @unmount-close="state.selectProductionTaskId = null"
+        />
+
+        <ModalNeedShipmentsToSclad
+          :id="state.selectNeedShipmentDetalId"
+          :open="!!state.selectNeedShipmentDetalId"
+          :type="IzdType.detal"
+          @unmount-close="state.selectNeedShipmentDetalId = null"
+        />
+
+        <ModalProductionTaskByParents
+          :id="state.selectDetalId"
+          :open="state.isShowProductionTaskByParentsModal"
+          :type="IzdType.detal"
+          @unmount-close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTable>
-
-  <ModalDetal
-    :id="state.selectDetalId"
-    :data-testid="`OperationTable-ModalDetal${state.selectDetalId}`"
-    :open="state.openDetal"
-    @unmount="state.openDetal = false"
-  />
-
-  <ModalShipmentsToIzed
-    :id="state.entityIdForShipment"
-    :open="state.isShowOrdersModal"
-    :type="EntityTypes.detal"
-    @unmount-close="unmountCloseModal"
-  />
-
-  <ModalOperationPathMetaloworking
-    :data-testid="`OperationTable-PrintControls-ModalOperationPathMetaloworking`"
-    :metaloworking-id="state.metaloworkingId"
-    :open="state.showOperationPathModal"
-    @unmount-close="unmountCloseModal"
-    @unmount-mark-ban="unmountBanMark"
-    @unmount-change-operations="unmountChangeOperations"
-  />
-
-  <ModalOneProductionTaskNew
-    :id="state.selectProductionTaskId"
-    :open="!!state.selectProductionTaskId"
-    @unmount-close="state.selectProductionTaskId = null"
-  />
-
-  <ModalNeedShipmentsToSclad
-    :id="state.selectNeedShipmentDetalId"
-    :open="!!state.selectNeedShipmentDetalId"
-    :type="IzdType.detal"
-    @unmount-close="state.selectNeedShipmentDetalId = null"
-  />
 </template>
 
 <script setup lang="ts">
@@ -567,6 +583,7 @@ import TableImage from '@/UI/TableImage.vue';
 import { getLocalDate, getLocalDateAndTime } from '@/utils/date/date-to-locale';
 import ModalOneProductionTaskNew from '@/components/Production/ModalOneProductionTaskNew.vue';
 import ModalNeedShipmentsToSclad from '../Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalProductionTaskByParents from '@/UI/modals/ModalProductionTaskByParents/ModalProductionTaskByParents.vue';
 
 const props = defineProps<IOperationTabelProps>();
 
@@ -616,7 +633,8 @@ const state = reactive({
   metaloworkingId: null,
   selectProductionTaskId: null,
   showOperationPathModal: false,
-  isShowOrdersModal: false
+  isShowOrdersModal: false,
+  isShowProductionTaskByParentsModal: false
 });
 
 const unmountBanMark = (mark: ModelMarks): void => {
@@ -627,6 +645,17 @@ const unmountBanMark = (mark: ModelMarks): void => {
 const unmountChangeOperations = (operations: ModelOperation[]): void => {
   if (state.metaloworkingId)
     emit('unmount-change-operations', operations, state.metaloworkingId);
+};
+
+/**
+ * Обрабатывает клик по дейсвтию "ПЗ по родителям"
+ *
+ * Открывает модальное окно со список пз родителей
+ * @param id
+ */
+const handleClickOnParentPT = (id: number): void => {
+  state.selectDetalId = id;
+  state.isShowProductionTaskByParentsModal = true;
 };
 
 const drawOperations = (item: IGetDeficitsDetalByProductionTask) => {
@@ -672,6 +701,8 @@ const unmountCloseModal = (): void => {
   state.metaloworkingId = null;
   state.showOperationPathModal = false;
   state.isShowOrdersModal = false;
+  state.isShowProductionTaskByParentsModal = false;
+  state.selectDetalId = null;
 };
 
 const openOperationPath = (entity: IGetDeficitsDetalByProductionTask) => {

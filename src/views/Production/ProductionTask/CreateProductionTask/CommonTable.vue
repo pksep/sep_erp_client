@@ -6,36 +6,94 @@
   >
     <template #colspan>
       <col v-if="props.changePrioryIdx" style="width: 50px" />
+
+      <!-- checkbox -->
       <col style="width: 50px" />
+
+      <!-- popover -->
       <col style="width: 28px" />
-      <col style="width: 32px" />
+
+      <!-- № -->
+      <col
+        v-if="props.typeWorking === StockOrderType.metall"
+        style="width: 32px"
+      />
+
+      <!-- Номер ПЗ -->
+      <col style="width: 70px" />
+
+      <!-- Изображение -->
       <col style="width: 140px" />
+
+      <!-- Тип -->
       <col
         v-if="props.typeWorking === StockOrderType.ass"
         style="width: 55px"
       />
+
+      <!-- Обозначение -->
       <col style="width: 140px" />
+
+      <!-- Нааименование -->
       <col style="width: 200px" />
+
+      <!-- № Заказа покупателя -->
       <col style="width: 110px" />
+
+      <!-- Требуемое время готовности -->
+      <col
+        v-if="props.typeWorking === StockOrderType.metall"
+        style="width: 100px"
+      />
+
+      <!-- Дата по срочности -->
       <col style="width: 100px" />
+
+      <!-- Дата плановой отгрузки -->
       <col style="width: 100px" />
+
+      <!-- Заказано -->
       <col style="width: 100px" />
+
+      <!-- Запланировано по ПЗ -->
       <col style="width: 128px" />
+
+      <!-- Доступно к планированиюю -->
       <col style="width: 144px" />
+
+      <!-- Опрации -->
       <col style="width: 100px" />
+
+      <!-- Готовность в % -->
       <col style="width: 125px" />
+
+      <!-- Дефицит -->
       <col style="width: 100px" />
+
+      <!-- Дефицит по ПЗ -->
+      <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
+
+      <!-- Общий дефицит по ПЗ -->
+      <col v-if="typeWorking === StockOrderType.metall" style="width: 100px" />
+
+      <!-- Время изгтовления 1 шт ч/мин -->
       <col style="width: 120px" />
+
+      <!-- СВОЕ кол-во -->
       <col style="width: 100px" />
+
+      <!-- Время изготвления -->
       <col style="width: 120px" />
     </template>
     <template #head>
       <YHeadTableRow data-testid="CommonTable-Header-Columns">
         <YTableTh
           v-if="props.changePrioryIdx"
+          class="common-table__th"
           data-testid="CommonTable-Header-Drag"
         />
         <YTableTh
+          class="common-table__th"
           data-testid="CommonTable-Header-Delete"
           style="cursor: pointer"
         >
@@ -56,52 +114,154 @@
             </div>
           </div>
         </YTableTh>
-        <YTableTh data-testid="CommonTable-Header-Popover" />
-        <YTableTh data-testid="CommonTable-Header-Number">№</YTableTh>
-        <YTableTh data-testid="CommonTable-Header-Image">Изображение</YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Popover"
+        />
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Number"
+          >№</YTableTh
+        >
+
+        <YTableTh
+          v-if="typeWorking === StockOrderType.metall"
+          class="common-table__th"
+          data-testid="CommonTable-Header-NumberPT"
+          >Номер Пз</YTableTh
+        >
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Image"
+          >Изображение</YTableTh
+        >
+
         <YTableTh
           v-if="props.typeWorking === StockOrderType.ass"
+          class="common-table__th"
           data-testid="CommonTable-Header-Product"
         >
           Тип
         </YTableTh>
-        <YTableTh data-testid="CommonTable-Header-Article"
-          >Обозначение</YTableTh
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Article"
         >
-        <YTableTh data-testid="CommonTable-Header-Name">Наименование</YTableTh>
-        <YTableTh data-testid="CommonTable-Header-OrderNumber">
+          Обозначение
+        </YTableTh>
+
+        <YTableTh class="common-table__th" data-testid="CommonTable-Header-Name"
+          >Наименование</YTableTh
+        >
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-OrderNumber"
+        >
           № Заказа покупателя
         </YTableTh>
-        <YTableTh data-testid="CommonTable-Header-UrgencyDate">
+
+        <YTableTh
+          v-if="typeWorking === StockOrderType.metall"
+          class="common-table__th"
+          data-testid="CommonTable-Header-RequiredTimeToReady"
+        >
+          Требуемое время готовности
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-UrgencyDate"
+        >
           Дата по срочности
         </YTableTh>
-        <YTableTh data-testid="CommonTable-Header-PlannedShipmentDate">
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-PlannedShipmentDate"
+        >
           Дата плановой отгрузки
         </YTableTh>
-        <YTableTh data-testid="CommonTable-Header-Ordered">Заказано</YTableTh>
-        <YTableTh data-testid="CommonTable-Header-PlannedByPZ">
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Ordered"
+          >Заказано</YTableTh
+        >
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-PlannedByPZ"
+        >
           Запланировано по ПЗ
         </YTableTh>
-        <YTableTh data-testid="CommonTable-Header-AvailableForPZ">
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-AvailableForPZ"
+        >
           Доступно к планированию по ПЗ
         </YTableTh>
-        <YTableTh data-testid="CommonTable-Header-Operations"
-          >Операции</YTableTh
-        >
-        <YTableTh data-testid="CommonTable-Header-Readiness"
-          >Готовность в %</YTableTh
-        >
-        <YTableTh data-testid="CommonTable-Header-Deficit">Дефицит</YTableTh>
-        <YTableTh data-testid="CommonTable-Header-ProductionTime">
-          Время изготовления <br />
-          1 шт ч/мин
-        </YTableTh>
+
         <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Operations"
+        >
+          Операции
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Readiness"
+        >
+          Готовность в %
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-Deficit"
+          >Дефицит</YTableTh
+        >
+
+        <YTableTh
+          v-if="typeWorking === StockOrderType.metall"
+          class="common-table__th"
+          data-testid="CommonTable-Header-DeficitByPT"
+        >
+          Дефицит по ПЗ
+        </YTableTh>
+
+        <YTableTh
+          v-if="typeWorking === StockOrderType.metall"
+          class="common-table__th"
+          data-testid="CommonTable-Header-TotalDeficit"
+        >
+          Общий дефицит по ПЗ
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-ProductionTime"
+        >
+          Время изготовления 1 шт ч/мин
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
           data-testid="CommonTable-Header-MyQuantity"
           style="padding-inline: 20px"
-          >СВОЕ кол-во</YTableTh
         >
-        <YTableTh data-testid="CommonTable-Header-MyProductionTime">
+          СВОЕ кол-во
+        </YTableTh>
+
+        <YTableTh
+          class="common-table__th"
+          data-testid="CommonTable-Header-MyProductionTime"
+        >
           Время изготовления СВОЕ ч/мин
         </YTableTh>
       </YHeadTableRow>
@@ -143,6 +303,7 @@
                   <YIcon color="var(--grey4)" name="move" />
                 </div>
               </YTableTd>
+
               <YTableTd class="center" data-testid="CommonTable-Row-Select">
                 <div
                   class="center_block checkbox_parent"
@@ -163,6 +324,7 @@
                       @update:model-value="toggleEntity(inx)"
                     />
                   </YTooltip>
+
                   <YIcon
                     v-else
                     @click="toggleEntity(inx)"
@@ -173,6 +335,7 @@
                   />
                 </div>
               </YTableTd>
+
               <YTableTd
                 data-testid="CommonTable-Row-Popover"
                 @click.stop="togglePopover(item.id, $event)"
@@ -188,6 +351,8 @@
                   />
                 </div>
               </YTableTd>
+
+              <!-- № -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-Number"
@@ -195,10 +360,22 @@
               >
                 {{ inx + 1 }}
               </YTableTd>
+
+              <!-- Номер ПЗ -->
+              <YTableTd
+                v-if="typeWorking === StockOrderType.metall"
+                class="center"
+                data-testid="CommonTable-Row-Number"
+              >
+                {{ item.productionTaskId || '-' }}
+              </YTableTd>
+
+              <!-- Изображение -->
               <YTableTd class="center" data-testid="CommonTable-Row-Image">
                 <AvaTable :document-path="item?.entity?.ava_path" />
               </YTableTd>
-              <!-- Изображение -->
+
+              <!-- Тип -->
               <YTableTd
                 v-if="props.typeWorking === StockOrderType.ass"
                 class="center"
@@ -212,7 +389,8 @@
                   />
                 </div>
               </YTableTd>
-              <!-- Изделие/Сборка -->
+
+              <!-- Обозначение -->
               <YTableTd
                 @dblclick="openInformationModal(item)"
                 data-testid="CommonTable-Row-Article"
@@ -223,31 +401,48 @@
                     : item.entity?.designation
                 }}
               </YTableTd>
-              <!-- Артикул/Обозначение -->
+
+              <!-- Наименование -->
               <YTableTd
                 class="link"
                 @click="openInformationModal(item)"
                 data-testid="CommonTable-Row-Name"
               >
-                {{ item.entity?.name
-                }}<AlertTriangle
-                  v-if="item.entity?.attention"
-                  :text="item.entity?.description"
-                />
-                <DiscontinuedIcon v-if="item.entity?.discontinued" />
+                <TableNameCell
+                  :attention="item.entity?.attention"
+                  :description="item.entity?.description"
+                  :discontinued="item.entity?.discontinued"
+                >
+                  {{ item.entity?.name }}
+                </TableNameCell>
               </YTableTd>
-              <!-- Наименование -->
+
+              <!-- № заказа покупателя -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-UrgencyDate"
               >
                 {{ item?.shipment?.number_order || '-' }}
               </YTableTd>
-              <!--Заказы-->
+
+              <YTableTd
+                v-if="typeWorking === StockOrderType.metall"
+                class="center"
+                data-testid="CommonTable-Row-requiredTimeToReady"
+              >
+                {{
+                  item.actualStartTime
+                    ? getLocalDateAndTime(item.actualStartTime, true)
+                    : '-'
+                }}
+              </YTableTd>
+
+              <!-- Дата по срочности -->
               <YTableTd class="center">
                 {{ dateToFormat(item?.shipment?.date_by_urgency) }}
               </YTableTd>
-              <!-- Дата по срочности -->
+
+              <!-- Дата плановой отгрузки -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-PlannedShipmentDate"
@@ -258,26 +453,29 @@
                     : '-'
                 }}
               </YTableTd>
-              <!-- Дата плановой отгрузки -->
 
+              <!-- Заказано -->
               <YTableTd class="center" data-testid="CommonTable-Row-Ordered">
                 {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
               </YTableTd>
-              <!-- Заказано -->
+
+              <!-- Запланировано по ПЗ -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-PlannedByPZ"
               >
                 <span>{{ item.countByProductionTask }}</span>
               </YTableTd>
-              <!-- Запланировано по ПЗ -->
+
+              <!-- Доступно к планированию по ПЗ -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-AvailableForPZ"
               >
                 {{ item.maxAvailable || 0 }}
               </YTableTd>
-              <!-- Доступно к планированию по ПЗ -->
+
+              <!-- Операции -->
               <YTableTd
                 class="center link"
                 data-testid="CommonTable-Row-Operations"
@@ -285,7 +483,8 @@
               >
                 {{ showOperationLength(item.entity) }}
               </YTableTd>
-              <!-- Операции -->
+
+              <!-- Готовность в % -->
               <YTableTd class="center" data-testid="CommonTable-Row-Readiness">
                 <div
                   class="center_block"
@@ -299,18 +498,46 @@
                   {{ item.precentCreated || 0 }}%
                 </div>
               </YTableTd>
-              <!-- Готовность в % -->
+
+              <!-- Дефицит-->
               <YTableTd class="center" data-testid="CommonTable-Row-Deficit">
                 {{ item.entity?.deficit }}
               </YTableTd>
-              <!-- Дефицит-->
+
+              <!-- Дефицит по ПЗ-->
+              <YTableTd
+                v-if="typeWorking === StockOrderType.metall"
+                class="center"
+                data-testid="CommonTable-Row-Deficit"
+                :class="{
+                  'common-table__td_deficit': item.productionTaskDeficit < 0
+                }"
+              >
+                {{ item.productionTaskDeficit || 0 }}
+              </YTableTd>
+
+              <!-- Общий дефицит по ПЗ-->
+              <YTableTd
+                v-if="typeWorking === StockOrderType.metall"
+                class="center"
+                data-testid="CommonTable-Row-Deficit"
+                :class="{
+                  'common-table__td_deficit':
+                    item.globalProductionTaskDeficit < 0
+                }"
+              >
+                {{ item.globalProductionTaskDeficit || 0 }}
+              </YTableTd>
+
+              <!-- Время изготовления 1шт -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-ProductionTime"
               >
                 {{ getTimeMinutes(item.operationExecutionTime) }}
               </YTableTd>
-              <!-- Время изготовления 1шт -->
+
+              <!-- Свое кол-во -->
               <YTableTd
                 class="center"
                 contenteditable="true"
@@ -326,7 +553,8 @@
                   :min="item.maxAvailable ? 1 : 0"
                 />
               </YTableTd>
-              <!-- Свое кол-во -->
+
+              <!-- Время изготовления СВОЕГО КОЛ-ВО -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-MyProductionTime"
@@ -335,7 +563,6 @@
                   getTimeMinutes(item.operationExecutionTime * item.myQuantity)
                 }}
               </YTableTd>
-              <!-- Время изготовления СВОЕГО КОЛ-ВО -->
             </template>
           </YTableRow>
         </template>
@@ -416,8 +643,6 @@ import {
 } from '@pksep/zod-shared';
 import AvaTable from '@/UI/AvaTable';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
@@ -427,6 +652,8 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import Draggable from 'vuedraggable';
 import ResetButton from '@/UI/ResetButton.vue';
 import { getTimeMinutes } from '@/utils/date/default-date';
+import TableNameCell from '@/UI/Table/TableNameCell.vue';
+import { getLocalDateAndTime } from '@/utils/date/date-to-locale';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
@@ -657,5 +884,15 @@ const handleSearch = (q: string): void => {
 <style scoped>
 :deep(.table__search-th) {
   height: 50px !important;
+}
+
+th.common-table__th {
+  --th-horizontal-padding: 4px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.common-table__td_deficit {
+  color: var(--red6);
 }
 </style>

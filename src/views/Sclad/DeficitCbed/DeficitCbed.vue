@@ -11,309 +11,63 @@
         <OrderFilter
           class="deficit-cbed__order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
-          @unmount-select="orderFiltering"
-          @unmount-type="typeOrderFiltering"
+          :selected-ids="staticOrderIds"
+          :subtype-entity="[IzdType.cbed]"
+          :type-entity="stateTable.typeEntity"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="unmountChangeTypeOrderFilter"
         />
         <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
           <YFilterTag
             data-testid="DeficitCbed-Filters-Status"
             title="Статус: "
             :multiply="false"
-            :options="state.statusWorkings"
-            :selected-values="[state.selectEnumStatus]"
-            @change="value => selectFilter('selectEnumStatus', value)"
+            :options="stateTable.optionsWorking"
+            :selected-values="[stateTable.statusWorking]"
+            @change="unmountChangeStatusWorking"
           />
           <YFilterTag
             data-testid="DeficitCbed-Filters-Deficits"
             title="Дефициты: "
             :multiply="false"
-            :options="state.deficits"
-            :selected-values="[state.selectEnumDeficit]"
-            @change="value => selectFilter('selectEnumDeficit', value)"
+            :options="stateTable.optionsDeficit"
+            :selected-values="[stateTable.statusDeficit]"
+            @change="unmountChangeStatusDeficit"
           />
         </div>
         <section class="deficit-cbed__section">
-          <YTableNew
-            ref="table"
+          <DeficitCbedTable
             class="deficit-cbed__table"
-            data-testid="DeficitCbed-Table"
+            :items="stateTable.items"
+            :search-value="stateTable.searchValue"
+            @unmount-search="unmountSearch"
+            @unmount-paginate="unmountPaginate"
             @unmount-scroll="callPagination"
-          >
-            <template #head>
-              <YHeadTableRowNew>
-                <YTableTh
-                  class="deficit-cbed__th-checkbox"
-                  data-testid="DeficitCbed-TableHeader-SelectAll"
-                >
-                  <YCheckbox
-                    data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
-                    size="small"
-                    @change="checkAll"
-                    :modelValue="
-                      state.checkDeficits.size === state.allCbed.length &&
-                      state.checkDeficits.size !== 0
-                    "
-                  />
-                </YTableTh>
-                <YTableTh
-                  class="deficit-cbed__th-popover"
-                  data-testid="DeficitCbed-TableHeader-More"
-                />
-                <YTableTh
-                  class="deficit-cbed__th-number"
-                  data-testid="DeficitCbed-TableHeader-Number"
-                >
-                  №
-                </YTableTh>
-
-                <template
-                  v-for="item of state.deficitItems.header"
-                  :key="item.label"
-                >
-                  <YTableTh
-                    :class="`${transformToClasses(item.label, ['deficit', 'cbed'])}`"
-                    :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
-                  >
-                    <YTooltip
-                      v-if="item.tooltip?.label"
-                      data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
-                      :hint="$tt(item.tooltip.label)"
-                      :position="item.tooltip?.position"
-                    >
-                      {{ $tt(item.label) }}
-                    </YTooltip>
-                    <template v-else>
-                      {{ $tt(item.label) }}
-                    </template>
-                  </YTableTh>
-                </template>
-              </YHeadTableRowNew>
-            </template>
-            <template #search>
-              <YSearch
-                v-model="state.searchString"
-                class="large-table__search"
-                data-testid="DeficitCbed-SearchInput"
-                show-history
-                :placeholder="$tt(state.deficitItems.searchPlaceholder)"
-                @enter="searchStr"
-                @choosed="searchStr"
-              />
-            </template>
-            <template #body>
-              <YTableRowNew
-                v-for="(cbed, inx) of state.allCbed"
-                :key="cbed.id"
-                class="deficit-cbed__body-tr"
-                @mousedown="getCheck(cbed)"
-                :data-testid="`DeficitCbed-TableRow${cbed.id}`"
-              >
-                <YTableTd
-                  class="deficit-cbed__checkbox"
-                  data-testid="DeficitCbed-TableBody-Select"
-                >
-                  <YCheckbox
-                    size="small"
-                    :model-value="state.checkDeficits.has(cbed.id)"
-                    @update:modelValue="() => getCheck(cbed)"
-                    @mousedown.stop
-                  />
-                </YTableTd>
-                <YTableTd
-                  class="td-popover"
-                  data-testid="DeficitCbed-TableBody-More"
-                  @click.stop="openPopover(cbed.id)"
-                  @mousedown.stop
-                >
-                  <YPopover
-                    tooltip="Заказы, Примечание"
-                    :is-show="state.openPopover[cbed.id]"
-                    @close="closePopover(cbed.id)"
-                    :options="getOptionsPopover(cbed)"
-                  />
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td center"
-                  data-testid="DeficitCbed-TableBody-Number"
-                >
-                  {{ inx + 1 }}
-                </YTableTd>
-
-                <YTableTd
-                  class="deficit-cbed__td"
-                  data-testid="DeficitCbed-TableBody-Designation"
-                >
-                  {{ cbed.designation }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-clickable"
-                  data-testid="DeficitCbed-TableBody-Name"
-                  @click.stop="showInformIzdel(cbed.id)"
-                  @mousedown.stop
-                >
-                  {{ cbed.name
-                  }}<AlertTriangle
-                    v-if="cbed?.attention"
-                    :text="cbed?.description"
-                  />
-                  <DiscontinuedIcon v-if="cbed.discontinued" />
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td"
-                  data-testid="DeficitCbed-TableBody-UrgencyDate"
-                >
-                  {{
-                    returnFirstDate(cbed?.actual_shipment, 'date_by_urgency')
-                  }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td"
-                  data-testid="DeficitCbed-TableBody-PlanDate"
-                >
-                  {{ returnFirstDate(cbed?.actual_shipment, 'date_shipments') }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-deficit"
-                  data-testid="DeficitCbed-TableBody-Deficit"
-                >
-                  {{ cbed.deficit }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-clickable deficit-cbed__td-clickable_blue"
-                  @click.stop="openNeedsShipmentsToSclad(cbed)"
-                  @mousedown.stop
-                  data-testid="DeficitCbed-TableBody-NeedSclad"
-                >
-                  {{ cbed.deficit_by_sclad }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-center"
-                  data-testid="DeficitCbed-TableBody-Stock"
-                >
-                  {{ cbed.quantity }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-center deficit-cbed__status"
-                  data-testid="DeficitCbed-TableBody-OrderedStatus"
-                >
-                  <YBadges
-                    v-if="formulaOfOrdered(cbed)"
-                    text="Заказано"
-                    type="green"
-                    disabled
-                  />
-                  <YBadges v-else text="Не заказано" type="red" disabled />
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-center"
-                  data-testid="DeficitCbed-TableBody-MinStock"
-                >
-                  {{ cbed.min_remaining }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-center"
-                  data-testid="DeficitCbed-TableBody-RecStock"
-                >
-                  {{ cbed?.min_remaining * 3 }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-center"
-                  data-testid="DeficitCbed-TableBody-NormTime"
-                >
-                  {{ cbed.parametrs[0].znach || 0 }}
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-qwnty"
-                  data-testid="DeficitCbed-TableBody-OwnQty"
-                >
-                  <YInputNumber
-                    v-model="cbed.myQuantity"
-                    class="table-input active"
-                    size="small"
-                    is-integer
-                    :min="0"
-                    @mousedown.stop
-                    @click.stop
-                    @update:modelValue="
-                      (value: string) => changeQwQ(cbed, value)
-                    "
-                  />
-                </YTableTd>
-                <YTableTd
-                  class="deficit-cbed__td deficit-cbed__td-center"
-                  data-testid="DeficitCbed-TableBody-Ordered"
-                >
-                  {{ cbed.production_ordered }}
-                </YTableTd>
-                <YTableTd
-                  data-testid="DeficitCbed-TableBody-RealStock"
-                  :class="[
-                    'deficit-cbed__td-center',
-                    'deficit-cbed__td',
-                    {
-                      'deficit-cbed__td-deficit': calcRealStock(cbed) < 0
-                    }
-                  ]"
-                >
-                  {{ calcRealStock(cbed) }}
-                </YTableTd>
-              </YTableRowNew>
-            </template>
-          </YTableNew>
+            @unmount-select="unmountSelectCbeds"
+            @unmount-change-stock-order-item="unmountChangeStockOrderItem"
+            @unmount-delete-stock-order-item="unmountDeleteStockOrderItem"
+            @unmount-delete-stock-order="unmountDeleteStockOrder"
+          />
         </section>
+
         <YButton
           class="deficit-cbed__start-button"
           data-testid="DeficitCbed-StartButton"
           size="small"
-          @click="start"
-          :disabled="!state.checkDeficits.size"
+          :disabled="isDisabledPutIntoProductin"
+          @click="handlePutIntoProduction"
         >
           Запустить в производство
         </YButton>
       </div>
+
       <ModalStartProduction
         :acess="state.hasAcess"
         :data-testid="`DeficitCbed-StartProductionModal`"
-        :open="state.isShowStartModal"
-        :parametrs="state.parametrs"
+        :open="stateNew.isShowStartModal"
+        :parametrs="stateNew.parametrs"
         @unmount-save="unmountStartProduction"
-        @unmount-close="unmountCloseStartModal"
-      />
-      <ModalDescription
-        :data-testid="`DeficitCbed-DescriptionModal`"
-        :open="state.showDescriptionModal"
-        :parametrs="state.description"
-        @close="state.showDescriptionModal = false"
-      />
-      <ModalCbed
-        :id="state.parametrsCbed"
-        :data-testid="`DeficitCbed-CbedModal${state.parametrsCbed}`"
-        :open="state.showCbedModal"
-        @unmount="state.showCbedModal = false"
-      />
-      <ModalShipmentsToIzed
-        v-if="state.shipmentKey"
-        :id="state.idForSchipment"
-        :key="state.shipmentKey"
-        :acess="state.hasAcess"
-        :data-testid="`DeficitCbed-ShipmentsToIzedModal${state.idForSchipment}`"
-        :type="state.typeForShipment"
-      />
-      <ModalNeedShipmentsToSclad
-        :id="state.selectIzd?.id"
-        :acess="state.hasAcess"
-        :data-testid="`DeficitCbed-NeedShipmentsToScladModal${state.selectIzd?.id}`"
-        :open="state.isShowBelongin"
-        :type="IzdType.cbed"
         @unmount-close="unmountCloseModal"
-      />
-
-      <ModalNormTimeOperation
-        v-if="state.showNormTimeOperation"
-        :key="state.normTimeOperationKey"
-        :data-testid="`DeficitCbed-NormTimeOperationModal${state.normTimeOperationKey}`"
-        :izdelie="state.selectIzd"
-        :type="ActionEntityTypes.cbed"
       />
       <Loader v-if="state.loader" data-testid="DeficitCbed-Loader" />
     </template>
@@ -321,51 +75,80 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import { handleScroll } from '@/utils/pagination';
-import { random } from 'lodash';
 import {
-  ActionEntityTypes,
-  dateToFormat,
-  EntityTypes,
   enumDeficit,
   IzdType,
-  ModelCbed,
-  ModelShipments,
   OrderTypeEnum,
-  statusWorkingsDeficit,
-  moreMinusNum
+  statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import {
-  computed,
-  onBeforeMount,
-  onBeforeUnmount,
-  reactive,
-  useTemplateRef
-} from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive } from 'vue';
 import { deficitTableItems } from './deficit-table-items';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
-import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
-import { useShipmentStore } from '@/stores/shipments';
-import ModalDescription from '@/UI/ModalDescription';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
-import { toPascalCase } from '@/utils';
-import { transformToClasses } from '@/utils/translate';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import { useStockOrderStore } from '@/stores/stock-order';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
+import DeficitCbedTable from '@/components/Sclad/DeficitCbed/DeficitCbedTable.vue';
+import useDeficitCbedTable from '@/components/Sclad/DeficitCbed/extension/use-deficit-cbed-table';
+import { IDeficitCbedTableItem } from '@/components/Sclad/DeficitCbed/interface/interface';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 
-const shipmentsStore = useShipmentStore();
-const stockStore = useStockOrderStore();
+const props = defineProps<{
+  q?: string;
+  statusWorking?: statusWorkingsDeficit;
+  statusDeficit?: enumDeficit;
+  ordersIds?: string | string[];
+  orderType?: OrderTypeEnum;
+}>();
+
+const {
+  fetchCbedDeficit,
+  state: stateTable,
+  staticOrderIds,
+  unmountSearch,
+  unmountPaginate,
+  callPagination,
+  changeMyQuantity,
+  clearPagination,
+  unmountChangeStockOrderItem,
+  unmountDeleteStockOrder,
+  unmountDeleteStockOrderItem,
+  unmountChangeStatusDeficit,
+  unmountChangeStatusWorking,
+  unmountChangeTypeOrderFilter,
+  unmountSelectOrderFilter
+} = useDeficitCbedTable({
+  filters: {
+    searchValue: props.q,
+    statusWorking: props.statusWorking,
+    statusDeficit: props.statusDeficit,
+    ordersIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    orderType: props.orderType
+  }
+});
+
+const stateNew = reactive<{
+  parametrs: {
+    izd: any;
+    type: IzdType;
+  };
+  selectedCbeds: IDeficitCbedTableItem[];
+  isShowStartModal: boolean;
+}>({
+  parametrs: {
+    izd: [],
+    type: IzdType.cbed
+  },
+  selectedCbeds: [],
+  isShowStartModal: false
+});
 
 const state = reactive({
   searchString: '',
@@ -374,19 +157,11 @@ const state = reactive({
   stockIds: [],
 
   parametrs: null,
-  isShowStartModal: false,
-
-  isShowBelongin: false,
-
-  showDescriptionModal: false,
-  description: '',
 
   toProductionArr: [],
   shipmentKey: null,
   assemblyWorkings: [],
 
-  showNormTimeOperation: false,
-  normTimeOperationKey: random(1, 999),
   filteringType: OrderTypeEnum.buyer,
 
   parametrsCbed: null,
@@ -406,9 +181,6 @@ const state = reactive({
   currentPage: 0,
   checkDeficits: new Set(),
   openPopover: {},
-  modalNeedShipKey: null,
-  isShowShipments: false,
-  showCbedModal: false,
   allCbed: computed(() => cbedStore.getDeficitPaginate),
   allCbedCount: computed(() => cbedStore.getDeficitsCount),
   hasAcess: computed(() =>
@@ -416,35 +188,17 @@ const state = reactive({
   )
 });
 
-const tableRef = useTemplateRef('table');
-
-const unmountCloseStartModal = (): void => {
-  state.isShowStartModal = false;
-};
+const isDisabledPutIntoProductin = computed(
+  () => stateNew.selectedCbeds.length === 0
+);
 
 const unmountCloseModal = (): void => {
-  state.isShowBelongin = false;
+  stateNew.isShowStartModal = false;
 };
 
-const searchStr = async (str: string): Promise<void> => {
-  state.searchString = str;
-  clearData();
-  state.toProductionArr = [];
-  await updateData();
+const unmountSelectCbeds = (cbeds: IDeficitCbedTableItem[]): void => {
+  stateNew.selectedCbeds = cbeds;
 };
-
-const getOptionsPopover = computed(() => {
-  return (cbed: ModelCbed) => [
-    {
-      value: 'Заказы',
-      function: () => returnShipmentsDateModal(cbed)
-    },
-    {
-      value: 'Примечание',
-      function: () => openDescription(cbed.description)
-    }
-  ];
-});
 
 const checkAll = (val: boolean | null): void => {
   if (val === null) return;
@@ -452,292 +206,37 @@ const checkAll = (val: boolean | null): void => {
   else state.checkDeficits.clear();
 };
 
-const getCheck = (entity: ModelCbed): void => {
-  state.selectIzd = entity;
-  if (state.checkDeficits.has(entity.id)) {
-    state.checkDeficits.delete(entity.id);
-  } else {
-    state.checkDeficits.add(entity.id);
-  }
-};
-
-const typeOrderFiltering = (filter: OrderTypeEnum): void => {
-  state.filteringType = filter;
-};
-
-const getShipments = async (shipmentsId: number) => {
-  let entityIds = [];
-
-  if (state.filteringType === OrderTypeEnum.buyer) {
-    state.loader = true;
-    const res = await shipmentsStore.fetchAllIzdToShipments(shipmentsId);
-    state.loader = false;
-
-    res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
-
-    entityIds = res.cbedIds;
-  } else if (state.filteringType === OrderTypeEnum.sclad) {
-    entityIds = stockStore.getStockOrders
-      .filter(
-        stock =>
-          state.stockIds.includes(stock.id) &&
-          stock.items.some(item => item.cbed_id)
-      )
-      .flatMap(stock =>
-        stock.items.map(item => item.cbed_id !== null && item.cbed_id)
-      );
-
-    entityIds = entityIds.flat();
-
-    if (state.stockIds.length && !entityIds.length) {
-      clearData();
-      return [];
-    }
-  }
-  return entityIds;
-};
-
-const orderFiltering = async (ids: number[]): Promise<void> => {
-  state.cbedIds = [];
-  state.loader = true;
-  switch (state.filteringType) {
-    case OrderTypeEnum.buyer:
-      state.shipmentIds = ids;
-      for (const id of state.shipmentIds) {
-        const ids = await getShipments(id);
-        state.cbedIds = [...state.cbedIds, ...ids];
-      }
-      break;
-
-    case OrderTypeEnum.sclad:
-      state.stockIds = ids;
-      for (const id of state.stockIds) {
-        const ids = await getShipments(id);
-        state.cbedIds = [...state.cbedIds, ...ids];
-      }
-      break;
-  }
-  clearData();
-  if (state.cbedIds.length > 0 || ids.length === 0) {
-    await fetchDeficit();
-  }
-  state.loader = false;
-};
-
 const clearData = (): void => {
-  scrollToTop();
   state.currentPage = 0;
   checkAll(false);
   cbedStore.clearAllDeficits();
 };
 
-const openPopover = (id: number): void => {
-  if (!state.openPopover[id]) {
-    state.openPopover = {};
-  }
-  state.openPopover[id] = !state.openPopover[id];
-};
-
-const closePopover = (id: number): void => {
-  state.openPopover[id] = false;
-};
-
-const scrollToTop = (): void => {
-  if (tableRef.value) {
-    (tableRef.value as unknown as { scrollToTop: () => void })?.scrollToTop();
-  }
-};
-
-const calcRealStock = (cbed: ModelCbed): number =>
-  cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad;
-
-const unmountStartProduction = data => {
-  filterCbeds();
+const unmountStartProduction = (data: IDeficitCbedTableItem[]) => {
   if (!data?.length) return;
+
+  console.log(data);
+
   data.forEach(item => {
     changeMyQuantity(item.id, Number(item.myQuantity));
   });
 };
 
-const changeMyQuantity = (id: number, minusValue: number): void => {
-  const item = state.allCbed.find(item => item.id === id);
+const handlePutIntoProduction = (): void => {
+  if (!stateNew.selectedCbeds)
+    return showMessage('', 'Для начала выберите сборку', 'w');
 
-  item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
-  item.production_ordered = item.production_ordered + minusValue;
-
-  cbedStore.setCbedById(item.id, item);
-};
-
-const returnFirstDate = (shipment: ModelShipments, key: string): string =>
-  shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
-
-const filterCbeds = (): void => {
-  state.checkDeficits.clear();
-};
-
-const changeQwQ = (cbed, value: string): void => {
-  cbed.myQuantity = Number(value);
-  if (state.selectIzd?.id) {
-    state.selectIzd.myQuantity = Number(value);
-  }
-};
-
-const start = (): void => {
-  state.loader = true;
-  const paginateItems = state.allCbed.filter(itemRef =>
-    state.checkDeficits.has(itemRef.id)
-  );
-  state.loader = false;
-
-  state.toProductionArr = paginateItems;
-
-  if (!state.toProductionArr.length)
-    return showMessage('', 'Для начала выберите СБ и заказ', 'w');
-
-  state.parametrs = {
-    izd: state.toProductionArr,
+  stateNew.parametrs = {
+    izd: stateNew.selectedCbeds,
     type: IzdType.cbed
   };
-  state.isShowStartModal = true;
+
+  stateNew.isShowStartModal = true;
 };
 
-const openDescription = (description: string): void => {
-  state.showDescriptionModal = true;
-  state.description = description;
-};
-
-const showInformIzdel = (id: number): void => {
-  if (!id) return;
-  state.showCbedModal = true;
-  state.parametrsCbed = id;
-};
-
-const returnShipmentsDateModal = async izd => {
-  if (!izd.id) return false;
-  state.typeForShipment = EntityTypes.cbed;
-  state.idForSchipment = izd.id;
-
-  state.shipmentKey = random(1, 999);
-};
-
-const selectFilter = (
-  select: string,
-  value: statusWorkingsDeficit | enumDeficit
-): void => {
-  if (value.length > 0) {
-    state[select] = value[0];
-  } else {
-    if (Object.values(enumDeficit).some(val => val === value)) {
-      state[select] = enumDeficit.all;
-    } else {
-      state[select] = statusWorkingsDeficit.all;
-    }
-  }
-  clearData();
-  updateData().catch(error => {
-    console.error(error);
-  });
-};
-
-const formulaOfOrdered = (cbed: ModelCbed): boolean => {
-  return (
-    cbed.production_ordered > 0 &&
-    cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad >=
-      cbed.min_remaining
-  );
-};
-
-const openNeedsShipmentsToSclad = izd => {
-  state.selectIzd = izd;
-  if (!state.selectIzd?.id) return showMessage('', 'Сборка не выбрана', 'w');
-
-  state.isShowBelongin = true;
-
-  state.modalNeedShipKey = random(1, 999);
-};
-
-const fetchDeficit = async (
-  status: {
-    working: statusWorkingsDeficit;
-    deficit: enumDeficit;
-  } = {
-    working: state.selectEnumStatus,
-    deficit: state.selectEnumDeficit
-  }
-) => {
-  return await cbedStore.fetchPaginateDeficit({
-    page: state.currentPage,
-    statusWorking: status.working,
-    statusDeficit: status.deficit,
-    cbedIds: state.cbedIds,
-    shipmentIds:
-      state.filteringType === OrderTypeEnum.buyer ? state.shipmentIds : [],
-    searchString: state.searchString
-  });
-};
-
-const updateData = async () => {
-  state.loader = true;
-  const res = await fetchDeficit({
-    working: state.selectEnumStatus,
-    deficit: state.selectEnumDeficit
-  });
-  state.loader = false;
-  return res;
-};
-
-const paginationFetch = async (): Promise<any> => {
-  state.currentPage++;
-  state.loader = true;
-  const res = await fetchDeficit();
-  state.loader = false;
-  return res;
-};
-
-const callPagination = (event: Event): void => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    itemsCount: state.allCbedCount,
-    itemsLength: state.allCbed.length,
-    state: state,
-    scrollElement: '.deficit-cbed__table'
-  });
-};
-
-onBeforeMount(async () => {
-  state.loader = true;
-  clearData();
-  state.currentPage = 0;
-
-  await updateData();
-  state.loader = false;
-
-  state.statusWorkings = [
-    {
-      label: 'Заказано',
-      value: statusWorkingsDeficit.order,
-      type: 'green'
-    },
-    {
-      label: 'Не заказано',
-      value: statusWorkingsDeficit.notOrder,
-      type: 'red'
-    }
-  ];
-
-  state.deficits = [
-    {
-      label: 'Общие',
-      value: enumDeficit.common,
-      type: 'blue'
-    },
-    {
-      label: 'Заказы склада',
-      value: enumDeficit.customerOrders,
-      type: 'green'
-    }
-  ];
+onMounted(async () => {
+  clearPagination();
+  fetchCbedDeficit();
 });
 
 onBeforeUnmount(() => {
@@ -762,7 +261,7 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__with-filters {
-  --order-filter-size: 450px;
+  --order-filter-size: 382px;
   display: grid;
   grid-template-columns: var(--order-filter-size) auto;
   gap: 10px;
