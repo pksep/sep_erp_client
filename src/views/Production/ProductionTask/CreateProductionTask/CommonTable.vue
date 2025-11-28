@@ -643,8 +643,6 @@ import {
 } from '@pksep/zod-shared';
 import AvaTable from '@/UI/AvaTable';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import AlertTriangle from '@/UI/AlertTriangle.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { useCbedStore } from '@/stores/cbed';
 import { useDetalStore } from '@/stores/detal';
