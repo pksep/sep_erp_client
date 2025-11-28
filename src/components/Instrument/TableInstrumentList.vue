@@ -1,69 +1,69 @@
 <template>
   <Filter
     @unmount="unmountFilterParams"
-    disable-sort-by-own
     v-if="!props.noFilter"
+    disable-sort-by-own
   />
   <div class="switch">
     <YSwitch
       class="switch__block"
+      :default-value="state.instruments[state.instanceType]"
       :items="state.instruments"
       @change="({ index }) => instansTools(index)"
-      :default-value="state.instruments[state.instanceType]"
     />
   </div>
   <div class="tables">
     <PaginationTable
-      :type="PaginationTableTypes.type"
-      :items="state.allTypeInstrument"
       :count="state.allTypeInstrumentCount"
-      :sub-type-id="state.selectEntities.subTypeId"
-      :type-id="state.selectEntities.typeId"
-      :item-id="state.selectEntities.itemId"
       :instans="state.instanceType"
-      :show-search="true"
+      :item-id="state.selectEntities.itemId"
       :filter-params="state.filterParams"
-      @pagination-function="paginationFunction.type"
+      :items="state.allTypeInstrument"
       title="Тип (Инструмента или оснастки)"
+      :show-search="true"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type="PaginationTableTypes.type"
+      :type-id="state.selectEntities.typeId"
+      @pagination-function="paginationFunction.type"
       @unmount-clear-items="clearTypeInstrument"
       @change="clickItem"
     />
 
     <PaginationTable
-      :type="PaginationTableTypes.subtype"
-      :items="state.allSubtypeInstrument"
       :count="state.allSubtypeInstrumentCount"
-      :sub-type-id="state.selectEntities.subTypeId"
-      :type-id="state.selectEntities.typeId"
-      :item-id="state.selectEntities.itemId"
       :instans="state.instanceType"
-      :show-search="true"
+      :item-id="state.selectEntities.itemId"
       :filter-params="state.filterParams"
-      @pagination-function="paginationFunction.subType"
+      :items="state.allSubtypeInstrument"
       title="Подтип"
+      :show-search="true"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type="PaginationTableTypes.subtype"
+      :type-id="state.selectEntities.typeId"
+      @pagination-function="paginationFunction.subType"
       @unmount-clear-items="clearSubtypeInstrument"
       @change="clickItem"
     />
 
     <PaginationTable
-      :type="PaginationTableTypes.item"
-      :items="state.allInstruments"
-      :show-search="true"
       :count="state.allInstrumentCount"
-      :sub-type-id="state.selectEntities.subTypeId"
-      :type-id="state.selectEntities.typeId"
-      :item-id="state.selectEntities.itemId"
       :instans="state.instanceType"
+      :item-id="state.selectEntities.itemId"
       :filter-params="state.filterParams"
-      @pagination-function="paginationFunction.instrument"
+      :items="state.allInstruments"
       title="Наименование (Марка/Типоразмер)"
+      :show-search="true"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type="PaginationTableTypes.item"
+      :type-id="state.selectEntities.typeId"
+      @pagination-function="paginationFunction.instrument"
       @unmount-clear-items="clearInstrument"
       @change="clickItem"
       @dbchange="dbClickItem"
     />
     <ModalInstrumentInformation
-      :open="state.showInstrument"
       :id="state.selectEntities.itemId"
+      :open="state.showInstrument"
       @unmount-close="state.showInstrument = false"
     />
   </div>

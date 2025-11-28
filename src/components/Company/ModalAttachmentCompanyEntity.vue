@@ -21,9 +21,9 @@
           >
             <YIcon
               class="modal-attachment-company-entity__icon"
-              :name="element.icon"
               color="#77A6FF"
               data-testid="AttachmentDialog-Icon"
+              :name="element.icon"
             />
             <span
               class="modal-attachment-company-entity__span"
@@ -37,10 +37,10 @@
     </DefaultTransition>
 
     <SelectAttachmentModal
-      :open="state.isShowAttachmentModal"
-      :list="state.list[state.typeRecource]"
-      :type-recource="state.typeRecource"
       data-testid="FilterByAttachment-SelectAttachmentModal"
+      :list="state.list[state.typeRecource]"
+      :open="state.isShowAttachmentModal"
+      :type-recource="state.typeRecource"
       @response="unmountSetAttachment"
       @unmount="unmountCloseSelectModal"
       @unmount-end-animation="unmountAnimationEnd"

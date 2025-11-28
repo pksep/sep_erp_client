@@ -5,8 +5,8 @@
     :data-testid="`UserInfoRow-${state.id}`"
   >
     <td
-      class="user-row-info__title"
       ref="title"
+      class="user-row-info__title"
       :data-testid="`UserInfoRow-${state.id}-title`"
     >
       <slot name="title" />
@@ -27,17 +27,17 @@
     >
       <div class="user-row-info__wrapper">
         <YTooltip
-          :is-can-show="canEdit && !canDelete"
-          type="white"
-          position="top-right"
           class="user-row-info__tooltip"
           hint="Обязательное поле, удаление невозможно"
+          position="top-right"
+          type="white"
+          :is-can-show="canEdit && !canDelete"
         >
           <YIcon
-            name="trashSmall"
             class="user-row-info__icon"
-            :width="24"
+            name="trashSmall"
             :height="24"
+            :width="24"
             @click="unmountsDelete"
           />
         </YTooltip>

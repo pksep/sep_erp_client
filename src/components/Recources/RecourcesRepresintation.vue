@@ -2,36 +2,36 @@
   <div class="recources-represintation" :data-testid="`${props.dataTestid}`">
     <YSwitch
       class="recources-represintation__switch"
-      :items="switchTypesEntity"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
+      :items="switchTypesEntity"
       @change="unmountSwitchEntity"
     />
 
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.material"
       class="recources-represintation__switch"
-      :items="switchMaterialTypes"
       :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
+      :items="switchMaterialTypes"
       @change="unmountSwitchMaterialWithReset"
     />
 
     <YSwitch
       v-if="stateRecourcesTable.type === EnumEntityDeliveryItem.instrument"
       class="recources-represintation__switch"
-      :items="switchInstrumentTypes"
       :data-testid="`${props.dataTestid}-SwitchInstrumentTypes`"
+      :items="switchInstrumentTypes"
       @change="unmountSwitchInstrumentWithReset"
     />
 
     <RecourcesTables
       class="recources-represintation__table"
-      :type="stateRecourcesTable.type"
-      :instance
-      :type-items="stateType.items"
-      :subtype-items="stateSubtype.items"
+      :data-testid="`${props.dataTestid}-RecourcesTables`"
       :entity-items="stateEntity.items"
       :hiden-ids
-      :data-testid="`${props.dataTestid}-RecourcesTables`"
+      :instance
+      :subtype-items="stateSubtype.items"
+      :type="stateRecourcesTable.type"
+      :type-items="stateType.items"
       @unmount-scroll="unmountScroll"
       @unmount-search="unmountSearch"
       @unmount-select="unmountSelect"

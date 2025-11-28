@@ -2,8 +2,8 @@
   <div class="block select_object" :data-testid="props.dataTestid">
     <div v-if="!state.showManyObjInformations">
       <div
-        class="set-object"
         v-if="state.setObject"
+        class="set-object"
         data-testid="SelectObject-setObject-Root"
       >
         <div data-testid="SelectObject-setObject-Designation">
@@ -50,16 +50,16 @@
           >
             <div data-testid="SelectObject-Object-Information">
               <button
-                class="btn-small"
                 v-if="!state.showParentsTable"
+                class="btn-small"
                 @click="toggleParentTable"
                 data-testid="SelectObject-Object-InformationButton"
               >
                 Отобразить выбранные позиции
               </button>
               <button
-                class="btn-small"
                 v-else
+                class="btn-small"
                 @click="toggleParentTable"
                 data-testid="SelectObject-Object-InformationButton"
               >
@@ -67,9 +67,9 @@
               </button>
 
               <table
-                style="width: 700px"
                 v-if="state.showParentsTable"
                 data-testid="SelectObject-Object-InformationButton"
+                style="width: 700px"
               >
                 <thead data-testid="SelectObject-ParentsTable-thead">
                   <tr data-testid="SelectObject-ParentsTable-tr">
@@ -85,9 +85,9 @@
                 <tbody data-testid="SelectObject-Table-Tbody">
                   <tr data-testid="SelectObject-Table-Tr">
                     <td
-                      data-testid="SelectObject-Table-Product"
                       class="center"
                       colspan="3"
+                      data-testid="SelectObject-Table-Product"
                     >
                       Изделия
                     </td>
@@ -98,8 +98,8 @@
                     :data-testid="`SelectObject-Table-ProductsObject${item.id}`"
                   >
                     <td
-                      data-testid="SelectObject-ManyObject-Designation"
                       class="td_kolvo"
+                      data-testid="SelectObject-ManyObject-Designation"
                     >
                       {{ item.designation }}
                     </td>
@@ -117,8 +117,8 @@
                     :data-testid="`SelectObject-ManyObject-Cbeds${item.id}`"
                   >
                     <td
-                      data-testid="SelectObject-Cbeds-Designation"
                       class="td_kolvo"
+                      data-testid="SelectObject-Cbeds-Designation"
                     >
                       {{ item.designation }}
                     </td>
@@ -136,8 +136,8 @@
                     :data-testid="`SelectObject-Detals-Items${item.id}`"
                   >
                     <td
-                      data-testid="SelectObject-Detals-Designation"
                       class="td_kolvo"
+                      data-testid="SelectObject-Detals-Designation"
                     >
                       {{ item.designation }}
                     </td>
@@ -163,9 +163,9 @@
       </button>
     </YTooltip>
     <button
+      v-if="state.setObject"
       class="btn btn-del"
       @click="clear"
-      v-if="state.setObject"
       data-testid="SelectObject-Button-Clear"
     >
       X

@@ -1,19 +1,20 @@
 <template>
-  <BasePage data-testid="OstatkPCBD-Div-Container" class="ostatki-pcbd">
+  <BasePage class="ostatki-pcbd" data-testid="OstatkPCBD-Div-Container">
     <template #title>
       {{ $tt('views.ostatkiPCBD.title') }}
       {{ $tt('views.ostatkiPCBD.additionToTitle') }}
     </template>
     <template #default>
-      <section data-testid="OstatkPCBD-Section" class="ostatki-pcbd__section">
+      <section class="ostatki-pcbd__section" data-testid="OstatkPCBD-Section">
         <OstatkiPCBDTable
-          :type="ActionEntityTypes.product"
-          :items="state.allProduct"
-          :items-count="state.allProductsCount"
-          :is-show-in-kit="false"
           :entity="state.activeEntity['product']"
-          :title="$tt('tables.product.title')"
+          :is-show-in-kit="false"
+          :items="state.allProduct"
+          data-testid="OstatkPCBD-Product"
+          :items-count="state.allProductsCount"
           :key-search-text="$tt('tables.product.placeholder')"
+          :title="$tt('tables.product.title')"
+          :type="ActionEntityTypes.product"
           @pagination-fetch="
             async data => {
               await productStore.getProductRemains(data);
@@ -28,17 +29,17 @@
           @dblclick-item="
             (id: number) => openinfoModal(id, EntityTypes.product)
           "
-          data-testid="OstatkPCBD-Product"
         />
         <OstatkiPCBDTable
-          :type="ActionEntityTypes.cbed"
-          :items="state.allCbed"
-          :is-show-in-kit="true"
-          :items-count="state.totalCbedCount"
           :entity="state.activeEntity['cbed']"
-          :title="$tt('tables.cbed.title')"
-          :relative-data="state.relative"
+          :is-show-in-kit="true"
+          :items="state.allCbed"
+          :items-count="state.totalCbedCount"
           :key-search-text="$tt('tables.cbed.placeholder')"
+          data-testid="OstatkPCBD-Cbed"
+          :relative-data="state.relative"
+          :title="$tt('tables.cbed.title')"
+          :type="ActionEntityTypes.cbed"
           @pagination-fetch="
             async data => {
               await cbedStore.getCbedRemains(data);
@@ -51,17 +52,17 @@
             }
           "
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.cbed)"
-          data-testid="OstatkPCBD-Cbed"
         />
         <OstatkiPCBDTable
-          :type="ActionEntityTypes.detal"
+          :entity="state.activeEntity['detal']"
+          :is-show-in-kit="true"
           :items="state.allDetal"
           :items-count="state.allDetalCount"
-          :is-show-in-kit="true"
-          :title="$tt('tables.detal.title')"
-          :entity="state.activeEntity['detal']"
-          :relative-data="state.relative"
           :key-search-text="$tt('tables.cbed.placeholder')"
+          data-testid="OstatkPCBD-Detal"
+          :relative-data="state.relative"
+          :title="$tt('tables.detal.title')"
+          :type="ActionEntityTypes.detal"
           @click-item="setDetal"
           @pagination-fetch="
             async data => {
@@ -74,26 +75,25 @@
             }
           "
           @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.detal)"
-          data-testid="OstatkPCBD-Detal"
         />
       </section>
       <ModalDetal
-        :open="state.show.detal"
-        @unmount="state.show.detal = false"
         :id="Number(state.parameters.detal)"
         :data-testid="`OstatkPCBD-ModalDetal${state.parameters.detal}`"
+        :open="state.show.detal"
+        @unmount="state.show.detal = false"
       />
       <ModalCbed
-        :open="state.show.cbed"
         :id="Number(state.parameters.cbed)"
         :data-testid="`OstatkPCBD-ModalCbed${state.parameters.cbed}`"
+        :open="state.show.cbed"
         @unmount="state.show.cbed = false"
       />
       <ModalProduct
-        :open="state.show.product"
         :id="Number(state.parameters.product)"
-        @unmount="state.show.product = false"
         :data-testid="`OstatkPCBD-ModalProduct${state.parameters.product}`"
+        :open="state.show.product"
+        @unmount="state.show.product = false"
       />
       <Loader v-if="state.loader" data-testid="OstatkPCBD-Loader" />
     </template>

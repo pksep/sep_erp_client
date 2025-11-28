@@ -59,8 +59,8 @@
       <template v-if="shipemntOrders.length">
         <YTableRow
           v-for="item of shipemntOrders"
-          class="table-assembly-orders__row"
           :key="item.id"
+          class="table-assembly-orders__row"
           :data-testid="`${dataTestid}-ShipmentRow${item.id}`"
           @click="handleClickShipment(item.id)"
         >
@@ -111,8 +111,8 @@
         :data-testid="`${dataTestid}-RowTotal`"
       >
         <YTableTd
-          colspan="5"
           class="table-assembly-orders__td table-assembly-orders__td_total center"
+          colspan="5"
           :data-testid="`${dataTestid}-ShipmentTotal-Total`"
         >
           Всего: {{ totalShipmentCount }}
@@ -124,8 +124,8 @@
         :data-testid="`${dataTestid}-StorageTitle`"
       >
         <YTableTd
-          colspan="5"
           class="table-assembly-orders__td table-assembly-orders__td_title center"
+          colspan="5"
           :data-testid="`${dataTestid}-StorageTitle-Title`"
         >
           Заказы склада
@@ -135,15 +135,15 @@
       <template v-if="shipemntOrders.length">
         <YTableRow
           v-for="item of storageOrders"
-          class="table-assembly-orders__row"
           :key="item.id"
+          class="table-assembly-orders__row"
           :data-testid="`${dataTestid}-StorageRow${item.id}`"
           @click="handleClickWorker(item.id)"
         >
           <!-- № заказа -->
           <YTableTd
-            colspan="1"
             class="table-assembly-orders__td"
+            colspan="1"
             :data-testid="`${dataTestid}-StorageRow${item.id}-NumberOrder`"
           >
             № {{ item.numberOrder }}
@@ -186,8 +186,8 @@
         :data-testid="`${dataTestid}-StorageTotal`"
       >
         <YTableTd
-          colspan="5"
           class="table-assembly-orders__td table-assembly-orders__td_total center"
+          colspan="5"
           :data-testid="`${dataTestid}-StorageTotal-Total`"
         >
           Всего: {{ totalStorageCount }}
@@ -196,8 +196,8 @@
 
       <Teleport to="body">
         <ModalShipments
-          :open="state.isShowShipmentModal"
           :id-shipments="state.selectedId"
+          :open="state.isShowShipmentModal"
           @unmount-close="unmountCloseModal"
         />
 

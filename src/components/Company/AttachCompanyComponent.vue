@@ -1,8 +1,8 @@
 <template>
   <div class="attach-company-component">
     <YTableSimple
-      class="attach-company-component"
       v-if="state.entity.companies?.length"
+      class="attach-company-component"
     >
       <template #head>
         <YHeadTableRow class="attach-company-component__head-row">
@@ -17,18 +17,18 @@
           >
 
           <YTableTh
+            v-if="state.isEdit"
             class="attach-company-component__th"
             width="50"
-            v-if="state.isEdit"
           />
         </YHeadTableRow>
       </template>
 
       <template #body>
         <YTableRow
-          class="attach-company-component__row"
           v-for="(company, i) in state.entity.companies"
           :key="i"
+          class="attach-company-component__row"
           @dblclick="openCompanyInfo(company.id)"
         >
           <YTableTd class="attach-company-component__td center">
@@ -40,13 +40,13 @@
           </YTableTd>
 
           <YTableTd
-            class="attach-company-component__td center"
             v-if="state.isEdit"
+            class="attach-company-component__td center"
           >
             <YButton
               class="table-yui-kit__td__delete-button"
-              type="ghost"
               size="small"
+              type="ghost"
               @click="deleteCompany(i)"
             >
               <YIcon name="delete-small" />
@@ -59,29 +59,29 @@
     <YButton
       v-if="state.isEdit"
       @click="state.showSelectCompanyModal = true"
+      size="small"
       :class="{
         'attach-company-component__btn': true,
         'no-empty': state.entity.companies?.length
       }"
-      size="small"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus16" />
+        <YIcon height="16" name="plus16" width="16" />
       </template>
       Добавить из базы
     </YButton>
 
     <ModalCompany
-      :open="state.showModal"
       :id="state.selectedCompanyId"
+      :open="state.showModal"
       @close="closeModal"
     />
 
     <ModalListCompany
+      :default-companies="state.entity.companies"
       :open="state.showSelectCompanyModal"
       @unmount="state.showSelectCompanyModal = false"
       @change="unmountCompaniesModal"
-      :default-companies="state.entity.companies"
     />
   </div>
 </template>

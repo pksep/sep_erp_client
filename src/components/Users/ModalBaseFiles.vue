@@ -1,8 +1,8 @@
 <template>
   <YModal
+    class="modal-files right-menu-modal"
     :open="state.openModal"
     @close="handleClose"
-    class="modal-files right-menu-modal"
   >
     <div class="modal-files-content">
       <h3>База файлов</h3>
@@ -15,7 +15,7 @@
         @setFiles="setFiles"
       />
       <div>
-        <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
+        <table v-if="state.modalArrFiles.length > 0" class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
               <th class="table-yui-kit__th colored" width="65px">Еи</th>
@@ -26,9 +26,9 @@
           </thead>
           <tbody class="table-yui-kit__tbody">
             <tr
-              class="table-yui-kit__tr"
               v-for="(file, i) of state.modalArrFiles"
               :key="file.id"
+              class="table-yui-kit__tr"
             >
               <td class="table-yui-kit__td" width="65px">{{ i + 1 }}</td>
               <td class="table-yui-kit__td" width="150px">{{ file.type }}</td>
@@ -40,8 +40,8 @@
                 <div class="table-yui-kit__delete">
                   <YIcon
                     name="delete-small"
-                    :width="24"
                     :height="24"
+                    :width="24"
                     @click="deleteFile(file.id)"
                   />
                 </div>
@@ -58,8 +58,8 @@
       </div>
     </div>
     <ModalOpenFile
-      :parametrs="state.itemFile"
       :open="state.isShowFileModal"
+      :parametrs="state.itemFile"
       @unmount-close="unmountCloseModal"
     />
   </YModal>

@@ -21,8 +21,8 @@
               v-model="state.isAllSelected"
               class="coming-provier-table__checkbox"
               size="small"
-              :disabled="isCanChangeTotalSelect"
               :data-testid="`${dataTestid}-HeadRow-Checkbox-Wrapper-Checkbox`"
+              :disabled="isCanChangeTotalSelect"
               @change="handleChangeAllSelected"
             />
           </div>
@@ -74,9 +74,9 @@
 
     <template #search>
       <YSearch
-        show-history
         class="coming-provier-table__search"
         placeholder="Поиск по наименованию"
+        show-history
         :data-testid="`${dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -86,8 +86,8 @@
     <template #body>
       <YTableRow
         v-for="item in state.items"
-        class="coming-provier-table__row"
         :key="item.id"
+        class="coming-provier-table__row"
         :data-testid="`${dataTestid}-Row${item.id}`"
         @click="handleSelectItem(item, !item.isSelected)"
       >
@@ -103,15 +103,15 @@
               class="coming-provider-table__tooltip"
               hint="Сначала выберите поставщика"
               position="top-left"
-              :is-can-show="!isProviderSelected"
               :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper-Tooltip`"
+              :is-can-show="!isProviderSelected"
             >
               <YCheckbox
                 v-model="item.isSelected"
                 class="coming-provier-table__checkbox"
                 size="small"
-                :disabled="!isProviderSelected"
                 :data-testid="`${dataTestid}-Row${item.id}-TdCheckbox-Wrapper-Checkbox`"
+                :disabled="!isProviderSelected"
                 @change="isSelected => handleSelectItem(item, isSelected)"
                 @click.stop
               />
@@ -134,8 +134,8 @@
         >
           <TableImage
             class="coming-provier-table__image"
-            :ava-path="item?.ava_path"
             :ava-alt="item.name"
+            :ava-path="item?.ava_path"
             :data-testid="`${dataTestid}-Row${item.id}-TdImage-Image`"
           />
         </YTableTd>

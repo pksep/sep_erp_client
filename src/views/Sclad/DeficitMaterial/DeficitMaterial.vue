@@ -3,102 +3,102 @@
     <h3 data-testid="DeficitMaterial-Title">Дефицит материалов</h3>
     <div class="header_block" data-testid="DeficitMaterial-HeaderBlock">
       <p data-testid="DeficitMaterial-All-Paragraph">
-        <label for="order1" data-testid="DeficitMaterial-All-Label"
+        <label data-testid="DeficitMaterial-All-Label" for="order1"
           >Все:
         </label>
         <input
-          type="radio"
           id="order1"
-          name="order"
-          @click="e => filterAll((e.target as HTMLInputElement).checked)"
           data-testid="DeficitMaterial-All-Radio"
+          name="order"
+          type="radio"
+          @click="e => filterAll((e.target as HTMLInputElement).checked)"
         />
         <label data-testid="DeficitMaterial-Order-Label" for="order2"
           >Заказано:
         </label>
         <input
-          type="radio"
           id="order2"
+          data-testid="DeficitMaterial-Order-Radio"
           name="order"
+          type="radio"
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'yes')
           "
-          data-testid="DeficitMaterial-Order-Radio"
         />
         <label data-testid="DeficitMaterial-NoOrder-Label" for="order3"
           >Не Заказано:
         </label>
         <input
-          type="radio"
           id="order3"
+          data-testid="DeficitMaterial-NoOrder-Radio"
           name="order"
+          type="radio"
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'no')
           "
-          data-testid="DeficitMaterial-NoOrder-Radio"
         />
         <label data-testid="DeficitMaterial-NoOrder-Deficit" for="order4"
           >Дефицит общий:
         </label>
         <input
-          type="radio"
           id="order4"
+          data-testid="DeficitMaterial-Deficit-Radio"
           name="order"
+          type="radio"
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'def')
           "
-          data-testid="DeficitMaterial-Deficit-Radio"
         />
         <label data-testid="DeficitMaterial-DeficitByBuyers-Label" for="order5"
           >Дефицит по заказам покупателя:
         </label>
         <input
-          type="radio"
           id="order5"
+          data-testid="DeficitMaterial-DeficitByBuyers-Radio"
           name="order"
+          type="radio"
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'ship')
           "
-          data-testid="DeficitMaterial-DeficitByBuyers-Radio"
         />
         <label data-testid="DeficitMaterial-AllDeficit-Label" for="order6"
           >Все Дефициты:
         </label>
         <input
-          type="radio"
           id="order6"
+          data-testid="DeficitMaterial-AllDeficit-Radio"
           name="order"
+          type="radio"
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'all_def')
           "
-          data-testid="DeficitMaterial-AllDeficit-Radio"
         />
       </p>
     </div>
 
     <div
-      style="margin-top: 20px; display: flex; gap: 10px"
       data-testid="DeficitMaterial-ShipmentList-Shipments"
+      style="margin-top: 20px; display: flex; gap: 10px"
     >
       <button
+        data-testid="DeficitMaterial-ShipmentList-ShipmentsShow"
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="DeficitMaterial-ShipmentList-ShipmentsShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
+        data-testid="DeficitMaterial-ShipmentList-ShipmentsClear"
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
-        data-testid="DeficitMaterial-ShipmentList-ShipmentsClear"
       >
         Сбросить все фильтры
       </button>
     </div>
 
     <div
-      style="width: max-content"
       data-testid="DeficitMaterial-ShipmentList-TableBlock"
+      style="width: max-content"
     >
       <div
         class="scroll-table table_material"
@@ -106,12 +106,12 @@
       >
         <ShipmentList
           v-if="state.isShowShipments && !state.loader"
+          data-testid="DeficitMaterial-ShipmentList-Table"
+          :byCustomer="['buyer']"
           :models-include="[IzdType.cbed, IzdType.detal, IzdType.product]"
           @unmount_set="unmount_order"
           @unmount_clear="unmount_clear"
           @update_data="clearAllMaterial"
-          :byCustomer="['buyer']"
-          data-testid="DeficitMaterial-ShipmentList-Table"
         />
 
         <div class="typemateiral-body">
@@ -127,9 +127,9 @@
           />
         </div>
         <TableMaterial
-          :type_view="'def'"
           v-if="!state.loader"
           data-testid="DeficitMaterial-TableMaterial"
+          :type_view="'def'"
         />
       </div>
       <div class="container__out-btn-control">

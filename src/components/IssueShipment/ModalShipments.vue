@@ -1,9 +1,9 @@
 <template>
-  <YModal :open @close="handleCloseModal" class="right-menu-modal">
+  <YModal class="right-menu-modal" :open @close="handleCloseModal">
     <div
-      class="modal-shipments-component"
       v-if="state.getOneShipments"
       id="print-content"
+      class="modal-shipments-component"
     >
       <h3>
         Заказ {{ state.pretterNumberOrder }}
@@ -12,7 +12,7 @@
           class="warning-block"
           :data-testid="`${props.dataTestid}-Warning-Block`"
         >
-          <YIcon name="alert-triangle" width="24" height="24" />
+          <YIcon height="24" name="alert-triangle" width="24" />
         </span>
       </h3>
       <div
@@ -36,10 +36,10 @@
               :data-testid="`${props.dataTestid}-Content-ComplectationKit`"
             >
               <ShipmentComplect
-                :select-product="state.selectProduct"
                 in-editor
-                :kol="state.getOneShipments.kol"
                 :data-testid="`${props.dataTestid}-ShipmentCompect`"
+                :kol="state.getOneShipments.kol"
+                :select-product="state.selectProduct"
               />
             </div>
             <div
@@ -56,17 +56,17 @@
             </div>
           </div>
           <ModalHistoryAction
-            :open="state.actionModal"
-            :type="ActionEntityTypes.shipment"
+            :data-testid="`${props.dataTestid}-ModalHistoryAction`"
             :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
-            :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+            :open="state.actionModal"
+            :type="ActionEntityTypes.shipment"
             @unmount-close="state.actionModal = false"
           />
           <Loader
             v-if="state.loader"
-            :description="'Загрузка Заказов'"
             :data-testid="`${props.dataTestid}-Loader`"
+            :description="'Загрузка Заказов'"
             @close="state.actionModal = false"
           />
         </div>
@@ -86,9 +86,9 @@
                 >Изделие:</span
               >
               <YTooltip
-                position="top-center"
-                hint="Кастомное изделие"
                 v-if="state.selectProduct?.is_custom"
+                hint="Кастомное изделие"
+                position="top-center"
                 :data-testid="`${props.dataTestid}-Attachments-Tooltip`"
               >
                 <div
@@ -150,12 +150,12 @@
               Примечание
             </h3>
             <YTextarea
-              readonly
-              maxlength="250"
-              class="description-section__textearea"
-              :data-testid="`${props.dataTestid}-Description-Textarea`"
               v-model="state.getOneShipments.description"
+              class="description-section__textearea"
+              maxlength="250"
               placeholder="Отсутсвует"
+              readonly
+              :data-testid="`${props.dataTestid}-Description-Textarea`"
             />
           </div>
           <YButton
@@ -188,14 +188,14 @@
             }}
           </h4>
           <ShipmentsTable
-            :shipments="state.childrens"
+            in-modal
+            :enable-selecting="props.shipmentSclad"
             :parent-id="
               state.getOneShipments?.parent_id ||
               state.getOneShipments?.id ||
               null
             "
-            in-modal
-            :enable-selecting="props.shipmentSclad"
+            :shipments="state.childrens"
             @select="shipments => (state.selectedShipments = shipments)"
           />
         </div>
@@ -203,22 +203,22 @@
 
       <YButton
         v-if="props.shipmentSclad && state.childrens.length"
-        size="small"
         class="add-button"
+        size="small"
+        :data-testid="`${props.dataTestid}-AddButton`"
         :disabled="!state.selectedShipments.length"
         @click="handleAddShipment"
-        :data-testid="`${props.dataTestid}-AddButton`"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
+          <YIcon height="16" name="plus" width="16" />
         </template>
         Добавить
       </YButton>
 
       <div
         v-if="state.addedShipments.length"
-        class="table-section selected"
         id="selected-print-content"
+        class="table-section selected"
         :data-testid="`${props.dataTestid}-SelectFromOrder`"
       >
         <div :data-testid="`${props.dataTestid}-SelectFromOrder-Wrapper`">
@@ -227,49 +227,49 @@
           </h4>
 
           <ShipmentsTable
+            delete-icon
+            enable-selecting
+            in-modal
+            :data-testid="`${props.dataTestid}-ShipmentsTable`"
             :parent-id="
               state.getOneShipments?.parent_id ||
               state.getOneShipments?.id ||
               null
             "
             :shipments="state.addedShipments"
-            :data-testid="`${props.dataTestid}-ShipmentsTable`"
-            in-modal
-            enable-selecting
-            delete-icon
             @delete="handleDeleteShipment"
           />
         </div>
       </div>
 
       <ModalProduct
-        :open="state.openModalProduct"
         :id="state.getOneShipments.product?.id"
-        @unmount="state.openModalProduct = false"
         :data-testid="`${props.dataTestid}-ModalProduct`"
+        :open="state.openModalProduct"
+        @unmount="state.openModalProduct = false"
       />
 
       <ModalCompany
-        :open="state.openModalBuyer"
         :id="state.getOneShipments.company?.id"
-        @close="state.openModalBuyer = false"
         view-only
         :data-testid="`${props.dataTestid}-ModalCompany`"
+        :open="state.openModalBuyer"
+        @close="state.openModalBuyer = false"
       />
 
       <ModalOpenFile
+        :data-testid="`${props.dataTestid}-ModalOpenFile`"
         :open="state.openModalBase"
         :parametrs="state.baseFile"
         @unmount-close="handleCloseModalDocument"
-        :data-testid="`${props.dataTestid}-ModalOpenFile`"
       />
 
       <ModalShComlit
+        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
         :open="state.showShipModal"
         @close="handleCloseShComlit"
-        :shipments-id="state.getOneShipments.id"
-        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
         :selected-shipments="state.addedShipments"
+        :shipments-id="state.getOneShipments.id"
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
@@ -281,35 +281,35 @@
         Отменить
       </YButton>
       <YButton
+        :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         :disabled="!state.addedShipments.length"
         @click="handleShip"
-        :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         >Отгрузить</YButton
       >
 
-      <div class="print-buttons" v-if="props.shipmentSclad">
+      <div v-if="props.shipmentSclad" class="print-buttons">
         <YButton
-          :disabled="!state.addedShipments.length"
-          size="small"
-          @click="printSelectedShipments"
-          type="outline"
           class="no-print print-button"
+          size="small"
+          type="outline"
           :data-testid="`${props.dataTestid}-HandlePrint`"
+          :disabled="!state.addedShipments.length"
+          @click="printSelectedShipments"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать с выбранными
         </YButton>
         <YButton
+          class="no-print print-button"
           size="small"
           @click="printShipments"
           type="outline"
-          class="no-print print-button"
           :data-testid="`${props.dataTestid}-HandlePrint`"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать
         </YButton>

@@ -9,23 +9,23 @@
         data-testid="MovingOrder-HeaderBlock-Wrapper"
       >
         <YCalendar
-          is-range
           data-testid="MovingOrder-DatePicterRange-DateRange"
+          is-range
         />
       </div>
     </div>
 
-    <div style="width: fit-content" data-testid="MovingOrder-ScrollTable-Root">
+    <div data-testid="MovingOrder-ScrollTable-Root" style="width: fit-content">
       <div
         class="scroll-table"
-        style="width: 99%"
         data-testid="MovingOrder-ScrollTable-Deliveries"
+        style="width: 99%"
       >
         <table data-testid="MovingOrder-Table-Deliveries">
           <thead>
             <tr data-testid="MovingOrder-TableHeader-TableHeader">
               <th data-testid="MovingOrder-MovementTable-SelectColumn">
-                <unicon name="check" fill="royalblue" />
+                <unicon fill="royalblue" name="check" />
               </th>
               <th data-testid="MovingOrder-MovementTable-MovementNumberColumn">
                 № Перемещения
@@ -49,13 +49,13 @@
           </thead>
           <tbody>
             <tr
-              class="td-row"
               v-for="order of state.getAllDeliveries"
               :key="order.id"
+              class="td-row"
               :data-testid="`MovingOrder-TableRow-Delivery${order.id}`"
             >
               <td data-testid="MovingOrder-TableCell-Check">
-                <unicon name="check" fill="royalblue" />
+                <unicon fill="royalblue" name="check" />
               </td>
               <td data-testid="MovingOrder-TableCell-OrderNumber">
                 {{ order.name }}
@@ -136,10 +136,10 @@
                   </table>
                 </div>
                 <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
                   atl="Показать"
+                  class="link_img"
                   data-testid="MovingOrder-Image-ShowDetails"
+                  src="@/assets/img/link.jpg"
                 />
               </td>
             </tr>
@@ -147,13 +147,13 @@
         </table>
       </div>
       <div class="btn-control">
-        <button data-testid="MovingOrder-Button-Print" class="btn-small">
+        <button class="btn-small" data-testid="MovingOrder-Button-Print">
           Печать
         </button>
         <button
           v-if="state.hasAcess"
-          data-testid="MovingOrder-Button-CreateMovement"
           class="btn-small btn-add"
+          data-testid="MovingOrder-Button-CreateMovement"
           @click="newMoving"
         >
           Создать перемещение

@@ -1,12 +1,12 @@
 <template>
   <BaseModal
-    :open-modal="props.open"
-    title="Добавление техники и инвентаря"
-    :is-disabled-add="state.isDisabled"
-    :get-one="props.getOne"
-    :list="state.inventaryList"
     v-model="state.inventaryList"
+    title="Добавление техники и инвентаря"
     :data-testid="props.dataTestid"
+    :get-one="props.getOne"
+    :is-disabled-add="state.isDisabled"
+    :list="state.inventaryList"
+    :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
   >

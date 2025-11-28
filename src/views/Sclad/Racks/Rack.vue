@@ -4,18 +4,18 @@
     <template #default>
       <div class="racks" data-testid="Rack-Div-MainContainer">
         <PaginationTable
-          class="racks__table"
-          :show-search="false"
           ref="tableRackRef"
-          :items="state.allRacks"
-          :count="state.allRacksCount"
-          :title="$tt('views.racks.title')"
+          class="racks__table"
+          data-testid="Rack-PaginationTable"
           type="item"
+          :count="state.allRacksCount"
           :item-id="state.selectedRackId"
+          :items="state.allRacks"
+          :show-search="false"
+          :title="$tt('views.racks.title')"
           @pagination-function="unmountPaginationFetch"
           @unmount-clear-items="clearAllRacks"
           @change="clickItem"
-          data-testid="Rack-PaginationTable"
         />
         <div class="racks__buttons" data-testid="Rack-Div-BtnControl">
           <YButton
@@ -23,28 +23,28 @@
             data-testid="Rack-Button-Create"
             size="small"
           >
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
             {{ $tt('views.buttons.create') }}
           </YButton>
           <YButton
-            :disabled="!state.selectedRackId"
-            @click="editRack"
             data-testid="Rack-Button-Edit"
             size="small"
+            :disabled="!state.selectedRackId"
+            @click="editRack"
           >
             <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="editing" />
+              <YIcon height="16" name="editing" width="16" />
             </template>
             {{ $tt('views.buttons.edit') }}
           </YButton>
           <YButton
-            :disabled="!state.selectedRackId"
-            @click="state.banDialogOpen = true"
             data-testid="Rack-Button-Archive"
             size="small"
+            :disabled="!state.selectedRackId"
+            @click="state.banDialogOpen = true"
           >
             <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="archive" />
+              <YIcon height="16" name="archive" width="16" />
             </template>
             {{ $tt('views.buttons.archive') }}
           </YButton>

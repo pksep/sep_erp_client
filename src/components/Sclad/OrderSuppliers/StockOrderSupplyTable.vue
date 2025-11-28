@@ -21,8 +21,8 @@
               v-model="state.isTotalSelect"
               class="stock-order-supply-table__checkbox"
               size="small"
-              :disabled="isDisabledTotalSelect"
               :data-testid="`${props.dataTestid}-HeadRow-ThCheckbox-Wrapper-Checkbox`"
+              :disabled="isDisabledTotalSelect"
               @change="handleTotalSelect"
             />
           </div>
@@ -101,8 +101,8 @@
     <template #search>
       <YSearch
         class="stock-order-supply-table__search"
-        show-history
         placeholder="Поиск по обозначению и наименованию"
+        show-history
         :data-testid="`${props.dataTestid}-Search`"
         @enter="unmountSearch"
         @choosed="unmountSearch"
@@ -127,10 +127,10 @@
             :data-testid="`${props.dataTestid}-Row${idx}-TdCheckbox-Wrapper`"
           >
             <YCheckbox
+              v-model="item.isSelected"
               class="stock-order-supply-table__checkbox"
               size="small"
               :data-testid="`${props.dataTestid}-Row${idx}-TdCheckbox-Wrapper-Checkbox`"
-              v-model="item.isSelected"
               @mousedown.stop
               @change="isSelected => handleSelect(isSelected, item)"
             />
@@ -175,8 +175,8 @@
         >
           <TableImage
             class="stock-order-supply-table__image"
-            :ava-path="item.image"
             :ava-alt="item.name"
+            :ava-path="item.image"
             :data-testid="`${props.dataTestid}-Row${idx}-TdImage-Wrapper-Image`"
           />
         </YTableTd>
@@ -234,16 +234,16 @@
 
       <Teleport to="body">
         <ModalProduct
-          :open="state.isShowProduct"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Product`"
+          :open="state.isShowProduct"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
-          :open="state.isShowCbed"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-Modal-Cbed`"
+          :open="state.isShowCbed"
           @unmount="unmountCloseModal"
         />
 

@@ -1,10 +1,10 @@
 <template>
   <TemplateModalOrderSuppliers
     v-bind="props"
-    :loader="state.loader"
-    :action-disabled="saveDisabled"
     class="modal-add-stock-order-supply"
+    :action-disabled="saveDisabled"
     :data-testid="`${props.dataTestid}`"
+    :loader="state.loader"
     @unmount-end-animation="unmountEndAnimation"
     @unmount-close="unmountClose"
     @unmount-save="unmountStartProduction"
@@ -31,9 +31,9 @@
               <StockOrderSupplyTable
                 class="modal-add-stock-order-supply__table"
                 :data-testid="`${props.dataTestid}-Main-Content-Block-TableWrapper-Table1`"
-                :type="typeItem"
-                :items="stateTable.items"
                 :hided-ids="choosedIds"
+                :items="stateTable.items"
+                :type="typeItem"
                 @unmount-scroll="callPagination"
                 @unmount-search="unmountSearch"
                 @unmount-select="unmountSelectRemain"
@@ -42,8 +42,8 @@
 
             <YButton
               class="modal-add-stock-order-supply__button"
-              :data-testid="`${props.dataTestid}-Main-Content-Block-Button`"
               size="small"
+              :data-testid="`${props.dataTestid}-Main-Content-Block-Button`"
               :disabled="!isSelectedItems"
               @click="handleClickChoose"
             >
@@ -64,10 +64,10 @@
             </h4>
 
             <StockChoosedOrderSupplyTable
-              :items="state.choosedItems"
-              :type="typeItem"
               class="modal-add-stock-order-supply__choosed-table"
               :data-testid="`${props.dataTestid}-Main-Content-Block-ChoosedTable2`"
+              :items="state.choosedItems"
+              :type="typeItem"
               @unmount-delete-item="unmountDeleteChoosedItem"
               @unmount-change-item="unmountChangeChoosedItem"
             />
@@ -88,8 +88,8 @@
           <YTextarea
             v-model="state.description"
             class="modal-add-stock-order-supply__textarea minor"
-            :data-testid="`${props.dataTestid}-Main-Content-Block-Textarea3`"
             placeholder="Введите примечание"
+            :data-testid="`${props.dataTestid}-Main-Content-Block-Textarea3`"
           />
         </div>
       </div>

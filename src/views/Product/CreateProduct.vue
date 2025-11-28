@@ -1,8 +1,8 @@
 <template>
   <Creator
-    title="Создание изделия"
-    route-name="product-edit"
     :is="ActionEntityTypes.product"
+    route-name="product-edit"
+    title="Создание изделия"
     :action="ActionsEnum.create"
     :store="productStore"
     @save="saveProduct"

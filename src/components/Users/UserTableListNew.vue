@@ -1,9 +1,9 @@
 <template>
   <YTableNew
     class="user-table-list-new"
+    is-show-vertical-scroll
     :class="$attrs.class"
     @unmount-scroll="unmountsScroll"
-    is-show-vertical-scroll
   >
     <template #head>
       <YHeadTableRowNew class="user-table-list-new__head-row">

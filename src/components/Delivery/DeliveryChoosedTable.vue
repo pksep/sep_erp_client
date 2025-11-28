@@ -56,9 +56,9 @@
 
     <template #body>
       <YTableRow
-        class="delivery-choosed-table__row"
         v-for="(item, idx) in state.items"
         :key="idx"
+        class="delivery-choosed-table__row"
         :data-testid="`${props.dataTestid}-Row${idx}`"
       >
         <!-- Наименование -->
@@ -77,10 +77,10 @@
         >
           <YBadges
             class="delivery-choosed-table__badges"
-            disabled
             type="contrast-blue"
-            :text="$t(`recources.${item.type}`)"
+            disabled
             :data-testid="`${props.dataTestid}-Row${idx}-TdType-Badges`"
+            :text="$t(`recources.${item.type}`)"
           />
         </YTableTd>
 
@@ -90,11 +90,11 @@
           :data-testid="`${props.dataTestid}-Row${idx}-TdEz`"
         >
           <YDropdown
-            class="delivery-choosed-table__dropdown minor"
             v-if="item.type === EnumEntityDeliveryItem.material"
+            class="delivery-choosed-table__dropdown minor"
+            :data-testid="`${props.dataTestid}-Row${idx}-TdEz-Dropdown`"
             :default-option="item.ezType"
             :options="item.availableUnits"
-            :data-testid="`${props.dataTestid}-Row${idx}-TdEz-Dropdown`"
             @change="type => handleChangeUnitType(type, item)"
           />
 
@@ -112,8 +112,8 @@
             v-model="item.quantity"
             class="delivery-choosed-table__input-number minor"
             size="small"
-            :is-integer="item.ezType === UnitsEnum.pc"
             :data-testid="`${props.dataTestid}-Row${idx}-TdCount-InputNumber`"
+            :is-integer="item.ezType === UnitsEnum.pc"
             @update:modelValue="handleChangeItem(item)"
           />
         </YTableTd>
@@ -124,9 +124,9 @@
           :data-testid="`${props.dataTestid}-Row${idx}-TdSum`"
         >
           <YInputNumber
+            v-model="item.sum"
             class="delivery-choosed-table__input-number minor"
             size="small"
-            v-model="item.sum"
             :data-testid="`${props.dataTestid}-Row${idx}-TdSum-InputNumber`"
             @update:modelValue="handleChangeItem(item)"
           />
@@ -138,9 +138,9 @@
           :data-testid="`${props.dataTestid}-Row${idx}-TdNote`"
         >
           <YInput
+            v-model="item.description"
             class="delivery-choosed-table__input minor"
             placeholder="Введите примечание"
-            v-model="item.description"
             :data-testid="`${props.dataTestid}-Row${idx}-TdNote-Input`"
             @update:modelValue="handleChangeItem(item)"
           />
@@ -158,9 +158,9 @@
           >
             <YIcon
               class="delivery-choosed-table__icon"
+              height="24"
               name="trash-small"
               width="24"
-              height="24"
               :data-testid="`${props.dataTestid}-Row${idx}-TdDelete-Icon`"
             />
           </div>
@@ -169,30 +169,30 @@
 
       <Teleport to="body">
         <ModalInstrumentInformation
-          :open="state.isShowInstrumen"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalInstrumentInformation`"
+          :open="state.isShowInstrumen"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalEquipment
-          :open="state.isShowEquipment"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalEquipment`"
+          :open="state.isShowEquipment"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalInventary
-          :open="state.isShowInventary"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalInventary`"
+          :open="state.isShowInventary"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalMaterialInformation
-          :open="state.isShowMaterial"
           :id="state.selectedId"
           :data-testid="`${props.dataTestid}-ModalMaterialInformation`"
+          :open="state.isShowMaterial"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>

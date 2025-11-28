@@ -1,20 +1,20 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalShipmentsToMaterial-DestroyModalLeft"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalShipmentsToMaterial-DestroyModalLeft"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="ModalShipmentsToMaterial-DestroyModalRight"
+      :class="destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalShipmentsToMaterial-Hiddens">
+      <div data-testid="ModalShipmentsToMaterial-Hiddens" :style="hiddens">
         <h3 data-testid="ModalShipmentsToMaterial-Title">Список заказов</h3>
         <p v-if="props.izd">
           Для
           <strong>Материала:</strong>
-          <span npo-copy data-testid="ModalShipmentsToMaterial-Material-Name">
+          <span data-testid="ModalShipmentsToMaterial-Material-Name" npo-copy>
             {{ izd?.name }}
           </span>
         </p>
@@ -86,7 +86,7 @@
             >Заказов нет
           </span>
         </div>
-        <div style="margin: 10px" data-testid="ModalShipmentsToMaterial-Total">
+        <div data-testid="ModalShipmentsToMaterial-Total" style="margin: 10px">
           <strong data-testid="ModalShipmentsToMaterial-TotalValue"
             >Итого: {{ state.allKolvo }}</strong
           >
@@ -95,16 +95,16 @@
     </div>
   </div>
   <ModalShipments
-    :open="state.isShowShipmentModal"
-    :id-shipments="state.shipmentsId"
     :data-testid="`ModalShipmentsToMaterial-ModalShipments${state.shipmentsId}`"
+    :id-shipments="state.shipmentsId"
+    :open="state.isShowShipmentModal"
     @unmount-close="unmountCloseShipmentModal"
   />
   <ModalWorker
-    :stock-order-id="state.select_worker_id"
-    :open="state.isShowWorkerModal"
-    :acess="state.hasAcess"
     data-testid="ModalShipmentsToMaterial-ModalWorker"
+    :acess="state.hasAcess"
+    :open="state.isShowWorkerModal"
+    :stock-order-id="state.select_worker_id"
     @unmount-close="unmountCloseWorkerModal"
   />
 </template>

@@ -4,20 +4,20 @@
       Дефицит материалов на план (сборка)
     </h3>
     <div
-      style="margin-top: 20px; display: flex; gap: 10px"
       data-testid="DefMatPlanAss-ShipmentList"
+      style="margin-top: 20px; display: flex; gap: 10px"
     >
       <button
+        data-testid="DefMatPlanAss-ShipmentList-ShipmentShow"
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="DefMatPlanAss-ShipmentList-ShipmentShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
+        data-testid="DefMatPlanAss-ShipmentList-ShipmentClear"
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
-        data-testid="DefMatPlanAss-ShipmentList-ShipmentClear"
       >
         Сбросить все фильтры
       </button>
@@ -30,8 +30,8 @@
         <ShipmentList
           v-if="state.isShowShipments"
           ref="shipmentListRef"
-          :models-include="[IzdType.cbed, IzdType.product]"
           data-testid="DefMatPlanAss-ShipmentList-Table"
+          :models-include="[IzdType.cbed, IzdType.product]"
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
         />
@@ -43,19 +43,19 @@
         />
         <TableMaterial
           data-testid="DefMatPlanAss-TableMaterial-DefAss"
-          :type_view="'def'"
           :sortByWorkings="'ass'"
+          :type_view="'def'"
         />
       </div>
     </div>
     <div class="btn-control">
       <button
-        data-testid="DefMatPlanAss-Button-ExportToExcel"
         class="btn-small"
+        data-testid="DefMatPlanAss-Button-ExportToExcel"
       >
         Выгрузка в Excel
       </button>
-      <button data-testid="DefMatPlanAss-Button-PrintReport" class="btn-small">
+      <button class="btn-small" data-testid="DefMatPlanAss-Button-PrintReport">
         Печать отчета
       </button>
     </div>

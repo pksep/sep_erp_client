@@ -1,8 +1,8 @@
 <template>
   <YModal
+    class="modal-products right-menu-modal"
     :open="state.openModal"
     @close="closeModal"
-    class="modal-products right-menu-modal"
   >
     <div class="modal-products-content">
       <h3>Выбрать изделие</h3>
@@ -34,12 +34,12 @@
               </tr>
               <tr class="table-yui-kit__tr">
                 <td
-                  colspan="4"
                   class="table-yui-kit__td table-yui-kit__td-search"
+                  colspan="4"
                 >
                   <YSearch
-                    placeholder="Поиск по обозначению, артикулу и наименованию"
                     v-model="state.searchData"
+                    placeholder="Поиск по обозначению, артикулу и наименованию"
                     @enter="keySearch"
                     show-history
                   />

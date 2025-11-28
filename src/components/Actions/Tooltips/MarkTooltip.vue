@@ -1,5 +1,5 @@
 <template>
-  <div class="tooltiptext" v-if="state.entity" :data-testid="props.dataTestid">
+  <div v-if="state.entity" class="tooltiptext" :data-testid="props.dataTestid">
     <table data-testid="MarkTooltip-Table">
       <thead data-testid="MarkTooltip-Thead">
         <tr data-testid="MarkTooltip-Thead-TableRow">

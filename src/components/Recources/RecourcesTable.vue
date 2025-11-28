@@ -21,11 +21,11 @@
 
     <template #search>
       <YSearch
+        v-model="state.searchString"
         class="resources-table__search"
         show-history
-        v-model="state.searchString"
-        :placeholder="searchPlaceholder"
         :data-testid="`${props.dataTestid}-Search`"
+        :placeholder="searchPlaceholder"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -33,9 +33,9 @@
 
     <template #body>
       <YTableRow
-        class="resources-table__row"
         v-for="item in state.items"
         :key="item.id"
+        class="resources-table__row"
         :class="{
           'table-row_active': item.id === state.selectedId
         }"

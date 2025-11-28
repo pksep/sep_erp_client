@@ -8,11 +8,11 @@
       :is-show-responsibleFilter="false"
       :items-length="state.allCbed?.length || 0"
       @clear-all-items-mutation="cbedStore.clearAllCbed()"
-      :total-items-count="cbedStore.totalCbedCount"
-      :with-operations-items-count="state.cbedsWithOperations"
+      :light="props.light"
       :list-cbed="props.listCbed"
       :loader="state.loader"
-      :light="props.light"
+      :total-items-count="cbedStore.totalCbedCount"
+      :with-operations-items-count="state.cbedsWithOperations"
     >
       <template v-slot:header>
         <tr
@@ -28,8 +28,8 @@
           </th>
           <th
             class="table-yui-kit__th colored"
-            width="66%"
             data-testid="TableCbed-TableHead-Name"
+            width="66%"
           >
             Наименование
           </th>

@@ -2,8 +2,8 @@
   <YTooltip
     size="small"
     type="black"
-    :position="props.position"
     :hint="props.full"
+    :position="props.position"
   >
     {{ props.short }}
   </YTooltip>

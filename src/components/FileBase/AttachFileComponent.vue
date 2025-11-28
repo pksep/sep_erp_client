@@ -6,31 +6,31 @@
   >
     <MediaSlider
       v-if="state.entity?.documents?.length"
+      ref="mediaSliderRef"
       class="attach-file-component__slider"
       :data="state.entity.documents.filter(d => !d.ban)"
-      ref="mediaSliderRef"
       :data-testid="`${props.dataTestid}-MediaSlider`"
     />
 
     <div class="attach-file-component__functional">
       <div
-        class="editor__table-document"
         v-if="state.entity?.documents?.length"
+        class="editor__table-document"
         :data-testid="`${props.dataTestid}-Document`"
       >
         <TableDocument
-          :documents="state.entity.documents.filter(d => !d.ban)"
-          :change-slide="changeSlide"
           show-all
+          :change-slide="changeSlide"
+          :data-testid="`${props.dataTestid}-DocumentTable`"
+          :documents="state.entity.documents.filter(d => !d.ban)"
           :enable-change="state.isEdit"
           @unmount="unmountFileModal"
-          :data-testid="`${props.dataTestid}-DocumentTable`"
         />
       </div>
 
       <div
-        class="attach-file-component__dnd"
         v-if="state.isEdit"
+        class="attach-file-component__dnd"
         :data-testid="`${props.dataTestid}-DragAndDrop-Wrapper`"
       >
         <FileLoader
@@ -41,21 +41,21 @@
       </div>
       <YButton
         @click="addFileModal"
+        v-if="state.isEdit"
         class="attach-file-component__btn"
         size="small"
         :data-testid="`${props.dataTestid}-AddFileButton`"
-        v-if="state.isEdit"
       >
-        <YIcon width="16" height="16" name="plus16" />
+        <YIcon height="16" name="plus16" width="16" />
         Добавить из базы
       </YButton>
     </div>
     <ModalBaseFiles
       v-if="state.fileModal"
+      :data-testid="`${props.dataTestid}-ModalBaseFiles`"
       :fileArrModal="state.entity.documents"
       @unmount="unmountFileModal"
       @close="state.fileModal = false"
-      :data-testid="`${props.dataTestid}-ModalBaseFiles`"
     />
   </section>
 </template>

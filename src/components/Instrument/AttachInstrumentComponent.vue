@@ -1,6 +1,6 @@
 <template>
   <div class="attach-company-component">
-    <div class="table-yui-kit__border" v-if="state.entity.companies?.length">
+    <div v-if="state.entity.companies?.length" class="table-yui-kit__border">
       <table class="table-yui-kit">
         <colgroup>
           <col />
@@ -14,9 +14,9 @@
         </thead>
         <tbody class="table-yui-kit__tbody">
           <tr
-            class="table-yui-kit__tr"
             v-for="(company, i) in state.entity.companies"
             :key="i"
+            class="table-yui-kit__tr"
           >
             <td class="table-yui-kit__td">
               {{ company.name }}
@@ -26,12 +26,12 @@
                 :text="company?.description"
               />
             </td>
-            <td class="table-yui-kit__td center" v-if="state.isEdit">
+            <td v-if="state.isEdit" class="table-yui-kit__td center">
               <div class="table-yui-kit__wrapper">
                 <YButton
                   class="table-yui-kit__td__delete-button"
-                  type="ghost"
                   size="small"
+                  type="ghost"
                   @click="deleteCompany(i)"
                 >
                   <YIcon name="delete-small" />
@@ -46,22 +46,22 @@
     <YButton
       v-if="state.isEdit"
       @click="state.showSelectCompanyModal = true"
+      size="small"
       :class="{
         'attach-company-component__btn': true,
         'no-empty': state.entity.companies?.length
       }"
-      size="small"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
+        <YIcon height="16" name="plus" width="16" />
       </template>
       Добавить из базы
     </YButton>
 
     <SelectAttachmentModal
       v-if="state.showSelectCompanyModal"
-      :open="state.showSelectCompanyModal"
       :list="state.entity.companies"
+      :open="state.showSelectCompanyModal"
       @response="unmountCompaniesModal"
       @unmount="state.showSelectCompanyModal = false"
       :type-recource="RecourcesEntityEnum.instrument"

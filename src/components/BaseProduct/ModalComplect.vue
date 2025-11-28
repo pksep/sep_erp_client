@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
     class="modal right-menu-modal"
-    @close="closeModal"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <ModalLoader
       v-if="state.loader"
@@ -25,8 +25,8 @@
         <div class="head_block" :data-testid="`${props.dataTestid}-HeadBlock`">
           <BaseImage
             class="img_main"
-            :src="state.deepSpetification?.ava_path"
             :alt="state.deepSpetification?.name"
+            :src="state.deepSpetification?.ava_path"
           />
           <div
             class="description_main_block"
@@ -46,16 +46,16 @@
                   >{{ state.deepSpetification.name }}</span
                 >
                 <YTooltip
+                  hint="Копировать"
+                  position="top-right"
                   size="small"
                   type="black"
-                  position="top-right"
-                  hint="Копировать"
                   :data-testid="`${props.dataTestid}-Tooltip-Copy`"
                 >
                   <YCopyIcon
                     v-if="state.deepSpetification.name"
-                    :content="state.deepSpetification.name"
                     class="no-print"
+                    :content="state.deepSpetification.name"
                     :data-testid="`${props.dataTestid}-Tooltip-CopyIcon`"
                   />
                 </YTooltip>
@@ -81,16 +81,16 @@
                   {{ state.deepSpetification.designation }}</span
                 >
                 <YTooltip
+                  hint="Копировать"
+                  position="top-right"
                   size="small"
                   type="black"
-                  position="top-right"
-                  hint="Копировать"
                   :data-testid="`${props.dataTestid}-DesignationDeepSpetification-Tooltip`"
                 >
                   <YCopyIcon
                     v-if="state.deepSpetification.designation"
-                    :content="state.deepSpetification.designation"
                     class="no-print"
+                    :content="state.deepSpetification.designation"
                     :data-testid="`${props.dataTestid}-DesignationDeepSpetification-CopyIcon`"
                   />
                 </YTooltip>
@@ -99,13 +99,13 @@
 
             <YButton
               @click="handlePrint"
-              type="primary"
-              class="no-print print-button"
               id="print-button"
+              class="no-print print-button"
+              type="primary"
               :data-testid="`${props.dataTestid}-HandlePrint`"
             >
               <template #left-icon>
-                <YIcon width="16" height="16" name="printer" />
+                <YIcon height="16" name="printer" width="16" />
               </template>
               Печать
             </YButton>
@@ -221,9 +221,9 @@
                     >
                       <td
                         v-if="parentIndex === 0"
-                        :rowspan="cbed?.rowColumn"
                         class="table-yui-kit__td"
                         :data-testid="`${props.dataTestid}-CbedsTbody-Number${parentIndex}-${cbed.id}`"
+                        :rowspan="cbed?.rowColumn"
                       >
                         {{ inx + 1 }}
                       </td>
@@ -244,8 +244,8 @@
                         >
                           <BaseImage
                             class="img_preload"
-                            :src="parent.parent_ava"
                             :alt="parent.parent_ava"
+                            :src="parent.parent_ava"
                           />
                         </div>
                       </td>
@@ -267,33 +267,33 @@
                       <template v-if="parentIndex === 0">
                         <td
                           class="table-yui-kit__td extra-small-padding"
-                          :rowspan="cbed?.rowColumn"
                           :data-testid="`${props.dataTestid}-CbedsTbody-Image${parentIndex}-${cbed.id}`"
+                          :rowspan="cbed?.rowColumn"
                         >
                           <div
                             :data-testid="`${props.dataTestid}-CbedsTbody-Image-Wrapper`"
                           >
                             <BaseImage
                               class="img_preload"
-                              :src="cbed.ava_path"
                               :alt="cbed.ava_path"
                               :data-testid="`${props.dataTestid}-CbedsTbody-Image`"
+                              :src="cbed.ava_path"
                             />
                           </div>
                         </td>
 
                         <td
                           class="table-yui-kit__td left"
-                          :rowspan="cbed?.rowColumn"
                           :data-testid="`${props.dataTestid}-CbedsTbody-Designation${parentIndex}-${cbed.id}`"
+                          :rowspan="cbed?.rowColumn"
                         >
                           {{ cbed.designation }}
                         </td>
 
                         <td
                           class="table-yui-kit__td left"
-                          :rowspan="cbed?.rowColumn"
                           :data-testid="`${props.dataTestid}-CbedsTbody${parentIndex}-Name${cbed.id}`"
+                          :rowspan="cbed?.rowColumn"
                         >
                           {{ cbed.name }}
                           <AlertTriangle
@@ -305,8 +305,8 @@
 
                         <td
                           class="table-yui-kit__td center"
-                          :rowspan="cbed?.rowColumn"
                           :data-testid="`ModalComplect-CbedsTableBody${parentIndex}-commonNeeds${cbed.id}`"
+                          :rowspan="cbed?.rowColumn"
                         >
                           {{ cbed.commonNeeds }}
                         </td>
@@ -373,9 +373,9 @@
                     :data-testid="`${props.dataTestid}-AccordionThead-TableRow`"
                   >
                     <th
-                      :data-testid="`${props.dataTestid}-AccordionThead-Number`"
                       class="table-yui-kit__th colored"
                       width="66px"
+                      :data-testid="`${props.dataTestid}-AccordionThead-Number`"
                     >
                       №
                     </th>
@@ -467,9 +467,9 @@
                     >
                       <td
                         v-if="parentIndex === 0"
-                        :rowspan="detal.rowColumn"
                         class="table-yui-kit__td"
                         :data-testid="`${props.dataTestid}-DetalsTableBody-Index${detal.id}`"
+                        :rowspan="detal.rowColumn"
                       >
                         {{ inx + 1 }}
                       </td>
@@ -489,9 +489,9 @@
                         >
                           <BaseImage
                             class="img_preload"
-                            :src="parent.parent_ava"
                             :alt="parent.parent_ava"
                             :data-testid="`${props.dataTestid}-DetalsTableBody-ImageDetal${detal.id}`"
+                            :src="parent.parent_ava"
                           />
                         </div>
                       </td>
@@ -511,31 +511,31 @@
                       <template v-if="parentIndex === 0">
                         <td
                           class="table-yui-kit__td extra-small-padding"
-                          :rowspan="detal.rowColumn"
                           :data-testid="`${props.dataTestid}-DetalsTableBody-Image${detal.id}`"
+                          :rowspan="detal.rowColumn"
                         >
                           <div
                             :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreload-Wrapper${detal.id}`"
                           >
                             <BaseImage
                               class="img_preload"
-                              :src="detal.ava_path"
                               :alt="detal.ava_path"
                               :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreload${detal.id}`"
+                              :src="detal.ava_path"
                             />
                           </div>
                         </td>
                         <td
-                          :rowspan="detal.rowColumn"
                           class="table-yui-kit__td left"
                           :data-testid="`${props.dataTestid}-DetalsTableBody-Designation${detal.id}`"
+                          :rowspan="detal.rowColumn"
                         >
                           {{ detal.designation }}
                         </td>
                         <td
-                          :rowspan="detal.rowColumn"
                           class="table-yui-kit__td left"
                           :data-testid="`${props.dataTestid}-DetalsTableBody-Name${detal.id}`"
+                          :rowspan="detal.rowColumn"
                         >
                           {{ detal.name }}
                           <AlertTriangle
@@ -545,27 +545,27 @@
                           <DiscontinuedIcon v-if="detal.discontinued" />
                         </td>
                         <td
-                          :rowspan="detal.rowColumn"
                           class="table-yui-kit__td left"
                           :data-testid="`${props.dataTestid}-DetalsTableBody-ZagName${detal.id}`"
+                          :rowspan="detal.rowColumn"
                         >
                           {{ detal?.zag?.name }}
                         </td>
                         <td
-                          :rowspan="detal.rowColumn"
                           class="table-yui-kit__td center small-padding"
                           :data-testid="`${props.dataTestid}-DetalsTableBody-WorkpieceCharacterization${detal.id}`"
+                          :rowspan="detal.rowColumn"
                         >
                           <TableZag
-                            :characteristics="detal?.workpiece_characterization"
                             :key="detal.id"
+                            :characteristics="detal?.workpiece_characterization"
                             :data-testid="`${props.dataTestid}-DetalsTableBody-WorkpieceCharacterizationTable${detal.id}`"
                           />
                         </td>
                         <td
-                          :rowspan="detal.rowColumn"
                           class="table-yui-kit__td center"
                           :data-testid="`${props.dataTestid}-DetalsTableBody-CommonNeeds${detal.id}`"
+                          :rowspan="detal.rowColumn"
                         >
                           {{ detal.commonNeeds || 1 }}
                         </td>
@@ -648,9 +648,9 @@
                   :data-testid="`${props.dataTestid}-Tbody`"
                 >
                   <tr
-                    class="table-yui-kit__tr"
                     v-for="(material, inx) of state.materials.two"
                     :key="material.id"
+                    class="table-yui-kit__tr"
                     @click="openMaterial(material.id)"
                     :data-testid="`${props.dataTestid}-Tbody-TableRow${material.id}`"
                   >
@@ -737,9 +737,9 @@
 
                 <tbody class="table-yui-kit__tbody">
                   <tr
-                    class="table-yui-kit__tr"
                     v-for="(material, inx) of state.materials.one"
                     :key="material.id"
+                    class="table-yui-kit__tr"
                     @click="openMaterial(material.id)"
                     :data-testid="`${props.dataTestid}-Tbody-MaterialsOneTableRow${material.id}`"
                   >
@@ -760,11 +760,11 @@
                       :data-testid="`${props.dataTestid}-Tbody-Length${material.id}`"
                     >
                       <TableZagMaterial
-                        :square="material.square"
-                        :len="material?.len || 0"
-                        :mass="material?.mass || 0"
                         :key="material.id"
                         :data-testid="`${props.dataTestid}-MaterialTableBody-WorkpieceCharacterizationTable${material.id}`"
+                        :len="material?.len || 0"
+                        :mass="material?.mass || 0"
+                        :square="material.square"
                       />
                     </td>
                   </tr>
@@ -836,9 +836,9 @@
                   :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody`"
                 >
                   <tr
-                    class="table-yui-kit__tr"
                     v-for="(material, inx) of state.materials.three"
                     :key="material.id"
+                    class="table-yui-kit__tr"
                     @click="openMaterial(material.id)"
                     :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody-TableRow${material.id}`"
                   >
@@ -869,23 +869,23 @@
       </div>
     </div>
     <ModalDetal
-      :key="state.detalModalKey"
+      :is="ModalDetal"
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
-      :is="ModalDetal"
+      :key="state.detalModalKey"
       :data-testid="`${props.dataTestid}-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
-      :id="state.parametrsCbed"
-      :open="state.isShowCbedModal"
       :is="ModalCbed"
+      :id="state.parametrsCbed"
       :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
+      :open="state.isShowCbedModal"
       @unmount="unmountCloseModal"
     />
     <ModalMaterialInformation
-      :open="Boolean(state.materialId)"
       :id="state.materialId"
       :data-testid="`${props.dataTestid}-ModalMaterialInformation${state.materialId}`"
+      :open="Boolean(state.materialId)"
       @unmount-close="unmountCloseModal"
     />
     <Loader v-if="state.loader" />

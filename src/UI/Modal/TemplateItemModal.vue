@@ -41,8 +41,8 @@
               <AttachFileComponent
                 v-if="isEdit || state.documents.length"
                 v-model="state.documents"
-                :editable="isEdit"
                 :data-testid="`${props.dataTestid}-Content-Row-ContrastBlock-Block-AttachFileComponent`"
+                :editable="isEdit"
               />
 
               <div
@@ -69,9 +69,9 @@
             <YTextarea
               v-model="state.description"
               class="template-item-modal__description minor"
+              :data-testid="`${props.dataTestid}-Content-Row-Block2-Textarea`"
               :placeholder
               :readonly="!isEdit"
-              :data-testid="`${props.dataTestid}-Content-Row-Block2-Textarea`"
             />
           </div>
         </div>
@@ -104,8 +104,8 @@
 
           <YButton
             class="template-item-modal__button"
-            :disabled="isActionDisabled"
             :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
+            :disabled="isActionDisabled"
             @click="unmountSave"
           >
             {{ actionLabel }}
@@ -127,9 +127,9 @@
             <template #left-icon>
               <YIcon
                 class="template-item-modal__icon"
+                height="16"
                 name="printer"
                 width="16"
-                height="16"
                 :data-testid="`${props.dataTestid}-Bottom-ButtonsRight-Print-Icon`"
               />
             </template>

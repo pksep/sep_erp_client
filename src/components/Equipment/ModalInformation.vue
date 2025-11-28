@@ -1,8 +1,8 @@
 <template>
   <YModal v-bind="props" @close="closeModal" class="short-information__modal">
     <section
-      class="short-information"
       v-if="state.equipment && state.equipment.name"
+      class="short-information"
     >
       <h3 class="short-information__headings">
         Краткая информация об оборудовании
@@ -15,9 +15,9 @@
           <span>{{ state.equipment.name }}</span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.equipment.name" />
           </YTooltip>
@@ -31,9 +31,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.equipment.equipmentType.name" />
           </YTooltip>
@@ -47,9 +47,9 @@
           </span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
           >
             <YCopyIcon :content="state.equipment.equipmentPType.name" />
           </YTooltip>
@@ -79,13 +79,13 @@
       />
       <TableDocument
         v-if="state.equipment.documents?.length"
-        :documents="state.equipment.documents"
-        :change-slide="changeSlide"
         class="short-information__document"
+        :change-slide="changeSlide"
+        :documents="state.equipment.documents"
       />
       <div
-        class="short-information__category"
         v-if="state.equipment?.companies?.length"
+        class="short-information__category"
       >
         <h4 class="short-information__category-title">Поставщики</h4>
         <GeneralTableProvider :all-provider="state.equipment.companies" />
@@ -95,9 +95,9 @@
         <YTextarea
           class="short-information__textarea"
           maxlength="250"
-          readonly
-          title="Описание"
           placeholder="Отсутсвует"
+          title="Описание"
+          readonly
           :value="state.equipment.description"
         />
       </div>
@@ -113,12 +113,12 @@
 
     <ModalHistoryAction
       v-if="!!state.equipment"
-      :open="state.historyShow"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state.equipment.id"
+      :name="state.historyActionName"
+      :open="state.historyShow"
       @close="state.historyShow = false"
       :type="ActionEntityTypes.equipment"
-      :name="state.historyActionName"
-      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     />
   </YModal>
 </template>

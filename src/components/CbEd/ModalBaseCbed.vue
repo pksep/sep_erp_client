@@ -1,12 +1,12 @@
 <template>
   <BaseModal
+    v-model="stateSelect.selected"
     title="База сборочных единиц"
-    :open-modal="state.openModal"
+    :data-testid="props.dataTestid"
     :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listCbed"
-    :data-testid="props.dataTestid"
-    v-model="stateSelect.selected"
+    :open-modal="state.openModal"
     :relative-cbed-id="props.relativeCbedId"
     @response="response"
     @response-add="responseAdd"
@@ -14,33 +14,33 @@
     @unmount="closeMainModal"
   >
     <TableProduct
+      light
       :data-testid="`${props.dataTestid}-TableProduct`"
       @unmount-set="setProduct"
       @unmount-db-set="handleModalProduct"
       :status="stateSelect.status.product"
-      light
     />
     <TableCbed
+      light
       :data-testid="`${props.dataTestid}-TableCbed`"
       @unmount-set="setCbed"
       @unmount-db-set="handleModalCbed"
-      :status="stateSelect.status.cbed"
-      :list-cbed="stateSelect.oneProductListCbed"
       :ids-to-ignore="state.idsToIgnore"
-      light
+      :list-cbed="stateSelect.oneProductListCbed"
+      :status="stateSelect.status.cbed"
     />
   </BaseModal>
   <ModalCbed
-    :open="stateSelect.showModal.cbed"
-    @unmount="closeModal(EntityTypes.cbed)"
     :id="stateSelect.parametrs.cbed"
     :data-testid="`${props.dataTestid}-ModalCbed`"
+    :open="stateSelect.showModal.cbed"
+    @unmount="closeModal(EntityTypes.cbed)"
   />
   <ModalProduct
-    :open="stateSelect.showModal.product"
-    @unmount="closeModal(EntityTypes.product)"
     :id="stateSelect.parametrs.product"
     :data-testid="`${props.dataTestid}-ModalProduct`"
+    :open="stateSelect.showModal.product"
+    @unmount="closeModal(EntityTypes.product)"
   />
 </template>
 <script setup lang="ts">

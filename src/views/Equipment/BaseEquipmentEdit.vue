@@ -1,14 +1,14 @@
 <template>
   <Loader v-if="state.loader" />
   <CreatorEquipment
+    :is="ActionEntityTypes.equipment"
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} оборудования`"
     v-model="state.entity"
     route-name="equipment-edit"
-    :is="ActionEntityTypes.equipment"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} оборудования`"
     @save="saveEquipment"
   />
 </template>

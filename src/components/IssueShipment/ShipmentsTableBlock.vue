@@ -7,31 +7,31 @@
       <YCalendar
         is-range
         @change="unmountDatepickerRange"
-        :range="state.rangeToTable"
         :data-testid="`${props.dataTestid}-Calendar`"
+        :range="state.rangeToTable"
       />
       <FilterType
-        :selected-values="state.status"
-        title="Статус:"
         is="statusType"
-        @change="unmountSortStatus"
-        :max-show-count="1"
+        title="Статус:"
         :data-testid="`${props.dataTestid}-FilterType`"
+        :max-show-count="1"
+        :selected-values="state.status"
+        @change="unmountSortStatus"
       />
       <FilterSelect
         title="Покупатели: "
-        :selected-label="state.selectedBuyer?.name"
+        :data-testid="`${props.dataTestid}-FilterSelect`"
         :is-open-modal="state.showBuyersModal"
+        :selected-label="state.selectedBuyer?.name"
         @click="state.showBuyersModal = true"
         @clear="clearSelectedBuyer"
-        :data-testid="`${props.dataTestid}-FilterSelect`"
       />
       <YButton
         @click="clearAllFilters"
-        pill
         size="small"
-        :disabled="isClearDisabled"
+        pill
         :data-testid="`${props.dataTestid}-Clear`"
+        :disabled="isClearDisabled"
         >Сбросить</YButton
       >
     </div>
@@ -41,16 +41,16 @@
     >
       <div class="shipments-table-block__table-wrapper">
         <ShipmentsTable
-          class="shipments-table-block__table"
-          :is-show-plus="props.isShowPlus"
-          :is-show-kit-remnants="props.isShowKitRemnants"
           ref="shipmentsTableRef"
+          class="shipments-table-block__table"
           :buyer-id="state.selectedBuyer?.id || 0"
           :data-testid="`${props.dataTestid}-ShipmentsTable`"
-          :range="state.rangeToTable"
-          :shipment-status="state.status"
-          :shipment-sclad="true"
           :is-sclad="props.isSclad"
+          :is-show-kit-remnants="props.isShowKitRemnants"
+          :is-show-plus="props.isShowPlus"
+          :range="state.rangeToTable"
+          :shipment-sclad="true"
+          :shipment-status="state.status"
           @unmount="unmountTableShipments"
         />
       </div>
@@ -58,10 +58,10 @@
 
     <ModalListBuyer
       v-if="state.showBuyersModal"
+      :data-testid="`${props.dataTestid}-ModalListBuyer`"
       :default-buyer="state.selectedBuyer"
       @unmount="state.showBuyersModal = false"
       @change="selectBuyer"
-      :data-testid="`${props.dataTestid}-ModalListBuyer`"
     />
 
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />

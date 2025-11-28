@@ -11,8 +11,8 @@
         <YIcon name="message" />
       </button>
       <div
-        data-testid="Header-UserMenu-Notification"
         class="header__icon notification"
+        data-testid="Header-UserMenu-Notification"
       >
         <YIcon name="notification" />
       </div>
@@ -35,15 +35,15 @@
     >
       <!-- eslint-disable-next-line vue/html-self-closing-->
       <chat-container
-        :user.prop="getUser"
-        :baseUrl.prop="baseUrl"
         class="chat-button__container"
+        :baseUrl.prop="baseUrl"
+        :user.prop="getUser"
       ></chat-container>
     </YModal>
     <QrAuth
+      data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
       @unmount-close="() => (state.authQrModalOpen = false)"
-      data-testid="Header-QrAuth"
     />
   </Teleport>
 </template>

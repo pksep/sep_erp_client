@@ -1,10 +1,10 @@
 <template>
-  <Accordion open title="Комплектация" data-testid="ComplectationTable">
+  <Accordion data-testid="ComplectationTable" title="Комплектация" open>
     <div :data-testid="props.dataTestid">
       <YTable
         v-if="state.load"
-        style="width: 100%"
         data-testid="ComplectationTable-Table-Root"
+        style="width: 100%"
       >
         <template #colspan>
           <col style="width: 120px" />
@@ -23,8 +23,8 @@
         </template>
         <template #head>
           <YHeadTableRow
-            style="height: 66px"
             data-testid="ComplectationTable-Tr-RowHeader"
+            style="height: 66px"
           >
             <YTableTh data-testid="ComplectationTable-Th-ImageAvaPath"
               >Изображение</YTableTh
@@ -49,13 +49,13 @@
               Свободное кол-во
             </YTableTh>
             <YTableTh
-              style="padding-inline: 15px"
               data-testid="ComplectationTable-Th-Demand-Task"
+              style="padding-inline: 15px"
               >Потребность по ПЗ</YTableTh
             >
             <YTableTh
-              style="padding-inline: 15px"
               data-testid="ComplectationTable-Th-Deficit-Task"
+              style="padding-inline: 15px"
               >Дефицит по ПЗ</YTableTh
             >
             <YTableTh data-testid="ComplectationTable-Th-Demand"
@@ -65,8 +65,8 @@
               Дефицит всего
             </YTableTh>
             <YTableTh
-              style="padding-inline: 10px"
               data-testid="ComplectationTable-Th-TotalQuantitySclad"
+              style="padding-inline: 10px"
             >
               Потребность по заказам покупателя
             </YTableTh>
@@ -81,20 +81,20 @@
           >
             <YTableTh
               v-if="komp.tableLabel"
-              colspan="13"
               class="table-label center"
+              colspan="13"
               :data-testid="`ComplectationTable-TableBody-TableLabel${komp.id}`"
               >{{ komp.tableLabel }}</YTableTh
             >
             <template v-else>
               <YTableTd
-                data-testid="ComplectationTable-Td-ImageAvaPath"
                 class="center_block"
+                data-testid="ComplectationTable-Td-ImageAvaPath"
               >
                 <TableImage
                   class="result-work__table-image"
-                  :ava-path="komp.avaPath"
                   :ava-alt="komp.name"
+                  :ava-path="komp.avaPath"
                 />
               </YTableTd>
               <YTableTd data-testid="ComplectationTable-Td-Designation">
@@ -107,17 +107,17 @@
                 >{{ komp.name }}</YTableTd
               >
               <YTableTd
-                data-testid="ComplectationTable-Td-Percent"
                 class="center"
+                data-testid="ComplectationTable-Td-Percent"
               >
                 <div
+                  v-if="komp.operationCount"
                   class="center_block"
                   style="gap: 10px"
-                  v-if="komp.operationCount"
                 >
                   <YCircularProgress
-                    :percent="komp.percent"
                     :data-testid="`${props.dataTestid}-CircleProgress`"
+                    :percent="komp.percent"
                   />
                   {{ komp.percent + '%' }}
                 </div>
@@ -133,8 +133,8 @@
               </YTableTd>
               <YTableTd
                 class="center"
-                :class="{ link: !!komp.operationCount }"
                 data-testid="ComplectationTable-Td-Operations"
+                :class="{ link: !!komp.operationCount }"
                 @click="openOperationPath(komp)"
               >
                 {{ komp.operationCount || '-' }}
@@ -159,11 +159,11 @@
               </YTableTd>
               <YTableTd
                 class="center"
+                data-testid="ComplectationTable-Td-Deficit-Task"
                 :class="{
                   center: true,
                   color_red: komp.availableQuantity - komp.needByProduction < 0
                 }"
-                data-testid="ComplectationTable-Td-Deficit-Task"
               >
                 {{ komp?.deficitByProductionTask }}
               </YTableTd>
@@ -195,41 +195,41 @@
       />
 
       <ModalOperationPath
-        :open="state.isShowAssembleOperationPathModal"
         :assemble-id="state.assembleId"
         :data-testid="`ComplectationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+        :open="state.isShowAssembleOperationPathModal"
         @unmount-close="unmountOperationPath"
       />
 
       <ModalOperationPathMetaloworking
+        :data-testid="`ComplectationTable-OperationPathMetal${state.keyOperationPathModal}`"
         :metaloworking-id="state.metalloworkingId"
         :open="state.showOperationPathModal"
-        :data-testid="`ComplectationTable-OperationPathMetal${state.keyOperationPathModal}`"
         @unmount-close="unmountOperationPath"
       />
 
       <ModalCbed
-        :open="state.isShowCbedModal"
         :id="state.entityId"
-        @unmount="unmountModalInfo"
         :data-testid="`${props.dataTestid}-ModalCbed`"
+        :open="state.isShowCbedModal"
+        @unmount="unmountModalInfo"
       />
 
       <ModalDetal
+        v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
         :id="state.entityId"
         @unmount="unmountModalInfo"
-        v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
         :data-testid="`${props.dataTestid}-ModalDetal`"
       />
 
       <ModalMaterialInformation
+        v-if="state.entityType === ActionEntityTypes.material && state.entityId"
+        :id="Number(state.entityId)"
+        :data-testid="`${props.dataTestid}-ModalMaterial`"
         :open="
           state.entityType === ActionEntityTypes.material && state.entityId
         "
-        v-if="state.entityType === ActionEntityTypes.material && state.entityId"
         @close="unmountModalInfo"
-        :id="Number(state.entityId)"
-        :data-testid="`${props.dataTestid}-ModalMaterial`"
       />
     </div>
   </Accordion>

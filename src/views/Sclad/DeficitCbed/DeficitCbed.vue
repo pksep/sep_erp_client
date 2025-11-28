@@ -26,8 +26,8 @@
           <YFilterTag
             data-testid="DeficitCbed-Filters-Deficits"
             title="Дефициты: "
-            :options="state.deficits"
             :multiply="false"
+            :options="state.deficits"
             :selected-values="[state.selectEnumDeficit]"
             @change="value => selectFilter('selectEnumDeficit', value)"
           />
@@ -35,24 +35,24 @@
         <section class="deficit-cbed__section">
           <YTableNew
             ref="table"
-            data-testid="DeficitCbed-Table"
             class="deficit-cbed__table"
+            data-testid="DeficitCbed-Table"
             @unmount-scroll="callPagination"
           >
             <template #head>
               <YHeadTableRowNew>
                 <YTableTh
-                  data-testid="DeficitCbed-TableHeader-SelectAll"
                   class="deficit-cbed__th-checkbox"
+                  data-testid="DeficitCbed-TableHeader-SelectAll"
                 >
                   <YCheckbox
+                    data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
                     size="small"
                     @change="checkAll"
                     :modelValue="
                       state.checkDeficits.size === state.allCbed.length &&
                       state.checkDeficits.size !== 0
                     "
-                    data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
                   />
                 </YTableTh>
                 <YTableTh
@@ -75,10 +75,10 @@
                     :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
                   >
                     <YTooltip
-                      :position="item.tooltip?.position"
                       v-if="item.tooltip?.label"
-                      :hint="$tt(item.tooltip.label)"
                       data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
+                      :hint="$tt(item.tooltip.label)"
+                      :position="item.tooltip?.position"
                     >
                       {{ $tt(item.label) }}
                     </YTooltip>
@@ -91,13 +91,13 @@
             </template>
             <template #search>
               <YSearch
-                class="large-table__search"
-                :placeholder="$tt(state.deficitItems.searchPlaceholder)"
-                show-history
                 v-model="state.searchString"
+                class="large-table__search"
+                data-testid="DeficitCbed-SearchInput"
+                show-history
+                :placeholder="$tt(state.deficitItems.searchPlaceholder)"
                 @enter="searchStr"
                 @choosed="searchStr"
-                data-testid="DeficitCbed-SearchInput"
               />
             </template>
             <template #body>
@@ -187,8 +187,8 @@
                   {{ cbed.deficit_by_sclad }}
                 </YTableTd>
                 <YTableTd
-                  data-testid="DeficitCbed-TableBody-Stock"
                   class="deficit-cbed__td deficit-cbed__td-center"
+                  data-testid="DeficitCbed-TableBody-Stock"
                 >
                   {{ cbed.quantity }}
                 </YTableTd>
@@ -198,27 +198,27 @@
                 >
                   <YBadges
                     v-if="formulaOfOrdered(cbed)"
-                    disabled
                     text="Заказано"
                     type="green"
+                    disabled
                   />
                   <YBadges v-else text="Не заказано" type="red" disabled />
                 </YTableTd>
                 <YTableTd
-                  data-testid="DeficitCbed-TableBody-MinStock"
                   class="deficit-cbed__td deficit-cbed__td-center"
+                  data-testid="DeficitCbed-TableBody-MinStock"
                 >
                   {{ cbed.min_remaining }}
                 </YTableTd>
                 <YTableTd
-                  data-testid="DeficitCbed-TableBody-RecStock"
                   class="deficit-cbed__td deficit-cbed__td-center"
+                  data-testid="DeficitCbed-TableBody-RecStock"
                 >
                   {{ cbed?.min_remaining * 3 }}
                 </YTableTd>
                 <YTableTd
-                  data-testid="DeficitCbed-TableBody-NormTime"
                   class="deficit-cbed__td deficit-cbed__td-center"
+                  data-testid="DeficitCbed-TableBody-NormTime"
                 >
                   {{ cbed.parametrs[0].znach || 0 }}
                 </YTableTd>
@@ -227,25 +227,26 @@
                   data-testid="DeficitCbed-TableBody-OwnQty"
                 >
                   <YInputNumber
-                    :min="0"
                     v-model="cbed.myQuantity"
+                    class="table-input active"
+                    size="small"
                     is-integer
+                    :min="0"
                     @mousedown.stop
                     @click.stop
                     @update:modelValue="
                       (value: string) => changeQwQ(cbed, value)
                     "
-                    size="small"
-                    class="table-input active"
                   />
                 </YTableTd>
                 <YTableTd
-                  data-testid="DeficitCbed-TableBody-Ordered"
                   class="deficit-cbed__td deficit-cbed__td-center"
+                  data-testid="DeficitCbed-TableBody-Ordered"
                 >
                   {{ cbed.production_ordered }}
                 </YTableTd>
                 <YTableTd
+                  data-testid="DeficitCbed-TableBody-RealStock"
                   :class="[
                     'deficit-cbed__td-center',
                     'deficit-cbed__td',
@@ -253,7 +254,6 @@
                       'deficit-cbed__td-deficit': calcRealStock(cbed) < 0
                     }
                   ]"
-                  data-testid="DeficitCbed-TableBody-RealStock"
                 >
                   {{ calcRealStock(cbed) }}
                 </YTableTd>
@@ -263,57 +263,57 @@
         </section>
         <YButton
           class="deficit-cbed__start-button"
+          data-testid="DeficitCbed-StartButton"
           size="small"
           @click="start"
           :disabled="!state.checkDeficits.size"
-          data-testid="DeficitCbed-StartButton"
         >
           Запустить в производство
         </YButton>
       </div>
       <ModalStartProduction
-        :open="state.isShowStartModal"
-        :parametrs="state.parametrs"
         :acess="state.hasAcess"
         :data-testid="`DeficitCbed-StartProductionModal`"
+        :open="state.isShowStartModal"
+        :parametrs="state.parametrs"
         @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseStartModal"
       />
       <ModalDescription
+        :data-testid="`DeficitCbed-DescriptionModal`"
         :open="state.showDescriptionModal"
         :parametrs="state.description"
-        :data-testid="`DeficitCbed-DescriptionModal`"
         @close="state.showDescriptionModal = false"
       />
       <ModalCbed
-        :open="state.showCbedModal"
         :id="state.parametrsCbed"
         :data-testid="`DeficitCbed-CbedModal${state.parametrsCbed}`"
+        :open="state.showCbedModal"
         @unmount="state.showCbedModal = false"
       />
       <ModalShipmentsToIzed
         v-if="state.shipmentKey"
         :id="state.idForSchipment"
-        :type="state.typeForShipment"
         :key="state.shipmentKey"
         :acess="state.hasAcess"
         :data-testid="`DeficitCbed-ShipmentsToIzedModal${state.idForSchipment}`"
+        :type="state.typeForShipment"
       />
       <ModalNeedShipmentsToSclad
-        :open="state.isShowBelongin"
         :id="state.selectIzd?.id"
         :acess="state.hasAcess"
-        :type="IzdType.cbed"
         :data-testid="`DeficitCbed-NeedShipmentsToScladModal${state.selectIzd?.id}`"
+        :open="state.isShowBelongin"
+        :type="IzdType.cbed"
         @unmount-close="unmountCloseModal"
       />
 
       <ModalNormTimeOperation
         v-if="state.showNormTimeOperation"
         :key="state.normTimeOperationKey"
+        :data-testid="`DeficitCbed-NormTimeOperationModal${state.normTimeOperationKey}`"
         :izdelie="state.selectIzd"
         :type="ActionEntityTypes.cbed"
-        :data-testid="`DeficitCbed-NormTimeOperationModal${state.normTimeOperationKey}`"
       />
       <Loader v-if="state.loader" data-testid="DeficitCbed-Loader" />
     </template>

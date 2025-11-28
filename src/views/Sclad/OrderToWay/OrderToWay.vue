@@ -7,14 +7,14 @@
     <template #default>
       <div class="order-to-way__main" data-testid="OrderToWay-Main">
         <YTooltip
+          data-testid="OrderToWay-Main-Tooltip"
           hint="Дата создания"
           position="top-center"
-          data-testid="OrderToWay-Main-Tooltip"
         >
           <YCalendar
-            is-range
             class="order-to-way__calendar"
             data-testid="OrderToWay-Main-Tooltip-Calendar"
+            is-range
             :range
             @change="handleRange"
           />
@@ -32,8 +32,8 @@
               class="order-to-way__switch"
               data-testid="OrderSuppliers-Main-Content-TableWrapper-Switch"
               theme="contrast"
-              :items="switchType"
               :default-value="selecteSwitchLabel"
+              :items="switchType"
               @change="unmountSwitch"
             />
 
@@ -50,10 +50,10 @@
           </div>
 
           <YButton
-            :disabled="!isCanPrint"
             class="order-to-way__button"
-            size="small"
             data-testid="OrderToWay-Main-Content-Button"
+            size="small"
+            :disabled="!isCanPrint"
             @click="handlePrint"
           >
             <template #default>Печать</template>
@@ -61,10 +61,10 @@
             <template #left-icon>
               <YIcon
                 class="order-to-way__icon"
-                width="16"
+                data-testid="OrderToWay-Main-Content-Button-Icon"
                 heihgt="16"
                 name="printer"
-                data-testid="OrderToWay-Main-Content-Button-Icon"
+                width="16"
               />
             </template>
           </YButton>

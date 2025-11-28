@@ -1,12 +1,12 @@
 <template>
   <ModalRight
     v-bind="props"
+    class="modal-sh-complit-list"
     width="1536px"
     @close="closeModal"
-    class="modal-sh-complit-list"
   >
     <template #title>Отгрузка</template>
-    <div class="modal-content" id="modal-shComplit">
+    <div id="modal-shComplit" class="modal-content">
       <div class="block" data-testid="ModalShComlit-HeadBlock">
         <div class="row1">
           <div>
@@ -47,8 +47,8 @@
               default-option="Не выбран"
               title="Исполняющий:"
               is-search
-              :options="unwrapTitle(state.getUsers)"
               :data-testid="`${props.dataTestid}-SelectFilter-creater`"
+              :options="unwrapTitle(state.getUsers)"
               @change="val => filterUsers(val, 'createrUser')"
             />
           </div>
@@ -59,8 +59,8 @@
               default-option="Не выбран"
               title="Ответственный:"
               is-search
-              :options="unwrapTitle(state.getUsers)"
               :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
+              :options="unwrapTitle(state.getUsers)"
               @change="val => filterUsers(val, 'responsibleUser')"
             />
           </div>
@@ -70,10 +70,10 @@
               >Дата фактической отгрузки:
             </span>
             <YCalendar
+              data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
               is-small
               @change="val => (state.dateShipmentsFakt = val)"
               :set-date="state.dateShipmentsFakt"
-              data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
             />
           </div>
         </div>
@@ -90,10 +90,10 @@
               >{{ toShortText(state.selectedCompany?.name, 50) }}</span
             >
             <YButton
-              size="small"
               class="select-company-button"
-              @click="state.showCompanyModal = true"
               data-testid="ModalShComlit-Label-SelectCompanyButton"
+              size="small"
+              @click="state.showCompanyModal = true"
               >Выбрать</YButton
             >
           </div>
@@ -114,8 +114,8 @@
         <div class="table-scroll" data-testid="ModalShComlit-TableScroll">
           <YTable
             v-if="state.shipments"
-            data-testid="ModalShComlit-Table"
             class="shipments-table"
+            data-testid="ModalShComlit-Table"
           >
             <template #colspan>
               <col style="width: 68px" />
@@ -230,20 +230,20 @@
                   @dblclick.stop
                 >
                   <YInputNumber
-                    size="small"
-                    class="minor table-input input-number"
-                    :disabled="!shipmentShildren.countToShipp"
                     v-model="shipmentShildren.countToShipp"
+                    class="minor table-input input-number"
+                    data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
+                    size="small"
+                    is-integer
+                    :disabled="!shipmentShildren.countToShipp"
                     :max="
                       Math.min(
                         shipmentShildren.product?.quantity || 0,
                         shipmentShildren.kol
                       )
                     "
-                    :style="{ width: '70px' }"
                     :min="!shipmentShildren.countToShipp ? 0 : 1"
-                    is-integer
-                    data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
+                    :style="{ width: '70px' }"
                   />
                 </YTableTd>
                 <!-- Требуется по заказу -->
@@ -255,9 +255,9 @@
                   {{ readyShipments(shipmentShildren) }}
                 </YTableTd>
                 <YTableTd
+                  data-testid="ModalShComlit-TableBodyChild-Base"
                   style="width: 50px; word-break: break-all"
                   @click="openDocuments(shipmentShildren)"
-                  data-testid="ModalShComlit-TableBodyChild-Base"
                 >
                   <span
                     :class="{
@@ -289,8 +289,8 @@
                     :data-testid="`ModalShComlit-TableBodyChild-NeedForShipment`"
                   >
                     <YCircularProgress
-                      :percent="shipmentShildren?.lvl_complectation || 0"
                       :data-testid="`${props.dataTestid}-CircleProgress`"
+                      :percent="shipmentShildren?.lvl_complectation || 0"
                     />
                     {{ (shipmentShildren?.lvl_complectation || 0) + '%' }}
                   </div>
@@ -309,38 +309,38 @@
                 <YTableTd data-testid="ModalShComlit-TableBodyChild-Executor">
                   <div class="center_block">
                     <span
-                      class="link left"
                       v-if="!!shipmentShildren?.builder?.login"
+                      class="link left"
                       @click="handleOpenProfile(shipmentShildren?.builder?.id)"
                     >
                       {{ shipmentShildren?.builder?.login }}
                     </span>
                     <YButton
                       v-else
-                      type="secondary"
-                      size="small"
                       class="select-button"
+                      size="small"
+                      type="secondary"
                       @click.stop="selectUser('executor', shipmentShildren.id)"
                     >
                       Выбрать
                     </YButton>
 
                     <YButton
-                      size="small"
-                      class="reset-button"
-                      type="secondary"
                       v-if="!!shipmentShildren?.builder?.login"
+                      class="reset-button"
+                      size="small"
+                      type="secondary"
                       @click.stop="shipmentShildren['builder'] = null"
                     >
-                      <YIcon name="reset" width="18" height="18" />
+                      <YIcon height="18" name="reset" width="18" />
                     </YButton>
                   </div>
                 </YTableTd>
                 <YTableTd data-testid="ModalShComlit-TableBodyChild-Executor">
                   <div class="center_block">
                     <span
-                      class="link left"
                       v-if="!!shipmentShildren?.controller?.login"
+                      class="link left"
                       @click="
                         handleOpenProfile(shipmentShildren?.controller?.id)
                       "
@@ -349,9 +349,9 @@
                     </span>
                     <YButton
                       v-else
-                      type="secondary"
-                      size="small"
                       class="select-button"
+                      size="small"
+                      type="secondary"
                       @click.stop="
                         selectUser('controller', shipmentShildren.id)
                       "
@@ -360,13 +360,13 @@
                     </YButton>
 
                     <YButton
-                      size="small"
-                      class="reset-button"
-                      type="secondary"
                       v-if="!!shipmentShildren?.controller?.login"
+                      class="reset-button"
+                      size="small"
+                      type="secondary"
                       @click.stop="shipmentShildren['controller'] = null"
                     >
-                      <YIcon name="reset" width="18" height="18" />
+                      <YIcon height="18" name="reset" width="18" />
                     </YButton>
                   </div>
                 </YTableTd>
@@ -381,118 +381,118 @@
           <h3 class="shCompit-title">Медиа файлы</h3>
 
           <AttachFileComponent
-            class="attachment"
             v-model="state.documentsData"
+            class="attachment"
             editable
             horizontal
           />
         </div>
         <div
-          data-testid="ModalShComlit-NoteSection"
           class="description-section"
+          data-testid="ModalShComlit-NoteSection"
         >
           <h3 class="shCompit-title" data-testid="ModalShComlit-Title-Note">
             Описание/Примечание
           </h3>
           <YTextarea
-            maxlength="250"
             v-model="state.description"
-            placeholder="Введите примечание"
-            data-testid="ModalShComlit-Input-Note"
             class="minor shCompit-textarea"
+            data-testid="ModalShComlit-Input-Note"
+            maxlength="250"
+            placeholder="Введите примечание"
           />
         </div>
       </div>
     </div>
     <div class="action-btns" data-testid="ModalShComlit-ButtonControl">
       <YButton
+        data-testid="ModalShComlit-Button-Cancel"
         type="outline"
         @click="closeModal(false)"
-        data-testid="ModalShComlit-Button-Cancel"
       >
         Отменить
       </YButton>
 
       <YButton
+        v-if="state.isReadyForShipping && state.hasAcess"
         data-testid="ModalShComlit-Button-Ship"
         @click="save"
-        v-if="state.isReadyForShipping && state.hasAcess"
       >
         Отгрузить
       </YButton>
       <YTooltip
+        v-else-if="state.hasAcess"
         hint="Вы не можете отгрузить заказ. Нет свободных изделий к отгрузке"
         position="top-left"
         size="small"
-        v-else-if="state.hasAcess"
       >
         <YButton data-testid="ModalShComlit-Button-Ship" disabled>
           Отгрузить
         </YButton>
       </YTooltip>
       <YButton
-        type="outline"
         class="print-button"
+        type="outline"
         :data-testid="`${props.dataTestid}-Button-Print`"
         @click="printModal"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
+          <YIcon height="16" name="printer" width="16" />
         </template>
         Печать
       </YButton>
     </div>
   </ModalRight>
   <ModalComplect
+    :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
     :open="state.showComplectModal"
     @close="state.showComplectModal = false"
     :shipment-id="state.selectShipment?.id"
-    :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
   />
   <ModalListUser
     v-if="state.showModalUser"
+    :data-testid="`ModalShComlit-ModalListUser`"
     :get-one="true"
     @close="state.showModalUser = false"
-    :users-list="state.responsibleUser?.id ? [state.responsibleUser.id] : []"
     :open-modal="state.showModalUser"
+    :users-list="state.responsibleUser?.id ? [state.responsibleUser.id] : []"
     @unmount="unmountUserModal"
-    :data-testid="`ModalShComlit-ModalListUser`"
   />
 
   <ModalListBuyer
     v-if="state.showCompanyModal"
+    :data-testid="`${props.dataTestid}-ModalListCompany`"
     :default-buyer="state.selectedCompany"
     @unmount="state.showCompanyModal = false"
     @change="selectCompany"
-    :data-testid="`${props.dataTestid}-ModalListCompany`"
   />
 
   <ModalCompany
-    :open="state.openModalCompany"
     :id="state.selectedCompany?.id"
-    @close="state.openModalCompany = false"
-    :data-testid="`${props.dataTestid}-ModalCompany`"
     view-only
+    :data-testid="`${props.dataTestid}-ModalCompany`"
+    :open="state.openModalCompany"
+    @close="state.openModalCompany = false"
   />
 
   <ModalCompany
-    :open="!!state.selectedCopmanyId"
     :id="state.selectedCopmanyId"
-    @close="state.selectedCopmanyId = null"
-    :data-testid="`${props.dataTestid}-ModalCompany`"
     view-only
+    :data-testid="`${props.dataTestid}-ModalCompany`"
+    :open="!!state.selectedCopmanyId"
+    @close="state.selectedCopmanyId = null"
   />
 
   <Loader v-if="state.loader" data-testid="ModalShComlit-Loader" />
   <ModalProduct
-    :open="state.isShowProductModal"
     :id="state.selectedProductId"
     :data-testid="`${props.dataTestid}-ModalProduct`"
+    :open="state.isShowProductModal"
     @unmount="unmountCloseModal"
   />
   <ModalOpenFile
-    :parametrs="{ id: state.selectedDocumentId }"
     :open="state.isShowFileModal"
+    :parametrs="{ id: state.selectedDocumentId }"
     @unmount-close="unmountCloseModal"
   />
 </template>

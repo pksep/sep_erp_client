@@ -1,12 +1,12 @@
 <template>
   <BaseModal
-    :openModal="state.openModal"
     title="База деталей"
+    v-model="stateSelect.selected"
+    :data-testid="props.dataTestid"
     :is-disabled="stateSelect.isDisabled"
     :is-disabled-add="state.isDisabledAdd"
     :list="props.listDetal"
-    :data-testid="props.dataTestid"
-    v-model="stateSelect.selected"
+    :openModal="state.openModal"
     @response="response"
     @response-add="responseAdd"
     @set-ignore-ids="setIgnoreIds"
@@ -26,24 +26,24 @@
     <TableDetal
       @unmount-set="setDetals"
       @unmount-db-set="handleModalDetal"
-      :list-detal="stateSelect.oneProductListDetal"
       :ids-to-ignore="state.idsToIgnore"
+      :list-detal="stateSelect.oneProductListDetal"
       :status="stateSelect.status.detal"
     />
   </BaseModal>
   <ModalProduct
-    :open="stateSelect.showModal.product"
     :id="stateSelect.parametrs.product"
+    :open="stateSelect.showModal.product"
     @unmount="closeModal(EntityTypes.product)"
   />
   <ModalCbed
-    :open="stateSelect.showModal.cbed"
     :id="stateSelect.parametrs.cbed"
+    :open="stateSelect.showModal.cbed"
     @unmount="closeModal(EntityTypes.cbed)"
   />
   <ModalDetal
-    :open="stateSelect.showModal.detal"
     :id="stateSelect.parametrs.detal"
+    :open="stateSelect.showModal.detal"
     @unmount="closeModal(EntityTypes.cbed)"
   />
 </template>

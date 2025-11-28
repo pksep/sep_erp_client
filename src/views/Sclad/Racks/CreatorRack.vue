@@ -1,8 +1,8 @@
 <template>
   <BasePage
-    :data-testid="props.dataTestid"
-    class="racks-creator"
     id="racks-creator"
+    class="racks-creator"
+    :data-testid="props.dataTestid"
   >
     <template #title>
       {{ props.title }}
@@ -23,11 +23,11 @@
           {{ $tt('creator.racks.inputs.deept') }}
           <YInputNumber
             id="deept"
-            class="racks-creator__inputs-input"
             v-model="state.deept"
+            class="racks-creator__inputs-input"
+            :data-testid="`${props.dataTestid}-Input-Depth`"
             :min="1"
             @keyup.enter="validateDeeptSize"
-            :data-testid="`${props.dataTestid}-Input-Depth`"
           />
         </label>
         <label
@@ -38,11 +38,11 @@
           {{ $tt('creator.racks.inputs.xSize') }}
           <YInputNumber
             id="x-size"
+            v-model="state.size.x"
             class="racks-creator__inputs-input"
             @keyup.enter="shelfSizeChange"
-            :min="1"
-            v-model="state.size.x"
             :data-testid="`${props.dataTestid}-Input-XSize`"
+            :min="1"
           />
         </label>
         <label
@@ -53,11 +53,11 @@
           {{ $tt('creator.racks.inputs.ySize') }}
           <YInputNumber
             id="y-size"
+            v-model="state.size.y"
             class="racks-creator__inputs-input"
+            :data-testid="`${props.dataTestid}-Input-YSize`"
             :min="1"
             @keyup.enter="shelfSizeChange"
-            v-model="state.size.y"
-            :data-testid="`${props.dataTestid}-Input-YSize`"
           />
         </label>
       </div>
@@ -80,9 +80,9 @@
             <thead :data-testid="`${props.dataTestid}-Thead`">
               <YTableRowNew :data-testid="`${props.dataTestid}-Tr-Header`">
                 <YTableTh
-                  class="header-title"
                   v-for="index in state.shelfs[0].cells.length + 1"
                   :key="index"
+                  class="header-title"
                   :data-testid="`${props.dataTestid}-Th-Header${index}`"
                 >
                   <template v-if="index === 1">
@@ -100,9 +100,9 @@
                             validateWidth(value, index - 2);
                           }
                         "
+                        :data-testid="`${props.dataTestid}-Input-Width`"
                         :min="1"
                         :model-value="state.shelfs[0].cells[index - 2].width"
-                        :data-testid="`${props.dataTestid}-Input-Width`"
                       />
                     </div>
                   </template>
@@ -118,8 +118,8 @@
                 <YTableTd
                   v-for="xIndex in state.shelfs[0].cells.length + 1"
                   :key="`${xIndex}-x`"
-                  :data-testid="`${props.dataTestid}-Td${yIndex}-Body${xIndex}`"
                   class="racks-creator__td"
+                  :data-testid="`${props.dataTestid}-Td${yIndex}-Body${xIndex}`"
                 >
                   <template v-if="xIndex === 1">
                     <YInputNumber
@@ -131,9 +131,9 @@
                           validateHeigth(value, yIndex - 1);
                         }
                       "
+                      :data-testid="`${props.dataTestid}-Input-Height`"
                       :min="1"
                       :model-value="state.shelfs[yIndex - 1].height"
-                      :data-testid="`${props.dataTestid}-Input-Height`"
                     />
                   </template>
                   <template v-else>
@@ -146,12 +146,12 @@
         </div>
       </div>
       <ButtonSaveAndCancel
+        id="editor-buttons"
         exit-path="racks"
         route-name="rack-edit"
-        id="editor-buttons"
-        :type="ActionEntityTypes.rack"
         :action="props.type"
         :data-testid="`${props.dataTestid}-EditorButtons`"
+        :type="ActionEntityTypes.rack"
         @print="printRack"
         @save="createRack"
       />

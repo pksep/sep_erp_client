@@ -1,14 +1,14 @@
 <template>
   <BaseModal
-    :open-modal="props.open"
-    title="Добавление Оборудования"
-    class="modal-base-equipment"
-    :list="state.equipmentList"
     v-model="state.equipmentList"
-    :get-one="props.getOne"
-    :is-disabled-add="state.isDisabled"
+    class="modal-base-equipment"
+    title="Добавление Оборудования"
     :data-testid="props.dataTestid"
+    :get-one="props.getOne"
     :enable-data-check="false"
+    :is-disabled-add="state.isDisabled"
+    :list="state.equipmentList"
+    :open-modal="props.open"
     @response="response"
     @unmount="closeModal"
   >

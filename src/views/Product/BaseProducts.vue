@@ -13,9 +13,9 @@
       >
         <Filter
           @unmount="unmountFilterParams"
-          disable-sort-by-own
-          add-filter-by-discontinued
           data-testid="BaseProducts-Filter-Component"
+          add-filter-by-discontinued
+          disable-sort-by-own
         />
       </div>
       <section
@@ -26,46 +26,46 @@
           data-testid="BaseDetals-Table-Product"
           @unmount-set="setProduct"
           @unmount-dbl-set="handleModalProduct"
-          :status="stateSelect.status.product"
           :filter-params="state.filterParams"
+          :status="stateSelect.status.product"
         />
         <TableCbed
           data-testid="BaseDetals-Table-Cbed"
           @unmount-set="setCbed"
           @unmount-dbl-set="handleModalCbed"
-          :status="stateSelect.status.cbed"
           :filter-params="state.filterParams"
           :list-cbed="stateSelect.oneProductListCbed"
+          :status="stateSelect.status.cbed"
         />
         <TableDetal
           data-testid="BaseDetals-Table-Detal"
           @unmount-set="setDetals"
           @unmount-dbl-set="handleModalDetal"
-          :status="stateSelect.status.detal"
           :filter-params="state.filterParams"
           :list-detal="stateSelect.oneProductListDetal"
+          :status="stateSelect.status.detal"
         />
       </section>
-      <div class="productsdb__editing" v-if="state.hasAcess">
+      <div v-if="state.hasAcess" class="productsdb__editing">
         <YButton
+          data-testid="BaseProducts-Button-Create"
           size="small"
           type="primary"
-          data-testid="BaseProducts-Button-Create"
           @click="state.dialogOpen = true"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
           </template>
           Создать
         </YButton>
         <YButton
+          data-testid="BaseProducts-Button-CreateCopy"
           size="small"
           :disabled="stateSelect.isDisabled"
           @click="createCopy"
-          data-testid="BaseProducts-Button-CreateCopy"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
           </template>
           Создать копированием
         </YButton>
@@ -76,18 +76,18 @@
           @click="edit"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="editing" />
+            <YIcon height="16" name="editing" width="16" />
           </template>
           Редактировать
         </YButton>
         <YButton
+          data-testid="BaseProducts-Button-Archive"
           size="small"
           :disabled="stateSelect.isDisabled"
           @click="openBanDialog"
-          data-testid="BaseProducts-Button-Archive"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="archive" />
+            <YIcon height="16" name="archive" width="16" />
           </template>
           Архив
         </YButton>
@@ -109,18 +109,18 @@
     </template>
   </ModalConfirm>
   <YDialog
-    data-testid="BaseProducts-Dialog-CreateOptions"
-    class="productsdb-dialog"
     v-show="state.dialogOpen"
-    :open="state.dialogOpen"
+    class="productsdb-dialog"
+    data-testid="BaseProducts-Dialog-CreateOptions"
     height="260px"
+    :open="state.dialogOpen"
     @close="state.dialogOpen = false"
   >
     <template v-for="(element, inx) in createDialogElements" :key="inx">
       <RouterLink
         class="productsdb-dialog__link"
-        :to="{ name: element.name }"
         :data-testid="`BaseProducts-CreateLink-${element.icon}`"
+        :to="{ name: element.name }"
       >
         <YCard
           class="productsdb-dialog__card"
@@ -128,9 +128,9 @@
         >
           <YIcon
             class="productsdb-dialog__icon"
-            :name="element.icon"
             color="#77A6FF"
             :data-testid="`BaseProducts-CreatLink-Card${element.icon}`"
+            :name="element.icon"
           />
           <span :data-testid="`BaseProducts-CreatLink-Title${element.icon}`">
             {{ element.text }}
@@ -140,21 +140,21 @@
     </template>
   </YDialog>
   <ModalDetal
-    :open="stateSelect.showModal.detal"
     :id="stateSelect.parametrs.detal"
     data-testid="BaseDetals-Modal-Detal"
+    :open="stateSelect.showModal.detal"
     @unmount="closeModal(EntityTypes.detal)"
   />
   <ModalCbed
-    :open="stateSelect.showModal.cbed"
     :id="stateSelect.parametrs.cbed"
     data-testid="BaseDetals-Modal-Cbed"
+    :open="stateSelect.showModal.cbed"
     @unmount="closeModal(EntityTypes.cbed)"
   />
   <ModalProduct
-    :open="stateSelect.showModal.product"
     :id="stateSelect.parametrs.product"
     data-testid="BaseDetals-Modal-Product"
+    :open="stateSelect.showModal.product"
     @unmount="closeModal(EntityTypes.product)"
   />
 </template>

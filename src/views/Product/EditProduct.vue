@@ -1,16 +1,16 @@
 <template>
   <Loader v-if="state.loader" />
   <Creator
+    :is="ActionEntityTypes.product"
     v-else
     v-model="state.entity"
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
     route-name="product-edit"
-    :is="ActionEntityTypes.product"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
-    @save="saveProduct"
     :store="productStore"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
+    @save="saveProduct"
   />
 
   <ModalConfirm

@@ -1,7 +1,7 @@
 <template>
   <div
-    class="select_type_coming"
     v-if="!state.tc"
+    class="select_type_coming"
     :data-testid="props.dataTestid"
   >
     <div
@@ -9,7 +9,7 @@
       @click="state.tc = 'Поставщики'"
       data-testid="SelectTypeObject-Operation-Suppliers"
     >
-      <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
+      <img alt="" class="icon-li" src="@/assets/icons/SuppliersBase.png" />
       Поставщик
     </div>
     <div>
@@ -18,7 +18,7 @@
         @click="state.tc = 'Детали'"
         data-testid="SelectTypeObject-Operation-Details"
       >
-        <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
+        <img alt="" class="icon-li" src="@/assets/icons/PartsBase.png" />
         Детали
       </div>
       <div
@@ -27,9 +27,9 @@
         data-testid="SelectTypeObject-Operation-Assemblies"
       >
         <img
-          src="@/assets/icons/AssemblyUnitsBase.png"
           alt=""
           class="icon-li"
+          src="@/assets/icons/AssemblyUnitsBase.png"
         />
         Сборка
       </div>
@@ -38,7 +38,7 @@
         @click="state.tc = 'Изделии'"
         data-testid="SelectTypeObject-Operation-Products"
       >
-        <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
+        <img alt="" class="icon-li" src="@/assets/icons/Product.png" />
         Изделии
       </div>
     </div>

@@ -1,13 +1,13 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalAddContact-LeftBlockModal-Background"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalAddContact-LeftBlockModal-Background"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="ModalAddContact-ContentModalRight-Container"
+      :class="destroyModalRight"
     >
       <div :style="hiddens">
         <h3 data-testid="ModalAddContact-Title-CreateContact">
@@ -17,23 +17,23 @@
           <p>
             <span>Инициалы ФИО</span>
             <input
-              type="text"
               v-model="state.initial"
               data-testid="ModalAddContact-Input-Initials"
+              type="text"
             />
           </p>
           <p>
             <span>Описаниее, информация для связи: </span>
             <textarea
-              maxlength="250"
-              cols="30"
-              rows="10"
               v-model="state.description"
+              cols="30"
               data-testid="ModalAddContact-Textarea-Description"
+              maxlength="250"
+              rows="10"
             ></textarea>
           </p>
         </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
+        <div v-if="state.hasAcess" class="container__out-btn-control">
           <div class="btn-control out-btn-control">
             <button
               class="btn-status"

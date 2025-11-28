@@ -30,8 +30,8 @@
       >
         <YButton
           class="modal-confirm__button"
-          type="reject"
           size="small"
+          type="reject"
           :data-testid="`${props.dataTestid}-Content-Buttons-No`"
           @click="closeModal"
         >

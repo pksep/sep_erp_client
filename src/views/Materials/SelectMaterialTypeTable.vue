@@ -12,17 +12,17 @@
             <tr class="table-yui-kit__tr">
               <td class="table-yui-kit__td table-yui-kit__td-search">
                 <YSearch
-                  placeholder="Поиск по наименованию"
                   v-model="state.searchString"
+                  placeholder="Поиск по наименованию"
                   show-history
                 />
               </td>
             </tr>
           </thead>
           <tbody
+            ref="scroll"
             class="table-yui-kit__tbody"
             @scroll="e => nextTick(() => callPagination(e))"
-            ref="scroll"
           >
             <tr
               v-for="mat in items"

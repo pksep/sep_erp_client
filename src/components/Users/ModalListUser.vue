@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="modal-list-user"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <div class="modal-list-user__section-content">
       <section
@@ -18,8 +18,8 @@
         </h3>
         <UserTableList
           @unmount-user-to-show="setUser"
-          :ids="state.userListArr.map(user => user.id) || []"
           :get-one="props.getOne"
+          :ids="state.userListArr.map(user => user.id) || []"
         />
         <div
           v-if="state.userListArr.length && !props.getOne"
@@ -74,8 +74,8 @@
                 :data-testid="`ModalListUser-TBody-TableRow${user.id}`"
               >
                 <td
-                  data-testid="ModalListUser-TBody-Number"
                   class="table-yui-kit__td"
+                  data-testid="ModalListUser-TBody-Number"
                 >
                   {{ inx + 1 }}
                 </td>
@@ -97,14 +97,14 @@
                   data-testid="ModalListUser-TBody-Remove"
                 >
                   <YButton
-                    type="ghost"
-                    size="small"
                     data-testid="ModalListUser-TBody-Remove"
+                    size="small"
+                    type="ghost"
                     @click="removeUser(user.id)"
                   >
                     <YIcon
-                      name="delete-small"
                       data-testid="ModalListUser-TBody-RemoveIcon"
+                      name="delete-small"
                     />
                   </YButton>
                 </td>
@@ -119,16 +119,16 @@
       >
         <YButton
           @click="closeModal"
-          type="outline"
-          size="medium"
           data-testid="ModalListUser-ActionButtons-Cancel"
+          size="medium"
+          type="outline"
           >Отменить</YButton
         >
         <YButton
+          data-testid="ModalListUser-ActionButtons-Add"
+          size="medium"
           :disabled="!state.userListArr.length"
           @click="response"
-          size="medium"
-          data-testid="ModalListUser-ActionButtons-Add"
         >
           Добавить
         </YButton>

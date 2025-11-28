@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="ResultWork" class="result-work" id="result-work">
+  <BasePage id="result-work" class="result-work" data-testid="ResultWork">
     <template #title> Результаты работы </template>
     <template #default>
       <div class="result-work__content">
@@ -8,8 +8,8 @@
           data-testid="ResultWork-ResponsibleBlock"
         >
           <YCalendar
-            is-range
             data-testid="ResultWork-ResponsibleBlock-Calendar"
+            is-range
             :range
             @change="handleRange"
           />
@@ -17,12 +17,12 @@
           <YBaseFilter
             v-model="stateTable.choosenUsers"
             class="result-work__select"
-            title="Сотрудники:"
             data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
-            is-show-mini-options
-            is-posible-to-clear
             default-option="Все"
+            title="Сотрудники:"
+            is-posible-to-clear
             is-search
+            is-show-mini-options
             :options="stateTable.userInitials"
             @change="clearUserFilter"
             @click="selectUser"
@@ -30,10 +30,10 @@
 
           <YBaseFilter
             v-model="stateTable.selectTypeOperation"
-            title="Вид операции:"
-            data-testid="ResultWork-ResponsibleBlock-SelectOperation"
             class="result-work__responsible-select-list"
+            data-testid="ResultWork-ResponsibleBlock-SelectOperation"
             default-option="Все"
+            title="Вид операции:"
             is-posible-to-clear
             is-search
             :options="stateTable.allTypeOperations"
@@ -41,11 +41,11 @@
           />
 
           <YButton
-            type="primary"
+            data-testid="ResultWork-ResponsibleBlock-Clear"
             size="small"
+            type="primary"
             :disabled="isClearDisabled"
             @click="clearResponsibleUser"
-            data-testid="ResultWork-ResponsibleBlock-Clear"
           >
             Сбросить
           </YButton>
@@ -54,8 +54,8 @@
         <div class="result-work__table-wrapper">
           <TableResultWorkers
             :items="stateTable.items"
-            :total-time="stateTable.resultTime"
             :search-value="stateTable.searchString"
+            :total-time="stateTable.resultTime"
             @unmount-search="handleSearch"
             @unmount-scroll="callPagination"
           />
@@ -63,25 +63,25 @@
 
         <YButton
           class="result-work__print-button no-print"
-          size="small"
           data-testid="ResultWork-Button-Print"
+          size="small"
           @click="printPage"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать
         </YButton>
 
         <ModalUsersList
+          :data-testid="`ResultWork-ModalUsersList`"
           :open-modal="state.openModal"
           :users-list="stateTable.responsibleUserIds"
           @unmount="unmountUser"
-          :data-testid="`ResultWork-ModalUsersList`"
           @close="state.openModal = false"
         />
 
-        <Loader data-testid="ResultWork-Loader" v-if="state.loader" />
+        <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
       </div>
     </template>
   </BasePage>

@@ -66,8 +66,8 @@
     <template #body>
       <YTableRow
         v-for="(item, idx) in items"
-        class="table-task-by-entity__row"
         :key="item.id"
+        class="table-task-by-entity__row"
         :data-testid="`${dataTestid}-Row${item.id}`"
       >
         <!-- № -->

@@ -1,6 +1,6 @@
 <template>
   <label class="chip" :class="chipClass">
-    <input :type class="chip__input" v-model="model" :value :name />
+    <input v-model="model" class="chip__input" :name :type :value />
     <slot></slot>
   </label>
 </template>

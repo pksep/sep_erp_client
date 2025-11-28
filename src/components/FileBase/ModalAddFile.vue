@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="basefile__modal"
     :data-testid="`${props.dataTestid}-Modal`"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <h3
       class="basefile__modal-title"
@@ -28,15 +28,15 @@
               Файл <span>№</span>{{ index + 1 }}
             </h4>
             <YButton
-              type="ghost"
               size="small"
+              type="ghost"
               @click="removeFile(index)"
               :data-testid="`${props.dataTestid}-Button-Delete`"
             >
               <YIcon
+                height="30"
                 name="delete-small"
                 width="28"
-                height="30"
                 :data-testid="`${props.dataTestid}-Icon-Delete`"
               />
             </YButton>
@@ -54,9 +54,9 @@
             <template v-else>
               <BaseImage
                 class=""
-                :src="file.url"
                 :alt="file.typename"
                 :data-testid="`${props.dataTestid}-FilePreview`"
+                :src="file.url"
               />
             </template>
           </div>
@@ -65,9 +65,9 @@
             :data-testid="`${props.dataTestid}-Inputs`"
           >
             <YTextarea
-              placeholder="Введите примечание"
-              class="initial"
               v-model="state.arrItemsFile[index].DescriptionDocument"
+              class="initial"
+              placeholder="Введите примечание"
               :data-testid="`${props.dataTestid}-Textarea-Description`"
             />
             <span
@@ -75,8 +75,8 @@
               :data-testid="`${props.dataTestid}-InputGroup-Main`"
             >
               <label
-                for="base"
                 class="basefile__modal-inputs__label"
+                for="base"
                 :data-testid="`${props.dataTestid}-Label-Main`"
                 >Главный:
               </label>
@@ -92,21 +92,21 @@
               :data-testid="`${props.dataTestid}-InputGroup-Version`"
             >
               <label
-                for="version"
                 class="basefile__modal-inputs__label"
+                for="version"
                 :data-testid="`${props.dataTestid}-Label-Version`"
                 >Версия:
               </label>
               <YInputNumber
                 id="version"
-                class="initial basefile__modal-inputs__number"
                 v-model="state.arrItemsFile[index].VersionDocument"
+                class="initial basefile__modal-inputs__number"
+                min="1"
+                :data-testid="`${props.dataTestid}-InputNumber-Version`"
                 :disabled="
                   state.arrItemsFile[index].newVersion ||
                   !state.arrItemsFile[index].isUnique
                 "
-                min="1"
-                :data-testid="`${props.dataTestid}-InputNumber-Version`"
               />
             </span>
             <span
@@ -122,24 +122,24 @@
 
               <YInput
                 id="file"
-                type="text"
+                v-model="state.arrItemsFile[index].NameDocument"
                 placeholder="Введите наименование"
+                type="text"
+                required
                 :class="
                   !state.arrItemsFile[index].isUnique &&
                   !state.arrItemsFile[index].newVersion
                     ? 'warning'
                     : 'initial pressed'
                 "
+                :data-testid="`${props.dataTestid}-Input-FileName`"
                 :input-message="
                   !state.arrItemsFile[index].newVersion &&
                   !state.arrItemsFile[index].isUnique
                     ? 'Такое наименование уже существует'
                     : ''
                 "
-                v-model="state.arrItemsFile[index].NameDocument"
                 @update:model-value="checkUniqueName()"
-                required
-                :data-testid="`${props.dataTestid}-Input-FileName`"
               />
             </span>
 
@@ -148,18 +148,18 @@
               :data-testid="`${props.dataTestid}-InputGroup-Type`"
             >
               <label
-                for="type"
                 class="basefile__modal-inputs__label"
+                for="type"
                 :data-testid="`${props.dataTestid}-Label-Type`"
                 >Тип:</label
               >
               <YDropdown
                 id="type"
+                :data-testid="`${props.dataTestid}-Dropdown-Type`"
                 :options="Object.values(state.fileTypeMap)"
                 @change="
                   item => (state.arrItemsFile[index].TypeDocument = item)
                 "
-                :data-testid="`${props.dataTestid}-Dropdown-Type`"
               />
             </span>
             <span
@@ -167,14 +167,16 @@
               :data-testid="`${props.dataTestid}-InputGroup-NewVersion`"
             >
               <label
-                for="base"
                 class="basefile__modal-inputs__label"
+                for="base"
                 :data-testid="`${props.dataTestid}-Label-NewVersion`"
                 >Новая версия
               </label>
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].newVersion"
+                size="big"
+                :data-testid="`${props.dataTestid}-Checkbox-NewVersion`"
                 :disabled="state.arrItemsFile[index].isUnique"
                 @change="
                   val => {
@@ -182,8 +184,6 @@
                     state.arrItemsFile = [...state.arrItemsFile];
                   }
                 "
-                size="big"
-                :data-testid="`${props.dataTestid}-Checkbox-NewVersion`"
               />
             </span>
           </div>
@@ -191,27 +191,27 @@
       </template>
     </section>
     <div
-      class="basefile__modal-btns"
       v-if="state.hasAcess"
+      class="basefile__modal-btns"
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
         @click="closeModal"
-        type="outline"
         class="cancel-btn"
+        type="outline"
         :data-testid="`${props.dataTestid}-Button-Cancel`"
       >
         Отменить
       </YButton>
       <YTooltip
         position="top-center"
-        :is-can-show="isOverCountLimitFiles"
         :hint="overCountLimitFilesLabel"
+        :is-can-show="isOverCountLimitFiles"
       >
         <YButton
           class="upload-btn"
-          :disabled="isOverCountLimitFiles"
           :data-testid="`${props.dataTestid}-Button-Upload`"
+          :disabled="isOverCountLimitFiles"
           @click="addFiles"
         >
           Загрузить все файлы

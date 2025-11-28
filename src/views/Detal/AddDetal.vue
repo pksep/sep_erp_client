@@ -1,10 +1,10 @@
 <template>
   <Creator
+    :is="ActionEntityTypes.detal"
     v-model="state.entity"
     data-testid="AddDetal"
-    title="Создать деталь"
     route-name="detal-edit"
-    :is="ActionEntityTypes.detal"
+    title="Создать деталь"
     :action="ActionsEnum.create"
     :store="detalStore"
     :style="styleObject"

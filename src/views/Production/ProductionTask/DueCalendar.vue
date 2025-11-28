@@ -2,9 +2,9 @@
   <YCalendar is-small :set-date="state.date" @change="openModalUrgency" />
 
   <YDialog
-    :open="state.showModal"
-    width="492px"
     class="dialog-change-urgency"
+    width="492px"
+    :open="state.showModal"
     @close="cancel"
   >
     <h3 class="dialog-change-urgency__title">Изменение даты</h3>

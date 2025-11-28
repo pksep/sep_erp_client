@@ -1,13 +1,13 @@
 <template>
   <YModal
+    class="modal-operation"
     :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
-    class="modal-operation"
     @close="closeModal"
   >
     <div
-      ref="content"
       id="modal-operation-content"
+      ref="content"
       class="modal-operation__content"
       :data-testid="`${props.dataTestid}-ModalContent`"
     >
@@ -19,13 +19,13 @@
         технологического процесса
       </h3>
       <div
-        :data-testid="`${props.dataTestid}-OperationHeader`"
         class="modal-operation__header"
+        :data-testid="`${props.dataTestid}-OperationHeader`"
       >
         <div :data-testid="`${props.dataTestid}-Operation`">
           <div
-            :data-testid="`${props.dataTestid}-OperationSelector`"
             v-if="operation?.idx !== 1 || props.entityType === IzdType.detal"
+            :data-testid="`${props.dataTestid}-OperationSelector`"
           >
             <div :data-testid="`${props.dataTestid}-Operation-Wrapper`">
               <span :data-testid="`${props.dataTestid}-OperationTypeLabel`"
@@ -35,9 +35,9 @@
                 v-model="defaultOption"
                 class="modal-operation__select"
                 default-option="Не выбран"
+                title="Вид операции:"
                 is-search
                 :options="unwrapTitle(state.getTypeOperations)"
-                title="Вид операции:"
                 @change="handleSelect"
               />
             </div>
@@ -45,8 +45,8 @@
         </div>
 
         <div
-          :data-testid="`${props.dataTestid}-TimeFieldsSection`"
           class="modal-operation__time-fields"
+          :data-testid="`${props.dataTestid}-TimeFieldsSection`"
         >
           <div :data-testid="`${props.dataTestid}-PreTime`">
             <span :data-testid="`${props.dataTestid}-PreTimeLabel`"
@@ -69,9 +69,9 @@
               >Основное время, н.м.:</span
             >
             <YInputNumber
+              v-model="state.mainTime"
               class="initial"
               min="0"
-              v-model="state.mainTime"
               :data-testid="`${props.dataTestid}-MainTimeInput`"
             />
           </div>
@@ -91,8 +91,8 @@
       </div>
 
       <div
-        :data-testid="`${props.dataTestid}-EquipmentSection`"
         class="table-yui-kit__border"
+        :data-testid="`${props.dataTestid}-EquipmentSection`"
       >
         <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
           <thead :data-testid="`${props.dataTestid}-Table-Thead`">
@@ -132,8 +132,8 @@
           </tbody>
         </table>
         <div
-          :data-testid="`${props.dataTestid}-AddEquipmentButton`"
           class="btn-control btn-control_add"
+          :data-testid="`${props.dataTestid}-AddEquipmentButton`"
         >
           <YButton
             size="small"
@@ -185,8 +185,8 @@
           </tbody>
         </table>
         <div
-          :data-testid="`${props.dataTestid}-AddToolsButton`"
           class="btn-control btn-control_add"
+          :data-testid="`${props.dataTestid}-AddToolsButton`"
         >
           <YButton
             size="small"
@@ -246,8 +246,8 @@
           </tbody>
         </table>
         <div
-          :data-testid="`${props.dataTestid}-AddToolingButton`"
           class="btn-control btn-control_add"
+          :data-testid="`${props.dataTestid}-AddToolingButton`"
         >
           <YButton
             size="small"
@@ -307,8 +307,8 @@
           </tbody>
         </table>
         <div
-          :data-testid="`${props.dataTestid}-AddResourcesButton`"
           class="btn-control btn-control_add"
+          :data-testid="`${props.dataTestid}-AddResourcesButton`"
         >
           <YButton
             size="small"
@@ -324,17 +324,17 @@
       </div>
 
       <div
-        :data-testid="`${props.dataTestid}-DescriptionSection`"
         class="desctiption_block"
+        :data-testid="`${props.dataTestid}-DescriptionSection`"
       >
         <div>
           <h3 :data-testid="`${props.dataTestid}-DescriptionLabel`">
             Описание/Примечание
           </h3>
           <YTextarea
+            v-model="state.description"
             class="initial modal-operation__textarea"
             maxlength="250"
-            v-model="state.description"
             placeholder="Введите примечание"
             :data-testid="`${props.dataTestid}-DescriptionInput`"
           />
@@ -345,16 +345,16 @@
     <div class="base-modal__footer">
       <div class="base-modal__section-button-return">
         <YButton
+          type="outline"
           :data-testid="`${props.dataTestid}-CancelButton`"
           @click="closeModal"
-          type="outline"
           >Отменить</YButton
         >
 
         <YButton
+          type="outline"
           :data-testid="`${props.dataTestid}-SaveButton`"
           @click="saveOperation"
-          type="outline"
           >Сохранить</YButton
         >
       </div>
@@ -366,11 +366,11 @@
       <YButton
         class="base-modal__button base-modal__button_print"
         @click="handlePrint"
-        :data-testid="`${props.dataTestid}-PrintButton`"
         type="outline"
+        :data-testid="`${props.dataTestid}-PrintButton`"
       >
         <template #left-icon>
-          <YIcon name="printer" width="16" height="16" />
+          <YIcon height="16" name="printer" width="16" />
         </template>
 
         <template #default>Печать</template>
@@ -378,8 +378,10 @@
     </div>
 
     <SelectAttachmentModal
-      :open="Boolean(state.attachmentType)"
+      :data-testid="`${props.dataTestid}-SelectAttachmentModal`"
+      :filter-instance-type-index="instrumentTypeIndex"
       :list="tableData"
+      :open="Boolean(state.attachmentType)"
       @response="setAttachment"
       @unmount="state.attachmentType = null"
       :type-recource="
@@ -387,8 +389,6 @@
           ? RecourcesEntityEnum.equipment
           : RecourcesEntityEnum.instrument
       "
-      :filter-instance-type-index="instrumentTypeIndex"
-      :data-testid="`${props.dataTestid}-SelectAttachmentModal`"
     />
   </YModal>
 </template>

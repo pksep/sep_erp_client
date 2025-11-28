@@ -1,7 +1,7 @@
 <template>
   <YTable
-    data-testid="CommonTable-Table"
     ref="rootElement"
+    data-testid="CommonTable-Table"
     @unmount-scroll="callPagination"
   >
     <template #colspan>
@@ -36,8 +36,8 @@
           data-testid="CommonTable-Header-Drag"
         />
         <YTableTh
-          style="cursor: pointer"
           data-testid="CommonTable-Header-Delete"
+          style="cursor: pointer"
         >
           <div
             class="center_block checkbox_parent"
@@ -46,10 +46,10 @@
           >
             <YCheckbox
               v-if="!props.deletePosition"
-              :model-value="isCheckedAll()"
-              @update:model-value="selectAllItem"
               data-testid="CommonTable-Row-Select-Checkbox"
               size="small"
+              :model-value="isCheckedAll()"
+              @update:model-value="selectAllItem"
             />
             <div v-else>
               <ResetButton @click="deleteAllItem" />
@@ -97,8 +97,8 @@
           1 шт ч/мин
         </YTableTh>
         <YTableTh
-          style="padding-inline: 20px"
           data-testid="CommonTable-Header-MyQuantity"
+          style="padding-inline: 20px"
           >СВОЕ кол-во</YTableTh
         >
         <YTableTh data-testid="CommonTable-Header-MyProductionTime">
@@ -108,23 +108,23 @@
     </template>
     <template #search v-if="!props.deletePosition">
       <YSearch
+        data-testid="CommonTable-Thead-SearchInput"
         placeholder="Поиск по обозначению и наименованию"
         style="width: 580px"
         show-history
-        data-testid="CommonTable-Thead-SearchInput"
         @enter="handleSearch"
       />
     </template>
     <template #body>
       <Draggable
+        class="table-yui-kit__body"
+        group="operations"
+        handle=".drag-handle"
+        item-key="id"
+        style="display: contents"
+        tag="tbody"
         :disabled="!props.changePrioryIdx"
         :list="state.items"
-        group="operations"
-        item-key="id"
-        tag="tbody"
-        handle=".drag-handle"
-        class="table-yui-kit__body"
-        style="display: contents"
         :move="dragleavePriory"
       >
         <template #item="{ element: item, index: inx }">
@@ -140,7 +140,7 @@
                 data-testid="CommonTable-Row-Select"
               >
                 <div class="center_block" style="height: 100%">
-                  <YIcon name="move" color="var(--grey4)" />
+                  <YIcon color="var(--grey4)" name="move" />
                 </div>
               </YTableTd>
               <YTableTd class="center" data-testid="CommonTable-Row-Select">
@@ -156,20 +156,20 @@
                     :is-can-show="!item.myQuantity"
                   >
                     <YCheckbox
-                      :model-value="item.isSelected"
-                      :disabled="!item.myQuantity || !item.maxAvailable"
-                      @update:model-value="toggleEntity(inx)"
                       data-testid="CommonTable-Row-Select-Checkbox"
                       size="small"
+                      :disabled="!item.myQuantity || !item.maxAvailable"
+                      :model-value="item.isSelected"
+                      @update:model-value="toggleEntity(inx)"
                     />
                   </YTooltip>
                   <YIcon
                     v-else
                     @click="toggleEntity(inx)"
+                    height="20px"
                     name="delete-small"
                     style="color: red"
                     width="20px"
-                    height="20px"
                   />
                 </div>
               </YTableTd>
@@ -179,10 +179,10 @@
               >
                 <div class="center_block">
                   <YPopover
+                    data-testid="CommonTable-Row-Popover-Popover"
                     tooltip="Заказы и др."
                     :is-show="statePopovers.popoverOpen[item.id]"
                     :options="getItemPopovers(item)"
-                    data-testid="CommonTable-Row-Popover-Popover"
                     @close="closePopover(item.id)"
                     @click.stop="togglePopover(item.id, $event)"
                   />
@@ -190,8 +190,8 @@
               </YTableTd>
               <YTableTd
                 class="center"
-                style="padding: 0"
                 data-testid="CommonTable-Row-Number"
+                style="padding: 0"
               >
                 {{ inx + 1 }}
               </YTableTd>
@@ -200,8 +200,8 @@
               </YTableTd>
               <!-- Изображение -->
               <YTableTd
-                class="center"
                 v-if="props.typeWorking === StockOrderType.ass"
+                class="center"
                 data-testid="CommonTable-Row-Path"
               >
                 <div class="center_block">
@@ -289,12 +289,12 @@
               <YTableTd class="center" data-testid="CommonTable-Row-Readiness">
                 <div
                   class="center_block"
-                  style="gap: 10px"
                   data-testid="CommonTable-Row-Readiness-CircleProgress-Wrapper"
+                  style="gap: 10px"
                 >
                   <YCircularProgress
-                    :percent="item.precentCreated || 0"
                     data-testid="CommonTable-Row-Readiness-CircleProgress"
+                    :percent="item.precentCreated || 0"
                   />
                   {{ item.precentCreated || 0 }}%
                 </div>
@@ -317,13 +317,13 @@
                 data-testid="CommonTable-Row-MyQuantity"
               >
                 <YInputNumber
-                  style="width: 52px"
                   v-model="item.myQuantity"
-                  size="small"
                   class="minor"
-                  :min="item.maxAvailable ? 1 : 0"
-                  :max="item.maxAvailable"
+                  size="small"
+                  style="width: 52px"
                   is-integer
+                  :max="item.maxAvailable"
+                  :min="item.maxAvailable ? 1 : 0"
                 />
               </YTableTd>
               <!-- Свое кол-во -->
@@ -343,53 +343,53 @@
     </template>
   </YTable>
   <ModalOperationPathMetaloworking
+    :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
     :metaloworking-id="state.metalloworkingId"
     :open="state.isShowMetalloworkinOperationModal"
-    :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
     @unmount-close="unmountCloseModal"
   />
   <ModalOperationPath
-    :open="state.isShowAssembleOpearationModal"
     :assemble-id="state.assemblyId"
     :data-testid="`CommonTable-ModalOperationPath${state.assemblyId}`"
+    :open="state.isShowAssembleOpearationModal"
     @unmount-close="unmountCloseModal"
   />
 
   <ModalCbed
     :id="state.selectEntityId"
-    :open="state.isShowCbedModal"
     :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
+    :open="state.isShowCbedModal"
     @unmount="unmountCloseModal"
   />
   <ModalProduct
     :id="state.selectEntityId"
-    :open="state.isShowProductModal"
     :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
+    :open="state.isShowProductModal"
     @unmount="unmountCloseModal"
   />
   <ModalDetal
+    v-if="state.randomKeyDetalModal"
     :id="state.selectEntityId"
     :key="state.randomKeyDetalModal"
-    v-if="state.randomKeyDetalModal"
     :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
   />
   <ModalShipmentsToIzed
-    :open="state.isShowOrders"
     :id="state.selectEntityId"
-    :type="state.typeForShipment"
     :data-testid="`CommonTable-ModalShipmentsToIzed${state.selectEntityId}`"
+    :open="state.isShowOrders"
+    :type="state.typeForShipment"
     @unmount-close="unmountCloseModal"
   />
   <ModalDescription
-    :parametrs="state.selectDescription"
-    :open="state.isShowDescription"
     :data-testid="`CommonTable-ModalDescription${state.selectEntityId}`"
+    :open="state.isShowDescription"
+    :parametrs="state.selectDescription"
     @unmount-close="unmountCloseModal"
   />
   <ModalAttachFileComponent
-    :open="state.isShowDocument"
     v-model="state.selectedDocuments"
     :data-testid="`CommonTable-ModalAttachFileComponent${state.selectEntityId}`"
+    :open="state.isShowDocument"
     @close="unmountCloseModal"
   />
 </template>

@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
     class="old-modals"
-    @close="destroyModalF"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="destroyModalF"
   >
     <h3 data-testid="ModalBaseProductAll-title">База Продукции</h3>
     <div
@@ -17,14 +17,14 @@
           data-testid="ModalBaseProductAll-TableProduct"
         />
         <p
-          class="btn_align_p"
           v-if="props.enum == 'three'"
+          class="btn_align_p"
           data-testid="ModalBaseProductAll-SelectProduct-Buttons"
         >
           <YButton
             @click="selectElement(IzdType.product)"
-            :disabled="state.isDisabledProduct"
             data-testid="ModalBaseProductAll-SelectProductsButtons-Button"
+            :disabled="state.isDisabledProduct"
           >
             Выбрать
           </YButton>
@@ -34,18 +34,18 @@
         <TableCbed
           @unmount_set_cbed="setCbed"
           @unmount_db_set_cbed="infoModalCbed"
-          :list-cbed="state.oneProductListCbed"
           data-testid="ModalBaseProductAll-TableCbed"
+          :list-cbed="state.oneProductListCbed"
         />
         <p
-          class="btn_align_p"
           v-if="props.enum === 'two' || props.enum === 'three'"
+          class="btn_align_p"
           data-testid="ModalBaseProductAll-SelectCbed-Buttons"
         >
           <YButton
             @click="selectElement(IzdType.cbed)"
-            :disabled="state.isDisabledCbed"
             data-testid="ModalBaseProductAll-SelectCbed-Buttons"
+            :disabled="state.isDisabledCbed"
           >
             Выбрать
           </YButton>
@@ -55,8 +55,8 @@
         <TableDetal
           @unmount_set_detal="setDetals"
           @unmount_db_set_detal="infoDetal"
-          :listDetal="state.oneProductListDetal"
           data-testid="ModalBaseProductAll-TableDetal"
+          :listDetal="state.oneProductListDetal"
         />
         <p
           v-if="props.isShowDetal"
@@ -79,8 +79,8 @@
       data-testid="ModalBaseProductAll-SelectedElements-Table"
     >
       <table
-        style="width: 700px; margin-bottom: 100px"
         data-testid="ModalBaseProductAll-SelectedElements-Table"
+        style="width: 700px; margin-bottom: 100px"
       >
         <thead data-testid="ModalBaseProductAll-SelectedElements-TableHead">
           <tr data-testid="ModalBaseProductAll-SelectedElements-TableHeadRow">
@@ -232,15 +232,15 @@
       :data-testid="`ModalBaseProductAll-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
-      :open="state.isShowCbedModal"
       :id="state.parametrsCbed"
       :data-testid="`ModalBaseProductAll-ModalCbed${state.parametrsCbed}`"
+      :open="state.isShowCbedModal"
       @unmount="unmountCloseModal"
     />
     <ModalProduct
-      :open="state.isShowProductModal"
       :id="state.parametrsProduct"
       :data-testid="`ModalBaseProductAll-ModalProduct${state.parametrsProduct}`"
+      :open="state.isShowProductModal"
       @unmount="unmountCloseModal"
     />
   </YModal>

@@ -2,12 +2,12 @@
   <div class="filter_type_component">
     <p v-if="props.label">{{ props.label }}</p>
     <YFilterTag
+      :max-show-count="props.maxShowCount"
       :options="state.options"
+      :selected-values="props.selectedValues"
+      :show-clear-button="props.is === 'statusType' || props.showClearButton"
       :title="props.title"
       @change="handleChange"
-      :selected-values="props.selectedValues"
-      :max-show-count="props.maxShowCount"
-      :show-clear-button="props.is === 'statusType' || props.showClearButton"
     />
   </div>
 </template>

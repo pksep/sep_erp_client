@@ -1,14 +1,14 @@
 <template>
   <YModal
-    :open="props.open"
-    @close="closeModal"
     class="short-information__modal"
     :data-testid="props.dataTestid"
+    :open="props.open"
+    @close="closeModal"
   >
     <ModalLoader v-if="state.loader" data-testid="ModalProduct-Loader" />
     <section
-      class="short-information"
       v-else-if="state.selectedProduct"
+      class="short-information"
       :data-testid="`${props.dataTestid}-Section`"
     >
       <h3
@@ -35,9 +35,9 @@
           }}</span>
           <YTooltip
             hint="Копировать"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
             :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
           >
             <YCopyIcon
@@ -65,10 +65,10 @@
           }}</span>
           <YTooltip
             hint="Копировать"
-            :data-testid="`${props.dataTestid}-Articl-CopyIconTooltip`"
+            position="top-right"
             size="small"
             type="black"
-            position="top-right"
+            :data-testid="`${props.dataTestid}-Articl-CopyIconTooltip`"
           >
             <YCopyIcon
               :content="state.selectedProduct.articl"
@@ -93,7 +93,7 @@
           class="short-information__information-text"
           :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
         >
-          <YCheckbox disabled v-model="state.selectedProduct.discontinued" />
+          <YCheckbox v-model="state.selectedProduct.discontinued" disabled />
         </div>
       </div>
 
@@ -119,8 +119,8 @@
 
         <YButton
           @click="showTechProcess"
-          type="outline"
           v-if="state.selectedProduct?.techProcesses"
+          type="outline"
           :data-testid="`${props.dataTestid}-TechProcessButton`"
         >
           Технологический процесс ({{ countOperation }})
@@ -136,8 +136,8 @@
         </YButton>
 
         <YButton
-          type="outline"
           class="short-information__btns-icon"
+          type="outline"
           disabled
           :data-testid="`${props.dataTestid}-ExternalLinkButton`"
         >
@@ -146,28 +146,28 @@
       </div>
 
       <MediaSlider
+        ref="mediaSliderRef"
+        class="short-information__slider"
         :data="state.selectedProduct.documents || []"
         :data-testid="`${props.dataTestid}-MediaSlider`"
-        class="short-information__slider"
-        ref="mediaSliderRef"
       />
 
       <TableDocument
-        :data-testid="`${props.dataTestid}-TableDocument`"
-        :documents="state.selectedProduct.documents"
         class="short-information__document"
         :change-slide="changeSlide"
+        :data-testid="`${props.dataTestid}-TableDocument`"
+        :documents="state.selectedProduct.documents"
       />
 
       <Specification
-        title="Спецификация"
+        :key="state.selectedProduct.id"
         class="short-information__specification"
+        title="Спецификация"
         disabled
         :data-testid="`${props.dataTestid}-Specification`"
         :is-short-information="true"
-        :key="state.selectedProduct.id"
-        :table-specification="state.tableSpecification"
         :izd="state.selectedProduct"
+        :table-specification="state.tableSpecification"
         :type="ActionEntityTypes.product"
       />
 
@@ -207,9 +207,9 @@
             </span>
           </div>
           <div
-            class="short-information__characteristic-scoped short-information__characteristic_har"
             v-for="har in state.selectedProduct.characteristic"
             :key="har"
+            class="short-information__characteristic-scoped short-information__characteristic_har"
             :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
             <span
@@ -332,9 +332,9 @@
           :data-testid="`${props.dataTestid}-CategoryParameters-Title`"
         >
           <div
-            class="short-information__characteristic"
             v-for="par in state.selectedProduct.parametrs"
             :key="par"
+            class="short-information__characteristic"
             :data-testid="`${props.dataTestid}-CategoryParameters-Table`"
           >
             <span
@@ -361,12 +361,12 @@
           Описание / Примечание
         </h4>
         <YTextarea
+          v-model="state.selectedProduct.description"
           maxlength="250"
+          placeholder="Отсутствует"
+          title="Описание"
           readonly
           :data-testid="`${props.dataTestid}-DescriptionTextarea`"
-          title="Описание"
-          placeholder="Отсутствует"
-          v-model="state.selectedProduct.description"
         />
       </div>
 
@@ -374,9 +374,9 @@
         <YButton
           class="short-information__btn-last w-full"
           size="small"
-          :data-testid="`${props.dataTestid}-CostButton`"
           type="outline"
           disabled
+          :data-testid="`${props.dataTestid}-CostButton`"
           >Себестоимость</YButton
         >
         <YButton
@@ -392,22 +392,22 @@
   </YModal>
   <ModalTechProcess
     v-if="state.techProcessKey"
-    :data-testid="`ModalProduct-ModalTechProcess${state.selectedProduct?.id}`"
     :key="state.techProcessKey"
+    :data-testid="`ModalProduct-ModalTechProcess${state.selectedProduct?.id}`"
+    :documents="state.selectedProduct.documents"
     :entity-id="state.selectedProduct.id"
     :entity-type="IzdType.product"
-    :documents="state.selectedProduct.documents"
     @unmount="unmountTechProcess"
     :tech-process-id="state.selectedProduct?.techProcesses?.id"
   />
   <ModalHistoryAction
     v-if="!!state.selectedProduct"
-    :open="state.historyShow"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     :entity-id="state.selectedProduct.id"
+    :name="state.historyActionName"
+    :open="state.historyShow"
     @close="state.historyShow = false"
     :type="ActionEntityTypes.product"
-    :name="state.historyActionName"
-    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
   />
 </template>
 <script setup lang="ts">

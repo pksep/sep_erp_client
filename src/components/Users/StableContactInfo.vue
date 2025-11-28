@@ -4,8 +4,8 @@
     :data-testid="`StableContactInfo-${state.id}`"
   >
     <UserRowInfo
-      :data-testid="`StableContactInfo-${state.id}-RowInfo`"
       :can-edit="!isShow && hasAccess"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo`"
       :is-show-delete="false"
     >
       <template #title>Должность</template>
@@ -18,10 +18,10 @@
         <template v-else>
           <YDropdown
             class="minor stable-contact-info__row-dropdown"
-            :options="optionsRole"
             :class="errorClass.rolesId"
-            :default-option="currentRole?.value"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-dropdown`"
+            :default-option="currentRole?.value"
+            :options="optionsRole"
             @change="unmountsChangeRole"
           />
         </template>
@@ -29,8 +29,8 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testid="`StableContactInfo-${state.id}-RowInfo-2`"
       :can-edit="!isShow && hasAccess"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-2`"
       :is-show-delete="false"
     >
       <template #title>Табельный номер</template>
@@ -42,10 +42,10 @@
 
         <template v-else>
           <YInput
-            class="stable-contact-info__row-input minor"
-            :class="errorClass.tabel"
             v-model="user.tabel"
+            class="stable-contact-info__row-input minor"
             placeholder="Введите ТН"
+            :class="errorClass.tabel"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-2-Input`"
           />
         </template>
@@ -53,8 +53,8 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testid="`StableContactInfo-${state.id}-RowInfo-3`"
       :can-edit="!isShow && hasAccess"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-3`"
       :is-show-delete="false"
     >
       <template #title>Логин</template>
@@ -66,10 +66,10 @@
 
         <template v-else>
           <YInput
-            class="stable-contact-info__row-input minor"
-            :class="errorClass.login"
             v-model="user.login"
+            class="stable-contact-info__row-input minor"
             placeholder="Введите логин"
+            :class="errorClass.login"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-3-input`"
           />
         </template>
@@ -77,8 +77,8 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testid="`StableContactInfo-${state.id}-RowInfo-4`"
       :can-edit="!isShow && hasAccess"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-4`"
       :is-show-delete="false"
     >
       <template #title>Дата приема на работу</template>
@@ -90,9 +90,9 @@
 
         <template v-else>
           <YCalendar
-            :set-date="dateWorkUp"
             class="stable-contact-info__calendar stable-contact-info__calendar_small"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-4-Calendar`"
+            :set-date="dateWorkUp"
             @change="handleChangeDateWorkUp"
           />
         </template>
@@ -100,8 +100,8 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testid="`StableContactInfo-${state.id}-RowInfo-5`"
       :can-edit="!isShow && hasAccess"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-5`"
       :is-show-delete="false"
     >
       <template #title>День рождения</template>
@@ -113,9 +113,9 @@
 
         <template v-else>
           <YCalendar
-            :set-date="birthday"
             class="stable-contact-info__calendar stable-contact-info__calendar_small"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-5-Calendar`"
+            :set-date="birthday"
             @change="handleChangeBirthday"
           />
         </template>
@@ -123,10 +123,10 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testid="`StableContactInfo-${state.id}-RowInfo-6`"
-      :can-edit="!isShow && hasAccess"
-      :is-show-delete="false"
       v-if="!isShow"
+      :can-edit="!isShow && hasAccess"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo-6`"
+      :is-show-delete="false"
     >
       <template #title>{{ passwordName }}</template>
 
@@ -137,10 +137,10 @@
 
         <template v-else>
           <YInput
-            class="stable-contact-info__row-input minor"
-            :class="errorClass.newPassword"
-            placeholder="Введите пароль"
             v-model="user.newPassword"
+            class="stable-contact-info__row-input minor"
+            placeholder="Введите пароль"
+            :class="errorClass.newPassword"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-6-input`"
           />
         </template>
@@ -148,8 +148,8 @@
     </UserRowInfo>
 
     <UserRowInfo
-      :data-testid="`StableContactInfo-${state.id}-RowInfo`"
       :can-edit="!isShow && hasAccess"
+      :data-testid="`StableContactInfo-${state.id}-RowInfo`"
       :is-show-delete="false"
     >
       <template #title>Подразделение</template>
@@ -162,10 +162,10 @@
         <template v-else>
           <YDropdown
             class="minor stable-contact-info__row-dropdown"
-            :options="optionsSubdivision"
             :class="errorClass.subdivisionId"
-            :default-option="currentSubdivision?.value"
             :data-testid="`StableContactInfo-${state.id}-RowInfo-dropdown`"
+            :default-option="currentSubdivision?.value"
+            :options="optionsSubdivision"
             @change="unmountsChangeSubdivision"
           />
         </template>

@@ -10,12 +10,12 @@
       <div class="finds" data-testid="Search-Cover-Finds">
         <div class="td" data-testid="Search-Cover-DivTd">
           <input
-            type="text"
-            data-testid="Search-Cover-Input"
-            :placeholder="props.placeholder"
-            required
-            v-model="state.input"
             ref="inputRef"
+            v-model="state.input"
+            data-testid="Search-Cover-Input"
+            type="text"
+            required
+            :placeholder="props.placeholder"
             @keyup.enter="e => key((e.target as HTMLInputElement).value)"
           />
         </div>
@@ -24,13 +24,13 @@
           @click="key(state.input)"
           data-testid="Search-Cover-Icon"
         >
-          <unicon name="search-alt" fill="gray" />
+          <unicon fill="gray" name="search-alt" />
         </div>
       </div>
       <!-- END finds -->
       <div
-        class="search_history"
         v-if="state.show_history_bar"
+        class="search_history"
         data-testid="Search-Cover-History"
       >
         <p

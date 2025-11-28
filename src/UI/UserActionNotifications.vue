@@ -1,7 +1,7 @@
 <template>
   <div
-    class="main"
     v-if="state.messages?.length"
+    class="main"
     :data-testid="props.dataTestid"
   >
     <div
@@ -24,14 +24,14 @@
               @click="destroyInformFolder(item.id)"
               data-testid="UserActionNotifications-Button-Close"
             >
-              <unicon name="times" fill="black" width="18px" />
+              <unicon fill="black" name="times" width="18px" />
             </span>
             <span
               @click="reloadPage()"
-              style="margin-right: 10px"
               data-testid="UserActionNotifications-Button-Reload"
+              style="margin-right: 10px"
             >
-              <unicon name="sync" fill="green" width="18px" />
+              <unicon fill="green" name="sync" width="18px" />
             </span>
           </div>
         </div>

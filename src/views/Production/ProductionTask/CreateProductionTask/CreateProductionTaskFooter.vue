@@ -6,10 +6,10 @@
       </span>
       <YCalendar
         @change="changeDatePicter"
-        from-today-time
-        is-small
         v-model="state.dueDate"
         data-testid="CreateProductionTaskFooter-DatePicter"
+        from-today-time
+        is-small
       />
     </div>
     <button

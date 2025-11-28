@@ -4,14 +4,14 @@
 
     <template #default>
       <MaterialTableList light @unmount-set="unmountSetMaterial" />
-      <div class="action-btns" v-if="state.hasAcess">
+      <div v-if="state.hasAcess" class="action-btns">
         <YButton
           size="small"
           type="primary"
           @click="$router.push({ name: 'material-add' })"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
           </template>
           Создать
         </YButton>
@@ -30,7 +30,7 @@
           :disabled="!state.isSelected"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon height="16" name="plus" width="16" />
           </template>
           Создать копированием
         </YButton>
@@ -49,7 +49,7 @@
           :disabled="!state.isSelected"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="editing" />
+            <YIcon height="16" name="editing" width="16" />
           </template>
           Редактировать
         </YButton>
@@ -60,7 +60,7 @@
           :disabled="!state.isSelected"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="archive" />
+            <YIcon height="16" name="archive" width="16" />
           </template>
           Архив
         </YButton>

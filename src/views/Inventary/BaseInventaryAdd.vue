@@ -1,7 +1,7 @@
 <template>
   <CreatorInventary
-    title="Создание техники и инвентаря"
     :is="ActionEntityTypes.inventary"
+    title="Создание техники и инвентаря"
     :action="ActionsEnum.create"
     @save="saveInventary"
   />

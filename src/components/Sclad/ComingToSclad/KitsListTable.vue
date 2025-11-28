@@ -63,8 +63,8 @@
     <template #body>
       <YTableRow
         v-for="(kit, idx) in state.kits"
-        class="kits-list-table__row"
         :key="kit.id"
+        class="kits-list-table__row"
         :data-testid="`${dataTestid}-Row${kit.id}`"
         @mousedown="handleSelect(kit, !kit.isSelected)"
       >
@@ -77,11 +77,11 @@
             :data-testid="`${dataTestid}-Row${kit.id}-Checkbox-Wrapper`"
           >
             <YCheckbox
-              class="kits-list-table__checkbox"
               v-model="kit.isSelected"
+              class="kits-list-table__checkbox"
               size="small"
-              :disabled="kit.isDisabled"
               :data-testid="`${dataTestid}-Row${kit.id}-Checkbox-Wrapper-Checkbox`"
+              :disabled="kit.isDisabled"
               @change="isSelected => handleSelect(kit, isSelected)"
               @mousedown.stop
             />
@@ -128,16 +128,16 @@
               class="kits-list-table__input minor"
               size="small"
               is-integer
-              :min="kit.isSelected ? 1 : 0"
+              :data-testid="`${dataTestid}-Row${kit.id}-TdCount-Label-Input`"
+              :disabled="!kit.isSelected"
               :max="
                 Math.min(
                   kit.kolvo_collected,
                   maxCreateQuantity - totalQuantity + kit.countToReceived
                 )
               "
+              :min="kit.isSelected ? 1 : 0"
               :model-value="kit.countToReceived"
-              :disabled="!kit.isSelected"
-              :data-testid="`${dataTestid}-Row${kit.id}-TdCount-Label-Input`"
               @mousedown.stop
               @update:modelValue="value => handleInput(kit, value)"
             />

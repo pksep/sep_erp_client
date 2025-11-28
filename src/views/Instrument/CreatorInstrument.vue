@@ -10,8 +10,8 @@
               <div class="editor__information-inputs">
                 <span>Наименование: </span>
                 <YInput
-                  class="initial editor__information-input"
                   v-model="state.entity.name"
+                  class="initial editor__information-input"
                   placeholder="Введите наименование"
                 />
               </div>
@@ -23,8 +23,8 @@
                 Принадлежность
               </YButton>
               <YButton
-                :disabled="props.action !== ActionsEnum.update"
                 type="outline"
+                :disabled="props.action !== ActionsEnum.update"
                 @click="state.modals.historyModal = true"
               >
                 История изменений
@@ -36,9 +36,9 @@
                   >Выделить в поиске
                 </label>
                 <YCheckbox
-                  size="big"
-                  v-model="state.entity.attention"
                   id="attention"
+                  v-model="state.entity.attention"
+                  size="big"
                 />
               </div>
             </div>
@@ -57,18 +57,18 @@
             </div>
             <div>
               <DynamicComponentTableNew
-                :title="'Тип (инструмента или оснастки)'"
                 :items="getRootParentItems"
+                :selected-item-id="state.entity.rootParentId"
+                :title="'Тип (инструмента или оснастки)'"
                 @search="serhType"
                 @clickMat="clickTInstrument"
-                :selected-item-id="state.entity.rootParentId"
               />
               <DynamicComponentTableNew
-                :title="'Подтип'"
                 :items="getParentItems"
+                :selected-item-id="state.entity.parentId"
+                :title="'Подтип'"
                 @search="serhPType"
                 @clickMat="clickPTInstrument"
-                :selected-item-id="state.entity.parentId"
               />
             </div>
           </section>
@@ -79,8 +79,8 @@
                 <span>Ответственный:</span>
                 <YBaseFilter
                   v-model="defaultOptionResponsible"
-                  default-option="Не выбран"
                   class="editor__information-responsible"
+                  default-option="Не выбран"
                   title="Ответственный:"
                   is-search
                   :options="unwrapTitle(state.getUsers)"
@@ -90,24 +90,24 @@
               <div>
                 <span>Срок поставки в днях:</span>
                 <YInputNumber
-                  class="editor__parameters__input initial"
                   v-model="state.entity.deliveryTime"
+                  class="editor__parameters__input initial"
                   :min="0"
                 />
               </div>
               <div>
                 <span>Среднестатистическое мес. потребление: </span>
                 <YInputNumber
-                  class="editor__parameters__input initial"
                   v-model="state.entity.mountUsed"
+                  class="editor__parameters__input initial"
                   :min="0"
                 />
               </div>
               <div>
                 <span>Минимальный остаток на складе: </span>
                 <YInputNumber
-                  class="editor__parameters__input initial"
                   v-model="state.entity.min_remaining"
+                  class="editor__parameters__input initial"
                   :min="0"
                 />
               </div>
@@ -116,8 +116,8 @@
             <div class="editor__providers">
               <h3 class="editor__headings">Поставщики</h3>
               <YTableSimple
-                class="table-yui-kit"
                 v-if="state.entity.providers.length > 0"
+                class="table-yui-kit"
               >
                 <thead class="table-yui-kit__thead">
                   <tr class="table-yui-kit__tr">
@@ -130,16 +130,16 @@
                 </thead>
                 <tbody class="table-yui-kit__tbody">
                   <tr
-                    class="table-yui-kit__tr"
                     v-for="provider of state.entity.providers"
                     :key="provider.id"
+                    class="table-yui-kit__tr"
                   >
                     <td class="table-yui-kit__td">{{ provider.inn }}</td>
                     <td class="table-yui-kit__td">{{ provider.name }}</td>
                     <td class="table-yui-kit__td small center">
                       <YButton
-                        type="ghost"
                         size="small"
+                        type="ghost"
                         @click="unselectProvider(provider.id)"
                       >
                         <YIcon name="delete-small" />
@@ -154,7 +154,7 @@
               >
                 <YButton @click="addProvider" size="small">
                   <template v-slot:left-icon>
-                    <YIcon width="16" height="16" name="plus" />
+                    <YIcon height="16" name="plus" width="16" />
                   </template>
                   Добавить из базы
                 </YButton>
@@ -167,10 +167,10 @@
           <section class="editor__description">
             <h3 class="editor__description-headings">Описание / Примечание</h3>
             <YTextarea
-              class="initial editor__description-textarea"
-              placeholder="Введите описание / примечание"
-              maxlength="250"
               v-model.trim="state.entity.description"
+              class="initial editor__description-textarea"
+              maxlength="250"
+              placeholder="Введите описание / примечание"
             />
           </section>
           <section class="editor__media">
@@ -183,9 +183,9 @@
         @save="save"
         exit-path="basetools"
         route-name="instrument-edit"
-        :type="props.is"
         :action="props.action"
         :name="state.entity.name"
+        :type="props.is"
       />
       <ModalBaseFiles
         v-if="state.modals.fileModal"
@@ -203,17 +203,17 @@
       />
       <Loader v-if="state.loader" />
       <ModalHistoryAction
-        :open="state.modals.historyModal"
-        :type="props.is"
         :entity-id="state.entity.id"
         :name="state.historyActionName"
+        :open="state.modals.historyModal"
+        :type="props.is"
         @unmount-close="state.modals.historyModal = false"
       />
       <YModal
-        width="655px"
-        height="649px"
-        class="editor__information-accessory"
         animate-type="fade"
+        class="editor__information-accessory"
+        height="649px"
+        width="655px"
         :open="state.modals.accessoryModal"
         @close="state.modals.accessoryModal = false"
       >

@@ -2,9 +2,9 @@
   <main class="authorization" data-testid="Authorization">
     <section class="authorization__block" data-testid="Authorization-Section">
       <article
+        v-if="state.sessions?.length && state.isNotLogin"
         class="authorization__block-sessions"
         data-testid="Authorization-Section-Sessions"
-        v-if="state.sessions?.length && state.isNotLogin"
       >
         <figure
           class="authorization__block-session__figure"
@@ -12,9 +12,9 @@
         >
           <picture data-testid="Authorization-SessionsFigure-Picture">
             <img
-              src="@/assets/icons/LogotypeWhite.png"
               alt="логотип sep-erp"
               data-testid="Authorization-SessionsFigure-PictureImage"
+              src="@/assets/icons/LogotypeWhite.png"
             />
           </picture>
         </figure>
@@ -29,14 +29,14 @@
           data-testid="Authorization-Sessions-Subtitle"
         >
           C возвращением!
-          <YIcon name="hand-sign-emoji" width="40" height="40" />
+          <YIcon height="40" name="hand-sign-emoji" width="40" />
         </h2>
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
           @click="addAccount"
           @keyup.enter="addAccount"
-          tabindex="0"
           data-testid="Authorization-Sessions-AccountCreate"
+          tabindex="0"
         >
           <div
             class="authorization__block-sessions__account__create-icon"
@@ -44,9 +44,9 @@
           >
             <YIcon
               data-testid="Authorization-Sessions-CreateIconSvg"
+              height="32"
               name="plus"
               width="32"
-              height="32"
             />
           </div>
           <h3
@@ -69,10 +69,10 @@
             >
               <template #header>
                 <Avatar
+                  class="authorization__block-sessions__account__picture"
+                  data-testid="sessions__account__picture__image"
                   :src="session.image"
                   :width="60"
-                  data-testid="sessions__account__picture__image"
-                  class="authorization__block-sessions__account__picture"
                 />
                 <h3
                   class="authorization__block-sessions__account__title"
@@ -105,10 +105,10 @@
                 />
                 <YButton
                   class="authorization-options__login"
-                  type="submit"
                   data-testid="Authorization-SelectList-Login"
-                  :disabled="state.isDisabledLogin"
                   size="small"
+                  type="submit"
+                  :disabled="state.isDisabledLogin"
                   @click="
                     login({
                       tabel: session.tabel,
@@ -131,18 +131,18 @@
         >
           <template #header>
             <YButton
+              v-if="!state.isNotLogin"
               class="authorization__active-btn authorization__active-exit"
-              type="ghost"
+              data-testid="Authorization-Login-ButtonExit"
               size="large"
               tabindex="0"
+              type="ghost"
               @click="state.isNotLogin = true"
-              v-if="!state.isNotLogin"
-              data-testid="Authorization-Login-ButtonExit"
             >
               <template #left-icon>
                 <YIcon
-                  name="chevron-left"
                   data-testid="Authorization-ButtonExit-Icon"
+                  name="chevron-left"
                 />
               </template>
               <span
@@ -156,23 +156,23 @@
         </LoginForm>
       </template>
       <div
-        class="authorization__active-toolbar"
         v-if="state.sessions?.length"
+        class="authorization__active-toolbar"
         data-testid="Authorization-ToolbarActive"
       >
         <span
+          data-testid="Authorization-ToolbarActive-CircleLeft"
           :class="[
             `authorization__active-toolbar__circle`,
             { active: state.isNotLogin }
           ]"
-          data-testid="Authorization-ToolbarActive-CircleLeft"
         ></span>
         <span
+          data-testid="Authorization-ToolbarActive-CircleRight"
           :class="[
             `authorization__active-toolbar__circle`,
             { active: !state.isNotLogin }
           ]"
-          data-testid="Authorization-ToolbarActive-CircleRight"
         ></span>
       </div>
     </section>

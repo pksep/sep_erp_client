@@ -1,13 +1,13 @@
 <template>
   <div
-    class="table-document"
     v-if="props.documents && props.documents.length"
+    class="table-document"
     :data-testid="props.dataTestid"
   >
     <h4
-      :data-testid="`${props.dataTestid}-Title`"
-      class="table-document__title"
       v-if="props.title"
+      class="table-document__title"
+      :data-testid="`${props.dataTestid}-Title`"
     >
       {{ props.title }}
     </h4>
@@ -17,24 +17,24 @@
         <YHeadTableRow class="table-document__head-row">
           <YTableTh
             class="table-document__th"
-            :data-testid="`${props.dataTestid}-Thead-TableRow`"
             width="4%"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
             №
           </YTableTh>
 
           <YTableTh
             class="table-document__th"
-            :data-testid="`${props.dataTestid}-Thead-Files`"
             width="27%"
+            :data-testid="`${props.dataTestid}-Thead-Files`"
           >
             Файлы
           </YTableTh>
 
           <YTableTh
             class="table-document__th"
-            :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             width="4%"
+            :data-testid="`${props.dataTestid}-Thead-Checkbox`"
           >
             <div
               class="table-document__wrapper"
@@ -42,11 +42,11 @@
             >
               <YCheckbox
                 class="table-document__checkbox"
+                size="small"
+                :data-testid="`${props.dataTestid}-Checkbox`"
                 :disabled="!Object.values(state.checked).length"
                 @change="checkAll"
                 :model-value="getCheckAll(Object.values(state.checked))"
-                size="small"
-                :data-testid="`${props.dataTestid}-Checkbox`"
               />
             </div>
           </YTableTh>
@@ -89,11 +89,11 @@
           >
             <div class="table-document__wrapper">
               <YCheckbox
-                size="small"
                 v-model="state.checked[doc.id]"
-                :disabled="!props.enableChange && checkExtenstion(doc.name)"
                 class="table-document__checkbox"
+                size="small"
                 :data-testid="`${props.dataTestid}-Checkbox${doc.id}`"
+                :disabled="!props.enableChange && checkExtenstion(doc.name)"
               />
             </div>
           </YTableTd>
@@ -103,9 +103,9 @@
 
     <ModalOpenFile
       editable
+      :data-testid="`${props.dataTestid}-OpenFile`"
       :open="state.showModalFiles"
       :parametrs="state.itemFile"
-      :data-testid="`${props.dataTestid}-OpenFile`"
       @unmount-close="unmountCloseModal"
       @unmount-change="updateFile"
     />
@@ -116,11 +116,11 @@
       <YButton
         size="small"
         @click="printDocuments"
-        :disabled="!Object.values(state.checked).includes(true)"
         :data-testid="`${props.dataTestid}-Buttons-ButtonPrint`"
+        :disabled="!Object.values(state.checked).includes(true)"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
+          <YIcon height="16" name="printer" width="16" />
         </template>
         Печать
       </YButton>
@@ -128,11 +128,11 @@
         v-if="props.enableChange"
         size="small"
         @click="deleteDoc"
-        :disabled="!Object.values(state.checked).includes(true)"
         :data-testid="`${props.dataTestid}-Buttons-DeleteDoc`"
+        :disabled="!Object.values(state.checked).includes(true)"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="delete-small" />
+          <YIcon height="16" name="delete-small" width="16" />
         </template>
         Удалить
       </YButton>
