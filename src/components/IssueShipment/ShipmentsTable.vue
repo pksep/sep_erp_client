@@ -644,13 +644,14 @@ import {
   ModelShipments,
   ProductionTimeType,
   OperationTime,
-  ModelProduct
+  ModelProduct,
+  IPaginationReturnData
 } from '@pksep/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
-import { reactive, computed, watch, onMounted, nextTick } from 'vue';
+import { reactive, computed, watch, onMounted, nextTick, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@pksep/zod-shared';
@@ -669,7 +670,7 @@ import { getTimeFromMinute } from '@/utils/time';
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
-const emit = defineEmits(['unmount', 'select', 'delete']);
+const emit = defineEmits(['unmount', 'select', 'delete', 'setProps']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
   enableSelecting: false,
@@ -712,22 +713,8 @@ const state = reactive({
   searchEnteredString: '',
   showWaybill: false,
   selectedAss: null,
-  getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getShipments: computed(
-    () =>
-      props.shipments?.filter(
-        sh =>
-          sh.product?.name
-            ?.toLowerCase()
-            .includes(state.searchEnteredString?.toLowerCase()) ||
-          sh.product?.articl
-            ?.toLowerCase()
-            .includes(state.searchEnteredString?.toLowerCase()) ||
-          sh.number_order
-            ?.toLowerCase()
-            .includes(state.searchEnteredString?.toLowerCase())
-      ) || shipmentsStore.getShipments
-  ),
+  getShipmentsCount: 0,
+  getShipments: computed(() => rawShipments.value),
   selectedProductId: null,
   modalBuyerId: null,
   showModalBuyer: false,
@@ -736,6 +723,8 @@ const state = reactive({
   totalAssemblyTime: getTimeFromMinute(0),
   totalTime: getTimeFromMinute(0)
 });
+
+const rawShipments = ref<ModelShipments[]>([]);
 
 const unmountCloseModal = (): void => {
   state.isShowProductModal = false;
@@ -754,7 +743,8 @@ watch(
   ],
   async ([newStart, newEnd, newStatus], [oldStart, oldEnd, oldStatus]) => {
     const rangeChanged = newStart !== oldStart || newEnd !== oldEnd;
-    const statusChanged = newStatus !== oldStatus || newStatus?.length === 2;
+    const statusChanged =
+      JSON.stringify(oldStatus) !== JSON.stringify(newStatus);
 
     if (rangeChanged || statusChanged) {
       state.loader = true;
@@ -767,7 +757,7 @@ watch(
         state.sortStatusFromProps = props.shipmentStatus;
       }
 
-      shipmentsStore.clearShipments();
+      clearShipments();
       state.currentPage = 0;
 
       await updateData();
@@ -780,7 +770,7 @@ watch(
   () => props.buyerId,
   async newValue => {
     state.loader = true;
-    shipmentsStore.clearShipments();
+    clearShipments();
     state.currentPage = 0;
     state.buyerIdFromProps = newValue;
     await updateData();
@@ -819,7 +809,7 @@ const openPopover = (id: number): void => {
 
 const keySearch = async (str: string): Promise<void> => {
   if (!props.enableSelecting) {
-    shipmentsStore.clearShipments();
+    clearShipments();
     state.currentPage = 0;
     state.searchString = str;
     await updateData();
@@ -924,7 +914,7 @@ const openBuyerModal = async (buyerId: number) => {
 
 const clearAllFilters = async () => {
   shipmentsStore.clearFilters();
-  shipmentsStore.clearShipments();
+  clearShipments();
   state.loader = true;
   state.currentPage = 0;
   state.sortStatusFromProps = [statusShipment.order, statusShipment.overbue];
@@ -940,13 +930,21 @@ const updateData = async () => {
     state.activedShipment = null;
     emit('unmount', null);
   }
+
   const res = await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
+    parentId: props?.parentId || null,
     status: props.shipmentStatus,
     dateRange: getTimeForRequest(state.range),
     companyId: state.buyerIdFromProps,
     searchStr: state.searchString
   });
+
+  concatShipmentsPagination(res);
+
+  if (Array.isArray(props.shipments)) {
+    emit('setProps', shipmentsStore.getShipments.slice(0));
+  }
 
   const { assembleTime, metaloworkingTime, totalTime } =
     res.resultProductionTime;
@@ -955,6 +953,18 @@ const updateData = async () => {
   state.totalAssemblyTime = getTimeFromMinute(assembleTime);
   state.totalMetalloworkingTime = getTimeFromMinute(metaloworkingTime);
   state.loader = false;
+};
+
+const concatShipmentsPagination = (
+  result: IPaginationReturnData<ModelShipments>
+) => {
+  rawShipments.value = [...rawShipments.value, ...result.rows];
+  state.getShipmentsCount = result.rows.length ? result.count : 0;
+};
+
+const clearShipments = (): void => {
+  rawShipments.value = [];
+  state.getShipmentsCount = 0;
 };
 
 const paginationFetch = async () => {
@@ -1056,8 +1066,23 @@ const handleCheckAll = (checked: boolean) => {
 };
 
 onMounted(async () => {
+  rawShipments.value = props.shipments
+    ? props.shipments?.filter(
+        sh =>
+          sh.product?.name
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase()) ||
+          sh.product?.articl
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase()) ||
+          sh.number_order
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase())
+      )
+    : [];
+
   if (!props.shipments) {
-    shipmentsStore.clearShipments();
+    clearShipments();
     await updateData();
   }
 });

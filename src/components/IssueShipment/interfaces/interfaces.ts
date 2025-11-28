@@ -63,6 +63,7 @@ export interface IShipmentsTableProps extends IDataTestidProp {
     end: string;
   } | null;
   shipmentSclad?: any;
+  parentId?: number;
   isShowKitRemnants?: boolean;
   shipmentStatus?: statusShipment[];
   buyerId?: number | null;

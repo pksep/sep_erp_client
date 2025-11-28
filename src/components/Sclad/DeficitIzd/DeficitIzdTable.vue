@@ -227,10 +227,10 @@
             <YPopover
               :is-show="statePopover.popoverOpen[product.id]"
               class="deficit-izd-table__popover"
-              @close="closePopover(product.id)"
               :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
               :options="product.popoverOptions"
               data-testid="DeficitIzdTable-Row-Actions-Popover"
+              @close="closePopover(product.id)"
             />
           </div>
         </YTableTd>
