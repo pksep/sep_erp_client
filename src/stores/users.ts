@@ -54,7 +54,7 @@ export const useUsersStore = defineStore('users', {
       };
     },
     async updateUser(data: FormData): Promise<IUserData> {
-      const res = await serverApi.post(`users/update`, data, {
+      const res = await serverApi.post(`/users/update`, data, {
         parsed: true
       });
 
@@ -169,10 +169,10 @@ export const useUsersStore = defineStore('users', {
     async banUserById(id: number) {
       const res = await serverApi.sendRequest(`/users/ban`, {
         request: {
-          body: JSON.stringify({
+          body: {
             userId: id,
             banReason: '...'
-          }),
+          },
           method: 'DELETE'
         },
         parsed: true
@@ -196,7 +196,7 @@ export const useUsersStore = defineStore('users', {
     },
     async getUsersByTypeOperation(typeOperationId: number) {
       const result = await serverApi.get(
-        `api/users/by-type-operation/${typeOperationId}`,
+        `/users/by-type-operation/${typeOperationId}`,
         {
           parsed: true
         }
