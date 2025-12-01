@@ -429,7 +429,7 @@
           :data-testid="`DeficitIzdTable-Row-RealBalance-${detal.id}`"
         >
           {{
-            detal.production_ordered + detal.quantity - detal.shipments_kolvo
+            detal.production_ordered + detal.quantity - detal.deficit_by_sclad
           }}
         </YTableTd>
       </YTableRowNew>
@@ -738,7 +738,7 @@ const setDetals = (): void => {
   state.detals = props.detals.map(detal => {
     const isDeficit = detal.deficit < 0;
     const isActualDeficit =
-      detal.production_ordered + detal.quantity - detal.shipments_kolvo < 0;
+      detal.production_ordered + detal.quantity - detal.deficit_by_sclad < 0;
     const popoverOptions = getPopoverOption(detal);
 
     let statusColor: TDetalDeficitStatus = 'red';

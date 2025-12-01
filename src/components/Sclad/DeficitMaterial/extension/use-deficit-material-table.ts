@@ -390,12 +390,11 @@ const useDeficitMaterialTable = (
   ): IDeficitMaterialUnitItem => {
     const deficit = material.deficit * unit.convertRate;
     const quantity = material.quantity * unit.convertRate;
-    const shipmentsKolvo = material.shipments_kolvo * unit.convertRate;
     const deliveryOrdered = material.delivery_ordered * unit.convertRate;
     const deficitBySclad = material.deficit_by_sclad * unit.convertRate;
     const minRemaining = material.min_remaining * unit.convertRate;
     const myQuantity = material.myQuantity * unit.convertRate;
-    const realRemaining = deliveryOrdered + quantity - shipmentsKolvo;
+    const realRemaining = deliveryOrdered + quantity - deficitBySclad;
 
     const measurement: ModelEdizm = unit
       ? allEdizm.value.find(ed => ed.id === unit.unitTypeId)
