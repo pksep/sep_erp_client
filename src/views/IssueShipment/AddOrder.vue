@@ -695,15 +695,15 @@ const updateData = async (id = Number(route.params.id)) => {
   state.childrensToShow = state.childrens.slice();
 };
 
-const changeDatePicter = date => {
+const changeDatePicter = (date: Date): void => {
   state.date_order = date;
 };
 
-const changeDateShipments = date => {
+const changeDateShipments = (date: Date): void => {
   state.date_shipments = date;
 };
 
-const changeDateByUrgency = date => {
+const changeDateByUrgency = (date: Date): void => {
   state.date_by_urgency = date;
 };
 
@@ -922,9 +922,9 @@ onMounted(async () => {
     state.childrensToShow = state.childrens.slice();
     if (parentShipment) {
       state.parentShipment = parentShipment;
-      state.date_order = parentShipment.date_order;
-      state.date_shipments = parentShipment.date_shipments;
-      state.date_by_urgency = parentShipment.date_by_urgency;
+      state.date_order = new Date(parentShipment.date_order);
+      state.date_shipments = new Date(parentShipment.date_shipments);
+      state.date_by_urgency = new Date(parentShipment.date_by_urgency);
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
       state.selectUser = parentShipment.managers?.login;
