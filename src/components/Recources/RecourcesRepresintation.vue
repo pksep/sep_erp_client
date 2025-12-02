@@ -4,6 +4,7 @@
       class="recources-represintation__switch"
       :data-testid="`${props.dataTestid}-SwitchTypesEntity`"
       :default-value="selectedType"
+      :items="switchTypesEntity"
       :theme="type"
       @change="unmountSwitchEntityType"
     />
@@ -13,6 +14,7 @@
       class="recources-represintation__switch"
       :data-testid="`${props.dataTestid}-SwitchMaterialTypes`"
       :default-value="selectedSubtype"
+      :items="switchMaterialTypes"
       :theme="type"
       @change="unmountSwitchMaterialWithReset"
     />
@@ -22,15 +24,16 @@
       class="recources-represintation__switch"
       :data-testid="`${props.dataTestid}-SwitchInstrumentTypes`"
       :default-value="selectedSubtype"
+      :items="switchInstrumentTypes"
       :theme="type"
       @change="unmountSwitchInstrumentWithReset"
     />
     <RecourcesTables
       class="recources-represintation__table"
-      :data-testid="`${props.dataTestid}-RecourcesTables`"
       :entity-items="stateEntity.items"
       :hiden-ids
       :instance
+      :data-testid="`${props.dataTestid}-RecourcesTables`"
       :is-show-entity
       :selected-subtype-id="selectedSubtypeId"
       :selected-type-id="selectedTypeId"
