@@ -512,8 +512,6 @@ const useDeficitMaterialTable = (
   /* Получение id выбранных заказов в фильтре заказа
    */
   const unmountSelectOrderFilter = (ids: number[]): void => {
-    console.log(ids);
-
     switch (state.selectedTypeOrder) {
       case OrderTypeEnum.buyer:
         state.shipmentsIds = ids;
