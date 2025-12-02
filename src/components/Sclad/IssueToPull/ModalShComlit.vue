@@ -744,10 +744,9 @@ watch(
 
         if (props.shipmentsId) {
           state.loader = true;
-          const result = await shipmentsStore.fetchAllShipmentsById({
-            id: props.shipmentsId,
-            light: true
-          });
+          const result = await shipmentsStore.fetchAllShipmentsById(
+            props.shipmentsId
+          );
 
           state.childrens.push(result);
           state.loader = false;

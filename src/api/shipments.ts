@@ -11,16 +11,10 @@ const useShipments = () => {
    * @param entity
    * @returns
    */
-  const fetchAllShipmentsById = async (entity: {
-    id: number;
-    light: boolean;
-  }): Promise<ModelShipments> => {
-    const res = await serverApi.get(
-      `/shipments/light/${entity.id}/${entity.light}`,
-      {
-        parsed: true
-      }
-    );
+  const fetchAllShipmentsById = async (id: number): Promise<ModelShipments> => {
+    const res = await serverApi.get(`/shipments/light/${id}`, {
+      parsed: true
+    });
 
     return res;
   };
