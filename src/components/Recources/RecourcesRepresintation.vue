@@ -30,10 +30,10 @@
     />
     <RecourcesTables
       class="recources-represintation__table"
+      :data-testid="`${props.dataTestid}-RecourcesTables`"
       :entity-items="stateEntity.items"
       :hiden-ids
       :instance
-      :data-testid="`${props.dataTestid}-RecourcesTables`"
       :is-show-entity
       :selected-subtype-id="selectedSubtypeId"
       :selected-type-id="selectedTypeId"

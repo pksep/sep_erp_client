@@ -367,11 +367,11 @@
     </ModalConfirm>
 
     <ModalHistoryAction
-      :type="ActionEntityTypes.company"
-      :open="state.historyModal"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :entity-id="state?.entity?.id"
       :name="state.historyActionName"
-      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+      :open="state.historyModal"
+      :type="ActionEntityTypes.company"
       @unmount-close="state.historyModal = false"
     />
   </ModalRight>
