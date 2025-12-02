@@ -7,6 +7,7 @@
       :type
       :instance
       :items="typeItems"
+      :selected-id="selectedTypeId"
       :data-testid="`${props.dataTestid}-Table-Type`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.type, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.type, value)"
@@ -20,6 +21,7 @@
       :type
       :instance
       :items="subtypeItems"
+      :selected-id="selectedSubtypeId"
       :data-testid="`${props.dataTestid}-Table-Subtype`"
       @unmount-scroll="event => unmountScroll(EnumRecourceTable.subtype, event)"
       @unmount-search="value => unmountSearch(EnumRecourceTable.subtype, value)"
@@ -27,6 +29,7 @@
     />
 
     <RecourcesTable
+      v-if="isShowEntity"
       header-title="Наименование"
       class="resources-tables__table resources-tables__table_name"
       search-placeholder="Поиск по наименованию"
@@ -89,7 +92,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IRecourcesTablesProps>(), {
-  dataTestid: 'RecourcesTables'
+  dataTestid: 'RecourcesTables',
+  isShowEntity: true
 });
 const emit = defineEmits<IRecourcesTablesEmit>();
 

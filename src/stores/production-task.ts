@@ -728,7 +728,8 @@ export const useProductionTaskStore = defineStore('production_task', {
 
         return {
           ...operation,
-          markCreated
+          markCreated:
+            markCreated >= task.actualCount ? task.actualCount : markCreated
         };
       });
     },

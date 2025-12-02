@@ -1,7 +1,7 @@
 import { IzdType, ModelOperation } from '@pksep/zod-shared';
 import { IListType } from '@/layouts/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IYModalEmit } from '@/UI/interfaces/interfaces';
+import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IListDetalType extends IListType {}
 
@@ -12,7 +12,7 @@ export interface IHaracteristicZagProps {
   acess?: boolean;
 }
 
-export interface IModalAddOperationProps extends IDataTestidProp {
+export interface IModalAddOperationProps extends IDataTestidProp, IYModal {
   operation: any;
   entityType: IzdType;
 }

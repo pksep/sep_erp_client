@@ -189,6 +189,15 @@ const isClearDisabled = computed(() => {
 });
 
 watch(
+  () => props.typeOperation,
+  () => {
+    state.selectTypeOperation = props.typeOperation
+      ? Number(props.typeOperation)
+      : null;
+  }
+);
+
+watch(
   () => [state.selectTypeOperation, range.value],
   () => {
     if (

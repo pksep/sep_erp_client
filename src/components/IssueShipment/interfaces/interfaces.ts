@@ -9,7 +9,11 @@ import {
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
 
-export type modelsInclude = IzdType.cbed | IzdType.product | IzdType.detal;
+export type modelsInclude =
+  | IzdType.cbed
+  | IzdType.product
+  | IzdType.detal
+  | IzdType.material;
 
 export interface IModalKomplectProps extends IDataTestidProp, IYModal {
   shipmentId?: number | null;

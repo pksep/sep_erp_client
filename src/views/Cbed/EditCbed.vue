@@ -187,6 +187,10 @@ const saveCbed = async (
       const res = await cbedStore.updateCbed(formData);
       if (res) {
         done();
+      } else {
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       }
     }
   } else {

@@ -365,17 +365,16 @@
         Вы уверены, что хотите перенести в архив “Компания”?
       </template>
     </ModalConfirm>
-  </ModalRight>
 
-  <ModalHistoryAction
-    v-if="state.historyModal"
-    :type="ActionEntityTypes.company"
-    :open="state.historyModal"
-    :entity-id="state.entity.id"
-    :name="state.historyActionName"
-    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
-    @unmount-close="state.historyModal = false"
-  />
+    <ModalHistoryAction
+      :type="ActionEntityTypes.company"
+      :open="state.historyModal"
+      :entity-id="state?.entity?.id"
+      :name="state.historyActionName"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+      @unmount-close="state.historyModal = false"
+    />
+  </ModalRight>
 </template>
 
 <script setup lang="ts">

@@ -138,6 +138,7 @@
         >
           <RecourcesRepresintation
             class="modal-add-provider-order-supply__recources"
+            :switches-type
             :hiden-ids="selectedItem"
             :data-testid="`${props.dataTestid}-BaseEntity-ContrastBlock-Block-Recources`"
             @unmount-select="unmountSelectItem"
@@ -193,12 +194,13 @@ import DeliveryChoosedTable from '@/components/Delivery/DeliveryChoosedTable.vue
 import { TRecourceEntity } from '@/components/Recources/interface/interface';
 import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
 import useDeliverySupplyForm from '@/components/Sclad/OrderSuppliers/extensions/use-delivery-supply-form';
-import { IModelAddProviderOrderSupplyEmit } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
+import {
+  IModalAddProviderOrderSupplyProps,
+  IModelAddProviderOrderSupplyEmit
+} from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
-import { IYModal } from '@/UI/interfaces/interfaces';
 import TemplateItemModal from '@/UI/Modal/TemplateItemModal.vue';
-import { IDataTestidProp } from '@/utils/types/types';
 import { EnumCompanyType } from '@pksep/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
@@ -222,7 +224,7 @@ const {
   createDelivery
 } = useDeliverySupplyForm();
 
-const props = withDefaults(defineProps<IYModal & IDataTestidProp>(), {
+const props = withDefaults(defineProps<IModalAddProviderOrderSupplyProps>(), {
   dataTestid: 'ModalAddProviderOrderSupply'
 });
 const emit = defineEmits<IModelAddProviderOrderSupplyEmit>();
@@ -269,6 +271,14 @@ const unmountSelectItem = (item: TRecourceEntity): void => {
   state.selectedItem = item;
 };
 
+watch(
+  () => props.selectedItems,
+  () => {
+    initParentSelectedItems();
+  },
+  { deep: true }
+);
+
 const handleChoose = (): void => {
   if (state.selectedItem) addDeliveryItem(state.selectedItem);
   state.selectedItem = null;
@@ -294,12 +304,30 @@ const handleCreateSupply = async (): Promise<void> => {
   }
 };
 
+/**
+ * Инициализирует выбранные позиции в родительском компоненте
+ *
+ * Стирает уже выбранные позиции и добавляет новый из родителя
+ */
+const initParentSelectedItems = (): void => {
+  if (props?.selectedItems?.length) {
+    stateDilveryTable.items = [];
+    props.selectedItems.forEach(item => addDeliveryItem(item));
+  }
+};
+
 watch(
   () => props.open,
   () => {
     state.isShowProvidersModal = false;
     state.selectedItem = null;
     resetForm();
+
+    if (props?.selectedItems?.length) {
+      stateDilveryTable.items = stateDilveryTable.items.filter(item =>
+        props.selectedItems.find(i => i.id === item.entityId)
+      );
+    }
   },
   {
     immediate: true
