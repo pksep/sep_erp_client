@@ -77,7 +77,7 @@ export const useAuthStore = defineStore('auth', {
       if (!auth.remote_work) {
         return {
           status: 403,
-          message: 'Доступ запрещен'
+          message: 'Удаленное подключение отсутствует'
         };
       }
 
