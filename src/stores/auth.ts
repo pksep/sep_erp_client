@@ -58,7 +58,7 @@ export const useAuthStore = defineStore('auth', {
         body: JSON.stringify({ ...data })
       });
 
-      if (!res) {
+      if (!res.id && res.status !== 201) {
         return {
           status: 401,
           message: res.message || 'Введены неверные данные'
