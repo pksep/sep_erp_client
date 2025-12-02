@@ -781,6 +781,14 @@ const reset = (): void => {
   state.instrumentMerList = [];
   state.instrumentOsnList = [];
   state.eqList = [];
+  state.name = null;
+  state.formData = null;
+
+  state.id = null;
+  state.attachmentType = null;
+  state.preTime = 0;
+  state.helperTime = 0;
+  state.mainTime = 0;
 };
 
 watch(
