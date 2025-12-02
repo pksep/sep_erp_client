@@ -61,7 +61,9 @@ export const useAuthStore = defineStore('auth', {
       if (!res.id && res.status !== 201) {
         return {
           status: 401,
-          message: res.message || 'Введены неверные данные'
+          message:
+            res.message ||
+            'Введены неверные данные или удаленное подключение отсутствует'
         };
       }
 
