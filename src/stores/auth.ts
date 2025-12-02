@@ -58,11 +58,12 @@ export const useAuthStore = defineStore('auth', {
         body: JSON.stringify({ ...data })
       });
 
-      if (!res)
+      if (!res || res.status === 401) {
         return {
           status: 401,
-          message: 'Пользователь не авторизирован'
+          message: 'Введены неверные данные'
         };
+      }
 
       const auth = res;
 
@@ -70,6 +71,13 @@ export const useAuthStore = defineStore('auth', {
         return {
           status: res.status,
           message: auth.message
+        };
+      }
+
+      if (!auth.remote_work) {
+        return {
+          status: 403,
+          message: 'Доступ запрещен'
         };
       }
 
