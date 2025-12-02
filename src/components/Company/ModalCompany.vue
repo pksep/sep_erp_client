@@ -369,7 +369,7 @@
     <ModalHistoryAction
       :type="ActionEntityTypes.company"
       :open="state.historyModal"
-      :entity-id="state.entity.id"
+      :entity-id="state?.entity?.id"
       :name="state.historyActionName"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       @unmount-close="state.historyModal = false"
