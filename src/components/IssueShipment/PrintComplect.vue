@@ -281,10 +281,7 @@ const childrenSord = async id => {
   try {
     state.specificationList = [];
 
-    const result: any = await shipmentsStore.fetchAllShipmentsById({
-      id,
-      light: true
-    });
+    const result: any = await shipmentsStore.fetchAllShipmentsById(id);
 
     if (!result) return destroyModalF();
     shipmentsStore.setOneShipment(result);

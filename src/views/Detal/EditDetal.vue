@@ -100,6 +100,10 @@ const saveDetal = async (
     const res = await detalStore.fetchUpdateDetal(detalFormData);
     if (res) {
       done();
+    } else {
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
     }
   } else {
     const res = await detalStore.createNewDetal(formData);
@@ -116,6 +120,10 @@ const saveDetal = async (
             }
           })
           .then(() => window.location.reload());
+      }, 1000);
+    } else {
+      setTimeout(() => {
+        window.location.reload();
       }, 1000);
     }
   }

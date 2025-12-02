@@ -573,7 +573,7 @@ const state = reactive({
   selectShipment: null,
   documentsData: [],
   tableDocumentKey: random(10, 999),
-  dateShipmentsFakt: new Date().toLocaleDateString('ru-RU'),
+  dateShipmentsFakt: new Date(),
   showCompanyModal: false,
   isShowFileModal: false,
   selectedProductId: null,
@@ -600,6 +600,7 @@ const unmountCloseModal = (): void => {
 
 const closeModal = (changed = false): void => {
   emits('close', changed);
+  state.dateShipmentsFakt = new Date();
   state.loader = false;
 };
 
@@ -641,7 +642,7 @@ const update = () => {
   state.dateOrder = state.shipments.date_order;
   state.numberOrder = state.shipments.number_order;
   state.articl = state.shipments?.product?.articl;
-  state.dateShipments = dateToTimestampFormat(state.shipments.date_shipments);
+  state.dateShipments = new Date(state.shipments.date_shipments);
   state.fabricNumber = state.shipments?.product?.designation;
   state.selectedCompany = null;
 };
@@ -743,10 +744,9 @@ watch(
 
         if (props.shipmentsId) {
           state.loader = true;
-          const result = await shipmentsStore.fetchAllShipmentsById({
-            id: props.shipmentsId,
-            light: true
-          });
+          const result = await shipmentsStore.fetchAllShipmentsById(
+            props.shipmentsId
+          );
 
           state.childrens.push(result);
           state.loader = false;

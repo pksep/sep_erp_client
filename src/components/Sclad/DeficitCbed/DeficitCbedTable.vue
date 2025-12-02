@@ -678,8 +678,27 @@ const setSelectedItems = (): void => {
   state.selectedItems = state.items.filter(product => product.isSelected);
 };
 
+/**
+ * Сбрасывает выбранные элементы
+ */
+const resetSelectedItems = (): void => {
+  state.items.forEach(item => {
+    item.isSelected = false;
+  });
+
+  state.selectedItems = [];
+
+  setAllSelect();
+
+  emit('unmount-select', state.selectedItems);
+};
+
 onMounted(() => {
   initItems();
+});
+
+defineExpose({
+  resetSelectedItems
 });
 </script>
 

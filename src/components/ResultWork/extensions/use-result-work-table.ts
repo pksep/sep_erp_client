@@ -71,12 +71,7 @@ const useResultWorkTable = (
   });
 
   watch(
-    [
-      () => state.searchString,
-      range,
-      () => state.responsibleUserIds,
-      () => state.selectTypeOperation
-    ],
+    [() => state.searchString, range, () => state.responsibleUserIds],
     () => {
       if (!state.isCanFetch) return;
       clearPaginationData();
@@ -101,6 +96,8 @@ const useResultWorkTable = (
         responsibleUserIds: state.responsibleUserIds,
         searchString: state.searchString,
         selectTypeOperation: state.selectTypeOperation
+          ? Number(state.selectTypeOperation)
+          : null
       });
 
       state.items = state.items.concat(res.rows);
@@ -228,6 +225,9 @@ const useResultWorkTable = (
     );
 
     state.selectTypeOperation = Number(operation?.key);
+
+    clearPaginationData();
+    fetchMarks();
 
     setPath();
   };
