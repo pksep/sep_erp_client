@@ -18,8 +18,8 @@ importers:
         specifier: ^25.11.2
         version: 25.11.2(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(encoding@0.1.13)(openapi-types@12.1.3)(react@19.2.0)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))(zod@4.1.12)
       '@pksep/reqi':
-        specifier: ^0.0.22
-        version: 0.0.22
+        specifier: ^0.0.25
+        version: 0.0.25
       '@pksep/yui':
         specifier: ^0.1.134
         version: 0.1.134(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))
@@ -1175,8 +1175,8 @@ packages:
     peerDependencies:
       zod: '3'
 
-  '@pksep/reqi@0.0.22':
-    resolution: {integrity: sha512-nHXMJPhETl7vG0zFYAB5f94Ei3B1XS3EWvKVMPJkazsN0ekTCgvHmh48lE8J60cXQds40fAzHx+BayTo/1IhiA==}
+  '@pksep/reqi@0.0.25':
+    resolution: {integrity: sha512-sSed6Susoh0CZfBFcNRit5SruksP+S+uEZKLz2qkY97hsSbOVc8GvWoGY3O1X6b/APWNFwFq4e2jJyVP6zEGlw==}
 
   '@pksep/yui@0.1.134':
     resolution: {integrity: sha512-AFHwNtsAWe0SRW5Lr6yW8LPwIV5SxBnmrIZeJ0G8nef4OsTW8P4Iyaltd04Pq8rKe19naMKS/ZbHX58pCmDeQw==}
@@ -1337,10 +1337,6 @@ packages:
 
   '@rushstack/eslint-patch@1.15.0':
     resolution: {integrity: sha512-ojSshQPKwVvSMR8yT2L/QtUkV5SXi/IfDiJ4/8d6UbTPjiHVmxZzUAzGD8Tzks1b9+qQkZa0isUOvYObedITaw==}
-
-  '@sep-erp-server/zod-shared@0.0.462':
-    resolution: {integrity: sha512-J/w0FxyGvl3s3BVGlCREmEJu22a9skM9i9bQ4U6heGlZ8SNz97hWQyc25MeJQmqivWqf/hWtrcyIHz6zxkBhEg==}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@shoelace-style/animations@1.2.0':
     resolution: {integrity: sha512-avvo1xxkLbv2dgtabdewBbqcJfV0e0zCwFqkPMnHFGbJbBHorRFfMAHh1NG9ymmXn0jW95ibUVH03E1NYXD6Gw==}
@@ -6510,10 +6506,10 @@ snapshots:
       - vue
       - zod-openapi
 
-  '@pksep/reqi@0.0.22':
+  '@pksep/reqi@0.0.25':
     dependencies:
-      '@sep-erp-server/zod-shared': 0.0.462
       content-type: 1.0.5
+      lz-string: 1.5.0
 
   '@pksep/yui@0.1.134(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.10.7(@tiptap/core@3.10.7(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7))(@tiptap/pm@3.10.7)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.24(typescript@5.6.3))':
     dependencies:
@@ -6644,13 +6640,6 @@ snapshots:
   '@rtsao/scc@1.1.0': {}
 
   '@rushstack/eslint-patch@1.15.0': {}
-
-  '@sep-erp-server/zod-shared@0.0.462':
-    dependencies:
-      '@types/lodash': 4.17.20
-      lodash: 4.17.21
-      lz-string: 1.5.0
-      zod: 3.25.76
 
   '@shoelace-style/animations@1.2.0': {}
 

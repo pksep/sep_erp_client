@@ -400,7 +400,7 @@
     />
 
     <ModalAddOperation
-      v-if="state.operationShow"
+      :open="state.operationShow"
       :operation="state.selectedOperation"
       :entity-type="props.entityType"
       :data-testid="`${props.dataTestid}-ModalAddOperation`"
