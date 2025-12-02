@@ -1,3 +1,4 @@
+import useOperation from '@/api/operation';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateTypeOperationDto,
@@ -63,7 +64,7 @@ export const useOperationStore = defineStore('operation', {
       }
     },
     async getAllTypeOperations(light = false): Promise<ModelTypeOperation[]> {
-      const res = await Req(`api/operation/typeoperation/${light}`);
+      const res = await useOperation().getAllTypeOperations(light);
       if (!res) return null;
 
       this.addListTypeOperations(res);
@@ -125,10 +126,7 @@ export const useOperationStore = defineStore('operation', {
       return result;
     },
     async updateOperation(data: FormData): Promise<ModelOperation | null> {
-      const result = await Reqi(`api/operation/operation/update`, {
-        method: 'post',
-        body: data
-      });
+      const result = await useOperation().updateOperation(data);
 
       if (!result) return null;
       this.updateOperationToList(result);

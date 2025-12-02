@@ -50,7 +50,7 @@
                     class="modal-add-operation__select"
                     default-option="Не выбран"
                     is-search
-                    :options="unwrapTitle(state.getTypeOperations)"
+                    :options="unwrapTitle(getTypeOperations)"
                     title="Вид операции:"
                     @change="handleSelect"
                   />
@@ -519,11 +519,11 @@
 
 import {
   computed,
-  onMounted,
   onUnmounted,
   reactive,
   ref,
-  useTemplateRef
+  useTemplateRef,
+  watch
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
@@ -538,8 +538,12 @@ import printJS from 'print-js';
 import { showMessage } from '@/utils';
 import { RecourcesEntityEnum } from '@/utils/enums';
 import ModalRight from '@/UI/ModalRight.vue';
+import { storeToRefs } from 'pinia';
+import useOperation from '@/api/operation';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
+const { fetchOneOperationById, createOperation, updateOperation } =
+  useOperation();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
 const emits = defineEmits<IModalAddOperationEmit>();
 const defaultOption = ref(null);
@@ -565,9 +569,10 @@ const state = reactive({
   generalCountTime: 0,
   name: null,
   description: '',
-  id: null,
-  getTypeOperations: computed(() => operationStore.getTypeOperations)
+  id: null
 });
+
+const { getTypeOperations } = storeToRefs(operationStore);
 
 const hasAccess = computed(() =>
   authStore.hasRoleAccess('baseProduct', 'changeEverything')
@@ -601,7 +606,7 @@ const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
 
 const handleSelect = selectedName => {
-  const typeOperation = state.getTypeOperations.find(
+  const typeOperation = getTypeOperations.value.find(
     t => t.name === selectedName
   );
   state.name = typeOperation.id;
@@ -701,9 +706,9 @@ const saveOperation = async (): Promise<void> => {
   let res;
   if (props.operation?.id && state.id) {
     state.formData.append('id', state.id);
-    res = await operationStore.updateOperation(state.formData);
+    res = await updateOperation(state.formData);
   } else {
-    res = await operationStore.createOperation(state.formData);
+    res = await createOperation(state.formData);
   }
   state.formData = new FormData();
 
@@ -717,27 +722,24 @@ const addAttachment = (type: typeOfAttachment) => {
   state.attachmentType = type;
 };
 
-onUnmounted(() => {
-  closeModal();
-});
-
 const closeModal = () => {
   emits('unmount-close');
 };
 
-onMounted(async () => {
+const init = async (): Promise<void> => {
   try {
     state.loader = true;
     const promises = [];
     const promiseFuncGetType = async (): Promise<void> => {
+      // Если уже подгрузили операции, то не грузим снова
+      if (getTypeOperations.value.length) return;
+
       await operationStore.getAllTypeOperations();
     };
 
     const promiseFunctGetOperation = async (): Promise<void> => {
       if (props.operation?.id) {
-        const op = await operationStore.fetchOneOperationById(
-          props.operation.id
-        );
+        const op = await fetchOneOperationById(props.operation.id);
 
         state.id = op.id;
         state.name = op.name;
@@ -770,6 +772,34 @@ onMounted(async () => {
   } finally {
     state.loader = false;
   }
+};
+
+const reset = (): void => {
+  defaultOption.value = null;
+  state.description = '';
+  state.instrumentList = [];
+  state.instrumentMerList = [];
+  state.instrumentOsnList = [];
+  state.eqList = [];
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) {
+      init();
+    } else {
+      reset();
+    }
+  },
+  {
+    immediate: true
+  }
+);
+
+onUnmounted(() => {
+  closeModal();
+  reset();
 });
 </script>
 
