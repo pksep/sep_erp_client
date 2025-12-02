@@ -667,10 +667,7 @@ const editVariable = async () => {
 };
 
 const updateData = async (id = Number(route.params.id)) => {
-  const shipments = await shipmentsStore.fetchAllShipmentsById({
-    id: +id,
-    light: true
-  });
+  const shipments = await shipmentsStore.fetchAllShipmentsById(+id);
   if (!shipments) {
     state.loader = false;
     return router.push({ name: 'not-found' });
@@ -905,10 +902,9 @@ onMounted(async () => {
     await updateData();
   } else if (Number(parent_id)) {
     shipmentsStore.filterToParentShipments(Number(parent_id));
-    const parentShipment = await shipmentsStore.fetchAllShipmentsById({
-      id: Number(parent_id),
-      light: true
-    });
+    const parentShipment = await shipmentsStore.fetchAllShipmentsById(
+      Number(parent_id)
+    );
     state.shipIdForChildren = parentShipment.parent_id || parentShipment.id;
     const childrens = await shipmentsStore.fetchIncludesFolderSh({
       id: Number(parent_id),

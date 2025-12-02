@@ -16,6 +16,8 @@
             data-testid="DeficitMaterial-Content-Body-OrderFilter"
             :selected-ids="staticOrderIds"
             :type-entity="stateTable.selectedTypeOrder"
+            :subtype-entity="[IzdType.material]"
+            :access-type-entity="[OrderTypeEnum.buyer]"
             @unmount-select="unmountSelectOrderFilter"
             @unmount-type="unmountChangeTypeOrderFilter"
           />
@@ -137,6 +139,7 @@ import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMate
 import {
   enumDeficit,
   EnumEntityDeliveryItem,
+  IzdType,
   ModelDeliveries,
   OrderTypeEnum,
   PromisePoolService,

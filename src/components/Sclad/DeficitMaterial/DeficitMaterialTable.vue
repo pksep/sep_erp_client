@@ -673,13 +673,11 @@ th.deficit-material-table__th {
   border-left: 0.5px var(--border-grey) solid;
 }
 
-.deficit-material-table__row_item:has(+ .deficit-material-table__row_unit)
+.deficit-material-table__row_item:has(
+    + .deficit-material-table__row_unit:last-child
+  )
   .deficit-material-table__td {
   border-bottom: 0.5px var(--border-grey) solid;
-}
-
-.deficit-material-table__row_item .deficit-material-table__td {
-  border-top: 0.5px transparent solid;
 }
 
 .deficit-material-table__td {

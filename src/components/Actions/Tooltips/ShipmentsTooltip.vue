@@ -59,10 +59,7 @@ const getShipmentsInfo = async (
   if (!shipmentId) return false;
   try {
     state.loader = true;
-    state.entity = await shipmentsStore.fetchAllShipmentsById({
-      id: shipmentId,
-      light: true
-    });
+    state.entity = await shipmentsStore.fetchAllShipmentsById(shipmentId);
     state.loader = false;
   } catch (e) {
     console.error(e);

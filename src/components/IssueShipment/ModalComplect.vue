@@ -226,10 +226,9 @@ watchEffect(async () => {
     closeModal();
     return;
   }
-  const result: any = await shipmentStore.fetchAllShipmentsById({
-    id: props.shipmentId,
-    light: true
-  });
+  const result: any = await shipmentStore.fetchAllShipmentsById(
+    props.shipmentId
+  );
 
   if (props.change_complect) return (state.komplect = props.change_complect);
 
