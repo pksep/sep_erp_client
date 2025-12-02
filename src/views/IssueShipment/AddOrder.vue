@@ -617,9 +617,12 @@ const changeKolForCustom = async () => {
 };
 
 const editVariable = async () => {
-  state.date_order = state.getOneShipments?.date_order;
-  state.date_shipments = state.getOneShipments?.date_shipments;
-  state.date_by_urgency = state.getOneShipments?.date_by_urgency;
+  state.date_order = new Date(state.getOneShipments?.date_order);
+  state.date_shipments = new Date(state.getOneShipments?.date_shipments);
+  state.date_by_urgency =
+    state.getOneShipments?.date_by_urgency === null
+      ? null
+      : new Date(state.getOneShipments?.date_by_urgency);
   state.kol = state.getOneShipments?.kol;
   state.bron = state.getOneShipments?.bron;
   state.base = state.getOneShipments?.base;
