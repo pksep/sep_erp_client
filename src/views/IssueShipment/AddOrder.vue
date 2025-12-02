@@ -924,7 +924,10 @@ onMounted(async () => {
       state.parentShipment = parentShipment;
       state.date_order = new Date(parentShipment.date_order);
       state.date_shipments = new Date(parentShipment.date_shipments);
-      state.date_by_urgency = new Date(parentShipment.date_by_urgency);
+      state.date_by_urgency =
+        parentShipment.date_by_urgency === null
+          ? null
+          : new Date(parentShipment.date_by_urgency);
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
       state.selectUser = parentShipment.managers?.login;
