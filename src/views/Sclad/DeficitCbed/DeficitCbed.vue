@@ -37,6 +37,7 @@
         </div>
         <section class="deficit-cbed__section">
           <DeficitCbedTable
+            ref="deficitTable"
             class="deficit-cbed__table"
             :items="stateTable.items"
             :search-value="stateTable.searchValue"
@@ -81,7 +82,13 @@ import {
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import { computed, onBeforeUnmount, onMounted, reactive } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  useTemplateRef
+} from 'vue';
 import { deficitTableItems } from './deficit-table-items';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -188,6 +195,8 @@ const state = reactive({
   )
 });
 
+const deficitTable = useTemplateRef('deficitTable');
+
 const isDisabledPutIntoProductin = computed(
   () => stateNew.selectedCbeds.length === 0
 );
@@ -215,11 +224,16 @@ const clearData = (): void => {
 const unmountStartProduction = (data: IDeficitCbedTableItem[]) => {
   if (!data?.length) return;
 
-  console.log(data);
-
   data.forEach(item => {
     changeMyQuantity(item.id, Number(item.myQuantity));
   });
+
+  /**
+   * Если элементы были запущены в производство, то сбрасываем выбор старых элементов
+   */
+  if (deficitTable.value) {
+    deficitTable.value.resetSelectedItems();
+  }
 };
 
 const handlePutIntoProduction = (): void => {
