@@ -186,6 +186,7 @@ import Loader from '@/UI/Loader.vue';
 import { ITaskTableEmit } from '@/components/ProductionTask/interface';
 import { ITableProps } from '@/UI/interfaces/interfaces';
 import useTaskTable from '@/components/ProductionTask/extensions/use-task-table';
+import { showMessage } from '@/utils';
 
 interface ITaskTableProps extends ITableProps {
   showStatus: boolean;
@@ -230,12 +231,17 @@ const changeStatus = (item: any, newStatus: StatusProductionTaskEnum) => {
 };
 
 const dbClick = (item: any): void => {
+  if (item?.status === StatusProductionTaskEnum.archive)
+    return showMessage('', 'Невозможно получить информацию по архивному ПЗ');
   state.selectItem = item;
 
   emits('unmount-dbclick', item);
 };
 
 const click = (item: any | null): void => {
+  if (item?.status === StatusProductionTaskEnum.archive)
+    return showMessage('', 'Невозможно получить информацию по архивному ПЗ');
+
   if (item === null) {
     state.selectItem = null;
   } else {

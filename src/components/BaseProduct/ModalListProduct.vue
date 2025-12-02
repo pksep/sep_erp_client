@@ -1,47 +1,91 @@
 <template>
   <YModal
     class="modal-products right-menu-modal"
+    :data-testid="`${props.dataTestid}-Modal`"
     :open="state.openModal"
     @close="closeModal"
   >
-    <div class="modal-products-content">
-      <h3>Выбрать изделие</h3>
+    <div
+      class="modal-products-content"
+      :data-testid="`${props.dataTestid}-Content`"
+    >
+      <h3 :data-testid="`${props.dataTestid}-Title`">Выбрать изделие</h3>
 
       <Filter
         class="base_company__content__filter_component"
         @unmount="unmountFilterParams"
         label=""
         disable-sort-by-own
+        :data-testid="`${props.dataTestid}-Filter`"
       />
 
-      <div class="table-content">
-        <h4>Изделие</h4>
+      <div
+        class="table-content"
+        :data-testid="`${props.dataTestid}-TableContent`"
+      >
+        <h4 :data-testid="`${props.dataTestid}-SectionTitle`">Изделие</h4>
 
-        <div class="table-yui-kit__border table-yui-kit-with-scroll">
-          <table class="table-yui-kit">
-            <thead class="table-yui-kit__thead table-file-head">
+        <div
+          class="table-yui-kit__border table-yui-kit-with-scroll"
+          :data-testid="`${props.dataTestid}-TableBorder`"
+        >
+          <table
+            class="table-yui-kit"
+            :data-testid="`${props.dataTestid}-Table`"
+          >
+            <thead
+              class="table-yui-kit__thead table-file-head"
+              :data-testid="`${props.dataTestid}-TableHead`"
+            >
               <tr class="table-yui-kit__tr">
-                <th class="table-yui-kit__th colored center" width="52">
-                  <YCheckbox size="small" disabled />
+                <th
+                  class="table-yui-kit__th colored center"
+                  width="52"
+                  :data-testid="`${props.dataTestid}-HeaderCheckbox`"
+                >
+                  <YCheckbox
+                    size="small"
+                    disabled
+                    :data-testid="`${props.dataTestid}-HeaderCheckboxInput`"
+                  />
                 </th>
-                <th class="table-yui-kit__th colored" width="112">
+                <th
+                  class="table-yui-kit__th colored"
+                  width="112"
+                  :data-testid="`${props.dataTestid}-HeaderDesignation`"
+                >
                   Обозначение
                 </th>
-                <th class="table-yui-kit__th colored" width="112">Артикул</th>
-                <th class="table-yui-kit__th colored" width="398">
+                <th
+                  class="table-yui-kit__th colored"
+                  width="112"
+                  :data-testid="`${props.dataTestid}-HeaderArticle`"
+                >
+                  Артикул
+                </th>
+                <th
+                  class="table-yui-kit__th colored"
+                  width="398"
+                  :data-testid="`${props.dataTestid}-HeaderName`"
+                >
                   Наименование
                 </th>
               </tr>
-              <tr class="table-yui-kit__tr">
+              <tr
+                class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-SearchRow`"
+              >
                 <td
                   class="table-yui-kit__td table-yui-kit__td-search"
                   colspan="4"
+                  :data-testid="`${props.dataTestid}-SearchCell`"
                 >
                   <YSearch
                     v-model="state.searchData"
                     placeholder="Поиск по обозначению, артикулу и наименованию"
                     @enter="keySearch"
                     show-history
+                    :data-testid="`${props.dataTestid}-Search`"
                   />
                 </td>
               </tr>
@@ -50,6 +94,7 @@
             <tbody
               class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
               @scroll="e => nextTick(() => callPagination(e))"
+              :data-testid="`${props.dataTestid}-TableBody`"
             >
               <tr
                 v-for="product in state.allProducts"
@@ -62,10 +107,17 @@
                         ? product
                         : null)
                 "
+                :data-testid="`${props.dataTestid}-ProductRow-${product.id}`"
               >
-                <td class="table-yui-kit__td center" width="52" @click.stop>
+                <td
+                  class="table-yui-kit__td center"
+                  width="52"
+                  @click.stop
+                  :data-testid="`${props.dataTestid}-ProductCheckboxCell-${product.id}`"
+                >
                   <YCheckbox
                     size="small"
+                    :data-testid="`${props.dataTestid}-ProductCheckbox-${product.id}`"
                     :model-value="state.selectedProducts?.id === product.id"
                     @update:model-value="
                       () =>
@@ -76,30 +128,65 @@
                     "
                   />
                 </td>
-                <td class="table-yui-kit__td" width="112">
+                <td
+                  class="table-yui-kit__td"
+                  width="112"
+                  :data-testid="`${props.dataTestid}-ProductDesignationCell-${product.id}`"
+                >
                   {{ product.designation }}
                 </td>
-                <td class="table-yui-kit__td" width="112">
+                <td
+                  class="table-yui-kit__td"
+                  width="112"
+                  :data-testid="`${props.dataTestid}-ProductArticleCell-${product.id}`"
+                >
                   {{ product.articl }}
                 </td>
-                <td class="table-yui-kit__td" width="398">
+                <td
+                  class="table-yui-kit__td"
+                  width="398"
+                  :data-testid="`${props.dataTestid}-ProductNameCell-${product.id}`"
+                >
                   {{ product.name }}
                   <AlertTriangle
                     v-if="product?.attention"
+                    :data-testid="`${props.dataTestid}-AlertTriangle-${product.id}`"
                     :text="product?.description"
                   />
-                  <DiscontinuedIcon v-if="product.discontinued" />
+                  <DiscontinuedIcon
+                    v-if="product.discontinued"
+                    :data-testid="`${props.dataTestid}-DiscontinuedIcon-${product.id}`"
+                  />
                 </td>
               </tr>
-              <tr class="table-yui-kit__empty"></tr>
+              <tr
+                class="table-yui-kit__empty"
+                :data-testid="`${props.dataTestid}-EmptyRow`"
+              ></tr>
             </tbody>
           </table>
         </div>
 
-        <div class="base-modal__footer">
-          <div class="base-modal__section-button-return">
-            <YButton @click="closeModal" type="outline"> Отменить </YButton>
-            <YButton @click="selectProduct" :disabled="!state.selectedProducts">
+        <div
+          class="base-modal__footer"
+          :data-testid="`${props.dataTestid}-Footer`"
+        >
+          <div
+            class="base-modal__section-button-return"
+            :data-testid="`${props.dataTestid}-ButtonSection`"
+          >
+            <YButton
+              @click="closeModal"
+              type="outline"
+              :data-testid="`${props.dataTestid}-CancelButton`"
+            >
+              Отменить
+            </YButton>
+            <YButton
+              @click="selectProduct"
+              :data-testid="`${props.dataTestid}-AddButton`"
+              :disabled="!state.selectedProducts"
+            >
               Добавить
             </YButton>
           </div>
@@ -126,10 +213,12 @@ import AlertTriangle from '@/UI/AlertTriangle.vue';
 
 type ModalListProduct = {
   defaultProduct: ModelProduct;
+  dataTestid?: string;
 };
 
 const props = withDefaults(defineProps<ModalListProduct>(), {
-  defaultProduct: null
+  defaultProduct: null,
+  dataTestid: 'ModalListProduct'
 });
 
 const emits = defineEmits(['unmount', 'change']);

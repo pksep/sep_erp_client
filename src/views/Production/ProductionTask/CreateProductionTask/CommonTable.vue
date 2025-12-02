@@ -266,6 +266,7 @@
         </YTableTh>
       </YHeadTableRow>
     </template>
+
     <template #search v-if="!props.deletePosition">
       <YSearch
         data-testid="CommonTable-Thead-SearchInput"
@@ -529,7 +530,7 @@
                 {{ item.globalProductionTaskDeficit || 0 }}
               </YTableTd>
 
-              <!-- Время изготовления 1шт -->
+              <!-- Время изготовления 1 шт ч/мин -->
               <YTableTd
                 class="center"
                 data-testid="CommonTable-Row-ProductionTime"
@@ -560,7 +561,12 @@
                 data-testid="CommonTable-Row-MyProductionTime"
               >
                 {{
-                  getTimeMinutes(item.operationExecutionTime * item.myQuantity)
+                  getTimeMinutes(
+                    timeComplitedForOperations(
+                      item.entity?.techProcesses?.operations || [],
+                      item.myQuantity
+                    )
+                  )
                 }}
               </YTableTd>
             </template>
@@ -639,7 +645,8 @@ import {
   ModuleInclude,
   moreMinusNum,
   movingPositionsInArray,
-  StockOrderType
+  StockOrderType,
+  timeComplitedForOperations
 } from '@pksep/zod-shared';
 import AvaTable from '@/UI/AvaTable';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';

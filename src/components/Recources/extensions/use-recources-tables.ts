@@ -1,7 +1,7 @@
 import useRecourcesEntityTable from '@/components/Recources/extensions/use-recources-entity-table';
 import useRecourcesSubtypeTable from '@/components/Recources/extensions/use-recources-subtype-table';
 import useRecourcesTypeTable from '@/components/Recources/extensions/use-recources-type-table';
-import { ISwitchEmitItem } from '@/extensions/interface/interface';
+import { ISwitchEmitItem, ISwtichItem } from '@/extensions/interface/interface';
 import useSwitch from '@/extensions/use-switch';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import {
@@ -11,26 +11,52 @@ import {
 } from '@pksep/zod-shared';
 import { reactive } from 'vue';
 
-const useRecourcesTables = (options?: IExtenstionOptions) => {
+/**
+ * Composible фунция для подгрузки таблиц ресурсов
+ * @param options
+ * @param isLoadEntity флаг нужно ли подгружать данные сущностей
+ * @returns
+ */
+const useRecourcesTables = (
+  options?: IExtenstionOptions & {
+    switches?: EnumEntityDeliveryItem[];
+    filters?: {
+      selectedTypeId?: number;
+    };
+  },
+  isLoadEntity: boolean = true
+) => {
+  let optionsSwitches: ISwtichItem<EnumEntityDeliveryItem>[] = [
+    {
+      label: 'Материалы',
+      value: EnumEntityDeliveryItem.material
+    },
+    {
+      label: 'Инструмент',
+      value: EnumEntityDeliveryItem.instrument
+    },
+    {
+      label: 'Оборудование',
+      value: EnumEntityDeliveryItem.equipment
+    },
+    {
+      label: 'Техника и инвентарь',
+      value: EnumEntityDeliveryItem.inventary
+    }
+  ];
+
+  if (options?.switches) {
+    optionsSwitches = options?.switches.map(switchItem => {
+      const switchOrigin = optionsSwitches.find(
+        item => item.value === switchItem
+      );
+
+      return switchOrigin;
+    });
+  }
+
   const { types: switchTypesEntity, handleSwitch: handleSwitchEntity } =
-    useSwitch([
-      {
-        label: 'Материалы',
-        value: EnumEntityDeliveryItem.material
-      },
-      {
-        label: 'Инструмент',
-        value: EnumEntityDeliveryItem.instrument
-      },
-      {
-        label: 'Оборудование',
-        value: EnumEntityDeliveryItem.equipment
-      },
-      {
-        label: 'Техника и инвентарь',
-        value: EnumEntityDeliveryItem.inventary
-      }
-    ]);
+    useSwitch(optionsSwitches);
 
   const state = reactive<{
     type: EnumEntityDeliveryItem;
@@ -79,7 +105,8 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
         } else {
           return state.instumentType;
         }
-      }
+      },
+      selectedTypeId: options?.filters?.selectedTypeId
     },
     options
   );
@@ -100,7 +127,8 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
         }
       }
     },
-    options
+    options,
+    isLoadEntity
   );
 
   const fetchTypeItems = async (): Promise<void> => {
@@ -117,7 +145,7 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
    */
   const unmountSwitchEntity = (
     item: ISwitchEmitItem<EnumEntityDeliveryItem>
-  ): void => {
+  ): EnumEntityDeliveryItem => {
     const newType = handleSwitchEntity(item);
 
     // сбрасываем подтипы, если переходим на другой тип сущности
@@ -127,6 +155,7 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
     }
 
     state.type = newType;
+    return newType;
   };
 
   /**
@@ -135,8 +164,11 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
    */
   const unmountSwitchMaterial = (
     item: ISwitchEmitItem<InstansMaterial>
-  ): void => {
-    state.materialType = handleSwitchMaterial(item);
+  ): InstansMaterial => {
+    const newInstance = handleSwitchMaterial(item);
+    state.materialType = newInstance;
+
+    return newInstance;
   };
 
   /**
@@ -145,8 +177,11 @@ const useRecourcesTables = (options?: IExtenstionOptions) => {
    */
   const unmountSwitchInstrument = (
     item: ISwitchEmitItem<InstansTypeInstrument>
-  ): void => {
+  ): InstansTypeInstrument => {
+    const newInstance = handleSwitchInstrument(item);
     state.instumentType = handleSwitchInstrument(item);
+
+    return newInstance;
   };
 
   return {

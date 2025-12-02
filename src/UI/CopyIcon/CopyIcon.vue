@@ -22,6 +22,11 @@ defineProps<ICopyIconProps>();
 </script>
 
 <style scoped>
+.copy-icon {
+  display: flex;
+  justify-content: center;
+}
+
 .copy-icon__icon {
   cursor: pointer;
 }

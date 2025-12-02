@@ -197,6 +197,8 @@ const unmountSelect = (
         state.selectedIds = [item.id];
       } else {
         state.selectedIds.push(item.id);
+
+        state.selectedIds = Array.from(new Set(state.selectedIds));
       }
     } else {
       state.selectedIds = state.selectedIds.filter(id => id !== item.id);

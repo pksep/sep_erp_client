@@ -914,7 +914,7 @@ const getUnitsForRequest = (): IUnitsMeasurement[] => {
   if (pscUnit) {
     requestUnits.push({
       unitTypeId: pscUnit.unitTypeId,
-      convertRate: pscUnit.convertRate,
+      convertRate: Number(pscUnit.convertRate),
       isBase: pscUnit.id === state.selectedUnitId
     });
     // если нет, то добавляем в ручную
@@ -931,7 +931,7 @@ const getUnitsForRequest = (): IUnitsMeasurement[] => {
     ...state.units.map(unit => {
       return {
         unitTypeId: unit.id,
-        convertRate: unit.convertRate,
+        convertRate: Number(unit.convertRate),
         isBase: state.selectedUnitId === unit.id
       };
     })
@@ -1008,7 +1008,7 @@ const setUnitsMeasurement = (): void => {
         id: edizm.id,
         name: $tt('unitDefignation', edizm.name),
         shortName: $tt('unitDefignation', edizm.short_name),
-        convertRate: unit.convertRate,
+        convertRate: Number(unit.convertRate),
         isBase: unit.isBase
       };
     });

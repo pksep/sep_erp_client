@@ -440,10 +440,7 @@ const childrenSord = async (id): Promise<void> => {
     state.specificationList = [];
 
     state.loader = true;
-    const result: any = await shipmentsStore.fetchAllShipmentsById({
-      id,
-      light: true
-    });
+    const result: any = await shipmentsStore.fetchAllShipmentsById(id);
     state.loader = false;
 
     if (!result) {

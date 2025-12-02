@@ -1,305 +1,441 @@
 <template>
-  <div data-testid="DeficitMaterial">
-    <h3 data-testid="DeficitMaterial-Title">Дефицит материалов</h3>
-    <div class="header_block" data-testid="DeficitMaterial-HeaderBlock">
-      <p data-testid="DeficitMaterial-All-Paragraph">
-        <label data-testid="DeficitMaterial-All-Label" for="order1"
-          >Все:
-        </label>
-        <input
-          id="order1"
-          data-testid="DeficitMaterial-All-Radio"
-          name="order"
-          type="radio"
-          @click="e => filterAll((e.target as HTMLInputElement).checked)"
-        />
-        <label data-testid="DeficitMaterial-Order-Label" for="order2"
-          >Заказано:
-        </label>
-        <input
-          id="order2"
-          data-testid="DeficitMaterial-Order-Radio"
-          name="order"
-          type="radio"
-          @click="
-            e => filterOrder((e.target as HTMLInputElement).checked, 'yes')
-          "
-        />
-        <label data-testid="DeficitMaterial-NoOrder-Label" for="order3"
-          >Не Заказано:
-        </label>
-        <input
-          id="order3"
-          data-testid="DeficitMaterial-NoOrder-Radio"
-          name="order"
-          type="radio"
-          @click="
-            e => filterOrder((e.target as HTMLInputElement).checked, 'no')
-          "
-        />
-        <label data-testid="DeficitMaterial-NoOrder-Deficit" for="order4"
-          >Дефицит общий:
-        </label>
-        <input
-          id="order4"
-          data-testid="DeficitMaterial-Deficit-Radio"
-          name="order"
-          type="radio"
-          @click="
-            e => filterOrder((e.target as HTMLInputElement).checked, 'def')
-          "
-        />
-        <label data-testid="DeficitMaterial-DeficitByBuyers-Label" for="order5"
-          >Дефицит по заказам покупателя:
-        </label>
-        <input
-          id="order5"
-          data-testid="DeficitMaterial-DeficitByBuyers-Radio"
-          name="order"
-          type="radio"
-          @click="
-            e => filterOrder((e.target as HTMLInputElement).checked, 'ship')
-          "
-        />
-        <label data-testid="DeficitMaterial-AllDeficit-Label" for="order6"
-          >Все Дефициты:
-        </label>
-        <input
-          id="order6"
-          data-testid="DeficitMaterial-AllDeficit-Radio"
-          name="order"
-          type="radio"
-          @click="
-            e => filterOrder((e.target as HTMLInputElement).checked, 'all_def')
-          "
-        />
-      </p>
-    </div>
+  <BasePage class="deficit-material" data-testid="DeficitMaterial">
+    <template #title> Дефицит материалов </template>
 
-    <div
-      data-testid="DeficitMaterial-ShipmentList-Shipments"
-      style="margin-top: 20px; display: flex; gap: 10px"
-    >
-      <button
-        data-testid="DeficitMaterial-ShipmentList-ShipmentsShow"
-        style="width: 162px; font-size: 11px"
-        @click="state.isShowShipments = !state.isShowShipments"
-      >
-        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-      </button>
-      <button
-        data-testid="DeficitMaterial-ShipmentList-ShipmentsClear"
-        style="width: 162px; font-size: 11px"
-        @click="cleanSelectedShipments"
-      >
-        Сбросить все фильтры
-      </button>
-    </div>
-
-    <div
-      data-testid="DeficitMaterial-ShipmentList-TableBlock"
-      style="width: max-content"
-    >
+    <template #default>
       <div
-        class="scroll-table table_material"
-        data-testid="DeficitMaterial-ShipmentList-TableWrapper"
+        class="deficit-material__content"
+        data-testid="DeficitMaterial-Content"
       >
-        <ShipmentList
-          v-if="state.isShowShipments && !state.loader"
-          data-testid="DeficitMaterial-ShipmentList-Table"
-          :byCustomer="['buyer']"
-          :models-include="[IzdType.cbed, IzdType.detal, IzdType.product]"
-          @unmount_set="unmount_order"
-          @unmount_clear="unmount_clear"
-          @update_data="clearAllMaterial"
-        />
-
-        <div class="typemateiral-body">
-          <h4>Фильтр по категориям</h4>
-          <div class="menu_span" @click="isShowTableFilter">
-            <span>{{
-              state.is_show_table_filter ? 'Скрыть' : 'Показать'
-            }}</span>
-          </div>
-          <TableTypeMaterial
-            v-if="!state.loader && state.is_show_table_filter"
-            data-testid="DeficitMaterial-TableTypeMaterial"
+        <div
+          class="deficit-material__body"
+          data-testid="DeficitMaterial-Content-Body"
+        >
+          <OrderFilter
+            class="deficit-material__order"
+            data-testid="DeficitMaterial-Content-Body-OrderFilter"
+            :access-type-entity="[OrderTypeEnum.buyer]"
+            :selected-ids="staticOrderIds"
+            :subtype-entity="[IzdType.material]"
+            :type-entity="stateTable.selectedTypeOrder"
+            @unmount-select="unmountSelectOrderFilter"
+            @unmount-type="unmountChangeTypeOrderFilter"
           />
-        </div>
-        <TableMaterial
-          v-if="!state.loader"
-          data-testid="DeficitMaterial-TableMaterial"
-          :type_view="'def'"
-        />
-      </div>
-      <div class="container__out-btn-control">
-        <div class="btn-control out-btn-control wh_80p">
-          <button
-            class="btn-small"
-            @click="exportExcel"
-            data-testid="DeficitMaterial-ExportExcelButton"
+
+          <div
+            class="deficit-material__filters"
+            data-testid="DeficitMaterial-Content-Body-Filters"
           >
-            Выгрузка в Excel
-          </button>
-          <button
-            class="btn-small"
-            @click="printPage"
-            data-testid="DeficitMaterial-PrintReportButton"
+            <YFilterTag
+              class="deficit-material__filter deficit-material__filter_status"
+              data-testid="DeficitMaterial-Content-Body-Filters-Status"
+              :multiply="false"
+              :options="stateTable.statusWorkings"
+              :selected-values="[stateTable.selectedStatusWorking]"
+              :title="`${$t('deficit.izd.filters.titles.status')}:`"
+              @change="unmountChangeStatusWorking"
+            />
+
+            <YFilterTag
+              class="deficit-material__filter deficit-material__filter_deficit"
+              data-testid="DeficitMaterial-Content-Body-Filters-Deficit"
+              :multiply="false"
+              :options="stateTable.enumDeficit"
+              :selected-values="[stateTable.selectedEnumDeficit]"
+              :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
+              @change="unmountChangeEnumDeficit"
+            />
+          </div>
+
+          <div
+            class="deficit-material__main"
+            data-testid="DeficitMaterial-Content-Body-Main"
           >
-            Печать отчета
-          </button>
+            <div
+              class="deficit-material__type-filter"
+              data-testid="DeficitMaterial-Content-Body-Main-TypeFilter"
+            >
+              <div
+                class="deficit-material__recources-label"
+                data-testid="DeficitMaterial-Content-Body-Main-TypeFilter-Label"
+              >
+                Выбор типа и подтипа
+              </div>
+
+              <RecourcesRepresintation
+                class="deficit-material__recources"
+                data-testid="DeficitMaterial-Content-Body-Main-TypeFilter-Recources"
+                type="contrast"
+                :is-show-entity="false"
+                :selected-subtype="subtypeEntityLabel"
+                :selected-subtype-id="stateTable.entitySubtypeId"
+                :selected-type="typeEntityLabel"
+                :selected-type-id="stateTable.entityTypeId"
+                :switches-type="[EnumEntityDeliveryItem.material]"
+                @unmount-change-entity-type="unmountChangeEntityType"
+                @unmount-change-entity-subtype="unmountChangeEntitySubType"
+                @unmount-select-subtype="unmountSelectEntitySubtype"
+                @unmount-select-type="unmountSelectEntityType"
+              />
+            </div>
+
+            <div
+              class="deficit-material__table-wrapper"
+              data-testid="DeficitMaterial-Content-Body-Main-TableWrapper"
+            >
+              <DeficitMaterialTable
+                class="deficit-material__table"
+                data-testid="DeficitMaterial-Content-Body-Main-TableWrapper-Table"
+                :items="stateTable.items"
+                :search-value="stateTable.searchValue"
+                @unmount-search="unmountSearch"
+                @unmount-scroll="callPagination"
+                @unmount-select="unmountSelectItems"
+              />
+            </div>
+          </div>
         </div>
+
+        <YButton
+          class="deficit-material__button"
+          data-testid="DeficitMaterial-Content-Button-IntoProduction"
+          size="small"
+          :disabled="isDisabledToCreateOrder"
+          @click="handleClickOnCreateOrder"
+        >
+          <template #left-icon>
+            <YIcon
+              class="deficit-material__icon"
+              data-testid="DeficitMaterial-Content-Button-IntoProduction-Icon"
+              height="16"
+              name="plus"
+              width="16"
+            />
+          </template>
+
+          <template #default> Создать заказ </template>
+        </YButton>
       </div>
-    </div>
-    <Loader v-if="state.loader" data-testid="DeficitMaterial-Loader" />
-  </div>
+
+      <ModalAddProviderOrderSupply
+        data-testid="DeficitMaterial-ModalAddProviderOrderSupply"
+        :open="state.isShowOrderSupply"
+        :selected-items="state.selectedOriginItems"
+        @unmount-close="unmountCloseModal"
+        @unmount-create="unmountCreateDelivery"
+      />
+
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
-import * as XLSX from 'xlsx';
-import print from 'print-js';
-import TableMaterial from '@/components/Sclad/DeficitMaterial/TableMaterial';
-import TableTypeMaterial from '@/components/Sclad/DeficitMaterial/TableTypeMaterial';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { reactive, ref } from 'vue';
-import { useMaterialStore } from '@/stores/material';
-import { useDeficitStore } from '@/stores/deficit';
-import { IzdType } from '@pksep/zod-shared';
+import { computed, onMounted, onUnmounted, reactive } from 'vue';
+import useDeficitMaterialTable from '@/components/Sclad/DeficitMaterial/extension/use-deficit-material-table';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import RecourcesRepresintation from '@/components/Recources/RecourcesRepresintation.vue';
+import DeficitMaterialTable from '@/components/Sclad/DeficitMaterial/DeficitMaterialTable.vue';
+import {
+  enumDeficit,
+  EnumEntityDeliveryItem,
+  IzdType,
+  ModelDeliveries,
+  OrderTypeEnum,
+  PromisePoolService,
+  statusWorkingsDeficit
+} from '@pksep/zod-shared';
+import ModalAddProviderOrderSupply from '@/components/Sclad/OrderSuppliers/ModalAddProviderOrderSupply.vue';
+import { IDeficitMaterialItem } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
+import { TRecourceEntity } from '@/components/Recources/interface/interface';
+import useMaterials from '@/api/materials';
 
-const deficitStore = useDeficitStore();
-const materialStore = useMaterialStore();
-
-const state = reactive({
-  filter_order: false,
-  all_type_order: true,
-  loader: false,
-
-  is_show_table_filter: true,
-  isShowShipments: false
+defineOptions({
+  name: 'DeficitMaterial'
 });
 
-const shipmentListRef = ref(null);
+const { fetchMaterialById } = useMaterials();
 
-const unmount_order = order => {
-  materialStore.filterMaterialBySpetification([
-    ...order.cbed_ids,
-    order.product_id,
-    order.detal_ids
-  ]);
+const props = defineProps<{
+  q?: string;
+  sTypeEntity?: EnumEntityDeliveryItem;
+  sSubtypeEntity?: string;
+  statusWorking?: statusWorkingsDeficit;
+  statusDeficit?: enumDeficit;
+  ordersIds?: string[];
+  orderType?: OrderTypeEnum;
+  entityTypeId?: string;
+  entitySubtypeId?: string;
+}>();
+
+const {
+  unmountSearch,
+  callPagination,
+  state: stateTable,
+  staticOrderIds,
+  fetchMaterials,
+  subtypeEntityLabel,
+  typeEntityLabel,
+  getTableMaterialDeficitItem,
+  unmountChangeStatusWorking,
+  unmountChangeEnumDeficit,
+  unmountChangeEntityType,
+  unmountChangeEntitySubType,
+  unmountSelectOrderFilter,
+  unmountChangeTypeOrderFilter,
+  unmountSelectEntitySubtype,
+  unmountSelectEntityType
+} = useDeficitMaterialTable({
+  decorators: {
+    fetch: calle => {
+      return async (...args) => {
+        try {
+          state.loader = true;
+
+          return await calle(...args);
+        } finally {
+          state.loader = false;
+        }
+      };
+    }
+  },
+  filters: {
+    searchValue: props.q,
+    selectedEntityType: props.sTypeEntity,
+    selectedEntitySubType: props.sSubtypeEntity
+      ? +props.sSubtypeEntity
+      : undefined,
+    selectedStatusWorking: props.statusWorking,
+    selectedEnumDeficit: props.statusDeficit,
+    selectedOrderIds: props.ordersIds
+      ? Array.isArray(props.ordersIds)
+        ? props.ordersIds.map(order => Number(order))
+        : [Number(props.ordersIds)]
+      : undefined,
+    selectedTypeOrder: props.orderType,
+    entityTypeId: +props.entityTypeId,
+    entitySubtypeId: +props.entitySubtypeId
+  }
+});
+
+const state = reactive<{
+  loader: boolean;
+  isShowOrderSupply: boolean;
+  selectedItems: IDeficitMaterialItem[];
+  selectedOriginItems: (TRecourceEntity & { myQuantity?: number })[];
+}>({
+  loader: false,
+  isShowOrderSupply: false,
+  selectedItems: [],
+  selectedOriginItems: []
+});
+
+const isDisabledToCreateOrder = computed(
+  () => state.selectedItems.length === 0
+);
+
+/**
+ * Обрабатывает закрытие модальных окон
+ */
+const unmountCloseModal = (): void => {
+  state.isShowOrderSupply = false;
 };
 
-const unmount_clear = async () => {
-  state.loader = true;
-  setTimeout(() => (state.loader = false), 1000);
-};
+/**
+ * Обрабатывает выбор элементов из таблицы
+ *
+ * Записывает форматированные данные в массив,
+ * записывает оригинальные данные с сервера в массим, добавляя количество
+ * @param items
+ */
+const unmountSelectItems = (items: IDeficitMaterialItem[]): void => {
+  const ids = items.map(item => item.id);
 
-const printPage = () => {
-  print({
-    printable: 'tablebody',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: 'Дефицит материалов',
-    ignoreElements: ['operation', 'doc', 'discription'],
-    font_size: '10pt'
+  state.selectedItems = items;
+  state.selectedOriginItems = stateTable.originItems.filter(item =>
+    ids.includes(item.id)
+  );
+
+  // Выбираем оригинальные данные из TRecourceEntity и добавляем к нему myQyuantity
+  state.selectedOriginItems = state.selectedOriginItems.map(item => {
+    const formatedItem = state.selectedItems.find(i => i.id === item.id);
+
+    if (formatedItem) {
+      const baseMeasurementId =
+        formatedItem.originUnits.find(unit => unit.isBase)?.unitTypeId || 1;
+
+      const unitItem = formatedItem.unitItems.find(
+        unit => unit.measurementId === baseMeasurementId
+      );
+
+      return {
+        ...item,
+        myQuantity: unitItem ? unitItem.myQuantity : 0
+      };
+    }
   });
 };
 
-const clearAllMaterial = async () => {
-  state.loader = true;
-  materialStore.clearMaterial();
-  await deficitStore.fetchGetAllDeficitPPM();
-  state.loader = false;
+/**
+ * Обрабатывает создание заказа
+ *
+ * Получает оригинальные данные элементов из таблицы и делает перерасчет значений
+ * @param deliver
+ */
+const unmountCreateDelivery = (deliver: ModelDeliveries): void => {
+  // Очередь в 10 одновременных выполнений
+  const pool = new PromisePoolService(10);
+  const promises = [];
+
+  const deliveryPositionList = deliver.delivery_position_list;
+
+  for (const deliveryPosition of deliveryPositionList) {
+    // Находим ModelMaterial
+    const loadedOriginItem = stateTable.originItems.find(
+      item => item.id === deliveryPosition.entityId
+    );
+
+    // Находим форматированные данные для таблицы
+    const loadedItem = stateTable.items.find(
+      item => item.id === deliveryPosition.entityId
+    );
+
+    // Проверка на пустоту
+    if (!loadedOriginItem || !loadedItem) continue;
+
+    const promiseFunc = async (): Promise<void> => {
+      // Для каждой позиции подгружаем новый ModelMaterial
+      const material = await fetchMaterialById(loadedOriginItem.id);
+
+      if (!material) return;
+
+      // Совмещаем данные из запроса на получения материала с данными из запроса на пагинацию
+      // т.к. в пагинации есть доп поля
+      const mergedMaterial = {
+        ...loadedOriginItem,
+        ...material
+      };
+
+      // Форматируем данные на основе новых значений
+      const formatedItem = getTableMaterialDeficitItem(mergedMaterial);
+
+      // Заменяем старый элемент новым
+      Object.assign(loadedItem, formatedItem);
+    };
+
+    // Добавляем функция в очередь
+    promises.push(promiseFunc);
+  }
+
+  // Запускаем выполнение функций из очереди
+  pool.runTasks(promises);
 };
 
-const exportExcel = () => {
-  const workbook = XLSX.utils.table_to_book(
-    document.getElementById('tablebody'),
-    {
-      header: ['dsf', 'fdg'],
-      sheet: 'Дефицит Материалов'
-    }
-  );
-
-  const wscols = [{ wch: 1 }, { wch: 40 }];
-  workbook.Sheets['Дефицит Материалов']['!cols'] = wscols;
-  workbook.Sheets['Дефицит Материалов']['!cols'][0] = { hidden: true };
-  workbook.Sheets['Дефицит Материалов']['!cols'][2] = { hidden: true };
-  workbook.Sheets['Дефицит Материалов']['!cols'][3] = { hidden: true };
-  workbook.Sheets['Дефицит Материалов']['!cols'][17] = { wch: 15 };
-  workbook.Sheets['Дефицит Материалов']['!cols'][18] = { hidden: true };
-
-  const wopts = {
-    bookType: 'xlsx',
-    bookSST: false,
-    type: 'base64'
-  };
-
-  const wbout = XLSX.write(workbook, wopts);
-
-  const mediaType =
-    'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
-    wbout;
-  window.location.href = mediaType;
+/**
+ * Обрабатывает клик на кнопку "Создать заказ"
+ *
+ * Открывает модальное окно заказа у поставщика
+ */
+const handleClickOnCreateOrder = (): void => {
+  state.isShowOrderSupply = true;
 };
 
-const filterOrder = (check, val) => {
-  state.all_type_order = !check;
-  materialStore.filterMaterialStatus({ status: 'order', val });
+const reset = (): void => {
+  state.selectedItems = [];
+  state.selectedOriginItems = [];
 };
 
-const filterAll = val => {
-  state.filter_order = false;
-  materialStore.filterMaterialStatus({ status: 'all', val });
-};
+onMounted(() => {
+  fetchMaterials();
+});
 
-const isShowTableFilter = () => {
-  state.is_show_table_filter = !state.is_show_table_filter;
-};
-
-const cleanSelectedShipments = async (): Promise<void> => {
-  await shipmentListRef.value?.clearFilter();
-  await clearAllMaterial();
-};
+onUnmounted(() => {
+  reset();
+});
 </script>
 
 <style scoped>
-.table_material {
+.deficit-material__content {
+  --horizontal-gap: 10px;
+
   display: flex;
-  width: fit-content;
-  height: 70vh;
-}
-.table_material > div:first-child {
-  margin-top: 10px;
-}
-table {
-  height: fit-content;
+  flex-direction: column;
+  gap: 15px;
 }
 
-.header_block {
-  display: flex;
-}
-label {
-  cursor: pointer;
-  user-select: none;
-}
-.typemateiral-body {
-  position: relative;
-  width: fit-content;
-  margin-left: 10px;
-  background: #fff;
-}
-.typemateiral-body > div {
-  background: #fff;
-}
-.typemateiral-body > .menu_span span {
-  font-weight: bold;
-  cursor: pointer;
-  text-transform: uppercase;
-}
-.typemateiral-body > .menu_span {
-  margin: 0px;
+.deficit-material__body {
+  display: grid;
+
+  gap: 15px var(--horizontal-gap, 10px);
+
+  grid-template-columns: 380px auto;
+  grid-template-rows: 44px calc(100vh - 273px);
+
+  grid-template-areas:
+    'order filter'
+    'table table';
 }
 
-.typemateiral-body > h4 {
-  margin: 0px;
+.deficit-material:has(.order-filter_open) .deficit-material__body {
+  grid-template-areas:
+    'order filter'
+    'order table';
+}
+
+.deficit-material__order {
+  grid-area: order;
+  --order-filter-table-height: calc(100vh - 326px);
+}
+
+.deficit-material__filters {
+  grid-area: filter;
+  display: flex;
+  gap: var(--horizontal-gap, 10px);
+}
+
+.deficit-material__recources-label {
+  font-size: 14px;
+  color: var(--black3);
+}
+
+.deficit-material__main {
+  --max-height-table: calc(100vh - 412px);
+  grid-area: table;
+
+  width: 100%;
+
+  display: flex;
+  gap: var(--horizontal-gap, 10px);
+  overflow: auto;
+}
+
+.deficit-material__type-filter {
+  width: 602px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 10px 1px 10px 10px;
+
+  flex-shrink: 0;
+
+  background-color: var(--white);
+  border-radius: 10px;
+}
+
+.deficit-material__table-wrapper {
+  overflow: auto;
+  background-color: var(--white);
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.deficit-material__table {
+  height: calc(100vh - 293px);
+}
+
+.deficit-material__button {
+  align-self: flex-end;
 }
 </style>

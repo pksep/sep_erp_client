@@ -80,7 +80,7 @@ const state = reactive<{
   searchString: string;
   items: T[];
 }>({
-  selectedId: null,
+  selectedId: props.selectedId || null,
   searchString: props.searchString,
   items: []
 });
@@ -101,6 +101,13 @@ watch([() => props.type, () => props.instance], () => {
   state.selectedId = null;
   state.searchString = props.searchString;
 });
+
+watch(
+  () => props.selectedId,
+  () => {
+    state.selectedId = props.selectedId;
+  }
+);
 
 const handleClick = (id: number): void => {
   if (state.selectedId !== id) {

@@ -37,6 +37,7 @@
         </div>
         <section class="deficit-cbed__section">
           <DeficitCbedTable
+            ref="deficitTable"
             class="deficit-cbed__table"
             :items="stateTable.items"
             :search-value="stateTable.searchValue"
@@ -62,10 +63,10 @@
       </div>
 
       <ModalStartProduction
-        :acess="state.hasAcess"
+        :acess="hasAccess"
         :data-testid="`DeficitCbed-StartProductionModal`"
-        :open="stateNew.isShowStartModal"
-        :parametrs="stateNew.parametrs"
+        :open="state.isShowStartModal"
+        :parametrs="state.parametrs"
         @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseModal"
       />
@@ -81,8 +82,13 @@ import {
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@pksep/zod-shared';
-import { computed, onBeforeUnmount, onMounted, reactive } from 'vue';
-import { deficitTableItems } from './deficit-table-items';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  useTemplateRef
+} from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
@@ -131,107 +137,87 @@ const {
         : [Number(props.ordersIds)]
       : undefined,
     orderType: props.orderType
+  },
+  decorators: {
+    fetch: calle => {
+      return async (...args) => {
+        try {
+          state.loader = true;
+          const res = await calle(...args);
+          return res;
+        } finally {
+          state.loader = false;
+        }
+      };
+    }
   }
 });
 
-const stateNew = reactive<{
+const state = reactive<{
   parametrs: {
     izd: any;
     type: IzdType;
   };
   selectedCbeds: IDeficitCbedTableItem[];
   isShowStartModal: boolean;
+  loader: boolean;
 }>({
   parametrs: {
     izd: [],
     type: IzdType.cbed
   },
   selectedCbeds: [],
-  isShowStartModal: false
+  isShowStartModal: false,
+  loader: false
 });
 
-const state = reactive({
-  searchString: '',
-  cbedIds: [],
-  shipmentIds: [],
-  stockIds: [],
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
+);
 
-  parametrs: null,
-
-  toProductionArr: [],
-  shipmentKey: null,
-  assemblyWorkings: [],
-
-  filteringType: OrderTypeEnum.buyer,
-
-  parametrsCbed: null,
-
-  selectIzd: null,
-
-  loader: false,
-  deficitItems: deficitTableItems,
-
-  idForSchipment: null,
-  typeForShipment: null,
-
-  selectEnumStatus: statusWorkingsDeficit.all,
-  selectEnumDeficit: enumDeficit.all,
-  statusWorkings: [],
-  deficits: [],
-  currentPage: 0,
-  checkDeficits: new Set(),
-  openPopover: {},
-  allCbed: computed(() => cbedStore.getDeficitPaginate),
-  allCbedCount: computed(() => cbedStore.getDeficitsCount),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
-  )
-});
+const deficitTable = useTemplateRef('deficitTable');
 
 const isDisabledPutIntoProductin = computed(
-  () => stateNew.selectedCbeds.length === 0
+  () => state.selectedCbeds.length === 0
 );
 
 const unmountCloseModal = (): void => {
-  stateNew.isShowStartModal = false;
+  state.isShowStartModal = false;
 };
 
 const unmountSelectCbeds = (cbeds: IDeficitCbedTableItem[]): void => {
-  stateNew.selectedCbeds = cbeds;
-};
-
-const checkAll = (val: boolean | null): void => {
-  if (val === null) return;
-  if (val) state.allCbed.forEach(user => state.checkDeficits.add(user.id));
-  else state.checkDeficits.clear();
+  state.selectedCbeds = cbeds;
 };
 
 const clearData = (): void => {
-  state.currentPage = 0;
-  checkAll(false);
   cbedStore.clearAllDeficits();
 };
 
 const unmountStartProduction = (data: IDeficitCbedTableItem[]) => {
   if (!data?.length) return;
 
-  console.log(data);
-
   data.forEach(item => {
     changeMyQuantity(item.id, Number(item.myQuantity));
   });
+
+  /**
+   * Если элементы были запущены в производство, то сбрасываем выбор старых элементов
+   */
+  if (deficitTable.value) {
+    deficitTable.value.resetSelectedItems();
+  }
 };
 
 const handlePutIntoProduction = (): void => {
-  if (!stateNew.selectedCbeds)
+  if (!state.selectedCbeds)
     return showMessage('', 'Для начала выберите сборку', 'w');
 
-  stateNew.parametrs = {
-    izd: stateNew.selectedCbeds,
+  state.parametrs = {
+    izd: state.selectedCbeds,
     type: IzdType.cbed
   };
 
-  stateNew.isShowStartModal = true;
+  state.isShowStartModal = true;
 };
 
 onMounted(async () => {

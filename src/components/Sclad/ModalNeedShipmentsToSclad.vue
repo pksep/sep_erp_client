@@ -248,7 +248,8 @@ import {
   IzdType,
   ModelCbed,
   ModelProduct,
-  EntityTypes
+  EntityTypes,
+  ModelDetal
 } from '@pksep/zod-shared';
 // import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -272,6 +273,9 @@ const type = computed(() => {
 
     case IzdType.product:
       return 'Изделие';
+
+    case IzdType.material:
+      return 'Материал';
 
     default:
       return 'Сборка';
@@ -359,11 +363,20 @@ const init = async (): Promise<void> => {
     state.allNeedsCount += belonginItem.needsForIzdSclad;
   }
 
+  for (const item of data.detals) {
+    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
+
+    const belonginItem = getItem(item, IzdType.detal);
+    state.parents.push(belonginItem);
+
+    state.allNeedsCount += belonginItem.needsForIzdSclad;
+  }
+
   state.loader = false;
 };
 
 const getItem = (
-  item: ModelProduct | ModelCbed,
+  item: ModelProduct | ModelCbed | ModelDetal,
   type: IzdType
 ): IBelonginItem => {
   const needsForIzd = getCountForIzd(item);

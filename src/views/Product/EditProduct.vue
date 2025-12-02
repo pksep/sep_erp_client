@@ -183,6 +183,10 @@ const saveProduct = async (
       const res = await productStore.updateProduct(formData);
       if (res) {
         done();
+      } else {
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       }
     }
   } else {
@@ -199,6 +203,10 @@ const saveProduct = async (
             }
           })
           .then(() => window.location.reload());
+      }, 1000);
+    } else {
+      setTimeout(() => {
+        window.location.reload();
       }, 1000);
     }
   }

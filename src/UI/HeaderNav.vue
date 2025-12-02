@@ -97,7 +97,6 @@ const context = computed(() => ({
   },
   categories: [
     MenuTypeEnum.profile,
-
     MenuTypeEnum.qrAuth,
     MenuTypeEnum.theme,
     MenuTypeEnum.options,
@@ -127,6 +126,9 @@ const transitions = (options: string): void => {
   switch (options) {
     case 'profile':
       router.push({ name: 'profile', params: { id: state.getAuth.id } });
+      break;
+    case 'help':
+      router.push('https://pksep.github.io/erp_docs');
       break;
     case 'options':
       router.push({ name: 'settings' });

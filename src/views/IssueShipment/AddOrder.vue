@@ -617,9 +617,12 @@ const changeKolForCustom = async () => {
 };
 
 const editVariable = async () => {
-  state.date_order = state.getOneShipments?.date_order;
-  state.date_shipments = state.getOneShipments?.date_shipments;
-  state.date_by_urgency = state.getOneShipments?.date_by_urgency;
+  state.date_order = new Date(state.getOneShipments?.date_order);
+  state.date_shipments = new Date(state.getOneShipments?.date_shipments);
+  state.date_by_urgency =
+    state.getOneShipments?.date_by_urgency === null
+      ? null
+      : new Date(state.getOneShipments?.date_by_urgency);
   state.kol = state.getOneShipments?.kol;
   state.bron = state.getOneShipments?.bron;
   state.base = state.getOneShipments?.base;
@@ -667,10 +670,7 @@ const editVariable = async () => {
 };
 
 const updateData = async (id = Number(route.params.id)) => {
-  const shipments = await shipmentsStore.fetchAllShipmentsById({
-    id: +id,
-    light: true
-  });
+  const shipments = await shipmentsStore.fetchAllShipmentsById(+id);
   if (!shipments) {
     state.loader = false;
     return router.push({ name: 'not-found' });
@@ -695,15 +695,15 @@ const updateData = async (id = Number(route.params.id)) => {
   state.childrensToShow = state.childrens.slice();
 };
 
-const changeDatePicter = date => {
+const changeDatePicter = (date: Date): void => {
   state.date_order = date;
 };
 
-const changeDateShipments = date => {
+const changeDateShipments = (date: Date): void => {
   state.date_shipments = date;
 };
 
-const changeDateByUrgency = date => {
+const changeDateByUrgency = (date: Date): void => {
   state.date_by_urgency = date;
 };
 
@@ -905,10 +905,9 @@ onMounted(async () => {
     await updateData();
   } else if (Number(parent_id)) {
     shipmentsStore.filterToParentShipments(Number(parent_id));
-    const parentShipment = await shipmentsStore.fetchAllShipmentsById({
-      id: Number(parent_id),
-      light: true
-    });
+    const parentShipment = await shipmentsStore.fetchAllShipmentsById(
+      Number(parent_id)
+    );
     state.shipIdForChildren = parentShipment.parent_id || parentShipment.id;
     const childrens = await shipmentsStore.fetchIncludesFolderSh({
       id: Number(parent_id),
@@ -922,9 +921,12 @@ onMounted(async () => {
     state.childrensToShow = state.childrens.slice();
     if (parentShipment) {
       state.parentShipment = parentShipment;
-      state.date_order = parentShipment.date_order;
-      state.date_shipments = parentShipment.date_shipments;
-      state.date_by_urgency = parentShipment.date_by_urgency;
+      state.date_order = new Date(parentShipment.date_order);
+      state.date_shipments = new Date(parentShipment.date_shipments);
+      state.date_by_urgency =
+        parentShipment.date_by_urgency === null
+          ? null
+          : new Date(parentShipment.date_by_urgency);
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
       state.selectUser = parentShipment.managers?.login;

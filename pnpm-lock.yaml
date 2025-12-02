@@ -24,8 +24,8 @@ importers:
         specifier: 0.1.134
         version: 0.1.134(@floating-ui/dom@1.7.4)(@floating-ui/utils@0.2.10)(@tiptap/extensions@3.11.1(@tiptap/core@3.11.1(@tiptap/pm@3.11.1))(@tiptap/pm@3.11.1))(@tiptap/pm@3.11.1)(@types/react@19.2.2)(typescript@5.6.3)(vue@3.5.25(typescript@5.6.3))
       '@pksep/zod-shared':
-        specifier: ^0.0.498
-        version: 0.0.498
+        specifier: ^0.0.501
+        version: 0.0.501
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -1189,8 +1189,8 @@ packages:
     peerDependencies:
       vue: '>=3'
 
-  '@pksep/zod-shared@0.0.498':
-    resolution: {integrity: sha512-bn+M8zEim7aCz4eMCyrgpISuIM8XtWJNYvKLceymsOXT153SElj+bP5we9Xxxf9lirW+uWZmsd4+4jkUZFdL4Q==}
+  '@pksep/zod-shared@0.0.501':
+    resolution: {integrity: sha512-CMLc2MGcl60uar3fvHId0x6USrzb4fSWlN8rtqOQKBokyLftih0k3hXFEEmT+wJi7iJv5Qy+Mcrruh4+Jbpulw==}
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
@@ -6562,7 +6562,7 @@ snapshots:
       - '@vue/composition-api'
       - typescript
 
-  '@pksep/zod-shared@0.0.498':
+  '@pksep/zod-shared@0.0.501':
     dependencies:
       '@types/lodash': 4.17.21
       lodash: 4.17.21
