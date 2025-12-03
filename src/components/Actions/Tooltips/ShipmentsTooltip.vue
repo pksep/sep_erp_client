@@ -42,7 +42,6 @@
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
-import { dateToFormat } from '@pksep/zod-shared';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
