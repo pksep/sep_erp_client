@@ -105,8 +105,8 @@
                   class="table-assembly-kits__badges"
                   disabled="disabled"
                   type="contrast-blue"
-                  :text="item.type"
                   :data-testid="`${dataTestid}-Row${item.id}-Type-Wrapper-Badges`"
+                  :text="item.type"
                 />
               </div>
             </YTableTd>
@@ -115,8 +115,8 @@
           <!-- Наборы -->
           <YTableRow
             v-for="(kit, idx) in item.kits"
-            class="table-assembly-kits__row table-assembly-kits__row_kits"
             :key="idx"
+            class="table-assembly-kits__row table-assembly-kits__row_kits"
             :data-testid="`${dataTestid}-Row${item.id}-Kit${kit.id}`"
           >
             <!-- Номер набора -->
@@ -152,8 +152,8 @@
         :data-testid="`${dataTestid}-Empty`"
       >
         <YTableTd
-          colspan="7"
           class="center"
+          colspan="7"
           :data-testid="`${dataTestid}-Empty-TableTd`"
         >
           Нет наборов
@@ -162,16 +162,16 @@
 
       <Teleport to="body">
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="state.selecetedId"
           :data-testid="`${dataTestid}-ModalCbed`"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="state.selecetedId"
           :data-testid="`${dataTestid}-ModalProduct`"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
       </Teleport>

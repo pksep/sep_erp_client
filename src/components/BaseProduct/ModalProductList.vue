@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="old-modals"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <h3 data-testid="ModalProductList-BelongingTitle">Принадлежность</h3>
     <div class="block" data-testid="ModalProductList-Block">
@@ -19,8 +19,8 @@
             </th>
             <th data-testid="ModalProductList-ProductTableHeadUnit">ЕИ</th>
             <th
-              style="width: 50px"
               data-testid="ModalProductList-ProductTableHeadQuantity"
+              style="width: 50px"
             >
               Кол-во на изделие
             </th>

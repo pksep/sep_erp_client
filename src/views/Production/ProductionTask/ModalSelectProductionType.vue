@@ -1,8 +1,8 @@
 <template>
   <YDialog
-    :data-testid="props.dataTestid"
     class="select-production-type-dialog"
     open
+    :data-testid="props.dataTestid"
     @close="emits('close')"
   >
     <YCard

@@ -19,9 +19,9 @@
           <template #left>
             <YIcon
               class="modal-create-order-supliers__icon"
+              height="40"
               name="supplier-database"
               width="40"
-              height="40"
               :data-testid="`${props.dataTestid}-Content-ProviderCard-Icon`"
             />
           </template>
@@ -37,9 +37,9 @@
           <template #left>
             <YIcon
               class="modal-create-order-supliers__icon"
+              height="40"
               name="base-of-assembly-units"
               width="40"
-              height="40"
               :data-testid="`${props.dataTestid}-Content-AssembleCard-Icon`"
             />
           </template>
@@ -55,9 +55,9 @@
           <template #left>
             <YIcon
               class="modal-create-order-supliers__icon"
+              height="40"
               name="the-base-of-the-tool"
               width="40"
-              height="40"
               :data-testid="`${props.dataTestid}-Content-ProductCard-Icon`"
             />
           </template>
@@ -73,9 +73,9 @@
           <template #left>
             <YIcon
               class="modal-create-order-supliers__icon"
+              height="40"
               name="base-detail"
               width="40"
-              height="40"
               :data-testid="`${props.dataTestid}-Content-DetalCard-Icon`"
             />
           </template>
@@ -86,17 +86,17 @@
     </DefaultTransition>
 
     <ModalAddStockOrderSupply
-      :type-item="state.typeModal"
-      :open="state.isShowStockOrder"
       :data-testid="`${props.dataTestid}-ModalAddStockOrderSupply`"
+      :open="state.isShowStockOrder"
+      :type-item="state.typeModal"
       @unmount-close="unmountCloseModal"
       @unmount-end-animation="unmountEndAnimation"
       @unmount-create-stock-order="unmountCreateStockOrder"
     />
 
     <ModalAddProviderOrderSupply
-      :open="state.isShowProviderModal"
       :data-testid="`${props.dataTestid}-ModalAddProviderOrderSupply`"
+      :open="state.isShowProviderModal"
       @unmount-close="unmountCloseModal"
       @unmount-end-animation="unmountEndAnimation"
       @unmount-create="unmountCreateDelivery"

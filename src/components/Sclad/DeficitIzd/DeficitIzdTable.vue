@@ -15,9 +15,9 @@
           >
             <YCheckbox
               v-model="state.isAllSelected"
-              size="small"
               class="deficit-izd-table__checkbox"
               data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
+              size="small"
               :disabled="isTotalSelectDiable"
               @change="handleChangeAllSelect"
             />
@@ -84,9 +84,9 @@
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
             position="top-left"
             :hint="$t('deficit.izd.table.tooltip.orderDemand')"
-            data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
           >
             {{ $t('deficit.izd.table.headers.orderDemand') }}
           </YTooltip>
@@ -112,9 +112,9 @@
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
             position="top-left"
             :hint="$t('deficit.izd.table.tooltip.minBalance')"
-            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
           >
             {{ $t('deficit.izd.table.headers.minBalance') }}
           </YTooltip>
@@ -126,9 +126,9 @@
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
             position="top-left"
             :hint="$t('deficit.izd.table.tooltip.recommendedBalance')"
-            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
           >
             {{ $t('deficit.izd.table.headers.recommendedBalance') }}
           </YTooltip>
@@ -147,9 +147,9 @@
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
             position="top-left"
             :hint="$t('deficit.izd.table.tooltip.count')"
-            data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
           >
             {{ $t('deficit.izd.table.headers.count') }}
           </YTooltip>
@@ -168,9 +168,9 @@
         >
           <YTooltip
             class="deficit-izd-table__tooltip"
+            data-testid="DeficitIzdTable-HeadRow-RealBalance-Tooltip"
             position="top-right"
             :hint="$t('deficit.izd.table.tooltip.realBalance')"
-            data-testid="DeficitIzdTable-HeadRow-RealBalance-Tooltip"
           >
             {{ $t('deficit.izd.table.headers.realBalance') }}
           </YTooltip>
@@ -180,11 +180,11 @@
 
     <template #search>
       <YSearch
-        :placeholder="$t('deficit.izd.table.search.placeholder')"
-        class="deficit-izd-table__search"
         v-model="state.seartchString"
-        show-history
+        class="deficit-izd-table__search"
         data-testid="DeficitIzdTable-Search"
+        show-history
+        :placeholder="$t('deficit.izd.table.search.placeholder')"
         @enter="handleSearch"
         @choosed="handleSearch"
       />
@@ -208,9 +208,9 @@
           >
             <YCheckbox
               v-model="product.isSelect"
-              size="small"
               class="deficit-izd-table__chekbox"
               data-testid="DeficitIzdTable-Row-Checkbox-Wrapper-Checkbox"
+              size="small"
               @change="isSelect => handleChangeSelectProduct(isSelect, product)"
               @mousedown.stop
             />
@@ -225,12 +225,12 @@
         >
           <div class="center_block">
             <YPopover
-              :is-show="statePopover.popoverOpen[product.id]"
               class="deficit-izd-table__popover"
-              @close="closePopover(product.id)"
-              :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
-              :options="product.popoverOptions"
               data-testid="DeficitIzdTable-Row-Actions-Popover"
+              :is-show="statePopover.popoverOpen[product.id]"
+              :options="product.popoverOptions"
+              :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
+              @close="closePopover(product.id)"
             />
           </div>
         </YTableTd>
@@ -293,8 +293,8 @@
         <!-- Дефицит -->
         <YTableTd
           class="deficit-izd-table__td deficit-izd-table__td_center"
-          :class="{ 'deficit-izd-table__td_deficit': product.isDeficit }"
           data-testid="DeficitIzdTable-Row-Deficit"
+          :class="{ 'deficit-izd-table__td_deficit': product.isDeficit }"
         >
           {{ product.deficit }}
         </YTableTd>
@@ -332,8 +332,8 @@
             class="deficit-izd-table__badges"
             data-testid="DeficitIzdTable-Row-Status-Badges"
             disabled
-            :type="product.statusColor"
             :text="product.status"
+            :type="product.statusColor"
           />
         </YTableTd>
 
@@ -368,10 +368,10 @@
         >
           <YInputNumber
             v-model="product.myQuantity"
-            size="small"
-            is-integer
             class="deficit-izd-table__input minor"
             data-testid="DeficitIzdTable-Row-MyQuantity-Input"
+            size="small"
+            is-integer
             @mousedown.stop
             @update:modelValue="value => handleInputCount(product, value)"
           />
@@ -388,8 +388,8 @@
         <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
         <YTableTd
           class="deficit-izd-table__td deficit-izd-table__td_center"
-          :class="{ 'deficit-izd-table__td_deficit': product.isActualDeficit }"
           data-testid="DeficitIzdTable-Row-RealBalance"
+          :class="{ 'deficit-izd-table__td_deficit': product.isActualDeficit }"
         >
           {{
             product.production_ordered +

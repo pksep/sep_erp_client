@@ -1,10 +1,10 @@
 <template>
-  <Accordion open title="Комплектация" data-testid="ComplectationTable">
+  <Accordion data-testid="ComplectationTable" title="Комплектация" open>
     <div :data-testid="props.dataTestid">
       <YTable
         v-if="state.load"
-        style="width: 100%"
         data-testid="ComplectationTable-Table-Root"
+        style="width: 100%"
       >
         <template #colspan>
           <col style="width: 120px" />
@@ -23,8 +23,8 @@
         </template>
         <template #head>
           <YHeadTableRow
-            style="height: 66px"
             data-testid="ComplectationTable-Tr-RowHeader"
+            style="height: 66px"
           >
             <YTableTh data-testid="ComplectationTable-Th-ImageAvaPath"
               >Изображение</YTableTh
@@ -49,13 +49,13 @@
               Свободное кол-во
             </YTableTh>
             <YTableTh
-              style="padding-inline: 15px"
               data-testid="ComplectationTable-Th-Demand-Task"
+              style="padding-inline: 15px"
               >Потребность по ПЗ</YTableTh
             >
             <YTableTh
-              style="padding-inline: 15px"
               data-testid="ComplectationTable-Th-Deficit-Task"
+              style="padding-inline: 15px"
               >Дефицит по ПЗ</YTableTh
             >
             <YTableTh data-testid="ComplectationTable-Th-Demand"
@@ -65,8 +65,8 @@
               Дефицит всего
             </YTableTh>
             <YTableTh
-              style="padding-inline: 10px"
               data-testid="ComplectationTable-Th-TotalQuantitySclad"
+              style="padding-inline: 10px"
             >
               Потребность по заказам покупателя
             </YTableTh>
@@ -81,20 +81,20 @@
           >
             <YTableTh
               v-if="komp.tableLabel"
-              colspan="13"
               class="table-label center"
+              colspan="13"
               :data-testid="`ComplectationTable-TableBody-TableLabel${komp.id}`"
               >{{ komp.tableLabel }}</YTableTh
             >
             <template v-else>
               <YTableTd
-                data-testid="ComplectationTable-Td-ImageAvaPath"
                 class="center_block"
+                data-testid="ComplectationTable-Td-ImageAvaPath"
               >
                 <TableImage
                   class="result-work__table-image"
-                  :ava-path="komp.avaPath"
                   :ava-alt="komp.name"
+                  :ava-path="komp.avaPath"
                 />
               </YTableTd>
               <YTableTd data-testid="ComplectationTable-Td-Designation">
@@ -107,17 +107,17 @@
                 >{{ komp.name }}</YTableTd
               >
               <YTableTd
-                data-testid="ComplectationTable-Td-Percent"
                 class="center"
+                data-testid="ComplectationTable-Td-Percent"
               >
                 <div
+                  v-if="komp.operationCount"
                   class="center_block"
                   style="gap: 10px"
-                  v-if="komp.operationCount"
                 >
                   <YCircularProgress
-                    :percent="komp.percent"
                     :data-testid="`${props.dataTestid}-CircleProgress`"
+                    :percent="komp.percent"
                   />
                   {{ komp.percent + '%' }}
                 </div>
@@ -133,8 +133,8 @@
               </YTableTd>
               <YTableTd
                 class="center"
-                :class="{ link: !!komp.operationCount }"
                 data-testid="ComplectationTable-Td-Operations"
+                :class="{ link: !!komp.operationCount }"
                 @click="openOperationPath(komp)"
               >
                 {{ komp.operationCount || '-' }}
@@ -159,15 +159,13 @@
               </YTableTd>
               <YTableTd
                 class="center"
+                data-testid="ComplectationTable-Td-Deficit-Task"
                 :class="{
                   center: true,
                   color_red: komp.availableQuantity - komp.needByProduction < 0
                 }"
-                data-testid="ComplectationTable-Td-Deficit-Task"
               >
-                {{
-                  Math.min(0, komp.availableQuantity - komp.needByProduction)
-                }}
+                {{ komp?.deficitByProductionTask }}
               </YTableTd>
               <YTableTd
                 class="center"
@@ -197,41 +195,41 @@
       />
 
       <ModalOperationPath
-        :open="state.isShowAssembleOperationPathModal"
         :assemble-id="state.assembleId"
         :data-testid="`ComplectationTable-PrintControls-ModalOperationPath${state.assembleId}`"
+        :open="state.isShowAssembleOperationPathModal"
         @unmount-close="unmountOperationPath"
       />
 
       <ModalOperationPathMetaloworking
+        :data-testid="`ComplectationTable-OperationPathMetal${state.keyOperationPathModal}`"
         :metaloworking-id="state.metalloworkingId"
         :open="state.showOperationPathModal"
-        :data-testid="`ComplectationTable-OperationPathMetal${state.keyOperationPathModal}`"
         @unmount-close="unmountOperationPath"
       />
 
       <ModalCbed
-        :open="state.isShowCbedModal"
         :id="state.entityId"
-        @unmount="unmountModalInfo"
         :data-testid="`${props.dataTestid}-ModalCbed`"
+        :open="state.isShowCbedModal"
+        @unmount="unmountModalInfo"
       />
 
       <ModalDetal
+        v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
         :id="state.entityId"
         @unmount="unmountModalInfo"
-        v-if="state.entityType === ActionEntityTypes.detal && state.entityId"
         :data-testid="`${props.dataTestid}-ModalDetal`"
       />
 
       <ModalMaterialInformation
+        v-if="state.entityType === ActionEntityTypes.material && state.entityId"
+        :id="Number(state.entityId)"
+        :data-testid="`${props.dataTestid}-ModalMaterial`"
         :open="
           state.entityType === ActionEntityTypes.material && state.entityId
         "
-        v-if="state.entityType === ActionEntityTypes.material && state.entityId"
         @close="unmountModalInfo"
-        :id="Number(state.entityId)"
-        :data-testid="`${props.dataTestid}-ModalMaterial`"
       />
     </div>
   </Accordion>
@@ -244,10 +242,12 @@ import { useCbedStore } from '@/stores/cbed';
 import { IComplectationTableProps } from '@/components/Assembly/interfaces/interfaces';
 import {
   ActionEntityTypes,
+  calculateByMeasurementRate,
   IzdType,
   ModelCbed,
   ModelDetal,
   ModelTechProcess,
+  moreMinusNum,
   returnKolvoCreateWorking
 } from '@pksep/zod-shared';
 import { useAssembleStore } from '@/stores/assemble';
@@ -277,7 +277,8 @@ const productionTaskStore = useProductionTaskStore();
 const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<IComplectationTableProps>(), {
-  dataTestid: 'ComplectationTable-Accordion'
+  dataTestid: 'ComplectationTable-Accordion',
+  collected: 0
 });
 
 const { allEdizm } = storeToRefs(edizmStore);
@@ -285,6 +286,7 @@ const { allEdizm } = storeToRefs(edizmStore);
 const state = reactive({
   load: false,
   needByParent: 0,
+  collectedParent: 0,
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   isShowAssembleOperationPathModal: false,
@@ -391,8 +393,22 @@ const getMesureShortName = (id: number | undefined): string => {
   return name;
 };
 
+const calculateDeficitByProductionTask = (
+  entity: any,
+  needsBySpecification: number
+): number => {
+  return (
+    moreMinusNum(entity.quantity - entity.in_kit) -
+    moreMinusNum(state.needByParent - state.collectedParent) *
+      needsBySpecification
+  );
+};
+
 onMounted(async () => {
   if (!props.entity) return false;
+
+  state.collectedParent =
+    props.entityType === ActionEntityTypes.detal ? 0 : props.collected;
 
   const promises = [];
 
@@ -424,11 +440,11 @@ onMounted(async () => {
     state.komplect.push({ tableLabel: 'Сборочная единица (Тип Сб)' });
     if (props.entity.listCbed) {
       try {
-        const cb = props.entity.listCbed;
+        const listCbed = props.entity.listCbed;
 
-        for (const iz of cb) {
+        for (const listCbedItem of listCbed) {
           const cbed = await cbedStore.getOneCbEdById({
-            id: iz.id
+            id: listCbedItem.id
           });
           if (!cbed) continue;
 
@@ -438,19 +454,23 @@ onMounted(async () => {
           const percent = getPercentComplect(techProcesses, cbed);
 
           state.komplect.push({
-            id: iz.id,
+            id: listCbedItem.id,
             type: 'СБ',
-            designation: iz.designation,
-            name: iz.name,
-            quantity: iz.quantity,
-            units: getMesureShortName(iz.measureId),
+            designation: listCbedItem.designation,
+            name: listCbedItem.name,
+            quantity: listCbedItem.quantity,
+            units: getMesureShortName(listCbedItem.measureId),
             avaPath: cbed.ava_path,
             quantityAll: cbed.quantity,
-            needByProduction: iz.quantity * state.needByParent,
-            shipmentsKolvo: state.shipmentQuantity * iz.quantity,
+            needByProduction: listCbedItem.quantity * state.needByParent,
+            shipmentsKolvo: state.shipmentQuantity * listCbedItem.quantity,
             dificit: cbed.deficit,
-            productionOrdered: state.productionOrdered * iz.quantity,
+            productionOrdered: state.productionOrdered * listCbedItem.quantity,
             operationCount: techProcesses.operations.length,
+            deficitByProductionTask: calculateDeficitByProductionTask(
+              cbed,
+              listCbedItem.quantity
+            ),
             availableQuantity: Math.max(cbed.quantity - cbed.in_kit, 0),
             percent
           });
@@ -463,9 +483,9 @@ onMounted(async () => {
     if (props.entity.listDetal) {
       try {
         const det = props.entity.listDetal;
-        for (const iz of det) {
+        for (const listDetalItem of det) {
           const detal = await detalStore.getOneDetal({
-            id: iz.id,
+            id: listDetalItem.id,
             modelsInclude: []
           });
           if (!detal) continue;
@@ -477,19 +497,23 @@ onMounted(async () => {
           const percent = getPercentComplect(techProcesses, detal);
 
           state.komplect.push({
-            id: iz.id,
+            id: listDetalItem.id,
             type: 'Д',
             avaPath: detal.ava_path,
-            designation: iz.designation,
-            name: iz.name,
-            quantity: iz.quantity,
-            units: getMesureShortName(iz.measureId),
+            designation: listDetalItem.designation,
+            name: listDetalItem.name,
+            quantity: listDetalItem.quantity,
+            units: getMesureShortName(listDetalItem.measureId),
             quantityAll: detal.quantity,
-            shipmentsKolvo: state.shipmentQuantity * iz.quantity,
+            shipmentsKolvo: state.shipmentQuantity * listDetalItem.quantity,
             dificit: detal.deficit,
-            needByProduction: iz.quantity * state.needByParent,
-            productionOrdered: state.productionOrdered * iz.quantity,
+            needByProduction: listDetalItem.quantity * state.needByParent,
+            productionOrdered: state.productionOrdered * listDetalItem.quantity,
             operationCount: techProcesses.operations.length,
+            deficitByProductionTask: calculateDeficitByProductionTask(
+              detal,
+              listDetalItem.quantity
+            ),
             availableQuantity: Math.max(detal.quantity - detal.in_kit, 0),
             percent
           });
@@ -503,40 +527,54 @@ onMounted(async () => {
     });
     if (props.entity.listPokDet) {
       try {
-        const pd = props.entity.listPokDet;
+        const listPokDet = props.entity.listPokDet;
 
-        for (const iz of pd) {
-          const mat = await materialStore.fetchGetOneMaterial({
-            id: iz.id,
+        for (const listPokDetItem of listPokDet) {
+          const material = await materialStore.fetchGetOneMaterial({
+            id: listPokDetItem.id,
             light: true
           });
-          if (!mat) continue;
+          if (!material) continue;
 
           let avaPath = '';
 
-          if (mat.documents && mat.documents.length > 0) {
-            mat.documents.forEach(doc => {
+          if (material.documents && material.documents.length > 0) {
+            material.documents.forEach(doc => {
               if (doc.ava) {
                 avaPath = doc.path;
               }
             });
           }
 
-          const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
+          const convertRate = calculateByMeasurementRate(
+            material.units_measurement,
+            listPokDetItem.measureId
+          );
+
+          const listItemQuantity = convertRate
+            ? Math.ceil(listPokDetItem.quantity / convertRate)
+            : 0;
+
+          const shipmentsKolvo =
+            state.shipmentQuantity * listPokDetItem.quantity;
           state.komplect.push({
-            id: iz.id,
+            id: listPokDetItem.id,
             type: 'ПД',
             avaPath,
-            designation: iz.designation,
-            name: iz.name,
-            quantity: iz.quantity,
-            units: getMesureShortName(iz.measureId),
-            quantityAll: mat.quantity,
-            needByProduction: iz.quantity * state.needByParent,
+            designation: listPokDetItem.designation,
+            name: listPokDetItem.name,
+            quantity: listPokDetItem.quantity,
+            units: getMesureShortName(listPokDetItem.measureId),
+            quantityAll: material.quantity,
+            needByProduction: listPokDetItem.quantity * state.needByParent,
             shipmentsKolvo: shipmentsKolvo,
-            dificit: mat.deficit,
+            dificit: material.deficit,
             productionOrdered: 0,
-            availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
+            deficitByProductionTask: calculateDeficitByProductionTask(
+              material,
+              listItemQuantity
+            ),
+            availableQuantity: Math.max(material.quantity - material.in_kit, 0)
           });
         }
       } catch (e) {
@@ -547,40 +585,54 @@ onMounted(async () => {
   state.komplect.push({ tableLabel: 'Расходные материалы (Тип РМ)' });
   if (props.entity.materialList) {
     try {
-      const ml = props.entity.materialList;
+      const materialList = props.entity.materialList;
 
-      for (const iz of ml) {
-        const mat = await materialStore.fetchGetOneMaterial({
-          id: iz.id,
+      for (const materialListItem of materialList) {
+        const material = await materialStore.fetchGetOneMaterial({
+          id: materialListItem.id,
           light: true
         });
-        if (!mat) continue;
+        if (!material) continue;
 
         let avaPath = '';
 
-        if (mat.documents && mat.documents.length > 0) {
-          mat.documents.forEach(doc => {
+        if (material.documents && material.documents.length > 0) {
+          material.documents.forEach(doc => {
             if (doc.ava) {
               avaPath = doc.path;
             }
           });
         }
 
-        const shipmentsKolvo = state.shipmentQuantity * iz.quantity;
+        const convertRate = calculateByMeasurementRate(
+          material.units_measurement,
+          materialListItem.measureId
+        );
+
+        const listItemQuantity = convertRate
+          ? Math.ceil(materialListItem.quantity / convertRate)
+          : 0;
+
+        const shipmentsKolvo =
+          state.shipmentQuantity * materialListItem.quantity;
         state.komplect.push({
-          id: iz.id,
+          id: materialListItem.id,
           type: 'РМ',
-          designation: iz.designation,
-          name: iz.name,
+          designation: materialListItem.designation,
+          name: materialListItem.name,
           avaPath,
-          quantity: iz.quantity,
-          units: getMesureShortName(iz.measureId),
-          quantityAll: mat.quantity,
+          quantity: materialListItem.quantity,
+          units: getMesureShortName(materialListItem.measureId),
+          quantityAll: material.quantity,
           shipmentsKolvo: shipmentsKolvo,
-          dificit: mat.deficit,
+          dificit: material.deficit,
           productionOrdered: 0,
-          needByProduction: iz.quantity * state.needByParent,
-          availableQuantity: Math.max(mat.quantity - mat.in_kit, 0)
+          needByProduction: materialListItem.quantity * state.needByParent,
+          deficitByProductionTask: calculateDeficitByProductionTask(
+            material,
+            listItemQuantity
+          ),
+          availableQuantity: Math.max(material.quantity - material.in_kit, 0)
         });
       }
     } catch (e) {

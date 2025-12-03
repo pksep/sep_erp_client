@@ -1,7 +1,7 @@
 <template>
   <AssemblyTemplate
-    :type="AssemblyTableTypeEnum.assemblySclad"
     data-testid="AssemblySclad"
+    :type="AssemblyTableTypeEnum.assemblySclad"
   />
 </template>
 

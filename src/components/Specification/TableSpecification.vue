@@ -14,36 +14,36 @@
         >
           <th
             class="table-yui-kit__th colored"
-            width="10%"
             data-testid="TableSpecification-Thead-Number"
+            width="10%"
           >
             №
           </th>
           <th
             class="table-yui-kit__th colored"
-            width="25%"
             data-testid="TableSpecification-Thead-Designation"
+            width="25%"
           >
             Обозначение
           </th>
           <th
             class="table-yui-kit__th colored"
-            width="40%"
             data-testid="TableSpecification-Thead-Name"
+            width="40%"
           >
             Наименование
           </th>
           <th
             class="table-yui-kit__th colored"
-            width="10%"
             data-testid="TableSpecification-Thead-Ez"
+            width="10%"
           >
             Ед.
           </th>
           <th
             class="table-yui-kit__th colored"
-            width="15%"
             data-testid="TableSpecification-Thead-Quantity"
+            width="15%"
           >
             Кол-во
           </th>
@@ -65,8 +65,8 @@
             >
               <td
                 class="table-yui-kit__td table-specification__colored-th"
-                :data-testid="`TableSpecification-TableRowHead-Title${idy}`"
                 colspan="5"
+                :data-testid="`TableSpecification-TableRowHead-Title${idy}`"
               >
                 {{ specification.title }}
               </td>
@@ -85,41 +85,41 @@
                   :data-testid="`TableSpecification-DraggableTable${idy}`"
                 >
                   <Draggable
-                    :list="specification.entities"
-                    :group="{ name: `entities`, pull: false, put: false }"
-                    :disabled
+                    handle=".table-yui-kit__draggable"
                     item-key="order"
                     tag="tbody"
-                    handle=".table-yui-kit__draggable"
                     :data-testid="`TableSpecification-DraggableTable-Body${idy}`"
+                    :disabled
+                    :group="{ name: `entities`, pull: false, put: false }"
+                    :list="specification.entities"
                     @change="unmountChangeDraggable"
                   >
                     <template #item="{ element: entity, index: index }">
                       <template v-if="entity">
                         <tr
-                          class="table-yui-kit__tr table-yui-kit__draggable"
                           :key="entity.id"
+                          class="table-yui-kit__tr table-yui-kit__draggable"
                           @click="clickFn(specification.type, entity.id)"
                           :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
                         >
                           <td
                             class="table-yui-kit__td"
-                            :data-testid="`TableSpecification-TableEntity-TableDataIndex${entity.id}`"
                             width="10%"
+                            :data-testid="`TableSpecification-TableEntity-TableDataIndex${entity.id}`"
                           >
                             {{ index + 1 }}
                           </td>
                           <td
-                            :data-testid="`TableSpecification-TableEntity-TableDataDesignation${entity.id}`"
                             class="table-yui-kit__td"
                             width="25%"
+                            :data-testid="`TableSpecification-TableEntity-TableDataDesignation${entity.id}`"
                           >
                             {{ entity.designation }}
                           </td>
                           <td
                             class="table-yui-kit__td table-yui-kit__td_text-start"
-                            :data-testid="`TableSpecification-TableEntity-TableDataName${entity.id}`"
                             width="40%"
+                            :data-testid="`TableSpecification-TableEntity-TableDataName${entity.id}`"
                           >
                             {{ entity.name }}
                             <AlertTriangle
@@ -130,8 +130,8 @@
                           </td>
                           <td
                             class="table-yui-kit__td"
-                            :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
                             width="10%"
+                            :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
                           >
                             <span
                               :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
@@ -141,8 +141,8 @@
                           </td>
                           <td
                             class="table-yui-kit__td table-yui-kit__td-center"
-                            :data-testid="`TableSpecification-TableEntity-TableDataQuantity${entity.id}`"
                             width="15%"
+                            :data-testid="`TableSpecification-TableEntity-TableDataQuantity${entity.id}`"
                           >
                             {{ entity.quantity }}
                           </td>
@@ -160,21 +160,21 @@
   </div>
 
   <ModalCbed
+    :id="state.parametrs.cbedId"
     :data-testid="`ModalCbed`"
     :open="state.isShowCbedModal"
-    :id="state.parametrs.cbedId"
     @unmount="unmountCloseModal"
   />
   <ModalDetal
-    :data-testid="`ModalDetal`"
     v-if="!!state.parametrs.detalId"
     :id="state.parametrs.detalId"
+    :data-testid="`ModalDetal`"
     @unmount="state.parametrs.detalId = null"
   />
   <ModalMaterialInformation
-    :open="Boolean(state.parametrs.materialId)"
     :id="state.parametrs.materialId"
     :data-testid="`ModalMaterialInformation`"
+    :open="Boolean(state.parametrs.materialId)"
     @unmount-close="state.parametrs.materialId = null"
   />
 </template>

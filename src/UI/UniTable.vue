@@ -1,8 +1,8 @@
 <template>
   <div class="uni-table__wrapper" :data-testid="`${props.dataTestid}-Wrapper`">
     <YTable
-      :class="`uni-table__table ${props.data.type}`"
       ref="tableRef"
+      :class="`uni-table__table ${props.data.type}`"
       :data-testid="`${props.dataTestid}-Table`"
       @unmount-scroll="unmountScroll"
     >
@@ -19,11 +19,11 @@
             >
               <YCheckbox
                 v-if="item.label === 'checkbox'"
-                size="small"
                 v-model="allCheckedValue"
+                size="small"
                 @change="handleCheckAll"
-                :disabled="props.data.body.length === 0"
                 :data-testid="`${props.dataTestid}-Thead-Checkbox`"
+                :disabled="props.data.body.length === 0"
               />
               <template v-else>
                 {{ $tt(`${props.translationPrefix}.${item.label}`) }}
@@ -34,10 +34,10 @@
       </template>
       <template #search>
         <YSearch
-          class="large-table__search"
           v-model="state.searchString"
-          :placeholder="props.data.placeholder"
+          class="large-table__search"
           show-history
+          :placeholder="props.data.placeholder"
           @enter="unmountSearch"
         />
       </template>
@@ -59,8 +59,8 @@
               :data-testid="`${props.dataTestid}-TableCell-${entity.label}`"
             >
               <div
-                class="uni-table-checkbox__wrapper"
                 v-if="entity.label === 'checkbox'"
+                class="uni-table-checkbox__wrapper"
               >
                 <YCheckbox
                   size="small"

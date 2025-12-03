@@ -1,8 +1,8 @@
 <template>
   <UserContactInfo
     class="requisits-contact-info"
-    :can-create="(isEdit || isCreated) && hasAccess"
     data-testid="UsersBlock-Block-2-ContactInfo-2"
+    :can-create="(isEdit || isCreated) && hasAccess"
     @unmount-create="unmountsCreateAdditionalInfo"
   >
     <UserRowInfo
@@ -20,10 +20,10 @@
 
         <template v-else>
           <YInput
-            class="requisits-contact-info__row-input minor"
-            placeholder="Введите номер"
             v-model="user.requisites[0].value"
+            class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
+            placeholder="Введите номер"
           />
         </template>
       </template>
@@ -44,10 +44,10 @@
 
         <template v-else>
           <YInput
-            class="requisits-contact-info__row-input minor"
-            placeholder="Введите адрес"
             v-model="user.requisites[4].value"
+            class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
+            placeholder="Введите адрес"
           />
         </template>
       </template>
@@ -68,10 +68,10 @@
 
         <template v-else>
           <YInput
-            class="requisits-contact-info__row-input minor"
-            placeholder="Введите адрес"
             v-model="user.requisites[3].value"
+            class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
+            placeholder="Введите адрес"
           />
         </template>
       </template>
@@ -92,19 +92,19 @@
 
         <template v-else>
           <YInput
-            class="requisits-contact-info__row-input minor"
-            placeholder="Введите почту"
             v-model="user.requisites[1].value"
+            class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
+            placeholder="Введите почту"
           />
         </template>
       </template>
     </UserRowInfo>
 
     <UserRowInfo
+      ref="userRowInfoRef"
       data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
       :can-edit="!isShow && hasAccess"
-      ref="userRowInfoRef"
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[2]?.title.type)
@@ -117,10 +117,10 @@
 
         <template v-else>
           <YInput
-            class="requisits-contact-info__row-input minor"
-            placeholder="Введите ник"
             v-model="user.requisites[2].value"
+            class="requisits-contact-info__row-input minor"
             data-testid="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
+            placeholder="Введите ник"
           />
         </template>
       </template>
@@ -129,8 +129,8 @@
     <UserRowInfo
       v-for="(info, idx) in optionalRequisited"
       :key="idx"
-      can-delete
       type="additional"
+      can-delete
       :can-edit="!isShow && hasAccess"
       :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}`"
       @unmount-delete="unmountsDeleteAdditionalInfo(info)"
@@ -143,9 +143,9 @@
         <template v-else>
           <YDropdown
             class="requisits-contact-info__row-dropdown requisits-contact-info__row-dropdown_default requisits-contact-info__row-dropdown_small"
-            :options="optionsRequisits"
-            :default-option="$tt('staff.requisites', info.title.type)"
             :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-dropdown`"
+            :default-option="$tt('staff.requisites', info.title.type)"
+            :options="optionsRequisits"
             @change="type => unmountsChangeRequisitType(info, type)"
           />
         </template>
@@ -158,10 +158,10 @@
 
         <template v-else>
           <YInput
-            class="requisits-contact-info__row-input minor"
-            :placeholder="getPlaceholderType(info.title.type)"
             v-model="info.value"
+            class="requisits-contact-info__row-input minor"
             :data-testid="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
+            :placeholder="getPlaceholderType(info.title.type)"
           />
         </template>
       </template>

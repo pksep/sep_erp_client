@@ -2,9 +2,9 @@
   <div>
     <div class="select_company_filters">
       <FilterType
+        is="companyType"
         label="По типу:"
         placeholder="Тип:"
-        is="companyType"
         @change="unmountFilterTypes"
       />
       <Filter
@@ -26,8 +26,8 @@
               <div class="table-yui-kit__wrapp">
                 <YCheckbox
                   size="small"
-                  :modelValue="isCheckedAll()"
                   :disabled="isDisabledTotalCheckbox"
+                  :modelValue="isCheckedAll()"
                   @update:modelValue="checked => checkFileAll(checked)"
                 />
               </div>
@@ -45,9 +45,9 @@
 
         <template #search>
           <YSearch
+            v-model="state.searchString"
             class="select-company-table__search"
             placeholder="Поиск по наименованию"
-            v-model="state.searchString"
             @enter="keySearch"
             show-history
           />
@@ -55,9 +55,9 @@
 
         <template #body>
           <YTableRow
-            class="select-company-table__row"
             v-for="company in filteredCompanies"
             :key="company.id"
+            class="select-company-table__row"
             @click="checkCompany(company)"
           >
             <YTableTd class="select-company-table__td">
@@ -85,22 +85,22 @@
                   v-if="company.type.includes(EnumCompanyType.buyer)"
                   text="Покупатель"
                   type="green"
-                  readonly
                   disabled
+                  readonly
                 />
                 <YBadges
                   v-if="company.type.includes(EnumCompanyType.provider)"
                   text="Поставщик"
                   type="blue"
-                  readonly
                   disabled
+                  readonly
                 />
                 <YBadges
                   v-if="company.type.includes(EnumCompanyType.dealer)"
                   text="Дилер"
                   type="violet"
-                  readonly
                   disabled
+                  readonly
                 />
                 <YBadges
                   v-if="company.type.length === 0"
@@ -116,13 +116,13 @@
     </div>
 
     <YButton
-      size="small"
       class="add_button"
+      size="small"
       @click="setSelected"
       :disabled="!state.checkedCompanies.length"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
+        <YIcon height="16" name="plus" width="16" />
       </template>
       Добавить
     </YButton>

@@ -1,8 +1,8 @@
 <template>
   <TemplateRightModal
     v-bind="props"
-    width="758px"
     class="modal-workers-for-izd"
+    width="758px"
     :data-testid="`${props.dataTestid}`"
     :is-active-action="isCanSave"
     :loader="state.loader"
@@ -39,8 +39,8 @@
             </div>
 
             <CopyIcon
-              :content="props.izd?.designation"
               class="modal-workers-for-izd__tooltip"
+              :content="props.izd?.designation"
             />
           </div>
 
@@ -63,8 +63,8 @@
             </div>
 
             <CopyIcon
-              :content="props.izd?.name"
               class="modal-workers-for-izd__tooltip"
+              :content="props.izd?.name"
             />
           </div>
 
@@ -125,8 +125,8 @@
 
           <WorkersForIzdTable
             class="modal-workers-for-izd__table"
-            :orders="stateTable.items"
             :data-testid="`${props.dataTestid}-Content-Block-Table`"
+            :orders="stateTable.items"
             @unmount-select="unmountSelect"
             @unmount-change="unmountChange"
           />
@@ -142,16 +142,16 @@
         <YButton
           class="modal-workers-for-izd__button"
           type="outline"
-          :disabled="!isCanArchive"
           :data-testid="`${props.dataTestid}-RightButtons-Archive`"
+          :disabled="!isCanArchive"
           @click="unmountOpenDialog"
         >
           <template #left-icon>
             <YIcon
               class="modal-workers-for-izd__icon"
+              height="16"
               name="archive"
               width="16"
-              height="16"
               :data-testid="`${props.dataTestid}-RightButtons-Archive-Icon`"
             />
           </template>

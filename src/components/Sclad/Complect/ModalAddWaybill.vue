@@ -2,8 +2,8 @@
   <ModalRight
     v-bind="props"
     @unmount-close="closeModal"
-    :data-testid="props.dataTestid"
     width="1880px"
+    :data-testid="props.dataTestid"
   >
     <template #title v-if="!!state.ass">
       Накладная на комплектацию
@@ -14,7 +14,7 @@
       v-if="state.loader"
       data-testid="ModalAddWaybill-ControlButtons-Loader"
     />
-    <div :id="`tablebody${state.ass?.id}`" v-else>
+    <div v-else :id="`tablebody${state.ass?.id}`">
       <div
         v-if="state.ass"
         class="row1"
@@ -160,14 +160,14 @@
                     style="height: 45px; padding: 6px 12px"
                   >
                     <YInputNumber
-                      style="width: 74px"
                       v-model="state.myCount"
-                      :min="1"
-                      :max="state.maxMeKol"
                       class="minor"
                       data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"
                       size="small"
+                      style="width: 74px"
                       is-integer
+                      :max="state.maxMeKol"
+                      :min="1"
                     />
                   </YTableTd>
                   <YTableTd class="center" style="height: 45px">
@@ -176,8 +176,8 @@
                       :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
                     >
                       <YCircularProgress
-                        :percent="getPrecentComplect(state.ass)"
                         :data-testid="`${props.dataTestid}-CircleProgress`"
+                        :percent="getPrecentComplect(state.ass)"
                       />
                       {{ getPrecentComplect(state.ass) + '%' }}
                     </div>
@@ -254,9 +254,9 @@
                     >
                       <YCheckbox
                         @update:model-value="addShipments(item.id)"
-                        :model-value="item.id === state.activeShipmentId"
-                        :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxSelect`"
                         size="small"
+                        :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}CheckboxSelect`"
+                        :model-value="item.id === state.activeShipmentId"
                       />
                     </div>
                   </YTableTd>
@@ -304,9 +304,9 @@
                     >
                       <YCheckbox
                         @update:model-value="addShipments(-1)"
-                        :model-value="state.activeShipmentId === -1"
                         data-testid="ModalAddWaybill-ShipmentDetailsTable-ScladSetCheckbox"
                         size="small"
+                        :model-value="state.activeShipmentId === -1"
                       />
                     </div>
                   </YTableTd>
@@ -322,9 +322,9 @@
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalRow"
                 >
                   <YTableTh
-                    data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalQuantityLabel"
-                    colspan="6"
                     class="th-blue"
+                    colspan="6"
+                    data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalQuantityLabel"
                   >
                     Всего: {{ state.allKolvo }}
                   </YTableTh>
@@ -333,9 +333,9 @@
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-StockOrdersHeadingRow"
                 >
                   <YTableTh
+                    class="th-blue"
                     colspan="6"
                     data-testid="ModalAddWaybill-ShipmentDetailsTable-StockOrdersLabel"
-                    class="th-blue"
                   >
                     Заказы склада
                   </YTableTh>
@@ -374,9 +374,9 @@
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalLeftToDoRow"
                 >
                   <YTableTh
-                    data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalLeftToDoLabel"
-                    colspan="6"
                     class="th-blue"
+                    colspan="6"
+                    data-testid="ModalAddWaybill-ShipmentDetailsTable-TotalLeftToDoLabel"
                   >
                     Всего: {{ state.allKolvoLeftToDo }}
                   </YTableTh>
@@ -390,15 +390,15 @@
           >
             <h3>Медиа</h3>
             <MediaSlider
-              :data="state.documents"
-              style="width: 451px"
               data-testid="ModalAddWaybill-MediaSlider"
+              style="width: 451px"
+              :data="state.documents"
             />
 
             <div>
               <h3
-                style="margin-block: 15px 10px"
                 data-testid="ModalAddWaybill-Comment-label"
+                style="margin-block: 15px 10px"
               >
                 Комментарии:
               </h3>
@@ -416,8 +416,8 @@
 
         <div
           v-if="!state.miniLoader"
-          data-testid="ModalAddWaybill-MiniLoader"
           class="complectation"
+          data-testid="ModalAddWaybill-MiniLoader"
         >
           <h3 data-testid="ModalAddWaybill-Complectation-Header">
             Комплектация
@@ -463,63 +463,63 @@
                   >
                     <YTableTh rowspan="2" />
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-NumberColumn"
+                      rowspan="2"
                     >
                       №
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-ImageColumn"
+                      rowspan="2"
                     >
                       Изображение
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-DesignationColumn"
+                      rowspan="2"
                     >
                       Обозначение
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-NameColumn"
+                      rowspan="2"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-QuantityPerUnitColumn"
+                      rowspan="2"
                     >
                       Кол-во на ед.
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       class="tooltip"
                       data-testid="ModalAddWaybill-CbedTable-NeedColumn"
+                      rowspan="2"
                     >
                       Потребность
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-CollectedSetsColumn"
+                      rowspan="2"
                     >
                       Скомплектованные наборы
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-DeficitColumn"
+                      rowspan="2"
                     >
                       Дефицит по комплектации
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-ScladNeedColumn"
+                      rowspan="2"
                     >
                       Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-TotalDeficitColumn"
+                      rowspan="2"
                     >
                       Общий дефицит
                     </YTableTh>
@@ -530,8 +530,8 @@
                       На складе
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-CbedTable-StatusColumn"
+                      rowspan="2"
                     >
                       Статус <br />(со склада, деф. сборок)
                     </YTableTh>
@@ -546,38 +546,38 @@
                     data-testid="ModalAddWaybill-CbedTable-SecondHeaderRow"
                   >
                     <YTableTh
-                      data-testid="ModalAddWaybill-CbedTable-FreeQuantityColumn"
                       class="th-color-blue border-left"
+                      data-testid="ModalAddWaybill-CbedTable-FreeQuantityColumn"
                     >
                       Свободное кол-во
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-CbedTable-QuantityColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-CbedTable-QuantityColumn"
                     >
                       Кол-во
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-CbedTable-InKitsColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-CbedTable-InKitsColumn"
                     >
                       В наборах
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-CbedTable-LocationColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-CbedTable-LocationColumn"
                     >
                       Место
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-CbedTable-OrderedColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-CbedTable-OrderedColumn"
                     >
                       Заказано
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-CbedTable-CompletionPercentageColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-CbedTable-CompletionPercentageColumn"
                     >
                       Готовность в %
                     </YTableTh>
@@ -596,9 +596,10 @@
                       @click.stop="togglePopover(`cbed${cbed.id}`)"
                     >
                       <YPopover
+                        tooltip="Документы, примечание и др."
+                        :data-testid="`${props.dataTestid}-Popover${cbed.id}`"
                         :is-show="state.openPopoverId === `cbed${cbed.id}`"
                         @close="() => (state.openPopoverId = null)"
-                        :data-testid="`${props.dataTestid}-Popover${cbed.id}`"
                         :options="[
                           {
                             value: 'Документы',
@@ -618,7 +619,6 @@
                             function: () => returnShipmentsDateModal(cbed)
                           }
                         ]"
-                        tooltip="Документы, примечание и др."
                       />
                     </YTableTd>
                     <YTableTd
@@ -633,8 +633,8 @@
                     >
                       <TableImage
                         class="img_preload"
-                        :ava-path="cbed?.ava_path"
                         :ava-alt="cbed?.name"
+                        :ava-path="cbed?.ava_path"
                         :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-Image`"
                       />
                     </YTableTd>
@@ -751,17 +751,17 @@
                     >
                       <YBadges
                         v-if="cbed.production_ordered"
-                        :text="trueStatus()"
                         type="green"
-                        readonly
                         disabled
+                        readonly
+                        :text="trueStatus()"
                       />
                       <YBadges
                         v-else
-                        :text="falseStatus()"
                         type="orange"
-                        readonly
                         disabled
+                        readonly
+                        :text="falseStatus()"
                       />
                     </YTableTd>
                     <!-- Статус -->
@@ -781,8 +781,8 @@
                         :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
                       >
                         <YCircularProgress
-                          :percent="cbed.assemble?.precentCreated || 0"
                           :data-testid="`${props.dataTestid}-CircleProgress`"
+                          :percent="cbed.assemble?.precentCreated || 0"
                         />
                         {{ cbed.assemble?.precentCreated || 0 }}%
                       </div>
@@ -830,69 +830,69 @@
                   >
                     <YTableTh rowspan="2" />
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-NumberColumn"
+                      rowspan="2"
                     >
                       №
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-ImageColumn"
+                      rowspan="2"
                     >
                       Изображение
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-DesignationColumn"
+                      rowspan="2"
                     >
                       Обозначение
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-NameColumn"
+                      rowspan="2"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-QuantityPerUnitColumn"
+                      rowspan="2"
                     >
                       Кол-во на ед.
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       class="th_showZagParam"
                       data-testid="ModalAddWaybill-DetailsTable-ZagParamColumn"
+                      rowspan="2"
                     >
                       Параметры заготовки
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-MaterialColumn"
+                      rowspan="2"
                     >
                       Материал
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-NeedColumn"
+                      rowspan="2"
                     >
                       Потребность
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-DeficitColumn"
+                      rowspan="2"
                     >
                       Дефицит по комплектации
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-ScladNeedColumn"
+                      rowspan="2"
                     >
                       Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-TotalDeficitColumn"
+                      rowspan="2"
                     >
                       Общий дефицит
                     </YTableTh>
@@ -903,8 +903,8 @@
                       На складе
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-DetailsTable-StatusColumn"
+                      rowspan="2"
                     >
                       Статус <br />(со склада, деф. деталей)
                     </YTableTh>
@@ -919,38 +919,38 @@
                     data-testid="ModalAddWaybill-DetailsTable-SecondHeaderRow"
                   >
                     <YTableTh
-                      data-testid="ModalAddWaybill-DetailsTable-FreeQuantityColumn"
                       class="th-color-blue border-left"
+                      data-testid="ModalAddWaybill-DetailsTable-FreeQuantityColumn"
                     >
                       Свободное кол-во
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-DetailsTable-QuantityColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-DetailsTable-QuantityColumn"
                     >
                       Кол-во
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-DetailsTable-InKitsColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-DetailsTable-InKitsColumn"
                     >
                       В наборах
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-DetailsTable-LocationColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-DetailsTable-LocationColumn"
                     >
                       Место
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-DetailsTable-OrderedColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-DetailsTable-OrderedColumn"
                     >
                       Заказано
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-DetailsTable-CompletionPercentageColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-DetailsTable-CompletionPercentageColumn"
                     >
                       Готовность в %
                     </YTableTh>
@@ -966,9 +966,10 @@
                   >
                     <YTableTd @click.stop="togglePopover(`det${det.id}`)">
                       <YPopover
+                        tooltip="Документы, примечание и др."
+                        :data-testid="`${props.dataTestid}-Popover${det.id}`"
                         :is-show="state.openPopoverId === `det${det.id}`"
                         @close="() => (state.openPopoverId = null)"
-                        :data-testid="`${props.dataTestid}-Popover${det.id}`"
                         :options="[
                           {
                             value: 'Документы',
@@ -989,7 +990,6 @@
                               returnShipmentsDateModal(det, EntityTypes.detal)
                           }
                         ]"
-                        tooltip="Документы, примечание и др."
                       />
                     </YTableTd>
                     <YTableTd
@@ -1004,8 +1004,8 @@
                     >
                       <TableImage
                         class="img_preload"
-                        :ava-path="det.ava_path"
                         :ava-alt="det?.name"
+                        :ava-path="det.ava_path"
                         :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-Image`"
                       />
                     </YTableTd>
@@ -1039,8 +1039,8 @@
                       :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ZagParamCell`"
                     >
                       <TableZag
-                        :characteristics="det?.workpiece_characterization"
                         data-testid="ModalAddWaybill-DetailsTable-RowZagParamTable"
+                        :characteristics="det?.workpiece_characterization"
                       />
                     </YTableTd>
                     <!-- Параметры Заготовки -->
@@ -1127,17 +1127,17 @@
                     >
                       <YBadges
                         v-if="det.production_ordered"
-                        :text="trueStatus()"
                         type="green"
-                        readonly
                         disabled
+                        readonly
+                        :text="trueStatus()"
                       />
                       <YBadges
                         v-else
-                        :text="falseStatus()"
                         type="orange"
-                        readonly
                         disabled
+                        readonly
+                        :text="falseStatus()"
                       />
                     </YTableTd>
                     <!-- Статус со склада -->
@@ -1156,8 +1156,8 @@
                         :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
                       >
                         <YCircularProgress
-                          :percent="det.metaloworking?.precentCreated || 0"
                           :data-testid="`${props.dataTestid}-CircleProgress`"
+                          :percent="det.metaloworking?.precentCreated || 0"
                         />
                         {{ det.metaloworking?.precentCreated || 0 }}%
                       </div>
@@ -1199,44 +1199,44 @@
                   >
                     <YTableTh rowspan="2" />
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-NumberColumn"
+                      rowspan="2"
                     >
                       №
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-NameColumn"
+                      rowspan="2"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-QuantityPerUnitColumn"
+                      rowspan="2"
                     >
                       Кол-во на ед.
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-NeedColumn"
+                      rowspan="2"
                     >
                       Потребность
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-DeficitColumn"
+                      rowspan="2"
                     >
                       Дефицит по комплектации
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-ScladNeedColumn"
+                      rowspan="2"
                     >
                       Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-TotalDeficitColumn"
+                      rowspan="2"
                     >
                       Общий дефицит
                     </YTableTh>
@@ -1247,8 +1247,8 @@
                       На складе
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-PurchasedDetailsTable-StatusColumn"
+                      rowspan="2"
                     >
                       Статус <br />(со склада, деф. сборок)
                     </YTableTh>
@@ -1263,32 +1263,32 @@
                     data-testid="ModalAddWaybill-PurchasedDetailsTable-SecondHeaderRow"
                   >
                     <YTableTh
-                      data-testid="ModalAddWaybill-PurchasedDetailsTable-QuantityColumn"
                       class="th-color-blue border-left"
+                      data-testid="ModalAddWaybill-PurchasedDetailsTable-QuantityColumn"
                     >
                       Кол-во
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-PurchasedDetailsTable-LocationColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-PurchasedDetailsTable-LocationColumn"
                     >
                       Место
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-PurchasedDetailsTable-OrderedQuantityColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-PurchasedDetailsTable-OrderedQuantityColumn"
                     >
                       Заказано кол-во
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-PurchasedDetailsTable-PlannedArrivalDateColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-PurchasedDetailsTable-PlannedArrivalDateColumn"
                     >
                       Дата планируемого прихода
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-PurchasedDetailsTable-SupplierOrdersColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-PurchasedDetailsTable-SupplierOrdersColumn"
                     >
                       Заказы поставщиков
                     </YTableTh>
@@ -1305,11 +1305,12 @@
                       @click.stop="togglePopover(`materialPok${mat.id}`)"
                     >
                       <YPopover
+                        tooltip="Документы и примечание"
+                        :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                         :is-show="
                           state.openPopoverId === `materialPok${mat.id}`
                         "
                         @close="() => (state.openPopoverId = null)"
-                        :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                         :options="[
                           {
                             value: 'Документы',
@@ -1321,7 +1322,6 @@
                             function: () => openDescription(mat.description)
                           }
                         ]"
-                        tooltip="Документы и примечание"
                       />
                     </YTableTd>
                     <YTableTd
@@ -1400,17 +1400,17 @@
                     >
                       <YBadges
                         v-if="mat.delivery_ordered"
-                        :text="trueStatus()"
                         type="green"
-                        readonly
                         disabled
+                        readonly
+                        :text="trueStatus()"
                       />
                       <YBadges
                         v-else
-                        :text="falseStatus()"
                         type="orange"
-                        readonly
                         disabled
+                        readonly
+                        :text="falseStatus()"
                       />
                     </YTableTd>
                     <!-- Статус -->
@@ -1470,44 +1470,44 @@
                   >
                     <YTableTh rowspan="2" />
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-NumberColumn"
+                      rowspan="2"
                     >
                       №
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-NameColumn"
+                      rowspan="2"
                     >
                       Наименование
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-QuantityPerUnitColumn"
+                      rowspan="2"
                     >
                       Кол-во на ед.
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-NeedColumn"
+                      rowspan="2"
                     >
                       Потребность
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-DeficitColumn"
+                      rowspan="2"
                     >
                       Дефицит по комплектации
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-ScladNeedColumn"
+                      rowspan="2"
                     >
                       Потребность по заказам склада
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-TotalDeficitColumn"
+                      rowspan="2"
                     >
                       Общий дефицит
                     </YTableTh>
@@ -1518,8 +1518,8 @@
                       На складе
                     </YTableTh>
                     <YTableTh
-                      rowspan="2"
                       data-testid="ModalAddWaybill-MaterialsTable-StatusColumn"
+                      rowspan="2"
                     >
                       Статус <br />(со склада, деф. сборок)
                     </YTableTh>
@@ -1534,32 +1534,32 @@
                     data-testid="ModalAddWaybill-MaterialsTable-SecondHeaderRow"
                   >
                     <YTableTh
-                      data-testid="ModalAddWaybill-MaterialsTable-QuantityColumn"
                       class="th-color-blue border-left"
+                      data-testid="ModalAddWaybill-MaterialsTable-QuantityColumn"
                     >
                       Кол-во
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-MaterialsTable-LocationColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-MaterialsTable-LocationColumn"
                     >
                       Место
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-MaterialsTable-OrderedQuantityColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-MaterialsTable-OrderedQuantityColumn"
                     >
                       Заказано кол-во
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-MaterialsTable-PlannedArrivalDateColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-MaterialsTable-PlannedArrivalDateColumn"
                     >
                       Дата планируемого прихода
                     </YTableTh>
                     <YTableTh
-                      data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
                       class="th-color-blue"
+                      data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
                     >
                       Заказы поставщиков
                     </YTableTh>
@@ -1574,9 +1574,10 @@
                   >
                     <YTableTd @click.stop="togglePopover(`mat${mat.id}`)">
                       <YPopover
+                        tooltip="Документы и примечание"
+                        :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                         :is-show="state.openPopoverId === `mat${mat.id}`"
                         @close="() => (state.openPopoverId = null)"
-                        :data-testid="`${props.dataTestid}-Popover${mat.id}`"
                         :options="[
                           {
                             value: 'Документы',
@@ -1588,7 +1589,6 @@
                             function: () => openDescription(mat.description)
                           }
                         ]"
-                        tooltip="Документы и примечание"
                       />
                     </YTableTd>
                     <YTableTd
@@ -1657,17 +1657,17 @@
                     >
                       <YBadges
                         v-if="mat.delivery_ordered"
-                        :text="trueStatus()"
                         type="green"
-                        readonly
                         disabled
+                        readonly
+                        :text="trueStatus()"
                       />
                       <YBadges
                         v-else
-                        :text="falseStatus()"
                         type="orange"
-                        readonly
                         disabled
+                        readonly
+                        :text="falseStatus()"
                       />
                     </YTableTd>
                     <YTableTd
@@ -1701,14 +1701,14 @@
         />
         <div
           v-if="!state.miniLoader && props.typeOpen !== 'see'"
+          id="btnelement"
           class="action-buttons"
           data-testid="ModalAddWaybill-ControlButtons-Container"
-          id="btnelement"
         >
           <YButton
+            data-testid="ModalAddWaybill-ControlButtons-CancelButton"
             type="outline"
             @click="closeModal"
-            data-testid="ModalAddWaybill-ControlButtons-CancelButton"
           >
             Отменить
           </YButton>
@@ -1720,20 +1720,20 @@
           </YButton>
           <div>
             <YButton
+              data-testid="ModalAddWaybill-ControlButtons-PrintButton"
               type="outline"
               @click="printInit"
-              data-testid="ModalAddWaybill-ControlButtons-PrintButton"
             >
               <template v-slot:left-icon>
-                <YIcon :width="16" :height="16" name="printer" />
+                <YIcon name="printer" :height="16" :width="16" />
               </template>
               Печать
             </YButton>
             <YButton
-              type="outline"
               v-if="state.hasAcess"
-              @click="createWaybill"
               data-testid="ModalAddWaybill-ControlButtons-CreateIncomeButton"
+              type="outline"
+              @click="createWaybill"
             >
               Создать приход
             </YButton>
@@ -1743,15 +1743,15 @@
             >
               <YTooltip
                 hint="Вы не можете скомплектовать набор из-за недостатка комплектующих"
+                hint-class="button-tooltip"
                 position="top-right"
                 :is-can-show="!state.isCanCompletations"
-                hint-class="button-tooltip"
               >
                 <YButton
+                  data-testid="ModalAddWaybill-ControlButtons-CompleteSetButton"
                   type="outline"
                   @click="createComplectKit"
                   :disabled="!state.isCanCompletations"
-                  data-testid="ModalAddWaybill-ControlButtons-CompleteSetButton"
                 >
                   Скомплектовать
                 </YButton>
@@ -1764,63 +1764,63 @@
 
     <!-- Modals -->
     <ModalOperationPathMetaloworking
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps?.id}`"
       :metaloworkingId="state.metalProps?.id"
       :open="state.isShowMetalloworkinOperationModal"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps?.id}`"
       @unmount-close="unmountOperationPathMo"
     />
     <ModalOperationPath
-      :open="!!state.assemblyProps"
       :assemble-id="state.assemblyProps?.id"
+      :open="!!state.assemblyProps"
       @unmount-close="state.assemblyProps = null"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
-      :key="state.shipmentKey"
       :id="state.idForSchipment"
-      :type="state.typeForShipment"
+      :key="state.shipmentKey"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalShipmentsToIzed${state.idForSchipment}`"
+      :type="state.typeForShipment"
     />
     <ModalAttachFileComponent
-      v-model="state.itemFiles"
       v-if="state.itemFiles && state.showModalOpenFile"
+      v-model="state.itemFiles"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOpenFile`"
       @close="state.showModalOpenFile = false"
     />
     <ModalDescription
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
       :open="state.modalDescription"
       :parametrs="state.description"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
       @close="state.modalDescription = false"
     />
     <ModalDetal
-      :open="!!state.modalDetalId"
-      @unmount="state.modalDetalId = null"
       :id="state.modalDetalId"
       :data-testid="`OstatkPCBD-ModalDetal${state.modalDetalId}`"
+      :open="!!state.modalDetalId"
+      @unmount="state.modalDetalId = null"
     />
     <ModalCbed
-      :open="!!state.modalCbedId"
       :id="state.modalCbedId"
-      @unmount="state.modalCbedId = null"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.modalCbedId}`"
+      :open="!!state.modalCbedId"
+      @unmount="state.modalCbedId = null"
     />
     <ModalMaterialInformation
-      :open="!!state.modalMaterialId"
-      @close="state.modalMaterialId = null"
       :id="state.modalMaterialId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalMaterial${state.modalMaterialId}`"
+      :open="!!state.modalMaterialId"
+      @close="state.modalMaterialId = null"
     />
     <ModalShipments
-      :open="state.isShowShipmentModal"
-      :id-shipments="state.shipmentsId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalShipments${state.shipmentsId}`"
+      :id-shipments="state.shipmentsId"
+      :open="state.isShowShipmentModal"
       @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
-      :stock-order-id="state.selectWorkerId"
-      :open="state.isShowWorkerModal"
       data-testid="ModalAddWaybill-ControlButtons-ModalWorker"
+      :open="state.isShowWorkerModal"
+      :stock-order-id="state.selectWorkerId"
       @unmount-close="unmountCloseWorkerModal"
     />
     <ModalComing
@@ -1832,18 +1832,18 @@
       }"
     />
     <ModalNeedShipmentsToSclad
-      :open="state.isShowBelongin"
       :id="state.selectIzd?.id"
-      :type="state.typeSelectIzd"
       :acess="state.hasAcess"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
+      :open="state.isShowBelongin"
+      :type="state.typeSelectIzd"
       @unmount-close="unmountCloseModal"
     />
 
     <ModalAddWaybill
       type-open="add"
-      :open="state.isShowAddWaybillModal"
       :assembly-id="state.selectedAssembleId"
+      :open="state.isShowAddWaybillModal"
       @close="unmountCloseModal"
     />
   </ModalRight>

@@ -67,6 +67,9 @@ export const useDeficitIzdTable = (
     itemsTotalCount: 0
   });
 
+  // используется для первой иницилизации фильтра по заказам, при переходе на страницу с сохраненными query параметрами
+  const staticOrderIds = options?.filters?.ordersIds || [];
+
   watch(
     [
       () => state.searchString,
@@ -116,10 +119,7 @@ export const useDeficitIzdTable = (
           state.shipmentsIds.forEach(id => {
             promises.push(
               (async () => {
-                const shipments = await fetchAllShipmentsById({
-                  id,
-                  light: true
-                });
+                const shipments = await fetchAllShipmentsById(id);
 
                 if (shipments) {
                   shipmentsList.push(shipments);
@@ -295,6 +295,7 @@ export const useDeficitIzdTable = (
 
   return {
     state,
+    staticOrderIds,
     fetchProductDeficit,
     callPagination,
     clearPagination,

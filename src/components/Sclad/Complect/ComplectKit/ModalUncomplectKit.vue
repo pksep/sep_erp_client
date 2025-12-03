@@ -1,9 +1,9 @@
 <template>
   <ModalRight
     v-bind="filteredProps"
+    width="758px"
     :data-testid="props.dataTestid"
     @unmount-close="closeModal"
-    width="758px"
   >
     <template #title>Разкомплектовка</template>
     <template #default>
@@ -21,17 +21,17 @@
           >
             <div data-testid="ModalUncomplectKit-AssemblyName">
               <span
-                data-testid="ModalUncomplectKit-Cbed-Name-Label"
                 class="title"
+                data-testid="ModalUncomplectKit-Cbed-Name-Label"
                 >Наименование:
               </span>
               <span data-testid="ModalUncomplectKit-Cbed-Name">{{
                 state.assembly?.cbed?.name
               }}</span>
               <YCopyIcon
+                data-testid="ModalUncomplectKit-Cbed-Name-CopyIcon"
                 style="min-width: 24px"
                 :content="state.assembly?.cbed?.name"
-                data-testid="ModalUncomplectKit-Cbed-Name-CopyIcon"
               />
             </div>
             <div data-testid="ModalUncomplectKit-AssemblyDesignation">
@@ -44,9 +44,9 @@
                 state.assembly?.cbed?.designation
               }}</span>
               <YCopyIcon
+                data-testid="ModalUncomplectKit-Cbed-Designation-CopyIcon"
                 style="min-width: 24px"
                 :content="state.assembly?.cbed?.designation"
-                data-testid="ModalUncomplectKit-Cbed-Designation-CopyIcon"
               />
             </div>
           </div>
@@ -89,9 +89,9 @@
               </template>
               <template #body>
                 <YTableRow
-                  :data-testid="`ModalUncomplectKit-AssemblyTableRow${item.id}`"
                   v-for="(item, inx) of state.assemblyKits"
                   :key="inx"
+                  :data-testid="`ModalUncomplectKit-AssemblyTableRow${item.id}`"
                 >
                   <YTableTd
                     class="cetner"
@@ -120,14 +120,14 @@
                     :data-testid="`ModalUncomplectKit-AssemblyTableKitInput${item.id}`"
                   >
                     <YInputNumber
-                      size="small"
+                      v-model="item.uncomplectQuntity"
                       class="minor"
-                      is-integer
+                      size="small"
                       style="width: 140px"
+                      is-integer
+                      :disabled="item.kolvo_collected < 1"
                       :max="item.kolvo_collected"
                       :min="0"
-                      :disabled="item.kolvo_collected < 1"
-                      v-model="item.uncomplectQuntity"
                     />
                   </YTableTd>
                 </YTableRow>
@@ -158,11 +158,11 @@
 
           <YButton
             class="template-item-modal__button"
+            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             :disabled="
               !state.hasAcess ||
               state.assemblyKits.every(ass => !Number(ass.uncomplectQuntity))
             "
-            :data-testid="`${props.dataTestid}-Bottom-ButtonsCenter-Save`"
             @click="startToWokring()"
           >
             Разкомплектовать

@@ -9,7 +9,6 @@
     </h4>
     <YTable
       @unmount-scroll="callPagination"
-      :data-testid="`${props.dataTestid}-Table`"
       class="revision__table-pagination"
       :column-count="
         state.revisionTableItems.header[0].include.includes(props.typeObject)
@@ -20,23 +19,24 @@
             ? 4
             : 3
       "
+      :data-testid="`${props.dataTestid}-Table`"
     >
       <template #colspan>
         <col
-          style="width: 130px"
           v-if="
             state.revisionTableItems.header[0].include.includes(
               props.typeObject
             ) || state.revisionTableItems.header[0].include.length === 0
           "
+          style="width: 130px"
         />
         <col
-          style="width: 115px"
           v-if="
             state.revisionTableItems.header[1].include.includes(
               props.typeObject
             ) || state.revisionTableItems.header[1].include.length === 0
           "
+          style="width: 115px"
         />
         <col />
         <col style="width: 80px" />
@@ -55,9 +55,9 @@
                 item.include.length === 0
               "
               :class="`${transformToClasses(item.label, ['revision', 'table'])}`"
+              :colspan="state.revisionTableItems.header.length - i <= 1 ? 2 : 1"
               :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
               :rowspan="state.revisionTableItems.header.length - i >= 2 ? 2 : 1"
-              :colspan="state.revisionTableItems.header.length - i <= 1 ? 2 : 1"
             >
               {{ $tt(item.label) }}
             </YTableTh>
@@ -66,16 +66,16 @@
 
         <YTableRow data-testid="TableRevisionPagination-TableRow-Header">
           <YTableTh
-            scope="col"
             class="revision__table-pagination-current blue"
             data-testid="TableRevisionPagination-TableHead-current"
+            scope="col"
           >
             {{ $tt('revision.table.current') }}
           </YTableTh>
           <YTableTh
-            scope="col"
             class="revision__table-pagination-actual blue"
             data-testid="TableRevisionPagination-TableHead-actual"
+            scope="col"
           >
             {{ $tt('revision.table.actual') }}
           </YTableTh>
@@ -84,11 +84,11 @@
 
       <template #search>
         <YSearch
-          :placeholder="props.searchStringPlaceholder"
-          show-history
           v-model="state.searchString"
-          @enter="keySearch"
           data-testid="TableRevisionPagination-SearchInput"
+          show-history
+          :placeholder="props.searchStringPlaceholder"
+          @enter="keySearch"
         />
       </template>
 
@@ -152,8 +152,8 @@
             <YInputNumber
               class="table-input"
               size="small"
-              :min="0"
               is-integer
+              :min="0"
               :model-value="Number(item.quantity)"
               @update:model-value="setValue"
               @keyup.enter="updateQuantity(item, state.tempQuantity)"
@@ -165,11 +165,11 @@
       </template>
     </YTable>
     <YDialog
-      :open="state.openDialog"
-      @close="state.openDialog = false"
-      width="492px"
       class="table__revision-table__dialog"
       data-testid="TableRevisionPagination-ConfirmDialog"
+      width="492px"
+      :open="state.openDialog"
+      @close="state.openDialog = false"
     >
       <h3
         class="table__revision-table__dialog-title"
@@ -188,18 +188,18 @@
         data-testid="TableRevisionPagination-ConfirmDialog-Buttons"
       >
         <YButton
-          type="secondary"
-          size="small"
           data-testid="TableRevisionPagination-ConfirmDialog-Exit"
+          size="small"
+          type="secondary"
           @click="state.openDialog = false"
           >{{ $tt('dialogButtons.exit') }}</YButton
         >
         <YButton
-          type="primary"
+          data-testid="TableRevisionPagination-ConfirmDialog-Approve"
           size="small"
+          type="primary"
           @click="unmountPrompt"
           @keyup.enter="unmountPrompt"
-          data-testid="TableRevisionPagination-ConfirmDialog-Approve"
           >{{ $tt('dialogButtons.approve') }}
         </YButton>
       </div>

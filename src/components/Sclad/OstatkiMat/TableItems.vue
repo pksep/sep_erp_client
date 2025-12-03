@@ -1,7 +1,7 @@
 <!-- @TODO компонент не работает. нужно объявить функции getRowspanCount getUnit getBalanceDate и тд из миксина -->
 <template>
   <div class="table_body" :data-testid="props.dataTestid">
-    <table style="margin-left: 20px" data-testid="TableItems-Table">
+    <table data-testid="TableItems-Table" style="margin-left: 20px">
       <tbody class="fixed_table_10" data-testid="TableItems-Tbody">
         <tr>
           <th data-testid="TableItems-THeader-Name">Наименование</th>
@@ -39,11 +39,11 @@
       <tbody v-for="item of props.items" :key="item.id">
         <tr>
           <td
+            class="td-row"
             style="width: 100px"
+            :data-testid="`TableItems-TableCell-Name${item.id}`"
             :rowspan="getRowspanCount(item)"
             @click="e => setObject(item, e.target)"
-            class="td-row"
-            :data-testid="`TableItems-TableCell-Name${item.id}`"
           >
             {{ item.name }}
           </td>

@@ -3,10 +3,10 @@
     v-bind="props"
     @unmount-close="closeModal"
     class="right-menu-modal"
-    :data-testid="props.dataTestid"
     width="587px"
+    :data-testid="props.dataTestid"
   >
-    <div class="contact-modal" v-if="state.entity">
+    <div v-if="state.entity" class="contact-modal">
       <div
         class="contact-modal-content"
         :data-testid="`${props.dataTestid}-Content`"
@@ -27,13 +27,13 @@
           >
             Создание нового контакта
           </h3>
-          <h3 :data-testid="`${props.dataTestid}-ContentEdit-Title`" v-else>
+          <h3 v-else :data-testid="`${props.dataTestid}-ContentEdit-Title`">
             Редактирование контакта
           </h3>
         </div>
         <div
-          class="short-information__informations"
           v-if="!state.isEdit"
+          class="short-information__informations"
           :data-testid="`${props.dataTestid}-Short-Information`"
         >
           <div
@@ -71,8 +71,8 @@
         </div>
 
         <div
-          class="contact-modal-content__inputs"
           v-if="state.isEdit"
+          class="contact-modal-content__inputs"
           :data-testid="`${props.dataTestid}-Inputs`"
         >
           <div class="contact-modal-content__inputs__attention">
@@ -83,8 +83,8 @@
             </label>
 
             <YCheckbox
-              v-model="state.entity.attention"
               id="attention"
+              v-model="state.entity.attention"
               :data-testid="`${props.dataTestid}-Checkbox-Attention`"
             />
           </div>
@@ -108,24 +108,24 @@
 
         <h4>Контактные данные</h4>
         <RequisiteTable
-          :editable="state.isEdit"
           v-model="state.entity.requisites"
           :data-testid="`${props.dataTestid}-RequisiteTable`"
+          :editable="state.isEdit"
         />
         <h4>Описание/Примечание</h4>
         <YTextarea
-          class="contact-modal-content__textarea initial"
           v-model="state.entity.description"
+          class="contact-modal-content__textarea initial"
+          :data-testid="`${props.dataTestid}-Textarea-Description`"
           :placeholder="primetchPlaceholder"
           :readonly="!state.isEdit"
-          :data-testid="`${props.dataTestid}-Textarea-Description`"
         />
 
         <h4>Компании</h4>
         <AttachCompanyComponent
-          :editable="state.isEdit"
           v-model="state.entity.companies"
           :data-testid="`${props.dataTestid}-AttachCompany`"
+          :editable="state.isEdit"
         />
       </div>
 
@@ -147,7 +147,7 @@
             :data-testid="`${props.dataTestid}-Button-Edit`"
           >
             <template #left-icon>
-              <YIcon :width="16" :height="16" name="editing" />
+              <YIcon name="editing" :height="16" :width="16" />
             </template>
 
             <template #default> Редактировать </template>

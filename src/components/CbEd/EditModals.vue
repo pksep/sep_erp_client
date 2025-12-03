@@ -2,27 +2,27 @@
   <div :data-testid="`${props.dataTestid}-EditModals`">
     <ModalCbed
       :id="state.parametrsCbed.id"
-      :open="state.parametrsCbed.isShow"
       :data-testid="`${props.dataTestid}-ModalCbed`"
+      :open="state.parametrsCbed.isShow"
       @unmount="unmountCloseModal"
     />
     <ModalDetal
-      :key="state.parametrsDetal.key"
       v-if="state.parametrsDetal.id"
       :id="state.parametrsDetal.id"
+      :key="state.parametrsDetal.key"
       :data-testid="`${props.dataTestid}-ModalDetal`"
     />
     <ModalMaterialInformation
-      :open="state.parametrsMaterial.id"
       :id="state.parametrsMaterial.id"
       :data-testid="`${props.dataTestid}-ModalMaterialInformation`"
+      :open="state.parametrsMaterial.id"
       @unmount-close="unmountCloseModal"
     />
     <ModalComplect
       v-if="state.show_complect_modal && props.izd"
       :key="props.parametrsDetal.key"
-      :parametrs="{ type: props.typeIzd, entity: props.izd }"
       :data-testid="`${props.dataTestid}-ModalComplect`"
+      :parametrs="{ type: props.typeIzd, entity: props.izd }"
     />
   </div>
 </template>

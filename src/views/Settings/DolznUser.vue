@@ -6,21 +6,21 @@
       <div class="dolzn-user__column">
         <TableDolzn
           ref="tableRef"
-          :choosed-role
           class="dolzn-user__table"
+          :choosed-role
           :roles="allRoles"
           @unmount-choose="handleChoose"
         />
 
         <div class="dolzn-user__buttons">
           <YButton
-            :disabled="!state.hasAcess"
             class="dolzn-user__button"
             size="small"
+            :disabled="!state.hasAcess"
             @click="handleCreate"
           >
             <template #left-icon>
-              <YIcon name="plus16" :width="16" :height="16" />
+              <YIcon name="plus16" :height="16" :width="16" />
             </template>
 
             <template #default>Добавить</template>
@@ -29,26 +29,26 @@
           {{ state.paramters }}
 
           <YButton
-            :disabled="!state.isCanChange"
             class="dolzn-user__button"
             size="small"
+            :disabled="!state.isCanChange"
             @click="handleEdit"
           >
             <template #left-icon>
-              <YIcon name="editing" :width="16" :height="16" />
+              <YIcon name="editing" :height="16" :width="16" />
             </template>
 
             <template #default>Редактировать</template>
           </YButton>
 
           <YButton
-            :disabled="!state.isCanChange"
             class="dolzn-user__button"
             size="small"
+            :disabled="!state.isCanChange"
             @click="handleDelete"
           >
             <template #left-icon>
-              <YIcon name="archive" :width="16" :height="16" />
+              <YIcon name="archive" :height="16" :width="16" />
             </template>
 
             <template #default>Архив</template>

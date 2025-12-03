@@ -2,44 +2,44 @@
   <div :data-testid="props.dataTestid">
     <div :data-testid="`${props.dataTestid}-Block`">
       <h3
-        :data-testid="`${props.dataTestid}-Header-Editor`"
         v-if="props.inEditor"
         class="in-editor"
+        :data-testid="`${props.dataTestid}-Header-Editor`"
       >
         Комплектация
       </h3>
-      <h3 :data-testid="`${props.dataTestid}-Header-Order`" v-else>
+      <h3 v-else :data-testid="`${props.dataTestid}-Header-Order`">
         Комплектация заказа {{ props.selectProduct?.articl }}
       </h3>
       <YButton
-        :data-testid="`${props.dataTestid}-Button-Full`"
         class="specification__btns-full"
         size="small"
         type="outline"
+        :data-testid="`${props.dataTestid}-Button-Full`"
         @click="openModalComplect"
       >
         Полная спецификация
       </YButton>
-      <div :data-testid="`${props.dataTestid}-Table-Container`" id="table">
+      <div id="table" :data-testid="`${props.dataTestid}-Table-Container`">
         <TableSpecification
-          :data-testid="`${props.dataTestid}-Table-Spec`"
           ref="refTableSpecification"
+          :data-testid="`${props.dataTestid}-Table-Spec`"
           :table-specification="state.tableSpecification"
           :type="ActionEntityTypes.cbed"
         />
       </div>
       <YButton
-        :data-testid="`${props.dataTestid}-Print-Button`"
-        class="print-btn small"
-        @click="printComplit"
         v-if="!props.inEditor"
+        class="print-btn small"
+        :data-testid="`${props.dataTestid}-Print-Button`"
+        @click="printComplit"
       >
         <template #left-icon>
           <YIcon
-            :data-testid="`${props.dataTestid}-Printer-Icon`"
-            width="16"
             height="16"
             name="printer"
+            width="16"
+            :data-testid="`${props.dataTestid}-Printer-Icon`"
           />
         </template>
         Печать
@@ -47,10 +47,10 @@
     </div>
   </div>
   <ModalComplect
-    :data-testid="`${props.dataTestid}-Modal-Complect`"
     v-if="state.showComplectModal"
-    :type="ActionEntityTypes.product"
     :id="props.selectProduct?.id"
+    :data-testid="`${props.dataTestid}-Modal-Complect`"
+    :type="ActionEntityTypes.product"
     @unmount="state.showComplectModal = false"
   />
 </template>

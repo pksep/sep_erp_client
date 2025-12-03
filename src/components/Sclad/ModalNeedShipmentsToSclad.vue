@@ -1,8 +1,8 @@
 <template>
   <ModalRight
     v-bind="props"
-    width="1255px"
     class="modal-need-shipments-to-sclad"
+    width="1255px"
     @unmount-close="unmountClose"
     :loader="state.loader"
   >
@@ -20,23 +20,23 @@
           </div>
 
           <YTooltip
-            position="top-right"
             class="modal-need-shipments-to-sclad__tooltip"
             hint="Копировать"
+            position="top-right"
           >
             <YIcon
               class="modal-need-shipments-to-sclad__copy"
+              height="24"
               name="copy"
               width="24"
-              height="24"
               @click="copyToClipboard(state.izd?.name)"
             />
           </YTooltip>
         </div>
 
         <div
-          class="modal-need-shipments-to-sclad__label"
           v-if="props.type !== IzdType.product"
+          class="modal-need-shipments-to-sclad__label"
         >
           <div class="modal-need-shipments-to-sclad__label-title">
             Обозначение:
@@ -47,15 +47,15 @@
           </div>
 
           <YTooltip
-            position="top-right"
             class="modal-need-shipments-to-sclad__tooltip"
             hint="Копировать"
+            position="top-right"
           >
             <YIcon
               class="modal-need-shipments-to-sclad__copy"
+              height="24"
               name="copy"
               width="24"
-              height="24"
               @click="copyToClipboard(state.izd?.designation)"
             />
           </YTooltip>
@@ -66,55 +66,55 @@
             <template #head>
               <YHeadTableRow class="modal-need-shipments-to-sclad__head-row">
                 <YTableTh
-                  rowspan="2"
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_number"
+                  rowspan="2"
                 >
                   №
                 </YTableTh>
 
                 <YTableTh
-                  rowspan="2"
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_popover"
+                  rowspan="2"
                 />
 
                 <YTableTh
-                  rowspan="2"
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_type"
+                  rowspan="2"
                 >
                   Тип
                 </YTableTh>
 
                 <YTableTh
-                  rowspan="2"
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_designation"
+                  rowspan="2"
                 >
                   Обозначение
                 </YTableTh>
 
                 <YTableTh
-                  rowspan="2"
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_name"
+                  rowspan="2"
                 >
                   Наименование
                 </YTableTh>
 
                 <YTableTh
-                  colspan="2"
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_count"
+                  colspan="2"
                 >
                   Кол-во
                 </YTableTh>
 
                 <YTableTh
-                  rowspan="2"
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_demand"
+                  rowspan="2"
                 >
                   Потребность на 1 шт
                 </YTableTh>
 
                 <YTableTh
-                  rowspan="2"
                   class="modal-need-shipments-to-sclad__th modal-need-shipments-to-sclad__th_result"
+                  rowspan="2"
                 >
                   Итого по заказам склада
                 </YTableTh>
@@ -154,10 +154,10 @@
                   <div class="modal-need-shipments-to-sclad__wrapper">
                     <YPopover
                       class="modal-need-shipments-to-sclad__popover"
+                      hint-teleport-to=".modal-need-shipment-to-sclad__hint-storage"
                       tooltip="Заказы"
                       :is-show="statePopover.popoverOpen[item.id]"
                       :options="item.popovers"
-                      hint-teleport-to=".modal-need-shipment-to-sclad__hint-storage"
                       @close="closePopover(item.id)"
                       @click.stop="togglePopover(item.id, $event)"
                     />
@@ -215,11 +215,11 @@
         </div>
 
         <ModalShipmentsToIzed
-          :open="state.isShowOrders"
           :id="state.selectedEntityId"
-          :type="state.selectedEntityType"
           :acess="props.acess"
           :data-testid="`ModalNeedShipmentsToSclad-ModalShipmentsToIzed${state.keyModal}`"
+          :open="state.isShowOrders"
+          :type="state.selectedEntityType"
           @unmount-close="unmountCloseModal"
         />
       </div>
@@ -248,7 +248,8 @@ import {
   IzdType,
   ModelCbed,
   ModelProduct,
-  EntityTypes
+  EntityTypes,
+  ModelDetal
 } from '@pksep/zod-shared';
 // import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -272,6 +273,9 @@ const type = computed(() => {
 
     case IzdType.product:
       return 'Изделие';
+
+    case IzdType.material:
+      return 'Материал';
 
     default:
       return 'Сборка';
@@ -359,11 +363,20 @@ const init = async (): Promise<void> => {
     state.allNeedsCount += belonginItem.needsForIzdSclad;
   }
 
+  for (const item of data.detals) {
+    if (item.shipments_kolvo <= 0 && item.production_ordered <= 0) continue;
+
+    const belonginItem = getItem(item, IzdType.detal);
+    state.parents.push(belonginItem);
+
+    state.allNeedsCount += belonginItem.needsForIzdSclad;
+  }
+
   state.loader = false;
 };
 
 const getItem = (
-  item: ModelProduct | ModelCbed,
+  item: ModelProduct | ModelCbed | ModelDetal,
   type: IzdType
 ): IBelonginItem => {
   const needsForIzd = getCountForIzd(item);

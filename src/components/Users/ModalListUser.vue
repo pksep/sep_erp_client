@@ -1,141 +1,146 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
+  <ModalRight
     class="modal-list-user"
     :data-testid="props.dataTestid"
+    :open="state.openModal"
+    @close="closeModal"
   >
-    <div class="modal-list-user__section-content">
-      <section
-        class="modal-list-user__section"
-        data-testid="ModalListUser-Section"
-      >
-        <h3
-          class="modal-list-user__section-title"
-          data-testid="ModalListUser-Section-Title"
+    <template #default>
+      <div class="modal-list-user__section-content">
+        <section
+          class="modal-list-user__section"
+          data-testid="ModalListUser-Section"
         >
-          Сотрудники
-        </h3>
-        <UserTableList
-          @unmount-user-to-show="setUser"
-          :ids="state.userListArr.map(user => user.id) || []"
-          :get-one="props.getOne"
-        />
-        <div
-          v-if="state.userListArr.length && !props.getOne"
-          class="table-yui-kit__border"
-          data-testid="ModalListUser-Table-Wrapper"
-        >
-          <table class="table-yui-kit" data-testid="ModalListUser-Table">
-            <thead
-              class="table-yui-kit__thead"
-              data-testid="ModalListUser-Table-Thead"
-            >
-              <tr
-                class="table-yui-kit__tr"
-                data-testid="ModalListUser-Thead-TableRow"
+          <h3
+            class="modal-list-user__section-title"
+            data-testid="ModalListUser-Section-Title"
+          >
+            Сотрудники
+          </h3>
+          <UserTableList
+            @unmount-user-to-show="setUser"
+            :get-one="props.getOne"
+            :ids="state.userListArr.map(user => user.id) || []"
+          />
+          <div
+            v-if="state.userListArr.length && !props.getOne"
+            class="table-yui-kit__border"
+            data-testid="ModalListUser-Table-Wrapper"
+          >
+            <table class="table-yui-kit" data-testid="ModalListUser-Table">
+              <thead
+                class="table-yui-kit__thead"
+                data-testid="ModalListUser-Table-Thead"
               >
-                <th
-                  class="table-yui-kit__th colored"
-                  data-testid="ModalListUser-Thead-Number"
-                  width="10%"
+                <tr
+                  class="table-yui-kit__tr"
+                  data-testid="ModalListUser-Thead-TableRow"
                 >
-                  №
-                </th>
-                <th
-                  class="table-yui-kit__th colored"
-                  data-testid="ModalListUser-Thead-Login"
-                  width="25%"
-                >
-                  Табельный номер
-                </th>
-                <th
-                  class="table-yui-kit__th colored"
-                  data-testid="ModalListUser-Thead-Login"
-                  width="60%"
-                >
-                  ФИО
-                </th>
-                <th
-                  class="table-yui-kit__th colored"
-                  data-testid="ModalListUser-Thead-Remove"
-                  width="10%"
-                ></th>
-              </tr>
-            </thead>
-            <tbody
-              class="table-yui-kit__tbody"
-              data-testid="ModalListUser-TBody"
-            >
-              <tr
-                v-for="(user, inx) in state.userListArr"
-                :key="user.id"
-                class="table-yui-kit__tr"
-                :data-testid="`ModalListUser-TBody-TableRow${user.id}`"
-              >
-                <td
-                  data-testid="ModalListUser-TBody-Number"
-                  class="table-yui-kit__td"
-                >
-                  {{ inx + 1 }}
-                </td>
-                <td
-                  class="table-yui-kit__td"
-                  data-testid="ModalListUser-TBody-Login"
-                >
-                  {{ user.tabel }}
-                </td>
-
-                <td
-                  class="table-yui-kit__td"
-                  data-testid="ModalListUser-TBody-Login"
-                >
-                  {{ user.login }}
-                </td>
-                <td
-                  class="table-yui-kit__td modal-list-user__table__td"
-                  data-testid="ModalListUser-TBody-Remove"
-                >
-                  <YButton
-                    type="ghost"
-                    size="small"
-                    data-testid="ModalListUser-TBody-Remove"
-                    @click="removeUser(user.id)"
+                  <th
+                    class="table-yui-kit__th colored"
+                    data-testid="ModalListUser-Thead-Number"
+                    width="10%"
                   >
-                    <YIcon
-                      name="delete-small"
-                      data-testid="ModalListUser-TBody-RemoveIcon"
-                    />
-                  </YButton>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+                    №
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    data-testid="ModalListUser-Thead-Login"
+                    width="25%"
+                  >
+                    Табельный номер
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    data-testid="ModalListUser-Thead-Login"
+                    width="60%"
+                  >
+                    ФИО
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    data-testid="ModalListUser-Thead-Remove"
+                    width="10%"
+                  ></th>
+                </tr>
+              </thead>
+              <tbody
+                class="table-yui-kit__tbody"
+                data-testid="ModalListUser-TBody"
+              >
+                <tr
+                  v-for="(user, inx) in state.userListArr"
+                  :key="user.id"
+                  class="table-yui-kit__tr"
+                  :data-testid="`ModalListUser-TBody-TableRow${user.id}`"
+                >
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="ModalListUser-TBody-Number"
+                  >
+                    {{ inx + 1 }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="ModalListUser-TBody-Login"
+                  >
+                    {{ user.tabel }}
+                  </td>
+
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="ModalListUser-TBody-Login"
+                  >
+                    {{ user.login }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td modal-list-user__table__td"
+                    data-testid="ModalListUser-TBody-Remove"
+                  >
+                    <YButton
+                      data-testid="ModalListUser-TBody-Remove"
+                      size="small"
+                      type="ghost"
+                      @click="removeUser(user.id)"
+                    >
+                      <YIcon
+                        data-testid="ModalListUser-TBody-RemoveIcon"
+                        name="delete-small"
+                      />
+                    </YButton>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <Loader v-if="state.loader" data-testid="ModalListUser-Loader" />
+    </template>
+
+    <template #bottom>
       <div
         class="modal-list-user__action-btns"
         data-testid="ModalListUser-ActionButtons"
       >
         <YButton
           @click="closeModal"
-          type="outline"
-          size="medium"
           data-testid="ModalListUser-ActionButtons-Cancel"
+          size="medium"
+          type="outline"
           >Отменить</YButton
         >
         <YButton
+          data-testid="ModalListUser-ActionButtons-Add"
+          size="medium"
           :disabled="!state.userListArr.length"
           @click="response"
-          size="medium"
-          data-testid="ModalListUser-ActionButtons-Add"
         >
           Добавить
         </YButton>
       </div>
-    </div>
-    <Loader v-if="state.loader" data-testid="ModalListUser-Loader" />
-  </YModal>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -149,6 +154,7 @@ import UserTableList from '@/components/Users/UserTableList.vue';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import type { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const usersStore = useUsersStore();
 
@@ -222,7 +228,6 @@ onMounted(async () => {
 <style scoped>
 .modal-yui-kit {
   width: 820px;
-  padding: 30px;
   overflow-x: hidden;
 }
 
@@ -231,16 +236,11 @@ onMounted(async () => {
   align-content: space-between;
   height: 100%;
   gap: 30px;
-  padding: 30px;
 }
 
 .modal-list-user__section {
   display: grid;
   gap: 15px;
-}
-
-:deep(.modal-yui-kit__modal-content) {
-  height: 100vh;
 }
 
 .modal-list-user__section-title {
@@ -251,17 +251,10 @@ onMounted(async () => {
 }
 
 .modal-list-user__action-btns {
-  --shadow2: 0px 0px 22px 0px #00000012;
-  border: none;
   display: grid;
-  position: sticky;
   bottom: 30px;
-  margin-top: 30px;
   place-content: center;
   grid-auto-flow: column;
-  background: var(--white);
-  box-shadow: var(--shadow2);
-  padding: 15px;
   gap: 20px;
 }
 :deep(.table-yui-kit__th) {

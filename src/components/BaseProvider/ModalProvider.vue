@@ -4,17 +4,17 @@
     :data-testid="`ModalProvider-RightMenuModal-Container${props.dataTestid}`"
   >
     <div
+      data-testid="ModalProvider-LeftBlockModal-Background"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalProvider-LeftBlockModal-Background"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="ModalProvider-ContentModalRight-Container"
+      :class="destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalProvider-Hiddens">
+      <div data-testid="ModalProvider-Hiddens" :style="hiddens">
         <div data-testid="ModalProvider-Wrapper">
-          <div data-testid="ModalProvider-Main" class="flex-box-main">
+          <div class="flex-box-main" data-testid="ModalProvider-Main">
             <div
               class="left-block-bprovider"
               data-testid="ModalProvider-LeftBlock"
@@ -23,8 +23,8 @@
                 База поставщиков
               </h3>
               <div
-                data-testid="ModalProvider-TableProvider-Scroll"
                 class="scroll-table"
+                data-testid="ModalProvider-TableProvider-Scroll"
                 style="height: 400px"
               >
                 <table
@@ -83,8 +83,8 @@
                 </table>
               </div>
               <div
-                class="btn-control"
                 v-if="props.getProvider"
+                class="btn-control"
                 data-testid="ModalProvider-Select-ButtonControl"
               >
                 <button
@@ -97,8 +97,8 @@
               </div>
             </div>
             <div
-              data-testid="ModalProvider-RightBlock"
               class="right-block-bprovider"
+              data-testid="ModalProvider-RightBlock"
             >
               <h3 data-testid="ModalProvider-Title-DetailedProviderInfo">
                 Подробная информация о поставщике
@@ -112,27 +112,27 @@
                     <span data-testid="ModalProvider-BlockParagraph-NameText"
                       >Наименование: </span
                     ><input
+                      data-testid="ModalProvider-Input-ProviderName"
                       type="text"
                       :value="state.entity.name"
-                      data-testid="ModalProvider-Input-ProviderName"
                     />
                   </p>
                   <p data-testid="ModalProvider-BlockParagraph-Inn">
                     <span data-testid="ModalProvider-BlockParagraph-InnText"
                       >ИНН: </span
                     ><input
+                      data-testid="ModalProvider-Input-ProviderInn"
                       type="text"
                       :value="state.entity.inn"
-                      data-testid="ModalProvider-Input-ProviderInn"
                     />
                   </p>
                   <p data-testid="ModalProvider-BlockParagraph-Cpp">
                     <span data-testid="ModalProvider-BlockParagraph-CppText"
                       >КПП: </span
                     ><input
+                      data-testid="ModalProvider-Input-ProviderCpp"
                       type="text"
                       :value="state.entity.cpp"
-                      data-testid="ModalProvider-Input-ProviderCpp"
                     />
                   </p>
                 </div>
@@ -151,9 +151,9 @@
                           data-testid="ModalProvider-Table-Requisites"
                         >
                           <tr
-                            class="td-row"
                             v-for="rek in state.entity.rekvisit"
                             :key="rek.id"
+                            class="td-row"
                             :data-testid="`ModalProvider-Table-Requisites${rek.id}`"
                           >
                             <th
@@ -178,9 +178,9 @@
                           data-testid="ModalProvider-Table-Contacts"
                         >
                           <tr
-                            class="td-row"
                             v-for="cont in state.entity.contact"
                             :key="cont.id"
+                            class="td-row"
                             :data-testid="`ModalProvider-Table-ContactsRow${cont.id}`"
                           >
                             <th
@@ -201,10 +201,10 @@
                           Описание / примечание
                         </h3>
                         <textarea
-                          maxlength="250"
-                          :value="state.entity.description"
                           class="table_rek"
                           data-testid="ModalProvider-Textarea-ProviderDescription"
+                          maxlength="250"
+                          :value="state.entity.description"
                         ></textarea>
                         <h3
                           data-testid="ModalProvider-Description-HistoryOfChange"

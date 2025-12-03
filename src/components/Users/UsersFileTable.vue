@@ -14,8 +14,8 @@
           <div class="users-file-table__cell-wrapper">
             <YCheckbox
               v-model="state.totalChoose"
-              size="small"
               class="users-file-table__checkbox"
+              size="small"
               @change="unmountsTotalChange"
             />
           </div>
@@ -46,8 +46,8 @@
           <div class="users-file-table__cell-wrapper">
             <YCheckbox
               v-model="file.choose"
-              size="small"
               class="users-file-table__checkbox"
+              size="small"
               @change="status => unmountsChange(status, file)"
               @click.stop
             />

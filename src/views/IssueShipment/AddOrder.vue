@@ -34,10 +34,10 @@
                 >Количество:</label
               >
               <YInputNumber
-                class="add-order-component__input initial"
-                :min="1"
                 v-model="state.kol"
+                class="add-order-component__input initial"
                 :data-testid="`${props.dataTestid}-Quantity-InputNumber`"
+                :min="1"
               />
 
               <label
@@ -58,24 +58,24 @@
               >
               <YCalendar
                 @change="changeDatePicter"
-                :set-date="state.date_order"
                 :data-testid="`${props.dataTestid}-DateOrder-Calendar`"
+                :set-date="state.date_order"
               />
               <label :data-testid="`${props.dataTestid}-DateShippingPlan`"
                 >Дата план. отгрузки:</label
               >
               <YCalendar
                 @change="changeDateShipments"
-                :set-date="state.date_shipments"
                 :data-testid="`${props.dataTestid}-DateShippingPlan-Calendar`"
+                :set-date="state.date_shipments"
               />
               <label :data-testid="`${props.dataTestid}-DateByUrgency-Label`"
                 >Дата по срочности:</label
               >
               <YCalendar
                 @change="changeDateByUrgency"
-                :set-date="state.date_by_urgency"
                 :data-testid="`${props.dataTestid}-DateByUrgency-Calendar`"
+                :set-date="state.date_by_urgency"
               />
             </div>
           </div>
@@ -89,10 +89,10 @@
               :data-testid="`${props.dataTestid}-LeftContent-ComplectaionBlock`"
             >
               <ShipmentComplect
-                :select-product="state.selectedProduct"
-                :kol="state.kol"
                 in-editor
                 :data-testid="`${props.dataTestid}-ShipmentComplect`"
+                :kol="state.kol"
+                :select-product="state.selectedProduct"
               />
             </div>
             <div
@@ -103,9 +103,9 @@
                 Медиа файлы
               </h3>
               <AttachFileComponent
-                :data-testid="`${props.dataTestid}-MediaFile`"
                 v-model="state.documentsData"
                 editable
+                :data-testid="`${props.dataTestid}-MediaFile`"
               />
             </div>
           </div>
@@ -132,9 +132,9 @@
                 >Изделие:</span
               >
               <YTooltip
-                position="top-center"
-                hint="Кастомное изделие"
                 v-if="state.selectedProduct?.is_custom"
+                hint="Кастомное изделие"
+                position="top-center"
                 :data-testid="`${props.dataTestid}-Product-Tooltip`"
               >
                 <div
@@ -171,11 +171,11 @@
                   <YButton
                     class="attachments-buttons__button"
                     @click="copyProduct"
-                    :disabled="!state.selectedProduct"
                     :data-testid="`${props.dataTestid}-AttachmentsButtons-CopyProduct`"
+                    :disabled="!state.selectedProduct"
                   >
                     <template #left-icon>
-                      <YIcon width="16" height="16" name="plus16" />
+                      <YIcon height="16" name="plus16" width="16" />
                     </template>
                     Создать копированием</YButton
                   >
@@ -230,8 +230,8 @@
                 >Основание:</span
               >
               <span
-                class="title"
                 v-if="!state.base"
+                class="title"
                 :data-testid="`${props.dataTestid}-Base-Empty`"
                 >-</span
               >
@@ -257,9 +257,9 @@
               >
               <YBaseFilter
                 v-model="state.selectUser"
-                title="Менеджер:"
                 class="addorder__select-filter"
                 default-option="Не выбран"
+                title="Менеджер:"
                 is-search
                 :data-testid="`${props.dataTestid}-Base-SelectFilter`"
                 :options="state.userOptions"
@@ -275,18 +275,18 @@
               Примечание
             </h3>
             <YTextarea
-              maxlength="250"
               v-model="state.description"
-              :data-testid="`${props.dataTestid}-Description-Textarea`"
               class="initial description-section__textarea"
+              maxlength="250"
               placeholder="Введите Примечание"
+              :data-testid="`${props.dataTestid}-Description-Textarea`"
             />
           </div>
           <YButton
-            :disabled="route.params.edit !== 'true'"
             class="history-btn"
             type="outline"
             :data-testid="`${props.dataTestid}-HistoryChanges`"
+            :disabled="route.params.edit !== 'true'"
             @click="state.historyModal = true"
             >История изменений</YButton
           >
@@ -308,9 +308,12 @@
           </h4>
           <div class="add-order__table-wrapper">
             <ShipmentsTable
-              :shipments="state.childrens"
+              @setProps="setShipments"
               in-modal
               :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
+              :parent-id="state.shipIdForChildren"
+              :shipment-status="[statusShipment.all]"
+              :shipments="state.childrensToShow"
             />
           </div>
         </div>
@@ -320,20 +323,20 @@
         @save="saveOrder"
         exit-path="issueshipment"
         route-name="issueshipment-edit"
-        :type="ActionEntityTypes.shipment"
         :action="
           route.params.edit === 'true' ? ActionsEnum.update : ActionsEnum.create
         "
-        :name="state.numberOrder"
-        @print="printPage"
         :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
+        :name="state.numberOrder"
         :parent-id="state.shipIdForChildren"
+        :type="ActionEntityTypes.shipment"
+        @print="printPage"
       />
 
       <ModalProduct
-        :open="state.openModalProduct"
         :id="state.selectedProduct?.id"
         :data-testid="`${props.dataTestid}-ModalProduct`"
+        :open="state.openModalProduct"
         @unmount="state.openModalProduct = false"
       />
 
@@ -349,39 +352,39 @@
         v-if="state.showBuyersModal"
         @change="unmountBuyer"
         @unmount="state.showBuyersModal = false"
-        :default-buyer="state.selectedCompany"
         :data-testid="`${props.dataTestid}-ModalListBuyer`"
+        :default-buyer="state.selectedCompany"
       />
 
       <ModalCompany
-        :open="state.openModalBuyer"
         :id="state.selectedCompany?.id"
-        @close="state.openModalBuyer = false"
-        :data-testid="`${props.dataTestid}-ModalCompany`"
         view-only
+        :data-testid="`${props.dataTestid}-ModalCompany`"
+        :open="state.openModalBuyer"
+        @close="state.openModalBuyer = false"
       />
 
       <ModalOpenFile
+        :data-testid="`${props.dataTestid}-ModalOpenFile`"
         :open="state.openModalBase"
         :parametrs="state.baseFile"
-        :data-testid="`${props.dataTestid}-ModalOpenFile`"
         @unmount-close="unmountCloseModal"
       />
 
       <ModalHistoryAction
-        :open="state.historyModal"
-        :type="ActionEntityTypes.shipment"
+        :data-testid="`${props.dataTestid}-ModalHistoryAction`"
         :entity-id="state.getOneShipments?.id"
         :name="state.historyActionName"
-        :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+        :open="state.historyModal"
+        :type="ActionEntityTypes.shipment"
         @unmount-close="state.historyModal = false"
       />
 
       <PrintComplect
         v-if="state.tablebody"
+        :data-testid="`${props.dataTestid}-ModalPrintComplect`"
         :shipments="state.getOneShipments"
         @unmount_print="unmount_print"
-        :data-testid="`${props.dataTestid}-ModalPrintComplect`"
       />
     </div>
     <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
@@ -407,7 +410,8 @@ import {
   ActionEntityTypes,
   EnumCompanyType,
   IzdType,
-  openInNewTab
+  openInNewTab,
+  statusShipment
 } from '@pksep/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import { useUsersStore } from '@/stores/users';
@@ -466,6 +470,7 @@ const state = reactive({
   isCustomProduct: false,
   numberOrder: null,
   childrens: [],
+  childrensToShow: [],
   tablebody: false,
   historyActionName: computed(() => [
     {
@@ -531,6 +536,10 @@ watch(
     state.base = state.documentsData.find(doc => doc.ava)?.name || '';
   }
 );
+
+const setShipments = data => {
+  state.childrensToShow = data ? data.slice() : [];
+};
 
 const organiseListCbedDetal = (entity: any, type: IzdType) => {
   return {
@@ -608,9 +617,12 @@ const changeKolForCustom = async () => {
 };
 
 const editVariable = async () => {
-  state.date_order = state.getOneShipments?.date_order;
-  state.date_shipments = state.getOneShipments?.date_shipments;
-  state.date_by_urgency = state.getOneShipments?.date_by_urgency;
+  state.date_order = new Date(state.getOneShipments?.date_order);
+  state.date_shipments = new Date(state.getOneShipments?.date_shipments);
+  state.date_by_urgency =
+    state.getOneShipments?.date_by_urgency === null
+      ? null
+      : new Date(state.getOneShipments?.date_by_urgency);
   state.kol = state.getOneShipments?.kol;
   state.bron = state.getOneShipments?.bron;
   state.base = state.getOneShipments?.base;
@@ -658,10 +670,7 @@ const editVariable = async () => {
 };
 
 const updateData = async (id = Number(route.params.id)) => {
-  const shipments = await shipmentsStore.fetchAllShipmentsById({
-    id: +id,
-    light: true
-  });
+  const shipments = await shipmentsStore.fetchAllShipmentsById(+id);
   if (!shipments) {
     state.loader = false;
     return router.push({ name: 'not-found' });
@@ -682,17 +691,19 @@ const updateData = async (id = Number(route.params.id)) => {
   } else {
     state.childrens = [shipments];
   }
+
+  state.childrensToShow = state.childrens.slice();
 };
 
-const changeDatePicter = date => {
+const changeDatePicter = (date: Date): void => {
   state.date_order = date;
 };
 
-const changeDateShipments = date => {
+const changeDateShipments = (date: Date): void => {
   state.date_shipments = date;
 };
 
-const changeDateByUrgency = date => {
+const changeDateByUrgency = (date: Date): void => {
   state.date_by_urgency = date;
 };
 
@@ -894,10 +905,9 @@ onMounted(async () => {
     await updateData();
   } else if (Number(parent_id)) {
     shipmentsStore.filterToParentShipments(Number(parent_id));
-    const parentShipment = await shipmentsStore.fetchAllShipmentsById({
-      id: Number(parent_id),
-      light: true
-    });
+    const parentShipment = await shipmentsStore.fetchAllShipmentsById(
+      Number(parent_id)
+    );
     state.shipIdForChildren = parentShipment.parent_id || parentShipment.id;
     const childrens = await shipmentsStore.fetchIncludesFolderSh({
       id: Number(parent_id),
@@ -908,11 +918,15 @@ onMounted(async () => {
     } else {
       state.childrens = [parentShipment];
     }
+    state.childrensToShow = state.childrens.slice();
     if (parentShipment) {
       state.parentShipment = parentShipment;
-      state.date_order = parentShipment.date_order;
-      state.date_shipments = parentShipment.date_shipments;
-      state.date_by_urgency = parentShipment.date_by_urgency;
+      state.date_order = new Date(parentShipment.date_order);
+      state.date_shipments = new Date(parentShipment.date_shipments);
+      state.date_by_urgency =
+        parentShipment.date_by_urgency === null
+          ? null
+          : new Date(parentShipment.date_by_urgency);
       state.selectedCompany = parentShipment.company;
       state.description = parentShipment.description;
       state.selectUser = parentShipment.managers?.login;

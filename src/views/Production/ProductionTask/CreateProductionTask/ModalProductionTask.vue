@@ -13,23 +13,23 @@
     />
 
     <div
-      data-testid="ModalProductionTask-ContentWrapper"
       class="modal-production-task-content"
+      data-testid="ModalProductionTask-ContentWrapper"
     >
       <YSwitch
+        data-testid="ModalProductionTask-MiniNavigation"
         style="width: fit-content; margin-bottom: 10px"
         @change="unmountNavOrder"
-        :items="['Все', 'Сборки', 'Металлообработки']"
         :default_item="false"
-        data-testid="ModalProductionTask-MiniNavigation"
+        :items="['Все', 'Сборки', 'Металлообработки']"
       />
 
       <TaskTable
+        data-testid="ModalProductionTask-TaskTable"
         in-modal
         is-search
-        :show-status="true"
         :production-operation-type="stateTaskTable.productionOperationType"
-        data-testid="ModalProductionTask-TaskTable"
+        :show-status="true"
         @unmount-click="selectRows"
         @unmount-scroll="callPagination"
         @unmount-search="unmountSearchValue"
@@ -40,16 +40,16 @@
       data-testid="ModalProductionTask-ButtonControl"
     >
       <YButton
+        data-testid="ModalProductionTask-SaveButton"
         type="outline"
         @click="closeModal"
-        data-testid="ModalProductionTask-SaveButton"
       >
         Отменить
       </YButton>
       <YButton
+        data-testid="ModalProductionTask-SaveButton"
         :disabled="!state.selectProductionTask"
         @click="selectProductionTask"
-        data-testid="ModalProductionTask-SaveButton"
       >
         Добавить
       </YButton>

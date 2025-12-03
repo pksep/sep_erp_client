@@ -19,10 +19,10 @@
           </div>
 
           <YButton
-            :disabled="isOldValue || !hasAcess"
             class="price-hors-page__button"
-            size="small"
             data-testid="diffSclad-Content-Column-Main-Button"
+            size="small"
+            :disabled="isOldValue || !hasAcess"
             @click="unmountsUpdate"
           >
             Сохранить

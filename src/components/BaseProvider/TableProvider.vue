@@ -17,8 +17,8 @@
         }
       "
       @my_object="emit('sortToMyObject')"
-      :hide_filter_responsibil="props.hide_filter_responsibil"
       data-testid="TableProvider-QuickFilter-Component"
+      :hide_filter_responsibil="props.hide_filter_responsibil"
     />
 
     <table
@@ -29,8 +29,8 @@
         <tr data-testid="TableProvider-TheadFirstRow-Component">
           <th data-testid="TableProvider-TheadFirstColumn-Component">ИНН</th>
           <th
-            style="width: 440px"
             data-testid="TableProvider-TheadSecondColumn-Component"
+            style="width: 440px"
           >
             Наименование поставщика
           </th>

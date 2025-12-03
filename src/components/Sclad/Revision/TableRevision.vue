@@ -32,9 +32,9 @@
         <tr>
           <td colspan="7" data-testid="TableRevision-SearchRow">
             <Search
+              data-testid="TableRevision-SearchInput"
               :placeholder="'Поиск по наименованию'"
               @unmount="keySearch"
-              data-testid="TableRevision-SearchInput"
             />
           </td>
         </tr>
@@ -70,8 +70,8 @@
             {{ item.new_count }}
           </td>
           <td
-            class="center"
             v-html="getTimer(item.createdAt)"
+            class="center"
             data-testid="TableRevision-TableData-DateTime"
           ></td>
           <td class="center" data-testid="TableRevision-TableData-EntityType">

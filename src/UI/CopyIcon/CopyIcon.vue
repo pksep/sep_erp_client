@@ -1,10 +1,10 @@
 <template>
   <YTooltip class="copy-icon" hint="Копировать" position="top-right">
     <YIcon
+      class="copy-icon__icon"
+      height="24"
       name="copy"
       width="24"
-      height="24"
-      class="copy-icon__icon"
       @click="copyToClipboard(content)"
     />
   </YTooltip>
@@ -22,6 +22,11 @@ defineProps<ICopyIconProps>();
 </script>
 
 <style scoped>
+.copy-icon {
+  display: flex;
+  justify-content: center;
+}
+
 .copy-icon__icon {
   cursor: pointer;
 }

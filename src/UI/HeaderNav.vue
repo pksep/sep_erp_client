@@ -18,8 +18,8 @@
         <YIcon name="message" />
       </button>
       <div
-        data-testid="Header-UserMenu-Notification"
         class="header__icon notification"
+        data-testid="Header-UserMenu-Notification"
       >
         <YIcon name="notification" />
       </div>
@@ -49,9 +49,9 @@
       ></chat-container>
     </YDialog>
     <QrAuth
+      data-testid="Header-QrAuth"
       :open="state.authQrModalOpen"
       @unmount-close="() => (state.authQrModalOpen = false)"
-      data-testid="Header-QrAuth"
     />
   </Teleport>
 </template>
@@ -64,7 +64,7 @@ import { $tt } from '@/utils/translate';
 import HeaderSearch from '@/UI/HeaderSearch.vue';
 import useFile from '@/extensions/file/use-file';
 import QrAuth from './QrAuth/QrAuth.vue';
-import '@pksep/chat-core';
+// import '@pksep/chat-core';
 import { MenuTypeEnum } from '@pksep/yui';
 
 const router = useRouter();
@@ -102,7 +102,6 @@ const context = computed(() => ({
   },
   categories: [
     MenuTypeEnum.profile,
-
     MenuTypeEnum.qrAuth,
     MenuTypeEnum.theme,
     MenuTypeEnum.options,
@@ -132,6 +131,12 @@ const transitions = (options: string): void => {
   switch (options) {
     case 'profile':
       router.push({ name: 'profile', params: { id: state.getAuth.id } });
+      break;
+    case 'help':
+      window.open(
+        import.meta.env.VITE_LINK_DOCS ?? 'https://pksep.github.io/erp_docs',
+        '_blank'
+      );
       break;
     case 'options':
       router.push({ name: 'settings' });

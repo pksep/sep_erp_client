@@ -1,8 +1,8 @@
 <template>
   <ModalRight
     width="1633px"
-    :open
     :data-testid="props.dataTestid"
+    :open
     @close="closeModal"
   >
     <template #title>Производственный путь</template>
@@ -12,81 +12,81 @@
     />
     <div
       v-if="!state.loader"
-      data-testid="ModalOperationPathMetaloworking-LoadingBlock"
       id="spec_table"
+      data-testid="ModalOperationPathMetaloworking-LoadingBlock"
     >
       <Information
-        :entity-type="ActionEntityTypes.detal"
-        style="margin-bottom: 100px"
         v-if="state.fetchedMetaloworking?.detal"
-        :entity="state.fetchedMetaloworking.detal"
         data-testid="ModalOperationPath-InformationDetal"
+        style="margin-bottom: 100px"
+        :entity="state.fetchedMetaloworking.detal"
+        :entity-type="ActionEntityTypes.detal"
         :tech-process-id="state.fetchedMetaloworkingProcess?.id"
       />
       <div
-        style="margin: 20px 0"
         class="operation_table"
         data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
+        style="margin: 20px 0"
       >
         <OperationPathInfo
-          data-testid="ModalOperationPathMetaloworking-OperationTable"
           v-if="state.fetchedMetaloworkingProcess && state.fetchedMetaloworking"
           ref="operationTable"
-          :tp="state.fetchedMetaloworkingProcess"
+          data-testid="ModalOperationPathMetaloworking-OperationTable"
           :izdeles="state.fetchedMetaloworking"
           :metaloworking-id="props.metaloworkingId"
+          :tp="state.fetchedMetaloworkingProcess"
           @unmount-mark="unmountSelectMark"
           @unmount-operation="unmountSelectOperation"
           @unmount-ban-mark="unmountBanMark"
           @unmount-change-operations="unmountChangeOperations"
         />
         <h3
-          data-testid="ModalOperationPathMetaloworking-OperationTable-NotFound"
           v-else
+          data-testid="ModalOperationPathMetaloworking-OperationTable-NotFound"
         >
           У данной детали нет активного тех процесса
         </h3>
       </div>
       <ComplectationTable
-        :entity-type="ActionEntityTypes.detal"
-        style="margin-bottom: 100px"
         v-if="!!state.fetchedMetaloworking?.detal"
-        :entity="state.fetchedMetaloworking?.detal"
         data-testid="ModalOperationPath-ComplectationTable"
+        style="margin-bottom: 100px"
+        :entity="state.fetchedMetaloworking?.detal"
+        :entity-type="ActionEntityTypes.detal"
       />
       <div
-        class="action-buttons"
         id="button_control"
+        class="action-buttons"
         data-testid="ModalOperationPath-ContainerOutBtnControl"
       >
         <YButton
+          data-testid="ModalOperationPath-btn-Update"
           type="outline"
           @click="initialize()"
-          data-testid="ModalOperationPath-btn-Update"
         >
           Обновить
         </YButton>
         <YButton
+          data-testid="ModalOperationPathMetaloworking-Button-Print"
           type="outline"
           @click="printPage"
-          data-testid="ModalOperationPathMetaloworking-Button-Print"
         >
           <template #left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать
         </YButton>
         <YTooltip
+          hint="Сначала выберите операцию"
           position="top-right"
           :is-can-show="!state.selectedOperation?.id"
-          hint="Сначала выберите операцию"
         >
           <YButton
-            style="height: 100%"
-            :disabled="!state.selectedOperation?.id"
-            type="outline"
-            @click="addMarkChild"
             data-testid="ModalOperationPathMetaloworking-Button-AddMark"
+            style="height: 100%"
+            type="outline"
+            :disabled="!state.selectedOperation?.id"
+            @click="addMarkChild"
           >
             Добавить отметку
           </YButton>

@@ -174,7 +174,7 @@ export const useShipmentStore = defineStore('shipments', {
       });
       if (!res) return null;
 
-      this.allShipmentsPagination(res);
+      // this.allShipmentsPagination(res);
       return res;
     },
 
@@ -209,11 +209,8 @@ export const useShipmentStore = defineStore('shipments', {
 
       return res;
     },
-    async fetchAllShipmentsById(entity: {
-      id: number;
-      light: boolean;
-    }): Promise<ModelShipments | false> {
-      const res = await Req(`api/shipments/light/${entity.id}/${entity.light}`);
+    async fetchAllShipmentsById(id: number): Promise<ModelShipments | false> {
+      const res = await useShipments().fetchAllShipmentsById(id);
 
       return res;
     },

@@ -47,8 +47,8 @@
 
             <YTextarea
               v-if="state.task"
-              class="modal-one-product-task__description minor"
               v-model="state.task.description"
+              class="modal-one-product-task__description minor"
             />
             <YButton
               class="modal-one-product-task__button"
@@ -78,8 +78,8 @@
             <div class="modal-one-product-task__cards">
               <router-link
                 v-for="type in state.typeOperations"
-                class="modal-one-product-task__link"
                 :key="type.tOperationId"
+                class="modal-one-product-task__link"
                 :to="{
                   name: 'production-task-by-toperation',
                   query: {
@@ -121,9 +121,9 @@
           <template #left-icon>
             <YIcon
               class="modal-one-product-task__icon"
+              height="16"
               name="printer"
               width="16"
-              height="16"
             />
           </template>
 
@@ -141,10 +141,10 @@
 
       <Teleport to="body">
         <ModalPTSort
-          :open="state.isShowCreateProductionModal"
-          :production-task-id="state.task?.id"
-          :production-operation-type="state.task?.working_type"
           :exclude-ids="choosedAssembleOrMetalloworkingIds"
+          :open="state.isShowCreateProductionModal"
+          :production-operation-type="state.task?.working_type"
+          :production-task-id="state.task?.id"
           @unmount-close="unmountCloseModal"
           @unmount-add-position="unmountAddPosition"
         />

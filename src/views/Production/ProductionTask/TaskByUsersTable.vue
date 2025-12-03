@@ -37,6 +37,7 @@
           <div class="center_block">
             <YPopover
               tooltip="Смотреть пз"
+              :data-testid="`${props.dataTestid}-TableRow${user.id}-Popover-wrapper-Popover`"
               :is-show="stateShipmentPopover.popoverOpen[user.id]"
               :options="[
                 {
@@ -46,7 +47,6 @@
                   }
                 }
               ]"
-              :data-testid="`${props.dataTestid}-TableRow${user.id}-Popover-wrapper-Popover`"
               @close="closeShipmentPopover(user.id)"
               @click.stop="toggleShipmentPopover(user.id, $event)"
             />

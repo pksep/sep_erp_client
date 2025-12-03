@@ -1,7 +1,7 @@
 <template>
   <div class="avatar-block" data-testid="AvatarBlock">
     <div class="avatar-block__content" data-testid="AvatarBlock-Content">
-      <Avatar :src="state.formatedUrl" editable :width="props.width" />
+      <Avatar editable :src="state.formatedUrl" :width="props.width" />
     </div>
 
     <div
@@ -10,15 +10,15 @@
       data-testid="AvatarBlock-Edit"
     >
       <input
-        type="file"
-        class="avatar-block__input"
         accept=".jpg, .png, .webp, .jpeg"
+        class="avatar-block__input"
+        type="file"
         @change="handleEdit"
       />
       <YIcon
-        name="paint"
         class="avatar-block__edit-icon"
         data-testid="AvatarBlock-Edit-Icon"
+        name="paint"
       />
     </div>
   </div>

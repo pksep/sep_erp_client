@@ -1,7 +1,7 @@
 <template>
   <div
-    class="main"
     v-if="state.messages.length"
+    class="main"
     :data-testid="props.dataTestid"
   >
     <div
@@ -11,13 +11,13 @@
     >
       <div
         class="message-folder-block"
-        :class="getMessageType(msg.type)"
         data-testid="InformFolder-InformFolder-MessageType"
+        :class="getMessageType(msg.type)"
       >
         <div data-testid="InformFolder-MessageType-Root">
           <span
-            data-testid="InformFolder-MessageType-Title"
             class="message-block-title"
+            data-testid="InformFolder-MessageType-Title"
             >{{ msg.title }}</span
           >
           <div
@@ -25,10 +25,10 @@
             data-testid="InformFolder-MessageType-DestroyDiv"
           >
             <unicon
-              name="times"
-              fill="black"
-              width="25px"
               data-testid="InformFolder-MessageType-Icon"
+              fill="black"
+              name="times"
+              width="25px"
             />
           </div>
         </div>

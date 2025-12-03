@@ -1,12 +1,12 @@
 <template>
   <YTooltip
-    position="top-right"
     class="discontinued-block"
     hint-class="alert-tooltip"
+    position="top-right"
     :hint="props.text ? props.text : 'Нет описания...'"
   >
     <span class="warning-block">
-      <YIcon name="alert-triangle" width="20" height="20" />
+      <YIcon height="20" name="alert-triangle" width="20" />
     </span>
   </YTooltip>
 </template>

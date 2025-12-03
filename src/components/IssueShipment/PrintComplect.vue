@@ -1,20 +1,20 @@
 <template>
   <div
-    id="tablebody2"
     v-if="props.shipments"
+    id="tablebody2"
     data-testid="PrintComplect-tablebody2"
   >
     <div
-      class="block"
       v-if="state.getOneShipments"
+      class="block"
       data-testid="PrintComplect-block"
     >
       <p class="p_flex">
         <span data-testid="PrintComplect-DateOrder-Label">Дата заказа:</span>
         <YCalendar
+          data-testid="PrintComplect-DateOrder-Picker"
           is-small
           :model-value="dateToFormat(state.getOneShipments?.date_order)"
-          data-testid="PrintComplect-DateOrder-Picker"
         />
         <span data-testid="PrintComplect-SelectedProduct-Label"
           >Выбранное изделие:
@@ -22,22 +22,22 @@
         <span
           v-if="state.select_product && !state.is_not_product"
           class="select_span_href"
+          data-testid="PrintComplect-Selected-ProductName"
           npo-copy
           @click="openIzd(state.select_product)"
-          data-testid="PrintComplect-Selected-ProductName"
           >{{ sliceName(state.select_product.name, 32) }}</span
         >
         <label
-          for="is_not_product"
           data-testid="PrintComplect-Order-WithoutProductLabel"
+          for="is_not_product"
           >Заказ без изделия:</label
         >
         <input
           id="is_not_product"
-          type="checkbox"
           v-model="state.is_not_product"
-          disabled
           data-testid="PrintComplect-Order-WithoutProductCheckbox"
+          type="checkbox"
+          disabled
         />
         <span data-testid="PrintComplect-Quantity">{{
           state.getOneShipments?.kol
@@ -48,37 +48,37 @@
           >Дата план. отгрузки:</span
         >
         <YCalendar
+          data-testid="PrintComplect-planned-shipping-DatePicker"
           is-small
           :model-value="dateToFormat(state.getOneShipments?.date_shipments)"
-          data-testid="PrintComplect-planned-shipping-DatePicker"
         />
-        <label for="bran" data-testid="PrintComplect-Reservation-Label"
+        <label data-testid="PrintComplect-Reservation-Label" for="bran"
           >Бронь:</label
         >
         <input
           id="bran"
-          type="checkbox"
           v-model="state.getOneShipments.bron"
-          disabled
           data-testid="PrintComplect-Reservation-Checkbox"
+          type="checkbox"
+          disabled
         />
         <label
-          for="file_folder"
           class="hover"
           data-testid="PrintComplect-Basis-Label"
+          for="file_folder"
           >Основание:</label
         >
         <input
           id="file_folder"
-          type="file"
-          hidden
-          disabled
           data-testid="PrintComplect-BasisFileInput"
+          type="file"
+          disabled
+          hidden
         />
         <span
           class="active"
-          style="margin-left: 20px; margin-right: 20px"
           data-testid="PrintComplect-Basis-Value"
+          style="margin-left: 20px; margin-right: 20px"
           >{{ state.getOneShipments?.base }}</span
         >
 
@@ -86,23 +86,23 @@
           Покупатель: {{ state.getOneShipments?.company?.name }}
         </span>
         <span
-          npo-copy
           v-if="state.getOneShipments?.buyer?.name"
           data-testid="PrintComplect-Buyer-Name"
+          npo-copy
           >{{ state.getOneShipments?.company?.name }}</span
         >
-        <span class="tooltip" v-else data-testid="PrintComplect-Buyer-Select">
+        <span v-else class="tooltip" data-testid="PrintComplect-Buyer-Select">
           <select
-            class="select-small buyer_select"
             v-model="state.getOneShipments.buyerId"
-            disabled
+            class="select-small buyer_select"
             data-testid="PrintComplect-Buyer-SelectDropdown"
+            disabled
           >
             <option
               v-for="buyer in state.allBuyer"
               :key="buyer.id"
-              :value="buyer.id"
               :data-testid="`PrintComplect-Buyer-Option${buyer.id}`"
+              :value="buyer.id"
             >
               {{ buyer.name }}
             </option>
@@ -117,13 +117,13 @@
       </h4>
       <TableShipments
         v-if="state.childrens.length"
-        :fixed_table="'fixed_table_10'"
-        :shipmentsArr="state.childrens"
-        :cheked_show="true"
-        :select_sh="state.getOneShipments?.id"
-        :return_dbclick="true"
-        :no_set="true"
         data-testid="PrintComplect-invoice-positions-table"
+        :cheked_show="true"
+        :fixed_table="'fixed_table_10'"
+        :no_set="true"
+        :return_dbclick="true"
+        :select_sh="state.getOneShipments?.id"
+        :shipmentsArr="state.childrens"
       />
     </div>
 
@@ -195,8 +195,8 @@
     </table>
     <ModalProduct
       :id="state.parametrs_product"
-      :open="state.isShowProductModal"
       :data-testid="`PrintComplect-Modal-Product${state?.parametrs_product}`"
+      :open="state.isShowProductModal"
       @unmount="unmountCloseModal"
     />
   </div>
@@ -281,10 +281,7 @@ const childrenSord = async id => {
   try {
     state.specificationList = [];
 
-    const result: any = await shipmentsStore.fetchAllShipmentsById({
-      id,
-      light: true
-    });
+    const result: any = await shipmentsStore.fetchAllShipmentsById(id);
 
     if (!result) return destroyModalF();
     shipmentsStore.setOneShipment(result);

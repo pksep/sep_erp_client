@@ -64,10 +64,10 @@
           </div>
 
           <TableStockOrderItems
-            :items="state.komplect"
-            :number-order="state.numberOrder"
             class="modal-worker__table"
             :data-testid="`${props.dataTestid}-Content-BlockTable-Table`"
+            :items="state.komplect"
+            :number-order="state.numberOrder"
             @unmount-select="unmountSelectedItems"
             @unmount-search="unmountSearchItems"
             @unmount-changed-items="unmountChangedItems"
@@ -88,8 +88,8 @@
           <YTextarea
             v-model="state.description"
             class="modal-worker__textarea"
-            type="minor"
             placeholder="Введите описание/примечание"
+            type="minor"
             :data-testid="`${props.dataTestid}-Content-BlockDescription-Textarea`"
           />
         </div>
@@ -127,7 +127,7 @@
           @click="handleArchive"
         >
           <template #left-icon>
-            <YIcon name="archive" :width="16" :height="16" />
+            <YIcon name="archive" :height="16" :width="16" />
           </template>
 
           <template #default>Архив</template>
@@ -139,10 +139,10 @@
         />
 
         <ModalConfirm
+          data-testid="ModalConfirm"
           :open="state.isShowConfirm"
           @unmount-close="hideConfirm"
           @unmount-confirm="state.confirmFunction"
-          data-testid="ModalConfirm"
         >
           <template #title>
             <div :data-testid="`${props.dataTestid}-ConfirmTitle`">Архив</div>
@@ -299,14 +299,18 @@ const handleConfirmArchiveItems = async (): Promise<void> => {
 };
 
 const handleSave = async (): Promise<void> => {
-  state.loader = true;
-  await Promise.allSettled([updateStockOrder(), updateStockOrderItems()]);
+  try {
+    state.loader = true;
+    await Promise.allSettled([updateStockOrder(), updateStockOrderItems()]);
 
-  state.stockOrder = await getStockOrder();
-  state.loader = false;
+    state.stockOrder = await getStockOrder();
+    state.loader = false;
 
-  unmountClose();
-  reset();
+    unmountClose();
+    reset();
+  } catch (error) {
+    console.log('error', error);
+  }
 };
 
 const showConfirm = (): void => {
@@ -397,6 +401,8 @@ const updateStockOrderItems = async (): Promise<void> => {
 
     init();
   } catch (error) {
+    console.log(error);
+
     showMessage('', 'Произошла ошибка при обновление элементов сборки', 'e');
   }
 };

@@ -8,8 +8,8 @@
         data-testid="OperationMetall-Wrapper"
       >
         <TableOperationBody
-          :type-operation-id="state.typeOperationId"
           data-testid="OperationMetall-Body"
+          :type-operation-id="state.typeOperationId"
         />
       </div>
     </template>

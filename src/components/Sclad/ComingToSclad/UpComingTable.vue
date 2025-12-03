@@ -88,8 +88,8 @@
         >
           <YBadges
             class="up-coming-table__badges"
-            disabled
             type="contrast-blue"
+            disabled
             :text="
               $t(
                 isAssemble
@@ -151,20 +151,20 @@
         />
 
         <ModalCbed
-          :open="state.isShowCbedModal"
           :id="state.selectedId"
+          :open="state.isShowCbedModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
-          :open="state.isShowProductModal"
           :id="state.selectedId"
+          :open="state.isShowProductModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalMaterialInformation
-          :open="state.isShowMatertialModal"
           :id="state.selectedId"
+          :open="state.isShowMatertialModal"
           @unmount-close="unmountCloseModal"
         />
       </Teleport>

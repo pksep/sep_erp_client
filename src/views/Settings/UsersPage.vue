@@ -6,23 +6,23 @@
       <div class="users-page__content">
         <div class="users-page__column">
           <YBaseFilter
-            :model-value="''"
             class="roles-select"
             default-option="Не выбран"
-            is-search
-            :options="unwrapTitle(state.roles)"
             title="Роль:"
             is-posible-to-clear
+            is-search
+            :model-value="''"
+            :options="unwrapTitle(state.roles)"
             @change="handleSelectRole"
           />
           <div class="users-page__list-wrapper">
             <div class="users-page__list-title">{{ $t('settings.staff') }}</div>
             <UserTableListNew
-              :users
-              :searchStr
-              :select-id="state.selectUser?.id"
               ref="table"
               class="users-page__table"
+              :searchStr
+              :select-id="state.selectUser?.id"
+              :users
               @unmount-scroll="unmontsScrollTable"
               @unmount-search="unmountsSearchTable"
               @unmount-choose="unmountsChoose"
@@ -39,11 +39,11 @@
             >
               <template #left-icon>
                 <YIcon
-                  :width="16"
-                  :height="16"
-                  name="plus16"
                   class="users-page__button-icon"
                   data-testid="UsersPage-Content-Buttons-Button-1-Icon"
+                  name="plus16"
+                  :height="16"
+                  :width="16"
                 />
               </template>
 
@@ -52,17 +52,17 @@
 
             <YButton
               class="users-page__button"
-              size="small"
               data-testid="UsersPage-Content-Buttons-Button-3"
+              size="small"
               :disabled="!isUserChoosen || !hasAccess"
               @click="unmountsChooseEdit"
             >
               <template #left-icon>
                 <YIcon
-                  :width="16"
-                  :height="16"
-                  name="editing"
                   data-testid="UsersPage-Content-Buttons-Button-2-Icon"
+                  name="editing"
+                  :height="16"
+                  :width="16"
                 />
               </template>
 
@@ -71,17 +71,17 @@
 
             <YButton
               class="users-page__button"
-              size="small"
               data-testid="UsersPage-Content-Buttons-Button-4"
+              size="small"
               :disabled="!isUserChoosen || !hasAccess"
               @click="showConfirm"
             >
               <template #left-icon>
                 <YIcon
-                  :width="16"
-                  :height="16"
-                  name="archive"
                   data-testid="UsersPage-Content-Buttons-Button-2-Icon"
+                  name="archive"
+                  :height="16"
+                  :width="16"
                 />
               </template>
 

@@ -2,12 +2,12 @@
   <div>
     <div class="file-window__filters" :data-testid="props.dataTestid">
       <YSwitch
-        :items="state.category"
-        :default-value="state.defaultCategory"
-        @change="({ index }) => changeParams('categoryFilter', index)"
-        class="file-window__switch"
         ref="allFilesLink"
+        class="file-window__switch"
         :data-testid="`${props.dataTestid}-Switch`"
+        :default-value="state.defaultCategory"
+        :items="state.category"
+        @change="({ index }) => changeParams('categoryFilter', index)"
       />
 
       <YDropdown
@@ -20,10 +20,10 @@
     </div>
 
     <UniTable
-      :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
-      :data-testid="`${props.dataTestid}-Table`"
       translation-prefix="fileTable"
+      :class="['file-window__table-wrapper', { 'in-modal': props.inModal }]"
       :data="state.data"
+      :data-testid="`${props.dataTestid}-Table`"
       @unmount-click="getFilesToClick"
       @unmount-select="setChecked"
       @unmount-dbl-click="dbPushFile"
@@ -32,14 +32,14 @@
     />
 
     <YButton
-      size="small"
-      class="button__add"
-      @click="setSelected"
       v-if="props.inModal"
+      class="button__add"
+      size="small"
+      @click="setSelected"
       :data-testid="`${props.dataTestid}-AddButton`"
       :disabled="!state.checkedDocuments.size"
     >
-      <YIcon width="16" height="16" name="plus16" />
+      <YIcon height="16" name="plus16" width="16" />
       Добавить
     </YButton>
 

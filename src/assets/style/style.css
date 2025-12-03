@@ -24,6 +24,12 @@ body {
   overflow-x: auto;
 }
 
+@media (min-width:1025px) {
+  body {
+    overflow-x: hidden;
+  }
+}
+
 label {
   cursor: pointer;
 }
@@ -1344,7 +1350,7 @@ div.content-modal-right-menu {
 .container {
   flex-direction: column;
   padding: 10px;
-  margin: 40px;
+  margin-top: 40px;
   padding-top: 40px;
   padding-bottom: 15px;
 }

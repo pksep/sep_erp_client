@@ -1,10 +1,10 @@
 <template>
   <YSlider
-    :key="state.files.length"
     v-if="state.show"
-    :items="state.files"
+    :key="state.files.length"
     ref="sliderRef"
     :data-testid="props.dataTestid"
+    :items="state.files"
   />
 </template>
 <script setup lang="ts">

@@ -1,8 +1,8 @@
 <template>
   <CreatorRack
+    data-testid="CreateRack"
     :title="$tt('views.racks.createTitle')"
     :type="ActionsEnum.create"
-    data-testid="CreateRack"
   />
 </template>
 

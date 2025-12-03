@@ -19,6 +19,7 @@
         <YTableRow
           v-for="(item, inx) of props.items"
           :key="inx"
+          data-testid="TaskTable-Tbody-Tr"
           :class="{
             'td-row': true,
             'td-row-all': item === state.selectItem,
@@ -26,7 +27,6 @@
           }"
           @dblclick="dbClick(item)"
           @click="click(item)"
-          data-testid="TaskTable-Tbody-Tr"
         >
           <YTableTd data-testid="TaskTable-Td-Number">
             {{ item?.id }}
@@ -39,16 +39,16 @@
           </YTableTd>
           <YTableTd
             class="center"
-            style="padding: 0"
             data-testid="TaskTable-Td-description"
+            style="padding: 0"
           >
             <YButton
               class="delete-button"
-              type="ghost"
               size="small"
+              type="ghost"
               @click="emits('unmount-remove', item)"
             >
-              <YIcon :width="20" :height="20" name="delete-small" />
+              <YIcon name="delete-small" :height="20" :width="20" />
             </YButton>
           </YTableTd>
         </YTableRow>

@@ -77,9 +77,9 @@
         >
           <YTooltip
             class="table-user-by-production-task__tooltip"
-            position="top-left"
             hint="Кол-во позиций по заказам склада и производственным заданиям"
             hint-class="table-user-by-production-task__hint"
+            position="top-left"
           >
             Кол-во позиций <br />
             ЗС/ПЗ
@@ -92,9 +92,9 @@
         >
           <YTooltip
             class="table-user-by-production-task__tooltip"
-            position="top-left"
             hint="Кол-во сущностей  по заказам склада и производственным заданиям"
             hint-class="table-user-by-production-task__hint table-user-by-production-task__hint_entity"
+            position="top-left"
           >
             Кол-во сущностей <br />
             ЗС/ПЗ
@@ -121,9 +121,9 @@
         >
           <YTooltip
             class="table-user-by-production-task__tooltip"
-            position="top-left"
             hint="Кол-во позиций по заказам склада и производственным заданиям"
             hint-class="table-user-by-production-task__hint"
+            position="top-left"
           >
             Кол-во позиций <br />
             ЗС/ПЗ
@@ -136,9 +136,9 @@
         >
           <YTooltip
             class="table-user-by-production-task__tooltip"
-            position="top-left"
             hint="Кол-во сущностей  по заказам склада и производственным заданиям"
             hint-class="table-user-by-production-task__hint table-user-by-production-task__hint_entity"
+            position="top-left"
           >
             Кол-во сущностей <br />
             ЗС/ПЗ
@@ -185,8 +185,8 @@
                 class="table-user-by-production-task__popover"
                 tooltip="Онлайн табло по ПЗ и др."
                 :data-testid="`${dataTestid}-Row${item.id}-Popover-Popover`"
-                :options="item.popover"
                 :is-show="statePopover.popoverOpen[item.id]"
+                :options="item.popover"
                 @close="closePopover(item.id)"
                 @click.stop="togglePopover(item.id, $event)"
               />
@@ -265,9 +265,9 @@
         <template v-if="item.currentEmployee.length !== 0">
           <YTableRow
             v-for="(operation, idx) in item.currentEmployee"
+            :key="idx"
             class="table-user-by-production-task__row table-user-by-production-task__row_operation"
             :data-testid="`${dataTestid}-Row${item.id}-Operation${idx}`"
-            :key="idx"
             @click="unmountSelectUser(item.id)"
           >
             <!-- Кол-во позиций ЗС/ПЗ на данный момент -->

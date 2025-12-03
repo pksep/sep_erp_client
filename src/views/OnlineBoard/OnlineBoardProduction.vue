@@ -1,5 +1,5 @@
 <template>
-  <BasePage data-testid="OnlineBoardProduction-main" id="online-tablo">
+  <BasePage id="online-tablo" data-testid="OnlineBoardProduction-main">
     <template #title>Онлайн табло по ПЗ</template>
 
     <div>
@@ -23,21 +23,21 @@
       >
         <YSwitch
           class="switch"
+          :default-value="state.defaultWorkingLabel"
           :items="types"
           @change="filterTypeWorkers"
-          :default-value="state.defaultWorkingLabel"
         />
         <OperationTableProduction
+          :key="state.keyOperationTable"
           data-testid="OnlineBoard-operationTable"
           :items="getOnlineBoardItems"
-          :key="state.keyOperationTable"
-          :working-type="state.workingType"
           :page="state.page"
           :search-string="state.searchString"
-          :type-operation-ids="state.filters?.typeOperationIds"
           :total-remaining-time="state.totalRemainingTime"
-          :total-time-per-item="state.totalTimePerItem"
           :total-time="state.totalTime"
+          :total-time-per-item="state.totalTimePerItem"
+          :type-operation-ids="state.filters?.typeOperationIds"
+          :working-type="state.workingType"
           @unmount-dbclick="dbClickRows"
           @unmount-search="handleSearch"
           @unmount-pagination="handlePaginate"
@@ -45,14 +45,14 @@
         />
       </div>
 
-      <div data-testid="OnlineBoard-btnControl" class="action-buttons no-print">
+      <div class="action-buttons no-print" data-testid="OnlineBoard-btnControl">
         <YButton
           data-testid="OnlineBoard-PrintButton"
           @click="printPage"
           size="small"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="printer" />
+            <YIcon height="16" name="printer" width="16" />
           </template>
           Печать
         </YButton>
@@ -60,7 +60,7 @@
     </div>
   </BasePage>
 
-  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="OnlineBoard-Loader" />
 
   <ModalOneProductionTaskNew
     :id="state.selectProductionTaskId"
@@ -218,8 +218,6 @@ const unmountRefreshFilter = async (filters?: IFilterObject) => {
 
   const res =
     await productionTaskStore.fetchOnlineBoardProductionItems(parametrs);
-
-  console.log(res);
 
   if (res) {
     if (!state.page) {

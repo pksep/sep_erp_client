@@ -1,31 +1,31 @@
 <template>
   <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
+      data-testid="ModalBaseBuyer-destroyModalLeft"
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalBaseBuyer-destroyModalLeft"
     ></div>
     <div
-      :class="destroyModalRight"
       data-testid="ModalBaseBuyer-destroyModalRight"
+      :class="destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalBaseBuyer-hiddens">
+      <div data-testid="ModalBaseBuyer-hiddens" :style="hiddens">
         <h3 data-testid="ModalBaseBuyer-add-buyer-title">
           Добавить покупателя
         </h3>
         <h4 data-testid="ModalBaseBuyer-base-buyer-title">База покупателя</h4>
         <TableBuyer
           @unmount="unmount_table_buyer"
-          :hide_filter_responsibil="true"
           data-testid="ModalBaseBuyer-TableBuyer"
+          :hide_filter_responsibil="true"
         />
         <div
           class="container__out-btn-control"
           data-testid="ModalBaseBuyer-container-out-btn-control"
         >
           <div
-            class="btn-control out-btn-control"
             v-if="state.hasAcess"
+            class="btn-control out-btn-control"
             data-testid="ModalBaseBuyer-btn-control-out-btn-control"
           >
             <button

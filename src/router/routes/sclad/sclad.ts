@@ -183,7 +183,24 @@ const scaldChildren: RouteRecordRaw[] = [
     path: 'deficitcbed',
     name: 'deficitcbed',
     component: () => import('@/views/Sclad/DeficitCbed/DeficitCbed.vue'),
-    meta: { title: 'Дефицит сборочных единиц' }
+    meta: { title: 'Дефицит сборочных единиц' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Фильтр дефицитов
+      statusDeficit: route.query.statusDeficit,
+
+      // Фильтр статуса
+      statusWorking: route.query.statusWorking,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType
+    })
   },
 
   {
@@ -215,7 +232,36 @@ const scaldChildren: RouteRecordRaw[] = [
     name: 'deficitmaterial',
     component: () =>
       import('@/views/Sclad/DeficitMaterial/DeficitMaterial.vue'),
-    meta: { title: 'Дефицит материалов' }
+    meta: { title: 'Дефицит материалов' },
+    props: route => ({
+      // Фильтры
+      // Поисковая строка
+      q: route.query.q,
+
+      // Фильтр дефицитов
+      statusDeficit: route.query.statusDeficit,
+
+      // Фильтр статуса
+      statusWorking: route.query.statusWorking,
+
+      // Выбранные заказы
+      ordersIds: route.query.ordersIds,
+
+      // Тип заказов
+      orderType: route.query.orderType,
+
+      // Тип свитчера сущности
+      sTypeEntity: route.query.sTypeEntity,
+
+      // Подтип свитчера сущности
+      sSubtypeEntity: route.query.sSubtypeEntity,
+
+      // id выбранного типа
+      entityTypeId: route.query.entityTypeId,
+
+      // id выбранного подтипа
+      entitySubtypeId: route.query.entitySubtypeId
+    })
   },
 
   {

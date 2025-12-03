@@ -309,9 +309,9 @@
             <YPopover
               class="table-operation-new__popover"
               tooltip="Примечание и др."
+              :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
               :is-show="statePopover.popoverOpen[idx]"
               :options="item.popover"
-              :data-testid="`${props.dataTestid}-Popover-Element-Modifier`"
               @close="closePopover(idx)"
               @click.stop="togglePopover(idx, $event)"
             />
@@ -343,9 +343,9 @@
             >
               <YIcon
                 class="table-operation-new__icon"
+                height="16"
                 name="open-document"
                 width="16"
-                height="16"
                 :data-testid="`${props.dataTestid}-IconCreateMark-Element-Modifier`"
               />
             </YButton>
@@ -362,8 +362,8 @@
         >
           <TableImage
             class="table-operation-new__image"
-            :ava-path="item.image"
             :ava-alt="item.name"
+            :ava-path="item.image"
             :data-testid="`${props.dataTestid}-Image-Element-Modifier`"
           />
         </YTableTd>
@@ -524,9 +524,9 @@
           <YBadges
             class="table-operation-new__budges"
             disabled
+            :data-testid="`${props.dataTestid}-Badges-Element-Modifier`"
             :text="item.status"
             :type="item.statusBadgesType"
-            :data-testid="`${props.dataTestid}-Badges-Element-Modifier`"
           />
         </YTableTd>
 
@@ -645,59 +645,59 @@
 
       <Teleport to="body">
         <ModalDetal
-          :open="state.isShowDetalModal"
           :id="state.selectedDetalId"
           :data-testid="`${props.dataTestid}-ModalDetal-Element-Modifier`"
+          :open="state.isShowDetalModal"
           @unmount="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
+          :data-testid="`${props.dataTestid}-ModalOperationPath-Element-Modifier`"
           :metaloworkingId="state.selectedMetalloworkingId"
           :open="state.isShowOperationPathModal"
-          :data-testid="`${props.dataTestid}-ModalOperationPath-Element-Modifier`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalAttachFileComponent
-          :open="state.isShowDocumentModal"
           v-model="state.selectedDocuments"
           :data-testid="`${props.dataTestid}-ModalAttachFile-Element-Modifier`"
+          :open="state.isShowDocumentModal"
           @close="unmountCloseModal"
         />
 
         <ModalDescription
+          :data-testid="`${props.dataTestid}-ModalDescription-Element-Modifier`"
           :open="state.isShowDescription"
           :parametrs="state.selectedDescription"
-          :data-testid="`${props.dataTestid}-ModalDescription-Element-Modifier`"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalShipmentsToIzed
           v-if="state.isShowOrderModal"
-          :key="state.keyModal"
           :id="state.selectedShipmentId"
-          :type="EntityTypes.detal"
+          :key="state.keyModal"
           :data-testid="`${props.dataTestid}-ModalShipments-Element-Modifier`"
+          :type="EntityTypes.detal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalNeedShipmentsToSclad
-          :open="state.isShowBelongingModal"
           :id="state.selectedDetalId"
-          :type="IzdType.detal"
           :acess="hasAcess"
           :data-testid="`${props.dataTestid}-ModalBelonging-Element-Modifier`"
+          :open="state.isShowBelongingModal"
+          :type="IzdType.detal"
           @unmount-close="unmountCloseModal"
         />
 
         <ModalMark
           v-if="state.isShowMarkModal"
           :id="state.selectedMetalloworkingId"
+          :key="state.keyModal"
+          :data-testid="`${props.dataTestid}-ModalMark-Element-Modifier`"
           :operation-id="state.selecteOperationId"
           :t-operation-id="state.selecteTypeOperationId"
-          :key="state.keyModal"
           :type-izd="ProductionOperationType.metalworking"
-          :data-testid="`${props.dataTestid}-ModalMark-Element-Modifier`"
           @close="unmountCloseModal"
         />
       </Teleport>

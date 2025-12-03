@@ -1,9 +1,9 @@
 <template>
   <YModal
-    :open="state.openModal"
-    @close="closeModal"
     class="modal-contacts right-menu-modal"
     :data-testid="`${props.dataTestid}`"
+    :open="state.openModal"
+    @close="closeModal"
   >
     <div
       class="modal-contacts-content"
@@ -13,8 +13,8 @@
 
       <SelectContactTable
         @select="selectContact"
-        :selected-contacts="state.selectedContacts"
         :data-testid="`${props.dataTestid}-SelectContactTable`"
+        :selected-contacts="state.selectedContacts"
       />
 
       <div style="width: 820px">
@@ -29,8 +29,8 @@
           <template #head>
             <YHeadTableRow :data-testid="`${props.dataTestid}-Thead-TableRow`">
               <YTableTh
-                style="height: 40px"
                 class="colored"
+                style="height: 40px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
                 Наименование
@@ -43,9 +43,9 @@
           </template>
           <template #body>
             <YTableRow
-              class="table-yui-kit__tr"
               v-for="contact of state.selectedContacts"
               :key="contact.id"
+              class="table-yui-kit__tr"
               :data-testid="`${props.dataTestid}-TableRow`"
             >
               <YTableTd
@@ -64,8 +64,8 @@
                 :data-testid="`${props.dataTestid}-TableCell-Delete${contact.id}`"
               >
                 <YButton
-                  type="ghost"
                   size="small"
+                  type="ghost"
                   :data-testid="`${props.dataTestid}-Button-Delete${contact.id}`"
                 >
                   <YIcon name="delete-small" style="color: red" />
@@ -91,9 +91,9 @@
             Отменить
           </YButton>
           <YButton
+            :data-testid="`${props.dataTestid}-Button-Add`"
             :disabled="!state.selectedContacts.length"
             @click="unmountContacts"
-            :data-testid="`${props.dataTestid}-Button-Add`"
           >
             Добавить
           </YButton>
